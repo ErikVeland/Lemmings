@@ -128,7 +128,7 @@ final class LanguagePickerTests: XCTestCase {
                 if choice != .english {
                     XCTAssertNotEqual(ReleaseWelcome.subtitle, "Smoother results and saves")
                 }
-                let welcome = ReleaseWelcome(build: 88, version: ReleaseWelcome.notesVersion)
+                let welcome = ReleaseWelcome(build: 89, version: ReleaseWelcome.notesVersion)
                 var continued = false
                 welcome.show(in: window) { continued = true }
                 let page = try XCTUnwrap(GameScreen.shared.controllerPage(in: window) as? GameMenuPage)

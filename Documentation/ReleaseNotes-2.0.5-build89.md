@@ -1,6 +1,6 @@
 # Ultimate Lemmings 2.0.5 for Macintosh
 
-Build: 88
+Build: 89
 Release base: v2.0.4
 
 This optimisation and hotfix release removes pauses at the end of a level, on
