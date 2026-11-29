@@ -6,5 +6,7 @@
   "policy_date": "19 November 2026",
   "release_state": "Free on the App Store for iPhone and iPad",
   "app_store_url": "https://apps.apple.com/app/ultimate-lemmix/id6836347807",
+  "app_store_version": "2.7.6",
+  "mac_release_url": "https://github.com/ErikVeland/Lemmings/releases/latest",
   "apple_id": "6836347807"
 }

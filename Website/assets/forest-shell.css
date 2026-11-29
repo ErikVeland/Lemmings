@@ -132,6 +132,13 @@
 }
 .trail-end-colophon p { margin: 0; }
 .trail-end-colophon p:last-child { margin-left: auto; }
+.trail-end-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 20px;
+    margin-left: auto;
+}
 .forest-trailhead a:focus-visible, .forest-trail-end a:focus-visible {
   outline: 3px solid #ffe69e;
   outline-offset: 2px;

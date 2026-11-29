@@ -76,6 +76,15 @@
 }
 .moss-button:active::before { filter: brightness(.89) drop-shadow(0 1px 1px #17211699); }
 .woodland-copy .moss-button, .bring-along .moss-button, .last-word .moss-button { margin-top: 20px; }
+.download-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+.download-links .moss-button { margin-top: 0; }
+.last-word .download-links { justify-content: center; }
 .capture-tabs { flex-wrap: wrap; }
 @media (max-width: 600px) {
   :is(.forest-trailhead, .home, .document) .moss-button { padding-inline: 25px; }
