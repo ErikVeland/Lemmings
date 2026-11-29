@@ -16,6 +16,8 @@ Thank you to the players, testers, level authors and preservation projects that 
 
 Uvasree Gnanasekar
 
+Simon Raik-Allen
+
 ## Supporters
 
 Mark Ampersand
