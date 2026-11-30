@@ -992,6 +992,19 @@ acceptance checks. Supported NeoLemmix retains the shared shell; its content
 was not separately replayed. See [loading performance](LoadingPerformance.md)
 for the explicit iOS launch storyboard and full-package build blocker.
 
+### Duo control redraw on layout changes
+
+The UIKit HUD, skill strip, minimap, replay controls and menu buttons redraw
+when their bounds change. On Duo, the HUD updates artwork and touch targets
+together in one step.
+
+Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix content use this HUD.
+iPhone, iPad and Apple TV use the same redraw behaviour. Mac uses its own control views.
+
+Four muted, windowless Duo simulator tests passed. They check that artwork redraws,
+targets match, selection persists and held presses cancel. Physical Duo fold and
+rotation transitions remain device checks.
+
 ## Remaining source work
 
 - Automatic sequel campaign story triggers still need mobile/TV integration.

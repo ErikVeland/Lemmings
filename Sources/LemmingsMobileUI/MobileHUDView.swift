@@ -25,6 +25,7 @@ import LemmingsAppCore
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
+        contentMode = .redraw
         isAccessibilityElement = true
         accessibilityLabel = L10n.text("Level map")
         accessibilityTraits = .adjustable
@@ -134,6 +135,7 @@ import LemmingsAppCore
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
+        contentMode = .redraw
         isOpaque = false
         isAccessibilityElement = false
         rateValueTap.numberOfTapsRequired = 2
@@ -692,7 +694,12 @@ import LemmingsAppCore
 
 @MainActor private final class MobileSkillCanvas: UIView {
     var drawContent: ((CGContext) -> Void)?
-    override init(frame: CGRect) { super.init(frame: frame); isOpaque = false; backgroundColor = .clear }
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isOpaque = false
+        backgroundColor = .clear
+        contentMode = .redraw
+    }
     required init?(coder: NSCoder) { nil }
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }

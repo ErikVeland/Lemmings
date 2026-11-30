@@ -637,13 +637,14 @@ typealias MobileGameControllerBase = UIViewController
         synchronizeSceneActivity()
         let insets = MobileSystemRegions.contentInsets(in: view)
         let layout = hudLayout(insets: insets)
+        let layoutChanged = lastHUDLayout != layout
 #if DEBUG
-        if lastHUDLayout != layout {
+        if layoutChanged {
             let mode = layout.portrait != nil ? "portrait-two-rows" : layout.panel != nil ? "desktop-panel" : "compact-grid"
             print(L10n.text("[MobileHUD] mode=\(mode) bounds=\(view.bounds) safeInsets=\(insets) controls=\(layout.interface.controlsFrame) reserved=\(layout.reservedRegions)"))
         }
 #endif
-        if let previous = lastHUDLayout, previous != layout {
+        if lastHUDLayout != nil, layoutChanged {
             cancelPendingL3ToolDirection()
             hud.cancelHeldControls()
             playfieldView.cancelInteraction(clearHover: true)
@@ -686,8 +687,18 @@ typealias MobileGameControllerBase = UIViewController
             musicArea.size.width = max(0, replaySkillInfo.frame.minX - musicArea.minX - 8)
         }
         nowPlaying.position(in: musicArea)
-        hud.frame = view.bounds
-        updateHUD(layout: layout)
+        let placeHUD = {
+            self.hud.frame = self.view.bounds
+            self.updateHUD(layout: layout)
+        }
+        if (layoutChanged || hud.frame != view.bounds), MobileSystemRegions.isFoldable(in: view) {
+            UIView.performWithoutAnimation {
+                placeHUD()
+                hud.layoutIfNeeded()
+            }
+        } else {
+            placeHUD()
+        }
         layoutAssignmentNotice()
         layoutOverlay()
         if previewPoint != nil { renderCurrentFrame(force: true) }
