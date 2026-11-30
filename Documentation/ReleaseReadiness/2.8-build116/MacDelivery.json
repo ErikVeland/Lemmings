@@ -1,0 +1,70 @@
+{
+  "product": "Ultimate Lemmings",
+  "version": "2.8",
+  "build": 116,
+  "sourceCommit": "dd3f083d7520272e7bcfa1d86bee1073b4b3e655",
+  "publishedAt": "2026-11-30T06:44:38Z",
+  "release": "https://github.com/ErikVeland/Lemmings/releases/tag/v2.8",
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "notarisation": {
+    "full": "dd3f8e3d-ed48-4da3-a544-4f1e520c7c28",
+    "slim": "f802a988-32a7-4d83-b5ce-11e661b00bb3",
+    "status": "Accepted"
+  },
+  "sparkleFeedCommit": "a49210e6a488933cf99174834b468c8899fe4041",
+  "assets": [
+    {
+      "name": "UltimateLemmings-2.8-build116-slim.zip",
+      "size": 291999626,
+      "digest": "sha256:e832382c3a814f1fcc3de478ed7488388df86189581a5c96d4cdaf441e26ba8e"
+    },
+    {
+      "name": "UltimateLemmings-2.8-build116.zip",
+      "size": 2076071527,
+      "digest": "sha256:b3e451e289e738fddcfc543210ff9e6dc5c81e5d59fcb5678772cc2c391addce"
+    },
+    {
+      "name": "UltimateLemmings-build116-from111.delta",
+      "size": 43175102,
+      "digest": "sha256:ecabfc9287cda61ae30e113403196bd6ae905b43aed134abbd3bbc2dd29fabc1"
+    },
+    {
+      "name": "UltimateLemmings-build116-from112.delta",
+      "size": 42197698,
+      "digest": "sha256:edf6caaf1b5727185e2d7cb639c64012c6d6346260a0e8c5d99bb4e3b49dec99"
+    },
+    {
+      "name": "UltimateLemmings-build116-from113.delta",
+      "size": 42039014,
+      "digest": "sha256:23a6a231681b2dd9cd7b6bb215232541bc37facfba9189cbb939535a4a1e3a0a"
+    },
+    {
+      "name": "UltimateLemmings-build116-from114.delta",
+      "size": 43306794,
+      "digest": "sha256:eca9a11c11fff1dfa5b131bb975cc80eb93bbe9a234596d284db1c51da0edaea"
+    },
+    {
+      "name": "UltimateLemmings-build116-from115.delta",
+      "size": 46384802,
+      "digest": "sha256:d88850018a7a934654342153af7ad2e786e471d605ca91bb3b8d98e4f9c45ff1"
+    }
+  ],
+  "checks": {
+    "engineChanges": false,
+    "automatedTestsAndLaunchChecks": "Skipped under the non-engine Mac release policy.",
+    "passed": [
+      "version history",
+      "localisation release gate",
+      "294 rescue proofs and 315 rescue records",
+      "Developer ID signatures",
+      "notarisation",
+      "Gatekeeper",
+      "five signed update deltas",
+      "public asset lengths and SHA-256 digests",
+      "live Sparkle feed"
+    ]
+  }
+}
