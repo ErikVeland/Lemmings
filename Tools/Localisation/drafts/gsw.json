@@ -1,4 +1,5 @@
 {
+  "Click a neighbouring level to browse the collection.": "Klick uf es benachbarts Level, zum i de Sammlig z blättere.",
   "\n\nKeep {0} available for later.": "\n\nLah {0} für spöter übrig.",
   "\n\nRelease rate in this example:\n": "\n\nUuslassrate i däm Biispil:\n",
   "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.": "\n\nDie Änderige beeinflusset de Abstand zwüsche de Lemming. De Ziitpunkt isch au wichtig. Mach bi jeder Markierig e Pause, zum de Lemming und sini Richtig z prüefe.",
@@ -2045,7 +2046,6 @@
   "Play Lemmings 2…": "Lemmings 2 spile …",
   "Play a death sound when a lemming falls out of the bottom of the level in any of the three games.": "Spil i allne drüü Spil en Todeston, wänn en Lemming unde us de Spilstufe fallt.",
   "Play a level to set a record.": "Spil e Spilstufe, zum en Rekord uufzschtelle.",
-  "Play a new creator collection each month. Each level credits its original pack. Earlier collections stay playable.": "Spiel jede Monet e nöii Sammlig. Bi jedem Level staht s Originalpaket. Älteri Sammlige chasch wiiterhin spiele.",
   "Play again": "Nomol spile",
   "Play as {0}": "Als {0} spiele",
   "Play death sound": "Todeston abspile",

@@ -1,4 +1,5 @@
 {
+  "Click a neighbouring level to browse the collection.": "Klik op een naastgelegen level om door de collectie te bladeren.",
   "\n\nKeep {0} available for later.": "\n\nBewaar {0} voor later.",
   "\n\nRelease rate in this example:\n": "\n\nUitstroomtempo in dit voorbeeld:\n",
   "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.": "\n\nDeze wijzigingen beïnvloeden de afstand in de groep. Timing telt ook. Pauzeer bij elke markering om de werker en richting te controleren.",
@@ -2045,7 +2046,6 @@
   "Play Lemmings 2…": "Lemmings 2 spelen…",
   "Play a death sound when a lemming falls out of the bottom of the level in any of the three games.": "Speel in alle drie de spellen een sterfgeluid af wanneer een lemming onderaan uit het level valt.",
   "Play a level to set a record.": "Speel een niveau om een record te zetten.",
-  "Play a new creator collection each month. Each level credits its original pack. Earlier collections stay playable.": "Speel elke maand een nieuwe verzameling. Bij elk level staat het oorspronkelijke pakket. Eerdere verzamelingen blijven speelbaar.",
   "Play again": "Opnieuw spelen",
   "Play as {0}": "Spelen als {0}",
   "Play death sound": "Doodsgeluid afspelen",

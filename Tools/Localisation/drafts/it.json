@@ -1,4 +1,5 @@
 {
+  "Click a neighbouring level to browse the collection.": "Fai clic su un livello vicino per sfogliare la raccolta.",
   "\n\nKeep {0} available for later.": "\n\nTieni {0} a disposizione per dopo.",
   "\n\nRelease rate in this example:\n": "\n\nFrequenza di uscita in questo esempio:\n",
   "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.": "\n\nQueste modifiche influiscono sulla distanza tra i lemming. Anche il tempismo conta. Metti in pausa a ogni segnale e controlla lavoratore e direzione.",
@@ -2045,7 +2046,6 @@
   "Play Lemmings 2…": "Gioca a Lemmings 2…",
   "Play a death sound when a lemming falls out of the bottom of the level in any of the three games.": "Riproduci un suono di morte quando un lemming cade fuori dal fondo del livello in uno dei tre giochi.",
   "Play a level to set a record.": "Completa un livello per stabilire un record.",
-  "Play a new creator collection each month. Each level credits its original pack. Earlier collections stay playable.": "Gioca una nuova raccolta ogni mese. Ogni livello indica il suo pacchetto originale. Le raccolte precedenti restano giocabili.",
   "Play again": "Gioca di nuovo",
   "Play as {0}": "Gioca come {0}",
   "Play death sound": "Riproduci il suono della morte",

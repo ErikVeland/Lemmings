@@ -3865,6 +3865,12 @@
       "Sources/NxlvKit/GameplayControlTips.swift:10"
     ]
   },
+  "Click a neighbouring level to browse the collection.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsLocal/ReleaseWelcome.swift:21"
+    ]
+  },
   "Click or Return to practise": {
     "kind": "text",
     "references": [
@@ -4005,6 +4011,7 @@
       "Sources/LemmingsGameArt/MobileHomeArt.swift:101",
       "Sources/LemmingsLocal/PlayfieldView.swift:1208",
       "Sources/LemmingsLocal/PlayfieldView.swift:346",
+      "Sources/LemmingsLocal/ReleaseWelcome.swift:21",
       "Sources/LemmingsLocal/main.swift:3738",
       "Sources/LemmingsLocal/main.swift:3835",
       "Sources/LemmingsLocal/main.swift:4237",
@@ -4553,7 +4560,6 @@
   "Creator Spotlight": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/ReleaseWelcome.swift:21",
       "Sources/LemmingsLocal/main.swift:4242",
       "Sources/LemmingsLocal/main.swift:4249",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:30",
@@ -10169,7 +10175,7 @@
   "Locked item": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/LevelCoverFlowView.swift:918"
+      "Sources/LemmingsLocal/LevelCoverFlowView.swift:919"
     ]
   },
   "Look at the first wall in the route. Think about opening a passage at the height where the lemmings walk.": {
@@ -12016,7 +12022,7 @@
   "Not selected": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/LevelCoverFlowView.swift:902"
+      "Sources/LemmingsLocal/LevelCoverFlowView.swift:903"
     ]
   },
   "Not this time": {
@@ -12932,7 +12938,7 @@
   "PREVIEW UNAVAILABLE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/LevelCoverFlowView.swift:1139"
+      "Sources/LemmingsLocal/LevelCoverFlowView.swift:1140"
     ]
   },
   "PREVIOUS": {
@@ -13313,8 +13319,8 @@
       "Sources/LemmingsLocal/LeaderboardReplayWindow.swift:134",
       "Sources/LemmingsLocal/LeaderboardReplayWindow.swift:48",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2122",
-      "Sources/LemmingsLocal/LevelCoverFlowView.swift:742",
-      "Sources/LemmingsLocal/LevelCoverFlowView.swift:917",
+      "Sources/LemmingsLocal/LevelCoverFlowView.swift:743",
+      "Sources/LemmingsLocal/LevelCoverFlowView.swift:918",
       "Sources/LemmingsLocal/OriginalMoviePlayer.swift:89",
       "Sources/LemmingsLocal/PlayfieldView.swift:1215",
       "Sources/LemmingsLocal/ReplayWindow.swift:360",
@@ -13371,12 +13377,6 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:948"
-    ]
-  },
-  "Play a new creator collection each month. Each level credits its original pack. Earlier collections stay playable.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsLocal/ReleaseWelcome.swift:21"
     ]
   },
   "Play again": {
@@ -16549,7 +16549,7 @@
   "Selected": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/LevelCoverFlowView.swift:902",
+      "Sources/LemmingsLocal/LevelCoverFlowView.swift:903",
       "Sources/LemmingsLocal/SolutionSwitchView.swift:68"
     ]
   },
@@ -21104,7 +21104,7 @@
   "Unavailable item": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/LevelCoverFlowView.swift:918"
+      "Sources/LemmingsLocal/LevelCoverFlowView.swift:919"
     ]
   },
   "Uncompressed data exceeds the size limit.": {

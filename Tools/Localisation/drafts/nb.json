@@ -1,4 +1,5 @@
 {
+  "Click a neighbouring level to browse the collection.": "Klikk på et nivå ved siden av for å bla i samlingen.",
   "\n\nKeep {0} available for later.": "\n\nHold {0} tilgjengelig til senere.",
   "\n\nRelease rate in this example:\n": "\n\nUtslippsfart i dette eksempelet:\n",
   "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.": "\n\nDisse endringene påvirker avstanden i flokken. Tidspunktet betyr også noe. Sett på pause ved hvert merke og sjekk arbeider og retning.",
@@ -2045,7 +2046,6 @@
   "Play Lemmings 2…": "Spill Lemmings 2…",
   "Play a death sound when a lemming falls out of the bottom of the level in any of the three games.": "Spill av en dødslyd når en lemming faller ut av bunnen av brettet i et av de tre spillene.",
   "Play a level to set a record.": "Spill et brett for å sette en rekord.",
-  "Play a new creator collection each month. Each level credits its original pack. Earlier collections stay playable.": "Spill en ny samling hver måned. Hvert brett viser originalpakken. Du kan fortsatt spille tidligere samlinger.",
   "Play again": "Spill igjen",
   "Play as {0}": "Spill som {0}",
   "Play death sound": "Spill av dødslyd",

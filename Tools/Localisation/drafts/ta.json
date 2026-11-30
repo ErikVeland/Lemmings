@@ -1,4 +1,5 @@
 {
+  "Click a neighbouring level to browse the collection.": "தொகுப்பில் உலாவ, அருகிலுள்ள நிலையைச் சொடுக்கவும்.",
   "\n\nKeep {0} available for later.": "\n\nபின்னர் பயன்படுத்த {0} வைத்திருங்கள்.",
   "\n\nRelease rate in this example:\n": "\n\nஇந்த எடுத்துக்காட்டின் வெளியீட்டு வீதம்:\n",
   "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.": "\n\nஇந்த மாற்றங்கள் கூட்ட இடைவெளியை மாற்றும். மாற்றும் நேரமும் முக்கியம். ஒவ்வொரு குறியிடத்திலும் இடைநிறுத்தி பணியாளரையும் திசையையும் சரிபார்க்கவும்.",
@@ -2045,7 +2046,6 @@
   "Play Lemmings 2…": "Lemmings 2 விளையாடு…",
   "Play a death sound when a lemming falls out of the bottom of the level in any of the three games.": "மூன்று விளையாட்டுகளில் ஏதேனும் ஒரு லெம்மிங் மட்டத்தின் கீழ் பகுதியில் இருந்து கீழே விழுந்தால் மரண ஒலியை இயக்கவும்.",
   "Play a level to set a record.": "ஒரு சாதனையை அமைக்க ஒரு நிலை விளையாட.",
-  "Play a new creator collection each month. Each level credits its original pack. Earlier collections stay playable.": "ஒவ்வொரு மாதமும் ஒரு புதிய தொகுப்பை விளையாடுங்கள். ஒவ்வொரு நிலையும் அதன் அசல் தொகுப்பைக் காட்டும். முந்தைய தொகுப்புகளையும் தொடர்ந்து விளையாடலாம்.",
   "Play again": "மீண்டும் விளையாடு",
   "Play as {0}": "{0} என விளையாடு",
   "Play death sound": "இறப்பு ஒலியை இயக்கு",
