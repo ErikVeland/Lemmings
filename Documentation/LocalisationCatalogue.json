@@ -5310,7 +5310,7 @@
   "ENTER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameMenuTypography.swift:167"
+      "Sources/LemmingsGameArt/GameMenuTypography.swift:183"
     ]
   },
   "ENTER  *  ESC BACK": {
