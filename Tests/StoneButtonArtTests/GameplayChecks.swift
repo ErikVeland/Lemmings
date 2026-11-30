@@ -49,6 +49,20 @@ private func imageBytes(_ image: CGImage) throws -> [UInt8] {
             try check(difference(dx: distance, dy: 0) >= crossing - 2,
                 "Gameplay face \(index) repeats across \(distance) pixels")
         }
+        var stoneTones: [Double] = []
+        for y in stride(from: 0, to: 112, by: 8) {
+            for x in stride(from: 0, to: 312, by: 8) {
+                var total = 0
+                for row in y..<y + 7 {
+                    for column in x..<x + 7 { total += Int(widePixels[(row * 320 + column) * 4]) }
+                }
+                stoneTones.append(Double(total) / 49)
+            }
+        }
+        let brightness = stoneTones.reduce(0, +) / Double(stoneTones.count)
+        let variance = stoneTones.reduce(0) { $0 + ($1 - brightness) * ($1 - brightness) } / Double(stoneTones.count)
+        try check((128...150).contains(brightness) && variance >= 16 * 16,
+            "Gameplay face \(index) loses its darker clusters")
         for selected in [false, true] {
             for monochrome in [false, true] {
                 let size = CGSize(width: 64, height: 72), frame = CGRect(origin: .zero, size: size)
@@ -112,7 +126,7 @@ private func imageBytes(_ image: CGImage) throws -> [UInt8] {
         }
     }
     try save(proof, "gameplay-mac-rock", to: output)
-    print("PASS 18 distinct faces with diagonal grain, fixed density, original colours and no horizontal repeats, plus 72 native/state/monochrome comparisons")
+    print("PASS 18 distinct faces with dark clusters, diagonal grain, fixed density, original colours and no horizontal repeats, plus 72 native/state/monochrome comparisons")
     return icons
 }
 

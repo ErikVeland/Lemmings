@@ -23,6 +23,8 @@ public struct GameControlCornerRadii: Equatable {
 
 /// One pixel outline, rounded ends and a single divider per joined control.
 public enum GameControlGroupArt {
+    static let selectionEdge = CGColor(srgbRed: 0.58, green: 0.70, blue: 0.51, alpha: 0.9)
+
     public static func path(in frame: CGRect, inset: CGFloat = 0,
                             bottomLeft: Bool = false, bottomRight: Bool = false,
                             screenEdges: Bool = false, topLeft: Bool = false, topRight: Bool = false, screenRadius: CGFloat? = nil, cornerRadii: GameControlCornerRadii? = nil) -> CGPath {
@@ -103,10 +105,8 @@ public enum GameControlGroupArt {
             path(in: group, inset: inset, bottomLeft: bottomLeft, bottomRight: bottomRight,
                 screenEdges: screenEdges, topLeft: topLeft, topRight: topRight, screenRadius: screenRadius, cornerRadii: cornerRadii)
         }
-        let brightSpace = CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!
-        let bright = CGColor(colorSpace: brightSpace, components: [1.6, 2.0, 1.4, 1])!
         let divider = monochrome ? CGColor(gray: 1, alpha: 1)
-            : selected ? bright : CGColor(srgbRed: 0.56, green: 0.59, blue: 0.49, alpha: 1)
+            : selected ? selectionEdge : CGColor(srgbRed: 0.56, green: 0.59, blue: 0.49, alpha: 1)
         let macStone = !monochrome && face != nil
         if !monochrome, let face {
             GamePlayButtonArt.drawBevel(in: context, pixel: pixel, selected: selected && frame == group, path: contour)
@@ -176,7 +176,8 @@ public enum GameSkillSelectionArt {
             GameStoneArt.drawImage(image, in: frame, context: context)
             context.restoreGState()
             context.saveGState()
-            context.setShadow(offset: .zero, blur: 2, color: CGColor(gray: 1, alpha: 0.95))
+            context.setShadow(offset: .zero, blur: 2,
+                color: CGColor(srgbRed: 0.72, green: 0.91, blue: 0.62, alpha: 0.48))
             GameStoneArt.drawImage(image, in: frame, context: context)
             context.restoreGState()
         }

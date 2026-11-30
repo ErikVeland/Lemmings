@@ -591,10 +591,15 @@ import NxlvKit
             for (pose, size) in [("landscape", MobileSize(width: 1194, height: 834)),
                                   ("portrait", MobileSize(width: 834, height: 1112)),
                                   ("phone", MobileSize(width: 390, height: 844)),
+                                  ("duo", MobileSize(width: 834, height: 1194)),
                                   ("tv", MobileSize(width: 1920, height: 1080))] {
-                let layout = MobileHUDLayout.make(container: size, safeArea: .init(top: 20, bottom: 20), hasRate: true,
+                let isDuo = pose == "duo"
+                let isTV = pose == "tv"
+                let displayBounds = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+                let layout = MobileHUDLayout.make(container: size,
+                    safeArea: isDuo ? .init() : .init(top: 20, bottom: 20), hasRate: true,
                     skillCount: game.snapshot.skills.count, supportsRewind: true,
-                    showsMenuButton: pose != "tv", television: pose == "tv")
+                    showsMenuButton: !isTV, television: isTV, fillsDisplayWidth: isDuo)
                 for state in ["running", "paused", "review"] {
                     let context = try bitmapContext(size: CGSize(width: size.width, height: size.height))
                     context.setFillColor(CGColor(gray: 0, alpha: 1)); context.fill(CGRect(x: 0, y: 0, width: size.width, height: size.height))
@@ -612,10 +617,12 @@ import NxlvKit
                     MobileHUDRenderer(layout: layout, snapshot: game.snapshot, selectedSkill: 7, paused: state != "running", speed: 1,
                         endRunArmed: false, panelImage: game.panelFrame.flatMap(MobileBitmapRenderer.image), typography: typography,
                         counterStyle: .macintosh, skillIcons: icons, authoredSkillIcons: authoredIcons,
-                        readOnly: state == "review").draw(in: context, bounds: CGRect(x: 0, y: 0, width: size.width, height: size.height))
+                        readOnly: state == "review", duoCorners: isDuo, displayBounds: isDuo ? displayBounds : nil,
+                        displayCornerRadius: isDuo ? 90 : nil).draw(in: context, bounds: displayBounds)
                     if let minimap = layout.minimapFrame {
                         GameMinimapArt.draw(in: context, bounds: minimap, image: image, visible: cg(viewport.visibleLevelRect),
-                            levelSize: CGSize(width: game.levelSize.width, height: game.levelSize.height), overlay: layout.portrait != nil)
+                            levelSize: CGSize(width: game.levelSize.width, height: game.levelSize.height),
+                            overlay: layout.portrait != nil, sideBorders: !isTV)
                     }
                     if state == "review" {
                         for star in 0..<3 { GameStarArt.draw(at: CGPoint(x: field.midX - 51 + CGFloat(star * 38), y: field.minY + 16), earned: star < 2, size: 3, context: context) }
