@@ -107,7 +107,7 @@ def verify_resources(app, resources, platform, signatures_required=False):
     result = []
     for bundle in [app, *app.glob("PlugIns/*.appex")]:
         selected = rows if bundle == app else [r for r in rows if Path(r["path"]).parts[0] in WIDGET_FOLDERS] if platform == "ios" else []
-        prohibited = FORBIDDEN if bundle == app else FORBIDDEN | fan_catalogue.FOLDERS | {"NeoLemmix"}
+        prohibited = FORBIDDEN if bundle == app else FORBIDDEN | fan_catalogue.FOLDERS
         for name in prohibited:
             require(not (bundle / name).exists(), f"Excluded resource folder: {name}")
         if selected:

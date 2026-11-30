@@ -30,14 +30,12 @@ those services.
 Prepare a new output folder with the shared base preparer:
 
 ```sh
-export ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES=/path/to/approved/store/resources
 python3 Apps/UltimateLemmixSupport/prepare_resources.py --store \
   --output .build/publication-resources/ultimate-lemmix \
   --alternative-resources /path/to/verified/alternative/resources
 ```
 
-Use the parent of the pinned Store `NeoLemmix` directory. The preparer
-checks the exact resource tree before copying the 120-level Introduction Pack.
+The preparer verifies the 120-level Introduction Pack in the approved Store catalogue.
 It writes the data inventory after adding the approved media and font. The
 widget receives its artwork, font and notices.
 The Lemmix app icon uses the pointing character from the project logo.

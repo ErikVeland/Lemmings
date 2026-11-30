@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import zipfile
-from neo_starter import starter_files
+from neo_starter import starter_files, verify_starter
 from prepare_music import bundle_resources as soundtrack_resources
 from prepare_open_starter import resources as starter_resources
 
@@ -138,19 +138,19 @@ def prepare(output, alternatives, store=False):
     subprocess.run(['python3', ROOT / 'Tools/TrolleyVerification/catalogue.py', 'bundle', output / 'Trolley'], check=True)
     prepare_about(output)
     neo_source = os.environ.get('ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES')
-    if neo_source:
+    if not store and neo_source:
         for name, data in starter_files(Path(neo_source)).items():
             write(output / name, data)
-    elif store:
-        raise ValueError('Set ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES to the pinned NeoLemmix Store resources.')
-    else:
+    elif not store:
         for name, data in starter_resources().items():
             write(output / 'Ports/ultimate_lemmix_starter' / name, data)
     copy_tree(ROOT / 'Resources/UltimateLemmix/MenuArtwork', output / 'MenuArtwork')
     prepare_branding(output, store)
     if store:
         from fan_catalogue import resources as fan_resources
-        for name, data in fan_resources().items():
+        fans = fan_resources()
+        verify_starter(fans)
+        for name, data in fans.items():
             write(output / name, data)
         from prepare_project_pixel import resources as pixel_resources
         for name, data in pixel_resources().items():

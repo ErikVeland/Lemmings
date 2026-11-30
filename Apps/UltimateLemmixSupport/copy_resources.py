@@ -14,7 +14,7 @@ import fan_catalogue
 MANIFEST = "ultimate-lemmix-mobile-resources.json"
 RECEIPT = "ultimate-lemmix-resource-receipt.json"
 FOLDERS = {"AlternativeAssets", "Fonts", "Music", "Licences", "Provenance", "Integration",
-           "Localization.bundle", "About", "GameCenter", "Hints", "Progression", "Trolley", "Ports", "MenuArtwork", "NeoLemmix"} | fan_catalogue.FOLDERS
+           "Localization.bundle", "About", "GameCenter", "Hints", "Progression", "Trolley", "Ports", "MenuArtwork"} | fan_catalogue.FOLDERS
 WIDGET_FOLDERS = {"AlternativeAssets", "Fonts", "Licences", "Provenance"}
 
 
@@ -79,7 +79,6 @@ def main():
         raise ValueError("The mobile resource inventory has extra or missing files.")
     # Verify the whole input profile even when an extension needs only its artwork.
     verified = {row["path"]: read_checked(args.source, row) for row in rows}
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Tools/AlternativeAssets"))
     if any(path.startswith("NeoLemmix/") for path in verified):
         from neo_starter import verify_starter
         verify_starter(verified)
