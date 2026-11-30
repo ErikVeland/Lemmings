@@ -11,7 +11,7 @@ import sys
 MANIFEST = "ultimate-lemmix-mobile-resources.json"
 RECEIPT = "ultimate-lemmix-resource-receipt.json"
 FOLDERS = {"AlternativeAssets", "Fonts", "Music", "Licences", "Provenance", "Integration",
-           "Localization.bundle", "About", "GameCenter", "Hints", "Progression", "Trolley", "Ports", "MenuArtwork"}
+           "Localization.bundle", "About", "GameCenter", "Hints", "Progression", "Trolley", "Ports", "MenuArtwork", "NeoLemmix"}
 WIDGET_FOLDERS = {"AlternativeAssets", "Fonts", "Licences", "Provenance"}
 
 
@@ -74,8 +74,11 @@ def main():
         raise ValueError("The mobile resource inventory has extra or missing files.")
     # Verify the whole input profile even when an extension needs only its artwork.
     verified = {row["path"]: read_checked(args.source, row) for row in rows}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Tools/AlternativeAssets"))
+    if any(path.startswith("NeoLemmix/") for path in verified):
+        from neo_starter import verify_starter
+        verify_starter(verified)
     if os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1":
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Tools/AlternativeAssets"))
         from prepare_project_pixel import verify_packaged_font
         verify_packaged_font(verified)
     selected = [row for row in rows if args.scope == "app" or PurePosixPath(row["path"]).parts[0] in WIDGET_FOLDERS]
@@ -89,7 +92,7 @@ def main():
     old = {row["path"]: row for row in previous}
     for row in previous:
         read_checked(args.destination, row)
-    for prohibited in ("MacArtwork", "AmigaArtwork", "NeoLemmix", "LevelPacks", "BetaGameData"):
+    for prohibited in ("MacArtwork", "AmigaArtwork", "LevelPacks", "BetaGameData"):
         if (args.destination / prohibited).exists():
             raise ValueError("The product contains resources outside the clean profile.")
     for family in FOLDERS:

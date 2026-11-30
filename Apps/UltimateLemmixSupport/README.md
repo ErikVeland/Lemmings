@@ -30,15 +30,16 @@ those services.
 Prepare a new output folder with the shared base preparer:
 
 ```sh
-python3 Apps/UltimateLemmixSupport/prepare_resources.py \
+export ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES=/path/to/approved/store/resources
+python3 Apps/UltimateLemmixSupport/prepare_resources.py --store \
   --output .build/publication-resources/ultimate-lemmix \
   --alternative-resources /path/to/verified/alternative/resources
 ```
 
-This prepares current metadata, the native three-level starter, Lix media and the
-licensed Lix font. It writes the trusted data inventory after font generation.
-The build copies only the verified inventory. It excludes original media phases
-and Mac icon formats. The widget receives its Lix artwork, font and notices.
+Use the parent of the pinned Store `NeoLemmix` directory. The preparer
+checks the exact resource tree before copying the 120-level Introduction Pack.
+It writes the data inventory after adding the approved media and font. The
+widget receives its artwork, font and notices.
 The requested project icon remains a separate item that requires rights review;
 its source and generated catalogue hashes are in `icon-source.json`.
 

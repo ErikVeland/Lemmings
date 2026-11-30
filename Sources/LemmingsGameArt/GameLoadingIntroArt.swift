@@ -10,13 +10,11 @@ public enum GameLoadingIntroArt {
     }
 
     public static func drawBackdrop(in frame: CGRect, elapsed: TimeInterval, context: CGContext) {
-        draw(in: frame, title: "", message: "", elapsed: elapsed, context: context)
+        draw(in: frame, title: "", message: "", elapsed: elapsed, context: context, fillsFrame: true)
     }
 
-    private static let presentationDelay: UInt64 = 1_500_000_000
-
     public static func waitForPresentation(since startedAt: DispatchTime) async throws {
-        let deadline = startedAt.uptimeNanoseconds + presentationDelay
+        let deadline = startedAt.uptimeNanoseconds + visualDelay
         let now = DispatchTime.now().uptimeNanoseconds
         if now < deadline { try await Task.sleep(nanoseconds: deadline - now) }
         try Task.checkCancellation()
@@ -52,7 +50,7 @@ public enum GameLoadingIntroArt {
     }
 
     public static func draw(in frame: CGRect, title: String, message: String, elapsed: TimeInterval,
-                            context: CGContext, reducesMotion: Bool = false) {
+                            context: CGContext, reducesMotion: Bool = false, fillsFrame: Bool = false) {
         guard frame.width > 0, frame.height > 0 else { return }
         let time = reducesMotion ? 0 : max(0, elapsed)
         context.saveGState()
@@ -61,7 +59,7 @@ public enum GameLoadingIntroArt {
         context.setFillColor(black)
         context.fill(frame)
 
-        let scale = min(frame.width / 320, frame.height / 200)
+        let scale = fillsFrame ? frame.height / 200 : min(frame.width / 320, frame.height / 200)
         let origin = CGPoint(x: frame.midX - 160 * scale, y: frame.midY - 100 * scale)
         let left = floorToPixel((frame.minX - origin.x) / scale)
         let right = ceil((frame.maxX - origin.x) / scale)

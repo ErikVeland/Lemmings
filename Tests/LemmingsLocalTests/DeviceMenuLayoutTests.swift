@@ -71,7 +71,7 @@ final class DeviceMenuLayoutTests: XCTestCase {
     }
 
     @MainActor func testLevelCracktroRendersMotionAndHonoursStaticArtwork() throws {
-        XCTAssertEqual(GameLoadingIntroArt.visualDelay, 550_000_000)
+        XCTAssertEqual(GameLoadingIntroArt.visualDelay, 1_500_000_000)
         func pixels(elapsed: TimeInterval, reduceMotion: Bool = false, reduceFlashes: Bool = false) throws -> Data {
             let width = 320, height = 200, stride = width * 4
             let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,

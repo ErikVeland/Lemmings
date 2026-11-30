@@ -22,7 +22,7 @@ GROUP = "group.academy.glasscode.lemmings"
 CONTAINER = "iCloud.academy.glasscode.lemmings"
 SIGNATURE_FILES = {"CodeResources", "CodeDirectory", "CodeSignature", "CodeRequirements"}
 WIDGET_FOLDERS = {"AlternativeAssets", "Fonts", "Licences", "Provenance"}
-FORBIDDEN = {"MacArtwork", "AmigaArtwork", "NeoLemmix", "LevelPacks", "BetaGameData"}
+FORBIDDEN = {"MacArtwork", "AmigaArtwork", "LevelPacks", "BetaGameData"}
 
 
 def require(condition, message):
@@ -93,14 +93,20 @@ def verify_resources(app, resources, platform, signatures_required=False):
         require(source.stat().st_size == row["bytes"] and digest(source) == row["sha256"],
                 f"Source resource changed: {relative}")
     sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
+    from neo_starter import verify_starter
     from prepare_project_pixel import FONT_PREFIX, verify_packaged_font
+    verify_starter({row["path"]: (resources / row["path"]).read_bytes()
+                    for row in rows if row["path"].startswith("NeoLemmix/")})
+    require(not any(row["path"].startswith("Ports/ultimate_lemmix_starter/") for row in rows),
+            "The Store must use the NeoLemmix starter pack.")
     verify_packaged_font({row["path"]: (resources / row["path"]).read_bytes()
                           for row in rows if row["path"].startswith(FONT_PREFIX)})
     generated, signatures = resource_signatures(app, signatures_required)
     result = []
     for bundle in [app, *app.glob("PlugIns/*.appex")]:
         selected = rows if bundle == app else [r for r in rows if Path(r["path"]).parts[0] in WIDGET_FOLDERS] if platform == "ios" else []
-        for name in FORBIDDEN:
+        excluded = FORBIDDEN if bundle == app else FORBIDDEN | {"NeoLemmix"}
+        for name in excluded:
             require(not (bundle / name).exists(), f"Excluded resource folder: {name}")
         if selected:
             receipt = json.loads((bundle / "ultimate-lemmix-resource-receipt.json").read_text())

@@ -71,7 +71,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var currentNeoStylesRoot: URL?
   /// The bundled CE packs come first, so a player's copy cannot replace them.
   private var neoLemmixSources: [NeoLemmixLibrary.Source] {
-    [try? BundledGameResources.neoLemmix(in: GameResources.bundle)].compactMap { $0 }
+    [AppDistribution.isStore ? NeoLemmixStarter.source() : nil,
+     try? BundledGameResources.neoLemmix(in: GameResources.bundle)].compactMap { $0 }
       + [neoLevelsDirectory.map { NeoLemmixLibrary.Source(levelsRoot: $0, stylesRoot: stylesDirectory) }]
         .compactMap { $0 }
   }
@@ -185,6 +186,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     case resume
     case resumeSequence
     case fullQuest
+    case neoStarter
     case collections
     case browse(HomeContentFamily)
     case play
@@ -479,12 +481,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var checkpointSourceURL: URL?
   private var checkpointLocation: (dataSetID: String, levelIndex: Int)?
   private var arcadeSequenceRecovery: SequenceRunRecovery?
+  private var weeklyPlaying: WeeklyRescue.Round?
+  private var weeklyActivityListener: AnyObject?
+  private var waitingForWeeklyActivity = false
   private var sequenceRecoveryFailed = false
 
   private var recoveryEngine: String { RunRecovery.bundledEngine }
 
   private func saveRunCheckpoint(immediately: Bool = false, waitForDisk: Bool = true) {
-    guard !sequenceRecoveryFailed else { return }
+    guard !sequenceRecoveryFailed, weeklyPlaying == nil else { return }
     if let nativeL2Window { nativeL2Window.saveCheckpoint(immediately: immediately, waitForDisk: waitForDisk); return }
     if let nativeL3Window { nativeL3Window.saveCheckpoint(immediately: immediately, waitForDisk: waitForDisk); return }
     let atBriefing: Bool
@@ -860,6 +865,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
   func applicationDidBecomeActive(_ notification: Notification) {
     libraryCloud?.requestSync(immediately: true)
+    openWaitingWeeklyActivity()
     if libraryCloud?.enabled != false { cloudProgress?.requestSync() }
     if AppDistribution.isStore { Task { await supportEntitlements.refresh() } }
   }
@@ -901,6 +907,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
                                           name: L10n.languageDidChange, object: nil)
     buildInterface()
     startCloudProgress()
+    if #available(macOS 26, *), AppDistribution.isStore {
+      weeklyActivityListener = WeeklyRescueActivityListener { [weak self] in
+        guard let self else { return false }
+        waitingForWeeklyActivity = true
+        openWaitingWeeklyActivity()
+        return true
+      }
+    }
     AnonymousTelemetry.shared.onCountsChanged = { [weak self] in self?.homeSavedCountsChanged() }
     AnonymousTelemetry.shared.onSharingChanged = { HostedRankings.shared.countSharingChanged() }
     HostedRankings.shared.countSharingChanged()
@@ -1003,6 +1017,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     CATransaction.flush()
     traceLaunch("first-frame")
     preparingLaunch = false
+    openWaitingWeeklyActivity()
     traceLaunch("music-start")
     playMusicForCurrentLevel()
     warmLevelBrowserCatalogue()
@@ -1050,9 +1065,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func playFirstLevel() {
-    let preferred = AppDistribution.isStore
-      ? dataSets.firstIndex { GameStarterContent.isStarter(directory: $0.directory) }
-      : nonFanQuestDataSetIndex(for: .lemmings)
+    if AppDistribution.isStore, !GameMenuLogo.usesRestoredArtwork,
+       let intro = NeoLemmixStarter.pack(), let first = intro.pack.levels.first,
+       let styles = intro.stylesRoot(for: first),
+       loadNxlv(first.url, stylesDirectory: styles,
+                catalogueIdentity: .init(engine: .neolemmix, packID: intro.pack.id, levelID: first.levelID),
+                packName: intro.pack.title, expectedSourceRevision: first.sourceRevision) {
+      return
+    }
+    let preferred = nonFanQuestDataSetIndex(for: .lemmings)
     let candidates = [preferred].compactMap { $0 } + dataSets.indices.filter { $0 != preferred }
     for index in candidates where !dataSets[index].set.campaign.levels.isEmpty {
       gamePicker.selectItem(at: index)
@@ -1949,6 +1970,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     handoverRetry = nil
     let wasSequenceActive = sequenceIsActive
     saveRunCheckpoint(immediately: true)
+    weeklyPlaying = nil
     sequenceLaunchRunID = nil
     setSequencePlayingIdentity(nil)
     GameScreen.shared.dismissAll()
@@ -1968,6 +1990,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     window.contentView = classicContent ?? plainRoot
     window.resizeIncrements = NSSize(width: 1, height: 1)
     window.minSize = NSSize(width: 900, height: 620)
+    if waitingForWeeklyActivity {
+      Task { [weak self] in self?.openWaitingWeeklyActivity() }
+    }
     window.title = AppDistribution.name
     window.makeFirstResponder(playfield)
     applyAudioSettings()
@@ -2707,7 +2732,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       return left == right ? lhs.offset < rhs.offset : left < right
     }
     dataSets = loaded.map { ($0.set, $0.directory) }
-    if AppDistribution.isStore,
+    if AppDistribution.isStore, NeoLemmixStarter.root() == nil,
       let starter = GameStarterContent.directory(),
       let dataSet = try? GameStarterContent.dataSet(in: starter) {
       dataSets.insert((dataSet, starter), at: 0)
@@ -2730,8 +2755,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
         withTitle: "\(GameStarterContent.isStarter(directory: entry.directory) ? GameStarterContent.displayName : entry.set.name) (\(entry.set.campaign.levels.count))")
     }
     guard !dataSets.isEmpty else {
-      showLibraryWithoutClassicData(
-        L10n.text("No Lemmings data found. \(problems.first ?? "")"))
+      let status = AppDistribution.isStore && NeoLemmixStarter.root() != nil
+        ? "" : L10n.text("No Lemmings data found. \(problems.first ?? "")")
+      showLibraryWithoutClassicData(status)
       return
     }
     gamePicker.selectItem(at: 0)
@@ -2977,7 +3003,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       effects.play(.actionRejected)
       return
     }
-    let recordsCampaignProgress = sequencePlayingIdentity == nil && isUnlocked
+    let recordsCampaignProgress = weeklyPlaying == nil && sequencePlayingIdentity == nil && isUnlocked
     classicSelectionRecordsCampaignProgress = recordsCampaignProgress
     for (rankIndex, rank) in current.ranks.enumerated() {
       if let position = rank.levelIndices.firstIndex(of: target) {
@@ -7263,7 +7289,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       case .sequence: return .resumeSequence
       case .playlist: return nil
       }
-    case .startJourney: return .fullQuest
+    case .startJourney: return shouldOfferNeoStarter ? .neoStarter : .fullQuest
     case .none: return nil
     }
   }
@@ -7324,10 +7350,17 @@ let achievementProgressKey = "ClassicAchievementProgress"
     GameScreen.shared.present(page, owner: window, focus: restore)
   }
 
+  private var shouldOfferNeoStarter: Bool {
+    AppDistribution.isStore && !GameMenuLogo.usesRestoredArtwork && NeoLemmixStarter.root() != nil
+  }
+
   private func playMenuItems() -> [HomeMenuItem] {
     let store = try? playlistStore()
     let journey = store?.resumableLearningJourney(hotSeatID: ArcadeStore.shared.hotSeatID)?.run
     var items = [HomeMenuItem(title: MobileHomeArt.journeyAction(run: journey).title.uppercased(), action: .fullQuest)]
+    if shouldOfferNeoStarter {
+      items.append(HomeMenuItem(title: L10n.text("Play Introduction"), action: .neoStarter))
+    }
     let savedSequence = store?.resumableRun(hotSeatID: ArcadeStore.shared.hotSeatID)?.run
     let recovery = menuRecovery.flatMap {
       $0.hotSeatID == ArcadeStore.shared.hotSeatID && $0.profileID == ArcadeStore.shared.playingProfileID ? $0 : nil
@@ -7857,7 +7890,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     catalogueIdentity: LevelCatalogueIdentity? = nil,
     packName: String? = nil,
     sequenceIdentity: LevelCatalogueIdentity? = nil,
-    expectedSourceRevision: String? = nil
+    expectedSourceRevision: String? = nil,
+    weeklyRound: WeeklyRescue.Round? = nil
   ) -> Bool {
     // A NeoLemmix level draws every piece from a style pack, so the styles
     // directory must be known before the level can render.
@@ -7922,6 +7956,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         browserPlayingIdentity = catalogueIdentity; browserResume = nil
       }
       prepareLibrary(preservingMusic: false, resumeMusic: false)
+      weeklyPlaying = weeklyRound
       flow = nil
       loadedFlowProgressKey = nil
       activeTitle = nil
@@ -8035,18 +8070,19 @@ let achievementProgressKey = "ClassicAchievementProgress"
         ?? "level-\(picker.indexOfSelectedItem)"
     }
     let rules = new is ClassicSession ? "classic-dos-v1" : "neolemmix-v1"
-    let conditions = TrolleyConditions(gameID: gameID, packID: packID, levelID: stableID, levelFingerprint: fingerprint,
+    let conditions = weeklyPlaying?.puzzle.conditions ?? TrolleyConditions(gameID: gameID, packID: packID, levelID: stableID, levelFingerprint: fingerprint,
         rulesetVersion: rules, physicsMode: rules, population: new.total, rescueRequirement: new.required,
         startingSkills: TrolleyCapture.skills(new.skills), timeLimitSeconds: new.remainingSeconds.map(Double.init))
     if let classic = new as? ClassicSession {
       ArcadeStore.shared.prepareSolutionTarget(initial: classic.initialSimulation, conditions: conditions,
           resources: GameResources.resourceURL, buildVersion: TrolleyCapture.buildVersion)
     }
-    arcadeLevel = ArcadeLevel(id: gameID + ":" + stableID,
+    arcadeLevel = ArcadeLevel(id: conditions.gameID + ":" + conditions.levelID,
         title: currentNxlvURL?.deletingPathExtension().lastPathComponent ?? artworkLevel?.title ?? L10n.text("Lemmings"),
-        game: currentNxlvURL != nil ? (currentNeoPackName ?? L10n.text("NeoLemmix"))
+        game: weeklyPlaying != nil ? L10n.text("Weekly Rescue")
+          : currentNxlvURL != nil ? (currentNeoPackName ?? L10n.text("NeoLemmix"))
           : fanPlaying ? L10n.text("Fan levels") : activeTitle?.displayName ?? campaign?.name ?? L10n.text("Lemmings"),
-        rules: rules, total: new.total, required: new.required, conditions: conditions)
+        rules: conditions.rulesetVersion, total: new.total, required: new.required, conditions: conditions)
     if let classic = new as? ClassicSession {
       playfield.hotSeatGhosts = ArcadeStore.shared.hotSeatGhosts(initial: .classic(classic.initialSimulation),
         level: arcadeLevel, playerID: arcadeProfileID, sessionID: arcadeHotSeatID)
@@ -8139,7 +8175,12 @@ let achievementProgressKey = "ClassicAchievementProgress"
     arcadeProfileID = ArcadeStore.shared.playingProfileID
     arcadeHotSeatID = ArcadeStore.shared.hotSeatID
     refreshTurnDisplay()
-    guard dataSets.indices.contains(gamePicker.indexOfSelectedItem) else { return }
+    guard dataSets.indices.contains(gamePicker.indexOfSelectedItem) else {
+      campaign = nil
+      flow = ClassicGameFlow(ranks: [])
+      loadedFlowProgressKey = nil
+      return
+    }
     let entry = dataSets[gamePicker.indexOfSelectedItem]
     var restored = ClassicGameFlow(campaign: entry.set.campaign)
     if let data = savedClassicProgressData(for: entry),
@@ -8384,6 +8425,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func advancePhase() {
     if currentNxlvURL != nil {
       guard phase == .results else { return }
+      if let round = weeklyPlaying { startWeeklyRescue(round); return }
       if sequencePlayingIdentity != nil, session?.didWin != true { retry(); return }
       if continuePlayingSequenceIfNeeded() { return }
       if let next = nextNeoPackIdentity { startBrowserLevel(next) }
@@ -8411,6 +8453,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
         if (try? playlistStore().resumableLearningJourney(hotSeatID: ArcadeStore.shared.hotSeatID)) != nil {
           resumeHomeSequence(journeyOnly: true)
         } else { openLevelBrowser(family: nil, showsJourney: true) }
+      case .neoStarter:
+        playFirstLevel()
       case .collections:
         presentLevelCollections()
       case .play:
@@ -9716,7 +9760,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private var extraSkillAvailable: Bool {
-    phase == .playing && session?.isComplete == false && playfield.precisionStatus.extraSkills > 0
+    weeklyPlaying == nil && phase == .playing && session?.isComplete == false && playfield.precisionStatus.extraSkills > 0
       && ArcadeStore.shared.records.extraSkillSpent(attemptID: arcadeRunID, profileID: arcadeProfileID) == nil
       && session.map { session in session.skills.indices.contains { session.canGrantExtraSkill(at: $0) } } == true
   }
@@ -9785,6 +9829,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func retry() {
+    if let round = weeklyPlaying { startWeeklyRescue(round); return }
     let keepsLearningMusic = isLearningJourneyActive
     if !keepsLearningMusic { brakeMusicForRetry() }
     defer { if !keepsLearningMusic { releaseMusicAfterRetry() } }
@@ -9869,6 +9914,22 @@ let achievementProgressKey = "ClassicAchievementProgress"
         })
       return
     }
+    if let round = weeklyPlaying {
+      let canInvite = AppleWeeklyRescue.canInvite && GameCenterScores.shared.weeklyFriends(for: round) != nil
+      let invite: (String, () -> Void)? = canInvite ? (L10n.text("Challenge a Friend"), {
+        _ = Task { await AppleWeeklyRescue.invite() }
+      }) : nil
+      ArcadeWindow.shared.showResult(arcadeReport, owner: window,
+        retry: { [weak self] in self?.retryWeeklyRescue(round) },
+        next: { [weak self] in self?.retryWeeklyRescue(round) },
+        replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
+        continueTitle: L10n.text("Retry"), background: playfield.levelImage,
+        rewardVolume: effects.muted ? 0 : effects.volume,
+        sideAction: invite,
+        menuTitle: L10n.text("Weekly Rescue"),
+        menu: { [weak self] in self?.returnFromWeeklyRescue() })
+      return
+    }
     let hasNext = currentNxlvURL != nil ? nextNeoPackIdentity != nil : fanPlaying ? fanQueueIndex + 1 < fanQueue.count
       : flow.map { $0.currentNumber < ($0.currentRank?.levelIndices.count ?? 0) } ?? false
     ArcadeWindow.shared.showResult(arcadeReport, owner: window, retry: { [weak self] in self?.retry() },
@@ -9944,7 +10005,86 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   /// Community: the worldwide total above the leaderboards.
   @objc private func showCommunity() {
-    playfield.onLeaderboards?()
+    guard GameCenterScores.shared.weeklyRound() != nil else { playfield.onLeaderboards?(); return }
+    let page = GameMenuPage(title: L10n.text("Community"))
+    let weekly = page.addListAction(L10n.text("Weekly Rescue"), at: 0) { [weak self] in self?.showWeeklyRescue() }
+    page.addListAction(L10n.text("Leaderboards"), at: 1) { [weak self] in self?.playfield.onLeaderboards?() }
+    page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+    GameScreen.shared.present(page, owner: window, focus: weekly)
+  }
+
+  private func openWaitingWeeklyActivity() {
+    guard waitingForWeeklyActivity, !preparingLaunch, firstProfilePage == nil, !sequelIsActive,
+          flow?.screen == .title, GameCenterScores.shared.weeklyRound() != nil else { return }
+    waitingForWeeklyActivity = false
+    showWeeklyRescue()
+  }
+
+  private func showWeeklyRescue() {
+    let service = GameCenterScores.shared
+    guard let round = service.weeklyRound() else { return }
+    let store = ArcadeStore.shared
+    let profile = store.playingProfileID
+    let initial = WeeklyRescueArt.page(round: round, service: service,
+      history: store.records.trolley, profileID: profile)
+    let page = GameMenuPage(title: initial.title, subtitle: initial.subtitle)
+    page.setStatistics(initial.details)
+    let play = page.addPrimaryAction(L10n.text("Play")) { [weak self] in self?.startWeeklyRescue(round) }
+    let connect = page.addSecondaryAction(L10n.text("Connect Game Center")) { [weak self] in
+      guard let self, let config = service.configuration else { return }
+      service.connect(profileID: profile, window: self.window, boardID: config.starsID,
+                      history: store.records.trolley) { [weak service] in
+        service?.refreshWeekly()
+      }
+    }
+    let invite = page.addSecondaryAction(L10n.text("Challenge a Friend"), at: 1) {
+      Task { await AppleWeeklyRescue.invite() }
+    }
+    connect.isHidden = service.account != nil
+    invite.isHidden = !AppleWeeklyRescue.canInvite || service.weeklyFriends(for: round) == nil
+    page.onBack = { [weak page] in
+      service.onWeeklyChange = nil
+      if let page { GameScreen.shared.dismiss(page) }
+    }
+    service.onWeeklyChange = { [weak page, weak connect, weak invite] in
+      guard let page, GameScreen.shared.contains(page) else { return }
+      let current = WeeklyRescueArt.page(round: round, service: service,
+        history: store.records.trolley, profileID: profile)
+      page.setStatistics(current.details)
+      connect?.isHidden = service.account != nil
+      invite?.isHidden = !AppleWeeklyRescue.canInvite || service.weeklyFriends(for: round) == nil
+      page.needsLayout = true
+    }
+    GameScreen.shared.present(page, owner: window, focus: play)
+    service.refreshWeekly()
+  }
+
+  private func startWeeklyRescue(_ round: WeeklyRescue.Round) {
+    guard round.contains(Date()) else { returnFromWeeklyRescue(); return }
+    guard !ArcadeStore.shared.hotSeatIsActive else {
+      GameScreen.shared.message(L10n.text("Weekly Rescue"), detail: L10n.text("Return to solo to play."))
+      return
+    }
+    guard canLeaveCurrentAttempt() else { return }
+    let puzzle = round.puzzle
+    guard let level = puzzle.source, let styles = puzzle.stylesRoot else { return }
+    let identity = LevelCatalogueIdentity(engine: .neolemmix, packID: puzzle.conditions.packID, levelID: level.levelID)
+    ArcadeWindow.shared.close()
+    guard loadNxlv(level.url, stylesDirectory: styles, catalogueIdentity: identity,
+                   packName: L10n.text("Weekly Rescue"), expectedSourceRevision: level.sourceRevision, weeklyRound: round) else {
+      GameScreen.shared.message(L10n.text("Weekly Rescue"), detail: L10n.text("Matching game data unavailable"))
+      return
+    }
+  }
+
+  private func retryWeeklyRescue(_ round: WeeklyRescue.Round) {
+    startWeeklyRescue(round)
+  }
+
+  private func returnFromWeeklyRescue() {
+    ArcadeWindow.shared.close()
+    returnToLibrary()
+    showWeeklyRescue()
   }
 
   /// Profile groups career actions separately from actions for all players.

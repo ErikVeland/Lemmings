@@ -53,7 +53,7 @@ extension MobileLibraryViewController {
         case let .resume(candidate):
             candidate.actionID == "journey" ? journey : resume.first { $0.id == candidate.actionID }
         case .startJourney: journey
-        case .none: nil
+        case .none: firstPlayerStarterRoot == nil ? nil : .init("neoStarter", L10n.text("Play Introduction"))
         }
         return HomeContinuations(journey: journey, resume: resume, continueAction: continueAction)
     }
@@ -86,6 +86,9 @@ extension MobileLibraryViewController {
         case "play" where route == .home: navigate(.play)
         case "playBack": navigate(.home)
         case "profile": navigate(.progress)
+        case "neoStarter":
+            guard let starter = firstPlayerStarterRoot else { return false }
+            openNeoLemmix(starterRoot: starter)
         default: return false
         }
         return true

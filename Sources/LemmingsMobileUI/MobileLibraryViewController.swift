@@ -24,11 +24,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     required init?(coder: NSCoder) { nil }
 
     enum Route: Equatable {
-        case home, play, about, support, family(MobileFamily), fanGroup([String]), levelCatalogue, levels, settings, settingsGroup(MobileSettingsGroup), language, controllerMappings, playInsights, soundtrack, data
+        case home, play, support, family(MobileFamily), fanGroup([String]), levelCatalogue, levels, settings, settingsGroup(MobileSettingsGroup), language, controllerMappings, playInsights, soundtrack, data
         case firstPlayer, whatsNew, effectsWelcome, telemetryConsent, insightsToken, insightsClear, familiarNames
         case about, aboutForums, developerTip
         case levelDetails
-        case journey, progression, techniques, rankings
+        case journey, progression, techniques, rankings, weeklyRescue
         case collections, creatorSpotlights, shortGames, l2Practice, playlists, playlist(UUID), addToPlaylist, players, cloudSaves, shuffleAll, hotSeat, hotSeats, progress, profileStatistics, progressPlayer(String), progressLevel(String, String?), records, achievements, recordLevel(String), recordHint(String)
     }
     #if os(tvOS)
@@ -140,7 +140,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         store?.resolvedDataDirectory(for: .lemmings3) != nil
     }
     var hasNeoLemmixData: Bool {
-        store?.resolvedDataDirectory(for: .neoLemmix) != nil
+        neoLemmixDirectory != nil
+    }
+    private var neoLemmixDirectory: URL? {
+        store?.resolvedDataDirectory(for: .neoLemmix)
+            ?? (configuration == .ultimateLemmix ? NeoLemmixStarter.root() : nil)
     }
     private var selectedImportKind: MobileGameDataKind = .classic
     private var importingResources = false
@@ -256,6 +260,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var loading = false
     private var preparingLevel = false
     var preparingCloudLevel: Bool { preparingLevel }
+    var weeklyActivityListener: AnyObject?
+    var waitingForWeeklyActivity = false
+    var weeklyTemporaryFolder: URL?
     var game: MobileGameViewController?
     #if os(iOS)
     /// The Desk Clock over the menu. The library stays underneath, paused.
@@ -468,7 +475,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             let configured = try MobileContentStore()
             store = configured
             checkpointStore = MobileCheckpointStore(url: configured.checkpointURL)
-            if route == .firstPlayer, firstPlayerPack != nil { rebuild() } else { reloadLibrary() }
+            if route == .firstPlayer, firstPlayerStarterRoot != nil || firstPlayerPack != nil { rebuild() }
+            else { reloadLibrary() }
         } catch { notice = error.localizedDescription; rebuild() }
         measureMobileFanPacks()
         AnonymousTelemetry.shared.recordActiveDay()
@@ -482,6 +490,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
         cloudProgress.onImported = { [weak self] in self?.rebuild() }
         #endif
+        registerWeeklyActivity()
         configureLibraryCloud()
         arcadeStore.onProgressChanged = { [weak self] in
             self?.libraryCloud.requestSync()
@@ -656,6 +665,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if isImportingGameAssets { startGameAssetImportIntro() }
         syncPages()
         if game == nil { becomeFirstResponder() }
+        openWaitingWeeklyActivity()
         #if os(iOS)
         cloudProgress.requestSync()
         #endif
@@ -1107,9 +1117,6 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = MobileHomeArt.playPage(journey: routes.journey, resume: routes.resume,
                 families: gameFamilyActions(), collectionsAvailable: catalogue != nil, subtitle: subtitle)
             canvas.preview = nil
-        case .about:
-            canvas.page = MobileInformationArt.about(version: mobileVersion)
-            canvas.preview = nil
         case .support:
             if MobileResourceAccess.isStore && previousRoute != .about {
                 canvas.page = supportPurchases.page
@@ -1199,6 +1206,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = progressionPage(subtitle: subtitle); canvas.preview = nil
         case .techniques:
             canvas.page = techniquePage(subtitle: subtitle); canvas.preview = nil
+        case .weeklyRescue:
+            canvas.page = weeklyRescuePage()
+            canvas.preview = nil
         case .rankings:
             canvas.page = rankingsPage(subtitle: subtitle); canvas.preview = nil
         case .whatsNew:
@@ -1457,6 +1467,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
     }
     func handle(_ id: String) {
+        if handleWeeklyRescue(id) { return }
         if confirmingGameAssetLicence {
             guard id == "gameAssets.cancel" || id == "gameAssets.agree" else { return }
             confirmingGameAssetLicence = false
@@ -1969,14 +1980,18 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }
         }
     }
-    private func openNeoLemmix(at requestedIndex: Int? = nil,
-                               checkpoint: MobileCheckpointEnvelope? = nil) {
-        guard let directory = store?.resolvedDataDirectory(for: .neoLemmix) else {
+    func openNeoLemmix(at requestedIndex: Int? = nil, checkpoint: MobileCheckpointEnvelope? = nil,
+                       starterRoot: URL? = nil) {
+        guard let directory = starterRoot ?? neoLemmixDirectory else {
             navigate(.data)
             return
         }
         let progressStorage = storage
-        openLibrary({ try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage) }) { [self] opened in
+        let bundledStarter = configuration == .ultimateLemmix && directory != NeoLemmixStarter.root()
+            ? NeoLemmixStarter.source() : nil
+        openLibrary({
+            try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage, bundledStarter: bundledStarter)
+        }) { [self] opened in
             guard let loaded = opened as? NeoLemmixMobileLibrary else { navigate(.data); return }
             let restoredIndex = checkpoint.flatMap { saved in
                 loaded.levels.indices.first { index in
@@ -1994,15 +2009,21 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             currentPack = nil
             activeRun = nil
             levelsBackRoute = .home
-            selectedIndex = restoredIndex ?? requestedIndex ?? loaded.currentLevelIndex
+            let firstStarter = starterRoot.flatMap { _ in loaded.firstStarterIndex }
+            selectedIndex = restoredIndex ?? firstStarter ?? requestedIndex ?? loaded.currentLevelIndex
             selectedPreview = nil
             browserShown = false
             let progressStorage = storage
             previewLoader = MobileMenuPreviewLoader {
-                try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage)
+                try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage, bundledStarter: bundledStarter)
             }
-            if requestedIndex == nil, checkpoint == nil {
+            if requestedIndex == nil, checkpoint == nil, starterRoot == nil {
                 openLevelCatalogue(back: .home)
+                return
+            }
+            if let firstStarter {
+                if route != .firstPlayer { navigate(.levels) }
+                startLevel(firstStarter, checkpoint: nil)
                 return
             }
             navigate(.levels)
@@ -2117,12 +2138,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     private func restoreResources(
-        downloadingGameAssets: Bool = false,
         _ install: @escaping @MainActor (OwnedResourceLibrary) async throws -> OwnedResourceLibrary.Installation
     ) {
         guard !restoringResources, game == nil, let resources = MobileResourceAccess.library else { return }
         restoringResources = true
-        if downloadingGameAssets { gameAssetProgress = .downloading(0) }
         libraryTask?.cancel(); libraryTask = nil; libraryGeneration = UUID()
         stopMenuPreviews(); previewGeneration = UUID()
         homeBackdropTask?.cancel(); homeBackdropTask = nil; homeBackdropKey = nil
@@ -2621,6 +2640,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                     if action == .easyPuzzles { self.startEasyPuzzles() }
                     if action == .library, self.route == .levels { self.selectLevel(self.selectedIndex) }
                     self.loadCheckpoint(); self.rebuild(); self.presentCloudAuthentication()
+                    self.openWaitingWeeklyActivity()
                     self.syncMenuMusic()
                     self.measureMobileFanPacks()
                     #if os(iOS)

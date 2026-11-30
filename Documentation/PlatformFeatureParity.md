@@ -1,5 +1,32 @@
 # Cross-platform feature parity
 
+## NeoLemmix starter pack
+
+Ultimate Lemmix starts fresh Store installs in IchoTolot’s NeoLemmix
+Introduction Pack on Mac, iPhone, iPad, Duo and Apple TV. Its 120 levels and
+styles come from the pinned Store resource profile. Original Lemmings data is
+optional. The normal NeoLemmix catalogue keeps the pack available after an
+import. Existing NeoLemmix checkpoints use their original pack and level IDs.
+A legacy starter checkpoint needs the original starter resources.
+
+The isolated runtime check opens all 120 levels and resolves their styles.
+Store-installed first play, controller input, and save and reopen on physical
+devices still need acceptance.
+
+## Game Center and Weekly Rescue
+
+Rankings and solo progress share the GameKit sign-in handler. Local history
+submits only under its bound Game Center account. Guests and a replacement
+account can browse.
+
+Weekly Rescue uses one recurring board. The opening rotation uses four
+Introduction Pack puzzles with a fewest-skills score. Both attempt timestamps
+must fall inside the same UTC week. Practice stays available without sign-in.
+Mac and iOS can open Apple’s challenge composer on supported OS versions.
+Apple TV can play and view ranks through the game’s own screen. Live scores
+and invite handover require Apple service acceptance. The opening rotation
+uses NeoLemmix.
+
 ## Cloud saves after reinstall
 
 The shared library can restore a returning player during first-player setup
@@ -55,18 +82,6 @@ iPad and Apple TV app bundles. The shared interface gives Duo, Classic,
 NeoLemmix, Lemmings 2 and Lemmings 3 the same draft and English fallback.
 Fluent-speaker review and physical-device acceptance remain open.
 
-## Creator Spotlight · 30 November 2026
-
-Ultimate Lemmings exposes the same [monthly archive](LevelCollections.md#creator-spotlight)
-on Mac, iPhone, iPad, Duo and Apple TV. Each issue opens the original Classic
-fan levels through the platform's collection browser. The level preview credits
-its original pack. Normal fan level records and checkpoints apply. A level
-needs its exact source archive. Each older issue remains in the catalogue.
-
-The initial issues use Classic fan packs. The existing Classic, Lemmings 2,
-Lemmings 3 and supported NeoLemmix library routes remain available. Physical
-mobile and Apple TV acceptance remains open.
-
 ## Starter playlists · 26 November 2026
 
 Mac, iPhone, iPad, Duo and Apple TV show starter collections and tiny journeys
@@ -83,7 +98,6 @@ Holiday Fun levels, tiny journey launch and reopening the saved queue. The iOS
 and tvOS SDK checks cover both product configurations. Physical touch and Siri
 Remote acceptance still need device checks.
 
-## Menu spacing and scope · 26 November 2026
 ## Creator Spotlight · 30 November 2026
 
 Both products use the same monthly archive and original pack credits. Mac,
