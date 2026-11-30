@@ -13,8 +13,11 @@ public enum MobileBookHomeArt {
         for index in page.rows.indices where page.rows[index].id == "neolemmix" {
             page.rows[index].title = page.rows[index].title.replacingOccurrences(of: " Preview", with: "\nPreview")
         }
-        // What's New and Settings sit in the corners, so the logo keeps equal margins and stays centred.
-        var heading = CGRect(x: left.minX + 62, y: 22, width: left.width - 124, height: 56)
+        let about = page.footer.contains(where: { $0.id == "whatsNew" })
+            ? nil : page.footer.first(where: { $0.id == "about" })
+        let aboutWidth = about.map { GameFrontEnd.homeAboutWidth($0, available: leftWidth) } ?? 0
+        let leadingInset = max(62, aboutWidth + padding + 8)
+        var heading = CGRect(x: left.minX + leadingInset, y: 22, width: left.width - leadingInset - 62, height: 56)
         let libraryHeading = CGRect(x: right.minX + padding, y: 22, width: rightWidth - 52, height: 56)
         var subtitle = CGRect(x: left.minX + padding, y: heading.maxY + 6, width: leftWidth,
                               height: max(GameTextLayout.height(L10n.text("Loading..."), width: leftWidth),
@@ -23,7 +26,8 @@ public enum MobileBookHomeArt {
         var turnInitials = CGRect(x: left.minX + padding, y: subtitle.maxY + 4,
             width: leftWidth, height: showsTurnAtTop ? 22 : 0)
         var leftStart = (showsTurnAtTop ? turnInitials.maxY : subtitle.maxY) + 12
-        let headerIDs: Set<String> = ["settings", "whatsNew"]
+        var headerIDs: Set<String> = ["settings", "whatsNew"]
+        if about != nil { headerIDs.insert("about") }
         let footer = page.orderedFooter.filter { !headerIDs.contains($0.id) }
         let footerHeight = max(44, footer.map { GameTextLayout.height($0.title, width: leftWidth - 24) + 8 }.max() ?? 44)
         func isLibrary(_ action: GameFrontEnd.Action) -> Bool {
@@ -83,7 +87,7 @@ public enum MobileBookHomeArt {
         }
         let header = page.orderedFooter.filter { headerIDs.contains($0.id) }.map { action in
             GameFrontEnd.Target(action: action, frame: CGRect(x: action.id == "settings" ? right.maxX - 56 : left.minX + padding,
-                y: 22, width: 44, height: 44))
+                y: 22, width: action.id == "about" ? aboutWidth : 44, height: 44))
         }
         let targets = (leading.targets + footerTargets + trailing.targets + header).sorted {
             let a = $0.frame.midX >= right.minX ? 1 : 0

@@ -298,6 +298,34 @@ final class DeviceMenuLayoutTests: XCTestCase {
         }
     }
 
+    func testHomeAboutSitsInHeaderWithoutOverlappingLogoOrSettings() throws {
+        let page = MobileHomeArt.page(continueAction: .init("resume", "Resume Journey (13/200)"),
+            initials: "ALICE v BOB", nextPlayerIndex: 0, showsAbout: true)
+        let sizes = [CGSize(width: 320, height: 568), CGSize(width: 390, height: 720),
+                     CGSize(width: 744, height: 422), CGSize(width: 820, height: 1000)]
+        let layouts: [(GameFrontEnd.Layout, CGFloat)] = sizes.flatMap { size in
+            [false, true].map { boxed in
+                (GameFrontEnd.layout(page, width: size.width, minimumHeight: size.height, boxedHome: boxed), size.height)
+            }
+        } + [(GameFrontEnd.layout(page, width: 650, minimumHeight: 760, bookHomePanes: [
+            CGRect(x: 0, y: 0, width: 317, height: 760),
+            CGRect(x: 333, y: 0, width: 317, height: 760)
+        ]), CGFloat(760))]
+        for (layout, viewportHeight) in layouts {
+            let target = try XCTUnwrap(layout.targets.first { $0.action.id == "about" })
+            XCTAssertTrue(target.action.enabled)
+            XCTAssertGreaterThanOrEqual(target.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(target.frame.height, 44)
+            XCTAssertLessThanOrEqual(target.frame.maxY, viewportHeight, "About must be in the initial viewport")
+            XCTAssertFalse(target.frame.intersects(layout.heading))
+            XCTAssertFalse(layout.targets.filter { $0.action.id != "about" }.contains {
+                $0.frame.intersects(target.frame)
+            })
+            XCTAssertEqual(layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)), "about")
+        }
+        XCTAssertFalse(MobileHomeArt.page(continueAction: nil, initials: "").footer.contains { $0.id == "about" })
+    }
+
     func testBookHomeUsesBothListsAndRetainsEveryAction() {
         let families = (0..<6).map { GameFrontEnd.Action("family.\($0)", "Classic Lemmings 0/120") }
             + [.init("l2", "Lemmings 2", gameLogo: .lemmings2), .init("l3", "Lemmings 3", gameLogo: .lemmings3)]

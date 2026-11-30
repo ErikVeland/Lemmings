@@ -107,13 +107,13 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
         }
     }
 
-    @MainActor func testAboutSectionsAndReleaseNavigationRemainReachableAfterRotation() {
+    @MainActor func testHomeAboutIsVisibleWithoutScrollingAndKeepsMacCredits() {
         let device = XCUIDevice.shared
         let originalOrientation = device.orientation
         let app = XCUIApplication()
         defer {
             app.terminate()
-            device.orientation = originalOrientation
+            device.orientation = originalOrientation == .unknown ? .portrait : originalOrientation
         }
         device.orientation = .portrait
         app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
@@ -121,36 +121,27 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-FirstLaunchProfileCompleteV1", "YES"]
         app.launch()
 
-        let settings = app.buttons["menu.settings"]
+        let about = app.buttons["menu.about"]
         let welcomeAction = app.buttons.matching(NSPredicate(
             format: "identifier == %@ AND label IN %@", "navigation.back", ["Continue", "Not now"]
         )).firstMatch
         let mainMenu = app.buttons["navigation.home"]
         for _ in 0..<4 {
-            let ready = NSPredicate { _, _ in settings.exists || welcomeAction.exists || mainMenu.exists }
+            let ready = NSPredicate { _, _ in about.exists || welcomeAction.exists || mainMenu.exists }
             guard XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ready, object: app)], timeout: 15) == .completed else {
                 XCTFail("Startup must expose the main menu or a welcome action")
                 return
             }
-            if settings.exists { break }
+            if about.exists { break }
             if welcomeAction.exists { welcomeAction.tap() }
             else { mainMenu.tap() }
         }
-        guard settings.waitForExistence(timeout: 5) else {
-            XCTFail("Settings must be reachable before opening About")
+        guard about.waitForExistence(timeout: 5), about.isHittable else {
+            XCTFail("About must be visible and tappable on Home without scrolling or opening Settings")
             return
         }
-        settings.tap()
-        let about = app.buttons["menu.about"]
-        guard about.waitForExistence(timeout: 5) else {
-            XCTFail("Settings must offer About")
-            return
-        }
-        for _ in 0..<6 where !about.isHittable { app.swipeUp() }
-        guard about.isHittable else {
-            XCTFail("About must have a reachable input target")
-            return
-        }
+        XCTAssertGreaterThanOrEqual(about.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(about.frame.height, 44)
         about.tap()
 
         func selectSection(_ section: String) -> Bool {
@@ -210,7 +201,7 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
         }
         app.buttons["navigation.back"].tap()
         XCTAssertFalse(app.buttons["aboutSection.overview"].exists)
-        XCTAssertTrue(about.waitForExistence(timeout: 5), "Back must return to the originating Settings page")
+        XCTAssertTrue(about.waitForExistence(timeout: 5), "Back must return to Home when About was opened from Home")
     }
 
     @MainActor func testLemmings3DirectionPickerHasReachableAccessibleTargets() {
@@ -283,7 +274,8 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
     @MainActor func testLemmings3DirectionPickerCancelsAfterRotation() {
         let device = XCUIDevice.shared
         let originalOrientation = device.orientation
-        defer { device.orientation = originalOrientation }
+        defer { device.orientation = originalOrientation == .unknown ? .portrait : originalOrientation }
+        device.orientation = .portrait
 
         let app = XCUIApplication()
         app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
@@ -292,7 +284,14 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
 
         let up = app.buttons["game.l3.direction.up"]
         XCTAssertTrue(up.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch
+        let rotated = NSPredicate { _, _ in window.frame.width > window.frame.height }
+        XCTAssertFalse(rotated.evaluate(with: window), "Fixture must begin in portrait")
         device.orientation = .landscapeLeft
+        guard XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: rotated, object: window)], timeout: 5) == .completed else {
+            XCTFail("The simulator never rotated the game window")
+            return
+        }
         XCTAssertFalse(up.waitForExistence(timeout: 2), "A layout change must close a picker anchored to the old playfield")
     }
 }
