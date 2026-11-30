@@ -7,6 +7,7 @@ import UIKit
 
 extension MobileLibraryViewController {
     func registerWeeklyActivity() {
+        #if compiler(>=6.2)
         if #available(iOS 26, tvOS 26, *), configuration == .ultimateLemmix {
             weeklyActivityListener = WeeklyRescueActivityListener { [weak self] in
                 guard let self else { return false }
@@ -15,6 +16,7 @@ extension MobileLibraryViewController {
                 return true
             }
         }
+        #endif
     }
 
     func openWaitingWeeklyActivity() {

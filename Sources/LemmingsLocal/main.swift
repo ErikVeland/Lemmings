@@ -907,6 +907,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
                                           name: L10n.languageDidChange, object: nil)
     buildInterface()
     startCloudProgress()
+    #if compiler(>=6.2)
     if #available(macOS 26, *), AppDistribution.isStore {
       weeklyActivityListener = WeeklyRescueActivityListener { [weak self] in
         guard let self else { return false }
@@ -915,6 +916,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         return true
       }
     }
+    #endif
     AnonymousTelemetry.shared.onCountsChanged = { [weak self] in self?.homeSavedCountsChanged() }
     AnonymousTelemetry.shared.onSharingChanged = { HostedRankings.shared.countSharingChanged() }
     HostedRankings.shared.countSharingChanged()
