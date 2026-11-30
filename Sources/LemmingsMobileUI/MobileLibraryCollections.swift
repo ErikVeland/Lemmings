@@ -18,7 +18,7 @@ extension MobileLibraryViewController {
     }
 
     func collectionsPage(subtitle: String) -> GameFrontEnd.Page {
-        let rows: [GameFrontEnd.Action] = [
+        var rows: [GameFrontEnd.Action] = [
             .init("playlists", L10n.text("Playlists")),
             .init("favourites", L10n.text("Favourites  \(favourites.entries.count)"), enabled: !favourites.entries.isEmpty),
             .init("recents", L10n.text("Recently played  \(recents.entries.count)"), enabled: !recents.entries.isEmpty),
@@ -26,11 +26,20 @@ extension MobileLibraryViewController {
             .init("progression", L10n.text("Progression playlists")),
             .init("shuffleAll", L10n.text("Shuffle all"), enabled: catalogue?.packs(in: .fan).isEmpty == false),
         ]
+        if !CreatorSpotlight.published().isEmpty {
+            rows.insert(.init("creatorSpotlights", L10n.text("Creator Spotlight")), at: 1)
+        }
         var footer = [GameFrontEnd.Action("home", L10n.text("Back"))]
         if let run = playlists.run {
             footer.append(.init("runResume", L10n.text("Resume \(run.name)  \(run.position + 1)/\(run.entries.count)"), primary: true))
         }
         return .init(title: L10n.text("Collections"), subtitle: subtitle, rows: rows, footer: footer)
+    }
+
+    func creatorSpotlightsPage(subtitle: String) -> GameFrontEnd.Page {
+        .init(title: L10n.text("Creator Spotlight"), subtitle: subtitle,
+              rows: CreatorSpotlight.published().map { .init("spotlight.\($0.month)", $0.title, enabled: !loading) },
+              footer: [.init("collections", L10n.text("Back"))])
     }
 
     func playlistsPage(subtitle: String) -> GameFrontEnd.Page {
@@ -118,6 +127,16 @@ extension MobileLibraryViewController {
     func handleCollections(_ id: String) -> Bool {
         switch id {
         case "collections": navigate(.collections)
+        case "creatorSpotlights":
+            navigate(.creatorSpotlights)
+        case _ where id.hasPrefix("spotlight."):
+            guard route == .creatorSpotlights, !loading,
+                  let month = Int(id.dropFirst("spotlight.".count)),
+                  let issue = CreatorSpotlight.published().first(where: { $0.month == month }) else { return true }
+            let entries = issue.levels.map {
+                MobileFavourites.Entry(pack: $0.packID, level: $0.key, sourceFingerprint: $0.archiveSHA256)
+            }
+            openList(entries, name: issue.title, back: .creatorSpotlights, singleRank: L10n.text("Level"))
         case "shortGames": openShortGames()
         case "shortPlay": playShortGame()
         case "players": navigate(.players)
@@ -274,7 +293,7 @@ extension MobileLibraryViewController {
     /// Opens a list of levels from any packs as the current library.
     func openList(_ entries: [MobileFavourites.Entry], name: String, back: Route, run: MobilePlaylistRun? = nil, position: Int = 0,
                   checkpoint: MobileCheckpointEnvelope? = nil, startImmediately: Bool = false,
-                  restoringMatchingCheckpoint: Bool = false) {
+                  restoringMatchingCheckpoint: Bool = false, singleRank: String? = nil) {
         if let run, Lemmings2ShortPlayMobileLibrary.matches(entries) {
             openTribesShortRun(run, back: back, position: position, checkpoint: checkpoint, startImmediately: startImmediately)
             return
@@ -284,14 +303,18 @@ extension MobileLibraryViewController {
         let lazy = run != nil || (entries.count > 100 && entries.allSatisfy { $0.title != nil })
         let ports = catalogue.portsRoot, fan = listFanFolders(for: run, catalogue: catalogue)
         openLibrary({
-            MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy)
+            MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy, singleRank: singleRank)
         }) { [self] opened in
-            guard let list = opened as? MobileListLibrary, !list.levels.isEmpty else { rebuild(); return }
+            guard let list = opened as? MobileListLibrary, !list.levels.isEmpty else {
+                if back == .creatorSpotlights { notice = L10n.text("Matching game data unavailable") }
+                rebuild()
+                return
+            }
             library = list
             currentPack = nil
             activeRun = run
             previewLoader = MobileMenuPreviewLoader {
-                MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy)
+                MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy, singleRank: singleRank)
             }
             selectedIndex = min(position, list.levels.count - 1)
             selectedPreview = nil

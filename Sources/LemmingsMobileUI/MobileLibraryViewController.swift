@@ -29,7 +29,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case about, aboutForums, developerTip
         case levelDetails
         case journey, progression, techniques, rankings
-        case collections, shortGames, l2Practice, playlists, playlist(UUID), addToPlaylist, players, cloudSaves, shuffleAll, hotSeat, hotSeats, progress, profileStatistics, progressPlayer(String), progressLevel(String, String?), records, achievements, recordLevel(String), recordHint(String)
+        case collections, creatorSpotlights, shortGames, l2Practice, playlists, playlist(UUID), addToPlaylist, players, cloudSaves, shuffleAll, hotSeat, hotSeats, progress, profileStatistics, progressPlayer(String), progressLevel(String, String?), records, achievements, recordLevel(String), recordHint(String)
     }
     #if os(tvOS)
     override var preferredFocusEnvironments: [any UIFocusEnvironment] {
@@ -1205,6 +1205,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = shuffleAllPage(subtitle: subtitle); canvas.preview = nil
         case .collections:
             canvas.page = collectionsPage(subtitle: subtitle); canvas.preview = nil
+        case .creatorSpotlights:
+            canvas.page = creatorSpotlightsPage(subtitle: subtitle); canvas.preview = nil
         case .playlists:
             canvas.page = playlistsPage(subtitle: subtitle); canvas.preview = nil
         case let .playlist(id):

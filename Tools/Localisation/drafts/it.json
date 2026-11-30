@@ -1,4 +1,5 @@
 {
+  "Click a neighbouring level to browse the collection.": "Fai clic su un livello vicino per sfogliare la raccolta.",
   "\n\nKeep {0} available for later.": "\n\nTieni {0} a disposizione per dopo.",
   "\n\nRelease rate in this example:\n": "\n\nFrequenza di uscita in questo esempio:\n",
   "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.": "\n\nQueste modifiche influiscono sulla distanza tra i lemming. Anche il tempismo conta. Metti in pausa a ogni segnale e controlla lavoratore e direzione.",
@@ -689,6 +690,7 @@
   "Create": "Crea",
   "Create / View": "Crea / Visualizza",
   "Create profile": "Crea profilo",
+  "Creator Spotlight": "Autori in primo piano",
   "Crisp retina-class 2× graphics, high-res fonts, Mac UI panel, and festive Xmas sprites.": "Grafiche nitide di classe Retina 2×, caratteri ad alta risoluzione, pannello UI Mac e sprite natalizi.",
   "Cross / A": "Croce / A",
   "Crowd spacing": "Distanza tra i lemming",
