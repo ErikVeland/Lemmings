@@ -10,7 +10,7 @@
       "buildScript": "Scripts/build-ultimate-lemmix-local.sh"
     },
     "ios": {
-      "build": 119,
+      "build": 120,
       "bundleIdentifier": "academy.glasscode.ultimatelemmix",
       "project": "Apps/UltimateLemmixIOS/UltimateLemmixIOS.xcodeproj",
       "scheme": "UltimateLemmixIOS",
@@ -30,6 +30,6 @@
       }
     }
   },
-  "version": "2.8.1",
+  "version": "2.8.2",
   "releaseBranch": "release/ultimate-lemmix"
 }
