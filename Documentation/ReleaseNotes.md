@@ -9,12 +9,12 @@ The iOS and tvOS build numbers record the last Ultimate Lemmings mobile candidat
 
 ## Latest published Mac release
 
-[Mac 2.8.1 build 117](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8.1)
-has full and slim notarised downloads for Intel and Apple silicon.
+Mac 2.9 build 118 has full and slim notarised downloads for Intel and Apple
+silicon. [Download 2.9](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9)
 
-[2.8 build 116](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8) remains available.
-
-[2.7.5 build 114](https://github.com/ErikVeland/Lemmings/releases/tag/v2.7.5) is also available.
+Earlier Mac releases include [2.8.1 build 117](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8.1),
+[2.8 build 116](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8) and
+[2.7.5 build 114](https://github.com/ErikVeland/Lemmings/releases/tag/v2.7.5).
 
 ## Earlier notes
 

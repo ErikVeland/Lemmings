@@ -1,0 +1,67 @@
+{
+  "product": "Ultimate Lemmings",
+  "version": "2.9",
+  "build": 118,
+  "sourceCommit": "728b405d0f52d37b5df0a43e4f5b4f11bb518dce",
+  "release": "https://github.com/ErikVeland/Lemmings/releases/tag/v2.9",
+  "publishedUTC": "2026-11-30T17:59:42Z",
+  "sparkleFeed": "https://raw.githubusercontent.com/ErikVeland/Lemmings/main/appcast.xml",
+  "sparkleFeedCommit": "e389e4788ea4c589310ba92b46861ffc66c60133",
+  "notarisation": {
+    "full": "1c67d133-69dd-4703-8f3b-e525f52eaf58",
+    "slim": "cca5f6b2-ab18-4ad6-8912-4fe9bd35d6f8"
+  },
+  "assets": [
+    {
+      "name": "UltimateLemmings-2.9-build118-slim.zip",
+      "bytes": 292336713,
+      "sha256": "ea843bcd657180521fcd1306d5b5d172e6bf8e1b6e5345982e9c3ed02941706b"
+    },
+    {
+      "name": "UltimateLemmings-2.9-build118.zip",
+      "bytes": 2076407623,
+      "sha256": "cc396430b41610abd75bbe2a82d18b7094793ac62123cd1f92c87e98cfa44fb8"
+    },
+    {
+      "name": "UltimateLemmings-build118-from113.delta",
+      "bytes": 48409654,
+      "sha256": "451ecd12868a7041a60beb66cf19168873eb7c67477cdcf0448f9b7ca8bd4818"
+    },
+    {
+      "name": "UltimateLemmings-build118-from114.delta",
+      "bytes": 44331954,
+      "sha256": "b250de83470d96016b2975ac4cf99e3c9cb5ce8216add8c4fcc4dbd30dbd3460"
+    },
+    {
+      "name": "UltimateLemmings-build118-from115.delta",
+      "bytes": 46582082,
+      "sha256": "3ee22151740cd0841009cc1ac9f14430ec3cc93e8ea1d1f502dd79f887f04a78"
+    },
+    {
+      "name": "UltimateLemmings-build118-from116.delta",
+      "bytes": 41418694,
+      "sha256": "1d5888bc6a8bb2968599660032f849823765f874eb76aae66157ea5f86892706"
+    },
+    {
+      "name": "UltimateLemmings-build118-from117.delta",
+      "bytes": 41425562,
+      "sha256": "a020e8bcd09a35ed43abf708c575b89a9e07f9424b453a3d3c7bc0c182422fa7"
+    }
+  ],
+  "checks": {
+    "engineChanges": true,
+    "affectedEngine": "Lemmings 2",
+    "engineVerification": "The affected runtime regressions, 120 recorded completions and 70 carryover replays passed. The rescue proof audit covered 562 levels and revalidated 350 hints.",
+    "releaseSuitesAndLaunchChecks": "Broad integration suites and interactive launch checks were skipped after the affected engine checks.",
+    "passed": [
+      "Universal arm64 and x86_64 app",
+      "Developer ID signing, notarisation and Gatekeeper for both archives",
+      "Release notes and localisation gates",
+      "Five signed Sparkle deltas from builds 113 through 117",
+      "Build 117 delta application and reconstructed Developer ID signature",
+      "GitHub asset sizes and SHA-256 digests",
+      "Live Sparkle update feed"
+    ],
+    "physicalDevices": "Duo touch and pose changes, VoiceOver and Siri Remote input remain open."
+  }
+}
