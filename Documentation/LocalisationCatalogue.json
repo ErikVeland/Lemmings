@@ -82,7 +82,7 @@
   " — Import needed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2125"
+      "Sources/LemmingsLocal/main.swift:2127"
     ]
   },
   "#{0} > #{1} of {2}": {
@@ -121,7 +121,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileExtraSkillArt.swift:8",
-      "Sources/LemmingsLocal/main.swift:9800"
+      "Sources/LemmingsLocal/main.swift:9802"
     ]
   },
   "+1 {0}. Bonus skill used.": {
@@ -199,7 +199,7 @@
   "5 levels": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5347"
+      "Sources/LemmingsLocal/main.swift:5349"
     ]
   },
   "< Level": {
@@ -397,8 +397,8 @@
   "A fan level pack changed or could not be read.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5477",
-      "Sources/LemmingsLocal/main.swift:6304"
+      "Sources/LemmingsLocal/main.swift:5479",
+      "Sources/LemmingsLocal/main.swift:6306"
     ]
   },
   "A fictional play style centred on care for each lemming. Humanism places human welfare and agency at the centre of ethics.": {
@@ -644,7 +644,7 @@
   "A styles directory is needed to draw NeoLemmix levels.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7902"
+      "Sources/LemmingsLocal/main.swift:7904"
     ]
   },
   "A successful rescue through a documented unusual route.": {
@@ -838,7 +838,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileAboutArt.swift:27",
-      "Sources/LemmingsLocal/main.swift:1109"
+      "Sources/LemmingsLocal/main.swift:1111"
     ]
   },
   "Above and beyond": {
@@ -874,7 +874,7 @@
   "Access was not saved. Select this file or folder again after restarting.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2519"
+      "Sources/LemmingsLocal/main.swift:2521"
     ]
   },
   "Accessibility": {
@@ -886,7 +886,7 @@
   "Achievement unlocked: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9039"
+      "Sources/LemmingsLocal/main.swift:9041"
     ]
   },
   "Achievements": {
@@ -900,7 +900,7 @@
       "Sources/LemmingsLocal/ArcadeWindow.swift:611",
       "Sources/LemmingsLocal/ArcadeWindow.swift:986",
       "Sources/LemmingsLocal/TrolleyResultView.swift:115",
-      "Sources/LemmingsLocal/main.swift:10094"
+      "Sources/LemmingsLocal/main.swift:10096"
     ]
   },
   "Achievements across all levels. {0}": {
@@ -918,7 +918,7 @@
   "Achievements…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1205"
+      "Sources/LemmingsLocal/main.swift:1207"
     ]
   },
   "Across all recorded levels": {
@@ -1006,25 +1006,25 @@
   "Add": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4103"
+      "Sources/LemmingsLocal/main.swift:4105"
     ]
   },
   "Add Fan Level Folder…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1150"
+      "Sources/LemmingsLocal/main.swift:1152"
     ]
   },
   "Add Game…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1149"
+      "Sources/LemmingsLocal/main.swift:1151"
     ]
   },
   "Add NeoLemmix Packs…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1151"
+      "Sources/LemmingsLocal/main.swift:1153"
     ]
   },
   "Add a fireball, shockwave, smoke and flash to nuclear explosions. HDR displays add brightness. Requires HD effects.": {
@@ -1036,13 +1036,13 @@
   "Add a game folder to play.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1092"
+      "Sources/LemmingsLocal/main.swift:1094"
     ]
   },
   "Add a game folder, or open a .nxlv level.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2695"
+      "Sources/LemmingsLocal/main.swift:2697"
     ]
   },
   "Add favourite": {
@@ -1058,7 +1058,7 @@
   "Add level": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5163"
+      "Sources/LemmingsLocal/main.swift:5165"
     ]
   },
   "Add player": {
@@ -1071,7 +1071,7 @@
   "Add to playlist": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4648",
+      "Sources/LemmingsLocal/main.swift:4650",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:121"
     ]
   },
@@ -1085,7 +1085,7 @@
   "Added to {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4678"
+      "Sources/LemmingsLocal/main.swift:4680"
     ]
   },
   "Adjust Classic pixel width with Monitor or Television.": {
@@ -1231,7 +1231,7 @@
   "All eligible fan levels - {0} from {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6285"
+      "Sources/LemmingsLocal/main.swift:6287"
     ]
   },
   "All extra soundtracks": {
@@ -1251,7 +1251,7 @@
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:986",
       "Sources/LemmingsLocal/TrolleyResultView.swift:115",
-      "Sources/LemmingsLocal/main.swift:4050",
+      "Sources/LemmingsLocal/main.swift:4052",
       "Sources/NxlvKit/CatalogueLevelFilter.swift:8"
     ]
   },
@@ -1265,7 +1265,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileCareerArt.swift:211",
-      "Sources/LemmingsLocal/main.swift:10096"
+      "Sources/LemmingsLocal/main.swift:10098"
     ]
   },
   "All players · Solo · Hot Seat": {
@@ -1295,14 +1295,14 @@
   "Already at the start of the history.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10745"
+      "Sources/LemmingsLocal/main.swift:10747"
     ]
   },
   "Already in playlist": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4680",
-      "Sources/LemmingsLocal/main.swift:6014"
+      "Sources/LemmingsLocal/main.swift:4682",
+      "Sources/LemmingsLocal/main.swift:6016"
     ]
   },
   "Also featuring from the Kingdom of Psygnosis": {
@@ -1352,7 +1352,7 @@
   "Amiga sound effects: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9269"
+      "Sources/LemmingsLocal/main.swift:9271"
     ]
   },
   "An ERASE terrain piece also uses NO_OVERWRITE and cannot erase existing terrain.": {
@@ -1430,7 +1430,7 @@
   "Analysing available levels": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4966"
+      "Sources/LemmingsLocal/main.swift:4968"
     ]
   },
   "Ancient but still": {
@@ -1491,8 +1491,8 @@
   "Another puzzle": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5424",
-      "Sources/LemmingsLocal/main.swift:9902",
+      "Sources/LemmingsLocal/main.swift:5426",
+      "Sources/LemmingsLocal/main.swift:9904",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1638",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1928"
     ]
@@ -1658,8 +1658,8 @@
   "Assigned music unavailable: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9435",
-      "Sources/LemmingsLocal/main.swift:9511"
+      "Sources/LemmingsLocal/main.swift:9437",
+      "Sources/LemmingsLocal/main.swift:9513"
     ]
   },
   "Assignment changes a worker from an active skill to another action.": {
@@ -1711,7 +1711,7 @@
   "Audio": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1223",
+      "Sources/LemmingsLocal/main.swift:1225",
       "Sources/LemmingsMobileCore/MobileSettings.swift:162",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:228",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:231"
@@ -1726,14 +1726,14 @@
   "Audio unavailable: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2378",
-      "Sources/LemmingsLocal/main.swift:2383",
+      "Sources/LemmingsLocal/main.swift:2380",
       "Sources/LemmingsLocal/main.swift:2385",
       "Sources/LemmingsLocal/main.swift:2387",
-      "Sources/LemmingsLocal/main.swift:9176",
-      "Sources/LemmingsLocal/main.swift:9180",
-      "Sources/LemmingsLocal/main.swift:9500",
-      "Sources/LemmingsLocal/main.swift:9556"
+      "Sources/LemmingsLocal/main.swift:2389",
+      "Sources/LemmingsLocal/main.swift:9178",
+      "Sources/LemmingsLocal/main.swift:9182",
+      "Sources/LemmingsLocal/main.swift:9502",
+      "Sources/LemmingsLocal/main.swift:9558"
     ]
   },
   "Availability": {
@@ -1858,13 +1858,13 @@
   "BEST": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8655"
+      "Sources/LemmingsLocal/main.swift:8657"
     ]
   },
   "BETA": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2067"
+      "Sources/LemmingsLocal/main.swift:2069"
     ]
   },
   "BEYOND THE DARKNESS TO A NEW LAND": {
@@ -2071,7 +2071,7 @@
       "Sources/LemmingsMobileUI/MobileSettingsPages.swift:53",
       "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:42",
       "Sources/LemmingsMobileUI/MobileTVFileTransfer.swift:143",
-      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:41",
+      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:43",
       "Sources/LemmingsMobileUI/TVGameImportViewController.swift:45",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:150"
     ]
@@ -2358,7 +2358,7 @@
       "Sources/LemmingsLocal/GameplayPresentation.swift:423",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:397",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:438",
-      "Sources/LemmingsLocal/main.swift:10365"
+      "Sources/LemmingsLocal/main.swift:10367"
     ]
   },
   "Bonus skill ({0})": {
@@ -2366,7 +2366,7 @@
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:399",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:440",
-      "Sources/LemmingsLocal/main.swift:9770"
+      "Sources/LemmingsLocal/main.swift:9772"
     ]
   },
   "Bonus skill earned": {
@@ -2380,7 +2380,7 @@
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1338",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1739",
-      "Sources/LemmingsLocal/main.swift:9796"
+      "Sources/LemmingsLocal/main.swift:9798"
     ]
   },
   "Bonus skill used": {
@@ -2390,7 +2390,7 @@
       "Sources/LemmingsLocal/GameplayPresentation.swift:446",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:398",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:439",
-      "Sources/LemmingsLocal/main.swift:9769",
+      "Sources/LemmingsLocal/main.swift:9771",
       "Sources/LemmingsMobileCore/MobilePauseSummary.swift:66",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1884",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1885",
@@ -2481,8 +2481,8 @@
   "Browse levels": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3867",
-      "Sources/LemmingsLocal/main.swift:5854"
+      "Sources/LemmingsLocal/main.swift:3869",
+      "Sources/LemmingsLocal/main.swift:5856"
     ]
   },
   "Builder": {
@@ -2637,15 +2637,15 @@
   "CLICK OR PRESS ENTER FOR THE GAME LIBRARY": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8332"
+      "Sources/LemmingsLocal/main.swift:8334"
     ]
   },
   "CLICK OR PRESS ENTER TO CONTINUE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8308",
-      "Sources/LemmingsLocal/main.swift:8318",
-      "Sources/LemmingsLocal/main.swift:8329"
+      "Sources/LemmingsLocal/main.swift:8310",
+      "Sources/LemmingsLocal/main.swift:8320",
+      "Sources/LemmingsLocal/main.swift:8331"
     ]
   },
   "CLIMB": {
@@ -2696,7 +2696,7 @@
   "COMMUNITY": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7308"
+      "Sources/LemmingsLocal/main.swift:7310"
     ]
   },
   "COMPLETE": {
@@ -2704,13 +2704,13 @@
     "references": [
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1102",
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:980",
-      "Sources/LemmingsLocal/main.swift:2066"
+      "Sources/LemmingsLocal/main.swift:2068"
     ]
   },
   "COMPLETE — press N": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9064"
+      "Sources/LemmingsLocal/main.swift:9066"
     ]
   },
   "CONTROLS HELP": {
@@ -2742,7 +2742,7 @@
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:481",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:516",
       "Sources/LemmingsLocal/SolutionReplay.swift:259",
-      "Sources/LemmingsLocal/main.swift:10429",
+      "Sources/LemmingsLocal/main.swift:10431",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:108",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:198",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:209"
@@ -2828,7 +2828,7 @@
   "Cannot add NeoLemmix packs": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7813"
+      "Sources/LemmingsLocal/main.swift:7815"
     ]
   },
   "Cannot create sequel artwork.": {
@@ -2853,19 +2853,19 @@
   "Cannot open Lemmings 2": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1776"
+      "Sources/LemmingsLocal/main.swift:1778"
     ]
   },
   "Cannot open Lemmings 3": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1845"
+      "Sources/LemmingsLocal/main.swift:1847"
     ]
   },
   "Cannot open {0}: {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2083"
+      "Sources/LemmingsLocal/main.swift:2085"
     ]
   },
   "Cannot read directory '{0}'.": {
@@ -2890,13 +2890,13 @@
   "Cannot restore assets": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2431"
+      "Sources/LemmingsLocal/main.swift:2433"
     ]
   },
   "Cannot restore run": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6462",
+      "Sources/LemmingsLocal/main.swift:6464",
       "Sources/LemmingsLocal/main.swift:695",
       "Sources/LemmingsLocal/main.swift:699",
       "Sources/LemmingsLocal/main.swift:702"
@@ -2999,8 +2999,8 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/WeeklyRescueArt.swift:26",
-      "Sources/LemmingsLocal/main.swift:10040",
-      "Sources/LemmingsLocal/main.swift:9919",
+      "Sources/LemmingsLocal/main.swift:10042",
+      "Sources/LemmingsLocal/main.swift:9921",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1919"
     ]
   },
@@ -3013,7 +3013,7 @@
   "Change Hot Seat players?": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10225"
+      "Sources/LemmingsLocal/main.swift:10227"
     ]
   },
   "Change artwork every level": {
@@ -3056,7 +3056,7 @@
   "Changed - replace or remove  {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5059"
+      "Sources/LemmingsLocal/main.swift:5061"
     ]
   },
   "Charmed": {
@@ -3074,7 +3074,7 @@
   "Check for Updates…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1114"
+      "Sources/LemmingsLocal/main.swift:1116"
     ]
   },
   "Check for new packs": {
@@ -3147,13 +3147,13 @@
   "Choose Music Folder…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1224"
+      "Sources/LemmingsLocal/main.swift:1226"
     ]
   },
   "Choose Sound Effects…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1225"
+      "Sources/LemmingsLocal/main.swift:1227"
     ]
   },
   "Choose Ultimate Lemmings.app or a prepared asset folder.": {
@@ -3171,19 +3171,19 @@
   "Choose a Macintosh Lemmings disk image.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9232"
+      "Sources/LemmingsLocal/main.swift:9234"
     ]
   },
   "Choose a NeoLemmix level file.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7773"
+      "Sources/LemmingsLocal/main.swift:7775"
     ]
   },
   "Choose a NeoLemmix pack, or the 'levels' directory that contains packs.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7785"
+      "Sources/LemmingsLocal/main.swift:7787"
     ]
   },
   "Choose a button, then choose what it does during play.": {
@@ -3201,13 +3201,13 @@
   "Choose a different level.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6014"
+      "Sources/LemmingsLocal/main.swift:6016"
     ]
   },
   "Choose a folder of ProTracker .mod files.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9213"
+      "Sources/LemmingsLocal/main.swift:9215"
     ]
   },
   "Choose a game": {
@@ -3221,7 +3221,7 @@
   "Choose a pack": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5850"
+      "Sources/LemmingsLocal/main.swift:5852"
     ]
   },
   "Choose a player-owned game folder": {
@@ -3233,7 +3233,7 @@
   "Choose a rating": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8271"
+      "Sources/LemmingsLocal/main.swift:8273"
     ]
   },
   "Choose a second player": {
@@ -3251,7 +3251,7 @@
   "Choose a technique": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4920"
+      "Sources/LemmingsLocal/main.swift:4922"
     ]
   },
   "Choose an action, then click a lemming. Walker turns or releases a blocker.": {
@@ -3269,25 +3269,25 @@
   "Choose and order levels": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4780"
+      "Sources/LemmingsLocal/main.swift:4782"
     ]
   },
   "Choose another game or resume your journey.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5390"
+      "Sources/LemmingsLocal/main.swift:5392"
     ]
   },
   "Choose another level or open Playlists to change the order.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4680"
+      "Sources/LemmingsLocal/main.swift:4682"
     ]
   },
   "Choose at least two players for Hot Seat.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5754"
+      "Sources/LemmingsLocal/main.swift:5756"
     ]
   },
   "Choose at least two players, then try again.": {
@@ -3346,7 +3346,7 @@
   "Choose one extra use of a level skill. Earn one per ten distinct three-star levels without rewind or bonus skills. (⌘E)": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9774"
+      "Sources/LemmingsLocal/main.swift:9776"
     ]
   },
   "Choose one extra use of a level skill. One per attempt. (⌘E)": {
@@ -3358,8 +3358,8 @@
   "Choose one level pack": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4785",
-      "Sources/LemmingsLocal/main.swift:6021"
+      "Sources/LemmingsLocal/main.swift:4787",
+      "Sources/LemmingsLocal/main.swift:6023"
     ]
   },
   "Choose player": {
@@ -3371,7 +3371,7 @@
   "Choose pool": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4733"
+      "Sources/LemmingsLocal/main.swift:4735"
     ]
   },
   "Choose practice level": {
@@ -3395,7 +3395,7 @@
   "Choose rank": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10432"
+      "Sources/LemmingsLocal/main.swift:10434"
     ]
   },
   "Choose speed": {
@@ -3413,7 +3413,7 @@
   "Choose the NeoLemmix 'styles' directory.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7901"
+      "Sources/LemmingsLocal/main.swift:7903"
     ]
   },
   "Choose the colour palette for Classic artwork.": {
@@ -3425,13 +3425,13 @@
   "Choose the directory holding LEVEL000.DAT and MAIN.DAT.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2490"
+      "Sources/LemmingsLocal/main.swift:2492"
     ]
   },
   "Choose the folder holding the level packs.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7460"
+      "Sources/LemmingsLocal/main.swift:7462"
     ]
   },
   "Choose the gameplay action for each controller button. Menu navigation keeps the standard bindings.": {
@@ -3443,7 +3443,7 @@
   "Choose the matching NeoLemmix 'styles' directory.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7801"
+      "Sources/LemmingsLocal/main.swift:7803"
     ]
   },
   "Choose the physical controller button to change.": {
@@ -3887,7 +3887,7 @@
   "Click or press Enter to try again": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8309"
+      "Sources/LemmingsLocal/main.swift:8311"
     ]
   },
   "Click speed to toggle. Hold to boost; release to return. Arrows apply the selected speed immediately.": {
@@ -3960,7 +3960,7 @@
   "Cloud Saves…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1209"
+      "Sources/LemmingsLocal/main.swift:1211"
     ]
   },
   "Cloud player edits conflict.": {
@@ -3979,7 +3979,7 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:19",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:207",
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:131",
-      "Sources/LemmingsLocal/main.swift:10097"
+      "Sources/LemmingsLocal/main.swift:10099"
     ]
   },
   "Cloud saves paused": {
@@ -4020,17 +4020,17 @@
       "Sources/LemmingsGameArt/MobileHomeArt.swift:102",
       "Sources/LemmingsLocal/PlayfieldView.swift:1209",
       "Sources/LemmingsLocal/PlayfieldView.swift:347",
-      "Sources/LemmingsLocal/main.swift:3785",
-      "Sources/LemmingsLocal/main.swift:3882",
-      "Sources/LemmingsLocal/main.swift:4284",
-      "Sources/LemmingsLocal/main.swift:4716",
+      "Sources/LemmingsLocal/main.swift:3787",
+      "Sources/LemmingsLocal/main.swift:3884",
+      "Sources/LemmingsLocal/main.swift:4286",
+      "Sources/LemmingsLocal/main.swift:4718",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:36"
     ]
   },
   "Collections unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4335"
+      "Sources/LemmingsLocal/main.swift:4337"
     ]
   },
   "Collector": {
@@ -4055,7 +4055,7 @@
   "Come back to these": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5606"
+      "Sources/LemmingsLocal/main.swift:5608"
     ]
   },
   "Command": {
@@ -4095,8 +4095,8 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:110",
       "Sources/LemmingsGameArt/MobileHomeArt.swift:50",
       "Sources/LemmingsLocal/ResultCelebrationView.swift:305",
-      "Sources/LemmingsLocal/main.swift:10009",
-      "Sources/LemmingsLocal/main.swift:1198"
+      "Sources/LemmingsLocal/main.swift:10011",
+      "Sources/LemmingsLocal/main.swift:1200"
     ]
   },
   "Community bridge before the next official level.": {
@@ -4146,14 +4146,14 @@
   "Complete the preceding level or choose an available level.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6822"
+      "Sources/LemmingsLocal/main.swift:6824"
     ]
   },
   "Complete the preceding level, or enable Unlock all Classic levels in Settings.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2167",
-      "Sources/LemmingsLocal/main.swift:6835"
+      "Sources/LemmingsLocal/main.swift:2169",
+      "Sources/LemmingsLocal/main.swift:6837"
     ]
   },
   "Completed levels {0}": {
@@ -4211,7 +4211,7 @@
     "references": [
       "Sources/LemmingsGameArt/WeeklyRescueArt.swift:23",
       "Sources/LemmingsLocal/GameCenterScores.swift:135",
-      "Sources/LemmingsLocal/main.swift:10033"
+      "Sources/LemmingsLocal/main.swift:10035"
     ]
   },
   "Connect Game Center to compare worldwide.": {
@@ -4283,7 +4283,7 @@
       "Sources/LemmingsLocal/MusicLibraryWindow.swift:131",
       "Sources/LemmingsLocal/PlayfieldView.swift:278",
       "Sources/LemmingsLocal/ReleaseWelcome.swift:60",
-      "Sources/LemmingsLocal/main.swift:9938",
+      "Sources/LemmingsLocal/main.swift:9940",
       "Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:31",
       "Sources/LemmingsMobileUI/MobileSettingsPages.swift:136",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:247"
@@ -4298,7 +4298,7 @@
   "Continue or start level": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10433"
+      "Sources/LemmingsLocal/main.swift:10435"
     ]
   },
   "Continues making the smaller portion.": {
@@ -4401,7 +4401,7 @@
   "Could not clear completed checkpoint: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8919"
+      "Sources/LemmingsLocal/main.swift:8921"
     ]
   },
   "Could not forget familiar names. Try again.": {
@@ -4446,7 +4446,7 @@
   "Could not parse {0}.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7926"
+      "Sources/LemmingsLocal/main.swift:7928"
     ]
   },
   "Could not play the ending: {0}": {
@@ -4464,7 +4464,7 @@
   "Could not read every installed fan pack. Check {0} and try again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6243"
+      "Sources/LemmingsLocal/main.swift:6245"
     ]
   },
   "Could not read saved Superzoom uses.": {
@@ -4476,13 +4476,13 @@
   "Could not read {0}.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7922"
+      "Sources/LemmingsLocal/main.swift:7924"
     ]
   },
   "Could not render {0}.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7942"
+      "Sources/LemmingsLocal/main.swift:7944"
     ]
   },
   "Could not rewind this run: {0}": {
@@ -4501,7 +4501,7 @@
   "Could not save completed lesson: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6525"
+      "Sources/LemmingsLocal/main.swift:6527"
     ]
   },
   "Could not save familiar names. Try again.": {
@@ -4514,7 +4514,7 @@
   "Could not save the input route: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8928"
+      "Sources/LemmingsLocal/main.swift:8930"
     ]
   },
   "Could not show the talisman: {0}": {
@@ -4526,7 +4526,7 @@
   "Could not sync journey: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5660"
+      "Sources/LemmingsLocal/main.swift:5662"
     ]
   },
   "Counters": {
@@ -4539,7 +4539,7 @@
   "Counting levels": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7227"
+      "Sources/LemmingsLocal/main.swift:7229"
     ]
   },
   "Counting levels...": {
@@ -4557,8 +4557,8 @@
   "Create": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4732",
-      "Sources/LemmingsLocal/main.swift:6025"
+      "Sources/LemmingsLocal/main.swift:4734",
+      "Sources/LemmingsLocal/main.swift:6027"
     ]
   },
   "Create / View": {
@@ -4578,8 +4578,8 @@
   "Creator Spotlight": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4289",
-      "Sources/LemmingsLocal/main.swift:4296",
+      "Sources/LemmingsLocal/main.swift:4291",
+      "Sources/LemmingsLocal/main.swift:4298",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:30",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:40"
     ]
@@ -4605,7 +4605,7 @@
   "Current level": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10158"
+      "Sources/LemmingsLocal/main.swift:10160"
     ]
   },
   "Current route {0}/{1}": {
@@ -4927,7 +4927,7 @@
     "references": [
       "Sources/LemmingsGameArt/MobileCareerArt.swift:40",
       "Sources/LemmingsLocal/ArcadeWindow.swift:911",
-      "Sources/LemmingsLocal/main.swift:5293",
+      "Sources/LemmingsLocal/main.swift:5295",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:101"
     ]
   },
@@ -4940,8 +4940,8 @@
   "Delete playlist": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5273",
-      "Sources/LemmingsLocal/main.swift:5291"
+      "Sources/LemmingsLocal/main.swift:5275",
+      "Sources/LemmingsLocal/main.swift:5293"
     ]
   },
   "Delete {0}": {
@@ -4953,14 +4953,14 @@
   "Delete {0} and discard its saved runs?": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5288"
+      "Sources/LemmingsLocal/main.swift:5290"
     ]
   },
   "Delete {0}?": {
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:736",
-      "Sources/LemmingsLocal/main.swift:5289"
+      "Sources/LemmingsLocal/main.swift:5291"
     ]
   },
   "Deletes this player's records and saved progress on linked devices.": {
@@ -4983,8 +4983,8 @@
       "Sources/LemmingsLocal/ResultCelebrationView.swift:134",
       "Sources/LemmingsLocal/ResultLayout.swift:70",
       "Sources/LemmingsLocal/SettingsWindow.swift:759",
-      "Sources/LemmingsLocal/main.swift:4108",
-      "Sources/LemmingsLocal/main.swift:4376",
+      "Sources/LemmingsLocal/main.swift:4110",
+      "Sources/LemmingsLocal/main.swift:4378",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:146",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1942",
       "Sources/LemmingsMobileUI/MobileLevelBrowserView.swift:67",
@@ -5015,7 +5015,7 @@
   "Difficulty": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5036"
+      "Sources/LemmingsLocal/main.swift:5038"
     ]
   },
   "Digger": {
@@ -5065,7 +5065,7 @@
   "Discard run": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6509"
+      "Sources/LemmingsLocal/main.swift:6511"
     ]
   },
   "Discard saved run": {
@@ -5123,7 +5123,7 @@
   "Donate…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1236"
+      "Sources/LemmingsLocal/main.swift:1238"
     ]
   },
   "Done": {
@@ -5138,8 +5138,8 @@
   "Done for tonight": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9882",
-      "Sources/LemmingsLocal/main.swift:9904",
+      "Sources/LemmingsLocal/main.swift:9884",
+      "Sources/LemmingsLocal/main.swift:9906",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1923"
     ]
   },
@@ -5316,31 +5316,31 @@
   "ENTER  *  ESC BACK": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7688"
+      "Sources/LemmingsLocal/main.swift:7690"
     ]
   },
   "ENTER FOR THE NEXT LEVEL": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7679"
+      "Sources/LemmingsLocal/main.swift:7681"
     ]
   },
   "ENTER TO GO BACK": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7679"
+      "Sources/LemmingsLocal/main.swift:7681"
     ]
   },
   "ENTER TO RETRY LEVEL": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7677"
+      "Sources/LemmingsLocal/main.swift:7679"
     ]
   },
   "ENTER TO START  *  ESC BACK": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7656"
+      "Sources/LemmingsLocal/main.swift:7658"
     ]
   },
   "ENTRANCE": {
@@ -5414,7 +5414,7 @@
   "Earlier": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5091"
+      "Sources/LemmingsLocal/main.swift:5093"
     ]
   },
   "Earlier actions": {
@@ -5468,14 +5468,14 @@
   "Easy puzzles unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5411",
-      "Sources/LemmingsLocal/main.swift:5415"
+      "Sources/LemmingsLocal/main.swift:5413",
+      "Sources/LemmingsLocal/main.swift:5417"
     ]
   },
   "Edit": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1212"
+      "Sources/LemmingsLocal/main.swift:1214"
     ]
   },
   "Edit player": {
@@ -5526,7 +5526,7 @@
   "Eligible fan levels": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4791"
+      "Sources/LemmingsLocal/main.swift:4793"
     ]
   },
   "Eligible lemming {0} of {1}. Skill: {2}.": {
@@ -5606,7 +5606,7 @@
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:522",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1332",
-      "Sources/LemmingsLocal/main.swift:10300"
+      "Sources/LemmingsLocal/main.swift:10302"
     ]
   },
   "Ending": {
@@ -5718,7 +5718,7 @@
   "Estimate": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5036"
+      "Sources/LemmingsLocal/main.swift:5038"
     ]
   },
   "Estimate from resources and object structure; no validated solution.": {
@@ -5730,7 +5730,7 @@
   "Estimated difficulty": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4776"
+      "Sources/LemmingsLocal/main.swift:4778"
     ]
   },
   "Estimated solution burden": {
@@ -5778,8 +5778,8 @@
   "Every rating is finished.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8328",
-      "Sources/LemmingsLocal/main.swift:8331"
+      "Sources/LemmingsLocal/main.swift:8330",
+      "Sources/LemmingsLocal/main.swift:8333"
     ]
   },
   "Everyone fitted underneath.": {
@@ -5974,7 +5974,7 @@
   "FAILED — press R": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9064"
+      "Sources/LemmingsLocal/main.swift:9066"
     ]
   },
   "FALLER": {
@@ -5995,7 +5995,7 @@
   "FAN LEVELS": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7480"
+      "Sources/LemmingsLocal/main.swift:7482"
     ]
   },
   "FASTEST 100%": {
@@ -6128,7 +6128,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2564",
-      "Sources/LemmingsLocal/main.swift:8927",
+      "Sources/LemmingsLocal/main.swift:8929",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1417"
     ]
   },
@@ -6136,7 +6136,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:139",
-      "Sources/LemmingsLocal/main.swift:3784",
+      "Sources/LemmingsLocal/main.swift:3786",
       "Sources/LemmingsMobileCore/MobileCatalogue.swift:19",
       "Sources/NxlvKit/FanLevelOrganisation.swift:56"
     ]
@@ -6144,14 +6144,14 @@
   "Fan Levels…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1171"
+      "Sources/LemmingsLocal/main.swift:1173"
     ]
   },
   "Fan levels": {
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/TelemetryDashboard.swift:266",
-      "Sources/LemmingsLocal/main.swift:8084",
+      "Sources/LemmingsLocal/main.swift:8086",
       "Sources/NxlvKit/FanLevelOrganisation.swift:32"
     ]
   },
@@ -6246,9 +6246,9 @@
   "Favourites": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4286",
-      "Sources/LemmingsLocal/main.swift:4347",
-      "Sources/LemmingsLocal/main.swift:4356"
+      "Sources/LemmingsLocal/main.swift:4288",
+      "Sources/LemmingsLocal/main.swift:4349",
+      "Sources/LemmingsLocal/main.swift:4358"
     ]
   },
   "Favourites  {0}": {
@@ -6322,7 +6322,7 @@
   "File": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1148"
+      "Sources/LemmingsLocal/main.swift:1150"
     ]
   },
   "Filler": {
@@ -6378,15 +6378,15 @@
   "Finish run": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1756",
-      "Sources/LemmingsLocal/main.swift:1825",
-      "Sources/LemmingsLocal/main.swift:9884"
+      "Sources/LemmingsLocal/main.swift:1758",
+      "Sources/LemmingsLocal/main.swift:1827",
+      "Sources/LemmingsLocal/main.swift:9886"
     ]
   },
   "Finished {0} from {1}.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6563"
+      "Sources/LemmingsLocal/main.swift:6565"
     ]
   },
   "First Shift": {
@@ -6655,8 +6655,8 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:91",
-      "Sources/LemmingsLocal/main.swift:1174",
-      "Sources/LemmingsLocal/main.swift:8324"
+      "Sources/LemmingsLocal/main.swift:1176",
+      "Sources/LemmingsLocal/main.swift:8326"
     ]
   },
   "Game Boy PAPU 4-Channel Audio": {
@@ -6805,8 +6805,8 @@
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:485",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:519",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:520",
-      "Sources/LemmingsLocal/main.swift:10430",
-      "Sources/LemmingsLocal/main.swift:10431",
+      "Sources/LemmingsLocal/main.swift:10432",
+      "Sources/LemmingsLocal/main.swift:10433",
       "Sources/LemmingsMobileCore/MobileSettings.swift:158"
     ]
   },
@@ -6821,7 +6821,7 @@
     "references": [
       "Sources/LemmingsGameArt/GameFrontEnd.swift:506",
       "Sources/LemmingsGameArt/GameFrontEnd.swift:591",
-      "Sources/LemmingsLocal/main.swift:1173"
+      "Sources/LemmingsLocal/main.swift:1175"
     ]
   },
   "General coaching": {
@@ -6833,7 +6833,7 @@
   "Generate a learning sequence": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4775"
+      "Sources/LemmingsLocal/main.swift:4777"
     ]
   },
   "Genesis Mayhem Theme": {
@@ -7069,7 +7069,7 @@
   "HOT SEAT": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7305"
+      "Sources/LemmingsLocal/main.swift:7307"
     ]
   },
   "HOT SEAT WAS NOT SAVED": {
@@ -7081,7 +7081,7 @@
   "HOT SEAT: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7304"
+      "Sources/LemmingsLocal/main.swift:7306"
     ]
   },
   "Hadoken": {
@@ -7338,7 +7338,7 @@
   "Help": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1230"
+      "Sources/LemmingsLocal/main.swift:1232"
     ]
   },
   "Help / extra actions": {
@@ -7484,7 +7484,7 @@
   "Home {0}/{1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9047"
+      "Sources/LemmingsLocal/main.swift:9049"
     ]
   },
   "Hopper": {
@@ -7547,7 +7547,7 @@
   "Hot Seat…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1197"
+      "Sources/LemmingsLocal/main.swift:1199"
     ]
   },
   "Hot seat. {0}. Pass the turn {1}. {2} Number keys add or remove players. N adds a new player. Choose a game continues this shared campaign. New Hot Seat starts from the beginning.": {
@@ -7702,7 +7702,7 @@
   "Import the resource folder again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2432"
+      "Sources/LemmingsLocal/main.swift:2434"
     ]
   },
   "Import your own Classic files to use original artwork.": {
@@ -7851,7 +7851,7 @@
   "Install the official game data for this level, then try again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6714"
+      "Sources/LemmingsLocal/main.swift:6716"
     ]
   },
   "Installed": {
@@ -7895,7 +7895,7 @@
     "references": [
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:999",
       "Sources/LemmingsLocal/GameSession.swift:584",
-      "Sources/LemmingsLocal/main.swift:10407"
+      "Sources/LemmingsLocal/main.swift:10409"
     ]
   },
   "Intro sequence": {
@@ -8525,7 +8525,7 @@
   "JOURNEY {0}/{1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8639"
+      "Sources/LemmingsLocal/main.swift:8641"
     ]
   },
   "JUMP": {
@@ -8603,14 +8603,14 @@
   "Journey not advanced": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5685"
+      "Sources/LemmingsLocal/main.swift:5687"
     ]
   },
   "Journey unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5587",
-      "Sources/LemmingsLocal/main.swift:5600"
+      "Sources/LemmingsLocal/main.swift:5589",
+      "Sources/LemmingsLocal/main.swift:5602"
     ]
   },
   "Joystick": {
@@ -8644,7 +8644,7 @@
   "KNOWN": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8655"
+      "Sources/LemmingsLocal/main.swift:8657"
     ]
   },
   "Karl Popper - The Falsifier": {
@@ -8792,7 +8792,7 @@
   "Keyboard commands…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1232"
+      "Sources/LemmingsLocal/main.swift:1234"
     ]
   },
   "Keyboard overlay. The level is paused. Escape closes the overlay.": {
@@ -9188,7 +9188,7 @@
       "Sources/LemmingsLocal/ResultCelebrationView.swift:356",
       "Sources/LemmingsLocal/ResultCelebrationView.swift:361",
       "Sources/LemmingsLocal/TrolleyResultView.swift:55",
-      "Sources/LemmingsLocal/main.swift:7264"
+      "Sources/LemmingsLocal/main.swift:7266"
     ]
   },
   "LEMMING": {
@@ -9210,7 +9210,7 @@
       "Sources/LemmingsLocal/PlayfieldView.swift:1326",
       "Sources/LemmingsLocal/PlayfieldView.swift:1419",
       "Sources/LemmingsLocal/PlayfieldView.swift:296",
-      "Sources/LemmingsLocal/main.swift:8232",
+      "Sources/LemmingsLocal/main.swift:8234",
       "Sources/LemmingsLocal/main.swift:882"
     ]
   },
@@ -9242,7 +9242,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/ResultCelebrationView.swift:74",
-      "Sources/LemmingsLocal/main.swift:7681"
+      "Sources/LemmingsLocal/main.swift:7683"
     ]
   },
   "LEVEL COMPLETE\n{0} SAVED": {
@@ -9297,14 +9297,14 @@
   "LEVEL {0} OF {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7651"
+      "Sources/LemmingsLocal/main.swift:7653"
     ]
   },
   "LEVEL {0}/{1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8641",
-      "Sources/LemmingsLocal/main.swift:8644"
+      "Sources/LemmingsLocal/main.swift:8643",
+      "Sources/LemmingsLocal/main.swift:8646"
     ]
   },
   "LEVELS WITH THE MOST FAILED OR UNFINISHED STARTS": {
@@ -9427,7 +9427,7 @@
   "Later": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5107"
+      "Sources/LemmingsLocal/main.swift:5109"
     ]
   },
   "Later actions": {
@@ -9453,7 +9453,7 @@
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:611",
       "Sources/LemmingsLocal/PlayfieldView.swift:346",
-      "Sources/LemmingsLocal/main.swift:10011"
+      "Sources/LemmingsLocal/main.swift:10013"
     ]
   },
   "Leaderboards. This Mac. {0}. {1}": {
@@ -9504,7 +9504,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:853",
-      "Sources/LemmingsLocal/main.swift:10200"
+      "Sources/LemmingsLocal/main.swift:10202"
     ]
   },
   "Leave a tip": {
@@ -9591,10 +9591,10 @@
       "Sources/LemmingsLocal/ReplayWindow.swift:153",
       "Sources/LemmingsLocal/ReplayWindow.swift:17",
       "Sources/LemmingsLocal/SettingsWindow.swift:760",
-      "Sources/LemmingsLocal/main.swift:8081",
-      "Sources/LemmingsLocal/main.swift:8084",
-      "Sources/LemmingsLocal/main.swift:8102",
-      "Sources/LemmingsLocal/main.swift:8209",
+      "Sources/LemmingsLocal/main.swift:8083",
+      "Sources/LemmingsLocal/main.swift:8086",
+      "Sources/LemmingsLocal/main.swift:8104",
+      "Sources/LemmingsLocal/main.swift:8211",
       "Sources/LemmingsMobileUI/MobileMenuCanvas.swift:19",
       "Sources/LemmingsMobileUI/MobileTVBootstrap.swift:51",
       "Sources/LemmingsTVCore/TVLibrarySource.swift:14",
@@ -9646,7 +9646,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:289",
-      "Sources/LemmingsLocal/main.swift:1769"
+      "Sources/LemmingsLocal/main.swift:1771"
     ]
   },
   "Lemmings 2. {0} selected. {1}. {2} {3} {4} released, {5} saved. {6}. {7}. {8}": {
@@ -9735,8 +9735,8 @@
       "Sources/LemmingsGameArt/MobilePauseArt.swift:33",
       "Sources/LemmingsLocal/GamePauseMenu.swift:53",
       "Sources/LemmingsLocal/TelemetryDashboard.swift:264",
-      "Sources/LemmingsLocal/main.swift:1179",
-      "Sources/LemmingsLocal/main.swift:8398",
+      "Sources/LemmingsLocal/main.swift:1181",
+      "Sources/LemmingsLocal/main.swift:8400",
       "Sources/LemmingsMobileCore/MobileLibrary.swift:25",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:139"
     ]
@@ -9751,14 +9751,14 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/SettingsWindow.swift:381",
-      "Sources/LemmingsLocal/main.swift:3293",
-      "Sources/LemmingsLocal/main.swift:3508"
+      "Sources/LemmingsLocal/main.swift:3295",
+      "Sources/LemmingsLocal/main.swift:3510"
     ]
   },
   "Level Select…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1168"
+      "Sources/LemmingsLocal/main.swift:1170"
     ]
   },
   "Level Skips": {
@@ -9796,7 +9796,7 @@
   "Level complete": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8298",
+      "Sources/LemmingsLocal/main.swift:8300",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:3065",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:254",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:280"
@@ -9811,19 +9811,19 @@
   "Level error: could not create the level image": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3151"
+      "Sources/LemmingsLocal/main.swift:3153"
     ]
   },
   "Level error: missing graphics style {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3124"
+      "Sources/LemmingsLocal/main.swift:3126"
     ]
   },
   "Level error: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3178"
+      "Sources/LemmingsLocal/main.swift:3180"
     ]
   },
   "Level goals": {
@@ -9854,13 +9854,13 @@
       "Sources/LemmingsLocal/GameplayKeyboard.swift:850",
       "Sources/LemmingsLocal/KeyboardOverlayView.swift:51",
       "Sources/LemmingsLocal/TimelinePanelControls.swift:14",
-      "Sources/LemmingsLocal/main.swift:10152"
+      "Sources/LemmingsLocal/main.swift:10154"
     ]
   },
   "Level hints…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1233"
+      "Sources/LemmingsLocal/main.swift:1235"
     ]
   },
   "Level leaderboard, {0}.": {
@@ -9878,13 +9878,13 @@
   "Level locked": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2166"
+      "Sources/LemmingsLocal/main.swift:2168"
     ]
   },
   "Level locked. Complete the preceding level or change the Classic unlock setting.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3002"
+      "Sources/LemmingsLocal/main.swift:3004"
     ]
   },
   "Level map": {
@@ -9899,13 +9899,13 @@
   "Level not added": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4654"
+      "Sources/LemmingsLocal/main.swift:4656"
     ]
   },
   "Level not removed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5141"
+      "Sources/LemmingsLocal/main.swift:5143"
     ]
   },
   "Level playfield": {
@@ -9924,7 +9924,7 @@
   "Level select": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9938"
+      "Sources/LemmingsLocal/main.swift:9940"
     ]
   },
   "Level selection": {
@@ -9955,45 +9955,45 @@
   "Level unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1092",
-      "Sources/LemmingsLocal/main.swift:6713",
-      "Sources/LemmingsLocal/main.swift:6811"
+      "Sources/LemmingsLocal/main.swift:1094",
+      "Sources/LemmingsLocal/main.swift:6715",
+      "Sources/LemmingsLocal/main.swift:6813"
     ]
   },
   "Level {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3560",
-      "Sources/LemmingsLocal/main.swift:3600",
-      "Sources/LemmingsLocal/main.swift:3637",
-      "Sources/LemmingsLocal/main.swift:4401",
-      "Sources/LemmingsLocal/main.swift:4441",
+      "Sources/LemmingsLocal/main.swift:3562",
+      "Sources/LemmingsLocal/main.swift:3602",
+      "Sources/LemmingsLocal/main.swift:3639",
+      "Sources/LemmingsLocal/main.swift:4403",
+      "Sources/LemmingsLocal/main.swift:4443",
       "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:76"
     ]
   },
   "Level {0}  {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5036"
+      "Sources/LemmingsLocal/main.swift:5038"
     ]
   },
   "Level {0}  {1}  {2}/{3}{4}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4150"
+      "Sources/LemmingsLocal/main.swift:4152"
     ]
   },
   "Level {0}  {1}/{2}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5950"
+      "Sources/LemmingsLocal/main.swift:5952"
     ]
   },
   "Level {0} of {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4747",
-      "Sources/LemmingsLocal/main.swift:4754"
+      "Sources/LemmingsLocal/main.swift:4749",
+      "Sources/LemmingsLocal/main.swift:4756"
     ]
   },
   "Level {0} • {1}×{2}": {
@@ -10007,9 +10007,9 @@
     "references": [
       "Sources/LemmingsGameArt/GameFrontEnd.swift:676",
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:80",
-      "Sources/LemmingsLocal/main.swift:1178",
-      "Sources/LemmingsLocal/main.swift:3771",
-      "Sources/LemmingsLocal/main.swift:6060",
+      "Sources/LemmingsLocal/main.swift:1180",
+      "Sources/LemmingsLocal/main.swift:3773",
+      "Sources/LemmingsLocal/main.swift:6062",
       "Sources/LemmingsMobileUI/MobileLevelCatalogue.swift:30",
       "Sources/LemmingsMobileUI/MobileMenuCanvas.swift:450",
       "Sources/LemmingsMobileUI/MobileMenuCanvas.swift:686",
@@ -10019,7 +10019,7 @@
   "Levels  {0}/{1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5893"
+      "Sources/LemmingsLocal/main.swift:5895"
     ]
   },
   "Levels cleared": {
@@ -10038,7 +10038,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/GameFrontEnd.swift:68",
-      "Sources/LemmingsLocal/main.swift:9938",
+      "Sources/LemmingsLocal/main.swift:9940",
       "Sources/LemmingsMobileUI/MobileGameInput.swift:27",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:199",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:271"
@@ -10109,13 +10109,13 @@
   "Loaded {0} Amiga sound effects.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9267"
+      "Sources/LemmingsLocal/main.swift:9269"
     ]
   },
   "Loaded {0} sound effects.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9245"
+      "Sources/LemmingsLocal/main.swift:9247"
     ]
   },
   "Loading": {
@@ -10196,14 +10196,14 @@
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:992",
       "Sources/LemmingsLocal/main.swift:405",
-      "Sources/LemmingsLocal/main.swift:4403",
+      "Sources/LemmingsLocal/main.swift:4405",
       "Sources/NxlvKit/LevelCatalogue.swift:50"
     ]
   },
   "Locked  {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5043"
+      "Sources/LemmingsLocal/main.swift:5045"
     ]
   },
   "Locked item": {
@@ -10406,7 +10406,7 @@
   "Macintosh artwork could not be applied to this level.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7854"
+      "Sources/LemmingsLocal/main.swift:7856"
     ]
   },
   "Macintosh sound resources": {
@@ -10468,7 +10468,7 @@
       "Sources/LemmingsGameArt/GameNavigationArt.swift:8",
       "Sources/LemmingsLocal/GameScreen.swift:447",
       "Sources/LemmingsLocal/SettingsWindow.swift:739",
-      "Sources/LemmingsLocal/main.swift:1160"
+      "Sources/LemmingsLocal/main.swift:1162"
     ]
   },
   "Main menu music": {
@@ -10530,13 +10530,13 @@
   "Manual": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4781"
+      "Sources/LemmingsLocal/main.swift:4783"
     ]
   },
   "Manual order": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4800"
+      "Sources/LemmingsLocal/main.swift:4802"
     ]
   },
   "Master": {
@@ -10662,9 +10662,9 @@
   "Matching game data unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10075",
-      "Sources/LemmingsLocal/main.swift:4325",
-      "Sources/LemmingsLocal/main.swift:5347",
+      "Sources/LemmingsLocal/main.swift:10077",
+      "Sources/LemmingsLocal/main.swift:4327",
+      "Sources/LemmingsLocal/main.swift:5349",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:205",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:309"
     ]
@@ -10767,9 +10767,9 @@
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:491",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:517",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:518",
-      "Sources/LemmingsLocal/main.swift:10432",
-      "Sources/LemmingsLocal/main.swift:10433",
-      "Sources/LemmingsLocal/main.swift:10434"
+      "Sources/LemmingsLocal/main.swift:10434",
+      "Sources/LemmingsLocal/main.swift:10435",
+      "Sources/LemmingsLocal/main.swift:10436"
     ]
   },
   "Menus always use standard controls: D-pad selects, {0} confirms, {1} returns.": {
@@ -10837,7 +10837,7 @@
   "Missing - replace or remove  {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5066"
+      "Sources/LemmingsLocal/main.swift:5068"
     ]
   },
   "Missing Chronicles entrance trigger.": {
@@ -10879,7 +10879,7 @@
   "Missing style data: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7932"
+      "Sources/LemmingsLocal/main.swift:7934"
     ]
   },
   "Missing {0} dependency '{1}'.": {
@@ -10913,7 +10913,7 @@
   "Modern Sound": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1228"
+      "Sources/LemmingsLocal/main.swift:1230"
     ]
   },
   "Modern keyboard controls": {
@@ -10962,7 +10962,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/GameSupport.swift:15",
-      "Sources/LemmingsLocal/main.swift:7331"
+      "Sources/LemmingsLocal/main.swift:7333"
     ]
   },
   "Moral surplus": {
@@ -10975,7 +10975,7 @@
   "More": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5612"
+      "Sources/LemmingsLocal/main.swift:5614"
     ]
   },
   "More  {0}/{1}  ›": {
@@ -11121,7 +11121,7 @@
   "Music output interrupted. Previous track continues.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9679"
+      "Sources/LemmingsLocal/main.swift:9681"
     ]
   },
   "Music paused": {
@@ -11152,7 +11152,7 @@
   "Mute": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1227"
+      "Sources/LemmingsLocal/main.swift:1229"
     ]
   },
   "N: End run / undo": {
@@ -11247,8 +11247,8 @@
   "NO DATA": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2067",
-      "Sources/LemmingsLocal/main.swift:7386"
+      "Sources/LemmingsLocal/main.swift:2069",
+      "Sources/LemmingsLocal/main.swift:7388"
     ]
   },
   "NONE": {
@@ -11261,13 +11261,13 @@
   "NOT THIS TIME": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7681"
+      "Sources/LemmingsLocal/main.swift:7683"
     ]
   },
   "NOTHING HERE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7498"
+      "Sources/LemmingsLocal/main.swift:7500"
     ]
   },
   "NUKE": {
@@ -11281,7 +11281,7 @@
     "references": [
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1104",
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:980",
-      "Sources/LemmingsLocal/main.swift:9062"
+      "Sources/LemmingsLocal/main.swift:9064"
     ]
   },
   "Name": {
@@ -11317,15 +11317,15 @@
   "Needed {0}  ({1}%)": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8301"
+      "Sources/LemmingsLocal/main.swift:8303"
     ]
   },
   "NeoLemmix": {
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:140",
-      "Sources/LemmingsLocal/main.swift:7791",
-      "Sources/LemmingsLocal/main.swift:8083",
+      "Sources/LemmingsLocal/main.swift:7793",
+      "Sources/LemmingsLocal/main.swift:8085",
       "Sources/LemmingsMobileCore/MobileContentStore.swift:30",
       "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:28",
       "Sources/NxlvKit/LevelCatalogue.swift:13"
@@ -11346,13 +11346,13 @@
   "NeoLemmix difficulty analysis is not yet available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4956"
+      "Sources/LemmingsLocal/main.swift:4958"
     ]
   },
   "NeoLemmix error: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8008"
+      "Sources/LemmingsLocal/main.swift:8010"
     ]
   },
   "NeoLemmix level could not be decoded: {0}": {
@@ -11406,7 +11406,7 @@
   "NeoLemmix styles needed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6942"
+      "Sources/LemmingsLocal/main.swift:6944"
     ]
   },
   "Neutral and zombie lemmings cannot take skills.": {
@@ -11422,7 +11422,7 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:88",
       "Sources/LemmingsLocal/ArcadeWindow.swift:111",
       "Sources/LemmingsLocal/ArcadeWindow.swift:827",
-      "Sources/LemmingsLocal/main.swift:5779"
+      "Sources/LemmingsLocal/main.swift:5781"
     ]
   },
   "New address": {
@@ -11448,7 +11448,7 @@
   "New playlist": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4779",
+      "Sources/LemmingsLocal/main.swift:4781",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:120",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:57"
     ]
@@ -11472,7 +11472,7 @@
   "New solo": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5777"
+      "Sources/LemmingsLocal/main.swift:5779"
     ]
   },
   "New time record": {
@@ -11565,11 +11565,11 @@
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:34",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1867",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:35",
-      "Sources/LemmingsLocal/main.swift:10430",
-      "Sources/LemmingsLocal/main.swift:1756",
-      "Sources/LemmingsLocal/main.swift:1825",
-      "Sources/LemmingsLocal/main.swift:9884",
-      "Sources/LemmingsLocal/main.swift:9938"
+      "Sources/LemmingsLocal/main.swift:10432",
+      "Sources/LemmingsLocal/main.swift:1758",
+      "Sources/LemmingsLocal/main.swift:1827",
+      "Sources/LemmingsLocal/main.swift:9886",
+      "Sources/LemmingsLocal/main.swift:9940"
     ]
   },
   "Next level >": {
@@ -11606,7 +11606,7 @@
   "Next puzzle": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9882",
+      "Sources/LemmingsLocal/main.swift:9884",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1925"
     ]
   },
@@ -11656,7 +11656,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileTurnArt.swift:9",
-      "Sources/LemmingsLocal/main.swift:8328",
+      "Sources/LemmingsLocal/main.swift:8330",
       "Sources/LemmingsMobileUI/MobileLibraryHotSeat.swift:49"
     ]
   },
@@ -11675,7 +11675,7 @@
   "No .mod files were found in that folder.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9217"
+      "Sources/LemmingsLocal/main.swift:9219"
     ]
   },
   "No Exit? Watch Me": {
@@ -11699,13 +11699,13 @@
   "No Lemmings data found. {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2759"
+      "Sources/LemmingsLocal/main.swift:2761"
     ]
   },
   "No NeoLemmix packs were found in that folder.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7791"
+      "Sources/LemmingsLocal/main.swift:7793"
     ]
   },
   "No Superzoom uses. Earn one for every 3 no-Rewind three-star levels.": {
@@ -11713,7 +11713,7 @@
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1286",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1676",
-      "Sources/LemmingsLocal/main.swift:9734"
+      "Sources/LemmingsLocal/main.swift:9736"
     ]
   },
   "No announcement was necessary.": {
@@ -11756,14 +11756,14 @@
   "No fan level packs are available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6228",
-      "Sources/LemmingsLocal/main.swift:6292"
+      "Sources/LemmingsLocal/main.swift:6230",
+      "Sources/LemmingsLocal/main.swift:6294"
     ]
   },
   "No favourites yet": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4411"
+      "Sources/LemmingsLocal/main.swift:4413"
     ]
   },
   "No hands-off clear this run. This goal may not be possible here.": {
@@ -11802,7 +11802,7 @@
   "No level packs are available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3512"
+      "Sources/LemmingsLocal/main.swift:3514"
     ]
   },
   "No level starts yet": {
@@ -11820,13 +11820,13 @@
   "No levels played yet": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4411"
+      "Sources/LemmingsLocal/main.swift:4413"
     ]
   },
   "No levels yet": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5217"
+      "Sources/LemmingsLocal/main.swift:5219"
     ]
   },
   "No matching commands. Try another word or choose All commands.": {
@@ -11839,7 +11839,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/CatalogueLevelArt.swift:35",
-      "Sources/LemmingsLocal/main.swift:4160",
+      "Sources/LemmingsLocal/main.swift:4162",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:185"
     ]
   },
@@ -11848,7 +11848,7 @@
     "references": [
       "Sources/LemmingsGameArt/FanLevelLibraryArt.swift:27",
       "Sources/LemmingsLocal/FanLevelGroupPage.swift:9",
-      "Sources/LemmingsLocal/main.swift:3896"
+      "Sources/LemmingsLocal/main.swift:3898"
     ]
   },
   "No names for new levels": {
@@ -11861,15 +11861,15 @@
   "No new easy puzzles": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5390",
+      "Sources/LemmingsLocal/main.swift:5392",
       "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:298"
     ]
   },
   "No packs": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7221",
-      "Sources/LemmingsLocal/main.swift:7233"
+      "Sources/LemmingsLocal/main.swift:7223",
+      "Sources/LemmingsLocal/main.swift:7235"
     ]
   },
   "No recorded assignments": {
@@ -11884,7 +11884,7 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:168",
       "Sources/LemmingsLocal/ArcadeWindow.swift:966",
       "Sources/LemmingsLocal/TrolleyResultView.swift:78",
-      "Sources/LemmingsLocal/main.swift:6776",
+      "Sources/LemmingsLocal/main.swift:6778",
       "Sources/LemmingsMobileUI/MobileRecordsPages.swift:85",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:280"
     ]
@@ -11899,7 +11899,7 @@
   "No repeats": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4792"
+      "Sources/LemmingsLocal/main.swift:4794"
     ]
   },
   "No resolved {0} asset exists for '{1}:{2}'.": {
@@ -11972,7 +11972,7 @@
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:374",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:375",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:410",
-      "Sources/LemmingsLocal/main.swift:10348"
+      "Sources/LemmingsLocal/main.swift:10350"
     ]
   },
   "No uses of {0} remain.": {
@@ -11984,7 +11984,7 @@
   "No validated local solution demonstrates this technique.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4992"
+      "Sources/LemmingsLocal/main.swift:4994"
     ]
   },
   "No worldwide score yet.": {
@@ -11996,7 +11996,7 @@
   "No {0} level packs are available in this build.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3323"
+      "Sources/LemmingsLocal/main.swift:3325"
     ]
   },
   "Nobody asked it to stand.": {
@@ -12082,7 +12082,7 @@
   "Not this time": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8298"
+      "Sources/LemmingsLocal/main.swift:8300"
     ]
   },
   "Not yet earned": {
@@ -12537,8 +12537,8 @@
   "Open": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4721",
-      "Sources/LemmingsLocal/main.swift:4735"
+      "Sources/LemmingsLocal/main.swift:4723",
+      "Sources/LemmingsLocal/main.swift:4737"
     ]
   },
   "Open Desk Clock": {
@@ -12562,13 +12562,13 @@
   "Open Level File…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1153"
+      "Sources/LemmingsLocal/main.swift:1155"
     ]
   },
   "Open Replay Movie…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1157"
+      "Sources/LemmingsLocal/main.swift:1159"
     ]
   },
   "Open Starter": {
@@ -12750,7 +12750,7 @@
   "Out {0}/{1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9046"
+      "Sources/LemmingsLocal/main.swift:9048"
     ]
   },
   "Outdoor": {
@@ -12919,7 +12919,7 @@
   "PLAY": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7306",
+      "Sources/LemmingsLocal/main.swift:7308",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1554",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1564",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:355",
@@ -12929,7 +12929,7 @@
   "PLAY ALL": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7487"
+      "Sources/LemmingsLocal/main.swift:7489"
     ]
   },
   "PLAY LEVEL {0}": {
@@ -13029,7 +13029,7 @@
   "PROFILE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7307"
+      "Sources/LemmingsLocal/main.swift:7309"
     ]
   },
   "PROFILES": {
@@ -13059,7 +13059,7 @@
   "Packs": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3861"
+      "Sources/LemmingsLocal/main.swift:3863"
     ]
   },
   "Pan": {
@@ -13074,7 +13074,7 @@
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:481",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:516",
-      "Sources/LemmingsLocal/main.swift:10429"
+      "Sources/LemmingsLocal/main.swift:10431"
     ]
   },
   "Parachuter": {
@@ -13381,15 +13381,15 @@
       "Sources/LemmingsLocal/ReplayWindow.swift:360",
       "Sources/LemmingsLocal/SolutionReplay.swift:113",
       "Sources/LemmingsLocal/SolutionReplay.swift:498",
-      "Sources/LemmingsLocal/main.swift:10032",
-      "Sources/LemmingsLocal/main.swift:1159",
-      "Sources/LemmingsLocal/main.swift:4087",
-      "Sources/LemmingsLocal/main.swift:4095",
-      "Sources/LemmingsLocal/main.swift:4361",
-      "Sources/LemmingsLocal/main.swift:4370",
-      "Sources/LemmingsLocal/main.swift:4884",
-      "Sources/LemmingsLocal/main.swift:5158",
-      "Sources/LemmingsLocal/main.swift:5332",
+      "Sources/LemmingsLocal/main.swift:10034",
+      "Sources/LemmingsLocal/main.swift:1161",
+      "Sources/LemmingsLocal/main.swift:4089",
+      "Sources/LemmingsLocal/main.swift:4097",
+      "Sources/LemmingsLocal/main.swift:4363",
+      "Sources/LemmingsLocal/main.swift:4372",
+      "Sources/LemmingsLocal/main.swift:4886",
+      "Sources/LemmingsLocal/main.swift:5160",
+      "Sources/LemmingsLocal/main.swift:5334",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:112",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:89",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2286",
@@ -13407,28 +13407,28 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:208",
       "Sources/LemmingsGameArt/MobileInformationArt.swift:68",
       "Sources/LemmingsGameArt/MobileInformationArt.swift:73",
-      "Sources/LemmingsLocal/main.swift:10098",
+      "Sources/LemmingsLocal/main.swift:10100",
       "Sources/LemmingsMobileUI/MobileSettingsPages.swift:159"
     ]
   },
   "Play Insights…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1210"
+      "Sources/LemmingsLocal/main.swift:1212"
     ]
   },
   "Play Introduction": {
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/GameReleaseCopy.swift:11",
-      "Sources/LemmingsLocal/main.swift:7362",
+      "Sources/LemmingsLocal/main.swift:7364",
       "Sources/LemmingsMobileUI/MobileLibraryHome.swift:56"
     ]
   },
   "Play Lemmings 2…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1184"
+      "Sources/LemmingsLocal/main.swift:1186"
     ]
   },
   "Play a death sound when a lemming falls out of the bottom of the level in any of the three games.": {
@@ -13498,7 +13498,7 @@
   "Play {0} Beta…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1185"
+      "Sources/LemmingsLocal/main.swift:1187"
     ]
   },
   "Playable": {
@@ -13590,7 +13590,7 @@
   "Player records could not be saved.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5724"
+      "Sources/LemmingsLocal/main.swift:5726"
     ]
   },
   "Player was not deleted.": {
@@ -13605,8 +13605,8 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:206",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:56",
       "Sources/LemmingsLocal/ArcadeWindow.swift:885",
-      "Sources/LemmingsLocal/main.swift:10096",
-      "Sources/LemmingsLocal/main.swift:1208",
+      "Sources/LemmingsLocal/main.swift:10098",
+      "Sources/LemmingsLocal/main.swift:1210",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:156",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:236"
     ]
@@ -13640,71 +13640,71 @@
   "Playlist": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4672",
-      "Sources/LemmingsLocal/main.swift:4832",
+      "Sources/LemmingsLocal/main.swift:4674",
+      "Sources/LemmingsLocal/main.swift:4834",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1183"
     ]
   },
   "Playlist name": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5249",
-      "Sources/LemmingsLocal/main.swift:5254"
+      "Sources/LemmingsLocal/main.swift:5251",
+      "Sources/LemmingsLocal/main.swift:5256"
     ]
   },
   "Playlist not changed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5104",
-      "Sources/LemmingsLocal/main.swift:5121",
-      "Sources/LemmingsLocal/main.swift:5978",
-      "Sources/LemmingsLocal/main.swift:6016"
+      "Sources/LemmingsLocal/main.swift:5106",
+      "Sources/LemmingsLocal/main.swift:5123",
+      "Sources/LemmingsLocal/main.swift:5980",
+      "Sources/LemmingsLocal/main.swift:6018"
     ]
   },
   "Playlist not created": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4837"
+      "Sources/LemmingsLocal/main.swift:4839"
     ]
   },
   "Playlist not deleted": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5308"
+      "Sources/LemmingsLocal/main.swift:5310"
     ]
   },
   "Playlist not opened": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4873"
+      "Sources/LemmingsLocal/main.swift:4875"
     ]
   },
   "Playlist not renamed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5267"
+      "Sources/LemmingsLocal/main.swift:5269"
     ]
   },
   "Playlist not saved": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4682",
+      "Sources/LemmingsLocal/main.swift:4684",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:394"
     ]
   },
   "Playlist not started": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4906",
-      "Sources/LemmingsLocal/main.swift:5476",
-      "Sources/LemmingsLocal/main.swift:5483",
-      "Sources/LemmingsLocal/main.swift:5509"
+      "Sources/LemmingsLocal/main.swift:4908",
+      "Sources/LemmingsLocal/main.swift:5478",
+      "Sources/LemmingsLocal/main.swift:5485",
+      "Sources/LemmingsLocal/main.swift:5511"
     ]
   },
   "Playlist unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5073"
+      "Sources/LemmingsLocal/main.swift:5075"
     ]
   },
   "Playlist {0}": {
@@ -13717,11 +13717,11 @@
   "Playlists": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3293",
-      "Sources/LemmingsLocal/main.swift:3826",
-      "Sources/LemmingsLocal/main.swift:3879",
-      "Sources/LemmingsLocal/main.swift:4285",
-      "Sources/LemmingsLocal/main.swift:4715",
+      "Sources/LemmingsLocal/main.swift:3295",
+      "Sources/LemmingsLocal/main.swift:3828",
+      "Sources/LemmingsLocal/main.swift:3881",
+      "Sources/LemmingsLocal/main.swift:4287",
+      "Sources/LemmingsLocal/main.swift:4717",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:22",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:58"
     ]
@@ -13741,7 +13741,7 @@
   "Playlists unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4712"
+      "Sources/LemmingsLocal/main.swift:4714"
     ]
   },
   "Please centre joystick then press fire": {
@@ -13811,7 +13811,7 @@
   "Postcard · {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7323",
+      "Sources/LemmingsLocal/main.swift:7325",
       "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:75"
     ]
   },
@@ -14080,14 +14080,14 @@
     "references": [
       "Sources/LemmingsGameArt/MobileCareerArt.swift:202",
       "Sources/LemmingsGameArt/MobileHomeArt.swift:49",
-      "Sources/LemmingsLocal/main.swift:10092",
-      "Sources/LemmingsLocal/main.swift:1201"
+      "Sources/LemmingsLocal/main.swift:10094",
+      "Sources/LemmingsLocal/main.swift:1203"
     ]
   },
   "Profile…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1202"
+      "Sources/LemmingsLocal/main.swift:1204"
     ]
   },
   "Programmers": {
@@ -14099,7 +14099,7 @@
   "Progress is saved.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8339"
+      "Sources/LemmingsLocal/main.swift:8341"
     ]
   },
   "Progression": {
@@ -14107,14 +14107,14 @@
     "references": [
       "Sources/LemmingsGameArt/MobileCareerArt.swift:435",
       "Sources/LemmingsLocal/ProgressionMenu.swift:7",
-      "Sources/LemmingsLocal/main.swift:4774",
+      "Sources/LemmingsLocal/main.swift:4776",
       "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:140"
     ]
   },
   "Progression not created": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5014"
+      "Sources/LemmingsLocal/main.swift:5016"
     ]
   },
   "Progression playlists": {
@@ -14151,13 +14151,13 @@
   "Q / Escape": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10431"
+      "Sources/LemmingsLocal/main.swift:10433"
     ]
   },
   "Q AGAIN TO QUIT  *  ESCAPE TO STAY": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8340"
+      "Sources/LemmingsLocal/main.swift:8342"
     ]
   },
   "Queued": {
@@ -14169,13 +14169,13 @@
   "Quit {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1126"
+      "Sources/LemmingsLocal/main.swift:1128"
     ]
   },
   "Quit?": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8338"
+      "Sources/LemmingsLocal/main.swift:8340"
     ]
   },
   "R / B": {
@@ -14187,8 +14187,8 @@
   "R RETRY - SAVE MORE, USE LESS": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7687",
-      "Sources/LemmingsLocal/main.swift:8303"
+      "Sources/LemmingsLocal/main.swift:7689",
+      "Sources/LemmingsLocal/main.swift:8305"
     ]
   },
   "R1 / RB": {
@@ -14280,7 +14280,7 @@
   "RELEASE RATE {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7648"
+      "Sources/LemmingsLocal/main.swift:7650"
     ]
   },
   "REMOTE: MOVE, CLICK TO ASSIGN": {
@@ -14348,7 +14348,7 @@
   "RESUME LEVEL - {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7376"
+      "Sources/LemmingsLocal/main.swift:7378"
     ]
   },
   "RETRY": {
@@ -14472,9 +14472,9 @@
   "Random 10": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4784",
-      "Sources/LemmingsLocal/main.swift:6021",
-      "Sources/LemmingsLocal/main.swift:6084",
+      "Sources/LemmingsLocal/main.swift:4786",
+      "Sources/LemmingsLocal/main.swift:6023",
+      "Sources/LemmingsLocal/main.swift:6086",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1185"
     ]
   },
@@ -14487,7 +14487,7 @@
   "Random playlist not created": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6092"
+      "Sources/LemmingsLocal/main.swift:6094"
     ]
   },
   "Rank >": {
@@ -14531,7 +14531,7 @@
   "Ratings": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4045"
+      "Sources/LemmingsLocal/main.swift:4047"
     ]
   },
   "Reach 100%": {
@@ -14599,9 +14599,9 @@
   "Recently Played": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4287",
-      "Sources/LemmingsLocal/main.swift:4347",
-      "Sources/LemmingsLocal/main.swift:4356"
+      "Sources/LemmingsLocal/main.swift:4289",
+      "Sources/LemmingsLocal/main.swift:4349",
+      "Sources/LemmingsLocal/main.swift:4358"
     ]
   },
   "Recently played  {0}": {
@@ -14655,8 +14655,8 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:374",
       "Sources/LemmingsLocal/PlayfieldView.swift:345",
       "Sources/LemmingsLocal/ResultCelebrationView.swift:127",
-      "Sources/LemmingsLocal/main.swift:10093",
-      "Sources/LemmingsLocal/main.swift:6778",
+      "Sources/LemmingsLocal/main.swift:10095",
+      "Sources/LemmingsLocal/main.swift:6780",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:135",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:271"
     ]
@@ -14665,7 +14665,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2522",
-      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:105"
+      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:107"
     ]
   },
   "Records cannot be read": {
@@ -14722,7 +14722,7 @@
   "Records…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1204"
+      "Sources/LemmingsLocal/main.swift:1206"
     ]
   },
   "Recover your saved progress during setup after reinstalling.": {
@@ -14800,7 +14800,7 @@
   "Release rate {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8386"
+      "Sources/LemmingsLocal/main.swift:8388"
     ]
   },
   "Remains prepared without complaint.": {
@@ -14855,8 +14855,8 @@
   "Remove": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5124",
-      "Sources/LemmingsLocal/main.swift:5130",
+      "Sources/LemmingsLocal/main.swift:5126",
+      "Sources/LemmingsLocal/main.swift:5132",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:98"
     ]
   },
@@ -14878,7 +14878,7 @@
   "Remove level": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5128"
+      "Sources/LemmingsLocal/main.swift:5130"
     ]
   },
   "Remove {0}": {
@@ -14890,13 +14890,13 @@
   "Remove {0} from this playlist?": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5129"
+      "Sources/LemmingsLocal/main.swift:5131"
     ]
   },
   "Rename": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5153",
+      "Sources/LemmingsLocal/main.swift:5155",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:100",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:70"
     ]
@@ -14904,7 +14904,7 @@
   "Rename playlist": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5248"
+      "Sources/LemmingsLocal/main.swift:5250"
     ]
   },
   "Repeat last assignment": {
@@ -14923,14 +14923,14 @@
   "Replace": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5145",
+      "Sources/LemmingsLocal/main.swift:5147",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1320"
     ]
   },
   "Replace or remove each locked, missing or changed level before starting.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5497"
+      "Sources/LemmingsLocal/main.swift:5499"
     ]
   },
   "Replay": {
@@ -14943,7 +14943,7 @@
       "Sources/LemmingsLocal/ReplayWindow.swift:350",
       "Sources/LemmingsLocal/ResultLayout.swift:65",
       "Sources/LemmingsLocal/SolutionReplay.swift:498",
-      "Sources/LemmingsLocal/main.swift:6783",
+      "Sources/LemmingsLocal/main.swift:6785",
       "Sources/LemmingsMobileUI/MobileRecordsPages.swift:117",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:272"
     ]
@@ -14951,7 +14951,7 @@
   "Replay Last Game": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1191"
+      "Sources/LemmingsLocal/main.swift:1193"
     ]
   },
   "Replay Level": {
@@ -15113,7 +15113,7 @@
   "Rescued {0} of {1}  ({2}%)": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8300"
+      "Sources/LemmingsLocal/main.swift:8302"
     ]
   },
   "Rescued {0}, up from your previous best of {1}.": {
@@ -15131,7 +15131,7 @@
   "Reserve carry-over unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5346"
+      "Sources/LemmingsLocal/main.swift:5348"
     ]
   },
   "Reset": {
@@ -15230,7 +15230,7 @@
   "Restore purchases": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7334",
+      "Sources/LemmingsLocal/main.swift:7336",
       "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:43"
     ]
   },
@@ -15254,9 +15254,9 @@
       "Sources/LemmingsLocal/LearningJourneyMenu.swift:39",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:2181",
       "Sources/LemmingsLocal/PanelView.swift:220",
-      "Sources/LemmingsLocal/main.swift:4095",
-      "Sources/LemmingsLocal/main.swift:4370",
-      "Sources/LemmingsLocal/main.swift:4735",
+      "Sources/LemmingsLocal/main.swift:4097",
+      "Sources/LemmingsLocal/main.swift:4372",
+      "Sources/LemmingsLocal/main.swift:4737",
       "Sources/LemmingsMobileCore/MobileLearning.swift:129",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:357",
       "Sources/LemmingsMobileUI/MobileLibraryHome.swift:29",
@@ -15280,7 +15280,7 @@
   "Resume Saved Run…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1163"
+      "Sources/LemmingsLocal/main.swift:1165"
     ]
   },
   "Resume journey": {
@@ -15322,7 +15322,7 @@
   "Resume run": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4845",
+      "Sources/LemmingsLocal/main.swift:4847",
       "Sources/LemmingsLocal/main.swift:558"
     ]
   },
@@ -15335,13 +15335,13 @@
   "Resume session": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6365"
+      "Sources/LemmingsLocal/main.swift:6367"
     ]
   },
   "Resume session?": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6474"
+      "Sources/LemmingsLocal/main.swift:6476"
     ]
   },
   "Resume solo run": {
@@ -15361,7 +15361,7 @@
   "Resume {0} ({1}/{2})": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7369"
+      "Sources/LemmingsLocal/main.swift:7371"
     ]
   },
   "Retains no supporting evidence.": {
@@ -15400,7 +15400,7 @@
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2368",
       "Sources/LemmingsLocal/MusicLibraryWindow.swift:124",
       "Sources/LemmingsLocal/ResultLayout.swift:60",
-      "Sources/LemmingsLocal/main.swift:9926",
+      "Sources/LemmingsLocal/main.swift:9928",
       "Sources/LemmingsMobileUI/MobileGameInput.swift:32",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1917",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:199",
@@ -15431,7 +15431,7 @@
   "Retry last level as {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8407"
+      "Sources/LemmingsLocal/main.swift:8409"
     ]
   },
   "Retry level": {
@@ -15440,7 +15440,7 @@
       "Sources/LemmingsLocal/GamePauseMenu.swift:53",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2106",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1865",
-      "Sources/LemmingsLocal/main.swift:9885"
+      "Sources/LemmingsLocal/main.swift:9887"
     ]
   },
   "Retry level?": {
@@ -15472,7 +15472,7 @@
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:483",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:518",
-      "Sources/LemmingsLocal/main.swift:10433"
+      "Sources/LemmingsLocal/main.swift:10435"
     ]
   },
   "Return to library": {
@@ -15495,20 +15495,20 @@
       "Sources/LemmingsLocal/ArcadeWindow.swift:825",
       "Sources/LemmingsLocal/ArcadeWindow.swift:854",
       "Sources/LemmingsLocal/ArcadeWindow.swift:915",
-      "Sources/LemmingsLocal/main.swift:10201"
+      "Sources/LemmingsLocal/main.swift:10203"
     ]
   },
   "Return to solo to play.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10065",
-      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:73"
+      "Sources/LemmingsLocal/main.swift:10067",
+      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:75"
     ]
   },
   "Return to the game library before choosing another game, level, saved run or Hot Seat session.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1889"
+      "Sources/LemmingsLocal/main.swift:1891"
     ]
   },
   "Return to the library before choosing another level or saved game.": {
@@ -15532,13 +15532,13 @@
   "Return to the library to change players. The current attempt keeps its owner and is saved for later.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10228"
+      "Sources/LemmingsLocal/main.swift:10230"
     ]
   },
   "Return to the library to change players. Your saved run keeps its progress and next turn.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10227"
+      "Sources/LemmingsLocal/main.swift:10229"
     ]
   },
   "Return to the library to restore a recovery key.": {
@@ -15583,7 +15583,7 @@
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:482",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:517",
-      "Sources/LemmingsLocal/main.swift:10434"
+      "Sources/LemmingsLocal/main.swift:10436"
     ]
   },
   "Revisit": {
@@ -15737,13 +15737,13 @@
   "Run complete": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6562"
+      "Sources/LemmingsLocal/main.swift:6564"
     ]
   },
   "Run could not continue": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6567"
+      "Sources/LemmingsLocal/main.swift:6569"
     ]
   },
   "Run details": {
@@ -15757,33 +15757,33 @@
   "Run in progress": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1888"
+      "Sources/LemmingsLocal/main.swift:1890"
     ]
   },
   "Run not discarded": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6516"
+      "Sources/LemmingsLocal/main.swift:6518"
     ]
   },
   "Run not saved": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5438",
-      "Sources/LemmingsLocal/main.swift:9912"
+      "Sources/LemmingsLocal/main.swift:5440",
+      "Sources/LemmingsLocal/main.swift:9914"
     ]
   },
   "Run not started": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5817",
-      "Sources/LemmingsLocal/main.swift:5836"
+      "Sources/LemmingsLocal/main.swift:5819",
+      "Sources/LemmingsLocal/main.swift:5838"
     ]
   },
   "Run paused": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6507"
+      "Sources/LemmingsLocal/main.swift:6509"
     ]
   },
   "Run recovery save failed: {0}": {
@@ -15796,10 +15796,10 @@
   "Run unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6335",
-      "Sources/LemmingsLocal/main.swift:6375",
-      "Sources/LemmingsLocal/main.swift:6412",
-      "Sources/LemmingsLocal/main.swift:6803"
+      "Sources/LemmingsLocal/main.swift:6337",
+      "Sources/LemmingsLocal/main.swift:6377",
+      "Sources/LemmingsLocal/main.swift:6414",
+      "Sources/LemmingsLocal/main.swift:6805"
     ]
   },
   "Run was not closed": {
@@ -15856,13 +15856,13 @@
   "SAVE {0}  ({1}%)": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7647"
+      "Sources/LemmingsLocal/main.swift:7649"
     ]
   },
   "SAVED {0} OF {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7674"
+      "Sources/LemmingsLocal/main.swift:7676"
     ]
   },
   "SAVING MOVIE  {0}%   ESC TO CANCEL": {
@@ -15960,7 +15960,7 @@
   "SHUFFLE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7487"
+      "Sources/LemmingsLocal/main.swift:7489"
     ]
   },
   "SIMON LITTLE": {
@@ -16102,7 +16102,7 @@
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1002",
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1101",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1584",
-      "Sources/LemmingsLocal/main.swift:9061"
+      "Sources/LemmingsLocal/main.swift:9063"
     ]
   },
   "SPEED {0}{1}.{2}X": {
@@ -16249,7 +16249,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2399",
-      "Sources/LemmingsLocal/main.swift:5257",
+      "Sources/LemmingsLocal/main.swift:5259",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:638",
       "Sources/Ports/Lemm2/FRONTEND/GFXIFFS/LOAD.IFF:1"
     ]
@@ -16281,7 +16281,7 @@
   "Save and return to library": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10229"
+      "Sources/LemmingsLocal/main.swift:10231"
     ]
   },
   "Save at least 20 more than required in one successful clear.": {
@@ -16305,7 +16305,7 @@
   "Save failed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1906"
+      "Sources/LemmingsLocal/main.swift:1908"
     ]
   },
   "Save game": {
@@ -16330,14 +16330,14 @@
   "Save playlist": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5972"
+      "Sources/LemmingsLocal/main.swift:5974"
     ]
   },
   "Save run and return to library": {
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/GameplayKeyboard.swift:771",
-      "Sources/LemmingsLocal/main.swift:10431"
+      "Sources/LemmingsLocal/main.swift:10433"
     ]
   },
   "Save this replay at {0}× speed, with music and sound effects.": {
@@ -16361,7 +16361,7 @@
   "Save {0}  ({1}%)": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8385"
+      "Sources/LemmingsLocal/main.swift:8387"
     ]
   },
   "Save {0} more above requirements.": {
@@ -16396,7 +16396,7 @@
   "Saved and editable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4786"
+      "Sources/LemmingsLocal/main.swift:4788"
     ]
   },
   "Saved attempt identities conflict.": {
@@ -16549,7 +16549,7 @@
       "Sources/LemmingsGameArt/FanLevelLibraryArt.swift:19",
       "Sources/LemmingsLocal/FanLevelGroupPage.swift:8",
       "Sources/LemmingsLocal/GameControls.swift:573",
-      "Sources/LemmingsLocal/main.swift:3895",
+      "Sources/LemmingsLocal/main.swift:3897",
       "Sources/LemmingsMobileUI/MobileListToolsView.swift:48",
       "Sources/LemmingsMobileUI/MobileListToolsView.swift:49"
     ]
@@ -16564,7 +16564,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/CatalogueLevelArt.swift:38",
-      "Sources/LemmingsLocal/main.swift:4159"
+      "Sources/LemmingsLocal/main.swift:4161"
     ]
   },
   "Section ${0} has no matching $END.": {
@@ -16700,33 +16700,33 @@
   "Sequence not started": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5458"
+      "Sources/LemmingsLocal/main.swift:5460"
     ]
   },
   "Session not changed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10210",
-      "Sources/LemmingsLocal/main.swift:10231"
+      "Sources/LemmingsLocal/main.swift:10212",
+      "Sources/LemmingsLocal/main.swift:10233"
     ]
   },
   "Session not resumed": {
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:102",
-      "Sources/LemmingsLocal/main.swift:6468",
-      "Sources/LemmingsLocal/main.swift:6485",
-      "Sources/LemmingsLocal/main.swift:6500"
+      "Sources/LemmingsLocal/main.swift:6470",
+      "Sources/LemmingsLocal/main.swift:6487",
+      "Sources/LemmingsLocal/main.swift:6502"
     ]
   },
   "Session not started": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5713",
-      "Sources/LemmingsLocal/main.swift:5719",
-      "Sources/LemmingsLocal/main.swift:5724",
-      "Sources/LemmingsLocal/main.swift:5754",
-      "Sources/LemmingsLocal/main.swift:5768"
+      "Sources/LemmingsLocal/main.swift:5715",
+      "Sources/LemmingsLocal/main.swift:5721",
+      "Sources/LemmingsLocal/main.swift:5726",
+      "Sources/LemmingsLocal/main.swift:5756",
+      "Sources/LemmingsLocal/main.swift:5770"
     ]
   },
   "Set a first record, then improve its skill count.": {
@@ -16767,7 +16767,7 @@
   "Settings…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1121"
+      "Sources/LemmingsLocal/main.swift:1123"
     ]
   },
   "Several breakfasts remain vivid.": {
@@ -16894,8 +16894,8 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/ShortGamesArt.swift:17",
-      "Sources/LemmingsLocal/main.swift:4769",
-      "Sources/LemmingsLocal/main.swift:5328",
+      "Sources/LemmingsLocal/main.swift:4771",
+      "Sources/LemmingsLocal/main.swift:5330",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:25"
     ]
   },
@@ -16926,7 +16926,7 @@
   "Show Recorded Routes": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1193"
+      "Sources/LemmingsLocal/main.swift:1195"
     ]
   },
   "Show control tips": {
@@ -16962,7 +16962,7 @@
   "Show next event in Desk Clock widget…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1219"
+      "Sources/LemmingsLocal/main.swift:1221"
     ]
   },
   "Show or hide ghosts of earlier Hot Seat attempts. (⌘G)": {
@@ -17027,8 +17027,8 @@
     "references": [
       "Sources/LemmingsLocal/SettingsWindow.swift:569",
       "Sources/LemmingsLocal/SettingsWindow.swift:737",
-      "Sources/LemmingsLocal/main.swift:4734",
-      "Sources/LemmingsLocal/main.swift:5170",
+      "Sources/LemmingsLocal/main.swift:4736",
+      "Sources/LemmingsLocal/main.swift:5172",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:91"
     ]
   },
@@ -17036,12 +17036,12 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/FanLevelLibraryArt.swift:23",
-      "Sources/LemmingsLocal/main.swift:3827",
-      "Sources/LemmingsLocal/main.swift:4790",
-      "Sources/LemmingsLocal/main.swift:6228",
-      "Sources/LemmingsLocal/main.swift:6233",
-      "Sources/LemmingsLocal/main.swift:6254",
-      "Sources/LemmingsLocal/main.swift:6297",
+      "Sources/LemmingsLocal/main.swift:3829",
+      "Sources/LemmingsLocal/main.swift:4792",
+      "Sources/LemmingsLocal/main.swift:6230",
+      "Sources/LemmingsLocal/main.swift:6235",
+      "Sources/LemmingsLocal/main.swift:6256",
+      "Sources/LemmingsLocal/main.swift:6299",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:27",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:415"
     ]
@@ -17055,11 +17055,11 @@
   "Shuffle not started": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6242",
-      "Sources/LemmingsLocal/main.swift:6261",
-      "Sources/LemmingsLocal/main.swift:6292",
-      "Sources/LemmingsLocal/main.swift:6303",
-      "Sources/LemmingsLocal/main.swift:6319"
+      "Sources/LemmingsLocal/main.swift:6244",
+      "Sources/LemmingsLocal/main.swift:6263",
+      "Sources/LemmingsLocal/main.swift:6294",
+      "Sources/LemmingsLocal/main.swift:6305",
+      "Sources/LemmingsLocal/main.swift:6321"
     ]
   },
   "Silver": {
@@ -17364,7 +17364,7 @@
   "Sound effects: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:9247"
+      "Sources/LemmingsLocal/main.swift:9249"
     ]
   },
   "Sound fx": {
@@ -17376,7 +17376,7 @@
   "Sound unavailable: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:974"
+      "Sources/LemmingsLocal/main.swift:976"
     ]
   },
   "Soundtrack": {
@@ -17573,7 +17573,7 @@
   "Start a level, then choose Help > Level hints or press i.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10152"
+      "Sources/LemmingsLocal/main.swift:10154"
     ]
   },
   "Start a new Hot Seat?": {
@@ -17585,7 +17585,7 @@
   "Start a new session?": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5775"
+      "Sources/LemmingsLocal/main.swift:5777"
     ]
   },
   "Start fast-forward at ": {
@@ -17619,7 +17619,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:523",
-      "Sources/LemmingsLocal/main.swift:10301"
+      "Sources/LemmingsLocal/main.swift:10303"
     ]
   },
   "Start practice": {
@@ -17631,20 +17631,20 @@
   "Start session": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5706"
+      "Sources/LemmingsLocal/main.swift:5708"
     ]
   },
   "Start shuffle": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6256"
+      "Sources/LemmingsLocal/main.swift:6258"
     ]
   },
   "Start the nuke countdown for the remaining lemmings.": {
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:522",
-      "Sources/LemmingsLocal/main.swift:10300"
+      "Sources/LemmingsLocal/main.swift:10302"
     ]
   },
   "Start with these players. Your current Hot Seat will stay saved.": {
@@ -17657,7 +17657,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/TelemetryDashboard.swift:233",
-      "Sources/LemmingsLocal/main.swift:5469"
+      "Sources/LemmingsLocal/main.swift:5471"
     ]
   },
   "Started: {0}": {
@@ -17669,7 +17669,7 @@
   "Starter collection": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4763"
+      "Sources/LemmingsLocal/main.swift:4765"
     ]
   },
   "Starter collections": {
@@ -17703,8 +17703,8 @@
     "references": [
       "Sources/LemmingsGameArt/MobileCareerArt.swift:193",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:205",
-      "Sources/LemmingsLocal/main.swift:10095",
-      "Sources/LemmingsLocal/main.swift:1206"
+      "Sources/LemmingsLocal/main.swift:10097",
+      "Sources/LemmingsLocal/main.swift:1208"
     ]
   },
   "Steel blocks this skill.": {
@@ -18014,9 +18014,9 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/GameSupport.swift:17",
-      "Sources/LemmingsLocal/main.swift:7309",
-      "Sources/LemmingsLocal/main.swift:7323",
-      "Sources/LemmingsLocal/main.swift:7344",
+      "Sources/LemmingsLocal/main.swift:7311",
+      "Sources/LemmingsLocal/main.swift:7325",
+      "Sources/LemmingsLocal/main.swift:7346",
       "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:72"
     ]
   },
@@ -18270,8 +18270,8 @@
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2090",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1820",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1843",
-      "Sources/LemmingsLocal/main.swift:5634",
-      "Sources/LemmingsLocal/main.swift:9903",
+      "Sources/LemmingsLocal/main.swift:5636",
+      "Sources/LemmingsLocal/main.swift:9905",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1638",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1931"
     ]
@@ -18395,14 +18395,14 @@
   "Technique Curriculum": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4920",
+      "Sources/LemmingsLocal/main.swift:4922",
       "Sources/NxlvKit/ProgressionPlaylist.swift:11"
     ]
   },
   "Technique unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4992"
+      "Sources/LemmingsLocal/main.swift:4994"
     ]
   },
   "Techniques": {
@@ -18516,7 +18516,7 @@
   "Thank you for the coffee.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7324",
+      "Sources/LemmingsLocal/main.swift:7326",
       "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:71"
     ]
   },
@@ -18607,7 +18607,7 @@
   "The App Store could not restore purchases.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7345",
+      "Sources/LemmingsLocal/main.swift:7347",
       "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:144"
     ]
   },
@@ -18632,7 +18632,7 @@
   "The Classic graphics library is not available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6900"
+      "Sources/LemmingsLocal/main.swift:6902"
     ]
   },
   "The Classical Utilitarian": {
@@ -18796,7 +18796,7 @@
   "The NeoLemmix pack changed. Open Level Select and choose the level again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6956"
+      "Sources/LemmingsLocal/main.swift:6958"
     ]
   },
   "The NeoLemmix theme '{0}' could not be loaded.": {
@@ -18893,7 +18893,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1237",
-      "Sources/LemmingsLocal/main.swift:3636"
+      "Sources/LemmingsLocal/main.swift:3638"
     ]
   },
   "The Tribes opening": {
@@ -18984,7 +18984,7 @@
   "The archive changed or could not be read. Repair or replace it, then open Level Select and try again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3967"
+      "Sources/LemmingsLocal/main.swift:3969"
     ]
   },
   "The archive has more than one member named {0}.": {
@@ -19140,8 +19140,8 @@
   "The fan level pack changed or could not be read.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4655",
-      "Sources/LemmingsLocal/main.swift:5979"
+      "Sources/LemmingsLocal/main.swift:4657",
+      "Sources/LemmingsLocal/main.swift:5981"
     ]
   },
   "The file is not a ZIP archive.": {
@@ -19220,14 +19220,14 @@
   "The imported game data changed. Open Level Select and choose the level again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6589",
-      "Sources/LemmingsLocal/main.swift:6625"
+      "Sources/LemmingsLocal/main.swift:6591",
+      "Sources/LemmingsLocal/main.swift:6627"
     ]
   },
   "The learning path is missing from this build.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5534"
+      "Sources/LemmingsLocal/main.swift:5536"
     ]
   },
   "The legacy NeoLemmix replay format is not supported.": {
@@ -19288,8 +19288,8 @@
   "The level load was cancelled.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6629",
-      "Sources/LemmingsLocal/main.swift:6675"
+      "Sources/LemmingsLocal/main.swift:6631",
+      "Sources/LemmingsLocal/main.swift:6677"
     ]
   },
   "The level needs an entrance for the lemmings that are not preplaced.": {
@@ -19472,20 +19472,20 @@
   "The player or saved session changed. Choose the playlist again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5713",
+      "Sources/LemmingsLocal/main.swift:5715",
       "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:241"
     ]
   },
   "The player, Hot Seat session or saved run changed before the level loaded.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5818"
+      "Sources/LemmingsLocal/main.swift:5820"
     ]
   },
   "The player, Hot Seat session or saved run changed while the level was loading.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5837"
+      "Sources/LemmingsLocal/main.swift:5839"
     ]
   },
   "The playlist already contains this level.": {
@@ -19655,7 +19655,7 @@
   "The saved Hot Seat or one of its players is no longer available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6485"
+      "Sources/LemmingsLocal/main.swift:6487"
     ]
   },
   "The saved NeoLemmix level is no longer available.": {
@@ -19667,7 +19667,7 @@
   "The saved collections could not be read.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4335"
+      "Sources/LemmingsLocal/main.swift:4337"
     ]
   },
   "The saved game's library is unavailable.": {
@@ -19733,13 +19733,13 @@
   "The saved sequence changed before this level started.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6804"
+      "Sources/LemmingsLocal/main.swift:6806"
     ]
   },
   "The saved session changed. Choose it again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6468"
+      "Sources/LemmingsLocal/main.swift:6470"
     ]
   },
   "The selected Lemmings 2 level changed. Open Level Select and choose it again.": {
@@ -19781,7 +19781,7 @@
   "The selected NeoLemmix level changed. Open Level Select and choose it again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7917"
+      "Sources/LemmingsLocal/main.swift:7919"
     ]
   },
   "The selected NeoLemmix styles root is not a directory.": {
@@ -19793,36 +19793,36 @@
   "The selected archive changed. Open Level Select and choose the level again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6646",
-      "Sources/LemmingsLocal/main.swift:6670"
+      "Sources/LemmingsLocal/main.swift:6648",
+      "Sources/LemmingsLocal/main.swift:6672"
     ]
   },
   "The selected catalogue entry changed. Open Level Select and choose it again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6811",
-      "Sources/LemmingsLocal/main.swift:7138"
+      "Sources/LemmingsLocal/main.swift:6813",
+      "Sources/LemmingsLocal/main.swift:7140"
     ]
   },
   "The selected fan level could not load: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6677"
+      "Sources/LemmingsLocal/main.swift:6679"
     ]
   },
   "The selected game data could not load: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6631",
-      "Sources/LemmingsLocal/main.swift:7097"
+      "Sources/LemmingsLocal/main.swift:6633",
+      "Sources/LemmingsLocal/main.swift:7099"
     ]
   },
   "The selected game data is no longer available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2842",
-      "Sources/LemmingsLocal/main.swift:6843",
-      "Sources/LemmingsLocal/main.swift:7069"
+      "Sources/LemmingsLocal/main.swift:2844",
+      "Sources/LemmingsLocal/main.swift:6845",
+      "Sources/LemmingsLocal/main.swift:7071"
     ]
   },
   "The selected level data changed. Open Level Select and choose it again.": {
@@ -19834,7 +19834,7 @@
   "The selected level is no longer available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6592"
+      "Sources/LemmingsLocal/main.swift:6594"
     ]
   },
   "The selected level is not available.": {
@@ -19846,20 +19846,20 @@
   "The selected level's graphics style is missing.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6607"
+      "Sources/LemmingsLocal/main.swift:6609"
     ]
   },
   "The selected playlist is no longer available.": {
     "kind": "text",
     "references": [
       "Sources/LemmingsAppCore/Collections/LevelPlaylistStore.swift:32",
-      "Sources/LemmingsLocal/main.swift:5073"
+      "Sources/LemmingsLocal/main.swift:5075"
     ]
   },
   "The selected release is not available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:2774"
+      "Sources/LemmingsLocal/main.swift:2776"
     ]
   },
   "The shared campaign players are missing.": {
@@ -20702,7 +20702,7 @@
   "This level uses community styles. Choose Add NeoLemmix Packs and select a NeoLemmix folder with its styles.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6943"
+      "Sources/LemmingsLocal/main.swift:6945"
     ]
   },
   "This library needs a newer app or exceeds its limits.": {
@@ -20714,8 +20714,8 @@
   "This pack has no playable levels.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4075",
-      "Sources/LemmingsLocal/main.swift:5914"
+      "Sources/LemmingsLocal/main.swift:4077",
+      "Sources/LemmingsLocal/main.swift:5916"
     ]
   },
   "This player's progress is linked to another Game Center account.": {
@@ -20745,8 +20745,8 @@
   "This ruleset cannot rewind yet.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:10659",
-      "Sources/LemmingsLocal/main.swift:10738"
+      "Sources/LemmingsLocal/main.swift:10661",
+      "Sources/LemmingsLocal/main.swift:10740"
     ]
   },
   "This run": {
@@ -20936,8 +20936,8 @@
   "Time {0}:{1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8389",
-      "Sources/LemmingsLocal/main.swift:9059",
+      "Sources/LemmingsLocal/main.swift:8391",
+      "Sources/LemmingsLocal/main.swift:9061",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:3055",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1170"
     ]
@@ -20951,7 +20951,7 @@
   "Tiny journey": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4763"
+      "Sources/LemmingsLocal/main.swift:4765"
     ]
   },
   "Tiny journeys": {
@@ -21326,13 +21326,13 @@
   "UP AND DOWN TO CHOOSE  *  ENTER TO START": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8277"
+      "Sources/LemmingsLocal/main.swift:8279"
     ]
   },
   "UP DOWN ENTER  *  ESC BACK": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7510"
+      "Sources/LemmingsLocal/main.swift:7512"
     ]
   },
   "Uh oh. That was a feeble effort.": {
@@ -21353,7 +21353,7 @@
   "Ultimate Lemmings — {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8003"
+      "Sources/LemmingsLocal/main.swift:8005"
     ]
   },
   "UltimateLemmings/0.1 (fan-pack updates; sequential requests)": {
@@ -21385,7 +21385,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/TrolleyResultView.swift:62",
-      "Sources/LemmingsLocal/main.swift:3769",
+      "Sources/LemmingsLocal/main.swift:3771",
       "Sources/LemmingsLocal/main.swift:406",
       "Sources/NxlvKit/LevelCatalogue.swift:51"
     ]
@@ -21393,7 +21393,7 @@
   "Unavailable  {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5051"
+      "Sources/LemmingsLocal/main.swift:5053"
     ]
   },
   "Unavailable item": {
@@ -21810,7 +21810,7 @@
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:482",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:517",
-      "Sources/LemmingsLocal/main.swift:10434"
+      "Sources/LemmingsLocal/main.swift:10436"
     ]
   },
   "V Replay  S Save movie": {
@@ -21822,8 +21822,8 @@
   "V WATCH REPLAY  *  S SAVE MOVIE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:7685",
-      "Sources/LemmingsLocal/main.swift:8302"
+      "Sources/LemmingsLocal/main.swift:7687",
+      "Sources/LemmingsLocal/main.swift:8304"
     ]
   },
   "VALVE": {
@@ -21941,7 +21941,7 @@
   "View": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1215"
+      "Sources/LemmingsLocal/main.swift:1217"
     ]
   },
   "View / Options": {
@@ -22205,16 +22205,16 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/WeeklyRescueArt.swift:29",
-      "Sources/LemmingsLocal/main.swift:10010",
-      "Sources/LemmingsLocal/main.swift:10065",
-      "Sources/LemmingsLocal/main.swift:10074",
-      "Sources/LemmingsLocal/main.swift:10075",
-      "Sources/LemmingsLocal/main.swift:8082",
-      "Sources/LemmingsLocal/main.swift:9929",
+      "Sources/LemmingsLocal/main.swift:10012",
+      "Sources/LemmingsLocal/main.swift:10067",
+      "Sources/LemmingsLocal/main.swift:10076",
+      "Sources/LemmingsLocal/main.swift:10077",
+      "Sources/LemmingsLocal/main.swift:8084",
+      "Sources/LemmingsLocal/main.swift:9931",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1918",
       "Sources/LemmingsMobileUI/MobileRankings.swift:167",
-      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:40",
-      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:92"
+      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:42",
+      "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:94"
     ]
   },
   "Welcomes it politely.": {
@@ -22238,7 +22238,7 @@
   "What's New…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1231"
+      "Sources/LemmingsLocal/main.swift:1233"
     ]
   },
   "What's new in {0}": {
@@ -22393,7 +22393,7 @@
   "YOUR TURN, {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8404"
+      "Sources/LemmingsLocal/main.swift:8406"
     ]
   },
   "Yamaha YM2149 3-Voice SSG": {
@@ -22471,8 +22471,8 @@
   "Your current session will stay saved.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5776",
-      "Sources/LemmingsLocal/main.swift:6474"
+      "Sources/LemmingsLocal/main.swift:5778",
+      "Sources/LemmingsLocal/main.swift:6476"
     ]
   },
   "Your fewest skills used to complete this level.": {
@@ -22532,7 +22532,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:853",
-      "Sources/LemmingsLocal/main.swift:10200"
+      "Sources/LemmingsLocal/main.swift:10202"
     ]
   },
   "Your tip could not be completed.": {
@@ -22581,13 +22581,13 @@
   "Zoom In": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1216"
+      "Sources/LemmingsLocal/main.swift:1218"
     ]
   },
   "Zoom Out": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:1217"
+      "Sources/LemmingsLocal/main.swift:1219"
     ]
   },
   "Zoom active": {
@@ -22690,7 +22690,7 @@
   "changed after this run was created": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6405"
+      "Sources/LemmingsLocal/main.swift:6407"
     ]
   },
   "classic sprite": {
@@ -22714,22 +22714,22 @@
   "count.lemmings": {
     "kind": "plural",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8384"
+      "Sources/LemmingsLocal/main.swift:8386"
     ]
   },
   "count.levels": {
     "kind": "plural",
     "references": [
       "Sources/LemmingsGameArt/CatalogueLevelArt.swift:33",
-      "Sources/LemmingsLocal/main.swift:3771",
-      "Sources/LemmingsLocal/main.swift:4054",
-      "Sources/LemmingsLocal/main.swift:4764",
-      "Sources/LemmingsLocal/main.swift:4799",
-      "Sources/LemmingsLocal/main.swift:4880",
-      "Sources/LemmingsLocal/main.swift:5078",
-      "Sources/LemmingsLocal/main.swift:5502",
-      "Sources/LemmingsLocal/main.swift:6285",
-      "Sources/LemmingsLocal/main.swift:6563",
+      "Sources/LemmingsLocal/main.swift:3773",
+      "Sources/LemmingsLocal/main.swift:4056",
+      "Sources/LemmingsLocal/main.swift:4766",
+      "Sources/LemmingsLocal/main.swift:4801",
+      "Sources/LemmingsLocal/main.swift:4882",
+      "Sources/LemmingsLocal/main.swift:5080",
+      "Sources/LemmingsLocal/main.swift:5504",
+      "Sources/LemmingsLocal/main.swift:6287",
+      "Sources/LemmingsLocal/main.swift:6565",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:103",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:413"
     ]
@@ -22739,8 +22739,8 @@
     "references": [
       "Sources/LemmingsGameArt/FanLevelLibraryArt.swift:14",
       "Sources/LemmingsLocal/FanLevelGroupPage.swift:47",
-      "Sources/LemmingsLocal/main.swift:3786",
-      "Sources/LemmingsLocal/main.swift:6285",
+      "Sources/LemmingsLocal/main.swift:3788",
+      "Sources/LemmingsLocal/main.swift:6287",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:413"
     ]
   },
@@ -22864,13 +22864,13 @@
   "is missing": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6408"
+      "Sources/LemmingsLocal/main.swift:6410"
     ]
   },
   "is not available": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6402"
+      "Sources/LemmingsLocal/main.swift:6404"
     ]
   },
   "left": {
@@ -23238,7 +23238,7 @@
   "the unavailable packs": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6243"
+      "Sources/LemmingsLocal/main.swift:6245"
     ]
   },
   "unexpected oracle replay {0}": {
@@ -23313,13 +23313,13 @@
   "{0}  {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:4054"
+      "Sources/LemmingsLocal/main.swift:4056"
     ]
   },
   "{0} ({1}) was locked, removed or changed. Check the playlist and try again.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5720"
+      "Sources/LemmingsLocal/main.swift:5722"
     ]
   },
   "{0} - Lemming {1}": {
@@ -23350,7 +23350,7 @@
   "{0} - {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5502"
+      "Sources/LemmingsLocal/main.swift:5504"
     ]
   },
   "{0} / {1} earned": {
@@ -23411,7 +23411,7 @@
   "{0} artwork unavailable for this level: {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:3245"
+      "Sources/LemmingsLocal/main.swift:3247"
     ]
   },
   "{0} assigned to lemming {1}.": {
@@ -23429,14 +23429,14 @@
   "{0} complete": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8316",
-      "Sources/LemmingsLocal/main.swift:8325"
+      "Sources/LemmingsLocal/main.swift:8318",
+      "Sources/LemmingsLocal/main.swift:8327"
     ]
   },
   "{0} eligible": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6060"
+      "Sources/LemmingsLocal/main.swift:6062"
     ]
   },
   "{0} eligible lemmings. Skill: {1}.": {
@@ -23490,7 +23490,7 @@
   "{0} levels  {1}/{2}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:5894"
+      "Sources/LemmingsLocal/main.swift:5896"
     ]
   },
   "{0} libraries selected    {1}": {
@@ -23623,7 +23623,7 @@
   "{0} run finished": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8316"
+      "Sources/LemmingsLocal/main.swift:8318"
     ]
   },
   "{0} saved": {
@@ -23679,7 +23679,7 @@
   "{0} {1}   •   Click or space to begin   •   i: goals and hints": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8412"
+      "Sources/LemmingsLocal/main.swift:8414"
     ]
   },
   "{0} {1} unavoidable. None were avoidable.": {
@@ -23691,7 +23691,7 @@
   "{0} {1}. No replacement was chosen.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:6508"
+      "Sources/LemmingsLocal/main.swift:6510"
     ]
   },
   "{0} {1}s": {
@@ -23816,7 +23816,7 @@
   "{0}/{1} levels passed in this rating.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:8317"
+      "Sources/LemmingsLocal/main.swift:8319"
     ]
   },
   "{0}: 1 tick ago": {
