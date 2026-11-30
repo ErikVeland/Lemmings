@@ -135,10 +135,9 @@ curl --noproxy "*" --fail --silent --show-error --retry 5 --retry-all-errors --r
   --resolve lemmings.glasscode.academy:443:127.0.0.1 \
   https://lemmings.glasscode.academy/build.json | python3 -c \
   'import json,sys; assert json.load(sys.stdin)["source_revision"] == sys.argv[1]' "$revision"
-download_status="$(curl --noproxy "*" --silent --show-error --max-time 15 \
+curl --noproxy "*" --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 15 \
   --resolve lemmings.glasscode.academy:443:127.0.0.1 \
-  --output /dev/null --write-out '%{http_code}' https://lemmings.glasscode.academy/download/mac)"
-[ "$download_status" = 302 ]
+  --dump-header - --output /dev/null https://lemmings.glasscode.academy/download/mac | grep -qi '^location: https://github.com/ErikVeland/Lemmings/releases/download/'
 trap - ERR
 printf 'Published %s\n' "$release"
 REMOTE
