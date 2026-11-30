@@ -1179,6 +1179,18 @@ Four muted, windowless UIKit tests on the Duo simulator passed. The checks
 cover bitmap redraw, touch targets, selection and cancellation of held
 controls across layout changes. Physical Duo fold and rotation transitions
 remain device checks.
+### Duo control redraw on layout changes
+
+The UIKit HUD, skill strip, minimap, replay controls and menu buttons redraw
+when their bounds change. On Duo, the HUD updates artwork and touch targets
+together in one step.
+
+Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix content use this HUD.
+iPhone, iPad and Apple TV use the same redraw behaviour. Mac uses its own control views.
+
+Four muted, windowless Duo simulator tests passed. They check that artwork redraws,
+targets match, selection persists and held presses cancel. Physical Duo fold and
+rotation transitions remain device checks.
 
 ## Remaining source work
 
