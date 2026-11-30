@@ -108,12 +108,10 @@ extension MobileLibraryViewController {
         if handleDeveloperTip(id) { return true }
         if id == "about" {
             guard game == nil else { return true }
-            let inSettings: Bool
             switch route {
-            case .settings, .settingsGroup: inSettings = true
-            default: inSettings = false
+            case .home, .settings, .settingsGroup: break
+            default: return true
             }
-            guard inSettings else { return true }
             prepareAbout()
             navigate(.about)
             view.layoutIfNeeded()
