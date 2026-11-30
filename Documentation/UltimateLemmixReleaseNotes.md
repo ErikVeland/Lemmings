@@ -1,13 +1,13 @@
 # Ultimate Lemmix release history
 
-The current source version is **2.8.2** (Mac build 121, iOS build 120, tvOS build 119).
+The current source version is **2.8.2** (Mac build 121, iOS build 120, tvOS build 120).
 Read the [2.8.2 release notes](ReleaseNotes-UltimateLemmix-2.8.2-build121.md).
-This delivery prepares iOS only; it does not replace pending Mac or Apple TV reviews.
+This candidate prepares Apple TV; it does not replace any iOS or Mac review.
 
 ## 2.8.1 delivery
 Read the [2.8.1 release notes](ReleaseNotes-UltimateLemmix-2.8.1-build121.md).
 iOS 2.8.1 build 119 is Waiting for Review. Apple accepted the tvOS 2.8.1
-upload. Apple TV 2.7.5 remains in review.
+upload. Apple TV 2.7.5 subsequently became available.
 See the [2.8.1 delivery record](ReleaseReadiness/ultimate-lemmix-2.8.1/MobileDelivery.json).
 
 ## Earlier release records
