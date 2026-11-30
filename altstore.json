@@ -5,9 +5,48 @@
   "website": "https://github.com/ErikVeland/Lemmings",
   "iconURL": "https://raw.githubusercontent.com/ErikVeland/Lemmings/a9c154af8380a9371d73e66bbd6830ddfc5f6081/Apps/UltimateLemmingsIOS/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
   "featuredApps": [
+    "academy.glasscode.ultimatelemmix",
     "academy.glasscode.lemmings.ios"
   ],
   "apps": [
+    {
+      "name": "Ultimate Lemmix",
+      "bundleIdentifier": "academy.glasscode.ultimatelemmix",
+      "developerName": "Erik Veland",
+      "subtitle": "Rescue the crowd in pixel puzzles.",
+      "localizedDescription": "Guide the crowd through pixel puzzles. Play three starter levels, take turns in local Hot Seat, and find new levels in Creator Spotlight.",
+      "iconURL": "https://raw.githubusercontent.com/ErikVeland/Lemmings/b55d48983d5690fdb54f2401ef027bc3fb5572db/Apps/UltimateLemmixIOS/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "category": "games",
+      "versions": [
+        {
+          "version": "2.8.1",
+          "buildVersion": "119",
+          "date": "2026-11-30T08:14:04.016346+00:00",
+          "localizedDescription": "Browse the monthly Creator Spotlight and play levels with their original pack credits. Tap a neighbouring cover to select it.",
+          "downloadURL": "https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-2.8.1-ios/UltimateLemmixIOS.ipa",
+          "size": 72996830,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "application-identifier",
+          "beta-reports-active",
+          "com.apple.developer.game-center",
+          "com.apple.developer.icloud-container-environment",
+          "com.apple.developer.icloud-container-identifiers",
+          "com.apple.developer.icloud-services",
+          "com.apple.developer.team-identifier",
+          "com.apple.developer.ubiquity-container-identifiers",
+          "com.apple.security.application-groups",
+          "get-task-allow"
+        ],
+        "privacy": {
+          "NSCalendarsFullAccessUsageDescription": "The Desk Clock shows your next event on the signpost. Lemmix cannot change your calendar.",
+          "NSCalendarsUsageDescription": "The Desk Clock shows your next event on the signpost. Lemmix cannot change your calendar."
+        }
+      }
+    },
     {
       "name": "Ultimate Lemmings",
       "bundleIdentifier": "academy.glasscode.lemmings.ios",
