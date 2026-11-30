@@ -39,10 +39,10 @@ distinct faces. General UI buttons keep the quiet surface described above.
 Mac, iPhone, iPad and TV use the same gameplay face identities.
 
 The exposed rock in Macintosh `Charset2` frame 107 supplies the palette and
-grain direction. Each control draws a continuous field with short diagonal
-runs. The field grows on resize at one texture pixel per logical pixel and
-preserves the existing crop. Each control identity gives its face a distinct
-grain pattern.
+grain direction. Short diagonal runs cross angular stone facets and broken
+fissures. The texture grows on resize at one texture pixel per logical
+pixel and preserves the existing crop. Each control identity gives its face
+a distinct grain pattern.
 
 Light comes from the top right. The highlights follow the control contour,
 including the right edge of each raised cell at a join. A pressed socket
