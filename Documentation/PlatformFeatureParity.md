@@ -1,5 +1,21 @@
 # Cross-platform feature parity
 
+## Creator Spotlight · 30 November 2026
+
+Both products use the same monthly archive and original pack credits. Mac,
+iPhone, iPad, Duo and Apple TV open each issue through **Collections →
+Creator Spotlight**. Ultimate Lemmix includes the six matching Classic fan
+archives for the first two issues. Ultimate Lemmings resolves those archives
+from its fan library. The app checks the archive fingerprint before it
+offers a level.
+
+Clicking or tapping a neighbouring cover changes the selection. The
+selected cover and Play can start the level. The existing keyboard and
+controller routes remain available.
+
+Archive identity was verified against the Store catalogue. Physical device
+and App Store acceptance are recorded separately from source parity.
+
 ## Gameplay haptics
 
 Classic, supported NeoLemmix levels and Lemmings 2 use a rising cue when the
