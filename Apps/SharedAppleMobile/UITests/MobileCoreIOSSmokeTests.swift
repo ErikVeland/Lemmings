@@ -113,7 +113,7 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
         let app = XCUIApplication()
         defer {
             app.terminate()
-            device.orientation = originalOrientation
+            device.orientation = originalOrientation == .unknown ? .portrait : originalOrientation
         }
         device.orientation = .portrait
         app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
@@ -274,7 +274,8 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
     @MainActor func testLemmings3DirectionPickerCancelsAfterRotation() {
         let device = XCUIDevice.shared
         let originalOrientation = device.orientation
-        defer { device.orientation = originalOrientation }
+        defer { device.orientation = originalOrientation == .unknown ? .portrait : originalOrientation }
+        device.orientation = .portrait
 
         let app = XCUIApplication()
         app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
@@ -283,7 +284,14 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
 
         let up = app.buttons["game.l3.direction.up"]
         XCTAssertTrue(up.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch
+        let rotated = NSPredicate { _, _ in window.frame.width > window.frame.height }
+        XCTAssertFalse(rotated.evaluate(with: window), "Fixture must begin in portrait")
         device.orientation = .landscapeLeft
+        guard XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: rotated, object: window)], timeout: 5) == .completed else {
+            XCTFail("The simulator never rotated the game window")
+            return
+        }
         XCTAssertFalse(up.waitForExistence(timeout: 2), "A layout change must close a picker anchored to the old playfield")
     }
 }
