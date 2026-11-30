@@ -132,11 +132,13 @@ def build():
         social_alt = 'The Ultimate Lemmings logo over a rocky Classic level.' if classic else 'The Ultimate Lemmix icon and wordmark beside a Lix watching a firefly above a mossy bridge.'
         primary = [('/lemmings', 'The game'), ('/lemmings#campaigns', 'Campaigns'), ('/lemmings#screenshots', 'Screenshots'), ('/support', 'Get help')] if classic else nav
         release_url = '/upgrade#mac-app' if classic else html.escape(CONFIG['app_store_url'], quote=True)
+        footer_mac_url = html.escape(CONFIG['mac_download_url'], quote=True) if route == '/' else '/upgrade#mac-app'
+        footer_mac_description = ' aria-describedby="mac-download-licence-end"' if route == '/' else ''
         release_label = 'Download for Mac' if classic else 'Get it on the App Store'
         canonical = ORIGIN + route
         title = product + ' · ' + page['title']
         body = (ROOT / 'content' / page['file']).read_text()
-        for key in ('app_store_url', 'mac_release_url', 'contact', 'policy_date', 'tvos_app_store_version'):
+        for key in ('app_store_url', 'mac_release_url', 'mac_download_url', 'contact', 'policy_date', 'tvos_app_store_version'):
             body = body.replace('{{' + key + '}}', html.escape(CONFIG[key], quote=True))
         for key in ('lemmix_level_count', 'lemmings_level_count'):
             body = body.replace('{{' + key + '}}', f'{CONFIG[key]:,}')
@@ -213,7 +215,7 @@ def build():
       <div>{links(footer[4:8],route)}</div>
       <div>{links(footer[8:],route)}</div>
     </nav>
-    <div class="trail-end-colophon"><p>© 2026 Erik Veland</p><a href="mailto:{CONFIG['contact']}">{CONFIG['contact']}</a><div class="trail-end-downloads"><a href="{html.escape(CONFIG['app_store_url'], quote=True)}">{html.escape(CONFIG['release_state'])}</a><a href="/upgrade#mac-app">Download Ultimate Lemmings for Mac</a></div></div>
+    <div class="trail-end-colophon"><p>© 2026 Erik Veland</p><a href="mailto:{CONFIG['contact']}">{CONFIG['contact']}</a><div class="trail-end-downloads"><a href="{html.escape(CONFIG['app_store_url'], quote=True)}">{html.escape(CONFIG['release_state'])}</a><a href="{footer_mac_url}"{footer_mac_description}>Download Ultimate Lemmings for Mac</a></div></div>
   </div>
 </footer></body></html>'''
         target = OUT / ('index.html' if route == '/' else route.lstrip('/') + '/index.html')
