@@ -370,7 +370,6 @@
 "Bricks cannot build straight down." = "Du kan ikke bygge rett ned med murstein.";
 "Bring {0} more home to match your best." = "Få {0} flere hjem for å tangere rekorden din.";
 "Bronze" = "Bronse";
-"Browse credits, contributors and version history on every platform." = "Se krediteringer, bidragsytere og versjonshistorikk på alle plattformer.";
 "Browse levels" = "Bla gjennom brett";
 "Builder" = "Bygger";
 "Built {0}" = "Bygde {0}";
@@ -590,7 +589,6 @@
 "Cleared without assigning a skill." = "Fullført uten å tildele ferdigheter.";
 "Clears" = "Fullføringer";
 "Click a lemming to assign the selected skill." = "Klikk på et lemen for å tildele den valgte ferdigheten.";
-"Click a neighbouring level to browse the collection." = "Klikk på et nivå ved siden av for å bla i samlingen.";
 "Click or Return to practise" = "Klikk eller trykk Enter for å øve";
 "Click or press Enter to try again" = "Klikk eller trykk Enter for å prøve igjen";
 "Click speed to toggle. Hold to boost; release to return. Arrows apply the selected speed immediately." = "Klikk på fartsknappen for å veksle. Hold inne for å øke farten, og slipp for å gå tilbake. Pilene tar den valgte farten i bruk med én gang.";
@@ -957,7 +955,6 @@
 "Features 5 exclusive Sunsoft Special levels and custom Hiroyuki Masuno SPC soundtrack." = "Inneholder 5 eksklusive Sunsoft Special-brett og et eget SPC-lydspor av Hiroyuki Masuno.";
 "Features 60 exclusive levels (Presenter rating 1–30 + bonus levels) and Matt Furniss FM tracks." = "Inneholder 60 eksklusive brett (Presenter-vurdering 1–30 + bonusbrett) og FM-musikk av Matt Furniss.";
 "Features arcade single-player stages, 2-Player Co-Op mode, countdown timers, and high-score screens." = "Inneholder arkadebrett for én spiller, samarbeidsspill for 2 spillere, nedtelling og poengtavler.";
-"Feel nukes, bridge warnings and selected impacts on supported devices and controllers." = "Kjenn sprenginger, varsler under brobygging og enkelte sammenstøt på støttede enheter og kontrollere.";
 "Feels less temporary." = "Føles mindre midlertidig.";
 "Feels suitably equipped." = "Føler seg godt nok utstyrt.";
 "Felt briefly famous." = "Følte seg berømt et lite øyeblikk.";
@@ -1146,7 +1143,6 @@
 "Holiday Lemmings" = "Holiday Lemmings";
 "Holiday Lemmings 1993" = "Holiday Lemmings 1993";
 "Holiday Lemmings 1994" = "Holiday Lemmings 1994";
-"Home and Play" = "Hjem og Spill";
 "Home {0}/{1}" = "Hjem {0}/{1}";
 "Hopper" = "Spretter";
 "Host" = "Vert";
@@ -1179,7 +1175,6 @@
 "Import Lemmings 2 data" = "Importer Lemmings 2-data";
 "Import NeoLemmix data" = "Importer NeoLemmix-data";
 "Import files" = "Importer filer";
-"Import missing game data before opening a level. Downloads can continue in the background on iPhone and iPad." = "Importer manglende spilldata før du åpner et brett. Nedlastinger kan fortsette i bakgrunnen på iPhone og iPad.";
 "Import owned games" = "Importer spill du eier";
 "Import the resource folder again." = "Importer ressursmappen på nytt.";
 "Import your own Classic files to use original artwork." = "Importer dine egne Classic-filer for å bruke originalgrafikken.";
@@ -1464,6 +1459,7 @@
 "Leaderboards. This Mac. {0}. {1}" = "Poengtavler. Denne Macen. {0}. {1}";
 "Leaderboards. World. {0}. {1}. {2}" = "Poengtavler. Verden. {0}. {1}. {2}";
 "Leaders: {0}  {1}" = "Ledere: {0}  {1}";
+"Learn NeoLemmix with 120 puzzles that you can play offline." = "Lær NeoLemmix med 120 oppgaver du kan spille uten nett.";
 "Learned to cook for someone." = "Lærte å lage mat til noen.";
 "Learning" = "Læring";
 "Least skills" = "Færrest ferdigheter";
@@ -2253,6 +2249,7 @@
 "Records were not saved. Check free space and folder access." = "Rekordene ble ikke lagret. Kontroller ledig plass og tilgang til mappen.";
 "Records were not saved. Retry the save before continuing." = "Rekordene ble ikke lagret. Prøv å lagre på nytt før du fortsetter.";
 "Records…" = "Rekorder…";
+"Recover your saved progress during setup after reinstalling." = "Gjenopprett lagret fremdrift under oppsett etter ny installasjon.";
 "Recovery" = "Gjenoppretting";
 "Red night vision" = "Rødt nattsyn";
 "Redbook CD Studio Soundtrack" = "Redbook CD Studio-lydspor";
@@ -2935,6 +2932,7 @@
 "The file is not a ZIP archive." = "Filen er ikke et ZIP-arkiv.";
 "The food remains unchanged." = "Maten har ikke endret seg.";
 "The game produced an invalid image." = "Spillet laget et ugyldig bilde.";
+"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "Spillpanelet tilpasser seg skjermen. Klassisk viser de originale ferdighetsikonene med Macintosh-fargegrafikk.";
 "The graphic cannot be read." = "Grafikken kan ikke leses.";
 "The graphic data is not PNG." = "Grafikkdataene er ikke PNG.";
 "The graphic exceeds the {0}-byte file limit." = "Grafikken overskrider filgrensen på {0} byte.";
@@ -3414,7 +3412,6 @@
 "Was thanked for noticing a draught." = "Ble takket for å ha merket trekken.";
 "Watch and listen" = "Se og lytt";
 "Watch solution?" = "Se løsningen?";
-"Watch the intro while game files are checked on iPhone and iPad." = "Se introen mens spillfilene sjekkes på iPhone og iPad.";
 "Watch the worker's direction before assigning a skill." = "Se hvilken retning arbeideren går før du tildeler en ferdighet.";
 "We built a Snow Lemming." = "Vi bygde en snølemming.";
 "We got snowed in for a day." = "Vi ble snødd inne en dag.";

@@ -1308,7 +1308,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 back = .init("dataBack", L10n.text("Back"), enabled: !restoringResources)
             }
             canvas.page = .init(title: L10n.text("Game Data"), subtitle: gameAssetProgress == nil ? subtitle : "",
-                                rows: (MobileResourceAccess.isStore ? [download] : [])
+                                rows: download
                                 + [.init("import.resources", L10n.text("Restore original assets"), enabled: !loading)]
                                 + MobileGameDataKind.allCases.map { kind in
                                     let installed = store.map { FileManager.default.fileExists(atPath: $0.dataDirectory(for: kind).path) } ?? false

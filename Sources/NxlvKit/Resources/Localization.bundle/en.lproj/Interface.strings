@@ -402,7 +402,7 @@
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2404 */
 "AWARD" = "AWARD";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:9; Sources/LemmingsGameArt/MobileAboutArt.swift:12; Sources/LemmingsGameArt/MobileAboutArt.swift:19; Sources/LemmingsGameArt/MobileInformationArt.swift:9; Sources/LemmingsLocal/AboutWindow.swift:41 */
+/* Sources/LemmingsGameArt/MobileAboutArt.swift:12; Sources/LemmingsGameArt/MobileAboutArt.swift:19; Sources/LemmingsGameArt/MobileInformationArt.swift:9; Sources/LemmingsLocal/AboutWindow.swift:41 */
 "About" = "About";
 
 /* Sources/LemmingsLocal/AboutWindow.swift:33; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:884 */
@@ -1110,9 +1110,6 @@
 /* Sources/NxlvKit/Lemmings2Campaign.swift:13 */
 "Bronze" = "Bronze";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:9 */
-"Browse credits, contributors and version history on every platform." = "Browse credits, contributors and version history on every platform.";
-
 /* Sources/LemmingsLocal/main.swift:3867; Sources/LemmingsLocal/main.swift:5854 */
 "Browse levels" = "Browse levels";
 
@@ -1770,9 +1767,6 @@
 /* Sources/NxlvKit/GameplayControlTips.swift:10 */
 "Click a lemming to assign the selected skill." = "Click a lemming to assign the selected skill.";
 
-/* Sources/LemmingsLocal/ReleaseWelcome.swift:21 */
-"Click a neighbouring level to browse the collection." = "Click a neighbouring level to browse the collection.";
-
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2314 */
 "Click or Return to practise" = "Click or Return to practise";
 
@@ -1812,7 +1806,7 @@
 /* Sources/LemmingsAppCore/Records/CloudLibraryArchive.swift:204 */
 "Cloud player edits conflict." = "Cloud player edits conflict.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:51; Sources/LemmingsGameArt/CloudSyncArt.swift:10; Sources/LemmingsGameArt/CloudSyncArt.swift:30; Sources/LemmingsGameArt/MobileCareerArt.swift:19; Sources/LemmingsGameArt/MobileCareerArt.swift:207; Sources/LemmingsGameArt/MobileSettingsArt.swift:131; Sources/LemmingsLocal/main.swift:10097 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:51; Sources/LemmingsGameArt/CloudSyncArt.swift:10; Sources/LemmingsGameArt/CloudSyncArt.swift:30; Sources/LemmingsGameArt/GameReleaseCopy.swift:12; Sources/LemmingsGameArt/MobileCareerArt.swift:19; Sources/LemmingsGameArt/MobileCareerArt.swift:207; Sources/LemmingsGameArt/MobileSettingsArt.swift:131; Sources/LemmingsLocal/main.swift:10097 */
 "Cloud saves" = "Cloud saves";
 
 /* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:57 */
@@ -1830,7 +1824,7 @@
 /* Sources/NxlvKit/SkillVocabulary.swift:20; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
 "Club Basher" = "Club Basher";
 
-/* Sources/LemmingsGameArt/MobileHomeArt.swift:102; Sources/LemmingsLocal/PlayfieldView.swift:1209; Sources/LemmingsLocal/PlayfieldView.swift:347; Sources/LemmingsLocal/ReleaseWelcome.swift:21; Sources/LemmingsLocal/main.swift:3785; Sources/LemmingsLocal/main.swift:3882; Sources/LemmingsLocal/main.swift:4284; Sources/LemmingsLocal/main.swift:4716; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:36 */
+/* Sources/LemmingsGameArt/MobileHomeArt.swift:102; Sources/LemmingsLocal/PlayfieldView.swift:1209; Sources/LemmingsLocal/PlayfieldView.swift:347; Sources/LemmingsLocal/main.swift:3785; Sources/LemmingsLocal/main.swift:3882; Sources/LemmingsLocal/main.swift:4284; Sources/LemmingsLocal/main.swift:4716; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:36 */
 "Collections" = "Collections";
 
 /* Sources/LemmingsLocal/main.swift:4335 */
@@ -2871,9 +2865,6 @@
 /* Sources/NxlvKit/ArchivalCatalog.swift:108 */
 "Features arcade single-player stages, 2-Player Co-Op mode, countdown timers, and high-score screens." = "Features arcade single-player stages, 2-Player Co-Op mode, countdown timers, and high-score screens.";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:10 */
-"Feel nukes, bridge warnings and selected impacts on supported devices and controllers." = "Feel nukes, bridge warnings and selected impacts on supported devices and controllers.";
-
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:133 */
 "Feels less temporary." = "Feels less temporary.";
 
@@ -3069,7 +3060,7 @@
 /* Sources/LemmingsLocal/GameCenterScores.swift:23 */
 "Game Center sign-in could not open. Try again." = "Game Center sign-in could not open. Try again.";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:7; Sources/LemmingsGameArt/MobileSettingsArt.swift:35; Sources/LemmingsGameArt/MobileSettingsTabsArt.swift:12; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1310 */
+/* Sources/LemmingsGameArt/MobileSettingsArt.swift:35; Sources/LemmingsGameArt/MobileSettingsTabsArt.swift:12; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1310 */
 "Game Data" = "Game Data";
 
 /* Sources/LemmingsAppCore/Import/GameAssetPack.swift:58 */
@@ -3081,7 +3072,7 @@
 /* Sources/LemmingsAppCore/Import/GameAssetPack.swift:67 */
 "Game assets failed verification. Download them again." = "Game assets failed verification. Download them again.";
 
-/* Sources/LemmingsMobileUI/MobileTVGameControls.swift:89 */
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:7; Sources/LemmingsMobileUI/MobileTVGameControls.swift:89 */
 "Game controls" = "Game controls";
 
 /* Sources/LemmingsTVUI/TVLibraryViewController.swift:171 */
@@ -3255,7 +3246,7 @@
 /* Sources/NxlvKit/SkillVocabulary.swift:34; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
 "Hang Glider" = "Hang Glider";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:10; Sources/LemmingsGameArt/MobileSettingsArt.swift:120; Sources/LemmingsLocal/SettingsWindow.swift:686; Sources/LemmingsTVUI/TVLibraryViewController.swift:233 */
+/* Sources/LemmingsGameArt/MobileSettingsArt.swift:120; Sources/LemmingsLocal/SettingsWindow.swift:686; Sources/LemmingsTVUI/TVLibraryViewController.swift:233 */
 "Haptics" = "Haptics";
 
 /* Sources/NxlvKit/DifficultyProfile.swift:6 */
@@ -3438,9 +3429,6 @@
 /* Sources/NxlvKit/ClassicSaga.swift:35 */
 "Holiday Lemmings 1994" = "Holiday Lemmings 1994";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:8 */
-"Home and Play" = "Home and Play";
-
 /* Sources/LemmingsLocal/main.swift:9047 */
 "Home {0}/{1}" = "Home {0}/{1}";
 
@@ -3536,9 +3524,6 @@
 
 /* Sources/LemmingsMobileUI/MobileTVFileTransfer.swift:141 */
 "Import files" = "Import files";
-
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:7 */
-"Import missing game data before opening a level. Downloads can continue in the background on iPhone and iPad." = "Import missing game data before opening a level. Downloads can continue in the background on iPhone and iPad.";
 
 /* Sources/LemmingsLocal/OwnedGameImportWindow.swift:31; Sources/LemmingsMobileUI/TVGameImportViewController.swift:35 */
 "Import owned games" = "Import owned games";
@@ -4391,6 +4376,9 @@
 
 /* Sources/LemmingsAppCore/Records/HostedRankings.swift:82 */
 "Leaders: {0}  {1}" = "Leaders: {0}  {1}";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:11 */
+"Learn NeoLemmix with 120 puzzles that you can play offline." = "Learn NeoLemmix with 120 puzzles that you can play offline.";
 
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:35 */
 "Learned to cook for someone." = "Learned to cook for someone.";
@@ -6162,7 +6150,7 @@
 /* Sources/LemmingsLocal/main.swift:1210 */
 "Play Insights…" = "Play Insights…";
 
-/* Sources/LemmingsLocal/main.swift:7362; Sources/LemmingsMobileUI/MobileLibraryHome.swift:56 */
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:11; Sources/LemmingsLocal/main.swift:7362; Sources/LemmingsMobileUI/MobileLibraryHome.swift:56 */
 "Play Introduction" = "Play Introduction";
 
 /* Sources/LemmingsLocal/main.swift:1184 */
@@ -6758,6 +6746,9 @@
 
 /* Sources/LemmingsLocal/main.swift:1204 */
 "Records…" = "Records…";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:12 */
+"Recover your saved progress during setup after reinstalling." = "Recover your saved progress during setup after reinstalling.";
 
 /* Sources/LemmingsLocal/SettingsWindow.swift:760 */
 "Recovery" = "Recovery";
@@ -8805,6 +8796,9 @@
 /* Sources/LemmingsMobileCore/MobileGameSession.swift:205 */
 "The game produced an invalid image." = "The game produced an invalid image.";
 
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:7 */
+"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork.";
+
 /* Sources/NxlvKit/NxlvRenderer.swift:1970 */
 "The graphic cannot be read." = "The graphic cannot be read.";
 
@@ -10241,9 +10235,6 @@
 
 /* Sources/LemmingsMobileUI/MobileGameHints.swift:51 */
 "Watch solution?" = "Watch solution?";
-
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:8 */
-"Watch the intro while game files are checked on iPhone and iPad." = "Watch the intro while game files are checked on iPhone and iPad.";
 
 /* Sources/LemmingsAppCore/Hints/LevelHints.swift:24 */
 "Watch the worker's direction before assigning a skill." = "Watch the worker's direction before assigning a skill.";

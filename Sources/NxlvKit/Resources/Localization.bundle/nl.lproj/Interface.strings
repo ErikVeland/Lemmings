@@ -370,7 +370,6 @@
 "Bricks cannot build straight down." = "Met stenen kun je niet recht naar beneden bouwen.";
 "Bring {0} more home to match your best." = "Red nog {0} lemmings om je beste resultaat te evenaren.";
 "Bronze" = "Brons";
-"Browse credits, contributors and version history on every platform." = "Bekijk de credits, bijdragers en versiegeschiedenis op elk platform.";
 "Browse levels" = "Levels doorzoeken";
 "Builder" = "Bouwer";
 "Built {0}" = "Gebouwd: {0}";
@@ -590,7 +589,6 @@
 "Cleared without assigning a skill." = "Voltooid zonder vaardigheden toe te wijzen.";
 "Clears" = "Voltooide levels";
 "Click a lemming to assign the selected skill." = "Klik op een lemming om de gekozen vaardigheid toe te wijzen.";
-"Click a neighbouring level to browse the collection." = "Klik op een naastgelegen level om door de collectie te bladeren.";
 "Click or Return to practise" = "Klik of druk op Enter om te oefenen";
 "Click or press Enter to try again" = "Klik of druk op Enter om opnieuw te proberen";
 "Click speed to toggle. Hold to boost; release to return. Arrows apply the selected speed immediately." = "Klik op de snelheidsknop om te schakelen. Houd ingedrukt om te versnellen en laat los om terug te gaan. De pijlen passen de gekozen snelheid direct toe.";
@@ -957,7 +955,6 @@
 "Features 5 exclusive Sunsoft Special levels and custom Hiroyuki Masuno SPC soundtrack." = "Bevat 5 exclusieve Sunsoft Special-levels en een aangepaste SPC-soundtrack van Hiroyuki Masuno.";
 "Features 60 exclusive levels (Presenter rating 1–30 + bonus levels) and Matt Furniss FM tracks." = "Bevat 60 exclusieve levels (Presenter-rang 1–30 plus bonuslevels) en FM-nummers van Matt Furniss.";
 "Features arcade single-player stages, 2-Player Co-Op mode, countdown timers, and high-score screens." = "Bevat arcadestages voor één speler, een co-opmodus voor twee spelers, afteltimers en topscoreschermen.";
-"Feel nukes, bridge warnings and selected impacts on supported devices and controllers." = "Voel nukes, waarschuwingen bij het bouwen van bruggen en bepaalde botsingen op ondersteunde apparaten en controllers.";
 "Feels less temporary." = "Voelt minder tijdelijk.";
 "Feels suitably equipped." = "Voelt zich passend toegerust.";
 "Felt briefly famous." = "Voelde zich even beroemd.";
@@ -1146,7 +1143,6 @@
 "Holiday Lemmings" = "Holiday Lemmings";
 "Holiday Lemmings 1993" = "Holiday Lemmings 1993";
 "Holiday Lemmings 1994" = "Holiday Lemmings 1994";
-"Home and Play" = "Start en Spelen";
 "Home {0}/{1}" = "Thuis {0}/{1}";
 "Hopper" = "Hopper";
 "Host" = "Host";
@@ -1179,7 +1175,6 @@
 "Import Lemmings 2 data" = "Lemmings 2-gegevens importeren";
 "Import NeoLemmix data" = "NeoLemmix-gegevens importeren";
 "Import files" = "Bestanden importeren";
-"Import missing game data before opening a level. Downloads can continue in the background on iPhone and iPad." = "Importeer ontbrekende gamegegevens voordat je een level opent. Downloads kunnen op iPhone en iPad op de achtergrond doorgaan.";
 "Import owned games" = "Eigen spellen importeren";
 "Import the resource folder again." = "Importeer de map met spelbestanden opnieuw.";
 "Import your own Classic files to use original artwork." = "Importeer je eigen Classic-bestanden om de oorspronkelijke afbeeldingen te gebruiken.";
@@ -1464,6 +1459,7 @@
 "Leaderboards. This Mac. {0}. {1}" = "Ranglijsten. Deze Mac. {0}. {1}";
 "Leaderboards. World. {0}. {1}. {2}" = "Ranglijsten. Wereld. {0}. {1}. {2}";
 "Leaders: {0}  {1}" = "Koplopers: {0}  {1}";
+"Learn NeoLemmix with 120 puzzles that you can play offline." = "Leer NeoLemmix met 120 puzzels die je offline kunt spelen.";
 "Learned to cook for someone." = "Heeft voor iemand leren koken.";
 "Learning" = "Leren";
 "Least skills" = "Minste vaardigheden";
@@ -2253,6 +2249,7 @@
 "Records were not saved. Check free space and folder access." = "Records zijn niet opgeslagen. Controleer de vrije ruimte en maptoegang.";
 "Records were not saved. Retry the save before continuing." = "Records zijn niet opgeslagen. Probeer opnieuw op te slaan voordat je doorgaat.";
 "Records…" = "Records…";
+"Recover your saved progress during setup after reinstalling." = "Herstel je opgeslagen voortgang tijdens het instellen na herinstallatie.";
 "Recovery" = "Herstel";
 "Red night vision" = "Rood nachtzicht";
 "Redbook CD Studio Soundtrack" = "Studiomuziek op Redbook-cd";
@@ -2935,6 +2932,7 @@
 "The file is not a ZIP archive." = "Het bestand is geen ZIP-archief.";
 "The food remains unchanged." = "Het eten is niet veranderd.";
 "The game produced an invalid image." = "Het spel heeft een ongeldige afbeelding gemaakt.";
+"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "Het spelpaneel past zich aan je scherm aan. Klassiek toont de oorspronkelijke vaardigheidspictogrammen met Macintosh-kleurenbeelden.";
 "The graphic cannot be read." = "De afbeelding kan niet worden gelezen.";
 "The graphic data is not PNG." = "De afbeeldingsgegevens zijn geen PNG.";
 "The graphic exceeds the {0}-byte file limit." = "De afbeelding overschrijdt de bestandslimiet van {0} bytes.";
@@ -3414,7 +3412,6 @@
 "Was thanked for noticing a draught." = "Werd bedankt voor het opmerken van de tocht.";
 "Watch and listen" = "Kijk en luister";
 "Watch solution?" = "Oplossing bekijken?";
-"Watch the intro while game files are checked on iPhone and iPad." = "Bekijk de intro terwijl de gamebestanden op iPhone en iPad worden gecontroleerd.";
 "Watch the worker's direction before assigning a skill." = "Let op de richting van de werker voordat je een vaardigheid toewijst.";
 "We built a Snow Lemming." = "We bouwden een sneeuwlemming.";
 "We got snowed in for a day." = "We zaten een dag ingesneeuwd.";
