@@ -252,9 +252,6 @@
 }
 
 .second-thoughts .woodland-still { mask-image: var(--clearing-mask); }
-@media (min-width: 681px) {
-  .woodland-copy h1 { font-size: clamp(3.7rem, 6.25vw, 6.8rem); }
-}
 .nuke-demo { width: 100%; margin-top: 18px; }
 .nuke-demo summary { display: list-item; width: fit-content; padding: 12px 0; cursor: pointer; color: #ffe1a5; }
 .nuke-demo img { display: block; width: 100%; height: auto; }
