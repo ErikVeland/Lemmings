@@ -4,13 +4,15 @@
 
 The current source version is **2.8.1** (Mac build 117, iOS build 48, tvOS build 23).
 Read the [2.8.1 release notes](ReleaseNotes-2.8.1-build117.md).
-Version 2.8.1 is a release candidate. Publication is recorded separately.
+See the [2.8.1 Mac delivery record](ReleaseReadiness/2.8.1-build117/MacDelivery.json).
 The mobile build numbers record the last Ultimate Lemmings mobile candidates.
 
 ## Latest published Mac release
 
-[Mac 2.8 build 116](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8)
+[Mac 2.8.1 build 117](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8.1)
 has full and slim notarised downloads for Intel and Apple silicon.
+
+[2.8 build 116](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8) remains available.
 
 [2.7.5 build 114](https://github.com/ErikVeland/Lemmings/releases/tag/v2.7.5) is also available.
 

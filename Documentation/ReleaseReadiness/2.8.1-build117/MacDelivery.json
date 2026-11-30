@@ -1,0 +1,64 @@
+{
+  "product": "Ultimate Lemmings",
+  "version": "2.8.1",
+  "build": 117,
+  "sourceCommit": "22a6fa837cb5a51068ae51fd977217b7538e0aec",
+  "release": "https://github.com/ErikVeland/Lemmings/releases/tag/v2.8.1",
+  "publishedUTC": "2026-11-30T08:28:54Z",
+  "sparkleFeed": "https://raw.githubusercontent.com/ErikVeland/Lemmings/main/appcast.xml",
+  "sparkleFeedCommit": "6606069534567e67354b004fd78319768353fc02",
+  "notarisation": {
+    "full": "d20809d4-5a41-4b4d-ac2e-5cb1535afe8b",
+    "slim": "c21cf500-cb61-488f-bd16-b79c20341a06"
+  },
+  "assets": [
+    {
+      "name": "UltimateLemmings-2.8.1-build117-slim.zip",
+      "bytes": 292038376,
+      "sha256": "609ce23ff02cc06fd38bc5986744d3c4d1a2d0e89a13815ce5a413e40f23e8f2"
+    },
+    {
+      "name": "UltimateLemmings-2.8.1-build117.zip",
+      "bytes": 2076109418,
+      "sha256": "929d87c6697eddc7c2c1af6908d8b16d27ae13df4639ff88cdf742a4fe1bbd27"
+    },
+    {
+      "name": "UltimateLemmings-build117-from112.delta",
+      "bytes": 42239986,
+      "sha256": "3418c1da256b338842f58e013925aee356ff4a70de24863924257efe0fde117a"
+    },
+    {
+      "name": "UltimateLemmings-build117-from113.delta",
+      "bytes": 42071798,
+      "sha256": "b5bfda376e1054fc79e6b32939daaabe63c80f511dc5767f22160fb7039d1973"
+    },
+    {
+      "name": "UltimateLemmings-build117-from114.delta",
+      "bytes": 43342954,
+      "sha256": "400f2fb5f940dd84e32bedb324d799d4aed598938c16b86f40728e88722dfdb1"
+    },
+    {
+      "name": "UltimateLemmings-build117-from115.delta",
+      "bytes": 46448286,
+      "sha256": "7da24ac5b3e6a1bee940f770f5fc85dfe72e0568670e06c526c1134832b192e4"
+    },
+    {
+      "name": "UltimateLemmings-build117-from116.delta",
+      "bytes": 429834,
+      "sha256": "dd4d3a03d86a83eba5de099f2350f11712d293585f0d859bf0b29f464a9b8703"
+    }
+  ],
+  "checks": {
+    "engineChanges": false,
+    "releaseSuitesAndLaunchChecks": "Skipped under the non-engine Mac release policy.",
+    "developmentVerification": "Focused offscreen carousel check passed with muted audio. It exercised mouse, keyboard, controller, VoiceOver and reduced motion.",
+    "passed": [
+      "Universal arm64 and x86_64 app",
+      "Developer ID signing, notarisation and Gatekeeper for both archives",
+      "Release notes and localisation gates",
+      "Five signed Sparkle deltas",
+      "GitHub asset size and SHA-256 verification",
+      "Live Sparkle feed"
+    ]
+  }
+}
