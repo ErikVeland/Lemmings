@@ -1,19 +1,24 @@
 {
   "product": "Ultimate Lemmix",
   "version": "2.9",
-  "checkedUTC": "2026-11-30T17:28:43Z",
+  "checkedUTC": "2026-11-30T23:13:33Z",
   "iOS": {
     "build": 121,
     "sourceCommit": "8c4171e1fbdaa4fefa67783cc5c0d0c55536a97f",
     "buildID": "9ec89642-1d64-4cc0-95f1-4daf80bfeff8",
     "upload": "Accepted",
     "processing": "Valid",
-    "review": "2.8.2 is waiting for review and blocks the 2.9 submission.",
+    "review": "Waiting for Review",
     "package": {
       "bytes": 73556635,
       "sha256": "df2f377985c944d6e39949902cdd07c136cf225d63fe6dfc3fa6de14d0965b2e",
       "allChecksPassed": true
-    }
+    },
+    "release": "Automatic after approval",
+    "versionID": "daa10809-bdfd-48cd-b510-5ce43bd78991",
+    "reviewSubmissionID": "21169b42-5303-4cf3-b885-f6b77ce7fdd5",
+    "submittedUTC": "2026-11-30T23:08:44.139Z",
+    "previousVersion": "Withdrew 2.8.2 before submitting 2.9."
   },
   "tvOS": {
     "build": 121,
@@ -21,12 +26,17 @@
     "buildID": "7e1749cc-f814-4dac-9841-2f8b16a356a8",
     "upload": "Accepted",
     "processing": "Valid",
-    "review": "2.8.2 is waiting for review and blocks the 2.9 submission.",
+    "review": "Waiting for Review",
     "package": {
       "bytes": 65164300,
       "sha256": "54aa56a34dacd88a8b73e1c015cf820110c7ca0a168e5eec61484c349cf2152b",
       "allChecksPassed": true
-    }
+    },
+    "release": "Automatic after approval",
+    "versionID": "c474aaa2-81c5-4635-b4a0-953d50e2784f",
+    "reviewSubmissionID": "afee6803-8745-43ab-afd5-b6ef9faaa775",
+    "submittedUTC": "2026-11-30T23:09:17.569Z",
+    "previousVersion": "Apple released 2.8.2 before this submission."
   },
   "macOS": {
     "build": 122,
@@ -34,15 +44,26 @@
     "buildID": "c66a7947-7d88-4d5a-97d9-13f4c5adffde",
     "upload": "Accepted",
     "processing": "Valid",
-    "review": "2.7.5 is waiting for review and blocks the 2.9 submission.",
+    "review": "Waiting for Review",
     "package": {
       "bytes": 60149557,
       "sha256": "c20605d9af958dad38d38de6603a210fcba30535c87912892685bb157d138796",
       "allChecksPassed": true
-    }
+    },
+    "release": "Automatic after approval",
+    "versionID": "ce8b39f1-caa5-4d02-9776-dc7bb34c83d0",
+    "reviewSubmissionID": "72d3c784-7884-45de-98cf-0895eb430e25",
+    "submittedUTC": "2026-11-30T23:08:59.062Z",
+    "previousVersion": "Withdrew 2.7.5 before submitting 2.9."
   },
   "checks": {
     "sharedReleaseSources": "Matched across both product branches.",
-    "physicalDevices": "Duo touch and pose changes, VoiceOver and Siri Remote input remain open."
+    "physicalDevices": "Duo touch and pose changes, VoiceOver and Siri Remote input remain open.",
+    "developerTip": {
+      "entryPoint": "About → Leave a tip",
+      "productID": "academy.glasscode.ultimatelemmix.tip",
+      "packageCheck": "Verified the button, bundled label and StoreKit route in all three signed uploads.",
+      "purchaseStatus": "App Store Connect lists no consumable for this product ID. Production checkout remains unverified."
+    }
   }
 }
