@@ -41,8 +41,6 @@
       ],
       "alt": "A fireball and shockwave spread through the brick maze above the skill bar and rescue count.",
       "caption": "Down the cliff, level four of geooPk0. A detonation in the Mac game, rendered in HDR and standard range.",
-      "platform": "mac",
-      "platformLabel": "Mac",
       "hdr": {
         "file": "mac-hdr.avif",
         "sha256": "2829226dd4c97875ca1b91c7b3bd0ae10f5b354daa8d5039b87dfb85a3dc056e",
@@ -142,51 +140,54 @@
     },
     {
       "key": "phone",
-      "file": "phone.png",
-      "sha256": "a098d2f7fb2e63c9ec6bdfda32856a951a661852210c96724759a7f90f336d08",
+      "file": "lemmix-iphone119.png",
+      "sha256": "7590d1eb00df22853d3dc102b6c3748798dfaf4e8a3ae0fb88cb2c0bba3161d1",
       "width": 1206,
       "height": 2622,
       "widths": [
         402,
         804
       ],
-      "alt": "A green three starts the countdown at the entrance above a brick floor. Eight character skill buttons sit below the overview.",
-      "caption": "First Steps on iPhone. The entrance countdown, overview and touch controls in the iPhone 17 Pro simulator.",
+      "alt": "Ultimate Lemmix iPhone Home shows the logo above Hot Seat, Play, Profile and Community.",
+      "caption": "iPhone Home · Ultimate Lemmix 2.8.1, build 119. Simulator capture.",
+      "name": "Ultimate Lemmix iPhone Home",
+      "current": true,
       "platform": "phone",
-      "platformLabel": "iPhone",
-      "name": "iPhone game screen"
+      "platformLabel": "iPhone"
     },
     {
       "key": "tablet",
-      "file": "tablet.png",
-      "sha256": "a6eea6957308f11820e209ca9d6e791e4c7eaf7992ae90909e85cced3edc2e8a",
-      "width": 2388,
-      "height": 1668,
+      "file": "lemmix-ipad119.png",
+      "sha256": "d44381aff5c2b7d6d94780f2d79b936c601c7d724f76be48bece8447d813dac1",
+      "width": 2064,
+      "height": 2752,
       "widths": [
-        800,
-        1600
+        740,
+        1480
       ],
-      "alt": "Five walkers descend a grassy cavern ledge. A sixth has fallen into the pool below. The touch skill controls and overview run along the bottom.",
-      "caption": "In the cavern... · Mikepak00. The build 110 game renderer draws the 11-inch iPad layout with imported DOS artwork.",
+      "alt": "Ultimate Lemmix iPad Home arranges Hot Seat, Play, Profile and Community in two columns.",
+      "caption": "iPad Home · Ultimate Lemmix 2.8.1, build 119. Simulator capture.",
+      "name": "Ultimate Lemmix iPad Home",
+      "current": true,
       "platform": "tablet",
-      "platformLabel": "iPad",
-      "name": "iPad game screen"
+      "platformLabel": "iPad"
     },
     {
       "key": "tv",
-      "file": "tv.png",
-      "sha256": "9642b4745ac8c2350655f2f41300a1fd0394c9334f664ad92bdc07436f289765",
+      "file": "lemmix-tv119.png",
+      "sha256": "98bea81269d8eaa0f94ecbcb686619d46ca30e36b76a8a5681008e8c8e8ff7e3",
       "width": 3840,
       "height": 2160,
       "widths": [
         960,
         1920
       ],
-      "alt": "Start Journey sits above the campaign library on the Apple TV Home screen. A stone border surrounds the bitmap menu labels.",
-      "caption": "Apple TV Home in build 110. The 4K simulator shows Start Journey, the campaign library and the import controls.",
+      "alt": "Ultimate Lemmix Apple TV Home shows a red-brick border around four menu choices and a Settings button.",
+      "caption": "Apple TV Home · Ultimate Lemmix 2.8.1, build 119. Simulator capture.",
+      "name": "Ultimate Lemmix Apple TV Home",
+      "current": true,
       "platform": "tv",
-      "platformLabel": "Apple TV",
-      "name": "Apple TV game screen"
+      "platformLabel": "Apple TV"
     }
   ]
 }

@@ -60,6 +60,8 @@ def screenshot_gallery(captures):
             ratio = capture['width'] / capture['height']
             sizes = f'min(90vw, {75 * ratio:.2f}vh, {43 * ratio:.2f}rem)'
         figures.append(screenshot(capture, 'platform-capture', sizes, key))
+    if len(figures) == 1:
+        return '<div class="capture-picker">' + figures[0] + '</div>'
     return ('<div class="capture-picker" data-gallery><div class="capture-tabs" hidden '
             'role="group" aria-label="Choose a platform screenshot">' + ''.join(buttons) +
             '</div>' + ''.join(figures) + '</div>')
@@ -152,6 +154,12 @@ def build():
                 elif key in feature_classes:
                     body = body.replace('{{' + key + '}}', screenshot(capture, feature_classes[key], '(max-width: 800px) 90vw, 560px'))
             body = body.replace('{{platform-gallery}}', screenshot_gallery(captures))
+        if home:
+            signs = links([('/', 'Ultimate Lemmix'), ('/lemmings', 'Ultimate Lemmings')], route)
+            body = body.replace('{{product-signpost}}',
+                f'<nav class="woodland-signpost" aria-label="Choose a game">'
+                f'<img src="/assets/woodland-signpost.webp" alt="" width="760" height="760" fetchpriority="high">'
+                f'{signs}</nav>')
         toc = ''
         if not home:
             headings = re.findall(r'<h2\s+id="([^"]+)"[^>]*>(.*?)</h2>', body)
@@ -182,9 +190,6 @@ def build():
     <nav class="trail-signs" aria-label="Primary">{links(primary,route,'moss-button moss-button--compact')}</nav>
     <a class="trailhead-release moss-button" href="{release_url}">{release_label} <span aria-hidden="true">↗</span></a>
   </div>
-  <nav class="product-trails" aria-label="Choose a game">
-    {links([('/', 'Ultimate Lemmix'), ('/lemmings', 'Ultimate Lemmings')], route)}
-  </nav>
 </header>
 <main id="main" tabindex="-1" class="{'home' if home else 'document'}">{body}</main>
 <footer class="site-footer forest-trail-end">
