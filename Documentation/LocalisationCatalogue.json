@@ -948,7 +948,7 @@
   "Actions include minimum or maximum release rate.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:519"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:525"
     ]
   },
   "Activate selected menu choice": {
@@ -2702,8 +2702,8 @@
   "COMPLETE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1099",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:977",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1102",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:980",
       "Sources/LemmingsLocal/main.swift:2066"
     ]
   },
@@ -2822,7 +2822,7 @@
   "Cancel tool direction": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:611"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:617"
     ]
   },
   "Cannot add NeoLemmix packs": {
@@ -3141,7 +3141,7 @@
   "Choose Lemmings 3 tool direction": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:674"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:680"
     ]
   },
   "Choose Music Folder…": {
@@ -4618,7 +4618,7 @@
   "Current turn: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:318"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:324"
     ]
   },
   "Cursor": {
@@ -5153,20 +5153,20 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:204",
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:621",
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:627",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:96"
     ]
   },
   "Down-left": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:620"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:626"
     ]
   },
   "Down-right": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:622"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:628"
     ]
   },
   "Download": {
@@ -5967,8 +5967,8 @@
   "FAILED": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1099",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:977"
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1102",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:980"
     ]
   },
   "FAILED — press R": {
@@ -6187,7 +6187,7 @@
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:215",
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:231",
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:395"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:401"
     ]
   },
   "Faster": {
@@ -7050,8 +7050,8 @@
   "HOME {0}/{1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1092",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:970"
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1095",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:973"
     ]
   },
   "HOOK": {
@@ -7893,7 +7893,7 @@
   "Interval": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:996",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:999",
       "Sources/LemmingsLocal/GameSession.swift:584",
       "Sources/LemmingsLocal/main.swift:10407"
     ]
@@ -9170,9 +9170,9 @@
   "LEFT {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1093",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:991",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:992",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1096",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:994",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:995",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:2400"
     ]
   },
@@ -9334,8 +9334,8 @@
   "LOST {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1096",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:989",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1099",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:992",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:2401"
     ]
   },
@@ -9518,7 +9518,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:205",
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:618"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:624"
     ]
   },
   "Left and right arrows change hints. Up and down arrows scroll the text.": {
@@ -11279,8 +11279,8 @@
   "NUKING": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1101",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:977",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1104",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:980",
       "Sources/LemmingsLocal/main.swift:9062"
     ]
   },
@@ -12227,9 +12227,9 @@
   "OUT {0}/{1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1091",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:987",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:988"
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1094",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:990",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:991"
     ]
   },
   "OVERVIEW": {
@@ -12866,8 +12866,8 @@
   "PAUSED": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1100",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:977",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1103",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:980",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1553",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1562",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:45"
@@ -14250,7 +14250,7 @@
   "RATE {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1097"
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1100"
     ]
   },
   "RAYMOND USHER": {
@@ -14512,7 +14512,7 @@
   "Rate": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:996",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:999",
       "Sources/LemmingsLocal/GameSession.swift:328"
     ]
   },
@@ -15026,7 +15026,7 @@
   "Replay, {0}, {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:328",
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:334",
       "Sources/LemmingsMobileUI/MobileReplayTitleView.swift:20"
     ]
   },
@@ -15485,7 +15485,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/GameplayKeyboard.swift:825",
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:395"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:401"
     ]
   },
   "Return to solo": {
@@ -15683,7 +15683,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:206",
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:619"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:625"
     ]
   },
   "Right stick click": {
@@ -16099,8 +16099,8 @@
   "SPEED {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1098",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:999",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1002",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1101",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1584",
       "Sources/LemmingsLocal/main.swift:9061"
     ]
@@ -16108,7 +16108,7 @@
   "SPEED {0}{1}.{2}X": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:980"
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:983"
     ]
   },
   "ST Game Programmer of Myth": {
@@ -17491,7 +17491,7 @@
   "Speed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:606",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:609",
       "Sources/LemmingsGameArt/SpeedPanelArt.swift:10",
       "Sources/LemmingsLocal/GameplayKeyboard.swift:743",
       "Sources/LemmingsLocal/SettingsWindow.swift:376",
@@ -18194,15 +18194,15 @@
   "TIME --:--": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:965"
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:968"
     ]
   },
   "TIME {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1094",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:964",
-      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:965"
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1097",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:967",
+      "Sources/LemmingsGameArt/MobileHUDRenderer.swift:968"
     ]
   },
   "TIME {0}:{1}": {
@@ -21000,7 +21000,7 @@
   "Toggle minimum or maximum release rate": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:520"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:526"
     ]
   },
   "Toggle music": {
@@ -21690,20 +21690,20 @@
   "Up": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:616",
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:622",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:95"
     ]
   },
   "Up-left": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:615"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:621"
     ]
   },
   "Up-right": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileHUDView.swift:617"
+      "Sources/LemmingsMobileUI/MobileHUDView.swift:623"
     ]
   },
   "Update": {

@@ -123,6 +123,7 @@ import NxlvKit
   let interface: ClassicMacUserInterface
   private let menuLogo: NSImage?
   private lazy var counterTypography = GameMenuTypography(interface: interface)
+  private var cache: [String: NSImage] = [:]
 
   func drawCounter(_ text: String, in box: CGRect, panelScale: CGFloat) -> Bool {
     guard let context = NSGraphicsContext.current?.cgContext else { return false }
@@ -334,8 +335,6 @@ import NxlvKit
   }
 
   // MARK: - Images
-
-  private var cache: [String: NSImage] = [:]
 
   private func image(for frame: GameLemmingsDisplayFace.Glyph, key: String, palette: Palette = .blue) -> NSImage? {
     let key = palette.rawValue + ":" + key
