@@ -132,9 +132,15 @@ public enum GamePlayButtonArt {
                             pixel: CGFloat, face: Face, shape: GameControlShape = .square) {
         context.saveGState()
         defer { context.restoreGState() }
+        context.saveGState()
         drawBevel(in: context, pixel: pixel, selected: selected) { shape.path(in: frame, inset: $0) }
-        drawFace(in: context, frame: frame, selected: selected, pixel: pixel, face: face)
-        GameStoneArt.drawAccent(in: context, frame: frame, selected: selected, pixel: pixel, lightFromRight: true)
+        drawFace(in: context, frame: frame, selected: false, pixel: pixel, face: face)
+        context.restoreGState()
+        if selected {
+            context.addPath(shape.path(in: frame, inset: pixel))
+            context.clip()
+            GameControlGroupArt.drawSelectionGlow(along: shape.path(in: frame, inset: 2.5 * pixel), pixel: pixel, context: context)
+        }
     }
 
     /// Light falls across inset copies of the same control contour.

@@ -339,6 +339,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 self.rebuild()
             }
             supportPurchases.entitlements.start()
+            #if os(iOS)
+            Task { await supportPurchases.load() }
+            #endif
         }
         #if os(iOS)
         UIDevice.current.isBatteryMonitoringEnabled = true
@@ -1109,7 +1112,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 hotSeatTurn: hotSeat.map { playerName($0.turn) },
                 initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle, showsAbout: showsAbout)
             #if os(iOS)
-            if MobileResourceAccess.isStore { canvas.page.footer.append(supportPurchases.homeAction) }
+            if MobileResourceAccess.isStore, let support = supportPurchases.homeAction {
+                canvas.page.footer.append(support)
+            }
             #endif
             canvas.preview = nil
         case .play:

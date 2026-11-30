@@ -68,9 +68,9 @@ public enum GameLoadingIntroArt {
         context.setShouldAntialias(false)
         context.interpolationQuality = .none
 
-        drawSky(left: left, right: right, time: time, context: context)
+        drawSky(left: left, right: right, time: time, fillsFrame: fillsFrame, context: context)
         drawCopperBars(left: left, right: right, time: time, context: context)
-        drawFloor(left: left, right: right, time: time, context: context)
+        drawFloor(left: left, right: right, time: time, fillsFrame: fillsFrame, context: context)
 
         let wordmark = CGRect(x: 12, y: 58 + (sin(time * 1.8) * 5).rounded(), width: 296, height: 46)
         drawBobs(time: time, inFront: false, context: context)
@@ -84,10 +84,13 @@ public enum GameLoadingIntroArt {
         }
     }
 
-    private static func drawSky(left: CGFloat, right: CGFloat, time: TimeInterval, context: CGContext) {
+    private static func drawSky(left: CGFloat, right: CGFloat, time: TimeInterval,
+                                fillsFrame: Bool, context: CGContext) {
         for (index, band) in sky.enumerated() {
+            let top = CGFloat(18 + index * 21)
+            let start = index == 0 && fillsFrame ? 0 : top
             context.setFillColor(band)
-            context.fill(CGRect(x: left, y: CGFloat(18 + index * 21), width: right - left, height: 21))
+            context.fill(CGRect(x: left, y: start, width: right - left, height: top + 21 - start))
         }
         let span = max(1, right - left)
         for (layer, ink) in stars.enumerated() {
@@ -113,9 +116,10 @@ public enum GameLoadingIntroArt {
         }
     }
 
-    private static func drawFloor(left: CGFloat, right: CGFloat, time: TimeInterval, context: CGContext) {
+    private static func drawFloor(left: CGFloat, right: CGFloat, time: TimeInterval,
+                                  fillsFrame: Bool, context: CGContext) {
         let horizon: CGFloat = 122
-        let bottom: CGFloat = 193
+        let bottom: CGFloat = fillsFrame ? 200 : 193
         context.setFillColor(floor[0])
         context.fill(CGRect(x: left, y: horizon, width: right - left, height: bottom - horizon))
         let travel = (time * 2.6).truncatingRemainder(dividingBy: 2)

@@ -334,7 +334,8 @@ public enum MobileHUDAction: Hashable, Sendable {
         }
         drawCounts(panel, context: context)
         drawSkillLabels(panel, context: context)
-        if let item = items.first(where: { $0.action == .skill(selectedSkill) }) {
+        if authoredSkillIcons?[safe: selectedSkill] == nil, (skillIcons[safe: selectedSkill] ?? nil) == nil,
+           let item = items.first(where: { $0.action == .skill(selectedSkill) }) {
             SkillPointerBadge.innerGlow(in: item.frame.insetBy(dx: 3, dy: 3), context: context)
             outline(item.frame, context: context)
         }
@@ -398,7 +399,8 @@ public enum MobileHUDAction: Hashable, Sendable {
         context.setAlpha(readOnly || snapshot.skills[safe: index]?.hasSupply == false ? 0.35 : 1)
         let iconFrame = CGRect(x: floor(art.midX - width / 2),
             y: SkillArtworkAlignment.originY(for: icon, scale: fit, centredIn: art), width: width, height: height)
-        GameSkillSelectionArt.drawSprite(icon, in: iconFrame, selected: false, hardShadow: hardShadow, halo: true, context: context)
+        GameSkillSelectionArt.drawSprite(icon, in: iconFrame, selected: selectedSkill == index,
+            hardShadow: hardShadow, halo: true, context: context)
         context.restoreGState()
     }
 
@@ -520,9 +522,9 @@ public enum MobileHUDAction: Hashable, Sendable {
     private func outline(_ frame: CGRect, context: CGContext) {
         context.saveGState()
         defer { context.restoreGState() }
-        context.setStrokeColor(GameControlGroupArt.selectionEdge)
-        context.setLineWidth(1)
-        shape.stroke(frame, inset: 2.5, in: context)
+        context.addPath(shape.path(in: frame, inset: 1))
+        context.clip()
+        GameControlGroupArt.drawSelectionGlow(along: shape.path(in: frame, inset: 2.5), context: context)
     }
 
     // MARK: - Compact cells
@@ -568,7 +570,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             let art = CGRect(x: well.minX, y: artTop, width: well.width, height: max(0, artBottom - artTop))
             let iconScale: CGFloat = duoCorners ? 0.92 : 1
             context.saveGState()
-            context.clip(to: well.intersection(art))
+            context.clip(to: selected ? well : well.intersection(art))
             if readOnly || !skill.hasSupply { context.setAlpha(0.35) }
             let nativePanel = selected && !readOnly ? pressedPanelImage : panelImage
             let nativeGlyph = pressedPanelImage == nil ? nil
@@ -642,6 +644,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             return
         }
         let count = CGRect(x: frame.minX + 4, y: frame.minY + 3, width: frame.width - 8, height: 18)
+        if counterStyle == .macintosh, typography?.drawCounter(value, in: count, panelScale: 2, context: context) == true { return }
         drawGameLabel(value, in: count, context: context)
     }
 

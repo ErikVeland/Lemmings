@@ -652,7 +652,11 @@ enum PanelButton: Equatable {
 
   private func drawRateValue() {
     guard usesWideDeck, rateValueFrame.width > 0, let session else { return }
-    drawCompactControlLabel("\(session.rate)", in: rateValueFrame.insetBy(dx: 2, dy: 8))
+    let value = "\(session.rate)"
+    let box = rateValueFrame.insetBy(dx: 2, dy: 8)
+    if !isMonochrome, counterStyle == .macintosh,
+       macInterface?.drawCounter(value, in: box, panelScale: 2) == true { return }
+    drawCompactControlLabel(value, in: box)
   }
 
   private func drawSpeedControls() {

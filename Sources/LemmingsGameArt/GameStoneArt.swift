@@ -83,14 +83,35 @@ public enum GameStoneArt {
     }
     private static let textOutlines = TextOutlineCache()
 
+    private enum Outline {
+        case text, halo, phosphor
+
+        var opacity: [UInt8] {
+            switch self {
+            case .text: [0, 204]
+            case .halo: [0, 215, 88]
+            case .phosphor: [0, 0, 0, 172, 94, 42, 14]
+            }
+        }
+    }
+
     /// Draw outside the bitmap. Gameplay halos add a faint outer pixel.
     public static func drawTextOutline(_ image: CGImage, in rect: CGRect, halo: Bool = false, context: CGContext) {
+        drawOutline(image, in: rect, style: halo ? .halo : .text, context: context)
+    }
+
+    static func drawSkillPhosphor(_ image: CGImage, in rect: CGRect, context: CGContext) {
+        drawOutline(image, in: rect, style: .phosphor, context: context)
+    }
+
+    private static func drawOutline(_ image: CGImage, in rect: CGRect, style: Outline, context: CGContext) {
         let device = context.convertToDeviceSpace(CGSize(width: 1, height: 1))
         let sx = max(1, abs(device.width)), sy = max(1, abs(device.height))
         let width = max(1, Int((rect.width * sx).rounded()))
         let height = max(1, Int((rect.height * sy).rounded()))
         guard width <= 4096, height <= 4096, width * height <= 262_144 else { return }
-        let radius = halo ? 2 : 1
+        let falloff = style.opacity
+        let radius = falloff.count - 1
         let key = "\(ObjectIdentifier(image)):\(width):\(height):\(radius)"
         let cached = textOutlines.value(for: key)
         let outline: CGImage
@@ -110,14 +131,21 @@ public enum GameStoneArt {
             let alpha = stride(from: 3, to: pixels.count, by: 4).map { pixels[$0] }
             var border = [UInt8](repeating: 0, count: pixels.count)
             for y in 0..<h { for x in 0..<w where alpha[y * w + x] == 0 {
-                var opacity: UInt8 = 0
+                var nearest = radius + 1
                 for dy in -radius...radius { for dx in -radius...radius {
                     let nx = x + dx, ny = y + dy
                     guard nx >= 0, nx < w, ny >= 0, ny < h, alpha[ny * w + nx] > 0 else { continue }
-                    let distance = max(abs(dx), abs(dy))
-                    opacity = max(opacity, distance == 2 ? 88 : halo ? 215 : 204)
+                    nearest = min(nearest, max(abs(dx), abs(dy)))
                 } }
-                border[(y * w + x) * 4 + 3] = opacity
+                guard nearest <= radius else { continue }
+                let opacity = falloff[nearest]
+                let offset = (y * w + x) * 4
+                if style == .phosphor {
+                    border[offset] = opacity / 5
+                    border[offset + 1] = opacity
+                    border[offset + 2] = opacity / 7
+                }
+                border[offset + 3] = opacity
             } }
             guard let provider = CGDataProvider(data: Data(border) as CFData),
                   let made = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32,
@@ -128,7 +156,7 @@ public enum GameStoneArt {
             textOutlines.insert(TextOutline(source: image, image: made), for: key)
         }
         context.saveGState()
-        context.setBlendMode(halo ? .normal : .overlay)
+        context.setBlendMode(style == .phosphor ? .plusLighter : style == .halo ? .normal : .overlay)
         context.interpolationQuality = .none
         drawImage(outline, in: rect.insetBy(dx: -CGFloat(radius) / sx, dy: -CGFloat(radius) / sy), context: context)
         context.restoreGState()
@@ -301,7 +329,7 @@ public enum GameStoneArt {
 
     /// A small raised rim marks a selected socket without adding a bright colour patch.
     public static func drawAccent(in context: CGContext, frame: CGRect, selected: Bool, pixel: CGFloat,
-                                  monochrome: Bool = false, lightFromRight: Bool = false) {
+                                  monochrome: Bool = false) {
         guard selected else { return }
         let inner = well(frame, pixel: pixel)
         guard inner.width > 2 * pixel, inner.height > 2 * pixel else { return }
@@ -312,10 +340,10 @@ public enum GameStoneArt {
         let left = inner.minX + pixel, right = inner.maxX - 2 * pixel
         context.setFillColor(highlight)
         context.fill(CGRect(x: inner.minX + pixel, y: inner.minY + pixel, width: inner.width - 2 * pixel, height: pixel))
-        context.fill(CGRect(x: lightFromRight ? right : left, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
+        context.fill(CGRect(x: left, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
         context.setFillColor(shadow)
         context.fill(CGRect(x: inner.minX + pixel, y: inner.maxY - 2 * pixel, width: inner.width - 2 * pixel, height: pixel))
-        context.fill(CGRect(x: lightFromRight ? left : right, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
+        context.fill(CGRect(x: right, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
         context.restoreGState()
     }
 
