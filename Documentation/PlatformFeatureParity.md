@@ -1869,8 +1869,9 @@ The Desk Clock widget can show the next timed calendar event after the player gr
   including iPad and Duo layouts. The Mac and Apple TV Store builds recognise
   and restore the same verified rewards. The mug records the one-time coffee.
   Monthly Support shows the current postcard while the subscription is active.
-  App Store Connect product setup, sandbox checkout and physical-device restore
-  require separate acceptance. See [Support purchases](IOSDistribution.md#support-purchases).
+  Home shows the shortcut when StoreKit returns an offer or a saved entitlement.
+  App Store Connect still marks both offers as Missing Metadata. Sandbox checkout
+  and physical-device restore still need verification. See [Support purchases](IOSDistribution.md#support-purchases).
 - Classic and NeoLemmix pass the live action into the shared rejection formatter.
   Lemmings 2 reports supply, concurrent effect limits, water, clearance, duplicate
   skills and action conflicts from the eligibility checks. Lemmings 3 reports

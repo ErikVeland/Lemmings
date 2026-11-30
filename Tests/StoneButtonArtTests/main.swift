@@ -256,7 +256,18 @@ private func checkSkillShadow() throws {
     let rgba = bytes(halo)
     func alpha(_ x: Int) -> UInt8 { rgba[(7 * halo.width + x) * 4 + 3] }
     try check(alpha(7) == 255 && alpha(6) > alpha(5) && alpha(5) > 0 && alpha(4) == 0, "Skill halo falloff")
-    print("PASS one-pixel skill shadow at 1× and 2× and two-pixel halo falloff")
+    let selected = try surface(CGSize(width: 32, height: 40))
+    GameSkillSelectionArt.drawSprite(image, in: CGRect(x: 4, y: 4, width: 20, height: 28),
+        selected: true, halo: true, context: selected)
+    let glow = bytes(selected)
+    let greenOutsideSprite = stride(from: 0, to: glow.count, by: 4).contains { offset in
+        let pixel = offset / 4
+        guard !(12..<16).contains(pixel % selected.width) || !(12..<16).contains(pixel / selected.width) else { return false }
+        let green = Int(glow[offset + 1])
+        return green > Int(glow[offset]) + 3 && green > Int(glow[offset + 2]) + 3
+    }
+    try check(greenOutsideSprite, "Selected skill loses its green glow")
+    print("PASS one-pixel skill shadow at 1× and 2×, two-pixel halo falloff and green selection glow")
 }
 
 private func checkMacintoshBevel() throws {
