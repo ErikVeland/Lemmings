@@ -33,5 +33,31 @@
     "sharedReleaseSources": "Matched across both product release branches",
     "creatorSpotlight": "Loaded all 23 levels and verified original pack credits against the prepared Store resources",
     "physicalDevices": "Open"
+  },
+  "altStoreClassic": {
+    "version": "2.8.1",
+    "build": "119",
+    "sourceCommit": "b55d48983d5690fdb54f2401ef027bc3fb5572db",
+    "ipaURL": "https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-2.8.1-ios/UltimateLemmixIOS.ipa",
+    "ipaBytes": 72996830,
+    "ipaSHA256": "a007468cead929708fd1efc1358d6809dc425638c78f16b9d23dafca154d7516",
+    "bundles": [
+      {
+        "bundleIdentifier": "academy.glasscode.ultimatelemmix",
+        "minimumOS": "16.0",
+        "cryptid": 0
+      },
+      {
+        "bundleIdentifier": "academy.glasscode.ultimatelemmix.iOSDeskClockWidget",
+        "minimumOS": "16.0",
+        "cryptid": 0
+      }
+    ],
+    "zipCRC": "passed",
+    "deviceInstallation": "Open",
+    "sourceURL": "https://raw.githubusercontent.com/ErikVeland/Lemmings/main/altstore.json",
+    "sourceSHA256": "7ca5f6bca8cb871c2bc995d2adb74ddf503f492a4bd59b3c4f3e529c6d4b6ffe",
+    "sourcePublicationCommit": "970ddd2ee192d3e091cb564d2e2c77ddd7fb0db8",
+    "releaseURL": "https://github.com/ErikVeland/Lemmings/releases/tag/ultimate-lemmix-2.8.1-ios"
   }
 }
