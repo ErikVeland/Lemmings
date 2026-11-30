@@ -50,6 +50,52 @@ public struct SoundtrackCatalogue: Codable, Sendable {
         return try? Self(data: data)
     }
 
+    private init(schemaVersion: Int, tracks: [Track]) {
+        self.schemaVersion = schemaVersion
+        self.tracks = tracks
+    }
+
+    public static func merged(_ catalogues: [Self], availablePaths: Set<String>) -> Self? {
+        guard let first = catalogues.first else { return nil }
+        guard catalogues.count > 1 else { return first }
+        var tracks = first.tracks
+        var indices = Dictionary(uniqueKeysWithValues: tracks.enumerated().map { ($0.element.id, $0.offset) })
+        for catalogue in catalogues.dropFirst() {
+            for track in catalogue.tracks {
+                guard let index = indices[track.id] else {
+                    indices[track.id] = tracks.count
+                    tracks.append(track)
+                    continue
+                }
+                let template = tracks[index]
+                var variants = template.variants
+                for variant in track.variants {
+                    if let existing = variants.firstIndex(where: { $0.id == variant.id || $0.path == variant.path }) {
+                        if variants[existing].id == variant.id, !availablePaths.contains(variants[existing].path),
+                           availablePaths.contains(variant.path) {
+                            variants[existing] = variant
+                        }
+                    } else {
+                        variants.append(variant)
+                    }
+                }
+                tracks[index] = Track(id: template.id, game: template.game, title: template.title,
+                                      role: template.role, variants: variants)
+            }
+        }
+        var paths = Set<String>(), variantIDs = Set<String>()
+        let distinct = tracks.map { track in
+            let variants = track.variants.filter { variant in
+                guard !paths.contains(variant.path), !variantIDs.contains(variant.id) else { return false }
+                paths.insert(variant.path)
+                variantIDs.insert(variant.id)
+                return true
+            }
+            return Track(id: track.id, game: track.game, title: track.title, role: track.role, variants: variants)
+        }
+        return Self(schemaVersion: first.schemaVersion, tracks: distinct)
+    }
+
     /// Preserved originals with a verified replacement must not enter playback.
     public var sourceOnlyPaths: Set<String> {
         let variants = tracks.flatMap(\.variants)

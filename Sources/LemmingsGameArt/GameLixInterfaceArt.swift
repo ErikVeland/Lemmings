@@ -30,10 +30,10 @@ public enum GameLixInterfaceArt {
     }
 
     @discardableResult public static func drawSkill(_ activity: LixArtwork.Activity, in frame: CGRect,
-        context: CGContext, enabled: Bool = true) -> Bool {
+        context: CGContext, enabled: Bool = true, hardShadow: Bool = false) -> Bool {
         guard let source = GameArtworkResources.lixInterface?.skill(activity, enabled: enabled),
               let image = image(source, key: "skill-\(activity)-\(enabled)") else { return false }
-        draw(image, in: frame, context: context); return true
+        draw(image, in: frame, context: context, hardShadow: hardShadow); return true
     }
 
     @discardableResult public static func drawCheckbox(checked: Bool, in frame: CGRect,
@@ -77,12 +77,17 @@ public enum GameLixInterfaceArt {
         images.insert(Raster(image: image), for: key)
         return image
     }
-    private static func draw(_ image: CGImage, in frame: CGRect, context: CGContext) {
+    private static func draw(_ image: CGImage, in frame: CGRect, context: CGContext, hardShadow: Bool = false) {
         guard frame.width > 0, frame.height > 0 else { return }
         let fit = min(frame.width / CGFloat(image.width), frame.height / CGFloat(image.height))
         let scale = fit >= 0.5 ? floor(fit * 2) / 2 : fit
         let width = CGFloat(image.width) * scale, height = CGFloat(image.height) * scale
-        GameStoneArt.drawImage(image, in: CGRect(x: floor(frame.midX - width / 2), y: floor(frame.midY - height / 2),
-            width: width, height: height), context: context)
+        let icon = CGRect(x: floor(frame.midX - width / 2), y: floor(frame.midY - height / 2),
+            width: width, height: height)
+        if hardShadow {
+            GameSkillSelectionArt.drawSprite(image, in: icon, selected: false, hardShadow: true, halo: true, context: context)
+        } else {
+            GameStoneArt.drawImage(image, in: icon, context: context)
+        }
     }
 }

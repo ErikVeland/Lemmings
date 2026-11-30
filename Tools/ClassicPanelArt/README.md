@@ -27,11 +27,10 @@ the tile is rebuilt, not recovered.
 The Pause and Nuke tiles draw at the scale that fills the button. The stone
 bevel covers their outer rock edge.
 
-Classic Macintosh skill buttons crop transparent sprite padding and share one
-source-pixel scale across all eight poses. The widest tool pose and tallest
-umbrella set the fit. Visible artwork stays centred on a common bottom edge,
-with whole display-pixel scaling and nearest-neighbour sampling. Colour and
-1-bit artwork use the same rule. Button bounds, counts and selection stay in
+Classic colour Macintosh skill buttons use the eight original panel icons and
+their black edges. The renderer removes the surrounding rock and keeps the
+icons on their source pixel grid. The 1-bit buttons still use gameplay poses
+with transparent padding cropped. Button bounds, counts and selection stay in
 their existing positions. L2 and L3 retain their authored panel tiles.
 
 Mac Classic's 1-bit mode also uses the original dithered rock from `Charset0`

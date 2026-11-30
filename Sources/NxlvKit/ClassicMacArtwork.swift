@@ -89,6 +89,38 @@ public struct ClassicMacArtwork: Sendable {
         return frames[index]
     }
 
+    private static let skillPanelRock: Set<UInt32> = [0x220000, 0x442222, 0x662222, 0x884444, 0xaa4444, 0xcc6666]
+    private static let skillPanelSeams: [Int: Set<Int>] = [
+        21: [12, 13], 24: [14], 32: [2, 27], 35: [6], 37: [3], 45: [18]
+    ]
+
+    /// Isolate the full icon below the counter in the original colour panel.
+    public func skillPanelIcon(_ index: Int) -> Frame? {
+        guard !monochrome, (0..<8).contains(index), let bank = bank(named: "Charset2"),
+              let panel = frame(bank, 107), panel.width == 640, panel.height == 48 else { return nil }
+        let cell = 32 + (index + 2) * 32
+        let columns = 2..<30, rows = 19..<46
+        var rgba = [UInt8](repeating: 0, count: columns.count * rows.count * 4)
+        var hasArtwork = false
+        panel.rgba.withUnsafeBytes { (pixels: UnsafeRawBufferPointer) in
+            for y in rows {
+                for x in columns {
+                    let source = (y * panel.width + cell + x) * 4
+                    let colour = UInt32(pixels[source]) << 16 | UInt32(pixels[source + 1]) << 8 | UInt32(pixels[source + 2])
+                    guard pixels[source + 3] != 0, !Self.skillPanelRock.contains(colour) else { continue }
+                    // The seam colour also occurs inside some of the icons.
+                    if colour == 0x660011, Self.skillPanelSeams[y]?.contains(x) == true { continue }
+                    let target = ((y - rows.lowerBound) * columns.count + x - columns.lowerBound) * 4
+                    for channel in 0..<4 { rgba[target + channel] = pixels[source + channel] }
+                    hasArtwork = true
+                }
+            }
+        }
+        guard hasArtwork else { return nil }
+        return Frame(x: cell + columns.lowerBound, y: rows.lowerBound, width: columns.count,
+            height: rows.count, rgba: Data(rgba))
+    }
+
     /// SHPD includes masks and construction pixels between animation runs.
     /// Explicit ranges avoid treating those images as animation frames.
     public func lemming(pose: ClassicLemmingPose, left: Bool, tick: Int) -> Frame? {

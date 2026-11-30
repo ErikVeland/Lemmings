@@ -482,14 +482,8 @@ public final class ClassicMobileSession: MobileGameSession {
         let skill = ClassicSkill.allCases[control]
         let result = simulation.assignmentResult(skill, to: target)
         guard result != .assigned else { return nil }
-        let action = simulation.lemmings.first { $0.id == target }?.action
-        let miningState: SkillRejectionFeedback.MiningState? = switch action {
-        case .mining: .mining
-        case .falling: .falling
-        default: nil
-        }
-        return SkillRejectionFeedback.classic(result, skill: skill.rawValue,
-            miningState: miningState)
+        let action = simulation.lemmings.first { $0.id == target }?.action.rawValue
+        return SkillRejectionFeedback.classic(result, skill: skill.rawValue, action: action)
     }
 
     @discardableResult
@@ -929,6 +923,16 @@ public final class ClassicMobileSession: MobileGameSession {
         case let .bonusSkill(skill): _ = history.grantBonusSkill(skill)
         case .nuke: history.beginNuke()
         }
+    }
+
+    public var authoredSkillIcons: [MobilePixelFrame]? {
+        guard settings?.graphics == .macintosh, let nativeArtwork, artworkProvider?.isEnabled != true else { return nil }
+        let controls = ClassicSkill.allCases.indices
+        let icons = controls.compactMap { control -> MobilePixelFrame? in
+            guard let frame = nativeArtwork.skillPanelIcon(control) else { return nil }
+            return try? MobilePixelFrame(width: frame.width, height: frame.height, rgba: frame.rgba)
+        }
+        return icons.count == controls.count ? icons : nil
     }
 
     public func skillCursorFrame(control: Int) -> MobilePixelFrame? {

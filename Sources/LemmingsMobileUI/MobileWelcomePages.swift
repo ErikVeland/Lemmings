@@ -8,7 +8,7 @@ import UIKit
 
 extension MobileLibraryViewController {
     private var mobileBuild: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") ?? 0 }
-    private var mobileVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0" }
+    var mobileVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0" }
 
     static let firstPlayerCompleteKey = "FirstLaunchProfileCompleteV1"
 
@@ -92,6 +92,7 @@ extension MobileLibraryViewController {
     }
 
     func effectsWelcomePage() -> GameFrontEnd.Page { MobileInformationArt.effectsWelcome() }
+
     func whatsNewPage() -> GameFrontEnd.Page {
         #if os(tvOS)
         MobileInformationArt.whatsNew(build: tvBuildInfo)

@@ -17,6 +17,13 @@ struct SkillRejectionFeedbackTests {
             == L10n.text("Wait for this lemming to land."))
     }
 
+    @Test func currentActionExplainsOtherRejectedSkills() {
+        #expect(SkillRejectionFeedback.classic(.invalidAction, skill: "builder", action: "falling")
+            == L10n.text("Wait for this lemming to land."))
+        #expect(SkillRejectionFeedback.neoLemmix(.invalidCurrentAction, skill: "digger", action: "teleporting")
+            == L10n.text("This lemming is teleporting."))
+    }
+
     @Test func rejectionCodesDoNotAppearInPlayerFeedback() {
         #expect(SkillRejectionFeedback.classicOrNeoLemmix("blockedBySteelOrOneWay", skill: "miner")
             == L10n.text("Steel or a one-way wall blocks this skill."))

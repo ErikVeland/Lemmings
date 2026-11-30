@@ -57,6 +57,10 @@ public enum GamePlayButtonArt {
     private static let patchSize = 20, strideSize = 16
     // These are the six rock colours in the original Macintosh panel, darkest first.
     private static let palette: [UInt32] = [0x220000, 0x442222, 0x662222, 0x884444, 0xaa4444, 0xcc6666]
+    private static let ranks = Dictionary(uniqueKeysWithValues: palette.enumerated().map { ($1, UInt8($0)) })
+    static let seam = CGColor(srgbRed: 0.40, green: 0, blue: 0.067, alpha: 1)
+    static let bevelLight = CGColor(srgbRed: 0.80, green: 0.40, blue: 0.40, alpha: 1)
+    private static let bevelShade = CGColor(srgbRed: 0.40, green: 0.133, blue: 0.133, alpha: 1)
 
     private struct SourceValue: Sendable { let sources: Sources? }
     private static let sourceGenerations = GameAssetCache<SourceValue>(capacity: 2)
@@ -94,8 +98,7 @@ public enum GamePlayButtonArt {
         guard let root = GameResources.directory("MacArtwork/lemmings"),
               let data = try? Data(contentsOf: root.appendingPathComponent("manifest.json")),
               let manifest = try? JSONDecoder().decode(Manifest.self, from: data),
-              let panelBank = manifest.names.first(where: { $0.value == "Charset2" })?.key,
-              let terrainBank = manifest.names.first(where: { $0.value == "Grounds2" })?.key else { return nil }
+              let panelBank = manifest.names.first(where: { $0.value == "Charset2" })?.key else { return nil }
         func load(_ bank: String, _ index: Int) -> Pixels? {
             guard let frames = manifest.banks[bank], frames.indices.contains(index), let frame = frames[index],
                   frame.width > 0, frame.height > 0, frame.width <= 4096, frame.height <= 4096,
@@ -105,26 +108,31 @@ public enum GamePlayButtonArt {
             return Pixels(width: frame.width, height: frame.height, rgba: Array(data))
         }
         guard let panel = load(panelBank, 107), panel.width == 640, panel.height == 48 else { return nil }
-        var patches: [[UInt8]] = []
-        // Only opaque rock interiors qualify. Lava, shaped outlines and empty pixels are excluded.
-        let tones: [UInt32: UInt8] = [0x442222: 2, 0x554444: 3, 0x665555: 4, 0x887777: 5]
-        for index in [16, 17, 18] {
-            guard let terrain = load(terrainBank, index) else { continue }
-            var ranks = [UInt8](repeating: 255, count: terrain.width * terrain.height)
-            for p in ranks.indices where terrain.rgba[p * 4 + 3] == 255 {
-                ranks[p] = tones[rgb(terrain.rgba, p * 4)] ?? 255
+        let menuRock = load(panelBank, 95)
+        let menuRanks: [UInt32: UInt8] = [0x001000: 2, 0x002000: 3, 0x003010: 4,
+            0x104010: 5, 0x104020: 5, 0x105030: 5, 0x206040: 5]
+        // The toolbar overlays each icon on the rock. Use matching rows from other cells to fill those gaps.
+        func rank(cell: Int, x: Int, y: Int) -> UInt8 {
+            for offset in 0..<8 {
+                let column = 32 + (2 + (cell + offset) % 8) * 32 + x
+                let p = (y * panel.width + column) * 4
+                if panel.rgba[p + 3] == 255, let tone = ranks[rgb(panel.rgba, p)] { return tone }
             }
-            for y in stride(from: 0, through: terrain.height - patchSize, by: 4) {
-                for x in stride(from: 0, through: terrain.width - patchSize, by: 4) {
-                    var patch: [UInt8] = []
-                    for row in 0..<patchSize {
-                        patch += ranks[((y + row) * terrain.width + x)..<((y + row) * terrain.width + x + patchSize)]
-                    }
-                    if !patch.contains(255) { patches.append(patch) }
+            guard let menuRock else { return 3 }
+            let p = ((y % menuRock.height) * menuRock.width + (cell * 32 + x) % menuRock.width) * 4
+            return menuRanks[rgb(menuRock.rgba, p)] ?? 3
+        }
+        var patches: [[UInt8]] = []
+        for cell in 0..<8 {
+            for top in [20, 24] {
+                for left in [2, 6, 10] {
+                    patches.append((top..<top + patchSize).flatMap { y in
+                        (left..<left + patchSize).map { x in rank(cell: cell, x: x, y: y) }
+                    })
                 }
             }
         }
-        return patches.isEmpty ? nil : Sources(panel: panel, patches: patches)
+        return Sources(panel: panel, patches: patches)
     }
 
     /// A persistent face at native grain density. Larger faces extend the synthesis, never tile it.
@@ -191,13 +199,44 @@ public enum GamePlayButtonArt {
     /// Paint inside the existing socket before its selection marker and glyphs.
     public static func draw(in context: CGContext, frame: CGRect, selected: Bool,
                             pixel: CGFloat, face: Face, shape: GameControlShape = .square) {
-        GameStoneArt.drawSocket(in: context, frame: frame, selected: selected, pixel: pixel, shape: shape)
         context.saveGState()
         defer { context.restoreGState() }
-        context.addPath(shape.path(in: frame, inset: 4 * pixel))
-        context.clip()
+        drawBevel(in: context, pixel: pixel, selected: selected) { shape.path(in: frame, inset: $0) }
         drawFace(in: context, frame: frame, selected: selected, pixel: pixel, face: face)
         GameStoneArt.drawAccent(in: context, frame: frame, selected: selected, pixel: pixel)
+    }
+
+    /// Light falls across inset copies of the same control contour.
+    static func drawBevel(in context: CGContext, pixel: CGFloat, selected: Bool, path: (CGFloat) -> CGPath) {
+        context.setShouldAntialias(false)
+        context.beginPath()
+        context.setFillColor(seam)
+        context.addPath(path(0))
+        context.fillPath()
+
+        let rim = path(pixel)
+        context.setFillColor(bevelShade)
+        context.addPath(rim)
+        context.fillPath()
+        context.saveGState()
+        context.addPath(rim)
+        context.clip()
+        let direction = selected ? -2 * pixel : 2 * pixel
+        var offset = CGAffineTransform(translationX: direction, y: direction)
+        if let shiftedRim = rim.copy(using: &offset) {
+            context.setFillColor(bevelLight)
+            context.addPath(rim)
+            context.addPath(shiftedRim)
+            context.fillPath(using: .evenOdd)
+        }
+        context.restoreGState()
+
+        let well = path(4 * pixel)
+        context.setFillColor(CGColor(srgbRed: 0.53, green: 0.267, blue: 0.267, alpha: 1))
+        context.addPath(well)
+        context.fillPath()
+        context.addPath(well)
+        context.clip()
     }
 
     /// Paint inside the existing socket before its selection marker and glyphs.
@@ -214,8 +253,6 @@ public enum GamePlayButtonArt {
         context.interpolationQuality = .none
         GameStoneArt.drawImage(image, in: CGRect(x: well.minX, y: well.minY,
             width: CGFloat(image.width), height: CGFloat(image.height)), context: context)
-        // Keep the original warm rock legible behind bitmap counts and sprites.
-        context.setFillColor(CGColor(gray: 0, alpha: 0.18)); context.fill(well)
         if selected {
             context.setFillColor(CGColor(srgbRed: 0.18, green: 0.32, blue: 0.06, alpha: 0.22))
             context.fill(well)

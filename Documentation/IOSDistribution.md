@@ -127,3 +127,29 @@ Use the existing release metadata and artwork as submission inputs. Read
 [handover dependencies](HandoverDependencies.md) before completing any store's
 content-ownership declarations. A native source-code licence does not establish
 rights to the bundled game data.
+
+## Support purchases
+
+Ultimate Lemmix offers checkout on iPhone and iPad. The coffee is a one-time
+non-consumable purchase. It adds a gold mug to Home. Monthly Support is a
+one-month auto-renewable subscription. It adds a new pixel-art postcard to Home
+each calendar month. The App Store supplies the prices. Mac and Apple TV Store
+builds can display and restore the same rewards.
+
+| App Store Connect product ID | Product type |
+| --- | --- |
+| `academy.glasscode.ultimatelemmix.support.coffee` | Non-consumable |
+| `academy.glasscode.ultimatelemmix.support.monthly` | One-month auto-renewable subscription |
+
+1. For local testing, select `Apps/UltimateLemmixIOS/SupportPurchases.storekit`
+   in the Run options for the Ultimate Lemmix iOS scheme.
+2. Test purchase, cancellation, pending approval, restore, refund, subscription
+   expiry and a calendar month change. Use StoreKit Test or an App Store sandbox
+   account.
+3. In App Store Connect, configure both products for Ultimate Lemmix. Set the
+   production prices and select the storefronts.
+4. Include both products in the App Review submission. Point the reviewer to the
+   mug on Home. Explain that the postcard changes monthly and the rewards
+   restore on other devices with the same Apple Account.
+
+The local StoreKit configuration uses sample prices.

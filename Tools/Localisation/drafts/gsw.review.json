@@ -1,0 +1,17 @@
+{
+  "draft": {
+    "path": "Tools/Localisation/drafts/gsw.json",
+    "sha256": "218291498a22362710e89f22910a49a0a0111846609ae508ed6ed74754866e31",
+    "text_count": 253
+  },
+  "handover_date": "2026-11-26",
+  "locale": "gsw",
+  "review_notes": [
+    "The interface uses English for text outside this draft. Fluent-speaker review and physical-device acceptance remain open."
+  ],
+  "reviewed_scope": [
+    "Zürich-leaning Swiss German for common menus, settings, controls and all eight plural keys.",
+    "The 41 new source keys and selected older fallback messages have draft translations."
+  ],
+  "status": "partial_ai_draft_human_linguistic_review_required"
+}

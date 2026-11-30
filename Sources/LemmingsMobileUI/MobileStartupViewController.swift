@@ -102,6 +102,9 @@ import UIKit
         checkingCracktro.begin(reduceMotion: settings.reduceMotion || settings.staticHomeScreen,
                               reduceFlashes: settings.reduceFlashes)
         #endif
+        #if os(tvOS)
+        hourglass.accessibilityLabel = L10n.text("Loading...")
+        #endif
         startupTask = Task { [weak self] in
             #if DEBUG && os(iOS)
             if let delay = Int64(ProcessInfo.processInfo.environment["LEMMINGS_TEST_SLOW_STARTUP"] ?? ""), delay > 0 {

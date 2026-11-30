@@ -150,15 +150,18 @@ extension MenuAudit {
             let snapshot = MobileGameSnapshot(tick: original.tick, released: original.released, total: original.total,
                 saved: original.saved, required: original.required, remainingSeconds: original.remainingSeconds,
                 releaseRate: rate ? 50 : nil, isComplete: false, didWin: false, isEndingRun: false, skills: skills)
-            for size in [CGSize(width: 834, height: 1194), CGSize(width: 1194, height: 834)] {
+            for size in [CGSize(width: 834, height: 1194), CGSize(width: 1194, height: 834), CGSize(width: 956, height: 672)] {
                 let bounds = CGRect(origin: .zero, size: size)
+                let isShortHeader = size.width == 956
                 let layout = MobileHUDLayout.make(container: .init(width: size.width, height: size.height),
-                    safeArea: .init(top: 44, bottom: 20), hasRate: rate, skillCount: skills.count,
+                    safeArea: isShortHeader ? .init(top: 16) : .init(top: 44, bottom: 20), hasRate: rate, skillCount: skills.count,
                     supportsRewind: true, hasPlayer: true, engineIdentifier: engine,
                     fillsDisplayWidth: true, menuLeading: true)
+                    .addingSpeedTiers(GameplaySpeed.ridiculousSteps, atDisplayEdge: true)
                 let deck = try requireHUD(layout.portrait)
+                let speedStrip = layout.speedTierFrame
                 let targets = MobileHUDRenderer.targets(layout: layout, snapshot: snapshot, selectedSkill: 3,
-                    paused: true, speed: 2, endRunArmed: false)
+                    paused: false, speed: 1, endRunArmed: false)
                 let tracking = targets.filter { [.rewind, .stepBackward, .step].contains($0.action) }
                     .sorted { $0.frame.minX < $1.frame.minX }
                 guard tracking.last?.frame.maxX == deck.minimap.minX,
@@ -166,6 +169,18 @@ extension MenuAudit {
                       zip(tracking, tracking.dropFirst()).allSatisfy({ $0.frame.maxX == $1.frame.minX }),
                       targets.first(where: { $0.action == .menu })?.frame.minX == 0
                 else { throw invalidTargets(line: #line) }
+                if !speedStrip.isEmpty {
+                    let speedTargets = targets.filter {
+                        if case .speedTier = $0.action { return true }
+                        return $0.action == .speedPicker
+                    }
+                    guard speedStrip.maxX == bounds.maxX - 6, deck.minimap.maxX == speedStrip.minX - 4,
+                          speedStrip.minY == deck.minimap.minY, speedStrip.maxY == deck.minimap.maxY,
+                          !speedTargets.isEmpty, speedTargets.allSatisfy({
+                              speedStrip.contains($0.inputFrame) && $0.inputFrame.width >= 44
+                                  && $0.inputFrame.height >= 44 && !$0.inputFrame.intersects(deck.minimap)
+                          }) else { throw invalidTargets(line: #line) }
+                }
                 if size.width > size.height {
                     let lastSkill = try requireHUD(targets.filter { if case .skill = $0.action { return true }; return false }
                         .max { $0.frame.maxX < $1.frame.maxX })
@@ -175,12 +190,26 @@ extension MenuAudit {
                     else { throw invalidTargets(line: #line) }
                 }
                 let context = try bitmapContext(size: size)
-                MobileHUDRenderer(layout: layout, snapshot: snapshot, selectedSkill: 3, paused: true, speed: 2,
+                let radius: CGFloat = isShortHeader ? 58 : 48
+                if isShortHeader {
+                    let clip = GameControlGroupArt.path(in: bounds, inset: 2, bottomLeft: true,
+                        bottomRight: true, screenEdges: true, topLeft: true, topRight: true, screenRadius: radius)
+                    context.addPath(clip)
+                    context.clip()
+                }
+                MobileHUDRenderer(layout: layout, snapshot: snapshot, selectedSkill: 3, paused: false, speed: 1,
                     endRunArmed: false, panelImage: panel, typography: typography, skillIcons: icons,
                     playerName: "EKV", shape: .rounded, duoCorners: true, displayBounds: bounds,
-                    displayCornerRadius: 48).draw(in: context, bounds: bounds)
+                    displayCornerRadius: radius, nativeScreenContour: isShortHeader).draw(in: context, bounds: bounds)
                 GameMinimapArt.draw(in: context, bounds: deck.minimap, image: nil, visible: .zero,
-                    levelSize: .zero, overlay: true, displayBounds: bounds)
+                    levelSize: .zero, overlay: true, displayBounds: bounds, trailingBorder: speedStrip.isEmpty)
+                if !speedStrip.isEmpty {
+                    let pixels = try requireHUD(context.data?.assumingMemoryBound(to: UInt8.self))
+                    let row = Int(deck.minimap.midY) * context.bytesPerRow
+                    guard pixels[row + Int(deck.minimap.minX) * 4] > 60,
+                          pixels[row + (Int(deck.minimap.maxX) - 1) * 4] < 20
+                    else { throw invalidTargets(line: #line) }
+                }
                 try save(context: context, to: output.appendingPathComponent("inner-\(engine)-\(Int(size.width)).png"))
             }
         }

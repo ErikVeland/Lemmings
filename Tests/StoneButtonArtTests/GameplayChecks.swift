@@ -80,22 +80,14 @@ private func imageBytes(_ image: CGImage) throws -> [UInt8] {
     }
 
     let mac = try ClassicMacArtwork(directory: artwork)
-    let poses: [ClassicLemmingPose] = [.climbing, .floating, .ohNo, .blocking, .building, .bashing, .mining, .digging]
-    let icons: [CGImage?] = poses.enumerated().map { index, pose in
-        guard let frame = mac.lemming(pose: pose, left: false, tick: index == 2 ? 12 : 0),
+    let icons: [CGImage?] = (0..<8).map { index in
+        guard let frame = mac.skillPanelIcon(index),
               let provider = CGDataProvider(data: frame.rgba as CFData),
               let image = CGImage(width: frame.width, height: frame.height, bitsPerComponent: 8, bitsPerPixel: 32,
                 bytesPerRow: frame.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                 bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider,
                 decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
-        let pixels = Array(frame.rgba)
-        var left = frame.width, top = frame.height, right = 0, bottom = 0
-        for y in 0..<frame.height {
-            for x in 0..<frame.width where pixels[(y * frame.width + x) * 4 + 3] != 0 {
-                left = min(left, x); top = min(top, y); right = max(right, x + 1); bottom = max(bottom, y + 1)
-            }
-        }
-        return image.cropping(to: CGRect(x: left, y: top, width: right - left, height: bottom - top))
+        return image
     }
     let proof = try surface(CGSize(width: 1024, height: 300))
     proof.setFillColor(CGColor(gray: 0.025, alpha: 1)); proof.fill(CGRect(x: 0, y: 0, width: 1024, height: 300))
@@ -106,7 +98,8 @@ private func imageBytes(_ image: CGImage) throws -> [UInt8] {
     for row in 0..<2 {
         for (index, face) in originalFaces.enumerated() {
             let frame = CGRect(x: 16 + CGFloat(index) * 82, y: 18 + CGFloat(row) * 132, width: 74, height: 112)
-            GamePlayButtonArt.draw(in: proof, frame: frame, selected: row == 1 && index == 6, pixel: 1, face: face)
+            GamePlayButtonArt.draw(in: proof, frame: frame, selected: row == 1 && index == 6,
+                pixel: 1, face: face, shape: row == 0 ? .square : .rounded)
             if row == 1 {
                 let image: CGImage?
                 if (2..<10).contains(index) { image = icons[index - 2] }
@@ -116,8 +109,8 @@ private func imageBytes(_ image: CGImage) throws -> [UInt8] {
                     let fit = (2..<10).contains(index) ? spriteScale
                         : max(1, floor(min(54 / CGFloat(image.width), 48 / CGFloat(image.height))))
                     let size = CGSize(width: CGFloat(image.width) * fit, height: CGFloat(image.height) * fit)
-                    GameStoneArt.drawImage(image, in: CGRect(x: floor(frame.midX - size.width / 2), y: frame.minY + 24,
-                        width: size.width, height: size.height), context: proof)
+                    GameSkillSelectionArt.drawSprite(image, in: CGRect(x: floor(frame.midX - size.width / 2), y: frame.minY + 24,
+                        width: size.width, height: size.height), selected: false, halo: true, context: proof)
                 }
                 if index < 10 {
                     GameTextLayout.draw(index < 2 ? labels[index] : "5", in: CGRect(x: frame.minX + 4, y: frame.minY + 5,
@@ -126,7 +119,7 @@ private func imageBytes(_ image: CGImage) throws -> [UInt8] {
             }
             GamePixelTypography.draw(labels[index], in: CGRect(x: frame.minX + 3, y: frame.maxY - 18,
                 width: frame.width - 6, height: 12), context: proof, typography: typography,
-                palette: .blue, maximumScale: 1, bitmapOnly: true)
+                palette: .blue, maximumScale: 1, bitmapOnly: true, halo: row == 1)
         }
     }
     try save(proof, "gameplay-mac-rock", to: output)

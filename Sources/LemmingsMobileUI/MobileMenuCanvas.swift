@@ -510,8 +510,10 @@ import LemmingsAppCore
             let button = existing[identifier] ?? MobileFocusButton(type: .custom)
             button.accessibilityLabel = action.title
             button.accessibilityHint = actionHelp[action.id]
+                ?? (action.enabled && action.downloadProgress != nil ? L10n.text("Cancel download") : nil)
             button.accessibilityIdentifier = identifier
-            button.accessibilityValue = action.toggleValue.map { $0 ? L10n.text("On") : L10n.text("Off") }
+            button.accessibilityValue = action.downloadProgress?.value
+                ?? action.toggleValue.map { $0 ? L10n.text("On") : L10n.text("Off") }
             button.accessibilityTraits = action.selected ? [.button, .selected] : .button
             button.isEnabled = action.enabled
             (button as? MobileAccessibleFocusButton)?.onAccessibilityFocus = { [weak self] in self?.focusMenuButton($0) }
@@ -699,8 +701,13 @@ import LemmingsAppCore
                     guard target.frame.minY < shelfTop else { continue }
                     context.clip(to: CGRect(x: 0, y: 0, width: layout.size.width, height: max(0, shelfTop)))
                 }
-                GameStoneArt.draw(in: context, frame: target.frame, selected: target.action.primary, pixel: 1, shape: MobileSystemRegions.controlShape(in: self))
-                MobilePixelText.draw(target.action.title, in: target.frame.insetBy(dx: 24, dy: 2))
+                let shape = MobileSystemRegions.controlShape(in: self)
+                GameStoneArt.draw(in: context, frame: target.frame,
+                    selected: target.action.primary && target.action.downloadProgress == nil, pixel: 1, shape: shape)
+                if let progress = target.action.downloadProgress {
+                    GameStoneArt.drawProgress(progress.fraction, in: context, frame: target.frame, pixel: 1, shape: shape)
+                }
+                MobilePixelText.draw(target.action.downloadProgress?.title ?? target.action.title, in: target.frame.insetBy(dx: 24, dy: 2))
                 if target.action.selected {
                     context.setFillColor(CGColor(srgbRed: 0.45, green: 1, blue: 0.10, alpha: 1))
                     context.fill(CGRect(x: target.frame.minX + 16, y: target.frame.maxY - 5,

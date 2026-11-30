@@ -24,7 +24,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     required init?(coder: NSCoder) { nil }
 
     enum Route: Equatable {
-        case home, play, support, family(MobileFamily), fanGroup([String]), levelCatalogue, levels, settings, settingsGroup(MobileSettingsGroup), language, controllerMappings, playInsights, soundtrack, data
+        case home, play, about, support, family(MobileFamily), fanGroup([String]), levelCatalogue, levels, settings, settingsGroup(MobileSettingsGroup), language, controllerMappings, playInsights, soundtrack, data
         case firstPlayer, whatsNew, effectsWelcome, telemetryConsent, insightsToken, insightsClear, familiarNames
         case about, aboutForums, developerTip
         case levelDetails
@@ -37,6 +37,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         return browserShown ? [browser] : [canvas]
     }
     #endif
+    let supportPurchases = MobileSupportPurchases()
     #if os(iOS)
     var deskClockBlocksInput: Bool { deskClock != nil }
     let deskClockEntry = DeskClockAutomaticEntry()
@@ -54,9 +55,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     private let homeBackdropLoader = MobileHomeBackdropLoader()
     private var homeBackdropTask: Task<Void, Never>?
     private var homeBackdropKey: String?
-    #if os(iOS)
     private let loadingIntro = MobileLoadingIntro()
-    #endif
     #if os(tvOS)
     private var topShelfTask: Task<Void, Never>?
     #endif
@@ -154,12 +153,21 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
     }
     private var resourceTask: Task<Void, Never>?
-    private var gameAssetProgress: GameAssetPack.Progress?
+    private var gameAssetProgress: GameAssetPack.Progress? {
+        didSet {
+            if !isImportingGameAssets { gameAssetImportStartedAt = nil }
+            else if oldValue != .installing { gameAssetImportStartedAt = .now() }
+        }
+    }
+    private var gameAssetImportStartedAt: DispatchTime?
+    private var isImportingGameAssets: Bool { gameAssetProgress == .installing }
     var checkpointStore: MobileCheckpointStore?
     var library: (any MobileGameLibrary)?
     var catalogue: MobileCatalogue?
     var currentPack: MobileContentPack?
     var levelsBackRoute = Route.home
+    var soundtrackReturn = Route.settingsGroup(.audio)
+    var soundtrackSetup = false
     var dataBackRoute = Route.home
     /// The players on this device. Each has their own collections and progress.
     var profiles = MobileStorage.standard(profile: "_players").load(MobileProfiles.self, name: "players") ?? MobileProfiles()
@@ -318,6 +326,13 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
     override func viewDidLoad() {
         super.viewDidLoad()
+        if MobileResourceAccess.isStore {
+            supportPurchases.onChange = { [weak self] in
+                guard let self, self.route == .home || self.route == .support else { return }
+                self.rebuild()
+            }
+            supportPurchases.entitlements.start()
+        }
         #if os(iOS)
         UIDevice.current.isBatteryMonitoringEnabled = true
         deskClockEntry.onPoseChange = { [weak self] in self?.checkDeskClock() }
@@ -590,7 +605,6 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         cloudBackgroundTask = nil
     }
 
-    #if os(iOS)
     private static var changingAppIcon = false
 
     private func updateRestoredAppIcon() {
@@ -606,14 +620,13 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }
         }
     }
-    #endif
 
     @objc private func cloudForeground() {
         // Calendar access may have changed in iOS Settings.
         if route == .settingsGroup(.deskClock) { rebuild() }
         libraryCloud.requestSync(immediately: true)
-        #if os(iOS)
         updateRestoredAppIcon()
+        #if os(iOS)
         if libraryCloud.enabled { cloudProgress.requestSync(); presentCloudAuthentication() }
         #endif
     }
@@ -637,11 +650,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         viewIsVisible = true
         if route == .about, mobileAbout.task == nil { refreshAboutContributors() }
         if isDeveloperTipRoute { activateDeveloperTip() }
-        #if os(iOS)
         updateRestoredAppIcon()
-        #endif
         observeLibraryPose()
         sceneIsActive = view.window?.windowScene?.activationState == .foregroundActive
+        if isImportingGameAssets { startGameAssetImportIntro() }
         syncPages()
         if game == nil { becomeFirstResponder() }
         #if os(iOS)
@@ -656,9 +668,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         viewIsVisible = false
         cancelAboutContributors()
         developerTip?.end()
-        #if os(iOS)
-        loadingIntro.stop()
-        #endif
+        loadingIntro.stop(restoreMenuMusic: false)
         syncPages()
     }
 
@@ -680,22 +690,28 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                     guard let self, let scene, scene === self.viewIfLoaded?.window?.windowScene else { return }
                     self.sceneIsActive = name == UIScene.didActivateNotification
                     if !self.sceneIsActive {
-                        #if os(iOS)
-                        self.loadingIntro.stop()
-                        #endif
+                        self.loadingIntro.stop(restoreMenuMusic: false)
                         MobileMusic.shared.setMenu(
                             visible: self.game == nil && !self.deskClockShown && self.viewIsVisible,
                             active: false
                         )
+                    } else if self.isImportingGameAssets {
+                        self.startGameAssetImportIntro()
                     }
                     #if os(iOS)
                     self.deskClockEntry.noteInput()
                     #endif
                     self.libraryInput.reset()
                     self.syncPages()
-                    #if os(iOS)
-                    if name == UIScene.didActivateNotification { self.checkDeskClock() }
-                    #endif
+                    if name == UIScene.didActivateNotification {
+                        #if os(iOS)
+                        self.checkDeskClock()
+                        #endif
+                        if MobileResourceAccess.isStore {
+                            if self.route == .support { self.rebuild() }
+                            Task { await self.supportPurchases.entitlements.refresh() }
+                        }
+                    }
                 }
             })
         }
@@ -707,17 +723,21 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
     }
 
+    private var reducesHomeBackdropMotion: Bool {
+        mobileSettings.classic.staticHomeScreen || mobileSettings.classic.reduceMotion || UIAccessibility.isReduceMotionEnabled
+    }
+
     private func updateLibraryDisplayLink() {
         let active = viewIsVisible && sceneIsActive && game == nil && !deskClockShown
         syncSavedCountRefresh(visible: active && (route == .rankings || route == .telemetryConsent))
         if !active { unfold.stop() }
-        let animatedBackdrop = usesHomeBox && route == .home && homeBackdropView.canAnimate
-            && !mobileSettings.classic.staticHomeScreen && !mobileSettings.classic.reduceMotion
-            && !UIAccessibility.isReduceMotionEnabled
+        let animatedBackdrop = usesHomeBox && !reducesHomeBackdropMotion
+            && ((route == .home && homeBackdropView.canAnimate)
+                || ((route == .home || usesMenuOverlay) && homeBackdropView.isRevealing))
         inputLink?.isPaused = deskClockBlocksInput || !active || (!animatedBackdrop && GCController.controllers().isEmpty)
         if inputLink?.isPaused == true {
             libraryInput.reset()
-            homeBackdropView.advance(at: 0, active: false, reduceMotion: true)
+            homeBackdropView.advance(at: 0, active: false, reduceMotion: reducesHomeBackdropMotion)
         }
     }
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
@@ -741,7 +761,6 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         #if os(iOS)
-        defer { loadingIntro.bringToFront(in: view) }
         checkDeskClock()
         #endif
         let expanded = previousSize.width > 0 && view.bounds.width > previousSize.width * 1.25
@@ -792,8 +811,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                    width: $0.frame.width, height: $0.frame.height)
         } : []
         #endif
-        canvas.usesMenuBackdrop = usesMenuOverlay
-        globalNavigation.isHidden = game != nil || route == .home || route == .firstPlayer || deskClockShown || confirmingGameAssetLicence
+        canvas.usesMenuBackdrop = usesMenuOverlay || loadingIntro.isPresented
+        globalNavigation.isHidden = game != nil || route == .home || inFirstPlayerSetup || deskClockShown || confirmingGameAssetLicence
         browser.showsBack = globalNavigation.isHidden
         switch route {
         case .about, .aboutForums, .developerTip: globalNavigation.secondaryTitle = nil
@@ -840,6 +859,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 navigationFrame = MobileSystemRegions.navigationFrame(in: view, height: navigationHeight, bottom: bottomSettingsNavigation) ?? navigationFrame
             }
             globalNavigation.frame = navigationFrame
+            globalNavigation.screenEdge = MobileSystemRegions.usesFullDisplay(in: view)
+                ? (bottomSettingsNavigation ? .bottom : .top) : []
             if bottomSettingsNavigation { menuRegion.size.height = max(0, min(previousBottom, navigationFrame.minY) - menuRegion.minY) }
             else {
                 menuRegion.origin.y = max(menuRegion.minY, navigationFrame.maxY)
@@ -922,8 +943,25 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         // Overlay belongs only to the background; lettering and controls stay unblended.
         menuBackdropView.isHidden = !usesMenuOverlay || canvas.isHidden || browserShown
         let backdrop = canvas.menuBackdropGeometry
-        menuBackdropView.frame = backdrop.frame.offsetBy(dx: canvas.frame.minX, dy: canvas.frame.minY)
+        var backdropFrame = backdrop.frame
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            let followsDisplay = MobileSystemRegions.usesFullDisplay(in: view)
+            if followsDisplay {
+                backdropFrame = backdropFrame.intersection(GameMenuBackdropArt.frame(in: canvas.bounds))
+            }
+            let radius: UICornerRadius = followsDisplay
+                ? .containerConcentric(minimum: min(20, backdrop.radius)) : .fixed(Double(backdrop.radius))
+            let corners = UICornerConfiguration.corners(radius: radius)
+            if menuBackdropView.cornerConfiguration != corners { menuBackdropView.cornerConfiguration = corners }
+            menuBackdropView.layer.cornerCurve = followsDisplay ? .continuous : .circular
+        } else {
+            menuBackdropView.layer.cornerRadius = backdrop.radius
+        }
+        #else
         menuBackdropView.layer.cornerRadius = backdrop.radius
+        #endif
+        menuBackdropView.frame = backdropFrame.isNull ? .zero : backdropFrame.offsetBy(dx: canvas.frame.minX, dy: canvas.frame.minY)
         let contentHeight = max(contentTop + size.height + contentBottom,
             menuBackdropView.isHidden ? 0 : menuBackdropView.frame.maxY + contentBottom)
         let contentSize = CGSize(width: size.width, height: contentHeight)
@@ -956,14 +994,15 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     private func refreshHomeBackdrop() {
-        let shown = usesHomeBox && (route == .home || usesMenuOverlay) && game == nil
+        let shown = !loadingIntro.isPresented && usesHomeBox && (route == .home || usesMenuOverlay) && game == nil
         homeBackdropView.isHidden = !shown
-        scrollView.backgroundColor = shown ? .clear : .black
-        scrollView.isOpaque = !shown
-        canvas.backgroundColor = shown ? .clear : .black
-        canvas.isOpaque = !shown
+        let transparent = shown || loadingIntro.isPresented
+        scrollView.backgroundColor = transparent ? .clear : .black
+        scrollView.isOpaque = !transparent
+        canvas.backgroundColor = transparent ? .clear : .black
+        canvas.isOpaque = !transparent
         guard shown, viewIsVisible, sceneIsActive else {
-            homeBackdropView.advance(at: 0, active: false, reduceMotion: true)
+            homeBackdropView.advance(at: 0, active: false, reduceMotion: false)
             if homeBackdropTask != nil { homeBackdropTask?.cancel(); homeBackdropTask = nil; homeBackdropKey = nil }
             return
         }
@@ -994,7 +1033,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 neoLibrary: { try NeoLemmixMobileLibrary(directory: $0, storage: $1) })
             guard !Task.isCancelled, let self, self.homeBackdropKey == key else { return }
             self.homeBackdropTask = nil
-            self.homeBackdropView.show(scenery)
+            self.homeBackdropView.show(scenery, reduceMotion: self.reducesHomeBackdropMotion)
             self.updateLibraryDisplayLink()
             #if os(tvOS)
             // Top Shelf picks one of the two Macintosh looks for each newly exported level.
@@ -1016,10 +1055,13 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     func advanceHomeBackdrop(at now: TimeInterval) {
+        let wasRevealing = homeBackdropView.isRevealing
         homeBackdropView.advance(at: now,
-            active: usesHomeBox && route == .home && game == nil && presentedViewController == nil
+            active: usesHomeBox && (route == .home || (usesMenuOverlay && wasRevealing))
+                && game == nil && presentedViewController == nil
                 && view.window?.windowScene?.activationState == .foregroundActive,
-            reduceMotion: mobileSettings.classic.staticHomeScreen || mobileSettings.classic.reduceMotion || UIAccessibility.isReduceMotionEnabled)
+            reduceMotion: reducesHomeBackdropMotion)
+        if wasRevealing && !homeBackdropView.isRevealing { updateLibraryDisplayLink() }
     }
 
     func rebuild() {
@@ -1056,13 +1098,25 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = MobileHomeArt.page(continueAction: homeContinuations().continueAction,
                 hotSeatTurn: hotSeat.map { playerName($0.turn) },
                 initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle, showsAbout: showsAbout)
+            #if os(iOS)
+            if MobileResourceAccess.isStore { canvas.page.footer.append(supportPurchases.homeAction) }
+            #endif
             canvas.preview = nil
         case .play:
             let routes = homeContinuations()
             canvas.page = MobileHomeArt.playPage(journey: routes.journey, resume: routes.resume,
                 families: gameFamilyActions(), collectionsAvailable: catalogue != nil, subtitle: subtitle)
             canvas.preview = nil
+        case .about:
+            canvas.page = MobileInformationArt.about(version: mobileVersion)
+            canvas.preview = nil
         case .support:
+            if MobileResourceAccess.isStore && previousRoute != .about {
+                canvas.page = supportPurchases.page
+                canvas.preview = supportPurchases.isSubscriber ? SupportPostcard().image() : nil
+                canvas.previewSource = nil
+                break
+            }
             let support = MobileSupportPage(tipPage: developerTip?.page, returningToAbout: previousRoute == .about)
             canvas.page = support.page
             canvas.preview = support.preview
@@ -1231,6 +1285,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case .data:
             var download: [GameFrontEnd.Action] = MobileResourceAccess.isStore
                 ? [.init("download.gameAssets", GameAssetPack.actionTitle, enabled: !loading, primary: true)] : []
+            if let progress = gameAssetProgress, !download.isEmpty {
+                download[0].downloadProgress = GameButtonProgress(progress)
+            }
             if gameAssetProgress == .stalledPrimary {
                 download = [.init("gameAssets.alternate", L10n.text("Try another server"), primary: true)]
             }
@@ -1240,8 +1297,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             } else {
                 back = .init("dataBack", L10n.text("Back"), enabled: !restoringResources)
             }
-            canvas.page = .init(title: L10n.text("Game Data"), subtitle: gameAssetProgress?.title ?? subtitle,
-                                rows: download + [.init("import.resources", L10n.text("Restore original assets"), enabled: !loading)]
+            canvas.page = .init(title: L10n.text("Game Data"), subtitle: gameAssetProgress == nil ? subtitle : "",
+                                rows: (MobileResourceAccess.isStore ? [download] : [])
+                                + [.init("import.resources", L10n.text("Restore original assets"), enabled: !loading)]
                                 + MobileGameDataKind.allCases.map { kind in
                                     let installed = store.map { FileManager.default.fileExists(atPath: $0.dataDirectory(for: kind).path) } ?? false
                                     let action = installed ? L10n.text("Replace") : L10n.text("Import")
@@ -1284,12 +1342,19 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         syncMenuMusic()
     }
 
+    private func openStoreSupport() {
+        navigate(.support)
+        #if os(iOS)
+        Task { await supportPurchases.load() }
+        #endif
+    }
+
     func syncMenuMusic() {
         #if os(iOS)
         if deskClock != nil { MobileMusic.shared.suspend(); return }
         #endif
         MobileMusic.shared.selectProfile(settingsProfileID)
-        MobileMusic.shared.setMenu(visible: game == nil && !deskClockShown && viewIsVisible,
+        MobileMusic.shared.setMenu(visible: game == nil && !deskClockShown && viewIsVisible && !loadingIntro.isPlayingMusic,
                                    active: sceneIsActive && !MobileMusic.shared.startupAuthenticationPending)
     }
 
@@ -1308,7 +1373,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 
     func navigate(_ requested: Route) {
         guard !restoringResources, !confirmingGameAssetLicence else { return }
-        let next: Route = requested == .support && developerTip != nil ? .developerTip : requested
+        let next = requested
         let position = NavigationPosition(route: route, offset: scrollView.contentOffset, focus: canvas.focusedID)
         let returning = navigationHistory.lastIndex { $0.route == next }
         let restore: NavigationPosition?
@@ -1335,7 +1400,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if next != .developerTip { developerTip?.end() }
         confirmingRecordsReset = false
         // The launch notice must not cancel the library and saved-run load beneath it.
-        let welcomeRoutes: [Route] = [.firstPlayer, .home, .support, .whatsNew, .effectsWelcome, .telemetryConsent]
+        let welcomeRoutes: [Route] = [.firstPlayer, .home, .about, .support, .whatsNew, .effectsWelcome, .telemetryConsent, .soundtrack]
         let preserveWelcomeLoad = welcomeLibraryLoad && library == nil && libraryTask != nil
             && welcomeRoutes.contains(route) && welcomeRoutes.contains(next)
         if next == .hotSeat, hotSeatRoster == nil {
@@ -1361,7 +1426,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if route == .cloudSaves && next != .cloudSaves {
             syncDraft = nil; syncCode = ""; searchField.resignFirstResponder(); searchField.text = searchQuery
         }
-        if nameDraft != nil, !{ if case .playlist = next { return true }; return next == .players }() { nameDraft = nil; renamingPlayer = false; creatingPlayer = false; editingPlayerID = nil; searchField.text = searchQuery }
+        let preserveFirstPlayerDraft = inFirstPlayerSetup && (next == .firstPlayer || next == .cloudSaves)
+        if nameDraft != nil, !preserveFirstPlayerDraft, !{ if case .playlist = next { return true }; return next == .players }() { nameDraft = nil; renamingPlayer = false; creatingPlayer = false; editingPlayerID = nil; searchField.text = searchQuery }
         confirmingDelete = false
         stopMenuPreviews(); previewGeneration = UUID()
         if !preserveWelcomeLoad { loading = false }
@@ -1369,6 +1435,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if route != next { canvas.focusedID = nil }
         globalNavigation.focusedID = nil
         route = next; notice = ""
+        if next == .firstPlayer { searchField.text = nameDraft }
         if next == .levelCatalogue { searchField.text = catalogueQuery }
         if case .family(.fan) = next { searchField.text = searchQuery }
         if case .fanGroup = next { searchField.text = searchQuery }
@@ -1390,12 +1457,6 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
     }
     func handle(_ id: String) {
-        #if os(iOS)
-        if loadingIntro.isPresented {
-            if id == "home" || id == "back" { cancelLevelPreparation(generation: previewGeneration) }
-            return
-        }
-        #endif
         if confirmingGameAssetLicence {
             guard id == "gameAssets.cancel" || id == "gameAssets.agree" else { return }
             confirmingGameAssetLicence = false
@@ -1407,7 +1468,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 return
             }
             rebuild()
+            #if os(iOS)
             if id == "gameAssets.agree" { beginGameAssetDownload() }
+            #endif
             return
         }
         #if os(iOS)
@@ -1429,6 +1492,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             switch id {
             case "playerPortrait": cyclePlayerPortrait()
             case "nameField": searchField.becomeFirstResponder()
+            case "cloudSaves": _ = handleCloudSync(id)
             case "firstPlay": startFirstLevel()
             default: break
             }
@@ -1488,7 +1552,32 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             if route == .levels { selectLevel(selectedIndex) }
         #if os(iOS)
         case "deskClock": presentDeskClock(reason: .menu)
+        case "support.coffee", "support.monthly":
+            guard route == .support, MobileResourceAccess.isStore else { return }
+            Task { await supportPurchases.buy(action: id) }
+        case "support.reload":
+            guard route == .support, MobileResourceAccess.isStore else { return }
+            Task { await supportPurchases.load() }
+        case "support.manage":
+            guard route == .support, let scene = view.window?.windowScene else { return }
+            Task { await supportPurchases.manage(in: scene) }
+        case "support.terms":
+            UIApplication.shared.open(GameSupport.termsURL)
+        case "support.privacy":
+            UIApplication.shared.open(GameSupport.privacyURL)
         #endif
+        case "support.open":
+            guard MobileResourceAccess.isStore else { return }
+            openStoreSupport()
+        case "about": navigate(.about)
+        case "support.back":
+            #if os(tvOS)
+            navigate(.about)
+            #else
+            navigate(.home)
+            #endif
+        case "support.restore" where route == .support && MobileResourceAccess.isStore:
+            Task { await supportPurchases.restore() }
         case "donate":
             guard game == nil, route == .home || route == .about else { return }
             if developerTip != nil {
@@ -1532,13 +1621,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                let replay = previewRecordReplay(for: level) {
                 playRecordReplay(replay)
             }
-        case "soundtrack":
-            let libraries = MobileMusicLibraries.shared
-            libraries.onChange = { [weak self] in
-                guard let self, self.route == .soundtrack else { return }
-                self.rebuild()
-            }
-            navigate(.soundtrack)
+        case "soundtrack": openSoundtracks(returningTo: .settingsGroup(.audio))
+        case "soundtrack.back": navigate(soundtrackReturn)
+        case "soundtrack.downloadAll":
+            guard route == .soundtrack else { return }
+            MobileMusicLibraries.shared.downloadAll()
         default:
             if handleRecords(id) || handleHotSeat(id) || handleCollections(id) { return }
             if id.hasPrefix("lib."), let pack = MobileMusicLibraries.shared.catalogue?.packs.first(where: { $0.id == String(id.dropFirst(4)) }) {
@@ -1718,9 +1805,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     private func stopMenuPreviews() {
-        #if os(iOS)
         loadingIntro.stop()
-        #endif
         let previous = previewTask
         previous?.cancel(); previewTask = nil
         let covers = browser.stopArtworkLoading()
@@ -1979,7 +2064,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }.value
             loading = false
             switch result {
-            case .success: notice = ""; reloadLibrary()
+            case .success:
+                notice = ""
+                offerSoundtracks(afterInstallationReturningTo: dataBackRoute)
+                reloadLibrary()
             case let .failure(error): notice = error.localizedDescription; rebuild()
             }
         }
@@ -2009,16 +2097,32 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }, progress: { [weak self] phase in
                 guard let self, self.restoringResources, self.gameAssetProgress != phase else { return }
                 self.gameAssetProgress = phase
+                if phase == .installing { self.startGameAssetImportIntro() }
                 self.rebuild()
             }) { try library.install(directory: $0) }
         }
     }
 
+    private func startGameAssetImportIntro() {
+        guard let startedAt = gameAssetImportStartedAt else { return }
+        let settings = mobileSettings.classic
+        let musicEnabled = mobileSettings.musicEnabled && settings.menuMusic && settings.music != .silent
+        loadingIntro.start(in: view, configuration: configuration, message: "",
+                           reduceMotion: settings.reduceMotion || settings.reduceFlashes, behind: scrollView, startedAt: startedAt,
+                           volume: musicEnabled ? settings.musicVolume : 0,
+                           musicChanged: { [weak self] in self?.syncMenuMusic() }) { [weak self] in
+            guard let self else { return false }
+            return self.isImportingGameAssets && self.viewIsVisible && self.sceneIsActive
+        }
+    }
+
     private func restoreResources(
+        downloadingGameAssets: Bool = false,
         _ install: @escaping @MainActor (OwnedResourceLibrary) async throws -> OwnedResourceLibrary.Installation
     ) {
         guard !restoringResources, game == nil, let resources = MobileResourceAccess.library else { return }
         restoringResources = true
+        if downloadingGameAssets { gameAssetProgress = .downloading(0) }
         libraryTask?.cancel(); libraryTask = nil; libraryGeneration = UUID()
         stopMenuPreviews(); previewGeneration = UUID()
         homeBackdropTask?.cancel(); homeBackdropTask = nil; homeBackdropKey = nil
@@ -2045,17 +2149,17 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 let support = try? FileManager.default.url(for: MobileStorage.localDirectory, in: .userDomainMask,
                                                            appropriateFor: nil, create: false)
                 catalogue = await MobileCatalogueLoader().load(resources: GameResources.resourceURL, support: support)
+                if isImportingGameAssets { loadingIntro.stop(restoreMenuMusic: false) }
                 library = nil; currentPack = nil; activeRun = nil
                 previewLoader = nil; selectedPreview = nil; selectedIndex = 0
                 preparingLevel = false; loading = false; restoringResources = false
                 gameAssetProgress = nil
                 notice = ""
-                navigate(.home)
+                offerSoundtracks(afterInstallationReturningTo: .home)
                 reloadLibrary()
-                #if os(iOS)
                 updateRestoredAppIcon()
-                #endif
             } catch {
+                if isImportingGameAssets { loadingIntro.stop(restoreMenuMusic: false) }
                 restoringResources = false; loading = false
                 gameAssetProgress = nil
                 notice = Task.isCancelled ? "" : error.localizedDescription
@@ -2193,7 +2297,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         guard !preparingLevel, libraryTask == nil, let library, let checkpointStore else { return }
         guard canSelectJourneyLevel(index) || (advancingStarterRun && activeRun.map { index == $0.position + 1 } == true) else { return }
         guard let previewLoader else { return }
-        let settings = MobileSettings.load(from: .standard, profileID: checkpoint?.owner ?? settingsProfileID).classic
+        let playerSettings = MobileSettings.load(from: .standard, profileID: checkpoint?.owner ?? settingsProfileID)
+        let settings = playerSettings.classic
         stopMenuPreviews()
         let cancelledPreviews = previewDrain
         let generation = UUID(); previewGeneration = generation
@@ -2203,16 +2308,6 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if selectedIndex != index { selectedPreview = nil }
         selectedIndex = index
         notice = ""; preparingLevel = true; loading = true; rebuild()
-        #if os(iOS)
-        let title = configuration == .ultimateLemmix && !GameMenuLogo.usesRestoredArtwork
-            ? "Ultimate Lemmix" : "Ultimate Lemmings"
-        loadingIntro.start(in: view, title: title, reduceMotion: settings.reduceMotion, reduceFlashes: settings.reduceFlashes,
-                           isLoading: { [weak self] in
-            guard let self else { return false }
-            return self.preparingLevel && self.previewGeneration == generation && !self.deskClockBlocksInput
-                && self.viewIsVisible && self.sceneIsActive && self.presentedViewController == nil
-        }, cancel: { [weak self] in self?.cancelLevelPreparation(generation: generation) })
-        #endif
         let menuTasks = [fanCountsTask, shuffleTask, learningTask].compactMap { $0 }
         menuTasks.forEach { $0.cancel() }
         fanCountGeneration = UUID(); fanCountsTask = nil

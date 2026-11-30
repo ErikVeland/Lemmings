@@ -60,6 +60,29 @@ private enum CheckError: Error { case failed(String), rejected }
                 _ = try store.verifyInstalled()
             }
         }
+        check("cold restore reuses a verification record and rejects a same-size edit") {
+            let (root, base, source) = try fixture("cold-verification-record")
+            let first = try library(root, base).install(directory: source)
+            let record = first.bundleURL.deletingLastPathComponent().appendingPathComponent(".verified-files-v1")
+            let oldRecordDate = Date(timeIntervalSince1970: 1_000_000)
+            try FileManager.default.setAttributes([.modificationDate: oldRecordDate], ofItemAtPath: record.path)
+            try require(try library(root, base).refreshBaseIfNeeded()?.contentID == first.contentID,
+                        "An unchanged bundle failed to reopen")
+            let recordDate = try record.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            try require(recordDate == oldRecordDate, "An unchanged bundle repeated verification")
+            try FileManager.default.removeItem(at: record)
+            try require(try library(root, base).refreshBaseIfNeeded()?.contentID == first.contentID,
+                        "An older bundle failed to reopen")
+            try require(FileManager.default.fileExists(atPath: record.path), "Verification did not restore the missing record")
+            let target = first.resourcesDirectory.appendingPathComponent("Sounds/effect.dat")
+            let modified = try target.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate!
+            try write("wrong", target)
+            try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: target.path)
+            do {
+                _ = try library(root, base).refreshBaseIfNeeded()
+                throw CheckError.failed("Cold restore accepted a same-size edit")
+            } catch BYOIntegrationError.invalidManifest { }
+        }
         check("cold restore rejects corrupt data when the base is unchanged") {
             let (root, base, source) = try fixture("cold-corrupt")
             let first = try library(root, base).install(directory: source)

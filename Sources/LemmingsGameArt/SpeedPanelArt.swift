@@ -29,38 +29,87 @@ public enum SpeedPanelArt {
     /// The pixel size of the stone bevel and the label inset for a given box height.
     public static func pixel(forHeight height: CGFloat) -> CGFloat { max(1, floor(height / 24)) }
 
+    public static func drawMultiplier(_ label: String, in box: CGRect, interface: ClassicMacUserInterface? = nil,
+                                      selected: Bool = false, monochrome: Bool = false, alpha: CGFloat = 1,
+                                      context: CGContext) {
+        if GameLemmingsTypography.draw(label, in: box, height: 16, interface: interface, face: .small,
+            palette: monochrome ? .monochrome : selected ? .green : .blue, alpha: alpha, halo: !monochrome,
+            context: context) { return }
+        GamePixelTypography.draw(label, in: box, context: context, typography: nil,
+            palette: selected ? .green : .blue, maximumScale: 2, alpha: alpha, bitmapOnly: true,
+            color: monochrome ? CGColor(gray: 1, alpha: 1) : nil, halo: !monochrome)
+    }
+
     /// Leave space above the multiplier for the forward transport mark on tall sockets.
     public static func multiplierBox(in box: CGRect, context: CGContext, monochrome: Bool = false) -> CGRect {
         guard box.height >= 28, box.width >= 18 else { return box }
         let pixel = max(1, floor(min(box.width / 20, box.height / 25)))
         let top = floor(box.minY + 2 * pixel)
-        let left = floor(box.midX - 4 * pixel)
-        context.saveGState()
-        context.setShouldAntialias(false)
-        context.setFillColor(monochrome ? CGColor(gray: 1, alpha: 1) : CGColor(srgbRed: 0.8, green: 0.9, blue: 0.68, alpha: 1))
-        for column in 0..<3 {
-            let inset = CGFloat(column) * pixel
-            for offset in [CGFloat(0), 4 * pixel] {
-                context.fill(CGRect(x: left + offset + inset, y: top + inset, width: pixel, height: 5 * pixel - 2 * inset))
-            }
-        }
-        context.restoreGState()
+        drawForwardMark(in: context, origin: CGPoint(x: floor(box.midX - 4 * pixel), y: top),
+            pixel: pixel, monochrome: monochrome, halo: !monochrome)
         let labelY = top + 6 * pixel
         return CGRect(x: box.minX, y: labelY, width: box.width, height: box.maxY - labelY)
     }
 
-    public static func drawArrow(in context: CGContext, box: CGRect, pointsRight: Bool, monochrome: Bool = false) {
-        let step = max(1, floor(min(box.width / 8, box.height / 12)))
-        let rows = pointsRight ? ["#..", ".#.", "..#", ".#.", "#.."] : ["..#", ".#.", "#..", ".#.", "..#"]
+    public static func drawForwardMark(belowCentreOf box: CGRect, in context: CGContext) {
+        let top = floor(box.midY) + 11
+        let pixel = min(2, floor((box.maxY - top - 2) / 5))
+        guard pixel >= 1, box.width >= 8 * pixel else { return }
+        // The solid edges of the chevrons carry more weight than their points.
+        let left = floor(box.midX - 3 * pixel)
+        drawForwardMark(in: context, origin: CGPoint(x: left, y: top), pixel: pixel, halo: true)
+    }
+
+    public static func drawForwardMark(centredIn box: CGRect, in context: CGContext, monochrome: Bool = false, halo: Bool = false) {
+        let pixel = floor(min(box.width / 7, box.height / 5))
+        guard pixel >= 1 else { return }
+        let origin = CGPoint(x: floor(box.midX - 3.5 * pixel), y: floor(box.midY - 2.5 * pixel))
+        drawForwardMark(in: context, origin: origin, pixel: pixel, monochrome: monochrome, fineGrid: true, halo: halo)
+    }
+
+    private static func drawForwardMark(in context: CGContext, origin: CGPoint, pixel: CGFloat,
+                                        monochrome: Bool = false, fineGrid: Bool = false, halo: Bool = false) {
         context.saveGState()
         defer { context.restoreGState() }
         context.setShouldAntialias(false)
-        context.setFillColor(monochrome ? CGColor(gray: 1, alpha: 1) : CGColor(srgbRed: 0.8007, green: 0.8956, blue: 0.6815, alpha: 1))
-        for (y, row) in rows.enumerated() {
-            for (x, mark) in row.enumerated() where mark == "#" {
-                context.fill(CGRect(x: floor(box.midX - 1.5 * step) + CGFloat(x) * step,
-                                    y: floor(box.midY - 2.5 * step) + CGFloat(y) * step, width: step, height: step))
+        if halo { context.setShadow(offset: .zero, blur: 2, color: CGColor(gray: 0, alpha: 0.95)) }
+        context.setFillColor(monochrome ? CGColor(gray: 1, alpha: 1) : CGColor(srgbRed: 0.8, green: 0.9, blue: 0.68, alpha: 1))
+        let density = fineGrid ? 2 : 1
+        let step = pixel / CGFloat(density)
+        let rows = 5 * density
+        context.beginPath()
+        for row in 0..<rows {
+            let width = CGFloat(density + min(row, rows - 1 - row)) * step
+            for offset in [CGFloat(0), 4 * pixel] {
+                context.addRect(CGRect(x: origin.x + offset, y: origin.y + CGFloat(row) * step, width: width, height: step))
             }
         }
+        context.fillPath()
+    }
+
+    public static func drawArrow(in context: CGContext, box: CGRect, pointsRight: Bool, monochrome: Bool = false,
+                                 fineGrid: Bool = false) {
+        let rows = fineGrid
+            ? ["##....", ".##...", "..##..", "...##.", "....##", "....##", "...##.", "..##..", ".##...", "##...."]
+            : ["#..", ".#.", "..#", ".#.", "#.."]
+        let columns = rows[0].count
+        let step = fineGrid ? (box.width >= 8 ? 1.0 : 0.5) : max(1, floor(min(box.width / 8, box.height / 12)))
+        let grid: CGFloat = fineGrid ? 2 : 1
+        let origin = CGPoint(x: floor((box.midX - CGFloat(columns) * step / 2) * grid) / grid,
+                             y: floor((box.midY - CGFloat(rows.count) * step / 2) * grid) / grid)
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setShouldAntialias(false)
+        if !monochrome { context.setShadow(offset: .zero, blur: 2, color: CGColor(gray: 0, alpha: 0.95)) }
+        context.setFillColor(monochrome ? CGColor(gray: 1, alpha: 1) : CGColor(srgbRed: 0.8007, green: 0.8956, blue: 0.6815, alpha: 1))
+        context.beginPath()
+        for (y, row) in rows.enumerated() {
+            for (x, mark) in row.enumerated() where mark == "#" {
+                let column = pointsRight ? x : columns - 1 - x
+                context.addRect(CGRect(x: origin.x + CGFloat(column) * step, y: origin.y + CGFloat(y) * step,
+                                    width: step, height: step))
+            }
+        }
+        context.fillPath()
     }
 }

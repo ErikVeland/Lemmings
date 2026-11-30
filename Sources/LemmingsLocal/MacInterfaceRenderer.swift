@@ -208,7 +208,7 @@ import NxlvKit
   /// so the text runs down and to the right from there.
   func draw(
     _ text: String, face: ClassicMacUserInterface.Face, at origin: CGPoint, scale: Int,
-    alpha: CGFloat = 1, palette: Palette = .blue
+    alpha: CGFloat = 1, palette: Palette = .blue, halo: Bool = false
   ) {
     let text = GamePresentationText.display(text)
     guard let font = interface.font(face) else { return }
@@ -218,7 +218,7 @@ import NxlvKit
         height: bounds.height * CGFloat(scale))
       if let context = NSGraphicsContext.current?.cgContext, let bitmap = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
         context.saveGState(); context.setAlpha(alpha)
-        GameStoneArt.drawTextOutline(bitmap, in: frame, context: context)
+        GameStoneArt.drawTextOutline(bitmap, in: frame, halo: halo, context: context)
         context.restoreGState()
       }
       image.draw(in: frame, from: .zero, operation: .sourceOver,
@@ -240,7 +240,7 @@ import NxlvKit
         width: CGFloat(glyph.width * pixels), height: CGFloat(glyph.height * pixels))
       if let context = NSGraphicsContext.current?.cgContext, let bitmap = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
         context.saveGState(); context.setAlpha(alpha)
-        GameStoneArt.drawTextOutline(bitmap, in: rect, context: context)
+        GameStoneArt.drawTextOutline(bitmap, in: rect, halo: halo, context: context)
         context.restoreGState()
       }
       image.draw(
@@ -296,11 +296,11 @@ import NxlvKit
   /// Draws a line centered in a width, which is how every menu row is set.
   func drawCentered(
     _ text: String, face: ClassicMacUserInterface.Face, centerX: CGFloat, top: CGFloat,
-    scale: Int, alpha: CGFloat = 1, palette: Palette = .blue
+    scale: Int, alpha: CGFloat = 1, palette: Palette = .blue, halo: Bool = false
   ) {
     let bearing = CGFloat((font(face)?.horizontalBounds(of: text).left ?? 0) * scale)
     let origin = CGPoint(x: centerX - width(of: text, face: face, scale: scale) / 2 - bearing, y: top)
-    draw(text, face: face, at: origin, scale: scale, alpha: alpha, palette: palette)
+    draw(text, face: face, at: origin, scale: scale, alpha: alpha, palette: palette, halo: halo)
   }
 
   /// The title logo, fitted to a box. Whole-number scales are preferred, and

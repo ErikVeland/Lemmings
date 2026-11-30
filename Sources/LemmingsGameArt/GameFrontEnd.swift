@@ -4,6 +4,24 @@ import LemmingsAppCore
 import NxlvKit
 import LemmingsMobileCore
 
+public struct GameButtonProgress: Equatable, Sendable {
+    public let fraction: Double
+    public let title: String
+    public let value: String
+
+    public init(_ fraction: Double, label: String) {
+        self.fraction = min(1, max(0, fraction))
+        value = "\(Int(self.fraction * 100))%"
+        title = "\(label) \(value)"
+    }
+
+    public init(_ phase: GameAssetPack.Progress) {
+        fraction = phase.fraction
+        title = phase.title
+        value = phase.title
+    }
+}
+
 /// Shared bitmap pages. UIKit supplies input over these exact drawing rectangles.
 public struct GameFrontEnd {
     private static let macPlayCaptionInset: CGFloat = 6
@@ -15,7 +33,7 @@ public struct GameFrontEnd {
         public init(_ text: String, _ palette: GameMenuTypography.Palette) { self.text = text; self.palette = palette }
     }
     public struct Action: Equatable, Sendable {
-        public enum Icon: Equatable, Sendable { case favourite }
+        public enum Icon: Equatable, Sendable { case favourite, coffee(earned: Bool), postcard }
         public enum Group: Int, CaseIterable, Sendable { case level, playback, inspection, preferences }
         /// Related tools share a section across pause and replay pages.
         public var group: Group = .level
@@ -28,6 +46,7 @@ public struct GameFrontEnd {
         public var selected: Bool
         public var toggleValue: Bool?
         public var busy = false
+        public var downloadProgress: GameButtonProgress?
         public var portrait: Int?
         public var backNavigation: Bool?
         public var gameLogo: GameLogo?
@@ -734,6 +753,13 @@ public struct GameFrontEnd {
             let chosen = action.enabled && (action.primary || action.selected)
             let focused = action.enabled && highlighted == action.id
             GameStoneArt.draw(in: context, frame: target.frame, selected: chosen, pixel: 1, shape: shape)
+            if let progress = action.downloadProgress {
+                GameStoneArt.drawProgress(progress.fraction, in: context, frame: target.frame, pixel: 1, shape: shape)
+                actionLabel(progress.title, box: target.frame.insetBy(dx: 12, dy: 4), typography: typography,
+                    palette: .blue, alpha: 1, context: context)
+                if focused { drawFocus(target.frame, shape: shape, in: context) }
+                continue
+            }
             if page.home || page.macTitleMenu, !rowIDs.contains(action.id), ["settings", "whatsNew"].contains(action.id) {
                 let glyph: PanelGlyphArt = action.id == "settings" ? .settings : action.busy ? .hourglass : .download
                 let well = GameStoneArt.well(target.frame, pixel: 1)
@@ -750,6 +776,16 @@ public struct GameFrontEnd {
                                     width: target.frame.width - 16, height: 3))
             }
             if focused { drawFocus(target.frame, shape: shape, in: context) }
+            if action.icon == .postcard, let card = SupportPostcard().image() {
+                let well = GameStoneArt.well(target.frame, pixel: 1)
+                drawImage(card, fittedIn: CGRect(x: well.midX - min(27, well.width / 2),
+                    y: well.minY, width: min(54, well.width), height: well.height), context: context)
+                continue
+            }
+            if case let .coffee(earned)? = action.icon {
+                drawCoffeeMug(in: target.frame, earned: earned, context: context)
+                continue
+            }
             if action.icon == .favourite {
                 context.saveGState()
                 context.setAlpha(action.enabled ? 1 : 0.45)
@@ -819,6 +855,38 @@ public struct GameFrontEnd {
             } else {
                 actionLabel(action.title, box: caption, typography: typography,
                     palette: chosen || action.portrait != nil ? .green : .blue, alpha: action.enabled ? 1 : 0.45, context: context)
+            }
+        }
+    }
+
+    private static func drawCoffeeMug(in frame: CGRect, earned: Bool, context: CGContext) {
+        let rows = [
+            "....s...s....",
+            "...s...s.....",
+            "....s...s....",
+            ".............",
+            ".oooooooooo..",
+            ".offffffo..o.",
+            ".offffffo..o.",
+            ".offhfffooo..",
+            "..offffo.....",
+            "...oooo......",
+            ".oooooooooo.."
+        ]
+        let scale = max(1, floor(min(frame.width / 17, frame.height / 15)))
+        let origin = CGPoint(x: floor(frame.midX - 6.5 * scale), y: floor(frame.midY - 5.5 * scale))
+        let outline = earned ? CGColor(srgbRed: 0.99, green: 0.78, blue: 0.32, alpha: 1) : CGColor(gray: 0.78, alpha: 1)
+        let fill = CGColor(srgbRed: 0.67, green: 0.37, blue: 0.16, alpha: 1)
+        for (y, row) in rows.enumerated() {
+            for (x, pixel) in row.enumerated() {
+                switch pixel {
+                case "o", "s": context.setFillColor(outline)
+                case "h" where earned: context.setFillColor(outline)
+                case "f" where earned: context.setFillColor(fill)
+                default: continue
+                }
+                context.fill(CGRect(x: origin.x + CGFloat(x) * scale, y: origin.y + CGFloat(y) * scale,
+                                    width: scale, height: scale))
             }
         }
     }

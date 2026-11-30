@@ -41,6 +41,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private let releaseWelcome = ReleaseWelcome()
   private var window: NSWindow!
   private let playfield = PlayfieldView()
+  private let supportEntitlements = SupportPurchaseEntitlements()
   private let panel = PanelView()
   private let crtView = CRTView()
   /// The plain view hierarchy, used when the tube is off.
@@ -190,6 +191,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     case hotSeat
     case profile
     case community
+    case support
   }
   /// The title screen shows Play's routes and games instead of Home's destinations.
   private var homeShowsPlay = false
@@ -754,8 +756,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     cloudAuthenticationSheet = sheet
     window.beginSheet(sheet)
   }
-  private var cloudCanImport: Bool {
-    guard firstProfilePage == nil, !sequelIsActive, phase != .playing else { return false }
+  private var cloudCanImport: Bool { firstProfilePage == nil && cloudGameIsIdle }
+  private var cloudGameIsIdle: Bool {
+    guard !sequelIsActive, phase != .playing else { return false }
     switch flow?.screen {
     case .title, .rankSelect, nil: return true
     default: return false
@@ -799,8 +802,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
     libraryCloud = library
     service.isEnabled = { [weak library] in library?.enabled == true }
     library.canImport = { [weak self] in
-      guard let self, self.cloudCanImport else { return false }
-      return !GameScreen.shared.isPresented || self.libraryCloudView.map { GameScreen.shared.contains($0) } == true
+      guard let self, self.cloudGameIsIdle, self.window.attachedSheet == nil else { return false }
+      let screen = GameScreen.shared
+      if let page = self.firstProfilePage, screen.controllerPage(in: self.window) === page { return true }
+      return !screen.isPresented || self.libraryCloudView.map { screen.contains($0) } == true
     }
     library.captureExtra = { [weak self] profileID, seatID in
       guard let self else { return .init() }
@@ -818,7 +823,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
       return extra
     }
-    library.onImported = service.onImported
+    library.onImported = { [weak self, weak service] restoredPrimary in
+      if restoredPrimary, let self, let page = self.firstProfilePage {
+        UserDefaults.standard.set(true, forKey: Self.firstProfileKey)
+        self.firstProfilePage = nil
+        GameScreen.shared.dismiss(page)
+      }
+      service?.onImported?()
+    }
     library.onChange = { [weak self] in self?.libraryCloudView?.needsDisplay = true }
     ArcadeStore.shared.onProgressChanged = { [weak self, weak service, weak library] in
       self?.refreshPlayerControls()
@@ -849,6 +861,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   func applicationDidBecomeActive(_ notification: Notification) {
     libraryCloud?.requestSync(immediately: true)
     if libraryCloud?.enabled != false { cloudProgress?.requestSync() }
+    if AppDistribution.isStore { Task { await supportEntitlements.refresh() } }
   }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
@@ -857,7 +870,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
     migrateStandaloneSaves()
     let needsFirstProfile = Self.needsFirstProfile(in: .current())
     traceLaunch("begin")
-    if AppDistribution.isStore { UserResourceAccess.shared.restore() }
+    if AppDistribution.isStore {
+      UserResourceAccess.shared.restore()
+      supportEntitlements.onChange = { [weak self] in
+        guard let self, self.flow == nil, self.playfield.overlayTitle == L10n.text("LEMMINGS") else { return }
+        self.playfield.overlayHomeIcons = self.homeSupportIcons(for: self.homeMenuItems())
+        self.playfield.needsDisplay = true
+      }
+      supportEntitlements.start()
+    }
     if let installed = try? AppDistribution.ownedResourceLibrary.refreshBaseIfNeeded() {
       try? GameResources.activate(bundleURL: installed.bundleURL)
     }
@@ -7259,7 +7280,48 @@ let achievementProgressKey = "ClassicAchievementProgress"
       HomeMenuItem(title: L10n.text("PLAY"), action: .play),
       HomeMenuItem(title: L10n.text("PROFILE"), action: .profile),
       HomeMenuItem(title: L10n.text("COMMUNITY"), action: .community),
-    ]
+    ] + (AppDistribution.isStore ? [.init(title: L10n.text("Support"), action: .support)] : [])
+  }
+
+  private func homeSupportIcons(for items: [HomeMenuItem]) -> [Int: GameFrontEnd.Action.Icon] {
+    guard let index = items.firstIndex(where: { $0.action == .support }),
+          let icon = GameSupport.purchaseAction(earned: supportEntitlements.hasCoffee,
+                                                subscriber: supportEntitlements.isSubscriber).icon
+    else { return [:] }
+    return [index: icon]
+  }
+
+  private func presentStoreSupport() {
+    let postcard = SupportPostcard()
+    let page = GameMenuPage(title: supportEntitlements.isSubscriber
+      ? L10n.text("Postcard · \(postcard.title)") : L10n.text("Support"),
+      subtitle: supportEntitlements.hasCoffee ? L10n.text("Thank you for the coffee.") : "")
+    if supportEntitlements.isSubscriber, let image = postcard.image() {
+      let card = NSImageView(frame: NSRect(x: 272, y: 70, width: 448, height: 256))
+      card.image = NSImage(cgImage: image, size: CGSize(width: 448, height: 256))
+      card.imageScaling = .scaleProportionallyDown
+      card.wantsLayer = true
+      card.layer?.magnificationFilter = .nearest
+      card.setAccessibilityLabel(L10n.text("Monthly postcard"))
+      page.body.addSubview(card)
+    }
+    let restore = page.addSecondaryAction(L10n.text("Restore purchases")) { [weak self, weak page] in
+      guard let self else { return }
+      Task {
+        do {
+          try await self.supportEntitlements.restore()
+          guard let page, page.superview != nil else { return }
+          GameScreen.shared.dismiss(page)
+          self.presentStoreSupport()
+        } catch {
+          guard page?.superview != nil else { return }
+          GameScreen.shared.message(L10n.text("Support"),
+            detail: L10n.text("The App Store could not restore purchases."))
+        }
+      }
+    }
+    page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+    GameScreen.shared.present(page, owner: window, focus: restore)
   }
 
   private func playMenuItems() -> [HomeMenuItem] {
@@ -8137,6 +8199,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         guard let status = item.gameStatus else { return nil }
         return (index, [.init(item.menuTitle, .green), .init("  " + status, .blue)])
       })
+      playfield.overlayHomeIcons = homeSupportIcons(for: homeItems)
       playfield.overlayHomeLogos = Dictionary(uniqueKeysWithValues: homeItems.enumerated().compactMap { index, item in
         switch item.action {
         case .browse(.lemmings2): return (index, GameFrontEnd.GameLogo.lemmings2)
@@ -8358,6 +8421,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
         showProfileHub()
       case .community:
         showCommunity()
+      case .support:
+        presentStoreSupport()
       case let .browse(family):
         if AppDistribution.isStore, !family.titles.isEmpty, homeContentStatus(family) == nil {
           showOwnedGameImport(promptForDownload: true)
@@ -9080,16 +9145,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     playfield.needsDisplay = true
     panel.needsDisplay = true
     if let rejection {
-      let skill = session.skills[safe: panel.selectedSkillIndex]?.name ?? ""
       let lemming = session.lemmings.first(where: { $0.id == id })
-      let miningState: SkillRejectionFeedback.MiningState?
-      switch lemming?.pose {
-      case .mining: miningState = .mining
-      case .falling: miningState = .falling
-      default: miningState = nil
-      }
-      let reason = SkillRejectionFeedback.classicOrNeoLemmix(rejection, skill: skill, miningState: miningState)
-      playfield.assignmentHighlight.showNotice(reason, in: playfield)
+      playfield.assignmentHighlight.showNotice(rejection, in: playfield)
       if let lemming {
         effects.play(.actionRejected, at: GameplaySoundPoint(x: Double(lemming.x), y: Double(lemming.y)))
       }
@@ -9281,6 +9338,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func playMusicForCurrentLevel() {
     guard !preparingLaunch, !sequelIsActive else { return }
     if settings.music == .silent {
+      if !showsMainMenu, phase == .playing, !needsAttemptMusic, session?.isComplete == false {
+        dj.startDownloadedTrack(attempt: arcadeRunID, matching: nil, enabled: false)
+      }
       legacyMusicHandoffTask?.cancel()
       legacyMusicHandoffTask = nil
       legacyMusicHandoffPosition = nil
@@ -9296,13 +9356,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let identity = arcadeRunID.uuidString + String(describing: activeMusic)
     guard startedMusicIdentity != identity else { return }
     startedMusicIdentity = identity
-    if activeMusic == .remix(name: "Lix") || activeMusic == .remix(name: "Traditional Remixes"),
-      LixSoundtrack.start(player: dj, resources: Bundle.main.resourceURL,
-        position: max(0, picker.indexOfSelectedItem), identity: identity,
-        preferRemixes: activeMusic == .remix(name: "Traditional Remixes")) {
-      music.stop(); soundtrack.stop()
-      return
-    }
     // The saved run may contain only the remaining or revisited lessons.
     // Use the full journey's position so a new session keeps the score order.
     let journeyPosition = isLearningJourneyActive && sequencePlayingIdentity != nil
@@ -9313,6 +9366,19 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let assignedName = LevelMusicSelection.track(index: currentNxlvURL == nil ? position : 0,
       title: currentNxlvURL == nil ? artworkLevel?.title ?? "" : "", holiday: seasonalMusic, ohNo: musicTitle == .ohNoMoreLemmings)
     let game = seasonalMusic ? "holiday" : musicTitle == .ohNoMoreLemmings ? "ohno" : "classic"
+    if dj.startDownloadedTrack(attempt: arcadeRunID, matching: game + "." + assignedName.lowercased(),
+        enabled: activeMusic != .silent && !audioMuted && !userPausedMusic && settings.musicVolume > 0) {
+      dj.setCelebrationAlternates(settings.djIncludesOtherSoundtracks)
+      finishLegacyMusicHandoff()
+      return
+    }
+    if activeMusic == .remix(name: "Lix") || activeMusic == .remix(name: "Traditional Remixes"),
+      LixSoundtrack.start(player: dj, resources: Bundle.main.resourceURL,
+        position: max(0, picker.indexOfSelectedItem), identity: identity,
+        preferRemixes: activeMusic == .remix(name: "Traditional Remixes")) {
+      music.stop(); soundtrack.stop()
+      return
+    }
     if isLearningJourneyActive {
       if playLearningJourneyMusic(assignedName: assignedName, game: game, position: position) { return }
       if AppDistribution.isStore,

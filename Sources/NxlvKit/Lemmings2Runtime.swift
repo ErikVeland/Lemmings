@@ -499,41 +499,58 @@ public struct Lemmings2Runtime: Sendable {
         let skill = configuration.skills[slot]
         return lemmings.map { canAssign(skill: skill, to: $0) }
     }
-    private func assignmentSlotAvailable(_ slot: Int) -> Bool {
-        guard !isComplete, !isNuking, supplies.indices.contains(slot), supplies[slot] > 0 else { return false }
+    public enum AssignmentRejection: Sendable {
+        case ended, nuking, noSkill, noSupply, limitReached, currentAction, alreadyAssigned, needsWater, blockedAbove
+    }
+
+    public func assignmentRejection(slot: Int, to lemming: Lemming) -> AssignmentRejection? {
+        slotRejection(slot) ?? targetRejection(skill: configuration.skills[slot], lemming: lemming)
+    }
+
+    private func assignmentSlotAvailable(_ slot: Int) -> Bool { slotRejection(slot) == nil }
+
+    private func slotRejection(_ slot: Int) -> AssignmentRejection? {
+        guard !isComplete else { return .ended }
+        guard !isNuking else { return .nuking }
+        guard supplies.indices.contains(slot), configuration.skills[slot] != .unused else { return .noSkill }
+        guard supplies[slot] > 0 else { return .noSupply }
         if [.thrower,.spearer,.bazooka,.mortar].contains(configuration.skills[slot]),
-           projectiles.count + lemmings.filter({ [.throwing,.spearing,.firingBazooka,.firingMortar].contains($0.state) }).count >= 10 { return false }
-        if configuration.skills[slot] == .laserBlaster && lemmings.contains(where: { $0.state == .lasering }) { return false }
-        if configuration.skills[slot] == .superlem && lemmings.contains(where:{$0.state == .superFlying}) { return false }
-        if configuration.skills[slot] == .archer && lemmings.contains(where:{$0.state == .arching}) { return false }
-        if configuration.skills[slot] == .roper && (rope != nil || lemmings.contains { $0.state == .roping }) { return false }
-        if [.filler, .sandPourer, .gluePourer].contains(configuration.skills[slot]), fillStreams.count >= 4 { return false }
-        return true
+           projectiles.count + lemmings.filter({ [.throwing,.spearing,.firingBazooka,.firingMortar].contains($0.state) }).count >= 10 { return .limitReached }
+        if configuration.skills[slot] == .laserBlaster && lemmings.contains(where: { $0.state == .lasering }) { return .limitReached }
+        if configuration.skills[slot] == .superlem && lemmings.contains(where:{$0.state == .superFlying}) { return .limitReached }
+        if configuration.skills[slot] == .archer && lemmings.contains(where:{$0.state == .arching}) { return .limitReached }
+        if configuration.skills[slot] == .roper && (rope != nil || lemmings.contains { $0.state == .roping }) { return .limitReached }
+        if [.filler, .sandPourer, .gluePourer].contains(configuration.skills[slot]), fillStreams.count >= 4 { return .limitReached }
+        return nil
     }
     private func canAssign(skill: Skill, to lem: Lemming) -> Bool {
+        targetRejection(skill: skill, lemming: lem) == nil
+    }
+
+    private func targetRejection(skill: Skill, lemming lem: Lemming) -> AssignmentRejection? {
         guard lem.active,
               ![.exiting,.exploding,.trapped,.cannonLoading,.catapultLoading,.teleporting,.switchingValve,.trapDying].contains(lem.state),
-              Lemmings2SkillRules.permits(skill,during:lem.state) else { return false }
-        if lem.state == .magnoBooting && lem.pose > 7 && skill != .bomber { return false }
+              Lemmings2SkillRules.permits(skill,during:lem.state) else { return .currentAction }
+        if lem.state == .magnoBooting && lem.pose > 7 && skill != .bomber { return .currentAction }
         switch skill {
-        case .unused: return false
-        case .surfer: return isWater(lem.x,lem.y) && lem.state != .surfing
-        case .kayaker: return isWater(lem.x,lem.y) && ![.kayaking,.kayakPacking].contains(lem.state)
-        case .slider: return !lem.slider
-        case .skater: return !lem.skater
-        case .rockClimber: return !lem.rockClimber
-        case .parachuter: return !lem.parachuter
-        case .swimmer: return !lem.swimmer
-        case .runner: return !lem.runner
-        case .climber: return !lem.climber
-        case .floater: return !lem.floater
-        case .bomber: return lem.bombTicks == nil
-        case .shimmier where lem.state == .hanging: return true
+        case .unused: return .noSkill
+        case .surfer: return lem.state == .surfing ? .currentAction : isWater(lem.x, lem.y) ? nil : .needsWater
+        case .kayaker: return [.kayaking, .kayakPacking].contains(lem.state) ? .currentAction : isWater(lem.x, lem.y) ? nil : .needsWater
+        case .slider: return lem.slider ? .alreadyAssigned : nil
+        case .skater: return lem.skater ? .alreadyAssigned : nil
+        case .rockClimber: return lem.rockClimber ? .alreadyAssigned : nil
+        case .parachuter: return lem.parachuter ? .alreadyAssigned : nil
+        case .swimmer: return lem.swimmer ? .alreadyAssigned : nil
+        case .runner: return lem.runner ? .alreadyAssigned : nil
+        case .climber: return lem.climber ? .alreadyAssigned : nil
+        case .floater: return lem.floater ? .alreadyAssigned : nil
+        case .bomber: return lem.bombTicks == nil ? nil : .alreadyAssigned
+        case .shimmier where lem.state == .hanging: return nil
         case .shimmier:
-            return !(1...11).contains(where: { isSolid(lem.x, lem.y - $0) })
+            return (1...11).contains { isSolid(lem.x, lem.y - $0) } ? .blockedAbove : nil
         case .jumper, .hopper:
-            return !(1...10).contains(where: { isSolid(lem.x, lem.y - $0) })
-        default: return true
+            return (1...10).contains { isSolid(lem.x, lem.y - $0) } ? .blockedAbove : nil
+        default: return nil
         }
     }
     /// Hover and input share skill priorities without changing assignment rules.

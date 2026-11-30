@@ -6,13 +6,18 @@ import UIKit
 import UniformTypeIdentifiers
 
 extension MobileLibraryViewController {
+    var inFirstPlayerSetup: Bool {
+        route == .firstPlayer || (route == .cloudSaves && syncBackRoute == .firstPlayer)
+    }
+
     func configureLibraryCloud() {
         #if os(iOS)
         cloudProgress.isEnabled = { [weak self] in self?.libraryCloud.enabled == true }
         #endif
         libraryCloud.canImport = { [weak self] in
             guard let self else { return false }
-            return game == nil && !preparingCloudLevel && !learningPreparing && !renamingPlayer && nameDraft == nil
+            return game == nil && !preparingCloudLevel && !learningPreparing && !renamingPlayer
+                && (inFirstPlayerSetup || nameDraft == nil)
         }
         libraryCloud.captureExtra = { profile, seat in
             let storage = MobileStorage.standard(profile: seat.map { "hotseat." + $0 } ?? profile)
@@ -49,13 +54,16 @@ extension MobileLibraryViewController {
             hotSeats.importCloudSessions(seats)
             try hotSeats.save(to: MobileStorage.standard(profile: "_players"))
         }
-        libraryCloud.onImported = { [weak self] in
+        libraryCloud.onImported = { [weak self] restoredPrimary in
             guard let self else { return }
             let records = arcadeStore.records
             let removed = Set(profiles.players.map(\.id)).subtracting(records.profiles.map(\.id))
             profiles.importCloudProfiles(records.profiles.map { .init(id: $0.id, name: $0.initials, portrait: $0.portrait) }, active: records.activeProfileID)
-            do { try MobileStorage.standard(profile: "_players").save(profiles, name: "players") }
-            catch { notice = error.localizedDescription }
+            var profileSaveSucceeded = false
+            do {
+                try MobileStorage.standard(profile: "_players").save(profiles, name: "players")
+                profileSaveSucceeded = true
+            } catch { notice = error.localizedDescription }
             if !removed.isEmpty {
                 for id in removed { hotSeats.removePlayer(id) }
                 hotSeatRoster = nil
@@ -69,7 +77,12 @@ extension MobileLibraryViewController {
                 }
             }
             reloadPlayerData()
-            rebuild()
+            if restoredPrimary, profileSaveSucceeded, inFirstPlayerSetup {
+                UserDefaults.standard.set(true, forKey: Self.firstPlayerCompleteKey)
+                navigate(.home)
+            } else {
+                rebuild()
+            }
         }
         libraryCloud.onChange = { [weak self] in if self?.route == .cloudSaves { self?.rebuild() } }
         libraryCloud.start()
@@ -77,7 +90,9 @@ extension MobileLibraryViewController {
     func handleCloudSync(_ id: String) -> Bool {
         if id == "cloudSaves" {
             syncBackRoute = route; syncMessage = ""; syncCode = ""; syncDraft = nil
-            navigate(.cloudSaves); return true
+            navigate(.cloudSaves)
+            libraryCloud.requestSync(immediately: true)
+            return true
         }
         guard route == .cloudSaves, id.hasPrefix("sync") else { return false }
         guard (canvas.page.rows + canvas.page.footer).contains(where: { $0.id == id && $0.enabled }) else { return true }

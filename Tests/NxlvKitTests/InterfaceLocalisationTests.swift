@@ -85,6 +85,22 @@ final class InterfaceLocalisationTests: XCTestCase {
             }
         }
     }
+    func testSwissGermanDraftMatchesRegionalPreferenceAndFallsBackForMissingText() throws {
+        let bundle = try XCTUnwrap(Bundle(url: resources))
+        XCTAssertTrue(InterfaceLanguagePreference.options(availableLanguages: bundle.localizations).contains(.swissGerman))
+        XCTAssertEqual(InterfaceLanguage.swissGerman.title, "Schwizerdütsch")
+        for preference in ["gsw", "gsw-CH"] {
+            let language = InterfaceLocalisation(bundle: bundle, preferredLanguages: [preference])
+            XCTAssertEqual(language.language, "gsw")
+            XCTAssertEqual(language.text("Back"), "Zrugg")
+            XCTAssertEqual(language.text("Ready, \("Zoë")"), "Parat, Zoë")
+            XCTAssertEqual(language.text("Missing translation"), "Missing translation")
+            for (count, expected) in [(0, "0 Lemminge"), (1, "1 Lemming"), (2, "2 Lemminge")] {
+                XCTAssertEqual(language.plural("count.lemmings", count: count, one: "%ld lemming", other: "%ld lemmings"), expected)
+            }
+        }
+    }
+
     func testTamilRegionalMatchingCountsPlaceholdersAndCompleteFontCoverage() throws {
         let bundle = try XCTUnwrap(Bundle(url: resources))
         let table = try XCTUnwrap(NSDictionary(contentsOf: resources.appendingPathComponent("ta.lproj/Interface.strings")) as? [String: String])

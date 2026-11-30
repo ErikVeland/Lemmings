@@ -191,17 +191,27 @@ import NxlvKit
   public func load(soundtracks: [String: [URL]], catalogueRoot: URL? = nil) {
     pools = soundtracks.filter { !$0.value.isEmpty }
     self.catalogueRoot = catalogueRoot
-    catalogue = catalogueRoot.flatMap { SoundtrackCatalogue.load(at: $0) }
     timingCatalogue = catalogueRoot.flatMap { MusicTimingCatalogue.load(at: $0) }
     availableURLs = [:]
     for url in pools.values.flatMap({ $0 }).sorted(by: { $0.path < $1.path }) {
       if let path = relativePath(url), availableURLs[path] == nil { availableURLs[path] = url }
     }
     availablePaths = Set(availableURLs.keys)
+    let roots = [catalogueRoot].compactMap { $0 } + MusicLibrary.installedRoots()
+    catalogue = SoundtrackCatalogue.merged(roots.compactMap { SoundtrackCatalogue.load(at: $0) },
+                                           availablePaths: availablePaths)
   }
 
   private func relativePath(_ url: URL) -> String? {
-    catalogueRoot.flatMap { SoundtrackPlayer.cataloguePath(url, root: $0) }
+    SoundtrackPlayer.cataloguePath(url, root: catalogueRoot)
+  }
+
+  @discardableResult
+  public func startDownloadedTrack(attempt: UUID, matching trackID: String?, enabled: Bool = true) -> Bool {
+    let canPlay = enabled && !isMuted && ProcessInfo.processInfo.environment["LEMMINGS_TEST_AUDIO"] != "muted"
+    return MusicLibrary.startDownloadHighlight(attempt: attempt, matching: trackID, enabled: canPlay) { url in
+      startLevel(url: url, identity: attempt.uuidString + ":download")
+    }
   }
 
   @discardableResult
@@ -558,7 +568,7 @@ import NxlvKit
   }
 
   private func pickTrack(avoiding pool: String?, victory: Bool = false, failure: Bool = false) -> (pool: String, url: URL)? {
-    guard let catalogue, let root = catalogueRoot else { return nil }
+    guard let catalogue else { return nil }
     let variant: SoundtrackCatalogue.Variant?
     if victory || failure {
       guard let currentURL, let path = relativePath(currentURL) else { return nil }
@@ -570,8 +580,8 @@ import NxlvKit
       variant = catalogue.select(trackID: "classic.cancan", cycle: 0, availablePaths: availablePaths)
     }
     guard let variant, !victory || variant.path != currentURL.flatMap({ relativePath($0) }) else { return nil }
-    let url = availableURLs[variant.path] ?? root.appendingPathComponent(variant.path)
-    guard FileManager.default.isReadableFile(atPath: url.path) else { return nil }
+    guard let url = availableURLs[variant.path] ?? catalogueRoot?.appendingPathComponent(variant.path),
+          FileManager.default.isReadableFile(atPath: url.path) else { return nil }
     return (url.deletingLastPathComponent().lastPathComponent, url)
   }
 
