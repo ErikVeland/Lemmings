@@ -303,14 +303,14 @@ final class DeviceMenuLayoutTests: XCTestCase {
             initials: "ALICE v BOB", nextPlayerIndex: 0, showsAbout: true)
         let sizes = [CGSize(width: 320, height: 568), CGSize(width: 390, height: 720),
                      CGSize(width: 744, height: 422), CGSize(width: 820, height: 1000)]
-        let layouts = sizes.flatMap { size in
+        let layouts: [(GameFrontEnd.Layout, CGFloat)] = sizes.flatMap { size in
             [false, true].map { boxed in
                 (GameFrontEnd.layout(page, width: size.width, minimumHeight: size.height, boxedHome: boxed), size.height)
             }
         } + [(GameFrontEnd.layout(page, width: 650, minimumHeight: 760, bookHomePanes: [
             CGRect(x: 0, y: 0, width: 317, height: 760),
             CGRect(x: 333, y: 0, width: 317, height: 760)
-        ]), 760)]
+        ]), CGFloat(760))]
         for (layout, viewportHeight) in layouts {
             let target = try XCTUnwrap(layout.targets.first { $0.action.id == "about" })
             XCTAssertTrue(target.action.enabled)
