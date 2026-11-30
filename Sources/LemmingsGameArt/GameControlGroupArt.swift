@@ -23,7 +23,22 @@ public struct GameControlCornerRadii: Equatable {
 
 /// One pixel outline, rounded ends and a single divider per joined control.
 public enum GameControlGroupArt {
-    static let selectionEdge = CGColor(srgbRed: 0.58, green: 0.70, blue: 0.51, alpha: 0.9)
+    private static let selectionGlow = CGColor(srgbRed: 0.22, green: 0.95, blue: 0.40, alpha: 1)
+
+    static func drawSelectionGlow(along path: CGPath, pixel: CGFloat = 1, context: CGContext) {
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setBlendMode(.plusLighter)
+        context.setShouldAntialias(true)
+        for (width, opacity) in [(8.0, 0.055), (5.0, 0.10), (3.0, 0.145), (1.0, 0.24)] {
+            guard let colour = selectionGlow.copy(alpha: opacity) else { continue }
+            context.setStrokeColor(colour)
+            context.setLineWidth(width * pixel)
+            context.setLineJoin(.round)
+            context.addPath(path)
+            context.strokePath()
+        }
+    }
 
     public static func path(in frame: CGRect, inset: CGFloat = 0,
                             bottomLeft: Bool = false, bottomRight: Bool = false,
@@ -105,9 +120,9 @@ public enum GameControlGroupArt {
             path(in: group, inset: inset, bottomLeft: bottomLeft, bottomRight: bottomRight,
                 screenEdges: screenEdges, topLeft: topLeft, topRight: topRight, screenRadius: screenRadius, cornerRadii: cornerRadii)
         }
-        let divider = monochrome ? CGColor(gray: 1, alpha: 1)
-            : selected ? selectionEdge : CGColor(srgbRed: 0.56, green: 0.59, blue: 0.49, alpha: 1)
+        let divider = monochrome ? CGColor(gray: 1, alpha: 1) : CGColor(srgbRed: 0.56, green: 0.59, blue: 0.49, alpha: 1)
         let macStone = !monochrome && face != nil
+        context.saveGState()
         if !monochrome, let face {
             GamePlayButtonArt.drawBevel(in: context, pixel: pixel, selected: selected && frame == group, path: contour)
             let texture = continuous ? group : frame
@@ -123,16 +138,6 @@ public enum GameControlGroupArt {
                 : CGColor(srgbRed: 0.09, green: 0.12, blue: 0.07, alpha: 1))
             context.fill(group)
         }
-        if selected && !monochrome {
-            context.setFillColor(CGColor(gray: 0, alpha: 0.42))
-            context.fill(frame)
-            if !continuous {
-                context.setFillColor(CGColor(gray: 0, alpha: 0.45))
-                context.fill(CGRect(x: frame.minX, y: frame.minY + pixel, width: frame.width, height: pixel))
-                let shadedX = macStone ? frame.maxX - 2 * pixel : frame.minX + pixel
-                context.fill(CGRect(x: shadedX, y: frame.minY, width: pixel, height: frame.height))
-            }
-        }
         if selected && monochrome {
             context.setFillColor(monochrome ? CGColor(gray: 0, alpha: 1)
                 : CGColor(srgbRed: 0.28, green: 0.50, blue: 0.10, alpha: 0.4))
@@ -142,23 +147,45 @@ public enum GameControlGroupArt {
             context.fill(CGRect(x: frame.minX + 5, y: frame.maxY - 4,
                 width: max(0, frame.width - 10), height: 2))
         }
-        guard !continuous else { return }
-        context.setFillColor(macStone && !selected ? GamePlayButtonArt.seam : divider)
-        if frame.minX > group.minX + 0.01 {
-            context.fill(CGRect(x: frame.minX, y: group.minY, width: pixel, height: group.height))
-        }
-        if macStone && !selected && frame.maxX < group.maxX - 0.01 {
-            context.setFillColor(GamePlayButtonArt.bevelLight)
-            context.fill(CGRect(x: frame.maxX - pixel, y: group.minY, width: pixel, height: group.height))
-            context.setFillColor(GamePlayButtonArt.seam)
-        }
-        if frame.minY > group.minY + 0.01 {
-            context.fill(CGRect(x: group.minX, y: frame.minY, width: group.width, height: pixel))
-            if macStone && !selected {
+        let joinedLeft = frame.minX > group.minX + 0.01
+        let joinedRight = frame.maxX < group.maxX - 0.01
+        let joinedTop = frame.minY > group.minY + 0.01
+        let joinedBottom = frame.maxY < group.maxY - 0.01
+        if !continuous {
+            let seam = macStone ? GamePlayButtonArt.seam : divider
+            context.setFillColor(seam)
+            if joinedLeft {
+                context.fill(CGRect(x: frame.minX, y: group.minY, width: pixel, height: group.height))
+            }
+            if macStone && joinedRight {
                 context.setFillColor(GamePlayButtonArt.bevelLight)
-                context.fill(CGRect(x: group.minX, y: frame.minY + pixel, width: group.width, height: pixel))
+                context.fill(CGRect(x: frame.maxX - pixel, y: group.minY, width: pixel, height: group.height))
+                context.setFillColor(seam)
+            }
+            if joinedTop {
+                context.fill(CGRect(x: group.minX, y: frame.minY, width: group.width, height: pixel))
+                if macStone {
+                    context.setFillColor(GamePlayButtonArt.bevelLight)
+                    context.fill(CGRect(x: group.minX, y: frame.minY + pixel, width: group.width, height: pixel))
+                }
             }
         }
+        context.restoreGState()
+        guard selected && !monochrome else { return }
+        let glow = CGMutablePath()
+        let inset = 2.5 * pixel
+        glow.addPath(contour(inset))
+        for x in [joinedLeft ? frame.minX + inset : nil, joinedRight ? frame.maxX - inset : nil].compactMap({ $0 }) {
+            glow.move(to: CGPoint(x: x, y: frame.minY + inset))
+            glow.addLine(to: CGPoint(x: x, y: frame.maxY - inset))
+        }
+        for y in [joinedTop ? frame.minY + inset : nil, joinedBottom ? frame.maxY - inset : nil].compactMap({ $0 }) {
+            glow.move(to: CGPoint(x: frame.minX + inset, y: y))
+            glow.addLine(to: CGPoint(x: frame.maxX - inset, y: y))
+        }
+        context.addPath(contour(pixel))
+        context.clip()
+        drawSelectionGlow(along: glow, pixel: pixel, context: context)
     }
 }
 
@@ -170,18 +197,8 @@ public enum GameSkillSelectionArt {
         context.saveGState()
         defer { context.restoreGState() }
         context.interpolationQuality = .none
-        if selected {
-            context.saveGState()
-            context.setShadow(offset: .zero, blur: 5, color: CGColor(srgbRed: 0.28, green: 1, blue: 0.18, alpha: 0.9))
-            GameStoneArt.drawImage(image, in: frame, context: context)
-            context.restoreGState()
-            context.saveGState()
-            context.setShadow(offset: .zero, blur: 2,
-                color: CGColor(srgbRed: 0.72, green: 0.91, blue: 0.62, alpha: 0.48))
-            GameStoneArt.drawImage(image, in: frame, context: context)
-            context.restoreGState()
-        }
         if halo { GameStoneArt.drawTextOutline(image, in: frame, halo: true, context: context) }
+        if selected { GameStoneArt.drawSkillPhosphor(image, in: frame, context: context) }
         if hardShadow {
             drawWithHardShadow(image, in: frame, context: context)
         } else {
