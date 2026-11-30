@@ -45,7 +45,7 @@
       "outputs": [
         "mac-hdr.avif"
       ],
-      "treatment": "Build 110 Metal gameplay effect rendered at 4\u00d7 headroom over its matching native HUD capture. Rec.2020/PQ AVIF. Corresponding SDR render at 1\u00d7. Decoded peak 405 nits at 203-nit reference white."
+      "treatment": "Build 110 Metal gameplay effect rendered at 4× headroom over its matching native HUD capture. Rec.2020/PQ AVIF. Corresponding SDR render at 1×. Decoded peak 405 nits at 203-nit reference white."
     },
     {
       "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/nuke.webp",
@@ -66,7 +66,7 @@
       "outputs": [
         "nuke-hdr.avif"
       ],
-      "treatment": "Build 110 Metal gameplay effect rendered at 4\u00d7 headroom over its matching native HUD capture. Rec.2020/PQ AVIF. Corresponding SDR render at 1\u00d7. Decoded peak 698 nits at 203-nit reference white."
+      "treatment": "Build 110 Metal gameplay effect rendered at 4× headroom over its matching native HUD capture. Rec.2020/PQ AVIF. Corresponding SDR render at 1×. Decoded peak 698 nits at 203-nit reference white."
     },
     {
       "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/tabletop.png",
@@ -79,7 +79,7 @@
         "tabletop-834.jpg"
       ],
       "treatment": "Full sRGB capture in lossless WebP, plus proportional SDR previews.",
-      "caption": "Tabletop \u00b7 First Steps. Four walkers are still on the bricks. The lower pane holds the controls."
+      "caption": "Tabletop · First Steps. Four walkers are still on the bricks. The lower pane holds the controls."
     },
     {
       "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/book.png",
@@ -92,7 +92,7 @@
         "book-1194.jpg"
       ],
       "treatment": "Full sRGB capture in lossless WebP, plus proportional SDR previews.",
-      "caption": "Book \u00b7 All six made it home. Read the First Steps result on one side of the fold and the achievements on the other."
+      "caption": "Book · All six made it home. Read the First Steps result on one side of the fold and the achievements on the other."
     },
     {
       "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/cliff.png",
@@ -105,7 +105,7 @@
         "cliff-1280.jpg"
       ],
       "treatment": "Full sRGB capture in lossless WebP, plus proportional SDR previews.",
-      "caption": "Palace o/t once-hacked Lemmix \u00b7 geooPk1. A walker falls between the fortress towers. Mac, with imported Classic artwork."
+      "caption": "Palace o/t once-hacked Lemmix · geooPk1. A walker falls between the fortress towers. Mac, with imported Classic artwork."
     },
     {
       "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/water.png",
@@ -118,7 +118,7 @@
         "water-1280.jpg"
       ],
       "treatment": "Full sRGB capture in lossless WebP, plus proportional SDR previews.",
-      "caption": "Follow Me \u00b7 geooPk1. The lead walker is drowning. The others are still following. Mac, with Lix artwork."
+      "caption": "Follow Me · geooPk1. The lead walker is drowning. The others are still following. Mac, with Lix artwork."
     },
     {
       "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/duo-cover.png",
@@ -153,7 +153,7 @@
         "tablet-1600.jpg"
       ],
       "treatment": "Full sRGB capture in lossless WebP, plus proportional SDR previews.",
-      "caption": "In the cavern... \u00b7 Mikepak00. The build 110 game renderer draws the 11-inch iPad layout with imported DOS artwork."
+      "caption": "In the cavern... · Mikepak00. The build 110 game renderer draws the 11-inch iPad layout with imported DOS artwork."
     },
     {
       "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/tv.png",
@@ -207,7 +207,7 @@
   ],
   "duoScenes": {
     "renderer": "Website/render_duo.py",
-    "artwork": "Illustrated graphite foldable in three poses. The interior screens use native build 110 Duo simulator captures at a 100\u00b0 hinge, with the app\u2019s reserved division and active display verified. The tent poster uses the native Duo cover screenshot at 52\u00b0 and the film projects the game clock demonstration onto that outer display.",
+    "artwork": "Illustrated graphite foldable in three poses. The interior screens use native build 110 Duo simulator captures at a 100° hinge, with the app’s reserved division and active display verified. The tent poster uses the native Duo cover screenshot at 52° and the film projects the game clock demonstration onto that outer display.",
     "outputs": [
       "duo-book-scene.webp",
       "duo-tabletop-scene.webp",
@@ -243,5 +243,72 @@
     "source": "Build 110 GameDeskClockArt.drawFullScreen and DeskClockSimulation, signed Mac app resources. Simulated 14:59 to 15:00 with a fictional Tea break event. 1008 by 692, 27 seconds, 15 frames per second."
   },
   "social": "The woodland illustration with the approved app icon and wordmark.",
-  "font": "Archivo, SIL Open Font License; reused from the existing GenErik DJ website."
+  "font": "Archivo, SIL Open Font License; reused from the existing GenErik DJ website.",
+  "lemmings_captures": [
+    {
+      "source": "Apps/UltimateLemmingsIOS/Assets.xcassets/StartupLogo.imageset/startup-logo.png",
+      "sha256": "fc589d8085b85f44256ac63d732c3e1afd0ee01a1ba3f5cdf492ef4160d3d2e1",
+      "outputs": [
+        "lemmings-logo-480.webp",
+        "lemmings-logo-960.webp"
+      ],
+      "treatment": "Proportional resize of the app startup logo."
+    },
+    {
+      "source": "Apps/UltimateLemmingsIOS/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "sha256": "52f957ee35182675ef4fbe240544de813adea39e874d0ebc942d147d3bc11578",
+      "outputs": [
+        "lemmings-icon-128.png"
+      ],
+      "treatment": "Proportional resize of the app icon."
+    },
+    {
+      "source": "Documentation/ReleaseReadiness/2.0.2-build85/renders/classic-two-players.png",
+      "sha256": "544627f12ab590e8321a0303139a54ea60c4ad3a79d0cddc99d6eeca2c446ab4",
+      "outputs": [
+        "lemmings-classic-560.webp",
+        "lemmings-classic-1120.webp",
+        "lemmings-classic-1120.jpg"
+      ],
+      "treatment": "Full gameplay capture. Proportional resize and format conversion."
+    },
+    {
+      "source": "Documentation/ReleaseReadiness/1.9-build75/screens/home-status.png",
+      "sha256": "4c4d94a599be9dcc4cd9765751ce3dd3cd2e37208ab1949321018e171562b4a1",
+      "outputs": [
+        "lemmings-mac-900.webp",
+        "lemmings-mac-1800.webp",
+        "lemmings-mac-1800.jpg"
+      ],
+      "treatment": "Full Mac Home capture. Proportional resize and format conversion."
+    },
+    {
+      "source": "Documentation/ReleaseReadiness/2.1.2Preparation-2026-10-21/renders/phone-narrow-home-saves.png",
+      "sha256": "076a23ad99edc861bcd906469a5d8dd68fcd6ade3bbe7a34e6e0eff156e374eb",
+      "outputs": [
+        "lemmings-phone-320.webp",
+        "lemmings-phone-320.jpg"
+      ],
+      "treatment": "Full iPhone Home render. Format conversion."
+    },
+    {
+      "source": "Documentation/ReleaseReadiness/TVExperience-2026-10-14/home-2x.png",
+      "sha256": "5faae28cb5c0d143746f01f48a1f046d0e321cdc572a5f8807b8dda792f94e8b",
+      "outputs": [
+        "lemmings-tv-864.webp",
+        "lemmings-tv-1728.webp",
+        "lemmings-tv-1728.jpg"
+      ],
+      "treatment": "Full Apple TV Home render. Proportional resize and format conversion."
+    }
+  ],
+  "lemmings_social": "Composition with the app startup logo and the Classic gameplay capture.",
+  "blocker": {
+    "source": "NeoLemmix/styles/default/lemmings/blocker.png",
+    "sha256": "d0cefd8687d3888bdfcdda10a529daf508582b8579dcfba6ac2d5c15cb253147",
+    "outputs": [
+      "blocker.png"
+    ],
+    "treatment": "First pose from the existing default sprite sheet. Cropped to visible pixels."
+  }
 }

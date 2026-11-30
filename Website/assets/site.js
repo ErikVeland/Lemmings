@@ -41,3 +41,14 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
     licence.querySelector('a').addEventListener('click', () => dialog.close());
   }
 }
+
+window.addEventListener('pageswap', event => {
+  if (!event.viewTransition) return;
+
+  const destination = event.activation?.entry?.url;
+  const next = destination && new URL(destination).pathname;
+  const trails = ['/', '/lemmings'];
+  if (!trails.includes(location.pathname) || !trails.includes(next) || next === location.pathname) {
+    event.viewTransition.skipTransition();
+  }
+});

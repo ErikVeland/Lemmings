@@ -118,7 +118,9 @@ title_font = ImageFont.truetype(str(font_path), 42)
 draw.text((56, 324), 'Thousands of ways home.', font=title_font, fill='#fff5da', stroke_width=1, stroke_fill='#162b30')
 font_path.unlink()
 social.save(ASSETS / 'social.jpg', quality=91, optimize=True)
-(ROOT / 'image-provenance.json').write_text(json.dumps({
+provenance_path = ROOT / 'image-provenance.json'
+provenance = json.loads(provenance_path.read_text()) if provenance_path.exists() else {}
+provenance.update({
     'captures': records,
     'duoScenes': {'renderer': 'Website/render_duo.py', 'artwork': 'Illustrated graphite foldable in three poses. The interior screens use native build 110 Duo simulator captures at a 100° hinge, with the app’s reserved division and active display verified. The tent poster uses the native Duo cover screenshot at 52° and the film projects the game clock demonstration onto that outer display.', 'outputs': ['duo-book-scene.webp', 'duo-tabletop-scene.webp', 'duo-tent-scene.webp', 'duo-tent-scene.mp4']},
     'ravine': {'output': 'forest-ravine.webp', 'direction': 'A broken bridge above a dark pool. Four walkers approach the cliff while one Lix bobs in the current. Illustrated woodland scenery.'},
@@ -129,5 +131,6 @@ social.save(ASSETS / 'social.jpg', quality=91, optimize=True)
     'clock': {'outputs': ['duo-desk-clock.mp4', 'duo-desk-clock.webp'], 'source': 'Build 110 GameDeskClockArt.drawFullScreen and DeskClockSimulation, signed Mac app resources. Simulated 14:59 to 15:00 with a fictional Tea break event. 1008 by 692, 27 seconds, 15 frames per second.'},
     'social': 'The woodland illustration with the approved app icon and wordmark.',
     'font': 'Archivo, SIL Open Font License; reused from the existing GenErik DJ website.'
-}, indent=2) + '\n')
+})
+provenance_path.write_text(json.dumps(provenance, indent=2) + '\n')
 print('Prepared genuine product imagery and local fonts.')
