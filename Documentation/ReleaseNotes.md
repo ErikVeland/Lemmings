@@ -2,10 +2,10 @@
 
 ## Current source and delivery queue
 
-The current source version is **2.8.1** (Mac build 117, iOS build 48, tvOS build 23).
-Read the [2.8.1 release notes](ReleaseNotes-2.8.1-build117.md).
-See the [2.8.1 Mac delivery record](ReleaseReadiness/2.8.1-build117/MacDelivery.json).
-The mobile build numbers record the last Ultimate Lemmings mobile candidates.
+The current source version is **2.9** (Mac build 118, iOS build 48, tvOS build 23).
+Read the [2.9 release notes](ReleaseNotes-2.9-build118.md).
+
+The iOS and tvOS build numbers record the last Ultimate Lemmings mobile candidates.
 
 ## Latest published Mac release
 
