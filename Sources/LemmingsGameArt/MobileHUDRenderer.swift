@@ -267,7 +267,10 @@ public enum MobileHUDAction: Hashable, Sendable {
                 }
                 if includeSkills { drawSkills(in: context) }
                 if let value = layout.portrait?.rateValue, let rate = snapshot.releaseRate {
-                    drawGameLabel("\(rate)", in: contentFrame(value), context: context)
+                    let box = contentFrame(value)
+                    if counterStyle != .macintosh || typography?.drawCounter("\(rate)", in: box, panelScale: 2, context: context) != true {
+                        drawGameLabel("\(rate)", in: box, context: context)
+                    }
                 }
             } else {
                 for item in items { drawCell(item, context: context) }
@@ -399,7 +402,7 @@ public enum MobileHUDAction: Hashable, Sendable {
         context.setAlpha(readOnly || snapshot.skills[safe: index]?.hasSupply == false ? 0.35 : 1)
         let iconFrame = CGRect(x: floor(art.midX - width / 2),
             y: SkillArtworkAlignment.originY(for: icon, scale: fit, centredIn: art), width: width, height: height)
-        GameSkillSelectionArt.drawSprite(icon, in: iconFrame, selected: selectedSkill == index,
+        GameSkillSelectionArt.drawSprite(icon, in: iconFrame, selected: !readOnly && selectedSkill == index,
             hardShadow: hardShadow, halo: true, context: context)
         context.restoreGState()
     }
