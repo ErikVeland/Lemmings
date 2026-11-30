@@ -13,12 +13,11 @@ struct PlayingTrack: Equatable {
 
 @MainActor enum PlayingTrackMetadata {
     private static var cached: [URL: PlayingTrack] = [:]
-    private static let root = GameResources.resourceURL?.appendingPathComponent("Music")
-    private static let catalogue = root.flatMap { SoundtrackCatalogue.load(at: $0) }
-    private static let libraries = MusicLibrary.catalogue(at: root)
 
     static func track(url: URL, fallbackTitle: String? = nil) -> PlayingTrack {
         if let value = cached[url] { return value }
+        let root = GameResources.resourceURL?.appendingPathComponent("Music")
+        let catalogue = root.flatMap { SoundtrackCatalogue.load(at: $0) }
         if let macRoot = GameResources.resourceURL?.appendingPathComponent("MacMusic"),
            let relative = SoundtrackPlayer.relativePath(url, under: macRoot), ClassicMacMusicLibrary.requiredPaths.contains(relative) {
             let family = relative.split(separator: "/").first.map(String.init) ?? "classic"
@@ -30,10 +29,10 @@ struct PlayingTrack: Equatable {
             cached[url] = value
             return value
         }
-        let path = root.flatMap { SoundtrackPlayer.cataloguePath(url, root: $0) }
-        let entry = path.flatMap { catalogue?.entry(path: $0) }
+        let path = SoundtrackPlayer.cataloguePath(url, root: root)
+        let entry = SoundtrackPlayer.installedCatalogueEntry(for: url) ?? path.flatMap { catalogue?.entry(path: $0) }
         let title = entry?.track.title ?? fallbackTitle ?? url.deletingPathExtension().lastPathComponent
-        let library = path.flatMap { path in libraries?.packs.first { pack in
+        let library = path.flatMap { path in MusicLibrary.catalogue(at: root)?.packs.first { pack in
             pack.files.contains { $0.path == "Music/" + path }
         }?.title }
         let games = ["classic": "Lemmings", "lemmings": "Lemmings", "lemmings2": "Lemmings 2", "lemmings3": "Lemmings 3",

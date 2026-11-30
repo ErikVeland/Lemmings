@@ -1,4 +1,4 @@
-/* Reviewed structurally; fluent-speaker and device acceptance pending. */
+/* Draft localisation. For in-app testing only. */
 
 "\n\nKeep {0} available for later." = "\n\nReserva {0} per a més endavant.";
 "\n\nRelease rate in this example:\n" = "\n\nFreqüència de sortida en aquest exemple:\n";
@@ -370,7 +370,6 @@
 "Bricks cannot build straight down." = "Els maons no permeten construir en vertical cap avall.";
 "Bring {0} more home to match your best." = "Porta’n {0} més a casa per igualar el teu rècord.";
 "Bronze" = "Bronze";
-"Browse credits, contributors and version history on every platform." = "Consulta els crèdits, els col·laboradors i l’historial de versions a totes les plataformes.";
 "Browse levels" = "Explora els nivells";
 "Builder" = "Constructor";
 "Built {0}" = "Compilació {0}";
@@ -379,6 +378,7 @@
 "Button" = "Botó";
 "Button mapping" = "Assignació de botons";
 "Buttons" = "Botons";
+"Buy a coffee · {0}" = "Compra un cafè · {0}";
 "Buy me a coffee" = "Convida’m a un cafè";
 "By the power of the reunited Talisman" = "Pel poder del Talismà reunit";
 "C" = "C";
@@ -446,6 +446,7 @@
 "Centre goal" = "Centra l’objectiu";
 "Centre on entrance" = "Centra la vista a l’entrada";
 "Centre on exit" = "Centra la vista a la sortida";
+"Challenge a Friend" = "Desafia un amic";
 "Challenging" = "Exigent";
 "Change Hot Seat players?" = "Vols canviar els jugadors dels torns locals?";
 "Change artwork every level" = "Canvia els gràfics a cada nivell";
@@ -644,6 +645,7 @@
 "Connecting to Game Center..." = "Connectant amb el Game Center…";
 "Connecting..." = "Connectant…";
 "Consequentialist optimisation with a strong rescue outcome." = "Optimització conseqüencialista amb un bon resultat de rescat.";
+"Contacting the App Store…" = "S’està contactant amb l’App Store…";
 "Contests & community" = "Concursos i comunitat";
 "Continue" = "Continua";
 "Continue journey" = "Continua el viatge";
@@ -690,6 +692,7 @@
 "Create" = "Crea";
 "Create / View" = "Crea / Visualitza";
 "Create profile" = "Crea un perfil";
+"Creator Spotlight" = "Creadors destacats";
 "Crisp retina-class 2× graphics, high-res fonts, Mac UI panel, and festive Xmas sprites." = "Gràfics nítids a 2× de classe Retina, lletres d’alta resolució, panell del Mac i objectes gràfics nadalencs.";
 "Cross / A" = "Creu / A";
 "Crowd spacing" = "Separació del grup";
@@ -780,12 +783,12 @@
 "Down-left" = "Avall a l’esquerra";
 "Down-right" = "Avall a la dreta";
 "Download" = "Baixa";
+"Download All" = "Descarrega-ho tot";
 "Download game assets" = "Baixa els recursos del joc";
 "Download hasn’t started" = "La baixada encara no ha començat";
 "Download or remove optional soundtrack libraries." = "Baixa o elimina les biblioteques opcionals de bandes sonores.";
 "Download soundtracks" = "Baixa les bandes sonores";
 "Downloading" = "Baixant";
-"Downloading..." = "Baixant…";
 "Drag the map to move the view." = "Arrossega el mapa per moure la vista.";
 "Drop" = "Deixa anar";
 "Drop tool" = "Deixa l’eina";
@@ -848,6 +851,7 @@
 "End run?" = "Vols acabar la partida?";
 "End this run?" = "Vols acabar aquesta partida?";
 "Ending" = "Final";
+"Ends {0}" = "Acaba el {0}";
 "Enjoys being asked about the weather." = "Li agrada que li preguntin pel temps.";
 "Enjoys its present condition." = "Li agrada tal com està.";
 "Enjoys the rain." = "Li agrada la pluja.";
@@ -951,12 +955,12 @@
 "Features 5 exclusive Sunsoft Special levels and custom Hiroyuki Masuno SPC soundtrack." = "Inclou 5 nivells exclusius Sunsoft Special i una banda sonora SPC d’Hiroyuki Masuno.";
 "Features 60 exclusive levels (Presenter rating 1–30 + bonus levels) and Matt Furniss FM tracks." = "Inclou 60 nivells exclusius (Presenter 1–30 més nivells addicionals) i temes FM de Matt Furniss.";
 "Features arcade single-player stages, 2-Player Co-Op mode, countdown timers, and high-score screens." = "Inclou fases recreatives en solitari, mode cooperatiu per a dos jugadors, comptes enrere i pantalles de rècords.";
-"Feel nukes, bridge warnings and selected impacts on supported devices and controllers." = "Sent les detonacions, els avisos durant la construcció de ponts i alguns impactes als dispositius i comandaments compatibles.";
 "Feels less temporary." = "Se sent menys provisional.";
 "Feels suitably equipped." = "Es considera prou ben equipat.";
 "Felt briefly famous." = "Per un moment es va sentir famós.";
 "Fencer" = "Tallador diagonal";
 "Festive Season" = "Temporada festiva";
+"Fewest skills" = "Menys habilitats";
 "File" = "Fitxer";
 "Filler" = "Farcidor";
 "Find a better way" = "Troba un camí millor";
@@ -986,6 +990,7 @@
 "Frame {0} at byte {1} declares a size of zero." = "El fotograma {0} al byte {1} declara una mida de zero.";
 "Frame {0} at byte {1} declares {2} bytes, but only {3} remain." = "El fotograma {0} al byte {1} declara {2} bytes, però només en queden {3}.";
 "Frame {0} holds chunk type {1}, which this reader does not handle." = "El fotograma {0} conté un bloc del tipus {1} que aquest lector no admet.";
+"Friends rank: #{0}" = "Posició entre amics: núm. {0}";
 "Friends remain broadly supportive." = "Les amistats li continuen donant suport, a grans trets.";
 "From L2 menu: practice / tribe map / introduction" = "Des del menú de L2: pràctica / mapa de tribus / introducció";
 "Full" = "Complet";
@@ -1041,6 +1046,7 @@
 "Genesis Title Screen" = "Pantalla de títol de Genesis";
 "Genesis Tricky Theme" = "Tema Tricky de Genesis";
 "Get BYO bundle" = "Obtén el paquet per a fitxers propis";
+"Get a new menu postcard each month. The subscription renews until you cancel." = "Rep una postal nova per al menú cada mes. La subscripció es renova fins que la cancel·lis.";
 "Get settled. The game waits until you choose Ready." = "Posa’t còmode. El joc espera fins que triïs A punt.";
 "Ghost solution" = "Solució fantasma";
 "Ghosts off" = "Fantasmes desactivats";
@@ -1137,7 +1143,6 @@
 "Holiday Lemmings" = "Holiday Lemmings";
 "Holiday Lemmings 1993" = "Holiday Lemmings 1993";
 "Holiday Lemmings 1994" = "Holiday Lemmings 1994";
-"Home and Play" = "Inici i Juga";
 "Home {0}/{1}" = "A casa {0}/{1}";
 "Hopper" = "Botador";
 "Host" = "Amfitrió";
@@ -1170,7 +1175,6 @@
 "Import Lemmings 2 data" = "Importa les dades de Lemmings 2";
 "Import NeoLemmix data" = "Importa les dades de NeoLemmix";
 "Import files" = "Importa fitxers";
-"Import missing game data before opening a level. Downloads can continue in the background on iPhone and iPad." = "Importa les dades del joc que falten abans d’obrir un nivell. Les baixades poden continuar en segon pla a l’iPhone i l’iPad.";
 "Import owned games" = "Importa els jocs que tens";
 "Import the resource folder again." = "Torna a importar la carpeta de recursos.";
 "Import your own Classic files to use original artwork." = "Importa els teus fitxers clàssics per fer servir els gràfics originals.";
@@ -1455,6 +1459,7 @@
 "Leaderboards. This Mac. {0}. {1}" = "Classificacions. Aquest Mac. {0}. {1}";
 "Leaderboards. World. {0}. {1}. {2}" = "Classificacions. Món. {0}. {1}. {2}";
 "Leaders: {0}  {1}" = "Primers: {0}  {1}";
+"Learn NeoLemmix with 120 puzzles that you can play offline." = "Aprèn NeoLemmix amb 120 trencaclosques que pots jugar sense connexió.";
 "Learned to cook for someone." = "Va aprendre a cuinar per a algú.";
 "Learning" = "Aprenentatge";
 "Least skills" = "Menys habilitats";
@@ -1606,6 +1611,7 @@
 "Malformed VGASPEC data: {0}" = "Dades VGASPEC malformades: {0}";
 "Manage" = "Gestiona";
 "Manage installed soundtracks" = "Gestiona les bandes sonores instal·lades";
+"Manage subscription" = "Gestiona la subscripció";
 "Manual" = "Manual d’ús";
 "Manual order" = "Ordre manual";
 "Master" = "Mestre";
@@ -1673,6 +1679,7 @@
 "Monitor" = "Pantalla";
 "Monochrome" = "Monocrom";
 "Monochrome 4-Shade LCD 160x144" = "LCD monocrom de 4 tons de 160×144";
+"Monthly postcard" = "Postal mensual";
 "Moral surplus" = "Excedent moral";
 "More" = "Més";
 "More  {0}/{1}  ›" = "Més  {0}/{1}  ›";
@@ -1742,6 +1749,7 @@
 "NeoLemmix progress could not be saved: {0}" = "No s’ha pogut desar el progrés de NeoLemmix: {0}";
 "NeoLemmix styles for {0} are incomplete." = "Els estils de NeoLemmix per a {0} no són complets.";
 "NeoLemmix styles needed" = "Calen estils de NeoLemmix";
+"Neutral and zombie lemmings cannot take skills." = "Els lèmings neutrals i zombis no poden rebre habilitats.";
 "New Hot Seat" = "Torns locals nous";
 "New address" = "Adreça nova";
 "New awards from this run are highlighted. {0}" = "Els premis nous d’aquesta partida estan ressaltats. {0}";
@@ -2042,6 +2050,7 @@
 "Play" = "Juga";
 "Play Insights" = "Estadístiques de joc";
 "Play Insights…" = "Estadístiques de joc…";
+"Play Introduction" = "Juga la introducció";
 "Play Lemmings 2…" = "Juga a Lemmings 2…";
 "Play a death sound when a lemming falls out of the bottom of the level in any of the three games." = "Reprodueix un so de mort quan un lemming cau pel fons del nivell en qualsevol dels tres jocs.";
 "Play a level to set a record." = "Juga a un nivell per establir un rècord.";
@@ -2100,6 +2109,7 @@
 "Portrait" = "Vertical";
 "Portrait: {0}" = "Retrat: {0}";
 "Ports & remakes" = "Adaptacions i versions noves";
+"Postcard · {0}" = "Postal · {0}";
 "Practice" = "Pràctica";
 "Practice levels" = "Nivells de pràctica";
 "Practise" = "Practica";
@@ -2239,6 +2249,7 @@
 "Records were not saved. Check free space and folder access." = "No s’han desat els rècords. Comprova l’espai lliure i l’accés a la carpeta.";
 "Records were not saved. Retry the save before continuing." = "No s’han desat els rècords. Torna a desar-los abans de continuar.";
 "Records…" = "Rècords…";
+"Recover your saved progress during setup after reinstalling." = "Recupera el progrés desat durant la configuració després de reinstal·lar.";
 "Recovery" = "Recuperació";
 "Red night vision" = "Visió nocturna vermella";
 "Redbook CD Studio Soundtrack" = "Banda sonora d’estudi en CD Redbook";
@@ -2315,6 +2326,7 @@
 "Restore original assets" = "Restaura els recursos originals";
 "Restore original assets…" = "Restaura els recursos originals…";
 "Restore previous counts" = "Restaura els recomptes anteriors";
+"Restore purchases" = "Restaura les compres";
 "Restore the default gameplay actions for every controller button." = "Restaura les accions de joc per defecte de tots els botons del comandament.";
 "Resume" = "Reprèn";
 "Resume  {0}/{1}" = "Reprèn  {0}/{1}";
@@ -2351,6 +2363,7 @@
 "Return to library" = "Torna a la biblioteca";
 "Return to normal speed" = "Torna a la velocitat normal";
 "Return to solo" = "Torna al joc en solitari";
+"Return to solo to play." = "Torna al mode individual per jugar.";
 "Return to the game library before choosing another game, level, saved run or Hot Seat session." = "Torna a la biblioteca abans de triar un altre joc, nivell, partida desada o sessió de torns locals.";
 "Return to the library before choosing another level or saved game." = "Torna a la biblioteca abans de triar un altre nivell o partida desada.";
 "Return to the library before choosing another level." = "Torna a la biblioteca abans de triar un altre nivell.";
@@ -2483,6 +2496,7 @@
 "Save run and return to library" = "Desa la partida i torna a la biblioteca";
 "Save this replay at {0}× speed, with music and sound effects." = "Desa aquesta repetició a velocitat {0}×, amb música i efectes de so.";
 "Save to selected slot" = "Desa a la ranura seleccionada";
+"Save {0}" = "Rescata’n {0}";
 "Save {0}  ({1}%)" = "Rescata’n {0}  ({1}%)";
 "Save {0} more above requirements." = "Rescata’n {0} més per sobre del mínim.";
 "Save {0} more to reach the {1} of {2}." = "Rescata’n {0} més per arribar a {1} de {2}.";
@@ -2525,6 +2539,7 @@
 "Select a game to load" = "Selecciona un joc per carregar";
 "Select a level first." = "Selecciona primer un nivell.";
 "Select a point on the map to move the view." = "Selecciona un punt al mapa per moure la vista.";
+"Select a skill first." = "Selecciona primer una habilitat.";
 "Select eight different skills for practice." = "Selecciona vuit habilitats diferents per practicar.";
 "Select player {0}" = "Selecciona el jugador {0}";
 "Select {0}{1}" = "Selecciona {0}{1}";
@@ -2587,7 +2602,6 @@
 "Shuffle all" = "Barreja-ho tot";
 "Shuffle artwork" = "Barreja els gràfics";
 "Shuffle not started" = "No s’ha iniciat la selecció aleatòria";
-"Sign in to Game Center to view worldwide scores." = "Inicia sessió al Game Center per veure les puntuacions mundials.";
 "Silver" = "Plata";
 "Simulation reports a disarmed trap." = "La simulació registra una trampa desactivada.";
 "Simulation reports a pressed unlock button." = "La simulació registra un botó de desbloqueig premut.";
@@ -2636,7 +2650,6 @@
 "Sound fx" = "Efectes de so";
 "Sound unavailable: {0}" = "So no disponible: {0}";
 "Soundtrack" = "Banda sonora";
-"Soundtrack download progress" = "Progrés de la baixada de bandes sonores";
 "Soundtrack folder" = "Carpeta de bandes sonores";
 "Soundtrack libraries" = "Biblioteques de bandes sonores";
 "Soundtrack: {0}" = "Banda sonora: {0}";
@@ -2715,6 +2728,7 @@
 "Style '{0}' has no theme metadata file." = "L’estil «{0}» no té cap fitxer de metadades del tema.";
 "Style '{0}' has no {1} directory." = "L’estil «{0}» no té cap carpeta de {1}.";
 "Style '{0}' is missing." = "Falta l’estil «{0}».";
+"Subscribe · {0} per month" = "Subscriu-t’hi · {0} al mes";
 "Successful assignment in a winning replay. This proves use, not necessity." = "Assignació reeixida en una repetició guanyadora. Demostra l’ús, no pas que fos necessària.";
 "Successful clears, fastest simulation time first." = "Nivells superats, primer el millor temps de simulació.";
 "Successful clears, fewest skills, then most saved and fastest time." = "Nivells superats, primer menys habilitats, després més rescatats i millor temps.";
@@ -2733,6 +2747,10 @@
 "Superzoom active" = "Superzoom activat";
 "Superzoom {0}" = "Ampliació extra {0}";
 "Superzoom, {0} remaining. {1} Level Skips. {2} Bonus skills. {3}" = "Superzoom, en queden {0}. {1} salts de nivell. {2} habilitats addicionals. {3}";
+"Support" = "Dona suport";
+"Support purchases are available on iPhone and iPad." = "Les compres de suport estan disponibles a l’iPhone i l’iPad.";
+"Support purchases are unavailable in the App Store." = "Les compres de suport no estan disponibles a l’App Store.";
+"Supporter mug" = "Tassa de suport";
 "Surfer" = "Surfista";
 "Swap sticks" = "Intercanvia les palanques";
 "Swimmer" = "Nedador";
@@ -2797,6 +2815,7 @@
 "Tell me of" = "Parla'm de";
 "Temporary boost; release to restore speed" = "Acceleració temporal; deixa anar per recuperar la velocitat";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Deu nivells diferents de tres estrelles sense rebobinar, desfer ni fer servir habilitats addicionals.";
+"Terms of Use" = "Condicions d’ús";
 "Terrain graphic '{0}:{1}' is ambiguous." = "El gràfic de terreny «{0}:{1}» és ambigu.";
 "Terrain graphic '{0}:{1}' is missing." = "Falta el gràfic de terreny «{0}:{1}».";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "El grup de terreny «{0}» no pot emprar WIDTH ni HEIGHT.";
@@ -2807,6 +2826,7 @@
 "Terrain group '{0}' is used before it is defined." = "El grup de terreny «{0}» es fa servir abans de definir-lo.";
 "Terrain group '{0}' mixes steel and non-steel pieces." = "El grup de terreny «{0}» combina peces d’acer i d’altres materials.";
 "Terrain metadata '{0}:{1}' is ambiguous." = "Les metadades de terreny «{0}:{1}» són ambigües.";
+"Thank you for the coffee." = "Gràcies pel cafè.";
 "Thank you for your support!" = "Gràcies pel teu suport!";
 "Thanks to the community for fan levels, styles, replays, soundtrack work and preservation research." = "Gràcies a la comunitat pels nivells de fans, els estils, les repeticions, els arranjaments musicals i la recerca de preservació.";
 "That Hot Seat is no longer saved." = "Aquests torns locals ja no estan desats.";
@@ -2820,6 +2840,9 @@
 "That was a sparkling performance." = "Ha estat una actuació brillant.";
 "That wasn't very impressive was it?" = "No ha estat gaire impressionant, oi?";
 "The Absolutist" = "L’absolutista";
+"The App Store could not open your subscriptions." = "L’App Store no ha pogut obrir les teves subscripcions.";
+"The App Store could not restore purchases." = "L’App Store no ha pogut restaurar les compres.";
+"The App Store could not verify this purchase." = "L’App Store no ha pogut verificar aquesta compra.";
 "The Bomber terrain mask is required." = "Cal la màscara de terreny de l’Explosiu.";
 "The Cast in Order of Appearance:" = "El repartiment per ordre d'aparició:";
 "The Classic graphics library is not available." = "La biblioteca de gràfics clàssics no està disponible.";
@@ -2909,6 +2932,7 @@
 "The file is not a ZIP archive." = "El fitxer no és un arxiu ZIP.";
 "The food remains unchanged." = "El menjar no canvia.";
 "The game produced an invalid image." = "El joc ha produït una imatge no vàlida.";
+"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "El panell de joc s’adapta a la pantalla. El mode clàssic mostra les icones d’habilitat originals amb els gràfics del Macintosh en color.";
 "The graphic cannot be read." = "No es pot llegir el gràfic.";
 "The graphic data is not PNG." = "Les dades del gràfic no són en format PNG.";
 "The graphic exceeds the {0}-byte file limit." = "El gràfic supera el límit de {0} bytes per fitxer.";
@@ -2926,6 +2950,7 @@
 "The level exceeds the {0}-group render limit." = "El nivell supera el límit de {0} grups que es poden dibuixar.";
 "The level exceeds the {0}-pixel render limit." = "El nivell supera el límit de {0} píxels que es poden dibuixar.";
 "The level exceeds the {0}-placement render limit." = "El nivell supera el límit de {0} peces col·locades que es poden dibuixar.";
+"The level has ended." = "El nivell s’ha acabat.";
 "The level has no TITLE field." = "El nivell no té el camp TITLE.";
 "The level load was cancelled." = "S’ha cancel·lat la càrrega del nivell.";
 "The level needs an entrance for the lemmings that are not preplaced." = "El nivell necessita una entrada per als lemmings que no estan col·locats prèviament.";
@@ -2944,6 +2969,7 @@
 "The movie could not open in the game window." = "No s’ha pogut obrir el vídeo a la finestra del joc.";
 "The movie encoder has no frame buffer." = "El codificador de vídeo no té memòria intermèdia de fotogrames.";
 "The movie encoder stopped responding." = "El codificador de vídeo ha deixat de respondre.";
+"The nuke is active." = "La detonació general està activa.";
 "The object metadata has more than one $PRIMARY_ANIMATION section." = "Les metadades de l’objecte tenen més d’una secció $PRIMARY_ANIMATION.";
 "The object metadata has no $PRIMARY_ANIMATION section." = "Les metadades de l’objecte no tenen cap secció $PRIMARY_ANIMATION.";
 "The one-way mask has invalid value {0} at index {1}." = "La màscara de sentit únic té el valor no vàlid {0} a l’índex {1}.";
@@ -2967,6 +2993,8 @@
 "The preplaced lemming count exceeds the total lemming count." = "El nombre de lemmings col·locats prèviament supera el nombre total de lemmings.";
 "The primary cloud player is missing." = "Falta el jugador principal del núvol.";
 "The prophecy tells" = "La profecia diu";
+"The purchase could not be completed." = "No s’ha pogut completar la compra.";
+"The purchase is waiting for approval." = "La compra està pendent d’aprovació.";
 "The recovery key is empty." = "La clau de recuperació és buida.";
 "The recovery keys conflict." = "Les claus de recuperació entren en conflicte.";
 "The reference concerned a kettle." = "Es referien a un bullidor.";
@@ -3103,7 +3131,9 @@
 "Their toast preference is well documented." = "La seva preferència en matèria de torrades està ben documentada.";
 "Their umbrella was returned by someone." = "Algú li va tornar el paraigua.";
 "Their window faces another window." = "La seva finestra dona a una altra finestra.";
+"There are no support purchases to restore." = "No hi ha compres de suport per restaurar.";
 "There is an explanation." = "Hi ha una explicació.";
+"There is not enough room above this lemming." = "No hi ha prou espai sobre aquest lèming.";
 "These counts combine multiple levels." = "Aquests recomptes combinen diversos nivells.";
 "They appreciate the extra warning." = "Agraeix tenir una mica més de marge.";
 "They found this comforting." = "Això li ha donat tranquil·litat.";
@@ -3135,7 +3165,19 @@
 "This lemming has no tool." = "Aquest lemming no té cap eina.";
 "This lemming is already blocking." = "Aquest lemming ja està bloquejant.";
 "This lemming is already mining." = "Aquest lemming ja està minant.";
+"This lemming is already using a climbing tool." = "Aquest lèming ja fa servir una eina d’escalada.";
+"This lemming is bashing." = "Aquest lèming excava horitzontalment.";
+"This lemming is blocking." = "Aquest lèming barra el pas.";
+"This lemming is building." = "Aquest lèming està construint.";
+"This lemming is caught in a trap." = "Aquest lèming ha caigut en una trampa.";
+"This lemming is climbing." = "Aquest lèming està escalant.";
+"This lemming is digging." = "Aquest lèming està cavant.";
+"This lemming is drowning." = "Aquest lèming s’està ofegant.";
+"This lemming is exiting." = "Aquest lèming està sortint.";
+"This lemming is mining." = "Aquest lèming excava en diagonal.";
 "This lemming is no longer active." = "Aquest lemming ja no està actiu.";
+"This lemming is swimming." = "Aquest lèming està nedant.";
+"This lemming is teleporting." = "Aquest lèming s’està teleportant.";
 "This lemming needs solid ground." = "Aquest lemming necessita terra ferma.";
 "This level" = "Aquest nivell";
 "This level does not support this skill." = "Aquest nivell no admet aquesta habilitat.";
@@ -3157,10 +3199,13 @@
 "This saved run needs a different app version." = "Aquesta partida desada necessita una altra versió de l’aplicació.";
 "This saved run needs a different app version. Its files were preserved." = "Aquesta partida desada necessita una altra versió de l’aplicació. Se n’han conservat els fitxers.";
 "This session is no longer available." = "Aquesta sessió ja no està disponible.";
+"This skill cannot start while the lemming is walking." = "Aquesta habilitat no es pot activar mentre el lèming camina.";
 "This skill conflicts with one the lemming already has." = "Aquesta habilitat és incompatible amb una que el lemming ja té.";
 "This skill needs a ceiling within reach." = "Aquesta habilitat necessita un sostre a l’abast.";
+"This skill needs water." = "Aquesta habilitat requereix aigua.";
 "This soundtrack library is already downloading." = "Aquesta biblioteca de bandes sonores ja s’està baixant.";
 "This tool has no uses left." = "No queden usos d’aquesta eina.";
+"This tool works automatically." = "Aquesta eina funciona automàticament.";
 "This worldwide board is not available yet." = "Aquesta classificació mundial encara no està disponible.";
 "Thomas Hobbes saw peace and security as essential. Shared rules and authority protect people from conflict." = "Thomas Hobbes considerava essencials la pau i la seguretat. Les normes compartides i l'autoritat protegeixen les persones dels conflictes.";
 "Three-finger tap on the playfield: change graphics" = "Toca el tauler amb tres dits: canvia els gràfics";
@@ -3341,6 +3386,7 @@
 "View play counts and music use for this Mac, and shared totals when the service is available." = "Consulta els recomptes de joc i l’ús de música d’aquest Mac, i els totals compartits quan el servei està disponible.";
 "View play insights" = "Mostra les estadístiques de joc";
 "View result" = "Mostra el resultat";
+"Viewing as {0}. Scores belong to a different Game Center account." = "Estàs veient el joc com a {0}. Les puntuacions pertanyen a un altre compte de Game Center.";
 "Viewing as {0}. Scores belong to a different local player." = "Visualització com a {0}. Les puntuacions pertanyen a un altre jugador local.";
 "Viewing worldwide scores. {0} holds this Mac's worldwide place. This player keeps local records." = "Mostrant les puntuacions mundials. {0} ocupa la plaça mundial d’aquest Mac. Aquest jugador conserva els rècords locals.";
 "Visitors are shown it individually." = "La mostra a cada visita per separat.";
@@ -3352,6 +3398,8 @@
 "WAVEfmt " = "WAVEfmt ";
 "WHEN THE TRIBES SETTLED IN THESE LANDS" = "QUAN LES TRIBUS ES VAN ESTABLIR EN AQUESTES TERRES";
 "WINS / FAILS" = "VICTÒRIES / FALLADES";
+"Wait for the current skill effects to finish." = "Espera que acabin els efectes de les habilitats actuals.";
+"Wait for this lemming to finish its current action." = "Espera que aquest lèming acabi l’acció actual.";
 "Wait for this lemming to land." = "Espera que aquest lemming aterri.";
 "Waiting for download to start" = "Esperant que comenci la baixada";
 "Walker" = "Caminador";
@@ -3364,7 +3412,6 @@
 "Was thanked for noticing a draught." = "Li han agraït que notés un corrent d’aire.";
 "Watch and listen" = "Mira i escolta";
 "Watch solution?" = "Vols veure la solució?";
-"Watch the intro while game files are checked on iPhone and iPad." = "Mira la introducció mentre es comproven els fitxers del joc a l’iPhone i l’iPad.";
 "Watch the worker's direction before assigning a skill." = "Mira en quina direcció va el treballador abans d’assignar-li una habilitat.";
 "We built a Snow Lemming." = "Vam fer un lèmming de neu.";
 "We got snowed in for a day." = "Vam quedar atrapats per la neu tot un dia.";
@@ -3376,6 +3423,7 @@
 "We set up a \"home theatre\" using a 14\" monitor." = "Vam muntar un «cinema a casa» amb un monitor de 14 polzades.";
 "We watched a total eclipse of the moon." = "Vam veure un eclipsi total de Lluna.";
 "We watched three dozen dinnertimes worth of video." = "Vam mirar tants vídeos com per omplir tres dotzenes de sopars.";
+"Weekly Rescue" = "Rescat setmanal";
 "Welcomes it politely." = "El rep amb educació.";
 "Well, that seems to be all.  Hope you enjoyed it.  See you soon." = "Bé, sembla que això és tot. Esperem que t'ho hagis passat bé. Fins aviat.";
 "What's New" = "Novetats";
@@ -3415,6 +3463,7 @@
 "You saved so few that they are going to be very lonely." = "N’has rescatat tan pocs que se sentiran molt sols.";
 "Your Hot Seat stays saved. Continue with this player's solo progress." = "Els torns locals es mantenen desats. Continua amb el progrés en solitari d’aquest jugador.";
 "Your best rescue count on this level." = "El teu millor recompte de rescatats en aquest nivell.";
+"Your best: {0}" = "El teu rècord: {0}";
 "Your current attempt stays saved. The restored run starts paused." = "L’intent actual es manté desat. La partida restaurada comença en pausa.";
 "Your current session will stay saved." = "La sessió actual es mantindrà desada.";
 "Your fewest skills used to complete this level." = "El mínim d’habilitats que has utilitzat per superar aquest nivell.";
@@ -3629,5 +3678,3 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} H {1} MIN";
 "{0}{1} more to rescue for three stars." = "Rescata’n {0}{1} més per guanyar tres estrelles.";
-"Creator Spotlight" = "Creadors destacats";
-"Click a neighbouring level to browse the collection." = "Fes clic en un nivell del costat per explorar la col·lecció.";

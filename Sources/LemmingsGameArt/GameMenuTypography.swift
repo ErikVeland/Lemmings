@@ -85,7 +85,7 @@ public final class GameMenuTypography {
 
     /// Draws a line with its top-left corner at `origin`.
     public func draw(_ text: String, face: Face, at origin: CGPoint, scale: Int, in context: CGContext,
-                     alpha: CGFloat = 1, palette: Palette = .blue) {
+                     alpha: CGFloat = 1, palette: Palette = .blue, halo: Bool = false) {
         guard let font = font(face) else { return }
         context.saveGState()
         defer { context.restoreGState() }
@@ -104,7 +104,7 @@ public final class GameMenuTypography {
                 palette: BitmapLatinGlyphs.flag(inSequence: item.sequence) == nil ? palette : .blue) else { continue }
             let rect = CGRect(x: origin.x + CGFloat(item.x * scale + glyph.x * pixels), y: origin.y + CGFloat(glyph.y * pixels),
                               width: CGFloat(glyph.width * pixels), height: CGFloat(glyph.height * pixels))
-            GameStoneArt.drawTextOutline(image, in: rect, context: context)
+            GameStoneArt.drawTextOutline(image, in: rect, halo: halo, context: context)
             Self.draw(image, in: rect, context: context)
         }
     }
@@ -112,7 +112,7 @@ public final class GameMenuTypography {
     /// Uses the original glyphs at a fixed size, with the same cell spacing on every page.
     public func menuLine(_ value: String, in rect: CGRect, context: CGContext, face: Face = .small, scale: Int = 1,
                          alignment: Alignment = .center, alpha: CGFloat = 1, palette: Palette = .blue,
-                         preservesCase: Bool = false) {
+                         preservesCase: Bool = false, halo: Bool = false) {
         guard let font = font(face) else { return }
         let line = GameTextLayout.truncated(value, width: rect.width, face: face, scale: scale, font: font,
                                             preservesCase: preservesCase)
@@ -127,7 +127,7 @@ public final class GameMenuTypography {
         let top = CGFloat(font.verticalBounds(of: line).top * scale)
         let left = CGFloat(font.horizontalBounds(of: line).left * scale)
         draw(line, face: face, at: CGPoint(x: (x - left).rounded(), y: (rect.minY - top).rounded()), scale: scale,
-             in: context, alpha: alpha, palette: palette)
+             in: context, alpha: alpha, palette: palette, halo: halo)
     }
 
     /// The largest whole-number scale whose cell fits the height.

@@ -149,6 +149,7 @@ import UIKit
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        contentMode = .redraw
         isAccessibilityElement = true
         accessibilityTraits = .button
         addTarget(self, action: #selector(pressed), for: .touchUpInside)

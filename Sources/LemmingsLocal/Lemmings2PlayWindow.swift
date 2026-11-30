@@ -1079,6 +1079,13 @@ import NxlvKit
         music.setVolume(audioSettings.musicVolume)
         dj.setVolume(audioSettings.musicVolume)
         guard audioConfigured else { return }
+        if screen == .playing,
+           dj.startDownloadedTrack(attempt: arcadeRunID, matching: "lemmings2." + name.lowercased(),
+              enabled: audioSettings.music != .silent && !userPausedMusic && audioSettings.musicVolume > 0) {
+            dj.setCelebrationAlternates(audioSettings.djIncludesOtherSoundtracks)
+            music.stop()
+            return
+        }
         if LixSoundtrack.isSelected(audioSettings.music, storeEdition: AppDistribution.isStore,
             gameMusicAvailable: !music.library.isEmpty) {
             music.stop()
@@ -3518,7 +3525,7 @@ import NxlvKit
                     context.setAlpha(game.supplies[index] > 0 ? 1 : 0.35)
                     GameSkillSelectionArt.drawSprite(bitmap, in: CGRect(x: floor(box.midX - size.width / 2),
                         y: floor(box.midY - size.height / 2), width: size.width, height: size.height),
-                        selected: index == selectedSkillSlot, context: context)
+                        selected: index == selectedSkillSlot, hardShadow: true, halo: true, context: context)
                     context.restoreGState()
                 }
             }

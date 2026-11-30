@@ -52,8 +52,18 @@ import UIKit
             inputPreferences = TVPreferences.inputPreferences(from: .standard, profileID: profileID)
         }
         guard adapter.isActive() else { reset(); return }
-        if !adapter.isMenu(), !settings.controllerEnabled {
-            let menu = GCController.controllers().contains {
+        let connected = GCController.controllers()
+        let devices = connected.filter {
+            $0.microGamepad != nil || ($0.extendedGamepad != nil && (adapter.isMenu() || settings.controllerEnabled))
+        }
+        for device in devices {
+            if let pad = device.microGamepad, device.extendedGamepad == nil, pad.dpad.isAnalog {
+                if pad.allowsRotation { pad.allowsRotation = false }
+                if pad.reportsAbsoluteDpadValues { pad.reportsAbsoluteDpadValues = false }
+            }
+        }
+        if !adapter.isMenu(), !settings.controllerEnabled, devices.isEmpty {
+            let menu = connected.contains {
                 $0.extendedGamepad?.buttonMenu.isPressed == true || $0.extendedGamepad?.buttonOptions?.isPressed == true
             }
             if menu && !menuPressed { adapter.onGameMenu?() }
@@ -61,9 +71,6 @@ import UIKit
             owner = nil
             reset()
             return
-        }
-        let devices = GCController.controllers().filter {
-            $0.microGamepad != nil || ($0.extendedGamepad != nil && (adapter.isMenu() || settings.controllerEnabled))
         }
         if let owner, !devices.contains(where: { $0 === owner }) {
             self.owner = nil
@@ -106,11 +113,11 @@ import UIKit
         remotePausePressed = owner.microGamepad?.buttonX.isPressed == true
         menuPressed = owner.extendedGamepad?.buttonMenu.isPressed == true
         let shuffleTouchpad = touchpadClick.update(pressed: MobileInputAdapter.touchpadPressed(on: owner), active: true)
-        owner.microGamepad?.allowsRotation = false
-        owner.microGamepad?.reportsAbsoluteDpadValues = true
         let elapsed = buttonState == nil ? min(0.05, max(0, lastTime == 0 ? 0 : time - lastTime)) : 0
         if buttonState == nil { lastTime = time }
-        let roles = ControllerBindings.remap(buttonState ?? buttonEvents.pressedButtons, using: settings.controllerMappings)
+        let buttons = buttonState ?? buttonEvents.pressedButtons
+        let roles = owner.extendedGamepad == nil ? buttons
+            : ControllerBindings.remap(buttons, using: settings.controllerMappings)
         adapter.updateAssignmentHeld(roles.contains(.a))
         let actions = bindings.update(pressed: roles, at: time)
         applyTimeline(timeline.update(pressed: roles, at: time, speed: adapter.controllerSpeed()))
@@ -139,9 +146,10 @@ import UIKit
             if abs(pan.xAxis.value) > Float(inputPreferences.deadZone) || abs(pan.yAxis.value) > Float(inputPreferences.deadZone) {
                 adapter.onPan?(velocity(pan.xAxis.value) * elapsed, -velocity(pan.yAxis.value) * elapsed)
             }
-        } else if let pad = owner.microGamepad {
-            if abs(pad.dpad.xAxis.value) > Float(inputPreferences.deadZone) || abs(pad.dpad.yAxis.value) > Float(inputPreferences.deadZone) {
-                adapter.onAim?(velocity(pad.dpad.xAxis.value) * elapsed, -velocity(pad.dpad.yAxis.value) * elapsed)
+        } else if let direction = remoteDirection(owner) {
+            let movement = inputPreferences.remoteVelocity(x: direction.x, y: direction.y, clicked: direction.clicked)
+            if movement.x != 0 || movement.y != 0 {
+                adapter.onAim?(movement.x * elapsed, movement.y * elapsed)
             }
         }
     }
@@ -185,8 +193,18 @@ import UIKit
             return [pad.leftThumbstick.xAxis.value, pad.leftThumbstick.yAxis.value,
                     pad.rightThumbstick.xAxis.value, pad.rightThumbstick.yAxis.value].contains { abs($0) > Float(inputPreferences.deadZone) }
         }
-        guard let pad = controller.microGamepad else { return false }
-        return abs(pad.dpad.xAxis.value) > Float(inputPreferences.deadZone) || abs(pad.dpad.yAxis.value) > Float(inputPreferences.deadZone)
+        guard let direction = remoteDirection(controller) else { return false }
+        let movement = inputPreferences.remoteVelocity(x: direction.x, y: direction.y, clicked: direction.clicked)
+        return movement.x != 0 || movement.y != 0
+    }
+
+    private func remoteDirection(_ controller: GCController) -> (x: Double, y: Double, clicked: Bool)? {
+        guard let pad = controller.microGamepad else { return nil }
+        let ring = controller.physicalInputProfile.dpads[GCInputDirectionalCardinalDpad]
+        if let ring, ring.xAxis.value != 0 || ring.yAxis.value != 0 {
+            return (Double(ring.xAxis.value), Double(ring.yAxis.value), true)
+        }
+        return (Double(pad.dpad.xAxis.value), Double(pad.dpad.yAxis.value), !pad.dpad.isAnalog)
     }
 }
 #endif

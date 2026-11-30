@@ -8,7 +8,7 @@ import NxlvKit
     public private(set) var state: State = .idle
     public private(set) var lastSynced: Date?
     public var onChange: (@MainActor () -> Void)?
-    public var onImported: (@MainActor () -> Void)?
+    public var onImported: (@MainActor (_ restoredPrimary: Bool) -> Void)?
     public var canImport: @MainActor () -> Bool = { true }
     public var captureExtra: @MainActor (String, String?) throws -> GameProgressPreferences = { _, _ in .init() }
     public var captureSeats: @MainActor () -> [ArcadeStore.SavedHotSeat] = { [] }
@@ -61,6 +61,23 @@ import NxlvKit
     public var enabled: Bool {
         get { defaults.object(forKey: enabledKey) as? Bool ?? defaultEnabled }
         set { defaults.set(newValue, forKey: enabledKey); if newValue { requestSync() } else { setState(.paused) } }
+    }
+    private func hasPlayerHistory(_ records: ArcadeRecords) -> Bool {
+        !records.runs.isEmpty || !records.statistics.isEmpty || !records.trolley.starts.isEmpty
+            || !records.trolley.attempts.isEmpty || !records.skippedLevels.isEmpty || !records.extraSkillUses.isEmpty
+    }
+    private func hasStarterAppearance(_ profile: ArcadeProfile) -> Bool {
+        let starter = ArcadeRecords().activeProfile
+        return profile.initials == starter.initials && profile.portrait == starter.portrait
+    }
+    private func restorationCandidate(in archive: CloudLibraryArchive) -> CloudLibraryArchive.Player? {
+        let participants = Set(archive.seats.values.flatMap { $0.flatMap(\.players) })
+        let ordered = [archive.primary].compactMap { $0 } + archive.players.keys.sorted()
+        return ordered.lazy.compactMap { archive.players[$0] }.first { player in
+            guard !saved.archive.deleted.contains(player.profile.id) else { return false }
+            return !hasStarterAppearance(player.profile) || hasPlayerHistory(player.records) || player.progress.hasRecordedProgress
+                || participants.contains(player.profile.id)
+        }
     }
     /// A queue without its roster cannot be offered on another device.
     /// Do not report complete sync while that recoverable local save is omitted.
@@ -305,22 +322,30 @@ import NxlvKit
             }
             // A fresh installation adopts the existing primary player. Existing
             // local progress gets its own identity and is never matched by initials.
-            if base.mapping.isEmpty, store.records.profiles.count == 1, store.records.runs.isEmpty,
-                store.records.statistics.isEmpty, store.records.trolley.starts.isEmpty,
-                let first = remote.primary ?? remote.players.keys.sorted().first {
-                let profile = store.records.mainProfileID
-                let localProgress = GameProgressPreferences.capture(defaults: defaults, profileID: profile, profileIDs: [profile])
-                let extra = try captureExtra(profile, nil)
+            var restoredPrimary: CloudLibraryArchive.Player?
+            var shouldCaptureLocal = true
+            let records = store.records
+            if base.mapping.isEmpty, records.profiles.count == 1, !hasPlayerHistory(records),
+                store.libraryHotSeats.isEmpty, captureSeats().isEmpty {
+                let profile = records.activeProfile
+                let localProgress = GameProgressPreferences.capture(defaults: defaults, profileID: profile.id, profileIDs: [profile.id])
+                let extra = try captureExtra(profile.id, nil)
                 if !localProgress.hasRecordedProgress && !extra.hasRecordedProgress {
-                    base.mapping[profile] = first
-                    // Restore the remote portrait/name before capture to prevent
-                    // default placeholder metadata replacing a restored identity.
-                    let player = remote.players[first]!
-                    base.archive.players[first] = player
+                    if let player = restorationCandidate(in: remote) {
+                        base.mapping[profile.id] = player.profile.id
+                        base.archive.players[player.profile.id] = player
+                        restoredPrimary = player
+                    } else if UUID(uuidString: profile.id) == nil, hasStarterAppearance(profile) {
+                        // Keep older empty cloud profiles available without selecting one on this device.
+                        if !remote.players.isEmpty { setState(.pending); return }
+                        // A provider can report an empty library before iCloud discovers the existing one.
+                        // Keep the untouched starter player unassigned until there is something to save.
+                        shouldCaptureLocal = false
+                    }
                 }
             }
             if canImport() { try mergeJourneySplits(&base) }
-            var local = try capture(base)
+            var local = shouldCaptureLocal ? try capture(base) : base
             // A copied Hot Seat can have its progress and roster but no local
             // revision file. Reuse an identical revision instead of creating a fork.
             for (id, branches) in local.archive.seats where saved.seatRevisions[id] == nil {
@@ -331,8 +356,10 @@ import NxlvKit
                 }
             }
             // Capture must not stamp a fresh placeholder over remote metadata.
-            if saved.mapping.isEmpty, let first = base.mapping[store.records.mainProfileID], let restored = remote.players[first],
-                base.archive.players[first] != nil { local.archive.players[first]?.profile = restored.profile; local.archive.players[first]?.stamp = restored.stamp }
+            if let restoredPrimary {
+                local.archive.players[restoredPrimary.profile.id]?.profile = restoredPrimary.profile
+                local.archive.players[restoredPrimary.profile.id]?.stamp = restoredPrimary.stamp
+            }
             let captured = local
             let incomingRemote = remote
             let merged = try await Task.detached(priority: .utility) {
@@ -342,12 +369,14 @@ import NxlvKit
             guard enabled, revision == store.progressRevision else { requested = enabled; setState(enabled ? .pending : .paused); return }
             local.archive = merged
             let safe = canImport()
+            // Keep first-player setup eligible for restoration until the import commits.
+            if restoredPrimary != nil, !safe { setState(.pending); return }
             var uploadRevision = revision
             if safe {
                 let changed = try apply(&local)
                 uploadRevision = store.progressRevision
                 // Notify while the import and its UI refresh are still one main-actor turn.
-                if changed { onImported?() }
+                if changed || restoredPrimary != nil { onImported?(restoredPrimary != nil) }
                 try await persist(local)
             } else {
                 // Retain identity mappings and lineage, but keep unimported remote
@@ -431,6 +460,8 @@ import NxlvKit
         return previousRecords != store.records || !(beforeDefaults.isEqual(to: defaults.dictionaryRepresentation()))
     }
     public func makeLink() async throws -> String {
+        await waitUntilIdle()
+        try checkSyncCancellation()
         await syncNow()
         guard enabled, state == .synced || state == .pending, let apple = transport as? AppleCloudLibraryTransport,
             apple.providers.contains("Cloud"), !apple.issues.contains(where: { $0.hasPrefix("Cloud") }) else { throw SequelDataError.invalid(L10n.text("Connect to the internet to link a device.")) }

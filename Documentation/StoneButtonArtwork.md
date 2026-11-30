@@ -38,26 +38,16 @@ Lix symbol colours, bitmap lettering and input rectangles stay intact.
 distinct faces. General UI buttons keep the quiet surface described above.
 Mac, iPhone, iPad and TV use the same gameplay face identities.
 
-The original Macintosh `Charset2` frame 107 contains twelve 32 × 48 panel cells,
-starting at x = 32. Their six warm rock colours and exposed rock pixels are
-preserved. Counters, symbols and sprites are baked into that bitmap, so it does
-not contain complete, unobstructed rock faces. The recovered 28 × 44 interiors
-exclude the counter sockets and all foreground colours.
+The exposed rock in Macintosh `Charset2` frame 107 supplies the palette and
+grain direction. Each control draws a continuous field with short diagonal
+runs. The field grows on resize at one texture pixel per logical pixel and
+preserves the existing crop. Each control identity gives its face a distinct
+grain pattern.
 
-Covered regions and larger control surfaces use patch synthesis from the
-opaque rock interiors of Macintosh `Grounds2` frames 16, 17 and 18. Source
-terrain tones map to the original panel's rock palette. Lava, transparent
-outlines and shaped terrain edges do not enter the patch library. Overlapping
-20 × 20 source patches match along their boundaries. Stable control identities
-select different patch sequences. Adjacent patches cannot reuse the same source
-patch. The resulting faces do not tile or repeat a shared button image.
-
-Source grain stays at one pixel per logical pixel. Synthesis extends on resize
-while preserving the existing crop. The original exposed panel pixels replace
-their corresponding synthesized pixels. A light shade supports bitmap lettering.
-Selection keeps its existing bevel, green cue and underline without replacing
-the face. The bounded cache stores rendered faces in memory; no extra texture
-asset or resource bank is exported.
+Light comes from the top right. The highlights follow the control contour,
+including the right edge of each raised cell at a join. A pressed socket
+reverses the bevel. A dark halo around the icons and text separates them from
+the grain. The bounded cache keeps the rendered faces in memory.
 
 Original game sprites retain their own artwork. Pause and end-run symbols omit
 their old Amiga rock background over the new faces. Pause uses the same pale
@@ -76,11 +66,10 @@ states with their input rectangles. Captures go to `.build/stone-button-art/rend
 `fixed-rock-grain.png` compares 44-, 128-, 320- and 656-point buttons at the
 same height.
 
-Gameplay checks verify all twelve recovered faces against the original Macintosh
-panel, eighteen distinct face images, fixed grain on resize, the original rock
-palette, absence of periodic tiles and native/shared parity in selected and
-monochrome states. `gameplay-mac-rock.png` shows the separate faces and the actual
-Macintosh skill sprites. Classic HUD fixtures also use these sprites.
+Gameplay checks verify eighteen distinct faces, fixed grain on resize, the
+Macintosh palette, diagonal grain and the top-right bevel. They also compare
+native and shared renders in selected and monochrome states.
+`gameplay-mac-rock.png` shows the faces and original Macintosh skill sprites.
 
 The HUD fixtures cover Classic, Lemmings 2 and Lemmings 3 with shared snapshot
 data. They verify artwork and target geometry, rather than native sequel panel

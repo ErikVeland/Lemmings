@@ -38,17 +38,22 @@ public struct MobileHUDLayout: Equatable, Sendable {
     public var portrait: Portrait? = nil
     public private(set) var speedTiers: [Double] = []
     public private(set) var speedTierFrame = CGRect.zero
+    public static let displayEdgeSpeedInset: CGFloat = 6
 
-    public func addingSpeedTiers(_ tiers: [Double]) -> Self {
+    public func addingSpeedTiers(_ tiers: [Double], atDisplayEdge: Bool = false) -> Self {
         guard let portrait, !tiers.isEmpty, speedTierFrame.isEmpty else { return self }
         let map = portrait.minimap
         let cell: CGFloat = 44
+        let trailingInset = atDisplayEdge ? Self.displayEdgeSpeedInset : 0
         let stripWidth = CGFloat(tiers.count) * cell
-        let fitsStrip = interface.safeFrame.width >= 700 && map.width - stripWidth - 4 >= max(220, map.width / 2)
+        let available = map.width - trailingInset - 4
+        let fitsStrip = interface.safeFrame.width >= 700 && available - stripWidth >= max(220, map.width / 2)
         let width: CGFloat = fitsStrip ? stripWidth : 64
-        let mapWidth = map.width - width - 4
+        let mapWidth = available - width
         guard map.height >= cell, mapWidth >= 120 else { return self }
-        let frame = CGRect(x: map.maxX - width, y: floor(map.midY - cell / 2), width: width, height: cell)
+        let height = atDisplayEdge ? map.height : cell
+        let top = atDisplayEdge ? map.minY : floor(map.midY - height / 2)
+        let frame = CGRect(x: map.maxX - trailingInset - width, y: top, width: width, height: height)
         let region = MobileRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height)
         guard !reservedRegions.contains(where: { $0.frame.intersects(region) }),
               !interface.controlFrames.contains(where: { $0.intersects(region) }) else { return self }
@@ -107,7 +112,7 @@ public struct MobileHUDLayout: Equatable, Sendable {
                 reservedRegions: reservedRegions)
         } ?? makeTouchLayout(container: container, safeArea: deckSafeArea, hasRate: hasRate,
             skillCount: skillCount, reservedRegions: reservedRegions, supportsRewind: supportsRewind,
-            hasPlayer: hasPlayer, engineIdentifier: engineIdentifier, compactOuterDeck: fillsDisplayWidth)
+            hasPlayer: hasPlayer, engineIdentifier: engineIdentifier, compactOuterDeck: fillsDisplayWidth, television: television)
         if fillsDisplayWidth, layout.interface.controlsPlacement != .trailingRail {
             // A rotated front camera can sit at the bottom. Keep the entire fixed deck
             // above it rather than dropping the occlusion or reshaping individual skills.
@@ -123,10 +128,11 @@ public struct MobileHUDLayout: Equatable, Sendable {
                     bottom: max(0, container.height - clear.maxY), right: max(0, container.width - clear.maxX))
                 layout = makeTouchLayout(container: container, safeArea: clearance, hasRate: hasRate,
                     skillCount: skillCount, reservedRegions: reservedRegions, supportsRewind: supportsRewind,
-                    hasPlayer: hasPlayer, engineIdentifier: engineIdentifier, compactOuterDeck: fillsDisplayWidth)
+                    hasPlayer: hasPlayer, engineIdentifier: engineIdentifier, compactOuterDeck: fillsDisplayWidth, television: television)
             }
         }
-        layout = topStatusLayout(layout, television: television)
+        layout.television = television
+        layout = topStatusLayout(layout)
         layout = duoTabletLayout(layout)
         layout = joiningControls(layout, hasRate: hasRate, skillCount: max(0, skillCount), avoiding: systemRegions)
         if fillsDisplayWidth {
@@ -171,7 +177,7 @@ public struct MobileHUDLayout: Equatable, Sendable {
         let hasRate = layout.panel?.style == .classic
         let skillCount = hasRate ? 8 : 5
         let adaptive = landscapeLayout(base: original, hasRate: hasRate, skillCount: skillCount,
-            supportsRewind: layout.supportsRewind, reservedRegions: layout.reservedRegions)
+            supportsRewind: layout.supportsRewind, reservedRegions: layout.reservedRegions, television: layout.television)
         guard let portrait = adaptive.portrait else { return layout }
         let shift = max(0, original.playfieldFrame.maxY - portrait.minimap.minY)
         guard portrait.skills.height - shift >= 44 else { return layout }
@@ -289,7 +295,7 @@ public struct MobileHUDLayout: Equatable, Sendable {
     }
 
     /// One broadcast-style row above gameplay, shared by all mobile engines.
-    private static func topStatusLayout(_ layout: MobileHUDLayout, television: Bool) -> MobileHUDLayout {
+    private static func topStatusLayout(_ layout: MobileHUDLayout) -> MobileHUDLayout {
         let original = layout.interface
         guard !original.controlFrames.isEmpty else { return layout }
         if original.controlsPlacement == .trailingRail { return layout }
@@ -313,7 +319,7 @@ public struct MobileHUDLayout: Equatable, Sendable {
         return MobileHUDLayout(portrait: layout.portrait, interface: interface, panel: layout.panel,
             compactScale: layout.compactScale, speedArrows: layout.speedArrows,
             reservedRegions: layout.reservedRegions, supportsRewind: layout.supportsRewind,
-            isDiorama: layout.isDiorama, television: television)
+            isDiorama: layout.isDiorama, television: layout.television)
     }
 
     /// Use the system's vertical navigation space without narrowing the gameplay safe area.
@@ -387,7 +393,7 @@ public struct MobileHUDLayout: Equatable, Sendable {
 
     private static func makeTouchLayout(container: MobileSize, safeArea: MobileInsets, hasRate: Bool, skillCount: Int,
                                        reservedRegions: [MobileReservedRegion], supportsRewind: Bool,
-                                       hasPlayer: Bool, engineIdentifier: String, compactOuterDeck: Bool) -> MobileHUDLayout {
+                                       hasPlayer: Bool, engineIdentifier: String, compactOuterDeck: Bool, television: Bool) -> MobileHUDLayout {
         let controlCount = (hasRate ? 2 : 0) + max(0, skillCount) + (supportsRewind ? 7 : 5)
         let base = MobileLayoutEngine.make(container: container, safeArea: safeArea, controlCount: 0)
         let safe = base.safeFrame
@@ -407,7 +413,7 @@ public struct MobileHUDLayout: Equatable, Sendable {
         }
         if base.orientation == .landscape, safe.width >= 400, safe.height >= 222 {
             let landscape = landscapeLayout(base: base, hasRate: hasRate, skillCount: max(0, skillCount),
-                                            supportsRewind: supportsRewind, reservedRegions: reservedRegions)
+                                            supportsRewind: supportsRewind, reservedRegions: reservedRegions, television: television)
             if let skills = landscape.portrait,
                (safe.height < 308 || skillCount > 8 || skills.skillContentWidth <= skills.skills.width + 0.001),
                portraitControlsFit(landscape, avoiding: reservedRegions) { return landscape }
@@ -760,32 +766,32 @@ public struct MobileHUDLayout: Equatable, Sendable {
 
     /// Landscape puts skills and the main controls in one row to preserve playfield height.
     private static func landscapeLayout(base: MobileInterfaceLayout, hasRate: Bool, skillCount: Int,
-                                        supportsRewind: Bool, reservedRegions: [MobileReservedRegion]) -> MobileHUDLayout {
+                                        supportsRewind: Bool, reservedRegions: [MobileReservedRegion], television: Bool) -> MobileHUDLayout {
         let safe = base.safeFrame
         let height: CGFloat = min(80, max(44, safe.height - 178))
-        let gap: CGFloat = 0, groupGap: CGFloat = 0
+        let groupGap: CGFloat = television ? 10 : 0
         let rowY = safe.maxY - height
-        let navigationY = rowY - gap - 44
+        let navigationY = rowY - groupGap - 44
         let buttonWidth = min(64, max(44, floor(safe.width * 0.08)))
         let speedWidth = max(72, buttonWidth + 20)
         let rateWidth: CGFloat = hasRate ? 116 : 0
-        let transportWidth = rateWidth + speedWidth + 2 * buttonWidth + groupGap
+        let transportWidth = rateWidth + speedWidth + 2 * buttonWidth
         let transportX = safe.maxX - transportWidth
         let skillBankWidth = transportX - safe.minX - groupGap
-        let skillWidth = max(44, (skillBankWidth - gap * CGFloat(max(0, skillCount - 1))) / CGFloat(max(1, skillCount)))
+        let skillWidth = max(44, skillBankWidth / CGFloat(max(1, skillCount)))
         let skills = (0..<skillCount).map { index in
-            MobileRect(x: safe.minX + CGFloat(index) * (skillWidth + gap), y: rowY,
+            MobileRect(x: safe.minX + CGFloat(index) * skillWidth, y: rowY,
                        width: skillWidth, height: height)
         }
         let nuke = MobileRect(x: transportX, y: rowY, width: buttonWidth, height: height)
-        let rateX = nuke.maxX + groupGap
+        let rateX = nuke.maxX
         let speed = MobileRect(x: rateX + rateWidth, y: rowY, width: speedWidth, height: height)
         let pause = MobileRect(x: speed.maxX, y: rowY, width: safe.maxX - speed.maxX, height: height)
         let navigationCount = supportsRewind ? 3 : 1
         func navigation(_ index: Int) -> MobileRect {
-            MobileRect(x: safe.minX + CGFloat(index) * (44 + gap), y: navigationY, width: 44, height: 44)
+            MobileRect(x: safe.minX + CGFloat(index) * 44, y: navigationY, width: 44, height: 44)
         }
-        let navigationWidth = CGFloat(navigationCount) * (44 + gap) - gap
+        let navigationWidth = CGFloat(navigationCount) * 44
         let map = CGRect(x: safe.minX + navigationWidth + groupGap, y: navigationY,
                          width: safe.width - navigationWidth - groupGap, height: 44)
         let menu = MobileRect(x: safe.maxX - 44, y: safe.minY, width: 44, height: 44)
@@ -805,7 +811,7 @@ public struct MobileHUDLayout: Equatable, Sendable {
             controlFrames: frames)
         return MobileHUDLayout(portrait: Portrait(
             skills: CGRect(x: safe.minX, y: rowY, width: skillBankWidth, height: height),
-            skillContentWidth: CGFloat(skillCount) * (skillWidth + gap) - (skillCount > 0 ? gap : 0),
+            skillContentWidth: CGFloat(skillCount) * skillWidth,
             rateValue: hasRate ? CGRect(x: rateX + 44, y: rowY, width: 28, height: height) : nil,
             minimap: map), interface: interface, panel: nil, compactScale: 2, speedArrows: [],
             reservedRegions: reservedRegions, supportsRewind: supportsRewind, isDiorama: false)

@@ -943,14 +943,15 @@ public final class Lemmings3MobileSession: MobileGameSession {
         }
         return SkillRejectionFeedback.lemmings3(action, lemming: lemming,
             onSolidGround: runtime.isSolid(lemming.x, lemming.y),
-            direction: lemming.direction > 0 ? .right : .left)
+            direction: lemming.direction > 0 ? .right : .left, levelEnded: runtime.isComplete)
     }
 
     public func toolUseRejection(to target: Int, direction: Lemmings3Runtime.Direction) -> String? {
         guard let lemming = runtime.lemmings.first(where: { $0.id == target && $0.active }),
               !runtime.canUseTool(lemming, direction: direction) else { return nil }
         return SkillRejectionFeedback.lemmings3(.use, lemming: lemming,
-            onSolidGround: runtime.isSolid(lemming.x, lemming.y), direction: direction)
+            onSolidGround: runtime.isSolid(lemming.x, lemming.y), direction: direction,
+            levelEnded: runtime.isComplete)
     }
 
     @discardableResult
@@ -1483,14 +1484,9 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         let skill = controls[control]
         var probe = simulation
         guard case let .rejected(_, _, reason) = probe.assign(skill: skill, to: target) else { return nil }
-        let action = simulation.lemmings.first { $0.id == target }?.action
-        let miningState: SkillRejectionFeedback.MiningState? = switch action {
-        case .mining: .mining
-        case .falling: .falling
-        default: nil
-        }
-        return SkillRejectionFeedback.neoLemmix(reason, skill: skill.rawValue,
-            miningState: miningState)
+        let lemming = simulation.lemmings.first { $0.id == target }
+        let action = lemming?.portalWarpFrame == nil ? lemming?.action.rawValue : "teleporting"
+        return SkillRejectionFeedback.neoLemmix(reason, skill: skill.rawValue, action: action)
     }
 
     @discardableResult

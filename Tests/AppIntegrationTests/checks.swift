@@ -8509,10 +8509,17 @@ extension AppDelegate {
     result.finishCelebration()
     let bitmap = result.bitmapImageRepForCachingDisplay(in: result.bounds)!
     result.cacheDisplay(in: result.bounds, to: bitmap)
-    try bitmap.representation(using: .png, properties: [:])!.write(to: folder.appendingPathComponent("result-saved.png"))
     let resultControls = result.accessibilityChildren()?.compactMap { $0 as? GameAccessibleElement } ?? []
-    guard let bookmark = resultControls.first(where: { $0.accessibilityLabel() == "Unfavourite" }) else {
-      throw IntegrationFailure(message: "The result omitted its saved bookmark")
+    guard let details = resultControls.first(where: {
+      $0.accessibilityRole() == .button && $0.accessibilityLabel() == L10n.text("Details")
+    }), details.accessibilityPerformPress(), result.mode == .resultReview else {
+      throw IntegrationFailure(message: "The result did not open Details")
+    }
+    result.cacheDisplay(in: result.bounds, to: bitmap)
+    try bitmap.representation(using: .png, properties: [:])!.write(to: folder.appendingPathComponent("result-saved.png"))
+    let detailControls = result.accessibilityChildren()?.compactMap { $0 as? GameAccessibleElement } ?? []
+    guard let bookmark = detailControls.first(where: { $0.accessibilityLabel() == L10n.text("Remove favourite") }) else {
+      throw IntegrationFailure(message: "Result Details omitted its saved bookmark")
     }
     try check(bookmark.accessibilityPerformPress() && !LevelCollections.isFavourite(examples[0], profileID: profile)
       && guestStore.favourites.isEmpty, "A result bookmark changed the queued player's collection")
@@ -8539,11 +8546,100 @@ extension AppDelegate {
     }
     GameScreen.shared.dismissAll()
     returnToLibrary()
+    showHomePlay(false)
     renderScreen()
-    try check(playfield.accessibilityChildren()?.compactMap { $0 as? GameAccessibleElement }
-      .contains { $0.accessibilityLabel() == L10n.text("Playlists") && $0.accessibilityRole() == .button } == true,
-      "Home omitted the Collections / Playlists footer")
     print("PASS four-engine collection identities, personal storage, recent order/limit, stale-writer protection, backup recovery, scaled renders and input targets")
+
+    preparedLevelBrowserDiscovery = discovery
+    func pressHomeButton(_ title: String) throws {
+      window.contentView?.layoutSubtreeIfNeeded()
+      if let bitmap = playfield.bitmapImageRepForCachingDisplay(in: playfield.bounds) {
+        playfield.cacheDisplay(in: playfield.bounds, to: bitmap)
+      }
+      let controls = playfield.accessibilityChildren()?.compactMap { $0 as? GameAccessibleElement } ?? []
+      let button = controls.first {
+        $0.accessibilityRole() == .button && $0.accessibilityLabel()?.caseInsensitiveCompare(title) == .orderedSame
+      }
+      try check(button?.accessibilityPerformPress() == true, "The library could not open \(title)")
+    }
+    try pressHomeButton(L10n.text("Play"))
+    try pressHomeButton(L10n.text("Collections"))
+    guard let hub = GameScreen.shared.controllerPage(in: window),
+          let playlists = descendants(hub).compactMap({ $0 as? NSButton }).first(where: { $0.title == "Playlists" }) else {
+      throw IntegrationFailure(message: "Collections did not expose Playlists")
+    }
+    if let issue = CreatorSpotlight.published().last {
+      guard let spotlight = descendants(hub).compactMap({ $0 as? NSButton }).first(where: { $0.title == "Creator Spotlight" }) else {
+        throw IntegrationFailure(message: "Collections did not expose Creator Spotlight")
+      }
+      spotlight.performClick(nil)
+      guard let archive = GameScreen.shared.controllerPage(in: window), archive !== hub,
+            let issueButton = descendants(archive).compactMap({ $0 as? NSButton }).first(where: { $0.title == issue.title }) else {
+        throw IntegrationFailure(message: "Creator Spotlight did not open its archive")
+      }
+      try capture("creator-spotlight-archive")
+      issueButton.performClick(nil)
+      for _ in 0..<1_500 where GameScreen.shared.controllerPage(in: window) === archive {
+        try await Task.sleep(nanoseconds: 10_000_000)
+      }
+      guard let issuePage = GameScreen.shared.controllerPage(in: window), issuePage !== archive,
+            let carousel = descendants(issuePage).compactMap({ $0 as? LevelCoverFlowView }).first,
+            let play = descendants(issuePage).compactMap({ $0 as? NSButton }).first(where: { $0.title == "Play" }) else {
+        throw IntegrationFailure(message: "The spotlight did not open a playable collection. Installed: \(issue.levels.map { levelBrowserFanPacks[$0.identity.packID] != nil }). Resolved: \(issue.levels.map { playlistSourceRevision(for: $0.identity) == $0.archiveSHA256 }).")
+      }
+      for (index, level) in issue.levels.enumerated() {
+        carousel.selectItem(at: index)
+        let source = levelCatalogue.resolve(level.identity)?.packName
+        try check(carousel.selectedIndex == index && play.isEnabled
+          && source.map { carousel.selectedItem?.subtitle.contains($0) == true } == true,
+          "A spotlight level lost its original pack credit or its Play target")
+      }
+      try capture("creator-spotlight-level")
+      GameScreen.shared.dismiss(issuePage)
+      GameScreen.shared.dismiss(archive)
+    }
+    playlists.performClick(nil)
+    for _ in 0..<500 where playlistLibraryPage == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+    guard let library = playlistLibraryPage,
+          let carousel = descendants(library).compactMap({ $0 as? LevelCoverFlowView }).first,
+          let route = StarterPlaylistCatalogue.routes.first(where: { $0.key == "first-shift" }),
+          let holiday = StarterPlaylistCatalogue.routes.first(where: { $0.key == "holiday-fun" }) else {
+      throw IntegrationFailure(message: "Playlists did not show the starter routes")
+    }
+    try check(carousel.selectedItem?.title == route.title, "A fresh playlist library did not lead with a tiny journey")
+    try capture("starter-playlists")
+    while carousel.selectedItem?.title != holiday.title, carousel.moveSelection(1) {}
+    try check(carousel.selectedItem?.title == holiday.title && carousel.selectedItem?.isAvailable == true,
+      "The holiday collection was missing or unavailable with all four releases installed")
+    carousel.startSelectedItem()
+    try capture("holiday-fun")
+    guard let holidayPage = GameScreen.shared.controllerPage(in: window), holidayPage !== library,
+          let holidayLevels = descendants(holidayPage).compactMap({ $0 as? LevelCoverFlowView }).first else {
+      throw IntegrationFailure(message: "Holiday Fun did not open its level list")
+    }
+    holidayLevels.selectItem(at: 39)
+    try check(holidayLevels.selectedIndex == 39, "Holiday Fun did not contain all 40 levels")
+    GameScreen.shared.dismiss(holidayPage)
+    carousel.selectItem(at: 0)
+    carousel.startSelectedItem()
+    try capture("tiny-journey")
+    let playlistStorage = try playlistStore()
+    try check(playlistStorage.playlist(id: route.id) == nil, "Browsing a starter route wrote a personal playlist")
+    guard let journeyPage = GameScreen.shared.controllerPage(in: window), journeyPage !== library,
+          let play = descendants(journeyPage).compactMap({ $0 as? NSButton }).first(where: { $0.title == "Play" }) else {
+      throw IntegrationFailure(message: "The tiny journey did not expose Play")
+    }
+    try check(play.isEnabled, "The tiny journey was disabled for a fresh player")
+    play.performClick(nil)
+    for _ in 0..<500 where sequencePlayingIdentity == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+    let reopened = try LevelPlaylistStore(file: playlistStorage.file)
+    try check(reopened.activeRun?.source == .playlist(route.id) && reopened.activeRun?.pool.id == route.poolID
+      && reopened.activeRun?.entries.map(\.identity) == route.identities
+      && sequencePlayingIdentity == route.identities.first, "The tiny journey failed to launch or reopen its original queue")
+    try reopened.setActiveRun(nil)
+    playlistStoreCache = (ArcadeStore.shared.records.activeProfileID, reopened)
+    returnToLibrary()
+    print("PASS starter library, holiday collection, tiny journey launch and saved queue reopen")
   }
 }
 

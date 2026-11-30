@@ -10,6 +10,7 @@ import UIKit
     override init(frame: CGRect) {
         super.init(frame: frame)
         isOpaque = false
+        contentMode = .redraw
         for (index, title) in [L10n.text("Previous move"), L10n.text("Next move")].enumerated() {
             let button = MobileFocusButton(type: .custom)
             button.accessibilityLabel = GamePresentationText.display(title)

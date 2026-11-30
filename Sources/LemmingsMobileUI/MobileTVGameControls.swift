@@ -18,7 +18,9 @@ extension MobileGameViewController {
     /// Gameplay owns controller buttons. Menus and the L3 picker use native focus.
     func updateTVInputRouting() {
         let usesUIKit = !overlay.isHidden || isChoosingToolDirection || !lifecycle.isForeground
-            || lifecycle.isInterrupted || !gameSettings.classic.controllerEnabled || GCController.controllers().isEmpty
+            || lifecycle.isInterrupted || !GCController.controllers().contains {
+                $0.microGamepad != nil || ($0.extendedGamepad != nil && gameSettings.classic.controllerEnabled)
+            }
         if controllerUserInteractionEnabled != usesUIKit {
             if usesUIKit { inputAdapter.reset() }
             controllerUserInteractionEnabled = usesUIKit
@@ -38,6 +40,7 @@ extension MobileGameViewController {
         let snapshot = session.snapshot
         var commands: [(String, () -> Void)] = [
             (L10n.text("BACK"), { [weak self] in self?.pausePlay(showControls: true) }),
+            (L10n.text("SKILLS"), { [weak self] in self?.showTVSkills() }),
             (L10n.text("OVERVIEW"), { [weak self] in
                 self?.showOverlay(title: L10n.text("PAUSED"), actions: [
                     (L10n.text("BACK"), { [weak self] in self?.showTVControls() }),
@@ -45,7 +48,6 @@ extension MobileGameViewController {
             }),
             (L10n.text("SETTINGS"), { [weak self] in self?.showInGameSettings() }),
             (L10n.text("CONTROLS HELP"), { [weak self] in self?.onControlsHelp?() }),
-            (L10n.text("SKILLS"), { [weak self] in self?.showTVSkills() }),
             (L10n.text("CAMERA"), { [weak self] in self?.showTVCamera() }),
             (L10n.text("NEXT LEMMING"), { [weak self] in self?.tvCommand(.focusUnassigned(1), stayInPlay: true) }),
             (L10n.text("PREVIOUS LEMMING"), { [weak self] in self?.tvCommand(.focusUnassigned(-1), stayInPlay: true) }),

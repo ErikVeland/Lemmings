@@ -44,9 +44,21 @@ extension MenuAudit {
         for (pose, size, tv) in poses {
             for interface in ClassicInterfaceSize.allCases {
                 for available in [true] {
-                    // Donate lives with the other About actions in Settings.
                     var page = MobileSettingsArt.groups(television: tv)
-                    page.footer += MobileSettingsArt.aboutActions
+                    if tv {
+                        page = MobileInformationArt.about(version: "2.4")
+                        var home = MobileHomeArt.page(continueAction: nil, initials: "")
+                        home.footer.append(.init("about", L10n.text("About")))
+                        let homeScale = TVMenuPresentation.homeScale(2, page: home, width: size.width, height: size.height)
+                        let homeLayout = TVMenuPresentation.homeLayout(home, width: size.width / homeScale,
+                                                                        height: size.height / homeScale)
+                        guard let about = homeLayout.targets.first(where: { $0.action.id == "about" }),
+                              homeLayout.action(at: CGPoint(x: about.frame.midX, y: about.frame.midY)) == "about",
+                              page.rows.map(\.id) == ["whatsNew", "donate"], page.backAction?.id == "home"
+                        else { throw invalidTargets(line: #line) }
+                    } else {
+                        page.footer += MobileSettingsArt.aboutActions
+                    }
                     let scale = MobileSettingsArt.interfaceScale(interface, width: size.width, television: tv)
                     let viewport = CGSize(width: size.width / scale, height: size.height / scale)
                     let layout = GameFrontEnd.layout(page, width: viewport.width, minimumHeight: viewport.height)
@@ -95,5 +107,48 @@ extension MenuAudit {
             }
         }
         print("PASS: \(captures) donation renders; enabled secondary Home action, compact scrolling, target geometry, TV layout and QR decoding. Windowless and muted.")
+    }
+}
+
+extension MenuAudit {
+    @MainActor static func checkSupportPurchases(typography: GameMenuTypography, output: URL) throws {
+        let november = SupportPostcard(date: Date(timeIntervalSince1970: 1_794_000_000))
+        let laterInNovember = SupportPostcard(date: Date(timeIntervalSince1970: 1_795_000_000))
+        let december = SupportPostcard(date: Date(timeIntervalSince1970: 1_797_000_000))
+        guard let card = november.image(),
+              let same = laterInNovember.image(),
+              let next = december.image(),
+              card.dataProvider?.data == same.dataProvider?.data,
+              card.dataProvider?.data != next.dataProvider?.data
+        else { throw invalidTargets(line: #line) }
+
+        let sizes: [(String, CGSize, [CGRect])] = [
+            ("phone", CGSize(width: 390, height: 670), []),
+            ("phone-landscape", CGSize(width: 670, height: 340), []),
+            ("tablet", CGSize(width: 834, height: 1100), []),
+            ("duo", CGSize(width: 760, height: 430), [
+                CGRect(x: 0, y: 0, width: 368, height: 430), CGRect(x: 392, y: 0, width: 368, height: 430)
+            ])
+        ]
+        let states = [(false, false, "offer"), (true, false, "coffee"), (true, true, "postcard")]
+        var count = 0
+        for (pose, size, panes) in sizes {
+            for (earned, subscriber, state) in states {
+                var page = MobileHomeArt.page(continueAction: MobileHomeArt.journeyAction(run: nil), initials: "")
+                page.footer.append(GameSupport.purchaseAction(earned: earned, subscriber: subscriber))
+                let layout = GameFrontEnd.layout(page, width: size.width, minimumHeight: size.height,
+                    boxedHome: size.width > size.height && panes.isEmpty, bookHomePanes: panes)
+                guard let target = layout.targets.first(where: { $0.action.id == "support.open" }),
+                      target.frame.width >= 44, target.frame.height >= 44,
+                      layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == "support.open",
+                      layout.targets.filter({ $0.action.id != "support.open" }).allSatisfy({ !target.frame.intersects($0.frame) })
+                else { throw invalidTargets(line: #line) }
+                let context = try bitmapContext(size: layout.size)
+                GameFrontEnd.draw(page, layout: layout, typography: typography, highlighted: "support.open", in: context)
+                try save(context: context, to: output.appendingPathComponent("support-\(pose)-\(state).png"))
+                count += 1
+            }
+        }
+        print("PASS \(count) supporter Home renders and hit targets, and deterministic month rollover")
     }
 }

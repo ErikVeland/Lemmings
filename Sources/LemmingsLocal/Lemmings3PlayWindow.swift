@@ -1088,7 +1088,21 @@ import NxlvKit
         manualDJHandoff.cancel()
         music.setVolume(audioSettings.musicVolume)
         dj.setVolume(audioSettings.musicVolume)
-        guard audioConfigured else { return }
+        let prefix: String
+        switch campaign.tribe {
+        case .classic: prefix = L10n.text("CLASSIC")
+        case .shadow: prefix = L10n.text("SHADOW")
+        case .egyptian: prefix = L10n.text("EGYPT")
+        }
+        let tracks = music.library.filter { $0.lastPathComponent.uppercased().hasPrefix(prefix) }
+        let assigned = tracks.isEmpty ? nil : tracks[campaign.index % tracks.count]
+        if dj.startDownloadedTrack(attempt: arcadeRunID, matching: assigned.map {
+            "lemmings3." + $0.deletingPathExtension().lastPathComponent.lowercased()
+        }, enabled: audioSettings.music != .silent && !userPausedMusic && audioSettings.musicVolume > 0) {
+            dj.setCelebrationAlternates(audioSettings.djIncludesOtherSoundtracks)
+            music.stop()
+            return
+        }
         if LixSoundtrack.isSelected(audioSettings.music, storeEdition: AppDistribution.isStore,
             gameMusicAvailable: !music.library.isEmpty) {
             music.stop()
@@ -1097,15 +1111,7 @@ import NxlvKit
                 preferRemixes: audioSettings.music != .remix(name: "Lix"))
             return
         }
-        let prefix: String
-        switch campaign.tribe {
-        case .classic: prefix = L10n.text("CLASSIC")
-        case .shadow: prefix = L10n.text("SHADOW")
-        case .egyptian: prefix = L10n.text("EGYPT")
-        }
-        let tracks = music.library.filter { $0.lastPathComponent.uppercased().hasPrefix(prefix) }
-        guard !tracks.isEmpty else { return }
-        let url = tracks[campaign.index % tracks.count]
+        guard let url = assigned else { return }
         if audioSettings.music == .adaptiveDJ {
             let musicRoot = GameResources.directory("Music") ?? url.deletingLastPathComponent().deletingLastPathComponent()
             dj.load(soundtracks: SoundtrackPlayer.djSoundtracks(at: musicRoot), catalogueRoot: musicRoot)
@@ -1443,7 +1449,7 @@ import NxlvKit
         } else {
             warningSound.play(.actionRejected, at: GameplaySoundPoint(x: Double(lem.x), y: Double(lem.y)))
             message = SkillRejectionFeedback.lemmings3(action, lemming: lem,
-                onSolidGround: game.isSolid(lem.x, lem.y), direction: direction)
+                onSolidGround: game.isSolid(lem.x, lem.y), direction: direction, levelEnded: game.isComplete)
             canvas.assignmentHighlight.showNotice(message, in: canvas)
         }
         refresh()

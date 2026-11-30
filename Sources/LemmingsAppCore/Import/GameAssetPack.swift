@@ -27,6 +27,14 @@ public actor GameAssetPack {
 
         public var canCancel: Bool { self != .installing }
 
+        public var fraction: Double {
+            switch self {
+            case .downloading(let percent): Double(percent) / 100
+            case .installing: 1
+            case .connecting, .stalledPrimary, .alternateMirror: 0
+            }
+        }
+
         static func transfer(_ received: Int64) -> Self {
             guard received > 0 else { return .connecting }
             return .downloading(max(1, min(99, Int(100 * min(received, GameAssetPack.bytes) / GameAssetPack.bytes))))

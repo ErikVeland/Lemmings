@@ -37,7 +37,7 @@ public enum MobileHomeArt {
     /// Games, saved routes and collections live on Play.
     public static func page(continueAction: GameFrontEnd.Action?, hotSeatTurn: String? = nil,
                             initials: String, nextPlayerIndex: Int? = nil,
-                            subtitle: String = "") -> GameFrontEnd.Page {
+                            subtitle: String = "", showsAbout: Bool = false) -> GameFrontEnd.Page {
         var rows: [GameFrontEnd.Action] = []
         if var action = continueAction {
             action.title = lineBreakProgress(action.title)
@@ -53,7 +53,8 @@ public enum MobileHomeArt {
             for row in rows.indices { rows[row].primary = row == primary }
         }
         var page = GameFrontEnd.Page(title: L10n.text("Lemmings"), subtitle: subtitle, home: true, rows: rows,
-            footer: [.init("settings", L10n.text("Settings"))], homeInitials: initials)
+            footer: (showsAbout ? [MobileAboutArt.action] : []) + [.init("settings", L10n.text("Settings"))],
+            homeInitials: initials)
         page.homeNextPlayerIndex = nextPlayerIndex
         return page
     }

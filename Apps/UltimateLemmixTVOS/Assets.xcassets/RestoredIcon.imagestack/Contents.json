@@ -1,0 +1,23 @@
+{
+  "info" : {
+    "author" : "academy.glasscode.lemmings.tvos",
+    "version" : 1
+  },
+  "layers" : [
+    {
+      "filename" : "Lemming.imagestacklayer"
+    },
+    {
+      "filename" : "Ultimate.imagestacklayer"
+    },
+    {
+      "filename" : "Lemmings.imagestacklayer"
+    },
+    {
+      "filename" : "Depth.imagestacklayer"
+    },
+    {
+      "filename" : "Background.imagestacklayer"
+    }
+  ]
+}

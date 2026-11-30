@@ -43,7 +43,8 @@ extension MenuAudit {
                 let page = MobileCareerArt.firstPlayer(initials: initials, portrait: 2,
                     status: busy ? "Loading..." : "", busy: busy)
                 let layout = GameFrontEnd.layout(page, width: size.width, minimumHeight: size.height)
-                guard page.backAction == nil, layout.targets.map(\.action.id) == ["playerPortrait", "nameField", "firstPlay"],
+                guard page.backAction == nil, layout.targets.map(\.action.id) == ["playerPortrait", "nameField", "cloudSaves", "firstPlay"],
+                      page.footer.filter(\.primary).map(\.id) == ["firstPlay"],
                       // Identity comes before community: the worldwide total belongs to the consent step.
                       !page.subtitle.contains("123,456"), !page.subtitle.contains("—"), total != -1 else { throw invalidTargets(line: #line) }
                 for target in layout.targets {

@@ -2,6 +2,7 @@
 import AppKit
 import LemmingsAppCore
 import LemmingsAudio
+import LemmingsGameArt
 import NxlvKit
 
 @MainActor final class MusicLibraryWindow: NSObject {
@@ -21,8 +22,7 @@ import NxlvKit
     private var all: GameCheckButton?
     private var summary: GameLabel?
     private var status: GameLabel?
-    private var meter: GameProgressIndicator?
-    private var action: NSButton?
+    private var action: GameActionButton?
     private var cancel: NSButton?
     private var remove: NSButton?
     private var welcome = false
@@ -75,10 +75,6 @@ import NxlvKit
         let summary = GameLabel(labelWithString: "")
         summary.frame = CGRect(x: 0, y: 78, width: 992, height: 30)
         page.body.addSubview(summary); self.summary = summary
-        let meter = GameProgressIndicator(frame: CGRect(x: 0, y: 50, width: 992, height: 16))
-        meter.isIndeterminate = false; meter.minValue = 0; meter.maxValue = 1
-        meter.setAccessibilityLabel(L10n.text("Soundtrack download progress"))
-        page.body.addSubview(meter); self.meter = meter
         let status = GameLabel(labelWithString: "")
         status.frame = CGRect(x: 0, y: 0, width: 992, height: 44); status.cell?.wraps = true
         page.body.addSubview(status); self.status = status
@@ -121,14 +117,16 @@ import NxlvKit
         }
         all?.isEnabled = !busy && !missing.isEmpty
         all?.state = !missing.isEmpty && pending.count == missing.count ? .on : pending.isEmpty ? .off : .mixed
-        summary?.stringValue = busy ? "\(packs.first { $0.id == activePack }?.title ?? L10n.text("Soundtracks"))  \(size(completedBytes + Int64(progress * Double(packs.first { $0.id == activePack }?.bytes ?? 0)))) / \(size(queueBytes))"
+        let current = packs.first { $0.id == activePack }
+        let received = completedBytes + Int64(progress * Double(current?.bytes ?? 0))
+        summary?.stringValue = busy ? "\(current?.title ?? L10n.text("Soundtracks"))  \(size(received)) / \(size(queueBytes))"
             : missing.isEmpty ? L10n.text("All soundtracks installed") : L10n.text("\(pending.count) libraries selected    \(size(pending.reduce(0) { $0 + $1.bytes }))")
-        action?.title = busy ? L10n.text("Downloading") : failure == nil ? L10n.text("Download") : L10n.text("Retry")
+        if !busy { action?.title = failure == nil ? L10n.text("Download") : L10n.text("Retry") }
+        action?.downloadProgress = busy && queueBytes > 0
+            ? GameButtonProgress(Double(received) / Double(queueBytes), label: L10n.text("Downloading")) : nil
         action?.isEnabled = !busy && !pending.isEmpty
         cancel?.isHidden = !busy
         remove?.isHidden = busy || !packs.contains { !bundled($0) && MusicLibrary.isInstalled($0, in: directory) }
-        meter?.isHidden = !busy
-        meter?.doubleValue = queueBytes > 0 ? Double(completedBytes + Int64(progress * Double(packs.first { $0.id == activePack }?.bytes ?? 0))) / Double(queueBytes) : 0
         status?.stringValue = failure ?? (busy && progress >= 1 ? L10n.text("Verifying") : "")
         if welcome { page?.backTitle = busy || missing.isEmpty ? L10n.text("Continue") : L10n.text("Not now") }
         page?.needsDisplay = true
@@ -153,7 +151,7 @@ import NxlvKit
                         }
                     }
                     self.completedBytes += pack.bytes; self.selected.remove(pack.id)
-                    NotificationCenter.default.post(name: MusicLibrary.changed, object: nil)
+                    MusicLibrary.didInstall(pack, in: self.directory, highlight: queue.count == 1 && !Task.isCancelled)
                 }
                 if requestedAll && self.downloadable.isEmpty {
                     AnonymousTelemetry.shared.soundtrackAllDownloaded()

@@ -1,14 +1,6 @@
 #if os(macOS) || os(iOS)
 import Foundation
 @preconcurrency import GameKit
-#if os(iOS)
-import UIKit
-public typealias GameProgressAuthenticationController = UIViewController
-#else
-import AppKit
-public typealias GameProgressAuthenticationController = NSViewController
-#endif
-
 // GameKit's read-only saved-game handles cross its callback queue once. All
 // access to these handles, including loadData, stays on the main actor.
 private struct SavedGameHandles: @unchecked Sendable { let games: [GKSavedGame] }
@@ -41,17 +33,13 @@ private struct SavedGameHandles: @unchecked Sendable { let games: [GKSavedGame] 
             object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in self?.versions.removeAll(); self?.conflicts.removeAll(); self?.onChange?() }
             }
-        GKLocalPlayer.local.authenticateHandler = { [weak self] controller, _ in
-            Task { @MainActor in
-                if let controller { present(controller) }
-                else {
-                    if self?.isAuthenticating == true {
-                        self?.isAuthenticating = false
-                        self?.onAuthenticationChange?(false)
-                    }
-                    self?.onChange?()
-                }
+        AppleGameCenterAuthentication.shared.start(present: present) { [weak self] in
+            guard let self else { return }
+            if isAuthenticating {
+                isAuthenticating = false
+                onAuthenticationChange?(false)
             }
+            onChange?()
         }
         onChange?()
     }

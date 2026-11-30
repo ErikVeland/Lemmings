@@ -370,7 +370,6 @@
 "Bricks cannot build straight down." = "Mit Ziegeln kann man nicht gerade nach unten bauen.";
 "Bring {0} more home to match your best." = "Rette noch {0}, um deinen Bestwert einzustellen.";
 "Bronze" = "Bronze";
-"Browse credits, contributors and version history on every platform." = "Sieh dir Credits, Mitwirkende und den Versionsverlauf auf allen Plattformen an.";
 "Browse levels" = "Level durchsuchen";
 "Builder" = "Baumeister";
 "Built {0}" = "{0} gebaut";
@@ -379,6 +378,7 @@
 "Button" = "Taste";
 "Button mapping" = "Tastenbelegung";
 "Buttons" = "Tasten";
+"Buy a coffee · {0}" = "Kaffee kaufen · {0}";
 "Buy me a coffee" = "Spendier mir einen Kaffee";
 "By the power of the reunited Talisman" = "Durch die Kraft des wiedervereinten Talismans";
 "C" = "C";
@@ -446,6 +446,7 @@
 "Centre goal" = "Ziel zentrieren";
 "Centre on entrance" = "Auf Eingang zentrieren";
 "Centre on exit" = "Auf Ausgang zentrieren";
+"Challenge a Friend" = "Freunde herausfordern";
 "Challenging" = "Anspruchsvoll";
 "Change Hot Seat players?" = "Hot-Seat-Spieler wechseln?";
 "Change artwork every level" = "Artwork in jedem Level wechseln";
@@ -644,6 +645,7 @@
 "Connecting to Game Center..." = "Verbindung mit Game Center wird hergestellt…";
 "Connecting..." = "Verbindung wird hergestellt …";
 "Consequentialist optimisation with a strong rescue outcome." = "Konsequentialistische Optimierung mit hoher Rettungszahl.";
+"Contacting the App Store…" = "Verbindung zum App Store…";
 "Contests & community" = "Wettbewerbe & Community";
 "Continue" = "Weiter";
 "Continue journey" = "Reise fortsetzen";
@@ -690,6 +692,7 @@
 "Create" = "Erstellen";
 "Create / View" = "Erstellen / Anzeigen";
 "Create profile" = "Profil erstellen";
+"Creator Spotlight" = "Im Fokus: Levelautoren";
 "Crisp retina-class 2× graphics, high-res fonts, Mac UI panel, and festive Xmas sprites." = "Klare 2×-Retina-Grafik, hochauflösende Schrift, Mac-Bedienfeld und festliche Weihnachtssprites.";
 "Cross / A" = "Kreuz / A";
 "Crowd spacing" = "Abstand der Gruppe";
@@ -780,12 +783,12 @@
 "Down-left" = "Unten links";
 "Down-right" = "Unten rechts";
 "Download" = "Herunterladen";
+"Download All" = "Alles herunterladen";
 "Download game assets" = "Spieldaten herunterladen";
 "Download hasn’t started" = "Der Download hat noch nicht begonnen";
 "Download or remove optional soundtrack libraries." = "Optionale Soundtrack-Bibliotheken laden oder entfernen.";
 "Download soundtracks" = "Soundtracks laden";
 "Downloading" = "Wird geladen";
-"Downloading..." = "Wird geladen …";
 "Drag the map to move the view." = "Ziehe die Karte, um die Ansicht zu verschieben.";
 "Drop" = "Ablegen";
 "Drop tool" = "Werkzeug ablegen";
@@ -848,6 +851,7 @@
 "End run?" = "Lauf beenden?";
 "End this run?" = "Diesen Lauf beenden?";
 "Ending" = "Ende";
+"Ends {0}" = "Endet am {0}";
 "Enjoys being asked about the weather." = "Wird gern nach dem Wetter gefragt.";
 "Enjoys its present condition." = "Mag den gegenwärtigen Zustand.";
 "Enjoys the rain." = "Mag den Regen.";
@@ -951,12 +955,12 @@
 "Features 5 exclusive Sunsoft Special levels and custom Hiroyuki Masuno SPC soundtrack." = "Enthält fünf exklusive Sunsoft-Special-Level und einen eigens erstellten SPC-Soundtrack von Hiroyuki Masuno.";
 "Features 60 exclusive levels (Presenter rating 1–30 + bonus levels) and Matt Furniss FM tracks." = "Enthält 60 exklusive Level (Präsentator-Wertung 1–30 plus Bonuslevel) und FM-Titel von Matt Furniss.";
 "Features arcade single-player stages, 2-Player Co-Op mode, countdown timers, and high-score screens." = "Enthält Arcade-Einzelspieler-Level, einen Koop-Modus für zwei Spieler, Countdown-Timer und Bestenlisten.";
-"Feel nukes, bridge warnings and selected impacts on supported devices and controllers." = "Spüre Sprengungen, Warnungen beim Brückenbau und bestimmte Aufpralle auf unterstützten Geräten und Controllern.";
 "Feels less temporary." = "Kommt sich weniger vorläufig vor.";
 "Feels suitably equipped." = "Fühlt sich angemessen ausgestattet.";
 "Felt briefly famous." = "Kam sich kurz berühmt vor.";
 "Fencer" = "Fechter";
 "Festive Season" = "Festtage";
+"Fewest skills" = "Wenigste Fähigkeiten";
 "File" = "Datei";
 "Filler" = "Füller";
 "Find a better way" = "Finde einen besseren Weg";
@@ -986,6 +990,7 @@
 "Frame {0} at byte {1} declares a size of zero." = "Frame {0} bei Byte {1} gibt die Grösse 0 an.";
 "Frame {0} at byte {1} declares {2} bytes, but only {3} remain." = "Frame {0} bei Byte {1} gibt {2} Byte an, aber nur {3} sind übrig.";
 "Frame {0} holds chunk type {1}, which this reader does not handle." = "Frame {0} enthält Chunktyp {1}, den dieser Reader nicht verarbeitet.";
+"Friends rank: #{0}" = "Freundesrang: #{0}";
 "Friends remain broadly supportive." = "Der Freundeskreis bleibt im Großen und Ganzen dafür.";
 "From L2 menu: practice / tribe map / introduction" = "Im L2-Menü: Übung / Stammeskarte / Einleitung";
 "Full" = "Vollständig";
@@ -1041,6 +1046,7 @@
 "Genesis Title Screen" = "Genesis Title Screen";
 "Genesis Tricky Theme" = "Genesis Tricky Theme";
 "Get BYO bundle" = "BYO-Paket laden";
+"Get a new menu postcard each month. The subscription renews until you cancel." = "Du erhältst jeden Monat eine neue Postkarte im Menü. Das Abo verlängert sich, bis du es kündigst.";
 "Get settled. The game waits until you choose Ready." = "Mach es dir bequem. Das Spiel wartet, bis du „Bereit“ wählst.";
 "Ghost solution" = "Geisterlösung";
 "Ghosts off" = "Geister aus";
@@ -1137,7 +1143,6 @@
 "Holiday Lemmings" = "Holiday Lemmings";
 "Holiday Lemmings 1993" = "Holiday Lemmings 1993";
 "Holiday Lemmings 1994" = "Holiday Lemmings 1994";
-"Home and Play" = "Start und Spielen";
 "Home {0}/{1}" = "Gerettet {0}/{1}";
 "Hopper" = "Hüpfer";
 "Host" = "Host";
@@ -1170,7 +1175,6 @@
 "Import Lemmings 2 data" = "Lemmings-2-Daten importieren";
 "Import NeoLemmix data" = "NeoLemmix-Daten importieren";
 "Import files" = "Dateien importieren";
-"Import missing game data before opening a level. Downloads can continue in the background on iPhone and iPad." = "Importiere fehlende Spieldaten, bevor du ein Level öffnest. Downloads können auf iPhone und iPad im Hintergrund weiterlaufen.";
 "Import owned games" = "Eigene Spiele importieren";
 "Import the resource folder again." = "Importiere den Ressourcenordner erneut.";
 "Import your own Classic files to use original artwork." = "Importiere deine eigenen Classic-Dateien, um die Originalgrafik zu verwenden.";
@@ -1455,6 +1459,7 @@
 "Leaderboards. This Mac. {0}. {1}" = "Bestenlisten. Dieser Mac. {0}. {1}";
 "Leaderboards. World. {0}. {1}. {2}" = "Bestenlisten. Welt. {0}. {1}. {2}";
 "Leaders: {0}  {1}" = "Spitzengruppe: {0}  {1}";
+"Learn NeoLemmix with 120 puzzles that you can play offline." = "Lerne NeoLemmix mit 120 Rätseln, die du offline spielen kannst.";
 "Learned to cook for someone." = "Lernte, für jemanden zu kochen.";
 "Learning" = "Lernen";
 "Least skills" = "Wenigste Fähigkeiten";
@@ -1606,6 +1611,7 @@
 "Malformed VGASPEC data: {0}" = "Fehlerhafte VGASPEC-Daten: {0}";
 "Manage" = "Verwalten";
 "Manage installed soundtracks" = "Installierte Soundtracks verwalten";
+"Manage subscription" = "Abo verwalten";
 "Manual" = "Manuell";
 "Manual order" = "Manuelle Reihenfolge";
 "Master" = "Master";
@@ -1673,6 +1679,7 @@
 "Monitor" = "Monitor";
 "Monochrome" = "Monochrom";
 "Monochrome 4-Shade LCD 160x144" = "Monochromes 4-Farben-LCD 160×144";
+"Monthly postcard" = "Monatliche Postkarte";
 "Moral surplus" = "Moralischer Überschuss";
 "More" = "Mehr";
 "More  {0}/{1}  ›" = "Mehr  {0}/{1}  ›";
@@ -1742,6 +1749,7 @@
 "NeoLemmix progress could not be saved: {0}" = "NeoLemmix-Fortschritt konnte nicht gespeichert werden: {0}";
 "NeoLemmix styles for {0} are incomplete." = "NeoLemmix-Stile für {0} sind unvollständig.";
 "NeoLemmix styles needed" = "NeoLemmix-Stile erforderlich";
+"Neutral and zombie lemmings cannot take skills." = "Neutrale Lemminge und Zombie-Lemminge können keine Fähigkeiten erhalten.";
 "New Hot Seat" = "Neuer Hot Seat";
 "New address" = "Neue Adresse";
 "New awards from this run are highlighted. {0}" = "Neue Auszeichnungen aus diesem Lauf sind hervorgehoben. {0}";
@@ -2042,6 +2050,7 @@
 "Play" = "Spielen";
 "Play Insights" = "Spielübersicht";
 "Play Insights…" = "Spielübersicht …";
+"Play Introduction" = "Einführung spielen";
 "Play Lemmings 2…" = "Lemmings 2 spielen…";
 "Play a death sound when a lemming falls out of the bottom of the level in any of the three games." = "Spiele in allen drei Spielen einen Todeslaut ab, wenn ein Lemming unten aus dem Level fällt.";
 "Play a level to set a record." = "Spiele ein Level, um einen Rekord aufzustellen.";
@@ -2100,6 +2109,7 @@
 "Portrait" = "Hochformat";
 "Portrait: {0}" = "Porträt: {0}";
 "Ports & remakes" = "Portierungen & Neuauflagen";
+"Postcard · {0}" = "Postkarte · {0}";
 "Practice" = "Übung";
 "Practice levels" = "Übungslevel";
 "Practise" = "Üben";
@@ -2239,6 +2249,7 @@
 "Records were not saved. Check free space and folder access." = "Rekorde wurden nicht gespeichert. Prüfe den freien Speicherplatz und den Ordnerzugriff.";
 "Records were not saved. Retry the save before continuing." = "Rekorde wurden nicht gespeichert. Versuche erneut zu speichern, bevor du fortfährst.";
 "Records…" = "Rekorde…";
+"Recover your saved progress during setup after reinstalling." = "Stelle deinen gespeicherten Fortschritt bei der Einrichtung nach einer Neuinstallation wieder her.";
 "Recovery" = "Wiederherstellung";
 "Red night vision" = "Rotes Nachtsichtlicht";
 "Redbook CD Studio Soundtrack" = "Studio-Soundtrack auf Red-Book-Audio-CD";
@@ -2315,6 +2326,7 @@
 "Restore original assets" = "Originaldateien wiederherstellen";
 "Restore original assets…" = "Originaldateien wiederherstellen…";
 "Restore previous counts" = "Frühere Zählerstände wiederherstellen";
+"Restore purchases" = "Käufe wiederherstellen";
 "Restore the default gameplay actions for every controller button." = "Spielaktionen aller Controller-Tasten auf die Standardwerte zurücksetzen.";
 "Resume" = "Fortsetzen";
 "Resume  {0}/{1}" = "Fortsetzen  {0}/{1}";
@@ -2351,6 +2363,7 @@
 "Return to library" = "Zurück zur Bibliothek";
 "Return to normal speed" = "Zur normalen Geschwindigkeit zurückkehren";
 "Return to solo" = "Zum Einzelspiel zurückkehren";
+"Return to solo to play." = "Wechsle zum Einzelspiel, um mitzuspielen.";
 "Return to the game library before choosing another game, level, saved run or Hot Seat session." = "Kehre zur Spielebibliothek zurück, bevor du ein anderes Spiel, Level, einen gespeicherten Lauf oder eine Hot-Seat-Sitzung auswählst.";
 "Return to the library before choosing another level or saved game." = "Kehre zur Bibliothek zurück, bevor du ein anderes Level oder einen anderen Spielstand auswählst.";
 "Return to the library before choosing another level." = "Kehre zur Bibliothek zurück, bevor du ein anderes Level auswählst.";
@@ -2483,6 +2496,7 @@
 "Save run and return to library" = "Lauf speichern und zur Bibliothek zurückkehren";
 "Save this replay at {0}× speed, with music and sound effects." = "Diese Wiedergabe mit {0}× Tempo, Musik und Soundeffekten speichern.";
 "Save to selected slot" = "Im ausgewählten Speicherplatz speichern";
+"Save {0}" = "Rette {0}";
 "Save {0}  ({1}%)" = "Gerettet {0}  ({1}%)";
 "Save {0} more above requirements." = "Rette {0} mehr als erforderlich.";
 "Save {0} more to reach the {1} of {2}." = "Rette {0} weitere, um {1} von {2} zu erreichen.";
@@ -2525,6 +2539,7 @@
 "Select a game to load" = "Spiel zum Laden auswählen";
 "Select a level first." = "Wähle zuerst ein Level aus.";
 "Select a point on the map to move the view." = "Wähle einen Punkt auf der Karte, um die Ansicht zu verschieben.";
+"Select a skill first." = "Wähle zuerst eine Fähigkeit.";
 "Select eight different skills for practice." = "Wähle acht verschiedene Fähigkeiten zum Üben aus.";
 "Select player {0}" = "Spieler {0} auswählen";
 "Select {0}{1}" = "{0}{1} auswählen";
@@ -2587,7 +2602,6 @@
 "Shuffle all" = "Alles zufällig wiedergeben";
 "Shuffle artwork" = "Grafik zufällig wechseln";
 "Shuffle not started" = "Zufallswiedergabe nicht gestartet";
-"Sign in to Game Center to view worldwide scores." = "Melde dich bei Game Center an, um weltweite Punktzahlen zu sehen.";
 "Silver" = "Silber";
 "Simulation reports a disarmed trap." = "Simulation meldet eine entschärfte Falle.";
 "Simulation reports a pressed unlock button." = "Simulation meldet einen gedrückten Freischaltknopf.";
@@ -2636,7 +2650,6 @@
 "Sound fx" = "Soundeffekte";
 "Sound unavailable: {0}" = "Sound nicht verfügbar: {0}";
 "Soundtrack" = "Soundtrack";
-"Soundtrack download progress" = "Downloadfortschritt des Soundtracks";
 "Soundtrack folder" = "Soundtrack-Ordner";
 "Soundtrack libraries" = "Soundtrack-Bibliotheken";
 "Soundtrack: {0}" = "Soundtrack: {0}";
@@ -2715,6 +2728,7 @@
 "Style '{0}' has no theme metadata file." = "Stil „{0}“ enthält keine Metadatendatei für Designs.";
 "Style '{0}' has no {1} directory." = "Stil „{0}“ enthält keinen Ordner {1}.";
 "Style '{0}' is missing." = "Stil „{0}“ fehlt.";
+"Subscribe · {0} per month" = "Abonnieren · {0} pro Monat";
 "Successful assignment in a winning replay. This proves use, not necessity." = "Erfolgreiche Zuweisung in einer gewonnenen Wiedergabe. Das belegt die Nutzung, nicht die Notwendigkeit.";
 "Successful clears, fastest simulation time first." = "Erfolgreiche Abschlüsse; zuerst zählt die kürzeste Simulationszeit.";
 "Successful clears, fewest skills, then most saved and fastest time." = "Erfolgreiche Abschlüsse; zuerst zählen die wenigsten Fähigkeiten, dann die meisten Geretteten und die kürzeste Zeit.";
@@ -2733,6 +2747,10 @@
 "Superzoom active" = "Superzoom aktiv";
 "Superzoom {0}" = "Maximalzoom: {0}";
 "Superzoom, {0} remaining. {1} Level Skips. {2} Bonus skills. {3}" = "Maximalzoom: noch {0}. {1} Levelsprünge. {2} Bonusfähigkeiten. {3}";
+"Support" = "Unterstützen";
+"Support purchases are available on iPhone and iPad." = "Unterstützungskäufe sind auf dem iPhone und iPad möglich.";
+"Support purchases are unavailable in the App Store." = "Unterstützungskäufe sind im App Store nicht verfügbar.";
+"Supporter mug" = "Tasse für Unterstützer";
 "Surfer" = "Surfer";
 "Swap sticks" = "Sticks tauschen";
 "Swimmer" = "Schwimmer";
@@ -2797,6 +2815,7 @@
 "Tell me of" = "Erzähl mir von";
 "Temporary boost; release to restore speed" = "Kurzzeitig beschleunigen; loslassen, um das Tempo wiederherzustellen";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Zehn verschiedene Level mit drei Sternen, ohne Zurückspulen, Rückgängig-Machen oder Bonusfähigkeit.";
+"Terms of Use" = "Nutzungsbedingungen";
 "Terrain graphic '{0}:{1}' is ambiguous." = "Geländegrafik „{0}:{1}“ ist nicht eindeutig.";
 "Terrain graphic '{0}:{1}' is missing." = "Geländegrafik „{0}:{1}“ fehlt.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "Geländegruppe „{0}“ kann WIDTH oder HEIGHT nicht verwenden.";
@@ -2807,6 +2826,7 @@
 "Terrain group '{0}' is used before it is defined." = "Geländegruppe „{0}“ wird vor ihrer Definition verwendet.";
 "Terrain group '{0}' mixes steel and non-steel pieces." = "Geländegruppe „{0}“ enthält Stahl- und Nicht-Stahlteile.";
 "Terrain metadata '{0}:{1}' is ambiguous." = "Geländemetadaten „{0}:{1}“ sind nicht eindeutig.";
+"Thank you for the coffee." = "Danke für den Kaffee.";
 "Thank you for your support!" = "Danke für deine Unterstützung!";
 "Thanks to the community for fan levels, styles, replays, soundtrack work and preservation research." = "Vielen Dank an die Community für Fan-Level, Stile, Replays, Musik und die Arbeit zur Bewahrung der Spiele.";
 "That Hot Seat is no longer saved." = "Dieses Hot Seat ist nicht mehr gespeichert.";
@@ -2820,6 +2840,9 @@
 "That was a sparkling performance." = "Das war eine glänzende Leistung.";
 "That wasn't very impressive was it?" = "Das war nicht besonders beeindruckend, oder?";
 "The Absolutist" = "Der Absolutist";
+"The App Store could not open your subscriptions." = "Der App Store konnte deine Abos nicht öffnen.";
+"The App Store could not restore purchases." = "Der App Store konnte die Käufe nicht wiederherstellen.";
+"The App Store could not verify this purchase." = "Der App Store konnte diesen Kauf nicht bestätigen.";
 "The Bomber terrain mask is required." = "Die Gelände-Maske für Sprenger wird benötigt.";
 "The Cast in Order of Appearance:" = "Die Besetzung in der Reihenfolge ihres Auftritts:";
 "The Classic graphics library is not available." = "Die Classic-Grafikbibliothek ist nicht verfügbar.";
@@ -2909,6 +2932,7 @@
 "The file is not a ZIP archive." = "Die Datei ist kein ZIP-Archiv.";
 "The food remains unchanged." = "Das Essen bleibt unverändert.";
 "The game produced an invalid image." = "Das Spiel hat ein ungültiges Bild erzeugt.";
+"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "Die Spielleiste passt sich deinem Bildschirm an. Klassik zeigt mit der Macintosh-Farbgrafik die ursprünglichen Fähigkeitssymbole.";
 "The graphic cannot be read." = "Die Grafik kann nicht gelesen werden.";
 "The graphic data is not PNG." = "Die Grafikdaten liegen nicht im PNG-Format vor.";
 "The graphic exceeds the {0}-byte file limit." = "Die Grafik überschreitet das Dateilimit von {0} Byte.";
@@ -2926,6 +2950,7 @@
 "The level exceeds the {0}-group render limit." = "Das Level überschreitet das Renderlimit von {0} Gruppen.";
 "The level exceeds the {0}-pixel render limit." = "Das Level überschreitet das Renderlimit von {0} Pixeln.";
 "The level exceeds the {0}-placement render limit." = "Das Level überschreitet das Renderlimit von {0} Platzierungen.";
+"The level has ended." = "Das Level ist vorbei.";
 "The level has no TITLE field." = "Dem Level fehlt das Feld TITLE.";
 "The level load was cancelled." = "Das Laden des Levels wurde abgebrochen.";
 "The level needs an entrance for the lemmings that are not preplaced." = "Das Level benötigt einen Eingang für die nicht vorplatzierten Lemminge.";
@@ -2944,6 +2969,7 @@
 "The movie could not open in the game window." = "Der Film konnte nicht im Spielfenster geöffnet werden.";
 "The movie encoder has no frame buffer." = "Dem Filmencoder fehlt ein Frame-Puffer.";
 "The movie encoder stopped responding." = "Der Filmencoder reagiert nicht mehr.";
+"The nuke is active." = "Die Sprengung läuft.";
 "The object metadata has more than one $PRIMARY_ANIMATION section." = "Die Objektmetadaten enthalten mehr als einen Abschnitt $PRIMARY_ANIMATION.";
 "The object metadata has no $PRIMARY_ANIMATION section." = "Den Objektmetadaten fehlt der Abschnitt $PRIMARY_ANIMATION.";
 "The one-way mask has invalid value {0} at index {1}." = "Die Einbahnmaske hat am Index {1} den ungültigen Wert {0}.";
@@ -2967,6 +2993,8 @@
 "The preplaced lemming count exceeds the total lemming count." = "Die Anzahl vorplatzierter Lemminge übersteigt die Gesamtzahl der Lemminge.";
 "The primary cloud player is missing." = "Der primäre Cloud-Spieler fehlt.";
 "The prophecy tells" = "Die Prophezeiung berichtet";
+"The purchase could not be completed." = "Der Kauf konnte nicht abgeschlossen werden.";
+"The purchase is waiting for approval." = "Der Kauf wartet auf Genehmigung.";
 "The recovery key is empty." = "Der Wiederherstellungsschlüssel ist leer.";
 "The recovery keys conflict." = "Die Wiederherstellungsschlüssel stehen im Konflikt.";
 "The reference concerned a kettle." = "In der Empfehlung ging es um einen Wasserkocher.";
@@ -3103,7 +3131,9 @@
 "Their toast preference is well documented." = "Die Vorliebe beim Toast ist gut dokumentiert.";
 "Their umbrella was returned by someone." = "Jemand hat den Regenschirm zurückgebracht.";
 "Their window faces another window." = "Gegenüber dem Fenster ist ein anderes Fenster.";
+"There are no support purchases to restore." = "Es gibt keine Unterstützungskäufe zum Wiederherstellen.";
 "There is an explanation." = "Es gibt eine Erklärung.";
+"There is not enough room above this lemming." = "Über diesem Lemming ist nicht genug Platz.";
 "These counts combine multiple levels." = "Diese Zahlen fassen mehrere Level zusammen.";
 "They appreciate the extra warning." = "Schätzt die zusätzliche Vorwarnung.";
 "They found this comforting." = "Fand das beruhigend.";
@@ -3135,7 +3165,19 @@
 "This lemming has no tool." = "Dieser Lemming hat kein Werkzeug.";
 "This lemming is already blocking." = "Dieser Lemming blockiert bereits.";
 "This lemming is already mining." = "Dieser Lemming gräbt bereits schräg nach unten.";
+"This lemming is already using a climbing tool." = "Dieser Lemming benutzt schon ein Kletterwerkzeug.";
+"This lemming is bashing." = "Dieser Lemming gräbt einen waagerechten Tunnel.";
+"This lemming is blocking." = "Dieser Lemming blockiert den Weg.";
+"This lemming is building." = "Dieser Lemming baut.";
+"This lemming is caught in a trap." = "Dieser Lemming steckt in einer Falle.";
+"This lemming is climbing." = "Dieser Lemming klettert.";
+"This lemming is digging." = "Dieser Lemming gräbt nach unten.";
+"This lemming is drowning." = "Dieser Lemming ertrinkt.";
+"This lemming is exiting." = "Dieser Lemming geht durch den Ausgang.";
+"This lemming is mining." = "Dieser Lemming gräbt schräg nach unten.";
 "This lemming is no longer active." = "Dieser Lemming ist nicht mehr aktiv.";
+"This lemming is swimming." = "Dieser Lemming schwimmt.";
+"This lemming is teleporting." = "Dieser Lemming teleportiert sich.";
 "This lemming needs solid ground." = "Dieser Lemming braucht festen Boden.";
 "This level" = "Dieses Level";
 "This level does not support this skill." = "Dieses Level unterstützt diese Fähigkeit nicht.";
@@ -3157,10 +3199,13 @@
 "This saved run needs a different app version." = "Dieser gespeicherte Lauf benötigt eine andere App-Version.";
 "This saved run needs a different app version. Its files were preserved." = "Dieser gespeicherte Lauf benötigt eine andere App-Version. Die Dateien blieben erhalten.";
 "This session is no longer available." = "Diese Sitzung ist nicht mehr verfügbar.";
+"This skill cannot start while the lemming is walking." = "Diese Fähigkeit kann beim Gehen nicht eingesetzt werden.";
 "This skill conflicts with one the lemming already has." = "Diese Fähigkeit ist mit einer Fähigkeit des Lemmings nicht vereinbar.";
 "This skill needs a ceiling within reach." = "Diese Fähigkeit braucht eine Decke in Reichweite.";
+"This skill needs water." = "Diese Fähigkeit benötigt Wasser.";
 "This soundtrack library is already downloading." = "Diese Soundtrack-Bibliothek wird bereits geladen.";
 "This tool has no uses left." = "Dieses Werkzeug kann nicht mehr verwendet werden.";
+"This tool works automatically." = "Dieses Werkzeug funktioniert automatisch.";
 "This worldwide board is not available yet." = "Diese weltweite Rangliste ist noch nicht verfügbar.";
 "Thomas Hobbes saw peace and security as essential. Shared rules and authority protect people from conflict." = "Thomas Hobbes hielt Frieden und Sicherheit für unverzichtbar. Gemeinsame Regeln und Autorität schützen Menschen vor Konflikten.";
 "Three-finger tap on the playfield: change graphics" = "Mit drei Fingern auf das Spielfeld tippen: Grafik wechseln";
@@ -3341,6 +3386,7 @@
 "View play counts and music use for this Mac, and shared totals when the service is available." = "Spielzahlen und Musiknutzung für diesen Mac sowie gemeinsame Gesamtzahlen anzeigen, sofern der Dienst verfügbar ist.";
 "View play insights" = "Spielübersicht anzeigen";
 "View result" = "Ergebnis ansehen";
+"Viewing as {0}. Scores belong to a different Game Center account." = "Ansicht als {0}. Die Punkte gehören zu einem anderen Game Center-Account.";
 "Viewing as {0}. Scores belong to a different local player." = "Ansicht als {0}. Die Punktzahlen gehören einem anderen lokalen Spieler.";
 "Viewing worldwide scores. {0} holds this Mac's worldwide place. This player keeps local records." = "Weltweite Punktzahlen werden angezeigt. {0} belegt den weltweiten Platz dieses Mac. Dieser Spieler behält lokale Rekorde.";
 "Visitors are shown it individually." = "Zeigt sie jeder Person, die zu Besuch kommt, einzeln.";
@@ -3352,6 +3398,8 @@
 "WAVEfmt " = "WAVEfmt ";
 "WHEN THE TRIBES SETTLED IN THESE LANDS" = "ALS SICH DIE STÄMME IN DIESEN LÄNDERN NIEDERLIESSEN";
 "WINS / FAILS" = "SIEGE / NIEDERLAGEN";
+"Wait for the current skill effects to finish." = "Warte, bis die aktiven Fähigkeiten beendet sind.";
+"Wait for this lemming to finish its current action." = "Warte, bis dieser Lemming seine aktuelle Aktion beendet hat.";
 "Wait for this lemming to land." = "Warte, bis dieser Lemming landet.";
 "Waiting for download to start" = "Warten auf den Start des Downloads";
 "Walker" = "Läufer";
@@ -3364,7 +3412,6 @@
 "Was thanked for noticing a draught." = "Es gab Dank für den Hinweis auf die Zugluft.";
 "Watch and listen" = "Zusehen und zuhören";
 "Watch solution?" = "Lösung ansehen?";
-"Watch the intro while game files are checked on iPhone and iPad." = "Sieh dir das Intro an, während die Spieldateien auf iPhone und iPad geprüft werden.";
 "Watch the worker's direction before assigning a skill." = "Achte auf die Laufrichtung, bevor du eine Fähigkeit zuweist.";
 "We built a Snow Lemming." = "Wir haben einen Schnee-Lemming gebaut.";
 "We got snowed in for a day." = "Wir waren einen Tag lang eingeschneit.";
@@ -3376,6 +3423,7 @@
 "We set up a \"home theatre\" using a 14\" monitor." = "Wir haben mit einem 14-Zoll-Monitor ein „Heimkino“ eingerichtet.";
 "We watched a total eclipse of the moon." = "Wir haben eine totale Mondfinsternis beobachtet.";
 "We watched three dozen dinnertimes worth of video." = "Wir haben Videomaterial im Umfang von drei Dutzend Abendessen angesehen.";
+"Weekly Rescue" = "Wöchentliche Rettung";
 "Welcomes it politely." = "Begrüßt sie höflich.";
 "Well, that seems to be all.  Hope you enjoyed it.  See you soon." = "Nun, das scheint alles zu sein. Wir hoffen, es hat dir gefallen. Bis bald.";
 "What's New" = "Neuigkeiten";
@@ -3415,6 +3463,7 @@
 "You saved so few that they are going to be very lonely." = "Du hast so wenige gerettet, dass sie sehr einsam sein werden.";
 "Your Hot Seat stays saved. Continue with this player's solo progress." = "Dein Hot Seat bleibt gespeichert. Setze mit dem Einzelspielfortschritt dieses Spielers fort.";
 "Your best rescue count on this level." = "Deine beste Rettungszahl in diesem Level.";
+"Your best: {0}" = "Dein Bestwert: {0}";
 "Your current attempt stays saved. The restored run starts paused." = "Dein aktueller Versuch bleibt gespeichert. Der wiederhergestellte Lauf startet pausiert.";
 "Your current session will stay saved." = "Deine aktuelle Sitzung bleibt gespeichert.";
 "Your fewest skills used to complete this level." = "Deine niedrigste Anzahl verwendeter Fähigkeiten für den Abschluss dieses Levels.";
@@ -3629,5 +3678,3 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} STD. {1} MIN.";
 "{0}{1} more to rescue for three stars." = "Noch {0}{1} retten für drei Sterne.";
-"Creator Spotlight" = "Im Fokus: Levelautoren";
-"Click a neighbouring level to browse the collection." = "Klicke auf ein benachbartes Level, um die Sammlung zu durchsuchen.";

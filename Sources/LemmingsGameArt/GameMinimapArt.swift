@@ -33,9 +33,10 @@ public enum GameMinimapArt {
     }
 
     public static func draw(in context: CGContext, bounds: CGRect, image: CGImage?, visible: CGRect, levelSize: CGSize, overlay: Bool = false,
-                            thumbnail: GameMinimapThumbnail? = nil, displayBounds: CGRect? = nil) {
+                            thumbnail: GameMinimapThumbnail? = nil, displayBounds: CGRect? = nil, sideBorders: Bool = true,
+                            trailingBorder: Bool = true) {
         let bounds = drawingFrame(in: bounds, displayBounds: displayBounds)
-        if overlay { GameDisplayArt.draw(in: context, frame: bounds) }
+        if overlay { GameDisplayArt.draw(in: context, frame: bounds, sideBorders: sideBorders, trailingBorder: trailingBorder) }
         let map = content(in: overlay ? bounds.insetBy(dx: 4, dy: 4) : bounds, levelSize: levelSize)
         guard !map.isEmpty else { return }
         context.saveGState()
@@ -51,7 +52,15 @@ public enum GameMinimapArt {
                             width: visible.width * scale, height: visible.height * scale).intersection(map)
         context.setStrokeColor(CGColor(gray: 1, alpha: 0.8))
         context.setLineWidth(1)
-        context.stroke(window)
+        guard !window.isNull else { return }
+        if sideBorders { context.stroke(window); return }
+        let topLeft = CGPoint(x: window.minX, y: window.minY)
+        let topRight = CGPoint(x: window.maxX, y: window.minY)
+        let bottomLeft = CGPoint(x: window.minX, y: window.maxY)
+        let bottomRight = CGPoint(x: window.maxX, y: window.maxY)
+        context.strokeLineSegments(between: [topLeft, topRight, bottomLeft, bottomRight])
+        if window.minX > map.minX { context.strokeLineSegments(between: [topLeft, bottomLeft]) }
+        if window.maxX < map.maxX { context.strokeLineSegments(between: [topRight, bottomRight]) }
     }
 }
 

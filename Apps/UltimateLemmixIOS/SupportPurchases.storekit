@@ -1,0 +1,65 @@
+{
+  "identifier": "46A675BC-AC5E-4C93-9E6E-56E05097B392",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "04EA07A7-4D7B-4ECE-B059-A9606DC7011F",
+      "localizations": [
+        {
+          "description": "Support Ultimate Lemmix and put a gold mug on your main menu.",
+          "displayName": "Buy a Coffee",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "academy.glasscode.ultimatelemmix.support.coffee",
+      "referenceName": "Support Coffee",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [
+    {
+      "id": "9A0A0F58-6E01-4C1F-BFCC-8DBCD1B170BC",
+      "localizations": [
+        {
+          "displayName": "Ultimate Lemmix Support",
+          "locale": "en_US"
+        }
+      ],
+      "name": "Ultimate Lemmix Support",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "2.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "A78E9534-3C3F-4D25-AA9D-0E614B1CB624",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Get a new pixel-art postcard in the main menu each month.",
+              "displayName": "Monthly Support",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "academy.glasscode.ultimatelemmix.support.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Monthly Support",
+          "subscriptionGroupID": "9A0A0F58-6E01-4C1F-BFCC-8DBCD1B170BC",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
