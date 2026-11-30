@@ -45,6 +45,7 @@ func save(_ context: CGContext, _ name: String, to output: URL) throws {
         let artwork = Bundle.main.resourceURL!.appendingPathComponent("MacArtwork/lemmings")
         guard let typography = GameMenuTypography(directory: artwork) else { throw Failure.invalid("Mac artwork") }
         try checkAuthoredMacintoshSkillIcons(artwork)
+        try checkMacintoshCounters(typography)
         try await checkLoadingIntroDelay()
         try checkLoadingIntro(output: output)
         try checkDownloadButton(typography: typography, output: output)
@@ -257,16 +258,18 @@ private func checkSkillShadow() throws {
     func alpha(_ x: Int) -> UInt8 { rgba[(7 * halo.width + x) * 4 + 3] }
     try check(alpha(7) == 255 && alpha(6) > alpha(5) && alpha(5) > 0 && alpha(4) == 0, "Skill halo falloff")
     let selected = try surface(CGSize(width: 32, height: 40))
-    GameSkillSelectionArt.drawSprite(image, in: CGRect(x: 4, y: 4, width: 20, height: 28),
+    let unselected = try surface(CGSize(width: 32, height: 40))
+    let frame = CGRect(x: 4, y: 4, width: 20, height: 28)
+    GameSkillSelectionArt.drawSprite(image, in: frame,
         selected: true, halo: true, context: selected)
+    GameSkillSelectionArt.drawSprite(image, in: frame,
+        selected: false, halo: true, context: unselected)
     let glow = bytes(selected)
-    let greenOutsideSprite = stride(from: 0, to: glow.count, by: 4).contains { offset in
-        let pixel = offset / 4
-        guard !(12..<16).contains(pixel % selected.width) || !(12..<16).contains(pixel / selected.width) else { return false }
-        let green = Int(glow[offset + 1])
-        return green > Int(glow[offset]) + 3 && green > Int(glow[offset + 2]) + 3
-    }
-    try check(greenOutsideSprite, "Selected skill loses its green glow")
+    let dark = bytes(unselected)
+    let edge = (13 * selected.width + 16) * 4
+    try check(glow[edge..<edge + 8] == dark[edge..<edge + 8], "Phosphor covers the dark edge")
+    try check(glow[edge + 9] > glow[edge + 8] && glow[edge + 9] > glow[edge + 13]
+        && glow[edge + 13] > 0, "Green phosphor does not fall off beyond the dark edge")
     print("PASS one-pixel skill shadow at 1× and 2×, two-pixel halo falloff and green selection glow")
 }
 
@@ -294,11 +297,39 @@ private func checkMacintoshBevel() throws {
     try check(rgba[seam - 4..<seam].elementsEqual([204, 102, 102, 255])
         && rgba[seam..<seam + 4].elementsEqual([102, 0, 17, 255]), "Joined bevel lights the wrong side of the seam")
     GameControlGroupArt.draw(in: joined, frame: CGRect(x: 48, y: 8, width: 40, height: 40),
-        group: frame, selected: true, face: .skill(1))
+        group: frame, selected: true, face: .speed)
     let selected = bytes(joined)
-    try check(selected[seam + 1] > selected[seam] && selected[seam + 1] < 200,
-        "Selected seam is too bright or loses its green tone")
+    let near = seam + 2 * 4, far = seam + 10 * 4
+    try check(selected[near] >= rgba[near] && selected[near + 1] > rgba[near + 1] + 20
+        && selected[near + 2] >= rgba[near + 2] && selected[far..<far + 4] == rgba[far..<far + 4],
+        "Selection edge does not add light with a local falloff")
     print("PASS Macintosh bevel lights the top and right, follows the rounded contour and reverses when pressed")
+}
+
+private func checkMacintoshCounters(_ typography: GameMenuTypography) throws {
+    guard let panel = typography.interface.counterPanel else { throw Failure.invalid("Original counter art") }
+    let raw = Array(panel.rgba)
+    let box = CGRect(x: 8, y: 7, width: 64, height: 20)
+    for value in ["9", "100", "9999", "∞"] {
+        let context = try surface(CGSize(width: 80, height: 34))
+        try check(typography.drawCounter(value, in: box, panelScale: 2, context: context), "Macintosh counter \(value)")
+        let pixels = bytes(context)
+        var hasInk = false
+        for y in 0..<18 {
+            for x in 0..<23 {
+                let p = ((y + 8) * context.width + x + 28) * 4
+                let source = ((y + 2) * panel.width + x + 38) * 4
+                if y == 0 || y == 17 || x < 2 || x >= 21 {
+                    try check(pixels[p..<p + 4] == raw[source..<source + 4], "Macintosh counter bevel changed at \(x),\(y)")
+                } else if pixels[p] < 20 && pixels[p + 1] < 20 && pixels[p + 2] < 20 {
+                    hasInk = true
+                }
+            }
+        }
+        try check(hasInk && pixels[(7 * context.width + 40) * 4 + 3] == 0
+            && pixels[(26 * context.width + 40) * 4 + 3] == 0, "Macintosh counter ink or vertical alignment")
+    }
+    print("PASS original Macintosh counter bevel and alignment for single, wide and unlimited values")
 }
 
 private func checkAuthoredMacintoshSkillIcons(_ directory: URL) throws {

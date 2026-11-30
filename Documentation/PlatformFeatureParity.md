@@ -992,8 +992,10 @@ angular stone facets and short fissures.
 Light from the top right follows the control contours and joins. Selected
 single buttons reverse the bevel. A dark halo separates symbols and lettering
 from the stone.
-Selected colour controls use a muted sage edge. The selected skill sprite keeps
-its green glow.
+Selected colour controls add green light around the edge. The phosphor glow
+starts beyond the selected skill sprite's dark border.
+Macintosh counters keep their original recessed bevel. The digits centre in
+the pink face on the Mac and shared mobile HUDs.
 The wide Mac deck draws a solid black shadow one display pixel wide around
 themed NeoLemmix, Lix and fallback colour skill sprites. Native Mac Lemmings 2
 and the shared mobile HUD use the same shadow around separate skill sprites.

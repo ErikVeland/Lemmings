@@ -123,7 +123,13 @@ import LemmingsAppCore
     private var endRunArmed = false
     var skillIcons: [CGImage?] = [] { didSet { setNeedsDisplay(); skillCanvas.setNeedsDisplay() } }
     var authoredSkillIcons: [CGImage]? { didSet { setNeedsDisplay(); skillCanvas.setNeedsDisplay() } }
-    var counterStyle: ClassicCounterStyle = .game { didSet { if oldValue != counterStyle { setNeedsDisplay() } } }
+    var counterStyle: ClassicCounterStyle = .game {
+        didSet {
+            guard oldValue != counterStyle else { return }
+            setNeedsDisplay()
+            skillCanvas.setNeedsDisplay()
+        }
+    }
     private var panelImage: CGImage?
     private var cachedPanel: MobilePixelFrame?
     private var pressedPanelImage: CGImage?
