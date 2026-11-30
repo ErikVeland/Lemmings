@@ -101,24 +101,57 @@ extension MobileLibraryViewController {
         if usesSettingsTabs && !inGame { page.footer = [.init("settingsBack", L10n.text("Back"), backNavigation: true)] + externalSettingsActions }
         return page
     }
+    func offerSoundtracks(afterInstallationReturningTo destination: Route) {
+        guard !MobileMusicLibraries.shared.downloadable.isEmpty else {
+            navigate(destination)
+            return
+        }
+        openSoundtracks(returningTo: destination, afterInstallation: true)
+    }
+
+    func openSoundtracks(returningTo destination: Route, afterInstallation: Bool = false) {
+        soundtrackReturn = destination
+        soundtrackSetup = afterInstallation
+        MobileMusicLibraries.shared.onChange = { [weak self] in
+            guard let self, self.route == .soundtrack else { return }
+            self.rebuild()
+        }
+        navigate(.soundtrack)
+    }
+
     func soundtrackPage() -> GameFrontEnd.Page {
-            let libraries = MobileMusicLibraries.shared
-            let packs = libraries.catalogue?.packs ?? []
-            let status = libraries.failure ?? (libraries.isDownloading ? L10n.text("Downloading...") : "\(packs.filter { libraries.isBundled($0) || libraries.isInstalled($0) }.count)/\(packs.count)")
-            let credit = L10n.text("WillLem arranged and produced the eight Christmas tracks referenced by the NeoLemmix packs Xmas Lemmings and Holiday Lemmings.")
-            var page = GameFrontEnd.Page(title: L10n.text("Soundtrack"), subtitle: [status, credit].joined(separator: "\n"),
-                                rows: packs.map { pack in
-                                    let included = libraries.isBundled(pack)
-                                    let percent = libraries.progress[pack.id].map { "  \(Int($0 * 100))%" }
-                                    return .init("lib." + pack.id,
-                                                 pack.title + "  " + (included ? L10n.text("Included") : (percent ?? MobileMusicLibraries.size(pack.bytes))),
-                                                 enabled: !included, selected: included || libraries.isInstalled(pack))
-                                },
-                                footer: [.init("settingsGroup.audio", L10n.text("Back"))])
-            #if os(tvOS)
-            page.televisionGrid = true
-            #endif
-            return page
+        let libraries = MobileMusicLibraries.shared
+        let packs = libraries.catalogue?.packs ?? []
+        let status = libraries.failure ?? "\(packs.filter { libraries.isBundled($0) || libraries.isInstalled($0) }.count)/\(packs.count)"
+        let credit = L10n.text("WillLem arranged and produced the eight Christmas tracks referenced by the NeoLemmix packs Xmas Lemmings and Holiday Lemmings.")
+        let remaining = libraries.downloadable.filter { libraries.progress[$0.id] == nil }
+        let batchProgress = libraries.downloadAllProgress
+        var downloadAll = GameFrontEnd.Action("soundtrack.downloadAll", L10n.text("Download All") + "  " +
+            MobileMusicLibraries.size(remaining.reduce(Int64(0)) { $0 + $1.bytes }), enabled: batchProgress == nil, primary: true)
+        if let batchProgress {
+            downloadAll.title = L10n.text("Download All")
+            downloadAll.downloadProgress = GameButtonProgress(batchProgress, label: L10n.text("Downloading"))
+        }
+        let backTitle = soundtrackSetup
+            ? (libraries.isDownloading || remaining.isEmpty ? L10n.text("Continue") : L10n.text("Skip"))
+            : L10n.text("Back")
+        var page = GameFrontEnd.Page(title: L10n.text("Soundtracks"), subtitle: status,
+            rows: (remaining.isEmpty && batchProgress == nil ? [] : [downloadAll]) + packs.map { pack in
+                let included = libraries.isBundled(pack)
+                let installed = libraries.isInstalled(pack)
+                var row = GameFrontEnd.Action("lib." + pack.id,
+                    pack.title + "  " + (included ? L10n.text("Included") : MobileMusicLibraries.size(pack.bytes)),
+                    enabled: !included && !(soundtrackSetup && installed), selected: included || installed)
+                row.downloadProgress = libraries.progress[pack.id].map { GameButtonProgress($0, label: pack.title) }
+                return row
+            },
+            details: [credit],
+            footer: [.init("soundtrack.back", backTitle, backNavigation: true)])
+        #if os(tvOS)
+        page.televisionGrid = true
+        page.subtitle = [status, credit].joined(separator: "\n")
+        #endif
+        return page
     }
 
     func insightsPage() -> GameFrontEnd.Page {

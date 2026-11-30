@@ -61,6 +61,11 @@ import AVFAudio
         MobileAudioEventLog.start()
         connectFailureMusic()
         audioObservers.append(NotificationCenter.default.addObserver(
+            forName: MusicLibrary.changed, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshSoundtrackRoster() }
+        })
+        audioObservers.append(NotificationCenter.default.addObserver(
             forName: GameResources.changed, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -127,7 +132,19 @@ import AVFAudio
         cachedSoundtrackNames = names
         return names
     }
-    func invalidateSoundtrackNames() { cachedSoundtrackNames = nil }
+    private func refreshSoundtrackRoster() {
+        cachedSoundtrackNames = nil
+        if let root = musicRoot { loadDJLibrary(at: root) }
+    }
+
+    private func loadDJLibrary(at root: URL, source: URL? = nil) {
+        var pools = SoundtrackPlayer.djSoundtracks(at: root, seasonal: false)
+        for (name, tracks) in SoundtrackPlayer.djSoundtracks(at: root, seasonal: true) {
+            pools[name, default: []].append(contentsOf: tracks)
+        }
+        if let source { pools["Original", default: []].append(source) }
+        dj.load(soundtracks: pools, catalogueRoot: root)
+    }
     var soundtrack: String {
         get {
             if settings.soundtrack == "Original", !hasOriginalMusic {
@@ -282,7 +299,10 @@ import AVFAudio
               usesNeoLemmix: Bool = false) {
         guard !startupAuthenticationPending, MobileAudioSessionWorkQueue.shared.playbackAllowed else { return }
         applySettings()
-        guard isEnabled, settings.classic.musicVolume > 0, !isTestAudioMuted else { return }
+        guard isEnabled, settings.classic.musicVolume > 0, !isTestAudioMuted else {
+            dj.startDownloadedTrack(attempt: attemptID, matching: nil, enabled: false)
+            return
+        }
         let key = attemptID.uuidString + "|" + soundtrack
         guard resultFade.owner != attemptID, playing != key else { return }
         resultFade.retire()
@@ -292,11 +312,19 @@ import AVFAudio
         nukeMood.reset()
         lastPitchCents = nil
         let position = context.scorePosition ?? index
-        if (soundtrack == "Lix" || soundtrack == "Traditional Remixes"), playLix(index: position, identity: key) { return }
         let adaptive = soundtrack == "Adaptive DJ"
-        let sequel = adaptive ? MobileMusicAssignment.sequel(identifier: identifier, index: index) : nil
+        let sequelAssignment = MobileMusicAssignment.sequel(identifier: identifier, index: index)
+        let sequel = adaptive ? sequelAssignment : nil
         let tune = sequel?.tune ?? MobileMusicAssignment.tune(identifier: identifier, index: position, title: title)
         compositionID = tune.game + "." + tune.track.lowercased()
+        dj.setCelebrationAlternates(settings.classic.djIncludesOtherSoundtracks)
+        let highlightTune = sequelAssignment?.tune ?? tune
+        if dj.startDownloadedTrack(attempt: attemptID, matching: highlightTune.game + "." + highlightTune.track.lowercased(),
+                                   enabled: settings.classic.music != .silent) {
+            useDJForLevel(key: key)
+            return
+        }
+        if (soundtrack == "Lix" || soundtrack == "Traditional Remixes"), playLix(index: position, identity: key) { return }
         let seasonal = tune.game == "holiday"
         let keepsScore = usesNeoLemmix || context.isLearningJourney
         let cycle = sequel?.cycle ?? (seasonal || keepsScore
@@ -316,16 +344,7 @@ import AVFAudio
             applyOutputState(); return
         }
         if let root = musicRoot {
-            var pools = SoundtrackPlayer.djSoundtracks(at: root,
-                includeOtherSoundtracks: true,
-                seasonal: SoundtrackPlayer.isSeasonal(tune.folder))
-            for (name, tracks) in SoundtrackPlayer.djSoundtracks(at: root, includeOtherSoundtracks: true,
-                seasonal: !SoundtrackPlayer.isSeasonal(tune.folder)) {
-                pools[name, default: []].append(contentsOf: tracks)
-            }
-            if let source { pools["Original", default: []].append(source) }
-            dj.load(soundtracks: pools, catalogueRoot: root)
-            dj.setCelebrationAlternates(settings.classic.djIncludesOtherSoundtracks)
+            loadDJLibrary(at: root, source: source)
             let started: Bool
             if adaptive {
                 started = dj.startJourney(trackID: tune.game + "." + tune.track.lowercased(), cycle: cycle,
@@ -337,11 +356,8 @@ import AVFAudio
                 started = selected.map { dj.startLevel(url: $0, identity: attemptID.uuidString) } ?? false
             }
             if started {
-                module.stop(); recordings.stop(); usingDJ = true; usingRecording = false
-                playing = key
-                dj.onTrackChange = { [weak self] _ in self?.announce(self?.dj.currentURL, soundtrack: self?.soundtrack ?? "Original") }
-                announce(dj.currentURL, soundtrack: soundtrack)
-                applyOutputState(); return
+                useDJForLevel(key: key)
+                return
             }
         }
         usingDJ = false; dj.stop()
@@ -360,6 +376,14 @@ import AVFAudio
             playing = key; announce(source, soundtrack: "Original")
             applyOutputState()
         } catch { playing = nil }
+    }
+
+    private func useDJForLevel(key: String) {
+        module.stop(); recordings.stop(); usingDJ = true; usingRecording = false
+        playing = key
+        dj.onTrackChange = { [weak self] _ in self?.announce(self?.dj.currentURL, soundtrack: self?.soundtrack ?? "Original") }
+        announce(dj.currentURL, soundtrack: soundtrack)
+        applyOutputState()
     }
 
     @discardableResult func shuffle(scope: SoundtrackCatalogue.ShuffleScope) -> Bool {
@@ -414,8 +438,8 @@ import AVFAudio
             onTrackChange?(title, L10n.text("Macintosh (original)"))
             return
         }
-        let path = musicRoot.flatMap { SoundtrackPlayer.cataloguePath(url, root: $0) }
-        let entry = musicRoot.flatMap { root in
+        let path = SoundtrackPlayer.cataloguePath(url, root: musicRoot)
+        let entry = SoundtrackPlayer.installedCatalogueEntry(for: url) ?? musicRoot.flatMap { root in
             path.flatMap { SoundtrackCatalogue.load(at: root)?.entry(path: $0) }
         }
         let title = entry?.track.title ?? url.deletingPathExtension().lastPathComponent

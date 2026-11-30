@@ -16,6 +16,7 @@ import UIKit
     #if os(iOS)
     private let checkingHome = MobileMenuCanvas()
     private let checkingCracktro = MobileStartupCracktroView()
+    private var startupBackdropTask: Task<Void, Never>?
     #else
     private let logo = UIImageView(image: UIImage(named: "StartupLogo"))
     private let hourglass = MobileStartupHourglass()
@@ -99,8 +100,17 @@ import UIKit
     private func startLoading() {
         #if os(iOS)
         let settings = MobileSettings.current(from: .standard).classic
-        checkingCracktro.begin(reduceMotion: settings.reduceMotion || settings.staticHomeScreen,
-                              reduceFlashes: settings.reduceFlashes)
+        let startedAt = DispatchTime.now()
+        startupBackdropTask = Task { [weak self] in
+            do { try await GameLoadingIntroArt.waitForPresentation(since: startedAt) }
+            catch { return }
+            guard let self, self.content == nil, self.viewIfLoaded?.window != nil else { return }
+            self.checkingCracktro.begin(reduceMotion: settings.reduceMotion || settings.staticHomeScreen,
+                                        reduceFlashes: settings.reduceFlashes)
+        }
+        #endif
+        #if os(tvOS)
+        hourglass.accessibilityLabel = L10n.text("Loading...")
         #endif
         startupTask = Task { [weak self] in
             #if DEBUG && os(iOS)
@@ -131,6 +141,8 @@ import UIKit
             let catalogue = await MobileCatalogueLoader().load(resources: GameResources.resourceURL, support: support)
             guard !Task.isCancelled else { return }
             #if os(iOS)
+            startupBackdropTask?.cancel()
+            startupBackdropTask = nil
             checkingCracktro.stopAnimating()
             #endif
             #if os(tvOS)

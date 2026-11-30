@@ -15,6 +15,9 @@ import NxlvKit
     }
     var secondaryTitle: String? { didSet { if oldValue != secondaryTitle { rebuild() } } }
     private var buttons: [MobilePixelButton] = []
+    var screenEdge: UIRectEdge = [] {
+        didSet { if oldValue != screenEdge { setNeedsLayout() } }
+    }
     private let heading = MobilePixelLabel()
     var headingTitle: String? {
         didSet {
@@ -89,8 +92,36 @@ import NxlvKit
         super.layoutSubviews()
         let targets = navigationLayout.targets
         heading.frame = CGRect(x: 16, y: 0, width: max(0, bounds.width - 32), height: headingHeight)
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            let top = screenEdge == .top
+            let bottom = screenEdge == .bottom
+            let corners = UICornerConfiguration.corners(topLeftRadius: top ? .containerConcentric() : nil, topRightRadius: nil,
+                bottomLeftRadius: bottom ? .containerConcentric() : nil,
+                bottomRightRadius: bottom ? .containerConcentric() : nil)
+            if cornerConfiguration != corners { cornerConfiguration = corners }
+            layer.cornerCurve = screenEdge.isEmpty ? .circular : .continuous
+        }
+        #endif
         for target in targets {
-            buttons.first { $0.accessibilityIdentifier == target.action.id }?.frame = target.frame.offsetBy(dx: 0, dy: headingHeight)
+            guard let button = buttons.first(where: { $0.accessibilityIdentifier == target.action.id }) else { continue }
+            button.frame = target.frame.offsetBy(dx: 0, dy: headingHeight)
+            #if os(iOS)
+            if #available(iOS 26.0, *) {
+                let inset = targets.first?.frame.minX ?? 0
+                let first = abs(target.frame.minX - inset) < 0.01
+                let last = abs(target.frame.maxX - (bounds.width - inset)) < 0.01
+                let top = screenEdge == .top && headingHeight == 0 && abs(target.frame.minY - inset) < 0.01
+                let bottom = screenEdge == .bottom && abs(button.frame.maxY - (bounds.height - inset)) < 0.01
+                let corners = UICornerConfiguration.corners(topLeftRadius: top && first ? .containerConcentric() : nil,
+                    topRightRadius: nil, bottomLeftRadius: bottom && first ? .containerConcentric() : nil,
+                    bottomRightRadius: bottom && last ? .containerConcentric() : nil)
+                if button.cornerConfiguration != corners { button.cornerConfiguration = corners }
+                let roundsToScreen = (top && first) || (bottom && (first || last))
+                button.layer.cornerCurve = roundsToScreen ? .continuous : .circular
+                button.clipsToBounds = roundsToScreen
+            }
+            #endif
         }
         var elements: [Any] = heading.isHidden ? [] : [heading]
         elements += targets.compactMap { target in buttons.first { $0.accessibilityIdentifier == target.action.id } }

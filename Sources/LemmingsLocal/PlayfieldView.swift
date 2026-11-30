@@ -304,6 +304,7 @@ struct ReticleFeedback {
   var overlayHomeLeadingCount = 1
   var overlayHomeTitles: [String] = []
   var overlayHomeGameCaptions: [Int: [GameFrontEnd.TextRun]] = [:]
+  var overlayHomeIcons: [Int: GameFrontEnd.Action.Icon] = [:]
   var overlayHomeLogos: [Int: GameFrontEnd.GameLogo] = [:]
   private var homeScrollOffset: CGFloat = 0
   private var homePreviousSelection: Int?
@@ -1192,7 +1193,7 @@ struct ReticleFeedback {
       let gameCaption = overlayHomeGameCaptions[index]
       var action = GameFrontEnd.Action((index < overlayHomeLeadingCount ? "home." : "family.") + String(index),
         overlayHomeTitles.indices.contains(index) ? overlayHomeTitles[index] : title,
-        primary: index == 0, selected: index == overlayHighlight, gameLogo: overlayHomeLogos[index])
+        primary: index == 0, selected: index == overlayHighlight, gameLogo: overlayHomeLogos[index], icon: overlayHomeIcons[index])
       action.titleRuns = gameCaption ?? GameSemanticText.resume(title)
       if action.primary {
         if action.titleRuns.count == 1 {

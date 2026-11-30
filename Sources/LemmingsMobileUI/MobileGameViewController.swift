@@ -57,6 +57,9 @@ typealias MobileGameControllerBase = UIViewController
     var canDefer = false
     var offersJourneyBreak = false
     var isEasyPuzzle = false
+    var isWeeklyRescue = false
+    var onWeeklyResult: (() -> Void)?
+    var onWeeklyInvite: (() -> Void)?
     var canContinueEasyPuzzles: (() -> Bool)?
     var onSkipLevel: (() -> Bool)?
     var onSkipBalance: (() -> Int)?
@@ -637,13 +640,14 @@ typealias MobileGameControllerBase = UIViewController
         synchronizeSceneActivity()
         let insets = MobileSystemRegions.contentInsets(in: view)
         let layout = hudLayout(insets: insets)
+        let layoutChanged = lastHUDLayout != layout
 #if DEBUG
-        if lastHUDLayout != layout {
+        if layoutChanged {
             let mode = layout.portrait != nil ? "portrait-two-rows" : layout.panel != nil ? "desktop-panel" : "compact-grid"
             print(L10n.text("[MobileHUD] mode=\(mode) bounds=\(view.bounds) safeInsets=\(insets) controls=\(layout.interface.controlsFrame) reserved=\(layout.reservedRegions)"))
         }
 #endif
-        if let previous = lastHUDLayout, previous != layout {
+        if lastHUDLayout != nil, layoutChanged {
             cancelPendingL3ToolDirection()
             hud.cancelHeldControls()
             playfieldView.cancelInteraction(clearHover: true)
@@ -686,8 +690,18 @@ typealias MobileGameControllerBase = UIViewController
             musicArea.size.width = max(0, replaySkillInfo.frame.minX - musicArea.minX - 8)
         }
         nowPlaying.position(in: musicArea)
-        hud.frame = view.bounds
-        updateHUD(layout: layout)
+        let placeHUD = {
+            self.hud.frame = self.view.bounds
+            self.updateHUD(layout: layout)
+        }
+        if (layoutChanged || hud.frame != view.bounds), MobileSystemRegions.isFoldable(in: view) {
+            UIView.performWithoutAnimation {
+                placeHUD()
+                hud.layoutIfNeeded()
+            }
+        } else {
+            placeHUD()
+        }
         layoutAssignmentNotice()
         layoutOverlay()
         if previewPoint != nil { renderCurrentFrame(force: true) }
@@ -892,7 +906,8 @@ typealias MobileGameControllerBase = UIViewController
             fillsDisplayWidth: MobileSystemRegions.usesFullDisplay(in: view),
             menuLeading: MobileSystemRegions.isFoldable(in: view),
             variableSpeed: gameSettings.classic.variableSpeedEnabled
-        ).addingSpeedTiers(inputSpeed.variableEnabled && !session.isReadOnly ? inputSpeed.availableSteps : [])
+        ).addingSpeedTiers(inputSpeed.variableEnabled && !session.isReadOnly ? inputSpeed.availableSteps : [],
+                           atDisplayEdge: MobileSystemRegions.usesFullDisplay(in: view))
     }
 
     func handle(_ action: MobileHUDAction) {
@@ -1898,7 +1913,11 @@ typealias MobileGameControllerBase = UIViewController
                 (L10n.text("BACK"), { [weak self] in self?.finish(.library) }),
             ]
         }
-        if isEasyPuzzle {
+        if isWeeklyRescue {
+            actions = [(L10n.text("Retry"), { [weak self] in self?.finish(.retry) }),
+                       (L10n.text("Weekly Rescue"), { [weak self] in self?.onWeeklyResult?() })]
+            if let onWeeklyInvite { actions.append((L10n.text("Challenge a Friend"), onWeeklyInvite)) }
+        } else if isEasyPuzzle {
             if snapshot.didWin {
                 let following = turn?.choices(true).first(where: { $0.choice.primary })?.choice.player
                 let done: (String, () -> Void) = (L10n.text("Done for tonight"), { [weak self] in self?.finish(.doneEasyPuzzles, handingTo: following) })
@@ -2337,6 +2356,10 @@ typealias MobileGameControllerBase = UIViewController
         let resolved = layout ?? lastHUDLayout ?? hudLayout(insets: view.safeAreaInsets)
         if hudArtworkSource != gameSettings.classic.graphics {
             hud.skillIcons = snapshot.skills.indices.map { session.skillCursorFrame(control: $0).flatMap(MobileBitmapRenderer.image) }
+            hud.authoredSkillIcons = session.authoredSkillIcons.flatMap { frames in
+                let images = frames.compactMap(MobileBitmapRenderer.image)
+                return images.count == frames.count ? images : nil
+            }
             hudArtworkSource = gameSettings.classic.graphics
         }
         hud.replayLevel = session.isReadOnly ? summary : nil
@@ -3273,6 +3296,8 @@ typealias MobileGameControllerBase = UIViewController
             }
         }
         globalNavigation.frame = navigationFrame
+        globalNavigation.screenEdge = solutionPanelContentFrame == nil && MobileSystemRegions.usesFullDisplay(in: view)
+            ? (horizontalSettings ? .bottom : .top) : []
         view.bringSubviewToFront(globalNavigation)
         if horizontalSettings { region.size.height = max(0, min(previousBottom, navigationFrame.minY) - region.minY) }
         else {

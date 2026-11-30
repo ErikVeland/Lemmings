@@ -229,6 +229,39 @@ def artwork_assets(files, platform):
         original = ROOT / 'Apps/UltimateLemmingsIOS/Assets.xcassets/AppIcon.appiconset'
         for name in ('Contents.json', 'AppIcon-1024.png'):
             output['RestoredIcon.appiconset/' + name] = (original / name).read_bytes()
+    else:
+        original = ROOT / 'Apps/UltimateLemmingsTV/Assets.xcassets/AppIcon.brandassets/App Icon.imagestack'
+        for path in original.rglob('*'):
+            if path.is_file():
+                output['RestoredIcon.imagestack/' + path.relative_to(original).as_posix()] = path.read_bytes()
+        woodland = ROOT / 'Website/assets/moss-bridge.webp'
+        background = 'RestoredIcon.imagestack/Background.imagestacklayer/Content.imageset/'
+        for scale in (1, 2):
+            output[f'{background}Background-{scale}x.png'] = convert([
+                woodland, '-crop', '1065x639+85+0', '+repage',
+                '-resize', f'{400 * scale}x{240 * scale}', '-modulate', '87,80,100',
+                '-alpha', 'off', '-depth', '8', '-strip',
+                '-define', 'png:exclude-chunks=date,time', 'PNG24:-'])
+            for layer in ('Lemmings', 'Ultimate', 'Lemming', 'Depth'):
+                path = f'{layer}.imagestacklayer/Content.imageset/{layer}-{scale}x.png'
+                layout = [original / path, '-background', 'none']
+                if layer != 'Lemming':
+                    layout += ['-resize', '106%', '-gravity', 'center',
+                               '-extent', f'{400 * scale}x{240 * scale}']
+                shift = 11 if layer == 'Lemming' else 16
+                layout += ['-roll', f'+0-{shift * scale}']
+                if layer == 'Depth':
+                    layout += [
+                        '-write', 'mpr:depth', '+delete',
+                        '(', 'mpr:depth', '-channel', 'A', '-blur', f'0x{5 * scale}',
+                        '-evaluate', 'multiply', '0.42', '+channel', '-fill', '#f5eac3', '-colorize', '100', ')',
+                        '(', 'mpr:depth', '-roll', f'+0+{3 * scale}', '-channel', 'A',
+                        '-blur', f'0x{2 * scale}', '+channel', '-fill', '#071019', '-colorize', '100', ')',
+                        '-compose', 'over', '-composite', 'mpr:depth', '-composite',
+                    ]
+                output['RestoredIcon.imagestack/' + path] = convert([
+                    *layout, '-depth', '8', '-strip',
+                    '-define', 'png:exclude-chunks=date,time', 'PNG32:-'])
     return output
 
 

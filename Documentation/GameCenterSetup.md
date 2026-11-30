@@ -32,6 +32,29 @@ The signing script requests cloud access only when the selected profile authoriz
 provisioning profile and signature must agree. An ad-hoc signature cannot enable
 Game Center by adding this file alone.
 
+## Ultimate Lemmix Weekly Rescue
+
+Use the Ultimate Lemmix app in App Store Connect. The current catalogue has
+359 lifetime leaderboard IDs and four sets. On 1 December 2026, Apple’s
+leaderboard release endpoint returned zero releases. The version API returned
+20 sampled leaderboard versions in Prepare for Submission.
+
+The `ulx.v1.weekly_rescue` draft is the 360th board. It uses integer
+scores, sorts low to high and retains the best score. Its first start is
+7 December 2026 at 00:00 UTC. The duration and restart interval are seven days.
+The in-game schedule starts on 30 November 2026 at 00:00 UTC. A later Monday
+keeps the occurrences aligned.
+
+The repeatable challenge `ulx.v1.weekly_rescue_friends` and activity
+`ulx.v1.weekly_rescue` are linked to the weekly board. Both have an
+English localisation and await artwork and App Review. Set the minimum
+challenge version to one that ships the Weekly Rescue route.
+
+The game submits each new eligible attempt to its specific occurrence.
+A completed score stays local if the round ends before it can post.
+Verify sign-in, career and level scoring, offline recovery and challenge
+entry with a Store-installed build and two Game Center accounts.
+
 ## Enable live service
 
 1. The owner enabled Game Center and Spatial Audio Profile for

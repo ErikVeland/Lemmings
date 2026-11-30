@@ -78,8 +78,11 @@ import Security
         guard enabled else { throw URLError(.notConnectedToInternet) }
         providers = []; issues = []; readable = [:]; root = nil; cloudKitReady = false
         var identities = local
+        var invalidDiscovery: Error?
         #if !os(tvOS)
-        account = try await deviceAccess.currentAccount()
+        var driveKeys: [CloudLibraryIdentity] = []
+        account = try? await deviceAccess.currentAccount()
+        try Task.checkCancellation()
         if let account {
             if let bound = defaults.data(forKey: "CloudLibrary.iCloudOwner"), bound != account {
                 issues.append("iCloud account changed")
@@ -97,28 +100,12 @@ import Security
                             try Self.readIdentities(at: cloudRoot)
                         }.value
                         try await checkAccount()
-                        for identity in found {
-                            if let previous = identities.first(where: { $0.id == identity.id }) {
-                                guard previous == identity else { throw SequelDataError.invalid(L10n.text("The library keys conflict.")) }
-                            } else { identities.append(identity) }
-                        }
-                        try Self.validate(identities)
-                        // First-use creation is local and private. Distinct identity
-                        // files retain both sides if two offline devices start together.
-                        if identities.isEmpty { identities = [CloudLibraryIdentity()] }
-                        let toWrite = identities
-                        try await Task.detached(priority: .utility) {
-                            for identity in toWrite where !found.contains(where: { $0.id == identity.id }) {
-                                try Self.write(try JSONEncoder().encode(identity), at: cloudRoot.appendingPathComponent("identity-\(identity.id).json"))
-                            }
-                        }.value
-                        try await checkAccount()
-                        defaults.set(account, forKey: "CloudLibrary.iCloudOwner")
-                        providers.insert("iCloud Drive")
+                        identities = try Self.mergeIdentities(identities, found)
+                        driveKeys = found
                     } catch {
+                        try Task.checkCancellation()
                         root = nil; issues.append("iCloud unavailable")
-                        // A malformed identity must not be replaced or published.
-                        if error is DecodingError || error is SequelDataError { throw error }
+                        if error is DecodingError || error is SequelDataError { invalidDiscovery = error }
                     }
                 } else { issues.append("iCloud unavailable") }
             }
@@ -129,12 +116,37 @@ import Security
                 identities = try await cloudKit.discover(identities)
                 cloudKitReady = true
             } catch {
+                try Task.checkCancellation()
                 issues.append("iCloud unavailable")
-                if error is DecodingError || error is SequelDataError { throw error }
+                if error is DecodingError || error is SequelDataError { invalidDiscovery = error }
             }
         }
+        // Only a healthy provider or an existing local key can recover this library.
+        if identities.isEmpty, let invalidDiscovery { throw invalidDiscovery }
         if identities.isEmpty { identities = [CloudLibraryIdentity()] }
         try Self.validate(identities)
+        #if !os(tvOS)
+        if let root, let account {
+            let missing = identities.filter { !driveKeys.contains($0) }
+            do {
+                try await checkAccount()
+                if !missing.isEmpty {
+                    try await Task.detached(priority: .utility) {
+                        for identity in missing {
+                            try Self.write(try JSONEncoder().encode(identity), at: root.appendingPathComponent("identity-\(identity.id).json"))
+                        }
+                    }.value
+                }
+                try await checkAccount()
+                defaults.set(account, forKey: "CloudLibrary.iCloudOwner")
+                providers.insert("iCloud Drive")
+            } catch {
+                try Task.checkCancellation()
+                self.root = nil; issues.append("iCloud unavailable")
+            }
+        }
+        #endif
+        if root == nil, !cloudKitReady, issues.isEmpty { issues.append("iCloud unavailable") }
         return identities.sorted { $0.id < $1.id }
     }
     private nonisolated static func readIdentities(at root: URL) throws -> [CloudLibraryIdentity] {
@@ -222,6 +234,7 @@ import Security
                     struct Manifest: Decodable { let devices: [String] }
                     let manifest = try JSONDecoder().decode(Manifest.self, from: body)
                     guard manifest.devices.count <= 32, manifest.devices.allSatisfy({ UUID(uuidString: $0) != nil }) else { throw SequelDataError.invalid(L10n.text("Invalid cloud device list.")) }
+                    var snapshots: [Data] = [], digests = Set<Data>()
                     for device in manifest.devices {
                         let (sealed, _) = try await request("/v1/vaults/\(identity.id)/devices/\(device)", token: identity.token)
                         let (opened, hash) = try await Task.detached(priority: .utility) {
@@ -229,9 +242,11 @@ import Security
                             _ = try CloudLibraryArchive.decode(opened)
                             return (opened, Data(SHA256.hash(data: opened)))
                         }.value
-                        data.append(opened)
-                        hashes[identity.id + "Cloud", default: []].insert(hash)
+                        snapshots.append(opened)
+                        digests.insert(hash)
                     }
+                    data += snapshots
+                    hashes[identity.id + "Cloud"] = digests
                 }
                 success.insert("Cloud"); providers.insert("Cloud")
             } catch { issues.append("Cloud offline") }

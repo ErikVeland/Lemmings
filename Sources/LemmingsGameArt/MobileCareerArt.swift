@@ -11,12 +11,12 @@ public enum MobileCareerArt {
         return ClassicTitle(rawValue: conditions.gameID) == nil ? "" : L10n.text("Official")
     }
 
-    /// The player's identity comes first. Nothing online appears until they have one.
     public static func firstPlayer(initials: String, portrait: Int,
                                    status: String, busy: Bool) -> GameFrontEnd.Page {
         .init(title: L10n.text("Create profile"), subtitle: "",
               rows: [.init("playerPortrait", L10n.text("Portrait: \(ArcadeProfile.portraitNames[portrait])"), enabled: !busy, portrait: portrait),
-                     .init("nameField", L10n.text("Initials: \(initials)_"), enabled: !busy)],
+                     .init("nameField", L10n.text("Initials: \(initials)_"), enabled: !busy),
+                     .init("cloudSaves", L10n.text("Cloud saves"), enabled: !busy)],
               details: status.isEmpty ? [] : [status],
               footer: [.init("firstPlay", L10n.text("Play"), enabled: !busy && !initials.isEmpty, primary: true)])
     }

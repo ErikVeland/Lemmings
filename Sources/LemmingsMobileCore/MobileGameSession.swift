@@ -281,6 +281,7 @@ public protocol MobileGameSession: AnyObject {
     func replayDocument() throws -> Data?
     func makeReplaySession(document: Data) throws -> (any MobileGameSession)?
     func makeReplayClone() -> (any MobileGameSession)?
+    var authoredSkillIcons: [MobilePixelFrame]? { get }
     func skillCursorFrame(control: Int) -> MobilePixelFrame?
     func skillCursorRemaining(control: Int, target: Int?) -> Int?
     func applySettings(_ settings: ClassicSettings)
@@ -383,6 +384,7 @@ public extension MobileGameSession {
     }
     func makeReplayClone() -> (any MobileGameSession)? { nil }
     var replayEndTick: Int? { nil }
+    var authoredSkillIcons: [MobilePixelFrame]? { nil }
     func skillCursorFrame(control: Int) -> MobilePixelFrame? { nil }
     func skillCursorRemaining(control: Int, target: Int?) -> Int? {
         guard snapshot.skills.indices.contains(control), !snapshot.skills[control].isUnlimited else { return nil }

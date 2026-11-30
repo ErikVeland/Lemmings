@@ -75,9 +75,8 @@ import NxlvKit
                         engineIdentifier: engine, paused: paused, speed: speed)
                     let label = "\(Int(width))-\(engine)-\(state)"
                     let header = layout.interface.statusFrame
-                    try check(layout.interface.controlFrames == baseline.interface.controlFrames
-                        && layout.minimapFrame == baseline.minimapFrame && layout.panel == baseline.panel,
-                        label + " existing controls retain their bounds")
+                    try check(layout.interface.controlFrames.count == baseline.interface.controlFrames.count
+                        && layout.panel == baseline.panel, label + " same controls and panel style")
                     try check(!baseline.television && baseline.interface.statusFrame.height == 44 && header.height == 44, label + " single-row header")
                     try check(header.minY == layout.interface.safeFrame.minY && header.maxY == layout.interface.playfieldFrame.minY,
                               label + " status stays above gameplay")
@@ -93,6 +92,13 @@ import NxlvKit
                     let targets = MobileHUDRenderer.targets(layout: layout, snapshot: snapshot, selectedSkill: 0,
                         paused: paused, speed: speed, endRunArmed: false)
                     try check(targets.contains { $0.action == .menu } == !television, label + " platform Menu")
+                    if television, let bank = layout.portrait?.skills, let map = layout.minimapFrame,
+                       let endRun = targets.first(where: { $0.action == .endRun }),
+                       let step = targets.first(where: { $0.action == .step }) {
+                        try check(endRun.inputFrame.minX - bank.maxX >= 9.99, label + " skills-to-transport gap")
+                        try check(map.minX - step.inputFrame.maxX >= 9.99, label + " steps-to-map gap")
+                        try check(bank.minY - map.maxY >= 9.99, label + " gap between HUD rows")
+                    }
                     for target in targets {
                         let statusRect = CGRect(x: header.x, y: header.y, width: header.width, height: header.height)
                         try check(!target.inputFrame.intersects(statusRect), label + " header cannot activate controls")
@@ -137,6 +143,12 @@ import NxlvKit
                     MobileHUDRenderer(layout: layout, snapshot: snapshot, selectedSkill: 0, paused: paused, speed: speed,
                         endRunArmed: false, panelImage: nativePanel ?? (engine == "classic" ? panel : nil), typography: typography,
                         playerName: "ABC", statusDetails: details).draw(in: context, bounds: CGRect(x: 0, y: 0, width: width, height: height))
+                    if let map = layout.minimapFrame, let native {
+                        GameMinimapArt.draw(in: context, bounds: map, image: playfield,
+                            visible: CGRect(x: 0, y: 0, width: native.levelSize.width / 2, height: native.levelSize.height),
+                            levelSize: CGSize(width: native.levelSize.width, height: native.levelSize.height),
+                            overlay: layout.portrait != nil, sideBorders: !television)
+                    }
                     guard let image = context.makeImage(), let destination = CGImageDestinationCreateWithURL(
                         output.appendingPathComponent(label + ".png") as CFURL, "public.png" as CFString, 1, nil) else { throw Failure.check("PNG") }
                     if let allowance = fields.first(where: { $0.id == "allowance" }),

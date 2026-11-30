@@ -13,12 +13,16 @@ import Testing
     var writes = 0
     var afterLoad: (() -> Void)?
     var beforeDiscover: (() -> Void)?
+    var discoveredIdentities: [CloudLibraryIdentity] = []
     var failedReads: Set<String> = []
     var failedWrites: Set<String> = []
     var afterSave: (() -> Void)?
     var beforeSave: (() async -> Void)?
     init(_ server: LibraryServer) { self.server = server }
-    func discover(_ identities: [CloudLibraryIdentity]) async throws -> [CloudLibraryIdentity] { beforeDiscover?(); return identities }
+    func discover(_ identities: [CloudLibraryIdentity]) async throws -> [CloudLibraryIdentity] {
+        beforeDiscover?()
+        return identities + discoveredIdentities
+    }
     func load(_ identity: CloudLibraryIdentity) async throws -> [Data] {
         if offline || failedReads.contains(identity.id) { throw URLError(.notConnectedToInternet) }
         let result = Array(server.files[identity.id, default: [:]].values)
@@ -528,6 +532,85 @@ private final class LibraryCredentials: @unchecked Sendable {
         #expect(!CloudLibrarySync(store: b, storage: integration, transport: LibraryTransport(server)).enabled)
         sb.enabled = false
         #expect(!CloudLibrarySync(store: b, storage: preview, transport: LibraryTransport(server)).enabled)
+    }
+    @Test func reinstallAdoptsTheExistingPlayerWhenCloudDiscoveryArrivesAfterReopen() async throws {
+        let original = try AppStorage.temporary(named: "restore-source")
+        let fresh = try AppStorage.temporary(named: "restore-reinstall")
+        defer { original.removeTemporaryFiles(); fresh.removeTemporaryFiles() }
+        let server = LibraryServer()
+        let existingLibrary = CloudLibraryIdentity(), initialLibrary = CloudLibraryIdentity()
+        let source = ArcadeStore(storage: original, bundledProofs: nil)
+        source.updateProfile(source.records.mainProfileID, initials: "EV", portrait: 5)
+        #expect(source.record(run(source.records.mainProfileID, index: 7)) != nil)
+        let sender = CloudLibrarySync(store: source, storage: original, transport: LibraryTransport(server),
+            identities: [existingLibrary])
+        await sender.syncNow()
+        let firstLaunch = CloudLibrarySync(store: ArcadeStore(storage: fresh, bundledProofs: nil),
+            storage: fresh, transport: LibraryTransport(server), identities: [initialLibrary])
+        await firstLaunch.syncNow()
+        firstLaunch.stop()
+
+        let reopened = ArcadeStore(storage: fresh, bundledProofs: nil)
+        let receiver = LibraryTransport(server)
+        receiver.discoveredIdentities = [existingLibrary]
+        let sync = CloudLibrarySync(store: reopened, storage: fresh, transport: receiver, identities: [initialLibrary])
+        var restoredPrimary = false
+        sync.onImported = { restoredPrimary = $0 }
+        receiver.offline = true
+        await sync.syncNow()
+        #expect(sync.state == .offline)
+        #expect(reopened.records.runs.isEmpty)
+        receiver.offline = false
+        receiver.failedReads = [initialLibrary.id]
+        sync.canImport = { false }
+        await sync.syncNow()
+        #expect(sync.state == .pending)
+        #expect(!restoredPrimary && reopened.records.runs.isEmpty)
+        sync.canImport = { true }
+        await sync.syncNow()
+        #expect(restoredPrimary)
+        #expect(reopened.records.profiles.count == 1)
+        #expect(reopened.records.activeProfile.initials == "EV")
+        #expect(reopened.records.activeProfile.portrait == 5)
+        #expect(reopened.records.runs.map(\.profileID) == [reopened.records.activeProfileID])
+        #expect(sync.state == .pending)
+        receiver.failedReads = []
+        await sync.syncNow()
+        #expect(sync.state == .synced)
+        let restored = ArcadeStore(storage: fresh, bundledProofs: nil)
+        #expect(restored.records.activeProfile.initials == "EV")
+        #expect(restored.records.profiles.count == 1 && restored.records.runs.count == 1)
+    }
+    @Test func reinstallSelectsProgressOverAStarterProfileUploadedByAnOlderApp() async throws {
+        let storage = try AppStorage.temporary(named: "restore-legacy-starter")
+        defer { storage.removeTemporaryFiles() }
+        let server = LibraryServer(), identity = CloudLibraryIdentity()
+        let starter = "00000000-0000-0000-0000-000000000001"
+        let player = "00000000-0000-0000-0000-000000000002"
+        let device = UUID().uuidString.lowercased()
+        let stamp = CloudLibraryArchive.Stamp(counter: 1, device: device)
+        let empty = ArcadeRecords()
+        var placeholder = CloudLibraryArchive.Player(profile: .init(id: starter, initials: "LEM"),
+            records: try empty.cloudRecords(profileID: empty.mainProfileID), progress: .init(), stamp: stamp)
+        placeholder.sourceProfileIDs = [starter]
+        var played = ArcadeRecords()
+        _ = played.record(run(played.mainProfileID, index: 7))
+        let returning = CloudLibraryArchive.Player(profile: .init(id: player, initials: "LEM"),
+            records: try played.cloudRecords(profileID: played.mainProfileID), progress: .init(), stamp: stamp)
+        server.files[identity.id] = [device: try CloudLibraryArchive(players: [starter: placeholder], primary: starter).encoded()]
+        let store = ArcadeStore(storage: storage, bundledProofs: nil)
+        let sync = CloudLibrarySync(store: store, storage: storage, transport: LibraryTransport(server), identities: [identity])
+        var restoredPrimary = false
+        sync.onImported = { restoredPrimary = $0 }
+        await sync.syncNow()
+        #expect(!restoredPrimary)
+
+        server.files[identity.id] = [device: try CloudLibraryArchive(
+            players: [starter: placeholder, player: returning], primary: starter).encoded()]
+        await sync.syncNow()
+        #expect(restoredPrimary)
+        #expect(store.records.runs.map(\.profileID) == [store.records.activeProfileID])
+        #expect(store.records.profiles.count == 2)
     }
     @Test func sharedLearningProgressUsesItsSessionAndKeepsSoloSeparate() throws {
         let storage = try AppStorage.temporary(named: "shared-learning")

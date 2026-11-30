@@ -14,17 +14,18 @@ import NxlvKit
             case .hints: return L10n.text("Level hints")
             }
         }
-        var glyph: PanelGlyph? {
+        var glyph: PanelGlyph {
             switch self {
             case .rewind: return .rewind
             case .backward: return .stepBackward
             case .forward: return .stepForward
-            case .hints: return nil
+            case .hints: return .hints
             }
         }
     }
     var frame = CGRect.zero
     var groupFrame: CGRect?
+    var usesFlatDeck = false
     var monochrome = false
     var rock: ((CGSize) -> NSImage?)?
     var enabled: (Action) -> Bool = { _ in false }
@@ -98,26 +99,34 @@ import NxlvKit
     }
 
     func rect(for action: Action) -> CGRect {
+        if usesFlatDeck {
+            let width = frame.width / CGFloat(Action.allCases.count)
+            return CGRect(x: frame.minX + CGFloat(action.rawValue) * width, y: frame.minY,
+                          width: width, height: frame.height)
+        }
         let unit = frame.width / 4.5
         return CGRect(x: frame.minX + CGFloat(action.rawValue) * unit, y: frame.minY,
                       width: (action == .hints ? unit * 1.5 : unit) - 2, height: frame.height)
     }
-    func draw() {
+    func draw(interface: ClassicMacUserInterface? = nil) {
         if let context = NSGraphicsContext.current?.cgContext, let speed = speedState() {
+            let lettering = interface ?? GameMenuArtwork.renderer()?.interface
+            let enabled = canChooseSpeed()
             for (tier, rect) in tierButtons {
-                let selected = canChooseSpeed() && speed.target == tier
+                let selected = enabled && speed.target == tier
                 GameControlGroupArt.draw(in: context, frame: rect, group: tierFrame, selected: selected,
                                          face: .speed, monochrome: monochrome)
-                context.saveGState()
-                if !canChooseSpeed() { context.setAlpha(0.4) }
-                GamePixelText.draw("\(Int(tier))×", in: rect.insetBy(dx: 3, dy: 5), maxScale: 2,
-                                   palette: monochrome ? .monochrome : selected ? .green : .blue)
-                context.restoreGState()
+                SpeedPanelArt.drawMultiplier("\(Int(tier))×", in: rect.insetBy(dx: 3, dy: 5), interface: lettering,
+                    selected: selected, monochrome: monochrome, alpha: enabled ? 1 : 0.4, context: context)
                 if selected {
                     NSColor.white.setFill()
                     CGRect(x: rect.midX - 8, y: rect.maxY - 5, width: 16, height: 2).fill()
                 }
             }
+        }
+        if usesFlatDeck {
+            drawFlatActions()
+            return
         }
         NSColor.black.setFill(); frame.fill()
         for action in Action.allCases {
@@ -143,16 +152,22 @@ import NxlvKit
                     selected: false, face: face, monochrome: monochrome)
             }
             let alpha: CGFloat = enabled(action) ? 1 : 0.3
-            if let image = (monochrome ? action.glyph?.monochromeImage(fitting: box.insetBy(dx: 4, dy: 4).size) : action.glyph?.image(fitting: box.insetBy(dx: 4, dy: 4).size)) {
+            let size = box.insetBy(dx: 4, dy: 4).size
+            if let image = (monochrome ? action.glyph.monochromeImage(fitting: size) : action.glyph.image(fitting: size)) {
                 image.draw(in: CGRect(x: box.midX - image.size.width / 2, y: box.midY - image.size.height / 2,
                     width: image.size.width, height: image.size.height), from: .zero, operation: .sourceOver,
                     fraction: alpha, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.none.rawValue])
-            } else {
-                NSGraphicsContext.saveGraphicsState()
-                NSGraphicsContext.current?.cgContext.setAlpha(alpha)
-                GamePixelText.draw("HINT", in: box.insetBy(dx: 4, dy: 4), maxScale: 2)
-                NSGraphicsContext.restoreGraphicsState()
             }
+        }
+    }
+
+    private func drawFlatActions() {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        GameControlGroupArt.draw(in: context, frame: frame, group: groupFrame ?? frame,
+            selected: false, face: .rewind, monochrome: monochrome, continuous: true)
+        for action in Action.allCases {
+            let box = rect(for: action)
+            action.glyph.drawHUDIcon(in: box, monochrome: monochrome, enabled: enabled(action))
         }
     }
     /// Consume gaps and disabled buttons so input never reaches the playfield.

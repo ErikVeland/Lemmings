@@ -8,7 +8,7 @@ import UIKit
 
 extension MobileLibraryViewController {
     private var mobileBuild: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") ?? 0 }
-    private var mobileVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0" }
+    var mobileVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0" }
 
     static let firstPlayerCompleteKey = "FirstLaunchProfileCompleteV1"
 
@@ -57,9 +57,13 @@ extension MobileLibraryViewController {
         }
     }
 
+    var firstPlayerStarterRoot: URL? {
+        guard configuration == .ultimateLemmix, !GameMenuLogo.usesRestoredArtwork else { return nil }
+        return NeoLemmixStarter.root()
+    }
+
     var firstPlayerPack: MobileContentPack? {
-        let id = configuration == .ultimateLemmix && !GameMenuLogo.usesRestoredArtwork ? "authored/" + GameStarterContent.identifier : "release/lemmings"
-        return catalogue?.pack(id: id) ?? catalogue?.packs(in: .classic).first
+        catalogue?.pack(id: "release/lemmings") ?? catalogue?.packs(in: .classic).first
     }
 
     func startFirstLevel() {
@@ -81,7 +85,9 @@ extension MobileLibraryViewController {
 
     func playFirstLevel() {
         firstLevelAfterConsent = false
-        if let pack = firstPlayerPack {
+        if let root = firstPlayerStarterRoot {
+            openNeoLemmix(starterRoot: root)
+        } else if let pack = firstPlayerPack {
             openPack(pack, back: .home, play: 0)
         } else if library?.levels.isEmpty == false {
             startLevel(0, checkpoint: nil)
@@ -92,6 +98,7 @@ extension MobileLibraryViewController {
     }
 
     func effectsWelcomePage() -> GameFrontEnd.Page { MobileInformationArt.effectsWelcome() }
+
     func whatsNewPage() -> GameFrontEnd.Page {
         #if os(tvOS)
         MobileInformationArt.whatsNew(build: tvBuildInfo)

@@ -45,6 +45,15 @@ these personal preferences.
 
 ## Default DJ journey
 
+Each completed soundtrack download joins the DJ catalogue when the app verifies
+and installs it. The current track keeps playing. A single-library download
+queues one track for the next level with music on, even after a relaunch. The
+DJ prefers a version of the assigned tune, then another playable track from
+that library.
+
+The Now Playing notice uses the existing display setting. The app keeps the
+saved music source and uses the usual selection on following levels.
+
 - The opening score uses the original arrangements when available. Classic and Oh No! complete their regular theme rotation first. A special level that replaces an opening theme delays the wider rotation until the missing theme has its turn. Lemmings 2 opens each tribe with its own theme. Lemmings 3 plays each theme in that tribe's rotation once.
 - After the opening score, each new ordinary level takes one composition from the installed catalogue. The selection alternates among games while they have unplayed choices and leads with port-exclusive themes. A composition with many arrangements takes one slot. Each later pass can use another arrangement. Tribes start at different points in the wider rotation.
 - Selection depends on the campaign position and installed catalogue. Retries, direct level selection, saved-level reopening and Hot Seat handovers choose the same version. Attempts and wall-clock time do not advance the journey. Adding or removing versions can change future selections.

@@ -3,10 +3,12 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import zipfile
+from neo_starter import starter_files
 from prepare_open_starter import resources as starter_resources
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -120,8 +122,15 @@ def prepare(output, alternatives, store=False):
     prepare_game_center(output / 'GameCenter')
     subprocess.run(['python3', ROOT / 'Tools/TrolleyVerification/catalogue.py', 'bundle', output / 'Trolley'], check=True)
     prepare_about(output)
-    for name, data in starter_resources().items():
-        write(output / 'Ports/ultimate_lemmix_starter' / name, data)
+    neo_source = os.environ.get('ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES')
+    if neo_source:
+        for name, data in starter_files(Path(neo_source)).items():
+            write(output / name, data)
+    elif store:
+        raise ValueError('Set ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES to the pinned NeoLemmix Store resources.')
+    else:
+        for name, data in starter_resources().items():
+            write(output / 'Ports/ultimate_lemmix_starter' / name, data)
     copy_tree(ROOT / 'Resources/UltimateLemmix/MenuArtwork', output / 'MenuArtwork')
     if store:
         from store_resources import clean_icon

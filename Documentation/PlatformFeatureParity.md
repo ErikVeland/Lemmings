@@ -1,5 +1,103 @@
 # Cross-platform feature parity
 
+## NeoLemmix starter pack
+
+Ultimate Lemmix starts fresh Store installs in IchoTolot’s NeoLemmix
+Introduction Pack on Mac, iPhone, iPad, Duo and Apple TV. Its 120 levels and
+styles come from the pinned Store resource profile. Original Lemmings data is
+optional. The normal NeoLemmix catalogue keeps the pack available after an
+import. Existing NeoLemmix checkpoints use their original pack and level IDs.
+A legacy starter checkpoint needs the original starter resources.
+
+The isolated runtime check opens all 120 levels and resolves their styles.
+Store-installed first play, controller input, and save and reopen on physical
+devices still need acceptance.
+
+## Game Center and Weekly Rescue
+
+Rankings and solo progress share the GameKit sign-in handler. Local history
+submits only under its bound Game Center account. Guests and a replacement
+account can browse.
+
+Weekly Rescue uses one recurring board. The opening rotation uses four
+Introduction Pack puzzles with a fewest-skills score. Both attempt timestamps
+must fall inside the same UTC week. Practice stays available without sign-in.
+Mac and iOS can open Apple’s challenge composer on supported OS versions.
+Apple TV can play and view ranks through the game’s own screen. Live scores
+and invite handover require Apple service acceptance. The opening rotation
+uses NeoLemmix.
+
+## Cloud saves after reinstall
+
+The shared library can restore a returning player during first-player setup
+on Mac, iPhone, iPad, Duo and Apple TV. A fresh install keeps its starter
+profile unassigned while it waits for existing progress. iPhone, iPad, Duo
+and Apple TV can also open Cloud saves from setup to enter a code from
+another device. Mac uses the Cloud Saves command in the app menu.
+
+Isolated tests cover delayed discovery after reopening, offline reconnection,
+an older archive with an empty primary player, and a restore through a second
+library while the first is unavailable. Tests also cover Classic, Lemmings 2
+and Lemmings 3 progress in one saved Hot Seat. Offscreen checks cover the
+first-player controls on phone, iPad, Duo and TV. A signed reinstall with
+production iCloud and physical devices still needs verification. See
+[Cloud saves](CloudProgress.md).
+
+## Apple TV remote controls
+
+Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix levels share the
+Apple TV pointer. Touch movement starts from where the thumb lands. The
+clickpad ring moves the pointer in the pressed direction. Centre selects a
+HUD control or assigns a skill. Skills is the first row in Game controls.
+The Siri Remote stays available when the external gamepad setting is off.
+Menus and the Lemmings 3 tool picker use native focus.
+
+The Apple TV minimap keeps its top and bottom lines and any camera boundary
+inside the level. The skill bank has a rounded end and keeps its full pointer
+targets. Muted, offscreen checks cover the four aim directions, menu actions
+and HUD targets. The HUD audit uses native Classic, Lemmings 2 and Lemmings 3
+artwork and a NeoLemmix layout fixture. Physical Siri Remote input and response
+still need a device check.
+
+## Loading intro
+
+Mac asset installation and mobile startup show animated pixel artwork after
+1.5 seconds. Mobile asset installation uses the same delay. Level loads keep
+the regular loading indicator. Reduced motion holds the artwork still. The
+intro ends when startup or installation finishes.
+
+## Home background reveal
+
+Mac, iPad, Duo and Apple TV reveal a loaded level backdrop through five
+pixel sizes over about half a second. iPhone uses the same effect where
+the boxed Home layout is available. The effect uses the loaded artwork
+from Classic, Lemmings 2, Lemmings 3 or supported NeoLemmix levels.
+Reduce Motion and Static Home Screen use the sharp image immediately.
+The usual camera pan continues after the reveal. Device acceptance remains open.
+
+## Schwizerdütsch interface draft
+
+Ultimate Lemmings and Ultimate Lemmix register `gsw` in their Mac, iPhone,
+iPad and Apple TV app bundles. The shared interface gives Duo, Classic,
+NeoLemmix, Lemmings 2 and Lemmings 3 the same draft and English fallback.
+Fluent-speaker review and physical-device acceptance remain open.
+
+## Starter playlists · 26 November 2026
+
+Mac, iPhone, iPad, Duo and Apple TV show starter collections and tiny journeys
+under Collections → Playlists when all required levels are installed. The
+[starter catalogue](LevelCollections.md#starter-playlists) uses Classic content,
+including the levels bundled with Ultimate Lemmix. Existing personal collections
+retain their Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix routes.
+
+Starter playlists keep a fixed order and use each platform's saved playlist
+flow. Mac also ignores duplicate cloud Journey snapshots that claim a run
+owned by another session. The existing owner, queue position and Lemmings 2
+reserves remain available. The offscreen Mac check covers menu targets, all 40
+Holiday Fun levels, tiny journey launch and reopening the saved queue. The iOS
+and tvOS SDK checks cover both product configurations. Physical touch and Siri
+Remote acceptance still need device checks.
+
 ## Creator Spotlight · 30 November 2026
 
 Both products use the same monthly archive and original pack credits. Mac,
@@ -187,6 +285,10 @@ tier in narrow windows and Classic CRT mode. Offscreen checks exercised the
 mouse targets, accessibility actions, Shift release and the 700-point layout
 boundary. Physical keyboard and VoiceOver acceptance remain open.
 
+The live multiplier and speed tier buttons use the same Lemmings lettering and
+size in the Mac and shared mobile HUDs. The renderer fits the lettering to
+narrow controls and uses the compact pixel face when the font is unavailable.
+
 Classic, L2, L3 and supported NeoLemmix use the shared mobile skill supply
 state. A zero count with the unlimited flag retains full icon brightness in
 the adaptive HUD. Read-only playback dims skills. Physical touch, Siri Remote
@@ -221,6 +323,16 @@ The policy check simulates sustained 25 Hz delivery on an Intel-class profile.
 Actual fast-forward speed and click-to-action latency on a 2018 Mac still need
 hardware measurements.
 
+## Ultimate Lemmix restored app icon
+
+After the game asset bundle activates the original artwork, Ultimate Lemmix
+requests its restored Home Screen icon on iOS and tvOS. The app checks again
+when it becomes active, including for players who already installed the bundle.
+The Apple TV icon has separate layers for the lemming, Ultimate badge, logo,
+shadow and background. Its icon catalogue compiles with the restored icon
+registered as an alternate. Physical Apple TV parallax and switching still
+need device acceptance.
+
 ## Lemmix Game Assets download — 21 November 2026
 
 The Lemmix importer on Mac and the Game Data screen on iPhone, iPad, Duo and Apple TV
@@ -231,6 +343,41 @@ fails, the app tries GitHub. Build 111 uses GitHub directly.
 The app checks the size and SHA-256, then installs the resources through the folder importer.
 A player can cancel the transfer or retry a failed download. Audio settings
 list the 18 optional soundtrack libraries once the pack is active.
+
+The download button fills from left to right and shows the transfer percentage.
+During installation, the full button reads **Importing resources**. If installation
+is still running after 1.5 seconds, the cracktro starts behind the menu and stops
+when installation ends.
+
+The cracktro uses the motion and music settings. It plays an available local
+MOD track if the player enables menu music.
+
+Mac, iPhone, iPad, Duo and Apple TV share the Amiga-style copper bars, bitmap
+sprites and scrolling checkerboard. On iOS and tvOS, app startup can also show
+the cracktro after 1.5 seconds. Its loading message cycles through one, two and
+three dots. Reduced motion holds the scene and shows three dots. Level loads
+use the standard loading feedback on all platforms.
+
+Offscreen checks cover the fill, retry reset, Cancel target and import backdrop.
+Live playback and physical-device input still need checks.
+
+On iPhone, iPad, Duo and Apple TV, a successful game-data install opens
+Soundtracks when optional libraries are available. **Download All** shows
+the combined download size and starts all remaining libraries. The button fills
+as bytes arrive across the batch. Each library row shows its own progress and
+can cancel its transfer. The Mac **Download** button shows progress for the
+selected queue. Players can skip the offer or continue while downloads run.
+
+Players can also open Soundtracks from Audio settings.
+
+Offscreen checks cover the batch and library buttons. A local transfer reported progress through 100%.
+A second transfer cancelled before installation. Physical-device acceptance
+and a full hosted batch download remain outstanding.
+
+Mac, iPhone, iPad, Duo and Apple TV refresh the DJ catalogue after each
+verified install. A single-library download queues a track from that library
+for the next level with music on. Apple TV scans the same cache directory
+that the installer uses. See [Soundtrack journey](SoundtrackJourney.md).
 
 On Mac, an offscreen check opened the agreement, cancelled, reopened it and accepted.
 The app installed the pack and displayed all 18 soundtrack libraries. On iPhone,
@@ -827,6 +974,35 @@ still required; these rows do not describe an installed release.
 | Original sequel media | L2 introduction, ending and gold ending; all five original L3 FLIC movies. Shared bitmap menus provide pause, back and continuation through library and game pause routes. Covered gameplay stays paused. | All eight sources decode and advance. Automatic campaign story triggers remain separate WIP below. |
 | Neo extra-skill rewards | Valid finite charges retain assistance and one-use state across checkpoint/rewind. | Charge and recovery checks pass. Individual naming remains explicitly deferred for clones, preplaced actors and unlimited populations. |
 
+## Flat Mac gameplay controls — 1 December 2026
+
+Classic and NeoLemmix give Play/Pause, Rewind, both step controls and Hints
+equal targets when they share a row. They draw over one stone face. The
+release-rate signs, value and speed multiplier share a centre line. A larger
+forward mark sits below the multiplier with extra clearance. The speed arrows,
+forward mark and transport glyphs use 2× bitmap detail. The Hint question mark
+uses the same height and grid as the step icons. The colour nuke uses the
+original Macintosh toolbar artwork when it is available. The doubled sprite
+dithers selected fire-colour boundaries and retains its solid light and shadow.
+Classic colour Macintosh mode uses all eight icons from its original panel,
+including the original black edges. Mac and the shared iPhone, iPad, Duo and
+Apple TV HUD draw these icons over the current stone cells.
+The colour HUD uses the original Macintosh palette with subtle diagonal grain.
+Light from the top right follows the control contours and joins. Selected
+single buttons reverse the bevel. A dark halo separates symbols and lettering
+from the stone.
+The wide Mac deck draws a solid black shadow one display pixel wide around
+themed NeoLemmix, Lix and fallback colour skill sprites. Native Mac Lemmings 2
+and the shared mobile HUD use the same shadow around separate skill sprites.
+Original DOS tiles, monochrome Mac sprites and the native Mac Lemmings 3 panel
+keep their own presentation.
+
+Muted offscreen checks cover mouse and accessibility targets, speed selection,
+resizing and rendered states. A 2× Classic capture uses the Macintosh skill
+artwork. The monochrome settings fixture stopped before its HUD checks.
+Lemmings 2 and 3 retain their authored panels. Classic CRT and baked DOS skill
+tiles retain their original artwork. Physical-device input remains open.
+
 ## Mac gameplay deck — 30 October 2026
 
 The new full-width deck is implemented in the flat Classic and NeoLemmix
@@ -992,6 +1168,44 @@ acceptance checks. Supported NeoLemmix retains the shared shell; its content
 was not separately replayed. See [loading performance](LoadingPerformance.md)
 for the explicit iOS launch storyboard and full-package build blocker.
 
+### Duo inner-screen fit — 1 December 2026
+
+UIKit supplies continuous corners for the menu overlay and the outside navigation
+buttons on an undivided Duo display. The gameplay HUD uses its resolved corner
+radii to fit the Menu icon and skill captions. Skill and replay transport icons
+have more room around them. Nuke and Pause retain their artwork size.
+
+The speed tiers align with the top and bottom of the minimap and sit six points
+in from the right edge. The minimap and deck omit their borders beside the speed
+tiers. The main speed button centres the multiplier above the chevrons.
+Classic, Lemmings 2, Lemmings 3 and NeoLemmix use the shared HUD. Physical Duo
+corner fit and touch remain device checks.
+
+### Duo control redraw on layout changes
+
+The shared UIKit HUD, skill strip, minimap, replay controls and menu buttons
+redraw when their bounds change. On Duo, the gameplay HUD applies new artwork
+and touch geometry together without a resize animation. This applies to Classic,
+Lemmings 2, Lemmings 3 and supported NeoLemmix content. The same redraw behaviour
+applies to iPhone, iPad and Apple TV. Mac uses its own control views.
+
+Four muted, windowless UIKit tests on the Duo simulator passed. The checks
+cover bitmap redraw, touch targets, selection and cancellation of held
+controls across layout changes. Physical Duo fold and rotation transitions
+remain device checks.
+### Duo control redraw on layout changes
+
+The UIKit HUD, skill strip, minimap, replay controls and menu buttons redraw
+when their bounds change. On Duo, the HUD updates artwork and touch targets
+together in one step.
+
+Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix content use this HUD.
+iPhone, iPad and Apple TV use the same redraw behaviour. Mac uses its own control views.
+
+Four muted, windowless Duo simulator tests passed. They check that artwork redraws,
+targets match, selection persists and held presses cancel. Physical Duo fold and
+rotation transitions remain device checks.
+
 ## Remaining source work
 
 - Automatic sequel campaign story triggers still need mobile/TV integration.
@@ -1077,6 +1291,21 @@ the split frontend extensions. Fresh iOS/tvOS frontend checks are recorded below
 These checks launched no app or Simulator windows.
 
 ## Shared coverage and intentional adaptations
+
+### Journey and playlist recovery
+
+The shared playlist store checks the latest committed backup, then the previous
+backup, when it cannot read the primary file. It validates the replacement
+before it preserves the damaged bytes and restores the file. This applies to
+Mac and shared mobile collections. It preserves queue identity, position and
+ownership across Classic, Lemmings 2, Lemmings 3 and NeoLemmix.
+
+If both local backups fail, Mac can rebuild a Journey from locally available
+sync data. Hot Seat recovery requires a known roster and an unambiguous run
+owner. The sync data can restore the queue, Journey completion history and
+Lemmings 2 carry-over progress. Personal playlists require a local copy.
+Mobile and TV restore synced Journeys through their separate learning store.
+Live service recovery and physical-device checks remain open.
 
 ### Journey resume integrity — 26 October 2026
 
@@ -1313,6 +1542,14 @@ CoreDeviceService initialization timed out. No app was installed or launched,
 and native rendered/input acceptance remains open. Engine suites and release
 audits were skipped for this presentation-only correction.
 
+The shared iOS and tvOS startup path reuses the verification record for an
+unchanged restored resource bundle. Changes to the file inventory or file
+metadata trigger full verification. A missing record triggers verification
+and recreates the record. The signed app's data inventory determines whether
+the restored bundle needs to adopt a new base. This applies to restored
+Classic, Lemmings 2, Lemmings 3 and NeoLemmix resources. Physical-device
+cold-launch timing remains open.
+
 The 30 October startup change supplies a black iOS system launch surface with
 the shipped logo and black iOS/TV windows. Shared iPhone, iPad, Duo and TV
 startup shows a lightweight pixel logo/hourglass before constructing the
@@ -1360,10 +1597,9 @@ the pause footer remains pinned inside that clearance. This shared presentation
 covers all engines. Split displays retain separate viewports on each side of the
 hinge. Physical Duo scrolling, touch and VoiceOver acceptance remain outstanding.
 
-The mobile source currently has no About route or About screen to validate.
-The Duo static-heading treatment covers the existing shared reading pages; an
-About screen must adopt the same layout if added. Rendered and physical-device
-acceptance for the new header remains outstanding.
+Apple TV Home opens About. About contains What's New and Donate.
+Back from either action returns to About. Settings tabs keep their Back
+action. Physical Apple TV remote and focus acceptance remain outstanding.
 
 ### Duo edge layout validation — 29 October 2026
 
@@ -1619,3 +1855,17 @@ save recovery remain separate from these source and packaging checks.
 See the [Store submission evidence](ReleaseReadiness/ultimate-lemmix-2.4.2-build108/store-submission/README.md)
 for the final package and service state. Public redistribution of the full
 restoration collection remains uncleared.
+
+## Support purchases and assignment rejection
+
+- Ultimate Lemmix offers StoreKit checkout for coffee and Monthly Support on iOS,
+  including iPad and Duo layouts. The Mac and Apple TV Store builds recognise
+  and restore the same verified rewards. The mug records the one-time coffee.
+  Monthly Support shows the current postcard while the subscription is active.
+  App Store Connect product setup, sandbox checkout and physical-device restore
+  require separate acceptance. See [Support purchases](IOSDistribution.md#support-purchases).
+- Classic and NeoLemmix pass the live action into the shared rejection formatter.
+  Lemmings 2 reports supply, concurrent effect limits, water, clearance, duplicate
+  skills and action conflicts from the eligibility checks. Lemmings 3 reports
+  ground, existing tools, automatic tools and direction limits. These messages
+  apply through the Mac and shared iOS and Apple TV gameplay entry points.

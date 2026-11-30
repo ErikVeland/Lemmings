@@ -1,10 +1,89 @@
 #if os(macOS)
 import AppKit
+import LemmingsGameArt
 import NxlvKit
 import XCTest
 @testable import LemmingsLocal
 
 final class MacSpeedTierTests: XCTestCase {
+    @MainActor func testForwardMarkUsesDoubleBitmapResolution() throws {
+        let image = try XCTUnwrap(ReplayFrameCapture.image(size: CGSize(width: 42, height: 30)) {
+            guard let context = NSGraphicsContext.current?.cgContext else { return }
+            context.scaleBy(x: 2, y: 2)
+            SpeedPanelArt.drawForwardMark(centredIn: CGRect(x: 0, y: 0, width: 21, height: 15), in: context)
+        })
+        let bitmap = NSBitmapImageRep(cgImage: image)
+        let rowWidths = (0..<bitmap.pixelsHigh).map { y in
+            (0..<bitmap.pixelsWide).filter { x in
+                (bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.5
+            }.count
+        }
+        XCTAssertEqual(rowWidths, [12, 18, 24, 30, 36, 36, 30, 24, 18, 12].flatMap {
+            Array(repeating: $0, count: 3)
+        })
+    }
+
+    @MainActor func testSpeedTiersUsePanelLettering() throws {
+        let directory = repository.appendingPathComponent(".build/mac-artwork/export/lemmings")
+        guard FileManager.default.fileExists(atPath: directory.path) else {
+            throw XCTSkip("The Macintosh artwork export is unavailable.")
+        }
+        let artwork = try ClassicMacArtwork(directory: directory)
+        let interface = try XCTUnwrap(ClassicMacUserInterface(artwork: artwork))
+        let panel = PanelView(frame: CGRect(x: 0, y: 0, width: 1024, height: 300))
+        panel.interfaceArtwork = artwork
+        let speed = GameSpeedControl()
+        speed.ridiculousEnabled = true
+        panel.timeline.speedState = { speed.state }
+        let targets = panel.accessibleControls(owner: panel).compactMap { $0 as? GameAccessibleElement }
+        let actual = try XCTUnwrap(ReplayFrameCapture.image(size: panel.bounds.size) {
+            ReplayFrameCapture.draw(panel, in: panel.bounds)
+        })
+        for (label, selected) in [("1×", true), ("25×", false)] {
+            let target = try XCTUnwrap(targets.first {
+                panel.timeline.tierFrame.contains($0.localFrame) && $0.accessibilityLabel()?.hasPrefix("Game speed \(label)") == true
+            })
+            let cell = target.localFrame
+            let caption = cell.insetBy(dx: 3, dy: 5)
+            let expected = try XCTUnwrap(ReplayFrameCapture.image(size: panel.bounds.size) {
+                guard let context = NSGraphicsContext.current?.cgContext else { return }
+                context.setFillColor(CGColor(gray: 0, alpha: 1))
+                context.fill(panel.bounds)
+                GameControlGroupArt.draw(in: context, frame: cell, group: panel.timeline.tierFrame,
+                    selected: selected, face: .speed)
+                XCTAssertTrue(GameLemmingsTypography.draw(label, in: caption, height: 16,
+                    interface: interface, face: .small, palette: selected ? .green : .blue, halo: true, context: context))
+            })
+            let crop = caption.insetBy(dx: 1, dy: 3).integral
+            let actualInk = NSBitmapImageRep(cgImage: try XCTUnwrap(actual.cropping(to: crop)))
+            let expectedInk = NSBitmapImageRep(cgImage: try XCTUnwrap(expected.cropping(to: crop)))
+            XCTAssertEqual(actualInk.representation(using: .png, properties: [:]),
+                expectedInk.representation(using: .png, properties: [:]), label)
+        }
+    }
+
+    @MainActor func testMacintoshNukeDithersFireWithoutChangingItsContourOrPalette() throws {
+        let directory = repository.appendingPathComponent(".build/mac-artwork/export/lemmings")
+        guard FileManager.default.fileExists(atPath: directory.path) else {
+            throw XCTSkip("The Macintosh artwork export is unavailable.")
+        }
+        let artwork = try ClassicMacArtwork(directory: directory)
+        let source = try XCTUnwrap(MacNukeArtwork.foreground(from: artwork))
+        let image = try XCTUnwrap(MacNukeArtwork.image(from: artwork))
+        let bitmap = try XCTUnwrap(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        XCTAssertEqual(bitmap.width, 64)
+        XCTAssertEqual(bitmap.height, 88)
+        let bytes = [UInt8](try XCTUnwrap(bitmap.dataProvider?.data as Data?))
+        let raster = stride(from: 0, to: bytes.count, by: 4).map { p in
+            UInt32(bytes[p]) << 16 | UInt32(bytes[p + 1]) << 8 | UInt32(bytes[p + 2])
+        }
+        let doubled = (0..<88).flatMap { y in (0..<64).map { x in source[(y / 2) * 32 + x / 2] } }
+        XCTAssertTrue(raster.map { $0 != 0 } == doubled.map { $0 != 0 })
+        XCTAssertEqual(Dictionary(grouping: raster, by: { $0 }).mapValues(\.count),
+                       Dictionary(grouping: doubled, by: { $0 }).mapValues(\.count))
+        XCTAssertFalse(raster == doubled)
+    }
+
     @MainActor func testFastMovieBatchComposesOnceAndKeepsEachTick() {
         let movie = RunMovie()
         movie.begin(ticksPerSecond: 17, title: "Fast-forward fixture")
@@ -54,6 +133,9 @@ final class MacSpeedTierTests: XCTestCase {
                 let targets = panel.accessibleControls(owner: panel).compactMap { $0 as? GameAccessibleElement }
                 let pause = try XCTUnwrap(targets.first { $0.accessibilityLabel() == "Pause" })
                 let rewind = panel.timeline.rect(for: .rewind)
+                for action in TimelinePanelControls.Action.allCases {
+                    XCTAssertEqual(panel.timeline.rect(for: action).size, pause.localFrame.size)
+                }
                 let skill = panel.controlBounds
                 XCTAssertEqual(skill.minX, 8, accuracy: 0.01)
                 XCTAssertEqual(pause.localFrame.maxX, width - 8, accuracy: 0.01)
@@ -72,14 +154,47 @@ final class MacSpeedTierTests: XCTestCase {
                     panel.handlePointerUp()
                 }
                 XCTAssertEqual(buttons, [.skill(0), .pause])
-                var rewound = false
-                panel.timeline.enabled = { $0 == .rewind }
-                panel.timeline.perform = { rewound = $0 == .rewind }
-                panel.handlePointerDown(at: CGPoint(x: rewind.maxX - 1, y: rewind.midY))
+                var timelineActions: [TimelinePanelControls.Action] = []
+                panel.timeline.enabled = { $0 != .hints }
+                panel.timeline.perform = { timelineActions.append($0) }
+                for action in TimelinePanelControls.Action.allCases {
+                    let rect = panel.timeline.rect(for: action)
+                    panel.handlePointerDown(at: CGPoint(x: rect.maxX - 1, y: rect.midY))
+                    panel.handlePointerUp()
+                }
+                XCTAssertEqual(timelineActions, [.rewind, .backward, .forward])
+
+                panel.timeline.enabled = { _ in true }
+                let hint = try XCTUnwrap(targets.first { $0.accessibilityLabel() == "Level hints" })
+                let hintTarget = panel.timeline.rect(for: .hints)
+                panel.handlePointerDown(at: CGPoint(x: hintTarget.midX, y: hintTarget.midY))
                 panel.handlePointerUp()
-                XCTAssertTrue(rewound)
+                XCTAssertEqual(timelineActions.last, .hints)
+                XCTAssertEqual(hint.localFrame, hintTarget)
             }
+            panel.isPaused = true
+            panel.speedLabel = "10×"
             try capture(panel, as: "mac-wide-\(name)-controls.png")
+            panel.isPaused = false
+        }
+
+        if let artwork = try? ClassicMacArtwork(directory: repository.appendingPathComponent(".build/mac-artwork/export/lemmings")),
+           let graphics = try? ClassicMainDATAssets.load(from: repository.appendingPathComponent("Content/lemming1.pc")).panel {
+            let bytes = graphics.rgba(using: ClassicLemmingPalette.panelVGA)
+            let provider = try XCTUnwrap(CGDataProvider(data: bytes as CFData))
+            panel.panelImage = try XCTUnwrap(CGImage(width: graphics.width, height: graphics.height,
+                bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: graphics.width * 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),
+                provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent))
+            panel.session = classic
+            panel.levelSize = CGSize(width: 320, height: 96)
+            panel.macArtwork = artwork
+            panel.interfaceArtwork = artwork
+            panel.selectedSkillIndex = 7
+            panel.isPaused = true
+            panel.isFastForward = true
+            panel.setFrameSize(CGSize(width: 1440, height: panel.height(for: 1440, maximumScale: 3)))
+            try capture(panel, as: "mac-wide-classic-retina.png", scale: 2)
         }
     }
 
@@ -149,11 +264,17 @@ final class MacSpeedTierTests: XCTestCase {
         try capture(panel, as: "mac-narrow-speed-pedal.png")
     }
 
-    @MainActor private func capture(_ panel: PanelView, as filename: String) throws {
-        let render = try XCTUnwrap(panel.bitmapImageRepForCachingDisplay(in: panel.bounds))
-        panel.displayIgnoringOpacity(panel.bounds, in: try XCTUnwrap(NSGraphicsContext(bitmapImageRep: render)))
-        let output = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent(".build/status-strip-renders")
+    private var repository: URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    }
+
+    @MainActor private func capture(_ panel: PanelView, as filename: String, scale: CGFloat = 1) throws {
+        let size = CGSize(width: panel.bounds.width * scale, height: panel.bounds.height * scale)
+        let image = try XCTUnwrap(ReplayFrameCapture.image(size: size) {
+            ReplayFrameCapture.draw(panel, in: CGRect(origin: .zero, size: size))
+        })
+        let render = NSBitmapImageRep(cgImage: image)
+        let output = repository.appendingPathComponent(".build/status-strip-renders")
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         try XCTUnwrap(render.representation(using: .png, properties: [:])).write(to: output.appendingPathComponent(filename))
     }

@@ -29,8 +29,8 @@ def mobile_guide(output):
     guide = b"""Ultimate Lemmix: player-owned mobile assets
 
 This helper contains this guide and a JSON contract. It contains no game
-assets, executable code or game-file downloads. The three authored starter
-puzzles need no original files.
+assets, executable code or game-file downloads. The NeoLemmix Introduction
+Pack is ready to play in the Store app before you import original game files.
 
 iPhone and iPad
 1. Put your prepared preservation asset folder in Files.

@@ -38,14 +38,34 @@ public enum MusicLibraryStore {
 
 private final class DownloadProgress: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
     let limit: Int64
-    let update: @Sendable (Double) -> Void
-    init(limit: Int64, update: @escaping @Sendable (Double) -> Void) { self.limit = limit; self.update = update }
+    let file: URL
+    let transfer: AsyncThrowingStream<Double, Error>.Continuation
+
+    init(limit: Int64, file: URL, transfer: AsyncThrowingStream<Double, Error>.Continuation) {
+        self.limit = limit
+        self.file = file
+        self.transfer = transfer
+    }
+
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
                     totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
         if totalBytesWritten > limit || totalBytesExpectedToWrite > limit { downloadTask.cancel(); return }
-        update(min(1, Double(totalBytesWritten) / Double(limit)))
+        transfer.yield(min(1, Double(totalBytesWritten) / Double(limit)))
     }
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {}
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
+        do {
+            guard let response = downloadTask.response as? HTTPURLResponse,
+                  response.statusCode == 200, response.url?.scheme == "https" else { throw MusicLibraryInstaller.Failure.download }
+            try FileManager.default.moveItem(at: location, to: file)
+        } catch {
+            transfer.finish(throwing: error)
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        transfer.finish(throwing: error)
+    }
 }
 
 /// Downloads and installs optional soundtrack libraries.
@@ -74,14 +94,21 @@ public actor MusicLibraryInstaller {
                          progress: @escaping @Sendable (Double) -> Void) async throws {
         guard installing.insert(pack.id).inserted else { throw Failure.busy }
         defer { installing.remove(pack.id) }
-        let delegate = DownloadProgress(limit: pack.bytes, update: progress)
+        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("Soundtrack-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        let file = temporary.appendingPathComponent("pack.zip")
+        let (fractions, transfer) = AsyncThrowingStream<Double, Error>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let delegate = DownloadProgress(limit: pack.bytes, file: file, transfer: transfer)
         let session = URLSession(configuration: .ephemeral, delegate: delegate, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
-        // The task delegate is the one the async download API always calls.
-        let (temporary, response) = try await session.download(from: pack.url, delegate: delegate)
-        defer { try? FileManager.default.removeItem(at: temporary) }
-        guard (response as? HTTPURLResponse)?.statusCode == 200, response.url?.scheme == "https" else { throw Failure.download }
-        try install(pack, archive: temporary, to: directory)
+        session.downloadTask(with: pack.url).resume()
+        for try await fraction in fractions {
+            try Task.checkCancellation()
+            progress(fraction)
+        }
+        try Task.checkCancellation()
+        try install(pack, archive: file, to: directory)
     }
 
     /// Installs an archive that is already on disk. `validate` checks the extracted tree before it goes live.

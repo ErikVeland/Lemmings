@@ -4,7 +4,7 @@ import NxlvKit
 @testable import LemmingsAppCore
 
 @MainActor private final class ScoreTransport: GameCenterServiceTransport {
-    let account: GameCenterAccount? = .init(id: "apple-account", name: "Player")
+    var account: GameCenterAccount? = .init(id: "apple-account", name: "Player")
     var submissions: [(String, Int)] = []
     func authenticate(completion: @escaping @MainActor (Result<GameCenterAccount, Error>) -> Void) {
         completion(.success(account!))
@@ -42,6 +42,13 @@ import NxlvKit
         service.refresh(profileID: owner, boardID: config.starsID, history: store.records.trolley)
         for _ in 0..<100 where service.busy { await Task.yield() }
         #expect(Dictionary(transport.submissions, uniquingKeysWith: { _, value in value }) == expected)
+
+        transport.submissions.removeAll()
+        transport.account = .init(id: "another-apple-account", name: "Another player")
+        service.refresh(profileID: owner, boardID: config.starsID, history: store.records.trolley)
+        for _ in 0..<100 where service.busy { await Task.yield() }
+        #expect(transport.submissions.isEmpty)
+        #expect(service.board != nil)
     }
 
     @Test func hostedBrowseRequiresNoSharingOrCredential() throws {

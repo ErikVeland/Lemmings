@@ -39,6 +39,22 @@ public enum GameControlShape: Sendable {
 /// Rectangles use a top-left origin, so a context must already be flipped to that
 /// orientation. AppKit views that return `isFlipped` and UIKit views both are.
 public enum GameStoneArt {
+    /// Double a bitmap silhouette while keeping its diagonal edges connected.
+    public static func doubleSilhouette(_ pixels: [Bool], width: Int, height: Int) -> [Bool] {
+        var result = [Bool](repeating: false, count: width * height * 4)
+        func at(_ x: Int, _ y: Int) -> Bool { pixels[min(height - 1, max(0, y)) * width + min(width - 1, max(0, x))] }
+        for y in 0..<height { for x in 0..<width {
+            let top = at(x, y - 1), left = at(x - 1, y), centre = at(x, y), right = at(x + 1, y), bottom = at(x, y + 1)
+            let edge = top != bottom && left != right
+            let index = y * 2 * width * 2 + x * 2
+            result[index] = edge && left == top ? left : centre
+            result[index + 1] = edge && top == right ? right : centre
+            result[index + width * 2] = edge && left == bottom ? left : centre
+            result[index + width * 2 + 1] = edge && bottom == right ? right : centre
+        } }
+        return result
+    }
+
     private struct TextOutline: @unchecked Sendable {
         let source: CGImage
         let image: CGImage
@@ -67,38 +83,41 @@ public enum GameStoneArt {
     }
     private static let textOutlines = TextOutlineCache()
 
-    /// Draw a one-device-pixel outside border without changing the bitmap ink.
-    public static func drawTextOutline(_ image: CGImage, in rect: CGRect, context: CGContext) {
+    /// Draw outside the bitmap. Gameplay halos add a faint outer pixel.
+    public static func drawTextOutline(_ image: CGImage, in rect: CGRect, halo: Bool = false, context: CGContext) {
         let device = context.convertToDeviceSpace(CGSize(width: 1, height: 1))
         let sx = max(1, abs(device.width)), sy = max(1, abs(device.height))
         let width = max(1, Int((rect.width * sx).rounded()))
         let height = max(1, Int((rect.height * sy).rounded()))
         guard width <= 4096, height <= 4096, width * height <= 262_144 else { return }
-        let key = "\(ObjectIdentifier(image)):\(width):\(height)"
+        let radius = halo ? 2 : 1
+        let key = "\(ObjectIdentifier(image)):\(width):\(height):\(radius)"
         let cached = textOutlines.value(for: key)
         let outline: CGImage
         if let cached { outline = cached.image }
         else {
-            let w = width + 2, h = height + 2
+            let w = width + 2 * radius, h = height + 2 * radius
             var pixels = [UInt8](repeating: 0, count: w * h * 4)
             let success = pixels.withUnsafeMutableBytes { bytes -> Bool in
                 guard let bitmap = CGContext(data: bytes.baseAddress, width: w, height: h,
                     bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue) else { return false }
                 bitmap.interpolationQuality = .none
-                bitmap.draw(image, in: CGRect(x: 1, y: 1, width: width, height: height))
+                bitmap.draw(image, in: CGRect(x: radius, y: radius, width: width, height: height))
                 return true
             }
             guard success else { return }
             let alpha = stride(from: 3, to: pixels.count, by: 4).map { pixels[$0] }
             var border = [UInt8](repeating: 0, count: pixels.count)
             for y in 0..<h { for x in 0..<w where alpha[y * w + x] == 0 {
-                var opaque = false
-                for dy in -1...1 { for dx in -1...1 {
+                var opacity: UInt8 = 0
+                for dy in -radius...radius { for dx in -radius...radius {
                     let nx = x + dx, ny = y + dy
-                    if nx >= 0 && nx < w && ny >= 0 && ny < h && alpha[ny * w + nx] > 0 { opaque = true }
+                    guard nx >= 0, nx < w, ny >= 0, ny < h, alpha[ny * w + nx] > 0 else { continue }
+                    let distance = max(abs(dx), abs(dy))
+                    opacity = max(opacity, distance == 2 ? 88 : halo ? 215 : 204)
                 } }
-                if opaque { border[(y * w + x) * 4 + 3] = 204 }
+                border[(y * w + x) * 4 + 3] = opacity
             } }
             guard let provider = CGDataProvider(data: Data(border) as CFData),
                   let made = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32,
@@ -109,9 +128,9 @@ public enum GameStoneArt {
             textOutlines.insert(TextOutline(source: image, image: made), for: key)
         }
         context.saveGState()
-        context.setBlendMode(.overlay)
+        context.setBlendMode(halo ? .normal : .overlay)
         context.interpolationQuality = .none
-        drawImage(outline, in: rect.insetBy(dx: -1 / sx, dy: -1 / sy), context: context)
+        drawImage(outline, in: rect.insetBy(dx: -CGFloat(radius) / sx, dy: -CGFloat(radius) / sy), context: context)
         context.restoreGState()
     }
     private struct RockFrame: Decodable {
@@ -281,7 +300,8 @@ public enum GameStoneArt {
     }
 
     /// A small raised rim marks a selected socket without adding a bright colour patch.
-    public static func drawAccent(in context: CGContext, frame: CGRect, selected: Bool, pixel: CGFloat, monochrome: Bool = false) {
+    public static func drawAccent(in context: CGContext, frame: CGRect, selected: Bool, pixel: CGFloat,
+                                  monochrome: Bool = false, lightFromRight: Bool = false) {
         guard selected else { return }
         let inner = well(frame, pixel: pixel)
         guard inner.width > 2 * pixel, inner.height > 2 * pixel else { return }
@@ -289,17 +309,32 @@ public enum GameStoneArt {
         context.setShouldAntialias(false)
         let highlight = monochrome ? CGColor(gray: 1, alpha: 1) : selectedHighlight
         let shadow = monochrome ? CGColor(gray: 0.45, alpha: 1) : selectedShadow
+        let left = inner.minX + pixel, right = inner.maxX - 2 * pixel
         context.setFillColor(highlight)
         context.fill(CGRect(x: inner.minX + pixel, y: inner.minY + pixel, width: inner.width - 2 * pixel, height: pixel))
-        context.fill(CGRect(x: inner.minX + pixel, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
+        context.fill(CGRect(x: lightFromRight ? right : left, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
         context.setFillColor(shadow)
         context.fill(CGRect(x: inner.minX + pixel, y: inner.maxY - 2 * pixel, width: inner.width - 2 * pixel, height: pixel))
-        context.fill(CGRect(x: inner.maxX - 2 * pixel, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
+        context.fill(CGRect(x: lightFromRight ? left : right, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
         context.restoreGState()
     }
 
     public static func draw(in context: CGContext, frame: CGRect, selected: Bool, pixel: CGFloat, shape: GameControlShape = .square) {
         drawSocket(in: context, frame: frame, selected: selected, pixel: pixel, shape: shape)
         drawAccent(in: context, frame: frame, selected: selected, pixel: pixel)
+    }
+
+    public static func drawProgress(_ fraction: Double, in context: CGContext, frame: CGRect,
+                                    pixel: CGFloat, shape: GameControlShape = .square) {
+        let inner = well(frame, pixel: pixel)
+        let width = floor(inner.width * min(1, fraction) / pixel) * pixel
+        guard width > 0 else { return }
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setShouldAntialias(false)
+        context.addPath(shape.path(in: frame, inset: 4 * pixel))
+        context.clip()
+        context.setFillColor(CGColor(srgbRed: 0.24, green: 0.37, blue: 0.16, alpha: 0.78))
+        context.fill(CGRect(x: inner.minX, y: inner.minY, width: width, height: inner.height))
     }
 }
