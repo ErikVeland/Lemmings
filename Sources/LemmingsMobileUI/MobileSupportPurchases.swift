@@ -30,8 +30,9 @@ import UIKit
         }
     }
 
-    var homeAction: GameFrontEnd.Action {
-        GameSupport.purchaseAction(earned: hasCoffee, subscriber: isSubscriber)
+    var homeAction: GameFrontEnd.Action? {
+        guard !products.isEmpty || hasCoffee || isSubscriber else { return nil }
+        return GameSupport.purchaseAction(earned: hasCoffee, subscriber: isSubscriber)
     }
 
     var page: GameFrontEnd.Page {
