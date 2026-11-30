@@ -1,0 +1,34 @@
+{
+  "product": "Ultimate Lemmix",
+  "version": "2.8.1",
+  "build": 119,
+  "date": "2026-11-30",
+  "sourceCommit": "b55d48983d5690fdb54f2401ef027bc3fb5572db",
+  "iOS": {
+    "upload": "accepted",
+    "review": "Waiting for Review",
+    "release": "Automatic after approval",
+    "buildID": "1ea6f7bb-1a21-4371-9a50-6789008b883e",
+    "versionPage": "https://appstoreconnect.apple.com/apps/6836347807/distribution/ios/version/inflight",
+    "package": {
+      "bytes": 72996830,
+      "sha256": "a007468cead929708fd1efc1358d6809dc425638c78f16b9d23dafca154d7516",
+      "allChecksPassed": true
+    }
+  },
+  "tvOS": {
+    "upload": "accepted",
+    "review": "2.7.5 remains Waiting for Review at the owner’s request",
+    "release": "2.8.1 awaits submission",
+    "package": {
+      "bytes": 63484693,
+      "sha256": "681afeb9e3edfb276407dc476091b648eaa67e407e774387566c6ffee566b5bb",
+      "allChecksPassed": true
+    }
+  },
+  "checks": {
+    "sharedReleaseSources": "Matched across both product release branches",
+    "creatorSpotlight": "Loaded all 23 levels and verified original pack credits against the prepared Store resources",
+    "physicalDevices": "Open"
+  }
+}
