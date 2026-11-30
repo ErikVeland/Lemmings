@@ -370,7 +370,6 @@
 "Bricks cannot build straight down." = "Mit Ziegeln kann man nicht gerade nach unten bauen.";
 "Bring {0} more home to match your best." = "Rette noch {0}, um deinen Bestwert einzustellen.";
 "Bronze" = "Bronze";
-"Browse credits, contributors and version history on every platform." = "Sieh dir Credits, Mitwirkende und den Versionsverlauf auf allen Plattformen an.";
 "Browse levels" = "Level durchsuchen";
 "Builder" = "Baumeister";
 "Built {0}" = "{0} gebaut";
@@ -590,7 +589,6 @@
 "Cleared without assigning a skill." = "Ohne Fähigkeitszuweisung geschafft.";
 "Clears" = "Abschlüsse";
 "Click a lemming to assign the selected skill." = "Klicke auf einen Lemming, um ihm die gewählte Fähigkeit zuzuweisen.";
-"Click a neighbouring level to browse the collection." = "Klicke auf ein benachbartes Level, um die Sammlung zu durchsuchen.";
 "Click or Return to practise" = "Klicken oder Eingabetaste zum Üben";
 "Click or press Enter to try again" = "Klicken oder Eingabetaste zum erneuten Versuch";
 "Click speed to toggle. Hold to boost; release to return. Arrows apply the selected speed immediately." = "Geschwindigkeit anklicken, um umzuschalten. Halten zum Beschleunigen, loslassen zur Rückkehr. Die Pfeile stellen die gewählte Geschwindigkeit sofort ein.";
@@ -957,7 +955,6 @@
 "Features 5 exclusive Sunsoft Special levels and custom Hiroyuki Masuno SPC soundtrack." = "Enthält fünf exklusive Sunsoft-Special-Level und einen eigens erstellten SPC-Soundtrack von Hiroyuki Masuno.";
 "Features 60 exclusive levels (Presenter rating 1–30 + bonus levels) and Matt Furniss FM tracks." = "Enthält 60 exklusive Level (Präsentator-Wertung 1–30 plus Bonuslevel) und FM-Titel von Matt Furniss.";
 "Features arcade single-player stages, 2-Player Co-Op mode, countdown timers, and high-score screens." = "Enthält Arcade-Einzelspieler-Level, einen Koop-Modus für zwei Spieler, Countdown-Timer und Bestenlisten.";
-"Feel nukes, bridge warnings and selected impacts on supported devices and controllers." = "Spüre Sprengungen, Warnungen beim Brückenbau und bestimmte Aufpralle auf unterstützten Geräten und Controllern.";
 "Feels less temporary." = "Kommt sich weniger vorläufig vor.";
 "Feels suitably equipped." = "Fühlt sich angemessen ausgestattet.";
 "Felt briefly famous." = "Kam sich kurz berühmt vor.";
@@ -1146,7 +1143,6 @@
 "Holiday Lemmings" = "Holiday Lemmings";
 "Holiday Lemmings 1993" = "Holiday Lemmings 1993";
 "Holiday Lemmings 1994" = "Holiday Lemmings 1994";
-"Home and Play" = "Start und Spielen";
 "Home {0}/{1}" = "Gerettet {0}/{1}";
 "Hopper" = "Hüpfer";
 "Host" = "Host";
@@ -1179,7 +1175,6 @@
 "Import Lemmings 2 data" = "Lemmings-2-Daten importieren";
 "Import NeoLemmix data" = "NeoLemmix-Daten importieren";
 "Import files" = "Dateien importieren";
-"Import missing game data before opening a level. Downloads can continue in the background on iPhone and iPad." = "Importiere fehlende Spieldaten, bevor du ein Level öffnest. Downloads können auf iPhone und iPad im Hintergrund weiterlaufen.";
 "Import owned games" = "Eigene Spiele importieren";
 "Import the resource folder again." = "Importiere den Ressourcenordner erneut.";
 "Import your own Classic files to use original artwork." = "Importiere deine eigenen Classic-Dateien, um die Originalgrafik zu verwenden.";
@@ -1464,6 +1459,7 @@
 "Leaderboards. This Mac. {0}. {1}" = "Bestenlisten. Dieser Mac. {0}. {1}";
 "Leaderboards. World. {0}. {1}. {2}" = "Bestenlisten. Welt. {0}. {1}. {2}";
 "Leaders: {0}  {1}" = "Spitzengruppe: {0}  {1}";
+"Learn NeoLemmix with 120 puzzles that you can play offline." = "Lerne NeoLemmix mit 120 Rätseln, die du offline spielen kannst.";
 "Learned to cook for someone." = "Lernte, für jemanden zu kochen.";
 "Learning" = "Lernen";
 "Least skills" = "Wenigste Fähigkeiten";
@@ -2253,6 +2249,7 @@
 "Records were not saved. Check free space and folder access." = "Rekorde wurden nicht gespeichert. Prüfe den freien Speicherplatz und den Ordnerzugriff.";
 "Records were not saved. Retry the save before continuing." = "Rekorde wurden nicht gespeichert. Versuche erneut zu speichern, bevor du fortfährst.";
 "Records…" = "Rekorde…";
+"Recover your saved progress during setup after reinstalling." = "Stelle deinen gespeicherten Fortschritt bei der Einrichtung nach einer Neuinstallation wieder her.";
 "Recovery" = "Wiederherstellung";
 "Red night vision" = "Rotes Nachtsichtlicht";
 "Redbook CD Studio Soundtrack" = "Studio-Soundtrack auf Red-Book-Audio-CD";
@@ -2935,6 +2932,7 @@
 "The file is not a ZIP archive." = "Die Datei ist kein ZIP-Archiv.";
 "The food remains unchanged." = "Das Essen bleibt unverändert.";
 "The game produced an invalid image." = "Das Spiel hat ein ungültiges Bild erzeugt.";
+"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "Die Spielleiste passt sich deinem Bildschirm an. Klassik zeigt mit der Macintosh-Farbgrafik die ursprünglichen Fähigkeitssymbole.";
 "The graphic cannot be read." = "Die Grafik kann nicht gelesen werden.";
 "The graphic data is not PNG." = "Die Grafikdaten liegen nicht im PNG-Format vor.";
 "The graphic exceeds the {0}-byte file limit." = "Die Grafik überschreitet das Dateilimit von {0} Byte.";
@@ -3414,7 +3412,6 @@
 "Was thanked for noticing a draught." = "Es gab Dank für den Hinweis auf die Zugluft.";
 "Watch and listen" = "Zusehen und zuhören";
 "Watch solution?" = "Lösung ansehen?";
-"Watch the intro while game files are checked on iPhone and iPad." = "Sieh dir das Intro an, während die Spieldateien auf iPhone und iPad geprüft werden.";
 "Watch the worker's direction before assigning a skill." = "Achte auf die Laufrichtung, bevor du eine Fähigkeit zuweist.";
 "We built a Snow Lemming." = "Wir haben einen Schnee-Lemming gebaut.";
 "We got snowed in for a day." = "Wir waren einen Tag lang eingeschneit.";

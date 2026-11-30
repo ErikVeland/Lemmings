@@ -821,7 +821,6 @@
   "About": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:9",
       "Sources/LemmingsGameArt/MobileAboutArt.swift:12",
       "Sources/LemmingsGameArt/MobileAboutArt.swift:19",
       "Sources/LemmingsGameArt/MobileInformationArt.swift:9",
@@ -2479,12 +2478,6 @@
       "Sources/NxlvKit/Lemmings2Campaign.swift:13"
     ]
   },
-  "Browse credits, contributors and version history on every platform.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:9"
-    ]
-  },
   "Browse levels": {
     "kind": "text",
     "references": [
@@ -3885,12 +3878,6 @@
       "Sources/NxlvKit/GameplayControlTips.swift:10"
     ]
   },
-  "Click a neighbouring level to browse the collection.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsLocal/ReleaseWelcome.swift:21"
-    ]
-  },
   "Click or Return to practise": {
     "kind": "text",
     "references": [
@@ -3988,6 +3975,7 @@
       "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:51",
       "Sources/LemmingsGameArt/CloudSyncArt.swift:10",
       "Sources/LemmingsGameArt/CloudSyncArt.swift:30",
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:12",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:19",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:207",
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:131",
@@ -4032,7 +4020,6 @@
       "Sources/LemmingsGameArt/MobileHomeArt.swift:102",
       "Sources/LemmingsLocal/PlayfieldView.swift:1209",
       "Sources/LemmingsLocal/PlayfieldView.swift:347",
-      "Sources/LemmingsLocal/ReleaseWelcome.swift:21",
       "Sources/LemmingsLocal/main.swift:3785",
       "Sources/LemmingsLocal/main.swift:3882",
       "Sources/LemmingsLocal/main.swift:4284",
@@ -6294,12 +6281,6 @@
       "Sources/NxlvKit/ArchivalCatalog.swift:108"
     ]
   },
-  "Feel nukes, bridge warnings and selected impacts on supported devices and controllers.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:10"
-    ]
-  },
   "Feels less temporary.": {
     "kind": "text",
     "references": [
@@ -6718,7 +6699,6 @@
   "Game Data": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:7",
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:35",
       "Sources/LemmingsGameArt/MobileSettingsTabsArt.swift:12",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1310"
@@ -6745,6 +6725,7 @@
   "Game controls": {
     "kind": "text",
     "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:7",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:89"
     ]
   },
@@ -7127,7 +7108,6 @@
   "Haptics": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:10",
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:120",
       "Sources/LemmingsLocal/SettingsWindow.swift:686",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:233"
@@ -7501,12 +7481,6 @@
       "Sources/NxlvKit/ClassicSaga.swift:35"
     ]
   },
-  "Home and Play": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:8"
-    ]
-  },
   "Home {0}/{1}": {
     "kind": "text",
     "references": [
@@ -7716,12 +7690,6 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsMobileUI/MobileTVFileTransfer.swift:141"
-    ]
-  },
-  "Import missing game data before opening a level. Downloads can continue in the background on iPhone and iPad.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:7"
     ]
   },
   "Import owned games": {
@@ -9504,6 +9472,12 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsAppCore/Records/HostedRankings.swift:82"
+    ]
+  },
+  "Learn NeoLemmix with 120 puzzles that you can play offline.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:11"
     ]
   },
   "Learned to cook for someone.": {
@@ -13446,6 +13420,7 @@
   "Play Introduction": {
     "kind": "text",
     "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:11",
       "Sources/LemmingsLocal/main.swift:7362",
       "Sources/LemmingsMobileUI/MobileLibraryHome.swift:56"
     ]
@@ -14748,6 +14723,12 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:1204"
+    ]
+  },
+  "Recover your saved progress during setup after reinstalling.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:12"
     ]
   },
   "Recovery": {
@@ -19181,6 +19162,12 @@
       "Sources/LemmingsMobileCore/MobileGameSession.swift:205"
     ]
   },
+  "The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:7"
+    ]
+  },
   "The graphic cannot be read.": {
     "kind": "text",
     "references": [
@@ -22146,12 +22133,6 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsMobileUI/MobileGameHints.swift:51"
-    ]
-  },
-  "Watch the intro while game files are checked on iPhone and iPad.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:8"
     ]
   },
   "Watch the worker's direction before assigning a skill.": {
