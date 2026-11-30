@@ -1,0 +1,34 @@
+{
+  "product": "Ultimate Lemmix",
+  "version": "2.8",
+  "build": 118,
+  "sourceCommit": "2bb86424e09b41d11c2ee3271ab2cf04046cb19e",
+  "date": "2026-11-30",
+  "iOS": {
+    "upload": "accepted",
+    "review": "Waiting for Review",
+    "release": "automatic after approval",
+    "buildID": "d0a9ddf9-7a01-4402-a531-2d7589187ab3",
+    "package": {
+      "bytes": 72970684,
+      "sha256": "0278f53f33a874e0f0cc1d6107ece9247375adc2d50cc8d2c339091f5f0b9eee",
+      "allChecksPassed": true
+    }
+  },
+  "tvOS": {
+    "upload": "accepted",
+    "review": "2.7.5 remains Waiting for Review",
+    "release": "2.8 awaits a later submission",
+    "package": {
+      "bytes": 63465167,
+      "sha256": "f6cf816cb7d7313c4188f4e0ed2edc7525a29ff5bb3b7aa6da4bf9850f9fb12a",
+      "allChecksPassed": true
+    }
+  },
+  "checks": {
+    "engineChanges": false,
+    "automatedTests": "Skipped under the non-engine release policy.",
+    "physicalDevices": "Open"
+  },
+  "sideloading": "No Ultimate Lemmix channel update recorded."
+}
