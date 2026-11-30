@@ -599,7 +599,7 @@ import NxlvKit
                 let layout = MobileHUDLayout.make(container: size,
                     safeArea: isDuo ? .init() : .init(top: 20, bottom: 20), hasRate: true,
                     skillCount: game.snapshot.skills.count, supportsRewind: true,
-                    showsMenuButton: !isTV, television: isTV, fillsDisplayWidth: isDuo)
+                    showsMenuButton: !isTV, television: isTV, fillsDisplayWidth: isDuo, menuLeading: isDuo)
                 for state in ["running", "paused", "review"] {
                     let context = try bitmapContext(size: CGSize(width: size.width, height: size.height))
                     context.setFillColor(CGColor(gray: 0, alpha: 1)); context.fill(CGRect(x: 0, y: 0, width: size.width, height: size.height))
