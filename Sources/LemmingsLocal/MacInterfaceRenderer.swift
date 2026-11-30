@@ -335,6 +335,8 @@ import NxlvKit
 
   // MARK: - Images
 
+  private var cache: [String: NSImage] = [:]
+
   private func image(for frame: GameLemmingsDisplayFace.Glyph, key: String, palette: Palette = .blue) -> NSImage? {
     let key = palette.rawValue + ":" + key
     if let cached = cache[key] { return cached }
