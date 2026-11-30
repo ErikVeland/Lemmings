@@ -16,9 +16,22 @@ public final class GameMenuTypography {
     public let menuLogo: CGImage?
     public let homeLogos: GameHomeLogoArt
     private var glyphs: [String: CGImage] = [:]
-    private lazy var counterSocket: CGImage? = interface.counterPanel.flatMap(bitmap).flatMap { panel in
-        guard panel.width == 640 else { return nil }
-        return panel.cropping(to: CGRect(x: 38, y: 2, width: 23, height: 18))
+    private struct CounterSocket {
+        let image: CGImage
+        let face: CGRect
+    }
+    private lazy var counterSocket: CounterSocket? = interface.counterPanel.flatMap(bitmap).flatMap { panel in
+        let crop: CGRect, face: CGRect
+        switch panel.width {
+        case 640:
+            crop = CGRect(x: 38, y: 2, width: 23, height: 18)
+            face = CGRect(x: 2, y: 1, width: 19, height: 16)
+        case 312:
+            crop = CGRect(x: 3, y: 2, width: 22, height: 15)
+            face = CGRect(x: 2, y: 1, width: 19, height: 13)
+        default: return nil
+        }
+        return panel.cropping(to: crop).map { CounterSocket(image: $0, face: face) }
     }
     private lazy var counterDigits = interface.counterGlyphs.prefix(10).map { $0.flatMap(bitmap) }
 
@@ -44,15 +57,18 @@ public final class GameMenuTypography {
         guard text == "∞" || digits.count == text.count else { return false }
         let device = max(1, abs(context.convertToDeviceSpace(CGSize(width: 1, height: 0)).width))
         func snap(_ position: CGFloat) -> CGFloat { floor(position * device) / device }
-        let fit = min(max(1, panelScale / 2), box.width / 23, box.height / 18)
+        let width = CGFloat(counterSocket.image.width), height = CGFloat(counterSocket.image.height)
+        let fit = min(max(1, panelScale / 2), box.width / width, box.height / height)
         let scale = fit * device >= 1 ? snap(fit) : fit
-        let socket = CGRect(x: snap(box.midX - 11.5 * scale), y: snap(box.midY - 9 * scale),
-            width: 23 * scale, height: 18 * scale)
-        let face = CGRect(x: socket.minX + 2 * scale, y: socket.minY + scale, width: 19 * scale, height: 16 * scale)
+        let socket = CGRect(x: snap(box.midX - width * scale / 2), y: snap(box.midY - height * scale / 2),
+            width: width * scale, height: height * scale)
+        let face = CGRect(x: socket.minX + counterSocket.face.minX * scale,
+            y: socket.minY + counterSocket.face.minY * scale,
+            width: counterSocket.face.width * scale, height: counterSocket.face.height * scale)
         context.saveGState()
         defer { context.restoreGState() }
         context.interpolationQuality = .none
-        GameStoneArt.drawImage(counterSocket, in: socket, context: context)
+        GameStoneArt.drawImage(counterSocket.image, in: socket, context: context)
         if text == "∞" {
             GamePixelTypography.draw(text, in: face, context: context, typography: nil, maximumScale: scale,
                 bitmapOnly: true, color: CGColor(gray: 0, alpha: 1))
