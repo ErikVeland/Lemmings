@@ -1,6 +1,28 @@
-<?xml version='1.0' encoding='utf-8'?>
-<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0" xmlns:ns0="http://www.andymatuschak.org/xml-namespaces/sparkle">
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:ns0="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
+        <item>
+            <title>2.7.6</title>
+            <pubDate>Mon, 30 Nov 2026 11:20:53 +1000</pubDate>
+            <link>https://github.com/ErikVeland/Lemmings/releases</link>
+            <sparkle:version>115</sparkle:version>
+            <sparkle:shortVersionString>2.7.6</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <description><![CDATA[<html><head><meta charset="utf-8"><style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif}h3{font-size:14px;margin:14px 0 4px}h4{font-size:13px;margin:10px 0 2px}ul{padding-left:18px;margin:4px 0}</style></head><body><!-- Release commit: a3c37a50a50eb53da4b060244367180c98351041 -->
+<p>Supported controllers add tactile feedback for bridge warnings, steel strikes, fatal falls and explosions. The nuke has distinct arming, fuse and blast cues. Feedback follows the action on screen and stops when you pause, rewind or leave a level. Haptics can be changed independently of the sound settings.</p>
+<p>Game-data downloads show waiting and alternate-server states, with specific messages for connection problems and insufficient storage.</p>
+<p>About brings release notes, credits and a community forum link together, with bundled information available offline.</p>
+<p>The release runs on macOS 12.3 or later on Apple silicon and Intel.</p></body></html>
+]]></description>
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.6/UltimateLemmings-2.7.6-build115.zip" length="2076039086" type="application/octet-stream" sparkle:edSignature="vLFrFBcekK2c6c8zlRZZ8nBU+2VELOFGTvk0OGyzdZrG5HQHINdASAgo2LX9XXPF0PlNkXPMvF3qg3ll83aTAQ=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.6/UltimateLemmings-build115-from114.delta" sparkle:deltaFrom="114" length="49635406" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="uL8sWefUSl2nPmQC6+ksKOGp5KYDS5HGRUzx/ptpH61Cw0yW1QzvqDhHDrCyxaKxz+I+s6qKXWg2l0fVTWhSCg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.6/UltimateLemmings-build115-from113.delta" sparkle:deltaFrom="113" length="46811674" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="ajmppvf26YdXzco2tVSw9eNGOx1grMfvZuhrmOYpOyNtaaZxGQwIW+IIh80tJ3vg7pC94g1UMP90FSeNOyhkAg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.6/UltimateLemmings-build115-from112.delta" sparkle:deltaFrom="112" length="46977010" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="89lltHWI6mlA6D6w6eeK2GKxGCDGNRp93AZF/dbERyGJEGljAnr1EXTKeSsbX8PGvBDfwacWIIcbMQgS+eLSDA=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.6/UltimateLemmings-build115-from111.delta" sparkle:deltaFrom="111" length="48148374" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="S2zU1v1cqDWMO9ysVhSwV5zDcJjx2E+qpjZO5YoZSzhmn11KjZNBKWw4JaEziwH9uu3iRmzDeQ5rxy3CxBPnCg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.6/UltimateLemmings-build115-from110.delta" sparkle:deltaFrom="110" length="50908762" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="fbn/YSvSG+PNCP7rdVMss6XVjI8wgDkLkP6U60bobfrH+1dTWxXD+J6sU+ncBuy7b4uRIsQZKSDcJFQLqWB2Cg=="/>
+            </sparkle:deltas>
+        </item>
         <item>
             <title>2.7.5</title>
             <pubDate>Fri, 27 Nov 2026 14:42:05 +1000</pubDate>
