@@ -4238,8 +4238,48 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let playlists = page.addListAction(L10n.text("Playlists"), at: 0) { [weak self] in self?.openLevelBrowser(family: nil, showsPlaylists: true) }
     page.addListAction(L10n.text("Favourites"), at: 1) { [weak self] in self?.openLevelCollection(recent: false) }
     page.addListAction(L10n.text("Recently Played"), at: 2) { [weak self] in self?.openLevelCollection(recent: true) }
+    if !CreatorSpotlight.published().isEmpty {
+      page.addListAction(L10n.text("Creator Spotlight"), at: 3) { [weak self] in self?.presentCreatorSpotlights() }
+    }
     page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
     GameScreen.shared.present(page, owner: window, focus: playlists)
+  }
+
+  private func presentCreatorSpotlights() {
+    let page = GameMenuPage(title: L10n.text("Creator Spotlight"), subtitle: "")
+    var first: NSButton?
+    for (index, issue) in CreatorSpotlight.published().enumerated() {
+      let button = page.addListAction(issue.title, at: index) { [weak self, weak page] in
+        guard let page else { return }
+        self?.openCreatorSpotlight(issue, from: page)
+      }
+      if first == nil { first = button }
+    }
+    page.onBack = { [weak self, weak page] in
+      self?.cancelPendingLevelPreparation()
+      if let page { GameScreen.shared.dismiss(page) }
+    }
+    GameScreen.shared.present(page, owner: window, focus: first)
+  }
+
+  private func openCreatorSpotlight(_ issue: CreatorSpotlight, from page: GameMenuPage) {
+    cancelPendingLevelPreparation()
+    let profile = ArcadeStore.shared.playingProfileID
+    refreshFanGroupPacks()
+    ensureFanPacksResolved(forPackIDs: Set(issue.levels.map(\.identity.packID)),
+                           title: issue.title, reloadResolved: true) { [weak self, weak page] _ in
+      guard let self, let page, GameScreen.shared.contains(page),
+            ArcadeStore.shared.playingProfileID == profile else { return }
+      let entries = issue.levels.compactMap { level -> LevelPlaylistEntry? in
+        guard self.playlistSourceRevision(for: level.identity) == level.archiveSHA256 else { return nil }
+        return try? self.playlistEntry(for: level.identity)
+      }
+      guard !entries.isEmpty else {
+        GameScreen.shared.message(issue.title, detail: L10n.text("Matching game data unavailable"))
+        return
+      }
+      self.presentLevelCollection(entries, recent: false, profile: profile, spotlight: issue)
+    }
   }
 
   private func openLevelCollection(recent: Bool) {
@@ -4264,9 +4304,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
   }
 
-  private func presentLevelCollection(_ entries: [LevelPlaylistEntry], recent: Bool, profile: String) {
-    let page = GameMenuPage(title: recent ? L10n.text("Recently Played") : L10n.text("Favourites"),
-      subtitle: ArcadeStore.shared.records.profile(profile)?.initials ?? "")
+  private func presentLevelCollection(_ entries: [LevelPlaylistEntry], recent: Bool, profile: String,
+                                      spotlight: CreatorSpotlight? = nil) {
+    let page = GameMenuPage(title: spotlight?.creator ?? (recent ? L10n.text("Recently Played") : L10n.text("Favourites")),
+      subtitle: spotlight?.monthLabel ?? ArcadeStore.shared.records.profile(profile)?.initials ?? "")
     let carousel = LevelCoverFlowView(frame: page.body.bounds)
     carousel.autoresizingMask = [.width, .height]; page.body.addSubview(carousel)
     let byID = Dictionary(uniqueKeysWithValues: entries.map { ($0.id.uuidString, $0) })
@@ -4295,7 +4336,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
             ArcadeStore.shared.playingProfileID == profile else { return }
       LevelCollections.toggle(entry, profileID: profile, owner: self.window)
       favourite?.showSaved(LevelCollections.isFavourite(entry, profileID: profile))
-      if !recent { GameScreen.shared.dismiss(page); self.presentLevelCollection((try? LevelCollections.store(profileID: profile).favourites) ?? [], recent: false, profile: profile) }
+      if !recent && spotlight == nil { GameScreen.shared.dismiss(page); self.presentLevelCollection((try? LevelCollections.store(profileID: profile).favourites) ?? [], recent: false, profile: profile) }
     }
     page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
     carousel.onSelectionChanged = { [weak self, weak start, weak details, weak favourite] item in

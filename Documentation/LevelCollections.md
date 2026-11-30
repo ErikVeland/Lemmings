@@ -21,6 +21,22 @@ Holiday Fun follows release order. Its 40 puzzles cover each game's first
 rank and vary in difficulty. Each preset needs every level in its route.
 Starting a preset creates a resumable run with a fixed level order.
 
+## Creator Spotlight
+
+In either product, open **Collections → Creator Spotlight**. Choose a
+creator and a level. Each level shows its original pack. The newest issue
+appears first, and earlier issues stay available. Ultimate Lemmix includes the matching source packs in its Store catalogue.
+Ultimate Lemmings uses the matching fan packs in its content library.
+
+| Month | Creator | Levels | Original packs |
+| --- | --- | ---: | --- |
+| December 2026 | [namida](https://www.lemmingsforums.net/index.php?topic=1922.0) | 13 | Lemmings Plus DOS Project, Mild, Wimpy, Medi and Danger |
+| January 2027 | [mobius](https://www.lemmingsforums.net/index.php?topic=4045.0) | 10 | mobius1 and mobius05 |
+
+Add one dated issue per month to the shared spotlight catalogue. Select
+at least ten verified levels from a creator with a substantial body of
+published work. Keep earlier issues and their level references intact.
+
 ## Personal collections
 
 The Favourite control uses the shared stone button and pixel star. An outlined

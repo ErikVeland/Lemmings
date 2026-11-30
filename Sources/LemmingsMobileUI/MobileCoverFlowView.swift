@@ -307,8 +307,12 @@ import UIKit
             let local = card.convert(point, from: layer)
             return LevelCoverArt.coverBounds(for: CGRect(origin: .zero, size: geometry.cardSize)).contains(local)
         }
-        guard let hit, actionTitle != nil else { return }
-        onActivate?(hit)
+        guard let hit else { return }
+        if hit != selectedIndex {
+            select(hit, animated: true)
+        } else if actionTitle != nil {
+            onActivate?(hit)
+        }
     }
 }
 #endif

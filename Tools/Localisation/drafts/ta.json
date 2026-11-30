@@ -1,4 +1,5 @@
 {
+  "Click a neighbouring level to browse the collection.": "தொகுப்பில் உலாவ, அருகிலுள்ள நிலையைச் சொடுக்கவும்.",
   "\n\nKeep {0} available for later.": "\n\nபின்னர் பயன்படுத்த {0} வைத்திருங்கள்.",
   "\n\nRelease rate in this example:\n": "\n\nஇந்த எடுத்துக்காட்டின் வெளியீட்டு வீதம்:\n",
   "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.": "\n\nஇந்த மாற்றங்கள் கூட்ட இடைவெளியை மாற்றும். மாற்றும் நேரமும் முக்கியம். ஒவ்வொரு குறியிடத்திலும் இடைநிறுத்தி பணியாளரையும் திசையையும் சரிபார்க்கவும்.",
@@ -689,6 +690,7 @@
   "Create": "உருவாக்கு",
   "Create / View": "உருவாக்கு / காண்",
   "Create profile": "சுயவிவரத்தை உருவாக்கு",
+  "Creator Spotlight": "படைப்பாளர் சிறப்புப் பகுதி",
   "Crisp retina-class 2× graphics, high-res fonts, Mac UI panel, and festive Xmas sprites.": "Crisp retina-class 2x கிராபிக்ஸ், உயர் தெளிவுத்திறன் எழுத்துருக்கள், Mac UI பேனல், மற்றும் பண்டிகை Xmas ஸ்பிரிட்டுகள்.",
   "Cross / A": "Cross / A",
   "Crowd spacing": "கூட்ட இடைவெளி",
