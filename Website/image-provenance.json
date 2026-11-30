@@ -230,6 +230,18 @@
     "tool": "Built-in image generation",
     "direction": "Classic green-haired Lemmings in blue robes, with a Builder, Blocker and Floater in a mossy ravine. Not a gameplay capture or original box art."
   },
+  "classic_campaigns": {
+    "outputs": ["classic-campaigns-720.webp", "classic-campaigns-1200.webp"],
+    "source": "New illustrated campaign chapter for the Ultimate Lemmings trail",
+    "tool": "Built-in image generation",
+    "direction": "Classic Lemmings dig through a lantern-lit mine and find a stone exit."
+  },
+  "classic_restore": {
+    "outputs": ["classic-restore-720.webp", "classic-restore-1200.webp"],
+    "source": "New illustrated restoration chapter for the Ultimate Lemmings trail",
+    "tool": "Built-in image generation",
+    "direction": "Classic Lemmings find a disk and map in a chest beneath a woodland arch."
+  },
   "lemmings_social": "Composition with the app startup logo and the Ultimate Lemmings 2.8.1 Classic gameplay capture.",
   "blocker": {
     "source": "NeoLemmix/styles/default/lemmings/blocker.png",

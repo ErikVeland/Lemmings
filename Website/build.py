@@ -155,7 +155,13 @@ def build():
                     body = body.replace('{{' + key + '}}', screenshot(capture, feature_classes[key], '(max-width: 800px) 90vw, 560px'))
             body = body.replace('{{platform-gallery}}', screenshot_gallery(captures))
         if home:
-            signs = links([('/', 'Ultimate Lemmix'), ('/lemmings', 'Ultimate Lemmings')], route)
+            signs = ''.join(
+                links([(url, label)], route, 'sign-' + plank)
+                for plank, url, label in (
+                    ('left', '/lemmings', 'Ultimate Lemmings'),
+                    ('right', '/', 'Ultimate Lemmix'),
+                )
+            )
             body = body.replace('{{product-signpost}}',
                 f'<nav class="woodland-signpost" aria-label="Choose a game">'
                 f'<img src="/assets/woodland-signpost.webp" alt="" width="760" height="760" fetchpriority="high">'

@@ -1,20 +1,29 @@
 <section class="classic-trail" aria-labelledby="hello">
+  <div class="classic-trail-stage">
+    <picture class="classic-trail-scene">
+      <img src="/assets/classic-woodland-1200.webp" srcset="/assets/classic-woodland-720.webp 720w, /assets/classic-woodland-1200.webp 1200w" sizes="(max-width: 800px) 100vw, 71vw" alt="Green-haired Lemmings in blue robes cross a woodland ravine. A Blocker holds back the crowd as a Builder lays steps and a Floater drifts down under a yellow umbrella." width="1200" height="800" fetchpriority="high">
+    </picture>
+    {{product-signpost}}
+  </div>
   <div class="classic-trail-copy">
     <picture><source type="image/webp" srcset="/assets/lemmings-logo-480.webp 480w, /assets/lemmings-logo-960.webp 960w" sizes="(max-width: 760px) 88vw, 490px"><img class="woodland-wordmark" src="/assets/lemmings-logo-960.webp" alt="" width="960" height="253" fetchpriority="high"></picture>
     <h1 id="hello">Ultimate Lemmings</h1>
     <p class="hero-tagline">Mind the drop.</p>
     <p>Guide the original little crowd through Classic Lemmings, The Tribes and more. Pause to make a plan, rewind to take it back, or pass the next turn to a friend.</p>
-    <a class="moss-button" href="/upgrade#mac-app"><span>Download for Mac <span aria-hidden="true">↓</span><small class="download-level-count">{{lemmings_level_count}} levels</small></span></a>
+    <div class="download-links classic-downloads">
+      <a class="moss-button" href="/upgrade#mac-app"><span>Download for Mac <span aria-hidden="true">↓</span><small class="download-level-count">{{lemmings_level_count}} levels</small></span></a>
+      <a class="moss-button" href="{{app_store_url}}"><span>Ultimate Lemmix <span aria-hidden="true">↗</span><small class="download-level-count">App Store · iPhone &amp; iPad</small></span></a>
+    </div>
+    <p class="classic-restore-jump"><a href="#restore">How to play the originals in Ultimate Lemmix</a></p>
   </div>
-  <picture class="classic-trail-scene">
-    <img src="/assets/classic-woodland-1200.webp" srcset="/assets/classic-woodland-720.webp 720w, /assets/classic-woodland-1200.webp 1200w" sizes="(max-width: 760px) 90vw, 48vw" alt="Green-haired Lemmings in blue robes cross a woodland ravine. A Blocker holds back the crowd as a Builder lays steps and a Floater drifts down under a yellow umbrella." width="1200" height="800" fetchpriority="high">
-  </picture>
-  {{product-signpost}}
 </section>
 
 <section class="first-steps" id="campaigns" aria-labelledby="campaign-heading">
   <div class="trail-book">
-    <div class="chapter-intro"><h2 id="campaign-heading">Old friends.<br>New plans.</h2></div>
+    <div class="chapter-intro">
+      <h2 id="campaign-heading">Old friends.<br>New plans.</h2>
+      <img class="classic-chapter-art" src="/assets/classic-campaigns-1200.webp" srcset="/assets/classic-campaigns-720.webp 720w, /assets/classic-campaigns-1200.webp 1200w" sizes="(max-width: 800px) 80vw, 500px" width="1200" height="800" loading="lazy" alt="A green-haired Lemming digs by lantern light as the others find a glowing exit in the tunnels below.">
+    </div>
     <div class="field-notes"><dl class="route-notes">
       <dt>Classic Lemmings</dt><dd>Build, dig and find a way through.</dd>
       <dt>Lemmings 2: The Tribes</dt><dd>Twelve tribes with their own skills.</dd>
@@ -24,9 +33,28 @@
   </div>
 </section>
 
+<section class="bring-along classic-restoration" id="restore" aria-labelledby="restore-heading">
+  <img class="woodland-still" src="/assets/classic-restore-1200.webp" srcset="/assets/classic-restore-720.webp 720w, /assets/classic-restore-1200.webp 1200w" sizes="(max-width: 800px) 100vw, 50vw" width="1200" height="800" loading="lazy" alt="Green-haired Lemmings uncover a floppy disk and a map in a lantern-lit chest beneath a woodland arch.">
+  <div class="glade-copy">
+    <h2 id="restore-heading">Take the originals with you.</h2>
+    <p class="lead">Start with the free Ultimate Lemmix app for iPhone and iPad. If you own a legal copy of the original Lemmings game, you can restore the classic campaigns, artwork and music inside it.</p>
+    <p>In Ultimate Lemmix, open <strong>Game Data → Download game assets</strong> and confirm your licence. You can also import compatible original files you already have. The app stays installed as Ultimate Lemmix, with the originals and your fan packs in the same library.</p>
+    <div class="download-links classic-downloads">
+      <a class="moss-button" href="{{app_store_url}}">Get Ultimate Lemmix <span aria-hidden="true">↗</span></a>
+      <a class="classic-guide-link" href="/upgrade#game-assets">Read the upgrade guide</a>
+    </div>
+  </div>
+</section>
+
 <section class="looking-glass" id="screenshots" aria-labelledby="at-home">
   <header><h2 id="at-home">See it on Mac.</h2></header>
   {{platform-gallery}}
 </section>
 
-<section class="last-word"><h2>Take the other trail.</h2><a class="moss-button" href="/">Explore Ultimate Lemmix <span aria-hidden="true">→</span></a></section>
+<section class="last-word">
+  <h2>Pick your way in.</h2>
+  <div class="download-links">
+    <a class="moss-button" href="/upgrade#mac-app">Download Ultimate Lemmings for Mac <span aria-hidden="true">↓</span></a>
+    <a class="moss-button" href="{{app_store_url}}">Get Ultimate Lemmix on the App Store <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
