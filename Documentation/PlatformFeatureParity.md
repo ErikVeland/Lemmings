@@ -1,5 +1,25 @@
 # Cross-platform feature parity
 
+## Gameplay HUD in 2.9
+
+Classic colour Macintosh mode uses the original skill artwork and recessed
+counters on Mac, iPhone, iPad, Duo and Apple TV. The shared renderer supplies
+stone faces, outlines and selection states. Classic CRT, DOS and monochrome
+modes retain their own artwork. The native Lemmings 2 and Lemmings 3 Mac
+panels retain their authored layouts and controls. Supported NeoLemmix levels
+use the shared Classic layout with the level's configured skills.
+
+Phone portrait and landscape use different control arrangements. Landscape
+iPad uses the adaptive deck. Duo updates the deck, menu and touch targets for
+its current screen shape and pose. Apple TV uses the adaptive deck with
+remote pointer targets and its own status presentation and effects budget.
+
+Muted, offscreen 2.9 checks cover Mac skill artwork and counters, 30 mobile
+artwork captures, 209 rounded-screen layouts and 256 phone, tablet and TV
+HUD renders. The checks exercise the native Classic, Lemmings 2 and Lemmings 3
+HUDs and a supported NeoLemmix fixture. Physical Duo touch and pose changes,
+VoiceOver and Siri Remote input remain device checks.
+
 ## NeoLemmix starter pack
 
 Ultimate Lemmix starts fresh Store installs in IchoTolot’s NeoLemmix
