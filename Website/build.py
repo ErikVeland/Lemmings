@@ -113,10 +113,12 @@ def build():
     for page in pages:
         route = page['route']; home = route == '/'; error = route in ('/404','/503')
         canonical = ORIGIN + route
-        title = page['title'] + ' · Ultimate Lemmix'
+        title = 'Ultimate Lemmix / Lemmings · ' + page['title']
         body = (ROOT / 'content' / page['file']).read_text()
         for key in ('app_store_url', 'mac_release_url', 'contact', 'policy_date'):
             body = body.replace('{{' + key + '}}', html.escape(CONFIG[key], quote=True))
+        for key in ('lemmix_level_count', 'lemmings_level_count'):
+            body = body.replace('{{' + key + '}}', f'{CONFIG[key]:,}')
         if home:
             captures = json.loads((ROOT / 'content/screenshots.json').read_text())['captures']
             feature_classes = {'journey': 'puzzle-capture', 'community': 'community-capture',

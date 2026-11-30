@@ -84,6 +84,7 @@
     margin-top: 20px;
 }
 .download-links .moss-button { margin-top: 0; }
+.download-level-count { display: block; font-size: .82em; }
 .last-word .download-links { justify-content: center; }
 .capture-tabs { flex-wrap: wrap; }
 @media (max-width: 600px) {
