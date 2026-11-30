@@ -338,7 +338,7 @@
 .classic-trail-copy p { margin-bottom: 18px; }
 .classic-trail-copy .moss-button { margin-top: 8px; }
 .classic-trail-scene img { width: 100%; border: 4px solid #987552; box-shadow: 0 7px 0 #21190f; }
-.classic-trail-scene figcaption { margin-top: 14px; color: #ffe9bb; }
+.classic-trail-scene { display: block; }
 
 @media (max-width: 760px) {
   .classic-trail { grid-template-columns: 1fr; }
@@ -391,7 +391,7 @@
 
 @media (max-width: 760px) {
   .classic-trail { padding-bottom: clamp(38px, 7vw, 80px); }
-  .classic-trail .woodland-signpost { position: relative; grid-row: 2; right: auto; bottom: auto; justify-self: center; }
+  .classic-trail .woodland-signpost { position: relative; grid-row: 3; right: auto; bottom: auto; justify-self: center; }
   .classic-trail-scene { margin-right: 0; }
 }
 @media (max-width: 680px) {

@@ -16,7 +16,7 @@
       "name": "Ultimate Lemmings Mac Home",
       "current": true,
       "platform": "mac",
-      "platformLabel": "Mac"
+      "platformLabel": "Mac Home"
     },
     {
       "key": "lemmings-classic",
@@ -31,7 +31,9 @@
       "alt": "A green countdown sits above the skill bar in the rocky opening level of Classic Lemmings.",
       "caption": "Just Dig! \u00b7 Ultimate Lemmings 2.8.1, build 117.",
       "name": "Just Dig! on Mac",
-      "current": true
+      "current": true,
+      "platform": "classic",
+      "platformLabel": "Classic gameplay"
     }
   ]
 }

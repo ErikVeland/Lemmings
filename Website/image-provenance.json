@@ -224,6 +224,12 @@
       "treatment": "Proportional resize of the app icon."
     }
   ],
+  "classic_woodland": {
+    "outputs": ["classic-woodland-720.webp", "classic-woodland-1200.webp"],
+    "source": "New website illustration created for the Ultimate Lemmings trail",
+    "tool": "Built-in image generation",
+    "direction": "Classic green-haired Lemmings in blue robes, with a Builder, Blocker and Floater in a mossy ravine. Not a gameplay capture or original box art."
+  },
   "lemmings_social": "Composition with the app startup logo and the Ultimate Lemmings 2.8.1 Classic gameplay capture.",
   "blocker": {
     "source": "NeoLemmix/styles/default/lemmings/blocker.png",
