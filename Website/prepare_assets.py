@@ -14,6 +14,8 @@ REPO = ROOT.parent
 ASSETS = ROOT / 'assets'
 CAPTURES = Path(os.environ.get('LEMMIX_WEBSITE_CAPTURES',
                                '/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected'))
+CURRENT_CAPTURES = Path(os.environ.get('LEMMINGS_WEBSITE_CURRENT_CAPTURES',
+                                       '/Volumes/Music/CodexBuilds/WebsiteCaptures-20261130'))
 DJ = Path('/Users/veland/GenErik DJ/website/assets')
 ASSETS.mkdir(parents=True, exist_ok=True)
 records = []
@@ -23,13 +25,17 @@ def record(source, outputs, treatment):
                     'outputs': outputs, 'treatment': treatment})
 
 def checked_capture(spec):
-    source = CAPTURES / spec['file']
+    directory = CURRENT_CAPTURES if spec.get('current') else CAPTURES
+    source = directory / spec['file']
     if hashlib.sha256(source.read_bytes()).hexdigest() != spec['sha256']:
         raise ValueError(f'Capture differs from its source record: {source.name}')
     return source
 
 
-for capture in json.loads((ROOT / 'content/screenshots.json').read_text())['captures']:
+catalogues = ('screenshots.json', 'lemmings-screenshots.json')
+captures = [capture for name in catalogues
+            for capture in json.loads((ROOT / 'content' / name).read_text())['captures']]
+for capture in captures:
     name = capture['key']
     source = checked_capture(capture)
     with Image.open(source) as raster:
@@ -121,7 +127,8 @@ social.save(ASSETS / 'social.jpg', quality=91, optimize=True)
 provenance_path = ROOT / 'image-provenance.json'
 provenance = json.loads(provenance_path.read_text()) if provenance_path.exists() else {}
 provenance.update({
-    'captures': records,
+    'captures': [item for item in records if Path(item['source']).parent != CURRENT_CAPTURES],
+    'current_captures': [item for item in records if Path(item['source']).parent == CURRENT_CAPTURES],
     'duoScenes': {'renderer': 'Website/render_duo.py', 'artwork': 'Illustrated graphite foldable in three poses. The interior screens use native build 110 Duo simulator captures at a 100° hinge, with the app’s reserved division and active display verified. The tent poster uses the native Duo cover screenshot at 52° and the film projects the game clock demonstration onto that outer display.', 'outputs': ['duo-book-scene.webp', 'duo-tabletop-scene.webp', 'duo-tent-scene.webp', 'duo-tent-scene.mp4']},
     'ravine': {'output': 'forest-ravine.webp', 'direction': 'A broken bridge above a dark pool. Four walkers approach the cliff while one Lix bobs in the current. Illustrated woodland scenery.'},
     'music': {'output': 'forest-music.webp', 'tool': 'Built-in image generation', 'direction': 'Keep the carved ocarina and its acorn bell on the mossy stump. On the far bank, a Blocker holds out both arms, a Bomber has a white 2 overhead, and a Builder lays a brick step.'},

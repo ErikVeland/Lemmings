@@ -130,45 +130,6 @@
       "caption": "Build 110 in Tent Pose on the Duo simulator, cover display, 52-degree hinge."
     },
     {
-      "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/phone.png",
-      "sha256": "a098d2f7fb2e63c9ec6bdfda32856a951a661852210c96724759a7f90f336d08",
-      "outputs": [
-        "phone-full.webp",
-        "phone-402.webp",
-        "phone-402.jpg",
-        "phone-804.webp",
-        "phone-804.jpg"
-      ],
-      "treatment": "Full sRGB capture in lossless WebP, plus proportional SDR previews.",
-      "caption": "First Steps on iPhone. The entrance countdown, overview and touch controls in the iPhone 17 Pro simulator."
-    },
-    {
-      "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/tablet.png",
-      "sha256": "a6eea6957308f11820e209ca9d6e791e4c7eaf7992ae90909e85cced3edc2e8a",
-      "outputs": [
-        "tablet-full.webp",
-        "tablet-800.webp",
-        "tablet-800.jpg",
-        "tablet-1600.webp",
-        "tablet-1600.jpg"
-      ],
-      "treatment": "Full sRGB capture in lossless WebP, plus proportional SDR previews.",
-      "caption": "In the cavern... · Mikepak00. The build 110 game renderer draws the 11-inch iPad layout with imported DOS artwork."
-    },
-    {
-      "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/tv.png",
-      "sha256": "9642b4745ac8c2350655f2f41300a1fd0394c9334f664ad92bdc07436f289765",
-      "outputs": [
-        "tv-full.webp",
-        "tv-960.webp",
-        "tv-960.jpg",
-        "tv-1920.webp",
-        "tv-1920.jpg"
-      ],
-      "treatment": "Full sRGB capture in lossless WebP, plus proportional SDR previews.",
-      "caption": "Apple TV Home in build 110. The 4K simulator shows Start Journey, the campaign library and the import controls."
-    },
-    {
       "source": "/Users/veland/UltimateLemmix/Resources/UltimateLemmix/MenuArtwork/ultimate-lemmix.png",
       "sha256": "ccc23dc09af112019fd0f9b914c4678a967fc127914c8c5cf25ce38e551f8754",
       "outputs": [
@@ -261,48 +222,9 @@
         "lemmings-icon-128.png"
       ],
       "treatment": "Proportional resize of the app icon."
-    },
-    {
-      "source": "Documentation/ReleaseReadiness/2.0.2-build85/renders/classic-two-players.png",
-      "sha256": "544627f12ab590e8321a0303139a54ea60c4ad3a79d0cddc99d6eeca2c446ab4",
-      "outputs": [
-        "lemmings-classic-560.webp",
-        "lemmings-classic-1120.webp",
-        "lemmings-classic-1120.jpg"
-      ],
-      "treatment": "Full gameplay capture. Proportional resize and format conversion."
-    },
-    {
-      "source": "Documentation/ReleaseReadiness/1.9-build75/screens/home-status.png",
-      "sha256": "4c4d94a599be9dcc4cd9765751ce3dd3cd2e37208ab1949321018e171562b4a1",
-      "outputs": [
-        "lemmings-mac-900.webp",
-        "lemmings-mac-1800.webp",
-        "lemmings-mac-1800.jpg"
-      ],
-      "treatment": "Full Mac Home capture. Proportional resize and format conversion."
-    },
-    {
-      "source": "Documentation/ReleaseReadiness/2.1.2Preparation-2026-10-21/renders/phone-narrow-home-saves.png",
-      "sha256": "076a23ad99edc861bcd906469a5d8dd68fcd6ade3bbe7a34e6e0eff156e374eb",
-      "outputs": [
-        "lemmings-phone-320.webp",
-        "lemmings-phone-320.jpg"
-      ],
-      "treatment": "Full iPhone Home render. Format conversion."
-    },
-    {
-      "source": "Documentation/ReleaseReadiness/TVExperience-2026-10-14/home-2x.png",
-      "sha256": "5faae28cb5c0d143746f01f48a1f046d0e321cdc572a5f8807b8dda792f94e8b",
-      "outputs": [
-        "lemmings-tv-864.webp",
-        "lemmings-tv-1728.webp",
-        "lemmings-tv-1728.jpg"
-      ],
-      "treatment": "Full Apple TV Home render. Proportional resize and format conversion."
     }
   ],
-  "lemmings_social": "Composition with the app startup logo and the Classic gameplay capture.",
+  "lemmings_social": "Composition with the app startup logo and the Ultimate Lemmings 2.8.1 Classic gameplay capture.",
   "blocker": {
     "source": "NeoLemmix/styles/default/lemmings/blocker.png",
     "sha256": "d0cefd8687d3888bdfcdda10a529daf508582b8579dcfba6ac2d5c15cb253147",
@@ -310,5 +232,77 @@
       "blocker.png"
     ],
     "treatment": "First pose from the existing default sprite sheet. Cropped to visible pixels."
+  },
+  "current_captures": [
+    {
+      "source": "/Volumes/Music/CodexBuilds/WebsiteCaptures-20261130/lemmings-home117.png",
+      "sha256": "e3f4ea9b3c73d26f94bcb652cd18debc834c0a5f9c569445833614025118c8ce",
+      "outputs": [
+        "lemmings-mac-full.webp",
+        "lemmings-mac-800.webp",
+        "lemmings-mac-800.jpg",
+        "lemmings-mac-1600.webp",
+        "lemmings-mac-1600.jpg"
+      ],
+      "caption": "Mac Home · Ultimate Lemmings 2.8.1, build 117.",
+      "treatment": "Full sRGB capture in lossless WebP, with proportional WebP and JPEG previews."
+    },
+    {
+      "source": "/Volumes/Music/CodexBuilds/WebsiteCaptures-20261130/lemmings-classic117.png",
+      "sha256": "b7ce67faf994d7383b263f491a66f08ae4ebe5ead424c112b976daf43595564f",
+      "outputs": [
+        "lemmings-classic-full.webp",
+        "lemmings-classic-800.webp",
+        "lemmings-classic-800.jpg",
+        "lemmings-classic-1600.webp",
+        "lemmings-classic-1600.jpg"
+      ],
+      "caption": "Just Dig! · Ultimate Lemmings 2.8.1, build 117.",
+      "treatment": "Full sRGB capture in lossless WebP, with proportional WebP and JPEG previews."
+    },
+    {
+      "source": "/Volumes/Music/CodexBuilds/WebsiteCaptures-20261130/lemmix-iphone119.png",
+      "sha256": "7590d1eb00df22853d3dc102b6c3748798dfaf4e8a3ae0fb88cb2c0bba3161d1",
+      "outputs": [
+        "phone-full.webp",
+        "phone-402.webp",
+        "phone-402.jpg",
+        "phone-804.webp",
+        "phone-804.jpg"
+      ],
+      "caption": "iPhone Home · Ultimate Lemmix 2.8.1, build 119. Simulator capture.",
+      "treatment": "Full sRGB capture in lossless WebP, with proportional WebP and JPEG previews."
+    },
+    {
+      "source": "/Volumes/Music/CodexBuilds/WebsiteCaptures-20261130/lemmix-ipad119.png",
+      "sha256": "d44381aff5c2b7d6d94780f2d79b936c601c7d724f76be48bece8447d813dac1",
+      "outputs": [
+        "tablet-full.webp",
+        "tablet-740.webp",
+        "tablet-740.jpg",
+        "tablet-1480.webp",
+        "tablet-1480.jpg"
+      ],
+      "caption": "iPad Home · Ultimate Lemmix 2.8.1, build 119. Simulator capture.",
+      "treatment": "Full sRGB capture in lossless WebP, with proportional WebP and JPEG previews."
+    },
+    {
+      "source": "/Volumes/Music/CodexBuilds/WebsiteCaptures-20261130/lemmix-tv119.png",
+      "sha256": "98bea81269d8eaa0f94ecbcb686619d46ca30e36b76a8a5681008e8c8e8ff7e3",
+      "outputs": [
+        "tv-full.webp",
+        "tv-960.webp",
+        "tv-960.jpg",
+        "tv-1920.webp",
+        "tv-1920.jpg"
+      ],
+      "caption": "Apple TV Home · Ultimate Lemmix 2.8.1, build 119. Simulator capture.",
+      "treatment": "Full sRGB capture in lossless WebP, with proportional WebP and JPEG previews."
+    }
+  ],
+  "woodland_signpost": {
+    "output": "woodland-signpost.webp",
+    "tool": "Built-in image generation",
+    "direction": "A transparent, two-arrow timber sign. Match the blue shadows and amber fireflies of the woodland bridge. Keep both planks clear for HTML link text."
   }
 }

@@ -1,57 +1,37 @@
 {
+  "build": 117,
   "captures": [
     {
       "key": "lemmings-mac",
-      "name": "Mac",
+      "file": "lemmings-home117.png",
+      "sha256": "e3f4ea9b3c73d26f94bcb652cd18debc834c0a5f9c569445833614025118c8ce",
+      "width": 2560,
+      "height": 1600,
+      "widths": [
+        800,
+        1600
+      ],
+      "alt": "Ultimate Lemmings Mac Home. Start Journey sits above Hot Seat, Play, Profile and Community.",
+      "caption": "Mac Home \u00b7 Ultimate Lemmings 2.8.1, build 117.",
+      "name": "Ultimate Lemmings Mac Home",
+      "current": true,
       "platform": "mac",
-      "platformLabel": "Mac",
-      "widths": [
-        900,
-        1800
-      ],
-      "width": 1800,
-      "height": 1240,
-      "alt": "Ultimate Lemmings Mac Home with the green logo above the journey and campaign list.",
-      "caption": "Mac Home. Earlier build capture.",
-      "fallbackWidths": [
-        1800
-      ],
-      "full": "lemmings-mac-1800.webp"
+      "platformLabel": "Mac"
     },
     {
-      "key": "lemmings-phone",
-      "name": "iPhone",
-      "platform": "iphone",
-      "platformLabel": "iPhone",
+      "key": "lemmings-classic",
+      "file": "lemmings-classic117.png",
+      "sha256": "b7ce67faf994d7383b263f491a66f08ae4ebe5ead424c112b976daf43595564f",
+      "width": 2560,
+      "height": 1600,
       "widths": [
-        320
+        800,
+        1600
       ],
-      "width": 320,
-      "height": 804,
-      "alt": "Ultimate Lemmings iPhone Home with a saved journey above a vertical list of games.",
-      "caption": "iPhone Home. Earlier interface render.",
-      "fallbackWidths": [
-        320
-      ],
-      "full": "lemmings-phone-320.webp"
-    },
-    {
-      "key": "lemmings-tv",
-      "name": "Apple TV",
-      "platform": "tv",
-      "platformLabel": "Apple TV",
-      "widths": [
-        864,
-        1728
-      ],
-      "width": 1728,
-      "height": 960,
-      "alt": "Ultimate Lemmings Apple TV Home with large stone buttons and Resume Level selected.",
-      "caption": "Apple TV Home. Earlier interface render.",
-      "fallbackWidths": [
-        1728
-      ],
-      "full": "lemmings-tv-1728.webp"
+      "alt": "A green countdown sits above the skill bar in the rocky opening level of Classic Lemmings.",
+      "caption": "Just Dig! \u00b7 Ultimate Lemmings 2.8.1, build 117.",
+      "name": "Just Dig! on Mac",
+      "current": true
     }
   ]
 }

@@ -183,49 +183,12 @@
 }
 @media print { .forest-trailhead, .forest-trail-end { display: none !important; } }
 
-.product-trails {
-  display: flex;
-  justify-content: center;
-  gap: clamp(6px, 2vw, 22px);
-  padding: 0 10px 10px;
-}
-.product-trails a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 8px;
-  padding: 4px 10px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  color: #fff1d2;
-  font: 700 clamp(.88rem, 2.6vw, 1.05rem)/1.2 var(--book, Georgia, serif);
-}
-.product-trails a:hover { background: #46351f; }
-.product-trails a[aria-current="page"] {
-  border-color: currentColor;
-  background: #46351f;
-  text-decoration: none;
-}
-.product-trails a::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border: 1px solid currentColor;
-  rotate: 45deg;
-}
-.product-trails a[aria-current="page"]::before {
-  background: currentColor;
-  color: #ffe081;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 
-  .product-trails a[aria-current="page"]::before { view-transition-name: trail-marker; }
   ::view-transition-group(root), ::view-transition-old(root) { animation: none; }
   ::view-transition-new(root) { animation: trail-reveal 360ms steps(9, end) both; mix-blend-mode: normal; }
   :root:has([data-product="lemmix"])::view-transition-new(root) { animation-name: trail-reveal-back; }
-  ::view-transition-group(trail-marker) { animation-duration: 360ms; }
 
   @keyframes trail-reveal {
     from { clip-path: inset(0 100% 0 0); }
