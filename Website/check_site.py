@@ -57,6 +57,7 @@ for path, page in pages.items():
     for link in page.links:
         url = urlsplit(link)
         if url.scheme or url.netloc: continue
+        if url.path == '/download/mac': continue  # Served by the download resolver.
         if not url.path:
             target = path
         else:

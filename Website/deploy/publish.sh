@@ -58,6 +58,7 @@ STAGING="$(ssh -o BatchMode=yes "$APP_HOST" 'mktemp -d /tmp/ultimate-lemmix-site
   echo 'The remote staging path is invalid.' >&2; exit 1;
 }
 rsync -az "$DIST/" "$APP_HOST:$STAGING/site/"
+scp -q Website/deploy/lemmings-mac-download.socket Website/deploy/lemmings-mac-download@.service "$APP_HOST:$STAGING/"
 scp -q Website/deploy/nginx.conf "$APP_HOST:$STAGING/nginx.conf"
 ssh -o BatchMode=yes "$APP_HOST" sudo -n bash -s -- "$REVISION" "$STAGING" <<'REMOTE'
 set -euo pipefail
@@ -120,6 +121,9 @@ cp -a "$staging/site" "$release"
 chown -R root:root "$release"
 find "$release" -type d -exec chmod 755 '{}' +
 find "$release" -type f -exec chmod 644 '{}' +
+install -m 644 "$staging/lemmings-mac-download.socket" "$staging/lemmings-mac-download@.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now lemmings-mac-download.socket
 install -m 644 "$staging/nginx.conf" "$config"
 cp -a "$config" "$receipt/active-nginx.conf"
 [ -L "$enabled" ] || ln -s "$config" "$enabled"
@@ -131,6 +135,10 @@ curl --noproxy "*" --fail --silent --show-error --retry 5 --retry-all-errors --r
   --resolve lemmings.glasscode.academy:443:127.0.0.1 \
   https://lemmings.glasscode.academy/build.json | python3 -c \
   'import json,sys; assert json.load(sys.stdin)["source_revision"] == sys.argv[1]' "$revision"
+download_status="$(curl --noproxy "*" --silent --show-error --max-time 15 \
+  --resolve lemmings.glasscode.academy:443:127.0.0.1 \
+  --output /dev/null --write-out '%{http_code}' https://lemmings.glasscode.academy/download/mac)"
+[ "$download_status" = 302 ]
 trap - ERR
 printf 'Published %s\n' "$release"
 REMOTE

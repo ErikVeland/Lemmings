@@ -84,6 +84,7 @@ def build():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
+    shutil.copyfile(ROOT / 'deploy/mac-download.py', OUT / '.mac-download.py')
     asset_sources = sorted(path for path in (ROOT / 'assets').rglob('*') if path.is_file())
     asset_stamp = hashlib.sha256(b''.join(path.relative_to(ROOT).as_posix().encode() + path.read_bytes() for path in asset_sources)).hexdigest()[:12]
     asset_prefix = '/assets/' + asset_stamp + '/'

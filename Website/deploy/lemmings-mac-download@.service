@@ -1,0 +1,14 @@
+[Unit]
+Description=Resolve the current Ultimate Lemmings Mac download
+
+[Service]
+ExecStart=/usr/bin/python3 /var/www/lemmings/current/.mac-download.py
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RuntimeMaxSec=15

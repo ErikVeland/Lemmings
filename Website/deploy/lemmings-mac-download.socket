@@ -1,0 +1,12 @@
+[Unit]
+Description=Ultimate Lemmings Mac download socket
+
+[Socket]
+ListenStream=/run/lemmings-mac-download.sock
+SocketUser=www-data
+SocketMode=0600
+Accept=yes
+MaxConnections=16
+
+[Install]
+WantedBy=sockets.target
