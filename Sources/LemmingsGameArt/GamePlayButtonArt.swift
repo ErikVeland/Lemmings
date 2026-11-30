@@ -32,14 +32,55 @@ public enum GamePlayButtonArt {
     static let seam = CGColor(srgbRed: 0.40, green: 0, blue: 0.067, alpha: 1)
     static let bevelLight = CGColor(srgbRed: 0.80, green: 0.40, blue: 0.40, alpha: 1)
     private static let bevelShade = CGColor(srgbRed: 0.40, green: 0.133, blue: 0.133, alpha: 1)
+    private static let facetSpacing = 11
 
-    private static func rockColour(x: Int, y: Int, seed: UInt64) -> UInt32 {
-        func grain(_ x: Int, _ y: Int) -> Int {
-            Int(mix(seed ^ (UInt64(x) &* 0xbf58476d1ce4e5b9) ^ (UInt64(y) &* 0x94d049bb133111eb)) >> 56)
+    private struct Facet {
+        let x: Int, y: Int, tone: Int, angle: Int
+    }
+
+    private static func sample(_ x: Int, _ y: Int, seed: UInt64) -> Int {
+        Int(mix(seed ^ (UInt64(x) &* 0xbf58476d1ce4e5b9) ^ (UInt64(y) &* 0x94d049bb133111eb)) >> 56)
+    }
+
+    private static func facetShade(x: Int, y: Int, facets: [Facet], columns: Int) -> Int {
+        let start = y / facetSpacing * columns + x / facetSpacing
+        var nearest = start, next = start
+        var distance = Int.max, nextDistance = Int.max
+        for row in 0..<3 {
+            for column in 0..<3 {
+                let index = start + row * columns + column
+                let facet = facets[index]
+                let dx = x - facet.x, dy = y - facet.y
+                let candidate = dx * dx + dy * dy
+                if candidate < distance {
+                    next = nearest
+                    nextDistance = distance
+                    nearest = index
+                    distance = candidate
+                } else if candidate < nextDistance {
+                    next = index
+                    nextDistance = candidate
+                }
+            }
         }
-        // Short down-right runs and the palette balance come from the exposed toolbar rock.
-        let tone = 6 * grain(x, y) + 3 * grain(x + 1, y) + 2 * grain(x + 1, y + 1)
+        let facet = facets[nearest], neighbour = facets[next]
+        let dx = x - facet.x, dy = y - facet.y
+        let plane = facet.angle < 2 ? dx - dy : 2 * dx + dy
+        let shade = 4 * (facet.tone - 128) + (plane > 0 ? 180 : -180)
+        // Darken one side of occasional joins to leave broken fissures.
+        if facet.tone < neighbour.tone, (facet.angle ^ neighbour.angle) == 1,
+           nextDistance - distance <= 14 {
+            return shade - 360
+        }
+        return shade
+    }
+
+    private static func rockColour(x: Int, y: Int, seed: UInt64, shade: Int) -> UInt32 {
+        func grain(_ x: Int, _ y: Int) -> Int { sample(x, y, seed: seed) }
+        // Fine down-right runs cross the surfaces of the facets.
+        let detail = 6 * grain(x, y) + 3 * grain(x + 1, y) + 2 * grain(x + 1, y + 1)
             + grain(x + 2, y + 2) + 2 * grain(x + 3, y + 3) + grain(x + 4, y + 4)
+        let tone = 1672 + (detail - 1912) * 2 / 3 + shade
         switch tone {
         case ..<971: return palette[0]
         case ..<1265: return palette[1]
@@ -55,10 +96,22 @@ public enum GamePlayButtonArt {
         let key = "\(face.seed):\(width):\(height)"
         if let hit = cache.value(for: key) { return hit.image }
         let seed = mix(face.seed &* 0x9e3779b97f4a7c15)
+        let columns = (width - 1) / facetSpacing + 3
+        let rows = (height - 1) / facetSpacing + 3
+        let facets = (0..<rows).flatMap { row in
+            (0..<columns).map { column in
+                let bits = mix(seed ^ 0x243f6a8885a308d3 ^ (UInt64(column) &* 0xbf58476d1ce4e5b9)
+                    ^ (UInt64(row) &* 0x94d049bb133111eb))
+                return Facet(x: (column - 1) * facetSpacing + 1 + Int(bits & 255) % (facetSpacing - 2),
+                    y: (row - 1) * facetSpacing + 1 + Int((bits >> 8) & 255) % (facetSpacing - 2),
+                    tone: Int((bits >> 16) & 255), angle: Int((bits >> 24) & 3))
+            }
+        }
         var rgba = [UInt8](repeating: 255, count: width * height * 4)
         for y in 0..<height {
             for x in 0..<width {
-                let colour = rockColour(x: x, y: y, seed: seed)
+                let shade = facetShade(x: x, y: y, facets: facets, columns: columns)
+                let colour = rockColour(x: x, y: y, seed: seed, shade: shade)
                 let p = (y * width + x) * 4
                 rgba[p] = UInt8((colour >> 16) & 255)
                 rgba[p + 1] = UInt8((colour >> 8) & 255)

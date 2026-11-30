@@ -518,9 +518,11 @@ public enum MobileHUDAction: Hashable, Sendable {
     }
 
     private func outline(_ frame: CGRect, context: CGContext) {
-        context.setStrokeColor(CGColor(gray: 1, alpha: 1))
-        context.setLineWidth(2)
-        shape.stroke(frame, inset: 2, in: context)
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setStrokeColor(GameControlGroupArt.selectionEdge)
+        context.setLineWidth(1)
+        shape.stroke(frame, inset: 2.5, in: context)
     }
 
     // MARK: - Compact cells

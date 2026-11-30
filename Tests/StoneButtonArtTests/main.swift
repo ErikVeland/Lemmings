@@ -282,6 +282,11 @@ private func checkMacintoshBevel() throws {
     let seam = (28 * joined.width + 48) * 4
     try check(rgba[seam - 4..<seam].elementsEqual([204, 102, 102, 255])
         && rgba[seam..<seam + 4].elementsEqual([102, 0, 17, 255]), "Joined bevel lights the wrong side of the seam")
+    GameControlGroupArt.draw(in: joined, frame: CGRect(x: 48, y: 8, width: 40, height: 40),
+        group: frame, selected: true, face: .skill(1))
+    let selected = bytes(joined)
+    try check(selected[seam + 1] > selected[seam] && selected[seam + 1] < 200,
+        "Selected seam is too bright or loses its green tone")
     print("PASS Macintosh bevel lights the top and right, follows the rounded contour and reverses when pressed")
 }
 
