@@ -1,0 +1,48 @@
+{
+  "product": "Ultimate Lemmix",
+  "version": "2.9",
+  "checkedUTC": "2026-11-30T17:28:43Z",
+  "iOS": {
+    "build": 121,
+    "sourceCommit": "8c4171e1fbdaa4fefa67783cc5c0d0c55536a97f",
+    "buildID": "9ec89642-1d64-4cc0-95f1-4daf80bfeff8",
+    "upload": "Accepted",
+    "processing": "Valid",
+    "review": "2.8.2 is waiting for review and blocks the 2.9 submission.",
+    "package": {
+      "bytes": 73556635,
+      "sha256": "df2f377985c944d6e39949902cdd07c136cf225d63fe6dfc3fa6de14d0965b2e",
+      "allChecksPassed": true
+    }
+  },
+  "tvOS": {
+    "build": 121,
+    "sourceCommit": "c559eccbcffbccbdbf7293e3df654a251aeb53dc",
+    "buildID": "7e1749cc-f814-4dac-9841-2f8b16a356a8",
+    "upload": "Accepted",
+    "processing": "Valid",
+    "review": "2.8.2 is waiting for review and blocks the 2.9 submission.",
+    "package": {
+      "bytes": 65164300,
+      "sha256": "54aa56a34dacd88a8b73e1c015cf820110c7ca0a168e5eec61484c349cf2152b",
+      "allChecksPassed": true
+    }
+  },
+  "macOS": {
+    "build": 122,
+    "sourceCommit": "8c4171e1fbdaa4fefa67783cc5c0d0c55536a97f",
+    "buildID": "c66a7947-7d88-4d5a-97d9-13f4c5adffde",
+    "upload": "Accepted",
+    "processing": "Valid",
+    "review": "2.7.5 is waiting for review and blocks the 2.9 submission.",
+    "package": {
+      "bytes": 60149557,
+      "sha256": "c20605d9af958dad38d38de6603a210fcba30535c87912892685bb157d138796",
+      "allChecksPassed": true
+    }
+  },
+  "checks": {
+    "sharedReleaseSources": "Matched across both product branches.",
+    "physicalDevices": "Duo touch and pose changes, VoiceOver and Siri Remote input remain open."
+  }
+}
