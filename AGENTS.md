@@ -14,9 +14,10 @@ Keep `release/ultimate-lemmings` and `release/ultimate-lemmix` as separate branc
 with separate working folders. Each branch owns its `Product.json` marker.
 Never consolidate these branches into one product or one release.
 
-Keep shared engines and features in sync through `main`. Merge shared changes
-into both product branches, then compare their shared source. Preserve each
-product's targets, bundle IDs, asset policy, signing, saves and release channels.
+Keep shared engines and features in sync through `main`. Before each release,
+merge all shared work for the release into both product release branches. Run
+the shared-source comparison from both branches. Preserve each product's
+targets, bundle IDs, asset policy, signing, saves and release channels.
 Each product owns `Resources/Publishing/PRODUCT.json`, including its version and
 platform build numbers. Updating one product must not change the other's release.
 Read `Documentation/SharedPublishing.md` before build or release changes.

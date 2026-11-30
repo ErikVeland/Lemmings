@@ -8073,8 +8073,9 @@ private actor ContentBrowserArtworkFixture {
       modifierFlags: [], timestamp: 1.01, windowNumber: host.windowNumber, context: nil,
       eventNumber: 0, clickCount: 1, pressure: 0)!
     NSApp.postEvent(mouseUp, atStart: true)
-    host.sendEvent(mouseDown)
-    try check(carousel.selectedItem?.id == "level-4", "A mouse action did not select its card")
+    mouseCard.mouseDown(with: mouseDown)
+    try check(carousel.selectedItem?.id == "level-4" && starts == 0,
+      "Clicking a neighbouring cover must select it without starting play")
     let transitionKeys = Set(
       (carousel.visualState(at: 3)?.activeAnimationKeys ?? [])
       + (carousel.visualState(at: 4)?.activeAnimationKeys ?? []))
@@ -8179,7 +8180,7 @@ private actor ContentBrowserArtworkFixture {
         throw IntegrationFailure(message: "The reduced-motion list omitted a VoiceOver target")
     }
     try check(voiceOverCard.accessibilityPerformPress()
-      && carousel.selectedIndex == voiceOverCard.tag,
+      && carousel.selectedIndex == voiceOverCard.tag && starts == 1,
       "The VoiceOver action did not select its level")
 
     let navigator = ControllerMenuNavigator()

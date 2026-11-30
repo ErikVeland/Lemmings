@@ -1,4 +1,5 @@
 {
+  "Click a neighbouring level to browse the collection.": "Klikk på et nivå ved siden av for å bla i samlingen.",
   "\n\nKeep {0} available for later.": "\n\nHold {0} tilgjengelig til senere.",
   "\n\nRelease rate in this example:\n": "\n\nUtslippsfart i dette eksempelet:\n",
   "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.": "\n\nDisse endringene påvirker avstanden i flokken. Tidspunktet betyr også noe. Sett på pause ved hvert merke og sjekk arbeider og retning.",
@@ -689,6 +690,7 @@
   "Create": "Opprett",
   "Create / View": "Opprett / vis",
   "Create profile": "Opprett profil",
+  "Creator Spotlight": "Månedens baneskaper",
   "Crisp retina-class 2× graphics, high-res fonts, Mac UI panel, and festive Xmas sprites.": "Skarp 2× Retina-grafikk, skrifter med høy oppløsning, Mac-grensesnittpanel og festlige julesprites.",
   "Cross / A": "Kryss / A",
   "Crowd spacing": "Avstand mellom lemmingene",

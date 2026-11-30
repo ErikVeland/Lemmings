@@ -1,4 +1,5 @@
 {
+  "Click a neighbouring level to browse the collection.": "Klicke auf ein benachbartes Level, um die Sammlung zu durchsuchen.",
   "\n\nKeep {0} available for later.": "\n\nHalte {0} für später bereit.",
   "\n\nRelease rate in this example:\n": "\n\nAuslassrate in diesem Beispiel:\n",
   "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.": "\n\nDiese Änderungen beeinflussen den Abstand der Gruppe. Auch das Timing zählt. Pausiere an jeder Markierung und prüfe Arbeiter und Richtung.",
@@ -689,6 +690,7 @@
   "Create": "Erstellen",
   "Create / View": "Erstellen / Anzeigen",
   "Create profile": "Profil erstellen",
+  "Creator Spotlight": "Im Fokus: Levelautoren",
   "Crisp retina-class 2× graphics, high-res fonts, Mac UI panel, and festive Xmas sprites.": "Klare 2×-Retina-Grafik, hochauflösende Schrift, Mac-Bedienfeld und festliche Weihnachtssprites.",
   "Cross / A": "Kreuz / A",
   "Crowd spacing": "Abstand der Gruppe",
