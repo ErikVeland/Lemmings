@@ -26,7 +26,7 @@ extension MobileLibraryViewController {
             .init("progression", L10n.text("Progression playlists")),
             .init("shuffleAll", L10n.text("Shuffle all"), enabled: catalogue?.packs(in: .fan).isEmpty == false),
         ]
-        if !MobileResourceAccess.isStore, !CreatorSpotlight.published().isEmpty {
+        if !CreatorSpotlight.published().isEmpty {
             rows.insert(.init("creatorSpotlights", L10n.text("Creator Spotlight")), at: 1)
         }
         var footer = [GameFrontEnd.Action("home", L10n.text("Back"))]
@@ -128,9 +128,9 @@ extension MobileLibraryViewController {
         switch id {
         case "collections": navigate(.collections)
         case "creatorSpotlights":
-            if !MobileResourceAccess.isStore { navigate(.creatorSpotlights) }
+            navigate(.creatorSpotlights)
         case _ where id.hasPrefix("spotlight."):
-            guard route == .creatorSpotlights, !MobileResourceAccess.isStore, !loading,
+            guard route == .creatorSpotlights, !loading,
                   let month = Int(id.dropFirst("spotlight.".count)),
                   let issue = CreatorSpotlight.published().first(where: { $0.month == month }) else { return true }
             let entries = issue.levels.map {

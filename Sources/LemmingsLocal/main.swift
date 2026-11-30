@@ -4238,7 +4238,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let playlists = page.addListAction(L10n.text("Playlists"), at: 0) { [weak self] in self?.openLevelBrowser(family: nil, showsPlaylists: true) }
     page.addListAction(L10n.text("Favourites"), at: 1) { [weak self] in self?.openLevelCollection(recent: false) }
     page.addListAction(L10n.text("Recently Played"), at: 2) { [weak self] in self?.openLevelCollection(recent: true) }
-    if !AppDistribution.isStore, !CreatorSpotlight.published().isEmpty {
+    if !CreatorSpotlight.published().isEmpty {
       page.addListAction(L10n.text("Creator Spotlight"), at: 3) { [weak self] in self?.presentCreatorSpotlights() }
     }
     page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }

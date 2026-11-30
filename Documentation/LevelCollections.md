@@ -23,10 +23,10 @@ Starting a preset creates a resumable run with a fixed level order.
 
 ## Creator Spotlight
 
-In Ultimate Lemmings, open **Collections → Creator Spotlight**. Choose a
+In either product, open **Collections → Creator Spotlight**. Choose a
 creator and a level. Each level shows its original pack. The newest issue
-appears first, and earlier issues stay available. Install the matching source
-packs to play their levels.
+appears first, and earlier issues stay available. Ultimate Lemmix includes the matching source packs in its Store catalogue.
+Ultimate Lemmings uses the matching fan packs in its content library.
 
 | Month | Creator | Levels | Original packs |
 | --- | --- | ---: | --- |
