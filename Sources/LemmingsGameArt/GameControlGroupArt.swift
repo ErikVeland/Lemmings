@@ -107,6 +107,7 @@ public enum GameControlGroupArt {
         let bright = CGColor(colorSpace: brightSpace, components: [1.6, 2.0, 1.4, 1])!
         let divider = monochrome ? CGColor(gray: 1, alpha: 1)
             : selected ? bright : CGColor(srgbRed: 0.56, green: 0.59, blue: 0.49, alpha: 1)
+        let macStone = !monochrome && face != nil
         if !monochrome, let face {
             GamePlayButtonArt.drawBevel(in: context, pixel: pixel, selected: selected && frame == group, path: contour)
             let texture = continuous ? group : frame
@@ -128,7 +129,8 @@ public enum GameControlGroupArt {
             if !continuous {
                 context.setFillColor(CGColor(gray: 0, alpha: 0.45))
                 context.fill(CGRect(x: frame.minX, y: frame.minY + pixel, width: frame.width, height: pixel))
-                context.fill(CGRect(x: frame.minX + pixel, y: frame.minY, width: pixel, height: frame.height))
+                let shadedX = macStone ? frame.maxX - 2 * pixel : frame.minX + pixel
+                context.fill(CGRect(x: shadedX, y: frame.minY, width: pixel, height: frame.height))
             }
         }
         if selected && monochrome {
@@ -141,15 +143,14 @@ public enum GameControlGroupArt {
                 width: max(0, frame.width - 10), height: 2))
         }
         guard !continuous else { return }
-        let macStone = !monochrome && face != nil
         context.setFillColor(macStone && !selected ? GamePlayButtonArt.seam : divider)
         if frame.minX > group.minX + 0.01 {
             context.fill(CGRect(x: frame.minX, y: group.minY, width: pixel, height: group.height))
-            if macStone && !selected {
-                context.setFillColor(GamePlayButtonArt.bevelLight)
-                context.fill(CGRect(x: frame.minX + pixel, y: group.minY, width: pixel, height: group.height))
-                context.setFillColor(GamePlayButtonArt.seam)
-            }
+        }
+        if macStone && !selected && frame.maxX < group.maxX - 0.01 {
+            context.setFillColor(GamePlayButtonArt.bevelLight)
+            context.fill(CGRect(x: frame.maxX - pixel, y: group.minY, width: pixel, height: group.height))
+            context.setFillColor(GamePlayButtonArt.seam)
         }
         if frame.minY > group.minY + 0.01 {
             context.fill(CGRect(x: group.minX, y: frame.minY, width: group.width, height: pixel))

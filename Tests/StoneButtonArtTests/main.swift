@@ -269,9 +269,20 @@ private func checkMacintoshBevel() throws {
         try check(rgba[(8 * context.width + 8) * 4 + 3] == 0, "Macintosh bevel escaped the rounded corner")
         try check(red(48, 8) == 102 && red(48, 47) == 102, "Macintosh bevel has no outer seam")
         let top = red(48, 9), bottom = red(48, 46)
-        try check(selected ? top < bottom : top > bottom, "Macintosh bevel does not show a directional pressed state")
+        let left = red(9, 28), right = red(86, 28)
+        try check(selected ? top < bottom && right < left : top > bottom && right > left,
+            "Macintosh bevel has incorrect light direction")
     }
-    print("PASS Macintosh bevel follows the rounded contour and reverses when pressed")
+    let joined = try surface(CGSize(width: 96, height: 56))
+    for x in [8, 48] {
+        GameControlGroupArt.draw(in: joined, frame: CGRect(x: x, y: 8, width: 40, height: 40),
+            group: frame, selected: false, face: .speed)
+    }
+    let rgba = bytes(joined)
+    let seam = (28 * joined.width + 48) * 4
+    try check(rgba[seam - 4..<seam].elementsEqual([204, 102, 102, 255])
+        && rgba[seam..<seam + 4].elementsEqual([102, 0, 17, 255]), "Joined bevel lights the wrong side of the seam")
+    print("PASS Macintosh bevel lights the top and right, follows the rounded contour and reverses when pressed")
 }
 
 private func checkAuthoredMacintoshSkillIcons(_ directory: URL) throws {

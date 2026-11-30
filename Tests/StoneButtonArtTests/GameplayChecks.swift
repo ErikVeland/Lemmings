@@ -15,10 +15,8 @@ private func imageBytes(_ image: CGImage) throws -> [UInt8] {
     typealias Face = GamePlayButtonArt.Face
     let originalFaces: [Face] = [.rateDown, .rateUp] + (0..<8).map { .skill($0) } + [.pause, .endRun]
     let faces = originalFaces + [.speed, .rewind, .stepBackward, .stepForward, .hints, .rate]
-    let palette: Set<UInt32> = [0x220000, 0x442222, 0x662222, 0x884444, 0xaa4444, 0xcc6666]
-    guard let panel = typography.interface.counterPanel, panel.width == 640 else { throw Failure.invalid("Original Mac panel") }
-    let original = Array(panel.rgba)
-    var identities = Set<Data>(), preserved = 0
+    let palette: Set<UInt32> = [0x442222, 0x662222, 0x884444, 0xaa4444, 0xcc6666]
+    var identities = Set<Data>()
     for (index, face) in faces.enumerated() {
         guard let image = GamePlayButtonArt.image(for: face, width: 96, height: 80),
               let wider = GamePlayButtonArt.image(for: face, width: 320, height: 120) else { throw Failure.invalid("Gameplay rock") }
@@ -34,31 +32,22 @@ private func imageBytes(_ image: CGImage) throws -> [UInt8] {
                 try check(palette.contains(colour) && pixels[p + 3] == 255, "Foreign pixels remain in gameplay rock")
             }
         }
-        if index < 12 {
-            var kept = 0
-            for y in 0..<44 {
-                for x in 0..<28 {
-                    let sx = x + 2, sy = y + 2
-                    if index < 10 && sx >= 3 && sx < 30 && sy < 21 { continue }
-                    let p = (sy * 640 + 32 + index * 32 + sx) * 4
-                    let colour = UInt32(original[p]) << 16 | UInt32(original[p + 1]) << 8 | UInt32(original[p + 2])
-                    guard palette.contains(colour), original[p + 3] == 255 else { continue }
-                    let q = (y * 96 + x) * 4
-                    try check(original[p..<p + 4] == pixels[q..<q + 4], "Authored Macintosh rock was replaced")
-                    kept += 1
+        func difference(dx: Int, dy: Int) -> Double {
+            var total = 0
+            for y in 4..<116 {
+                for x in 36..<272 {
+                    let a = (y * 320 + x) * 4
+                    let b = ((y + dy) * 320 + x + dx) * 4
+                    total += abs(Int(widePixels[a]) - Int(widePixels[b]))
                 }
             }
-            try check(kept > 40, "Missing original face \(index)")
-            preserved += kept
+            return Double(total) / (112 * 236)
         }
-        for period in [16, 20, 26, 28, 32, 64] {
-            let repeated = (64..<96).allSatisfy { y in
-                (48..<256 - period).allSatisfy { x in
-                    let a = (y * 320 + x) * 4, b = a + period * 4
-                    return widePixels[a..<a + 4] == widePixels[b..<b + 4]
-                }
-            }
-            try check(!repeated, "Gameplay face repeats a \(period)-pixel tile")
+        let crossing = difference(dx: -3, dy: 3)
+        try check(difference(dx: 3, dy: 3) + 2 < crossing, "Gameplay face \(index) has no diagonal grain")
+        for distance in [16, 20, 26, 28, 32] {
+            try check(difference(dx: distance, dy: 0) >= crossing - 2,
+                "Gameplay face \(index) repeats across \(distance) pixels")
         }
         for selected in [false, true] {
             for monochrome in [false, true] {
@@ -123,7 +112,7 @@ private func imageBytes(_ image: CGImage) throws -> [UInt8] {
         }
     }
     try save(proof, "gameplay-mac-rock", to: output)
-    print("PASS 18 distinct gameplay faces, 72 native/state/monochrome comparisons, fixed grain, no periodic tiles and \(preserved) original Macintosh rock pixels preserved")
+    print("PASS 18 distinct faces with diagonal grain, fixed density, original colours and no horizontal repeats, plus 72 native/state/monochrome comparisons")
     return icons
 }
 

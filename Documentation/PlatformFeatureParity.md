@@ -987,9 +987,9 @@ dithers selected fire-colour boundaries and retains its solid light and shadow.
 Classic colour Macintosh mode uses all eight icons from its original panel,
 including the original black edges. Mac and the shared iPhone, iPad, Duo and
 Apple TV HUD draw these icons over the current stone cells.
-The colour HUD extends the original Macintosh toolbar grain and uses its rose
-highlights and dark seams along the control contours. Selected single buttons
-reverse the bevel. A dark halo around HUD symbols and lettering separates them
+The colour HUD uses the original Macintosh palette with subtle diagonal grain.
+Light from the top right follows the control contours and joins. Selected
+single buttons reverse the bevel. A dark halo separates symbols and lettering
 from the stone.
 The wide Mac deck draws a solid black shadow one display pixel wide around
 themed NeoLemmix, Lix and fallback colour skill sprites. Native Mac Lemmings 2

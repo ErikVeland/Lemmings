@@ -300,7 +300,8 @@ public enum GameStoneArt {
     }
 
     /// A small raised rim marks a selected socket without adding a bright colour patch.
-    public static func drawAccent(in context: CGContext, frame: CGRect, selected: Bool, pixel: CGFloat, monochrome: Bool = false) {
+    public static func drawAccent(in context: CGContext, frame: CGRect, selected: Bool, pixel: CGFloat,
+                                  monochrome: Bool = false, lightFromRight: Bool = false) {
         guard selected else { return }
         let inner = well(frame, pixel: pixel)
         guard inner.width > 2 * pixel, inner.height > 2 * pixel else { return }
@@ -308,12 +309,13 @@ public enum GameStoneArt {
         context.setShouldAntialias(false)
         let highlight = monochrome ? CGColor(gray: 1, alpha: 1) : selectedHighlight
         let shadow = monochrome ? CGColor(gray: 0.45, alpha: 1) : selectedShadow
+        let left = inner.minX + pixel, right = inner.maxX - 2 * pixel
         context.setFillColor(highlight)
         context.fill(CGRect(x: inner.minX + pixel, y: inner.minY + pixel, width: inner.width - 2 * pixel, height: pixel))
-        context.fill(CGRect(x: inner.minX + pixel, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
+        context.fill(CGRect(x: lightFromRight ? right : left, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
         context.setFillColor(shadow)
         context.fill(CGRect(x: inner.minX + pixel, y: inner.maxY - 2 * pixel, width: inner.width - 2 * pixel, height: pixel))
-        context.fill(CGRect(x: inner.maxX - 2 * pixel, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
+        context.fill(CGRect(x: lightFromRight ? left : right, y: inner.minY + pixel, width: pixel, height: inner.height - 2 * pixel))
         context.restoreGState()
     }
 
