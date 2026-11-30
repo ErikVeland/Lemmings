@@ -21,8 +21,8 @@ def screenshot(capture, figure_class, sizes, platform=None):
     caption = html.escape(capture['caption'])
     widths = capture['widths']
     sources = ', '.join(f'/assets/{name}-{width}.webp {width}w' for width in widths)
-    jpeg_sources = ', '.join(f'/assets/{name}-{width}.jpg {width}w' for width in widths)
-    full = f'/assets/{name}-full.webp'
+    jpeg_sources = ', '.join(f'/assets/{name}-{width}.jpg {width}w' for width in capture.get('fallbackWidths', widths))
+    full = '/assets/' + capture.get('full', f'{name}-full.webp')
     hdr = ''
     hdr_link = ''
     if 'hdr' in capture:
@@ -104,6 +104,8 @@ def build():
     if isinstance(manifest, dict):
         manifest = manifest['pages']
     pages = [{'route':'/', 'file':'home.html', 'title':'296 Journey lessons and thousands of fan puzzles', 'description':'Discover 5,051 Classic fan puzzles in 487 packs, import NeoLemmix adventures, follow the 296-lesson Journey or watch the Duo Desk Clock at work.'}] + manifest
+    pages.append({'route': '/lemmings', 'file': 'lemmings.html', 'title': 'Mind the drop.',
+                  'description': 'Guide the original little crowd through Classic Lemmings, The Tribes and more in Ultimate Lemmings.'})
     pages += [{'route':'/404', 'file':'404.html', 'title':'This way is blocked.', 'description':'That page is not here. Return to Ultimate Lemmix.'}, {'route':'/503', 'file':'503.html', 'title':'A short pause.', 'description':'The site is temporarily unavailable. Try again shortly.'}]
     nav = [('/', 'The game'), ('/upgrade', 'Upgrade'), ('/manual', 'Field guide'), ('/support', 'Get help')]
     footer = nav + [('/privacy','Privacy'),('/privacy/choices','Privacy choices'),('/accessibility','Accessibility'),('/terms','Terms'),('/release-notes','Release notes'),('/legal','Legal'),('/credits','Credits')]
@@ -111,15 +113,35 @@ def build():
         style = f' class="{classes}"' if classes else ''
         return ''.join(f'<a{style} href="{url}"' + (' aria-current="page"' if url == route else '') + f'>{label}</a>' for url, label in items)
     for page in pages:
-        route = page['route']; home = route == '/'; error = route in ('/404','/503')
+        route = page['route']
+        classic = route == '/lemmings'
+        home = route == '/' or classic
+        error = route in ('/404','/503')
+        product = 'Ultimate Lemmings' if classic else 'Ultimate Lemmix'
+        product_url = '/lemmings' if classic else '/'
+        icon = 'lemmings-icon-128.png' if classic else 'apple-touch-icon.png'
+        favicon = icon if classic else 'favicon.png'
+        icon_size = 128 if classic else 96
+        touch_size = 128 if classic else 180
+        logo = 'lemmings-logo' if classic else 'logo'
+        logo_src = 'lemmings-logo-960.webp' if classic else 'logo.png'
+        logo_width, logo_height = (960, 253) if classic else (2172, 724)
+        social = 'lemmings-social.jpg' if classic else 'social.jpg'
+        social_alt = 'The Ultimate Lemmings logo over a rocky Classic level.' if classic else 'The Ultimate Lemmix icon and wordmark beside a Lix watching a firefly above a mossy bridge.'
+        primary = [('/lemmings', 'The game'), ('/lemmings#campaigns', 'Campaigns'), ('/lemmings#screenshots', 'Screenshots'), ('/support', 'Get help')] if classic else nav
+        release_url = '/upgrade#mac-app' if classic else html.escape(CONFIG['app_store_url'], quote=True)
+        release_label = 'Download for Mac' if classic else 'Get it on the App Store'
         canonical = ORIGIN + route
-        title = 'Ultimate Lemmix / Lemmings · ' + page['title']
+        title = product + ' · ' + page['title']
         body = (ROOT / 'content' / page['file']).read_text()
         for key in ('app_store_url', 'mac_release_url', 'contact', 'policy_date'):
             body = body.replace('{{' + key + '}}', html.escape(CONFIG[key], quote=True))
         for key in ('lemmix_level_count', 'lemmings_level_count'):
             body = body.replace('{{' + key + '}}', f'{CONFIG[key]:,}')
-        if home:
+        if classic:
+            captures = json.loads((ROOT / 'content/lemmings-screenshots.json').read_text())['captures']
+            body = body.replace('{{platform-gallery}}', screenshot_gallery(captures))
+        elif home:
             captures = json.loads((ROOT / 'content/screenshots.json').read_text())['captures']
             feature_classes = {'journey': 'puzzle-capture', 'community': 'community-capture',
                                'nuke': 'blast-frame', 'water': 'hazard-frame', 'cliff': 'hazard-frame'}
@@ -137,7 +159,12 @@ def build():
                 toc = '<nav class="contents" aria-label="On this page"><p>On this page</p>' + ''.join(f'<a href="#{identifier}">{re.sub("<[^>]+>", "", label)}</a>' for identifier,label in headings) + '</nav>'
             body = f'<header class="document-title"><p class="trail"><a href="/">Ultimate Lemmix</a> / {html.escape(page["title"])}</p><h1>{html.escape(page["title"])}</h1></header><div class="document-layout">{toc}<article class="prose">{body}</article></div>'
         schema = [{'@context':'https://schema.org','@type':'WebSite','name':CONFIG['name'],'url':ORIGIN+'/', 'inLanguage':'en-AU', 'creator':{'@type':'Person','name':CONFIG['developer']}}]
-        if home:
+        if classic:
+            schema.append({'@context':'https://schema.org','@type':'SoftwareApplication','name':product,
+                           'url':canonical,'applicationCategory':'GameApplication','operatingSystem':'macOS',
+                           'installUrl':CONFIG['mac_release_url'],'description':page['description'],
+                           'image':ORIGIN+'/assets/'+social})
+        elif home:
             schema.append({'@context':'https://schema.org','@type':'SoftwareApplication','name':CONFIG['name'],'url':canonical,'applicationCategory':'GameApplication','operatingSystem':['iOS','iPadOS'],'softwareVersion':CONFIG['app_store_version'],'installUrl':CONFIG['app_store_url'],'offers':{'@type':'Offer','price':'0','priceCurrency':'USD','url':CONFIG['app_store_url']},'description':page['description'],'image':ORIGIN+'/assets/app-icon.png','author':{'@type':'Person','name':CONFIG['developer']}})
         elif not error:
             schema.append({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Ultimate Lemmix','item':ORIGIN+'/'},{'@type':'ListItem','position':2,'name':page['title'],'item':canonical}]})
@@ -145,22 +172,25 @@ def build():
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(page['description'],quote=True)}">
 <link rel="canonical" href="{canonical}">{'<meta name="robots" content="noindex,follow">' if error else ''}
-<meta property="og:type" content="website"><meta property="og:site_name" content="Ultimate Lemmix"><meta property="og:locale" content="en_AU"><meta property="og:title" content="{html.escape(title,quote=True)}"><meta property="og:description" content="{html.escape(page['description'],quote=True)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{ORIGIN}/assets/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Ultimate Lemmix icon and wordmark beside a Lix watching a firefly above a mossy bridge."><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#10282c">
-<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180"><link rel="preload" href="/assets/archivo-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{assets['site.css']}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{product}"><meta property="og:locale" content="en_AU"><meta property="og:title" content="{html.escape(title,quote=True)}"><meta property="og:description" content="{html.escape(page['description'],quote=True)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{ORIGIN}/assets/{social}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{social_alt}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#10282c">
+<link rel="icon" href="/assets/{favicon}" type="image/png" sizes="{icon_size}x{icon_size}"><link rel="apple-touch-icon" href="/assets/{icon}" sizes="{touch_size}x{touch_size}"><link rel="preload" href="/assets/archivo-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{assets['site.css']}">
 <script type="application/ld+json">{json.dumps(schema,ensure_ascii=False).replace('<', chr(92)+'u003c')}</script><script src="{assets['site.js']}" defer></script>
-</head><body><a class="skip" href="#main">Skip to content</a>
+</head><body data-product="{"lemmings" if classic else "lemmix"}"><a class="skip" href="#main">Skip to content</a>
 <header class="forest-trailhead">
   <div class="trailhead-inner">
-    <a class="trailhead-brand" href="/" aria-label="Ultimate Lemmix home"><img src="/assets/apple-touch-icon.png" alt="" width="48" height="48"><span>Ultimate Lemmix</span></a>
-    <nav class="trail-signs" aria-label="Primary">{links(nav,route,'moss-button moss-button--compact')}</nav>
-    <a class="trailhead-release moss-button" href="{html.escape(CONFIG['app_store_url'], quote=True)}">Get it on the App Store <span aria-hidden="true">↗</span></a>
+    <a class="trailhead-brand" href="{product_url}" aria-label="{product} home"><img src="/assets/{icon}" alt="" width="48" height="48"><span>{product}</span></a>
+    <nav class="trail-signs" aria-label="Primary">{links(primary,route,'moss-button moss-button--compact')}</nav>
+    <a class="trailhead-release moss-button" href="{release_url}">{release_label} <span aria-hidden="true">↗</span></a>
   </div>
+  <nav class="product-trails" aria-label="Choose a game">
+    {links([('/', 'Ultimate Lemmix'), ('/lemmings', 'Ultimate Lemmings')], route)}
+  </nav>
 </header>
 <main id="main" tabindex="-1" class="{'home' if home else 'document'}">{body}</main>
 <footer class="site-footer forest-trail-end">
   <div class="trail-end-inner">
     <div class="trail-end-sign">
-      <a class="trail-end-brand" href="/" aria-label="Ultimate Lemmix home"><picture><source type="image/webp" srcset="/assets/logo-480.webp 480w, /assets/logo-960.webp 960w" sizes="(max-width: 600px) 200px, 270px"><img src="/assets/logo.png" alt="Ultimate Lemmix" width="2172" height="724" loading="lazy"></picture></a>
+      <a class="trail-end-brand" href="{product_url}" aria-label="{product} home"><picture><source type="image/webp" srcset="/assets/{logo}-480.webp 480w, /assets/{logo}-960.webp 960w" sizes="(max-width: 600px) 200px, 270px"><img src="/assets/{logo_src}" alt="{product}" width="{logo_width}" height="{logo_height}" loading="lazy"></picture></a>
       <p class="trail-end-caption">Home, eventually.</p>
     </div>
     <nav class="trail-end-links" aria-label="Footer">
@@ -171,7 +201,7 @@ def build():
     <div class="trail-end-colophon"><p>© 2026 Erik Veland</p><a href="mailto:{CONFIG['contact']}">{CONFIG['contact']}</a><div class="trail-end-downloads"><a href="{html.escape(CONFIG['app_store_url'], quote=True)}">{html.escape(CONFIG['release_state'])}</a><a href="/upgrade#mac-app">Download Ultimate Lemmings for Mac</a></div></div>
   </div>
 </footer></body></html>'''
-        target = OUT / ('index.html' if home else route.lstrip('/') + '/index.html')
+        target = OUT / ('index.html' if route == '/' else route.lstrip('/') + '/index.html')
         document = re.sub(r'/assets/(?!' + asset_stamp + '/)', asset_prefix, document)
         target.parent.mkdir(parents=True, exist_ok=True); target.write_text(document)
     public = [p['route'] for p in pages if p['route'] not in ('/404','/503')]

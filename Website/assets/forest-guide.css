@@ -200,3 +200,15 @@
   .document .contents { display: none; }
   .document .prose th { background: #eee; color: black; }
 }
+
+.blocked-trail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px clamp(24px, 5vw, 60px);
+}
+.blocked-trail img {
+  width: 90px;
+  height: 90px;
+  image-rendering: pixelated;
+}
