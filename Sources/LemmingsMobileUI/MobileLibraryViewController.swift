@@ -1047,10 +1047,15 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             let initials = hotSeat.map { $0.players.map(playerName).joined(separator: " v ") }
                 ?? (profiles.players.count > 1 ? profiles.active.name : "")
             let nextPlayerIndex = hotSeat.flatMap { $0.players.firstIndex(of: $0.turn) }
+            #if os(iOS)
+            let showsAbout = true
+            #else
+            let showsAbout = false
+            #endif
             // Community totals live on Community. Home shows only what the player needs next.
             canvas.page = MobileHomeArt.page(continueAction: homeContinuations().continueAction,
                 hotSeatTurn: hotSeat.map { playerName($0.turn) },
-                initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle)
+                initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle, showsAbout: showsAbout)
             canvas.preview = nil
         case .play:
             let routes = homeContinuations()

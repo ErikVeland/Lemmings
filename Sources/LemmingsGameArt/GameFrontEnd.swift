@@ -412,6 +412,10 @@ public struct GameFrontEnd {
             initials: move(content.initials))
     }
 
+    static func homeAboutWidth(_ action: Action, available: CGFloat) -> CGFloat {
+        min(max(62, floor(available * 0.30)), max(62, GameTextLayout.width(of: action.visibleTitle) + 24))
+    }
+
     private static func homeLayout(_ page: Page, width: CGFloat, minimumHeight: CGFloat, compact: Bool = false,
                                    macPlayFont: ClassicMacUserInterface.Font? = nil) -> Layout {
         let width = max(280, width)
@@ -422,7 +426,11 @@ public struct GameFrontEnd {
         let columns = portraitPhone ? 1 : 2
         let gap: CGFloat = portraitPhone || compact || mac ? 8 : 12
         let groupGap: CGFloat = compact || mac ? 12 : 24
-        let headerIDs: Set<String> = ["settings", "whatsNew"]
+        let about = page.home && !mac && !page.footer.contains(where: { $0.id == "whatsNew" })
+            ? page.footer.first(where: { $0.id == "about" }) : nil
+        let aboutWidth = about.map { homeAboutWidth($0, available: inner) } ?? 0
+        var headerIDs: Set<String> = ["settings", "whatsNew"]
+        if about != nil { headerIDs.insert("about") }
         let footer = page.orderedFooter.filter { !headerIDs.contains($0.id) }
         let requestedFooterColumns = portraitPhone ? 1 : mac ? 2 : 3
         let minimumCaptionWidth = footer.map { action in
@@ -447,7 +455,9 @@ public struct GameFrontEnd {
         let canShareHeader = boardWidth >= 2 * (edgeInset + statusSlot) + titleWidth
         let headerStatus = canShareHeader && !page.subtitle.contains("\n") && statusWidth <= statusSlot
         let headerInset = edgeInset + (headerStatus ? statusSlot : 0)
-        let heading = CGRect(x: x + headerInset, y: headerY, width: boardWidth - 2 * headerInset, height: headerHeight)
+        let leadingHeaderInset = max(headerInset, aboutWidth == 0 ? 0 : aboutWidth + 20)
+        let heading = CGRect(x: x + leadingHeaderInset, y: headerY,
+            width: boardWidth - leadingHeaderInset - headerInset, height: headerHeight)
         let statusHeight = GameTextLayout.height(!canShareHeader && page.subtitle.isEmpty ? loading : page.subtitle, width: inner)
         let subtitle = headerStatus
             ? CGRect(x: x + boardWidth - edgeInset - statusWidth, y: headerY + floor((headerHeight - statusHeight) / 2),
@@ -541,7 +551,8 @@ public struct GameFrontEnd {
         for action in page.orderedFooter where headerIDs.contains(action.id) {
             targets.append(Target(action: action, frame: CGRect(
                 x: action.id == "settings" ? x + boardWidth - 12 - toolSize : x + 12,
-                y: heading.midY - toolSize / 2, width: toolSize, height: toolSize)))
+                y: heading.midY - toolSize / 2, width: action.id == "about" ? aboutWidth : toolSize,
+                height: toolSize)))
         }
         let logoGrowth = page.home ? min(height - contentHeight,
             max(0, GameMenuLogo.preferredHeight(width: heading.width) - heading.height)) : 0
