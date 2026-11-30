@@ -26,14 +26,14 @@ import Foundation
     }
 
     public static var canInvite: Bool {
-        #if os(macOS) || os(iOS)
+        #if compiler(>=6.2) && (os(macOS) || os(iOS))
         if #available(macOS 26, iOS 26, *) { return true }
         #endif
         return false
     }
 
     public static func invite() async {
-        #if os(macOS) || os(iOS)
+        #if compiler(>=6.2) && (os(macOS) || os(iOS))
         if #available(macOS 26, iOS 26, *),
            let definitions = try? await GKChallengeDefinition.all,
            definitions.contains(where: { $0.identifier == WeeklyRescue.challengeID }) {
@@ -43,6 +43,7 @@ import Foundation
     }
 }
 
+#if compiler(>=6.2)
 @available(macOS 26, iOS 26, tvOS 26, *)
 @MainActor public final class WeeklyRescueActivityListener: NSObject, GKLocalPlayerListener {
     private let open: @MainActor () -> Bool
@@ -58,4 +59,5 @@ import Foundation
         return await open()
     }
 }
+#endif
 #endif
