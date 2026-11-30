@@ -34,8 +34,8 @@ site and game-service endpoint unchanged. Publish a committed site revision and
 retain the previous release for rollback. Verify HTTPS, every route, the missing
 page status and canonical metadata at the public origin after publication.
 
-Ultimate Lemmix is available on the App Store for iPhone and iPad. Keep its
-verified Store version and download URL in `site.json`. The Mac download links
+Ultimate Lemmix is available on the App Store for iPhone, iPad and Apple TV.
+Keep its verified iOS/iPadOS and tvOS Store versions and download URL in `site.json`. The Mac download links
 open the existing licence confirmation on the upgrade page, then GitHub's latest
 Ultimate Lemmings release. Keep that destination in `mac_release_url` so new Mac
 releases do not require changing version-specific links throughout the site.
