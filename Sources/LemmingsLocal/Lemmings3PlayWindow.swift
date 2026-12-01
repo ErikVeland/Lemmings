@@ -526,6 +526,7 @@ import NxlvKit
             SequelArtworkPreference.enabled ? L10n.text("Macintosh-style 2x") : L10n.text("Original PC")
         }
         keyboard.djShuffle = { [weak self] in self?.shuffleMusic() }
+        keyboard.playNextTune = { [weak self] in self?.playNextTune() }
         keyboard.pauseOnInterruption = { [weak self] in self?.audioSettings.pauseOnInterruption ?? true }
         keyboard.onInterruption = { [weak self] in self?.interruptGameplay() }
         keyboard.controllerEnabled = { [weak self] in self?.audioSettings.controllerEnabled ?? false }
@@ -1064,19 +1065,30 @@ import NxlvKit
         guard canvas.menuRows == nil, !paused, !game.isComplete, !userPausedMusic, !movieMusicMuted,
               !music.muted, audioSettings.music != .silent, audioSettings.musicVolume > 0,
               NSApp.isActive, !GameScreen.shared.isPresented else { return }
+        shuffleSoundtrack(scope: audioSettings.djShuffleScope)
+    }
+
+    private func playNextTune() {
+        guard NSApp.isActive, !userPausedMusic, !movieMusicMuted, !music.muted,
+              audioSettings.music != .silent, audioSettings.musicVolume > 0 else { return }
+        guard !(canvas.menuRows == nil && paused) else { return }
+        shuffleSoundtrack(scope: .allTracks)
+    }
+
+    private func shuffleSoundtrack(scope: SoundtrackCatalogue.ShuffleScope) {
+        if dj.isPlaying { _ = dj.shuffle(scope: scope); return }
         guard let root = GameResources.resourceURL?.appendingPathComponent("Music") else { return }
         var pools = SoundtrackPlayer.djSoundtracks(at: root, seasonal: false)
         for (name, urls) in SoundtrackPlayer.djSoundtracks(at: root, seasonal: true) { pools[name, default: []].append(contentsOf: urls) }
         dj.load(soundtracks: pools, catalogueRoot: root)
-        if dj.isPlaying { _ = dj.shuffle(scope: audioSettings.djShuffleScope); return }
-        guard let source = music.currentURL else { return }
+        guard music.isOutputRunning, let source = music.currentURL else { return }
         dj.setVolume(0)
-        guard dj.shuffle(from: source, scope: audioSettings.djShuffleScope, identity: arcadeRunID.uuidString,
+        guard dj.shuffle(from: source, scope: scope, identity: arcadeRunID.uuidString,
             fallbackTrackID: "lemmings3." + source.deletingPathExtension().lastPathComponent.lowercased()) else {
             dj.setVolume(audioSettings.musicVolume); return
         }
         manualDJHandoff.start(volume: { [weak self] in self?.audioSettings.musicVolume ?? 0 },
-            suspended: { [weak self] in self?.paused != false || !NSApp.isActive },
+            suspended: { [weak self] in !NSApp.isActive || (self?.canvas.menuRows == nil && self?.paused != false) },
             legacyGain: { [weak self] in self?.music.setVolume($0) },
             incomingGain: { [weak self] in self?.dj.setVolume($0) },
             stopLegacy: { [weak self] in self?.music.stop() })

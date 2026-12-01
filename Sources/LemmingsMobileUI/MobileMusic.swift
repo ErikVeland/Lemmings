@@ -32,7 +32,7 @@ import AVFAudio
     private var cachedSoundtrackNames: [String]?
     private var profileID = MobileProfiles.defaultID
     private var compositionID: String?
-    /// One main theme plays on the library menus for the whole launch.
+    /// The starting library theme stays fixed unless the user skips it.
     private var menuTheme: MenuThemeSelection.Choice?
     /// Launch loads art, saves and sync on many threads at once. A first theme
     /// started during that burst underruns its render thread and crackles.
@@ -389,6 +389,23 @@ import AVFAudio
     @discardableResult func shuffle(scope: SoundtrackCatalogue.ShuffleScope) -> Bool {
         guard isEnabled, !isTestAudioMuted, usingDJ, !paused, !inactive, !resultComplete else { return false }
         return dj.shuffle(scope: scope, fallbackTrackID: compositionID)
+    }
+
+    /// The transport shortcut changes tunes without altering the shuffle preference.
+    @discardableResult func playNextTune() -> Bool {
+        guard let playing, isEnabled, settings.classic.musicVolume > 0, !isTestAudioMuted,
+              !paused, !inactive, !resultComplete, !rewinding,
+              MobileAudioSessionWorkQueue.shared.playbackAllowed else { return false }
+        if playing == menuKey {
+            guard settings.classic.menuMusic, requestedMenu.visible, requestedMenu.active else { return false }
+        }
+        let trackID = playing == menuKey ? nil : compositionID
+        if usingDJ { return dj.shuffle(scope: .allTracks, fallbackTrackID: trackID) }
+        guard let root = musicRoot, let source = lastTrack else { return false }
+        loadDJLibrary(at: root, source: source)
+        guard dj.shuffle(from: source, scope: .allTracks, identity: playing, fallbackTrackID: trackID) else { return false }
+        useDJForLevel(key: playing)
+        return true
     }
 
     private func moduleURL(_ tune: MobileMusicAssignment.Tune) -> URL? {
