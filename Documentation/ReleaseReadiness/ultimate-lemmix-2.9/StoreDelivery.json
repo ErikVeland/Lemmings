@@ -1,7 +1,7 @@
 {
   "product": "Ultimate Lemmix",
   "version": "2.9",
-  "checkedUTC": "2026-11-30T23:13:33Z",
+  "checkedUTC": "2026-12-01T01:17:42Z",
   "iOS": {
     "build": 121,
     "sourceCommit": "8c4171e1fbdaa4fefa67783cc5c0d0c55536a97f",
@@ -16,9 +16,26 @@
     },
     "release": "Automatic after approval",
     "versionID": "daa10809-bdfd-48cd-b510-5ce43bd78991",
-    "reviewSubmissionID": "21169b42-5303-4cf3-b885-f6b77ce7fdd5",
-    "submittedUTC": "2026-11-30T23:08:44.139Z",
-    "previousVersion": "Withdrew 2.8.2 before submitting 2.9."
+    "reviewSubmissionID": "5f34f674-a024-4968-a10d-135bf1a1450f",
+    "submittedUTC": "2026-12-01T01:17:36.159Z",
+    "previousVersion": "Withdrew 2.8.2 before submitting 2.9.",
+    "previousReviewSubmissionID": "21169b42-5303-4cf3-b885-f6b77ce7fdd5",
+    "supportPurchases": {
+      "review": "Waiting for Review",
+      "coffee": {
+        "productID": "academy.glasscode.ultimatelemmix.support.coffee",
+        "reviewVersionID": "17acf456-aba2-40bf-b3bb-e70bd6fe44fd",
+        "screenshotID": "424c6f35-0c5f-4f9d-983e-2ed8f92eaeab"
+      },
+      "monthly": {
+        "productID": "academy.glasscode.ultimatelemmix.support.monthly",
+        "reviewVersionID": "bab10091-7ba6-4e36-b96c-40a40c3fcdf5",
+        "groupReviewVersionID": "4049ea0c-d3b8-448f-a086-1f3621a7fb72",
+        "screenshotID": "eaa53a0d-e69a-4ede-a7a6-64c0c13fed53"
+      },
+      "screenshotSHA256": "541c198b7dcc834fc54eb229b07725e6b393c4d34b2e7cd5962490d7430fa702",
+      "verification": "A muted, offscreen iPhone 18 Pro Max test opened Support from Home and checked both priced actions and their touch targets."
+    }
   },
   "tvOS": {
     "build": 121,
