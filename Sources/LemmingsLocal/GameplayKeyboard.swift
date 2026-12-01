@@ -134,6 +134,7 @@ import NxlvKit
     var focusLast: () -> Void = {}
     var repeatAssignment: () -> Void = {}
     var djShuffle: (() -> Void)?
+    var playNextTune: (() -> Void)?
     var escape: () -> Void = {}
     var mainMenu: (() -> Void)?
     var navigationAvailable: () -> Bool = { true }
@@ -427,8 +428,9 @@ import NxlvKit
     var endRun: (() -> Void)?
     var pauseForHelp: () -> (() -> Void) = { {} }
 
-    init(window: NSWindow) {
+    init(window: NSWindow?) {
         self.window = window
+        guard window != nil else { return }
         controller = GameplayController(keyboard: self)
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
             guard let self else { return event }
@@ -633,9 +635,12 @@ import NxlvKit
     var controllerAvailable: Bool {
         controllerIsAvailable(applicationActive: NSApp.isActive)
     }
+    func controllerHasFocus(applicationActive: Bool) -> Bool {
+        guard ownsController(), applicationActive, let window else { return false }
+        return window.isKeyWindow || window.attachedSheet?.isKeyWindow == true
+    }
     func controllerIsAvailable(applicationActive: Bool) -> Bool {
-        guard ownsController(), applicationActive, let window,
-              window.isKeyWindow || window.attachedSheet?.isKeyWindow == true else { return false }
+        guard controllerHasFocus(applicationActive: applicationActive), let window else { return false }
         return active() || menuActive() || window.attachedSheet != nil || GameScreen.shared.controllerPage(in: window) != nil
     }
     var controllerPlaying: Bool { controllerEnabled() && controllerAvailable && controllerMenuRoot == nil && active() }

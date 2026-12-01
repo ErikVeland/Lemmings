@@ -37,5 +37,14 @@
     "reason": "User playtest: nuke-dependent exit glitch is unsuitable for the learning journey.",
     "replaceAtPosition": 70.0,
     "requiresNukeFreeSolution": true
+  },
+  {
+    "identity": {
+      "engine": "classic",
+      "levelID": "joem1.dat#6",
+      "packID": "fan:lldb-317"
+    },
+    "title": "Mind your step",
+    "reason": "Owner playtest: the pixel-perfect solution is unsuitable for Journey. Keep the level available in its fan pack."
   }
 ]

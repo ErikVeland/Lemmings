@@ -8,6 +8,28 @@ import NxlvKit
 @testable import LemmingsMobileUI
 
 @MainActor struct MobileJourneyReturnTests {
+    @Test func touchpadNextTuneDoesNotDependOnMenuNavigationOrRepeatWhileHeld() {
+        let input = MobileInputAdapter()
+        var nextCount = 0
+        var selectCount = 0
+        input.onPlayNextTune = { nextCount += 1 }
+        input.onMenuActivate = { selectCount += 1 }
+        input.isMenu = { true }
+        input.processTouchpadClick(false, active: true)
+        input.processTouchpadClick(true, active: true)
+        input.reset() // tvOS resets gameplay routing on each UIKit menu poll.
+        input.processTouchpadClick(true, active: true)
+        #expect(nextCount == 1 && selectCount == 0)
+
+        input.isMenu = { false }
+        input.processTouchpadClick(true, active: false)
+        input.processTouchpadClick(true, active: true)
+        #expect(nextCount == 1)
+        input.processTouchpadClick(false, active: true)
+        input.processTouchpadClick(true, active: true)
+        #expect(nextCount == 2 && selectCount == 0)
+    }
+
     @Test func nestedLibraryRoutesRestoreFocusAndScrollWithoutAddingHistoryOnRefresh() throws {
         let library = MobileLibraryViewController()
         library.loadViewIfNeeded()

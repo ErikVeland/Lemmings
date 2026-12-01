@@ -80,7 +80,7 @@ import NxlvKit
         append("\(modifier) + \(physical(.options))", L10n.text("Settings"))
         append("\(modifier) + \(physical(.leftStick))", L10n.text("DJ shuffle"))
         append("\(modifier) + \(physical(.rightStick))", L10n.text("Focus last assignment"))
-        append(L10n.text("DualSense touchpad click"), L10n.text("DJ shuffle"))
+        append(L10n.text("DualSense touchpad click"), L10n.text("Next tune"))
         if stepping { append("", L10n.text("DualSense touchpad swipe: step back / forward")) }
         append("", L10n.text("Sticks: aim and pan, following the Swap sticks setting."))
         append("", L10n.text("Menus always use standard controls: D-pad selects, \(name(.a)) confirms, \(name(.b)) returns."))
