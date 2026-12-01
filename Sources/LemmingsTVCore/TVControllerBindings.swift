@@ -71,7 +71,7 @@ public struct TVControllerBindings {
     R2 resumes a planning pause. It never pauses play.
     Tap R2: toggle fast speed • Hold R2: ramp speed; release: previous speed
     At fast speed, L2 resets to 1×. Release before using rewind.
-    Options / Menu: menu • DualSense touchpad click: DJ shuffle
+    Options / Menu: menu • DualSense touchpad click: Next tune
     D-pad left / right: minimum / maximum release rate, where supported
     D-pad up / down: release rate, where supported
     L3 / R3: entrance / exit

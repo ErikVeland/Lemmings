@@ -78,11 +78,19 @@ import NxlvKit
         return (Double(pad.xAxis.value), Double(pad.yAxis.value))
     }
 
+    public static func hasTouchpadButton(_ controller: GCController) -> Bool {
+        touchpadButton(on: controller) != nil
+    }
+
     public static func touchpadClicked(on controller: GCController) -> Bool {
-        if let button = controller.physicalInputProfile.buttons[GCInputDualShockTouchpadButton] { return button.isPressed }
-        if let pad = controller.extendedGamepad as? GCDualSenseGamepad { return pad.touchpadButton.isPressed }
-        if let pad = controller.extendedGamepad as? GCDualShockGamepad { return pad.touchpadButton.isPressed }
-        return false
+        touchpadButton(on: controller)?.isPressed == true
+    }
+
+    private static func touchpadButton(on controller: GCController) -> GCControllerButtonInput? {
+        if let button = controller.physicalInputProfile.buttons[GCInputDualShockTouchpadButton] { return button }
+        if let pad = controller.extendedGamepad as? GCDualSenseGamepad { return pad.touchpadButton }
+        if let pad = controller.extendedGamepad as? GCDualShockGamepad { return pad.touchpadButton }
+        return nil
     }
 }
 #endif

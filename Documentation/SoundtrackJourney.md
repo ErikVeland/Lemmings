@@ -23,8 +23,10 @@ continues unchanged when it has no confirmed same-track alternate.
 | iOS touch | Two-finger swipe within the playfield |
 | iOS VoiceOver | DJ shuffle custom action on the playfield |
 | Mac/iOS gamepad | L2/LT + L3 |
-| DualSense on Mac/iOS/TV | Touchpad click |
+| DualSense on Mac/iOS/TV | Touchpad click: next tune in menus and play |
 | TV gamepad | Create/View + L3 |
+
+The touchpad click requests All tracks without changing the saved shuffle setting. It works while menu or gameplay music is playing. It does not start muted or suspended music. Swiping the pad still steps the timeline.
 
 The shortcuts appear in Controls help and add no persistent HUD button. The iOS
 gesture excludes HUD targets and yields to VoiceOver. Existing multi-touch
@@ -34,7 +36,7 @@ and pan retain their existing recognition paths.
 Ordinary Mac music fades into the shared DJ player through an equal-power
 handoff. Later DJ changes use its existing beat-matched transitions. Both native
 sequels share the handoff helper, including paused progression and live volume.
-Mute, planning, Ready, result and interruption boundaries cannot start a shuffle.
+Mute and interruptions cannot start a tune. Planning, Ready and results do not start gameplay shuffle.
 Retry/new-level routing returns to the saved soundtrack choice.
 
 Controller and accessibility settings now persist locally per player on Mac and

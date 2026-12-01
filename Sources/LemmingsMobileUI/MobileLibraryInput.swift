@@ -12,6 +12,12 @@ extension MobileLibraryViewController {
         canvas.requiresNeutralActivation = true
         #endif
         adapter.isMenu = { true }
+        adapter.onPlayNextTune = { MobileMusic.shared.playNextTune() }
+        adapter.isNextTuneShortcutActive = { [weak self] in
+            guard let self else { return false }
+            return !self.deskClockBlocksInput && self.game == nil
+                && self.view.window?.windowScene?.activationState == .foregroundActive
+        }
         adapter.isActive = { [weak self] in
             guard let self else { return false }
             return !self.deskClockBlocksInput && self.game == nil && self.presentedViewController == nil && !self.searchField.isFirstResponder && self.mobileInsights.field?.isFirstResponder != true && self.view.window?.windowScene?.activationState == .foregroundActive

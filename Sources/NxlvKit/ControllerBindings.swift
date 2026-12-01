@@ -135,7 +135,7 @@ public struct ControllerBindings {
     Hold LT + B: rewind where supported • LT + Menu: retry
     Hold LT + A: repeat last assignment • LT + View / Options: settings
     Hold LT + R3: focus last assignment
-    Hold LT + L3: DJ shuffle • DualSense touchpad click: DJ shuffle
+    Hold LT + L3: DJ shuffle • DualSense touchpad click: Next tune
     Menus: D-pad selects or adjusts, A confirms, B returns, LB / RB changes tabs
     Right stick scrolls long pages. Release buttons before using a new page.
     """) }
