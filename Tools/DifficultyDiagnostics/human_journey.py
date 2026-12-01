@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import collections
 import hashlib
+from itertools import zip_longest
 import json
 import math
 import pathlib
@@ -432,7 +433,9 @@ def apply_course_plan(selected):
         assert item['context']['quotaTimingVerified'], f'Missing native quota timing: {lesson["title"]}'
         chapter = chapters[lesson['chapter']]
         assert set(chapter['requires']) <= visited_chapters
-        assert chapter['start'] <= lesson['position'] <= chapter['end']
+        assert chapter['start'] <= lesson['position'] <= chapter['end'], (
+            f"{lesson['title']} at {lesson['position']} falls outside chapter {chapter['id']} "
+            f"({chapter['start']} to {chapter['end']})")
         assert lesson['role'] in {'introduction', 'practice', 'recovery', 'challenge'}
         assert lesson['reason'].strip()
         assert lesson['position'] >= teaching_floor(item['row']['entry'])
@@ -457,7 +460,9 @@ def apply_seasonal_plan(selected, candidates, contexts):
     course = read(OUT / 'seasonal-plan.json')
     original = selected[:]
     prefix = course['preservedOpening']
-    assert [item['row']['entry']['identity'] for item in original[:len(prefix)]] == prefix
+    opening = [item['row']['entry']['identity'] for item in original[:len(prefix)]]
+    for slot, (expected, found) in enumerate(zip_longest(prefix, opening), 1):
+        assert expected == found, f'Protected opening differs at slot {slot}. Expected {expected}, found {found}.'
     chapters = {chapter['id']: chapter for chapter in read(OUT / 'course-plan.json')['chapters']}
     by_id = {key(item['row']): item for item in original}
     for lesson in course['lessons']:

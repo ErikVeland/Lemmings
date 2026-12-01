@@ -13,6 +13,25 @@ def item(position, lower=None, upper=None, skills=('basher',), official=True):
 
 
 class GoldenPathAdmissionTests(unittest.TestCase):
+    def test_authoring_reports_the_lesson_outside_its_chapter(self):
+        identity = {'engine': 'classic', 'packID': 'pack', 'levelID': 'late'}
+        lesson = {'title': 'Final puzzle', 'identity': identity, 'sourceRevision': 'source',
+                  'replayRevision': 'replay', 'chapter': 'capstones', 'position': 990}
+        chapter = {'id': 'capstones', 'start': 940, 'end': 985, 'requires': []}
+        selected = {'row': {'entry': {'identity': identity, 'sourceRevision': 'source'}},
+                    'context': {'replayRevision': 'replay', 'quotaTimingVerified': True}}
+        with patch.object(journey, 'read', return_value={'chapters': [chapter], 'lessons': [lesson]}):
+            with self.assertRaisesRegex(AssertionError, r'Final puzzle.*990.*capstones.*940.*985'):
+                journey.apply_course_plan([selected])
+
+    def test_authoring_reports_the_first_conflict_in_the_protected_opening(self):
+        expected = {'engine': 'classic', 'packID': 'pack', 'levelID': 'expected'}
+        changed = dict(expected, levelID='changed')
+        selected = [{'row': {'entry': {'identity': changed}}}]
+        with patch.object(journey, 'read', return_value={'preservedOpening': [expected]}):
+            with self.assertRaisesRegex(AssertionError, r'Protected opening.*slot 1.*expected.*changed'):
+                journey.apply_seasonal_plan(selected, {}, {})
+
     def test_bridge_must_fit_reviewed_bounds_inside_an_actual_gap(self):
         spine = [item(100), item(130)]
         self.assertTrue(journey.fills_reviewed_gap(item(115, 105, 125, official=False), spine))
