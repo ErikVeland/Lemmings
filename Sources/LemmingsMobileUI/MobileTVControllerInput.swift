@@ -15,7 +15,6 @@ import UIKit
     private var rewindHeld = false
     private var menuPressed = false
     private var remotePausePressed = false
-    private var touchpadClick = ControllerButtonEdge()
     private var preferenceKey: String?
     private var feedbackPad: GCDualSenseGamepad?
     private var feedbackTier: Double?
@@ -31,7 +30,7 @@ import UIKit
         buttonEvents.stop()
         applyTimeline(timeline.reset())
         bindings.reset(); lastTime = 0
-        touchpadClick.reset(); adapter?.stepFeedback.reset()
+        adapter?.stepFeedback.reset()
         if rewindHeld { rewindHeld = false; adapter?.onRewindHeld?(false) }
         clearFeedback()
     }
@@ -112,7 +111,6 @@ import UIKit
         }
         remotePausePressed = owner.microGamepad?.buttonX.isPressed == true
         menuPressed = owner.extendedGamepad?.buttonMenu.isPressed == true
-        let shuffleTouchpad = touchpadClick.update(pressed: MobileInputAdapter.touchpadPressed(on: owner), active: true)
         let elapsed = buttonState == nil ? min(0.05, max(0, lastTime == 0 ? 0 : time - lastTime)) : 0
         if buttonState == nil { lastTime = time }
         let buttons = buttonState ?? buttonEvents.pressedButtons
@@ -122,7 +120,7 @@ import UIKit
         let actions = bindings.update(pressed: roles, at: time)
         applyTimeline(timeline.update(pressed: roles, at: time, speed: adapter.controllerSpeed()))
         if bindings.menuRequested { adapter.onGameMenu?(); reset(); return }
-        if bindings.shuffleRequested || shuffleTouchpad { adapter.onDJShuffle?() }
+        if bindings.shuffleRequested { adapter.onDJShuffle?() }
         for action in actions {
             if action == .pause { applyTimeline(timeline.reset()) }
             adapter.perform(action)

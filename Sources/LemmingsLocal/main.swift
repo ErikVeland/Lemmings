@@ -2967,7 +2967,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var seasonalMusic: Bool { SoundtrackPlayer.isSeasonal(musicTitle) }
   private lazy var macintoshMusic: ClassicMacMusicLibrary? = GameResources.resourceURL
     .flatMap { ClassicMacMusicLibrary(root: $0.appendingPathComponent("MacMusic")) }
-  /// One main theme plays on the menus for the whole launch.
+  /// The starting menu theme stays fixed unless the user skips it.
   private var menuTheme: MenuThemeSelection.Choice?
   /// Suppress the theme when passing through the library to another attempt.
   private var suppressLibraryTheme = false
@@ -9332,15 +9332,33 @@ let achievementProgressKey = "ClassicAchievementProgress"
     guard phase == .playing, session?.isComplete == false, !isPaused, !audioMuted,
           !userPausedMusic, settings.music != .silent, settings.musicVolume > 0,
           NSApp.isActive, !GameScreen.shared.isPresented else { return }
+    shuffleSoundtrack(scope: settings.djShuffleScope)
+  }
+
+  private func playNextTune() {
+    guard NSApp.isActive, !audioIsSleeping, !audioMuted, !userPausedMusic,
+          settings.music != .silent, settings.musicVolume > 0 else { return }
+    // Menu navigation is independent of the soundtrack. Do not start a track
+    // in a silent menu or resume an attempt paused with music off.
+    if startedMusicIdentity == "menu" {
+      guard settings.menuMusic else { return }
+    } else {
+      guard !isPaused, session?.isComplete == false else { return }
+    }
+    shuffleSoundtrack(scope: .allTracks)
+  }
+
+  private func shuffleSoundtrack(scope: SoundtrackCatalogue.ShuffleScope) {
+    // Keep the existing catalogue when the Lix/remix deck is already playing.
+    if dj.isPlaying { _ = dj.shuffle(scope: scope); return }
     guard let root = GameResources.resourceURL?.appendingPathComponent("Music") else { return }
     var pools = SoundtrackPlayer.djSoundtracks(at: root, seasonal: false)
     for (name, urls) in SoundtrackPlayer.djSoundtracks(at: root, seasonal: true) { pools[name, default: []].append(contentsOf: urls) }
     dj.load(soundtracks: pools, catalogueRoot: root)
-    if dj.isPlaying { _ = dj.shuffle(scope: settings.djShuffleScope); return }
-    guard let source = soundtrack.isPlaying ? soundtrack.currentURL : music.currentURL else { return }
+    guard let source = soundtrack.isPlaying ? soundtrack.currentURL : music.isOutputRunning ? music.currentURL : nil else { return }
     let game = seasonalMusic ? "holiday" : musicTitle == .ohNoMoreLemmings ? "ohno" : "classic"
     dj.setVolume(0)
-    if dj.shuffle(from: source, scope: settings.djShuffleScope, identity: arcadeRunID.uuidString,
+    if dj.shuffle(from: source, scope: scope, identity: startedMusicIdentity ?? arcadeRunID.uuidString,
         fallbackTrackID: game + "." + source.deletingPathExtension().lastPathComponent.lowercased()) {
       fadeLegacyMusicIntoDJ()
     } else { dj.setVolume(settings.musicVolume) }
@@ -9691,7 +9709,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
           }
           return
         }
-        if self.isPaused { last = now; continue }
+        if self.isPaused && self.startedMusicIdentity != "menu" { last = now; continue }
         if self.dj.isPlaying { elapsed += now - last }
         last = now
         self.legacyMusicHandoffPosition = min(1, elapsed / duration)
@@ -10279,6 +10297,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       return source.displayName
     }
     keyboard.djShuffle = { [weak self] in self?.shuffleMusic() }
+    keyboard.playNextTune = { [weak self] in self?.playNextTune() }
     keyboard.pauseOnInterruption = { [weak self] in self?.settings.pauseOnInterruption ?? true }
     keyboard.onInterruption = { [weak self] in self?.interruptGameplay() }
     keyboard.controllerEnabled = { [weak self] in self?.settings.controllerEnabled ?? false }

@@ -47,7 +47,7 @@ most. In menus the shoulder buttons change tabs and do not repeat.
 
 On a DualSense or DualShock 4, slide a finger left or right on the touchpad to
 step back or forward. One slide across the pad moves 16 ticks. A touchpad click
-still starts a DJ shuffle and never steps. Lifting the finger, a menu or a new
+plays the next DJ tune in menus and during play and never steps. Lifting the finger, a menu or a new
 touch far from the last one starts a new slide.
 
 Each step plays a short haptic tick on controllers with haptics. A backward

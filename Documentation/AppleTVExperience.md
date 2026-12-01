@@ -83,7 +83,7 @@ The TV default layout uses PlayStation names with their Xbox equivalents:
 | D-pad up/down | Increase/decrease release rate where supported. Hold to repeat |
 | Options / Menu | Open/close pause menu |
 | L3/R3 | Entrance/goal |
-| DualSense touchpad click | DJ shuffle |
+| DualSense touchpad click | Next DJ tune, in menus and play |
 | Create / View | Tap for controls help, hold for extra actions |
 
 Create/View plus Cross repeats the last assignment. Circle focuses the last
