@@ -47,11 +47,16 @@ import UIKit
         if let coffee = products[Offer.coffee.id], !hasCoffee {
             rows.append(.init("support.coffee", L10n.text("Buy a coffee · \(coffee.displayPrice)"),
                               enabled: !isBusy, primary: true))
+            details.append(L10n.text("Buy a Coffee: Get a gold mug on Home and have your name added to the supporter credits if you opt in."))
         }
         if let monthly = products[Offer.monthly.id], !isSubscriber {
             rows.append(.init("support.monthly", L10n.text("Subscribe · \(monthly.displayPrice) per month"),
                               enabled: !isBusy, primary: rows.isEmpty))
-            details.append(L10n.text("Get a new menu postcard each month. The subscription renews until you cancel."))
+            details.append(L10n.text("Monthly Support: Get a new postcard each month and have your name added to the supporter credits if you opt in."))
+            details.append(L10n.text("The subscription renews until you cancel."))
+        }
+        if rows.contains(where: { $0.id == "support.coffee" || $0.id == "support.monthly" }) || hasCoffee || isSubscriber {
+            details.append(L10n.text("To opt in after purchase, email \(GameSupport.creditsEmail) with the name you want listed."))
         }
         if !isBusy && products.isEmpty {
             rows.append(.init("support.reload", L10n.text("Try again"), primary: true))

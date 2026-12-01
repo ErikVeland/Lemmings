@@ -136,6 +136,11 @@ one-month auto-renewable subscription. It adds a new pixel-art postcard to Home
 each calendar month. The App Store supplies the prices. Mac and Apple TV Store
 builds can display and restore the same rewards.
 
+Both purchases include optional recognition in About → Contributors. Supporters
+can email the support address shown in the app after purchase with the display
+name they want listed. Confirm consent before adding that name to the existing
+supporter credits. StoreKit does not supply a name or automatically publish one.
+
 | App Store Connect product ID | Product type |
 | --- | --- |
 | `academy.glasscode.ultimatelemmix.support.coffee` | Non-consumable |
