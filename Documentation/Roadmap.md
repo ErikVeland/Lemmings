@@ -1,6 +1,6 @@
 # Ultimate Lemmings roadmap through 3.0
 
-Updated 26 October 2026. Earlier milestone dates below retain their original context.
+Updated 1 December 2026. Earlier milestone dates below retain their original context.
 
 The [release schedule](ReleaseSchedule.md) now sets delivery priority: Mac first,
 then iOS, then tvOS, then sideloading stores. Ship Mac quickly and skip tests
@@ -120,7 +120,7 @@ not prove impossibility.
 | 2.5 | Players can revisit selected attempts and discover more of their stories. | Reliable identity, retention and recovery. |
 | 2.6 | The edition has a maintainable, credited and clearly bounded content library. | Continuing content closure, rights work and reproducible handover. |
 | 2.9 | One complete candidate meets the proposed 3.0 acceptance criteria. | All required player, content and platform gates. |
-| 3.0 | A dependable edition from first play to campaign completion and return. | Acceptance of the exact distributed packages. |
+| 3.0 | A fresh Classic Journey with every new start, with reliable saves and campaign completion. | Generated Journey acceptance and the exact distributed packages. |
 
 These are planning slots, not a requirement to fill every minor version.
 Campaign repairs, device acceptance, content closure and rights work can proceed
@@ -249,15 +249,21 @@ downloaded packages. Keep all automated UI checks offscreen and muted through
 `Tools/UITestRunner/run.py`. Foreground, display and audible checks require the
 explicit requests specified in `AGENTS.md`.
 
-### 3.0 A dependable edition
+### 3.0 Fresh Journeys
 
-The proposed 3.0 promise is a complete player journey: discover a puzzle, try an
-idea, recover, finish a campaign, share a turn and return later with progress intact.
-Its character comes from the music, humour, artwork and optional discoveries
-already established.
+The headline feature is a fresh Classic Journey each time the player starts
+anew. Players choose Easy, Fun or Challenging and Quick, Manageable or Epic.
+Epic runs have at least 300 levels. One pool includes official Classic,
+compatible fan levels and compatible NeoLemmix levels. Lemmings 2 and 3
+retain their separate campaigns. See the [Fresh Journeys design](FreshJourneys.md).
+
+The 3.0 release also carries the existing promise of reliable play from
+first attempt to campaign completion and return.
 
 Proposed acceptance criteria:
 
+- Generated Journeys meet the nine-combination catalogue, teaching, replay,
+  freshness and save criteria in the [feature design](FreshJourneys.md#development-and-v3-acceptance).
 - First-session and next-day observations show usable teaching, help and recovery,
   with recurring barriers repaired and checked again.
 - Native campaigns pass their route, carry-over, source-behaviour, transition and
@@ -286,7 +292,8 @@ behaviour for affected players.
 2. Prepare the first-half-hour and next-day sessions on a stable candidate.
 3. Keep Chronicles repair, bundled route closure and missing-style work active.
 4. Record physical-device acceptance against the shared platform matrix.
-5. Select optional retention/comparison work after observed access barriers are fixed.
+5. Audit Fresh Journeys catalogue depth and validate the chapter plans.
+6. Select optional retention/comparison work after observed access barriers are fixed.
 
 At each milestone, update the outcome, exact evidence, remaining limits and next
 dependency here. Keep detailed checks in their existing feature documents and
