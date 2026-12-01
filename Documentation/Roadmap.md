@@ -264,6 +264,8 @@ Proposed acceptance criteria:
 
 - Generated Journeys meet the nine-combination catalogue, teaching, replay,
   freshness and save criteria in the [feature design](FreshJourneys.md#development-and-v3-acceptance).
+- Easy Journeys give players room to experiment and sustain interest at all
+  three lengths. Playtest evidence covers the middle and late chapters of Easy Epic.
 - First-session and next-day observations show usable teaching, help and recovery,
   with recurring barriers repaired and checked again.
 - Native campaigns pass their route, carry-over, source-behaviour, transition and

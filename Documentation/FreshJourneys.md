@@ -24,14 +24,14 @@ Path as a named course under **Play → Journey** and retain its existing saves.
 
 | Difficulty | Opening | Middle | Finale |
 | --- | --- | --- | --- |
-| **Easy** | Introduce core skills in forgiving puzzles. | Rehearse familiar skills with spare tools, time and rescue slack. Combine them gradually. | Ask for a readable plan with recovery room. |
+| **Easy** | Give the first skill an immediate payoff. | Reuse familiar skills in different situations, with spare tools, time and rescue slack. | Ask for a readable plan with recovery room and a satisfying payoff. |
 | **Fun** | Establish the skills the route will use. | Alternate free experiments, short deductions and tighter combinations. | Combine several familiar ideas in a sustained puzzle. |
 | **Challenging** | Start with a substantial puzzle that uses familiar Classic skills. | Build towards tougher deductions, tighter stock or more demanding coordination. Follow peaks with recovery. | Require a deliberate plan that brings back techniques used earlier. |
 
-**Fun** is the recommended middle difficulty. Aim for enjoyable puzzles at
-all three settings. Easy remains within its difficulty ceiling at every length.
-Challenging can assume basic Classic skills. Any unfamiliar NeoLemmix skill or
-object gets an introduction and practice before it can become a prerequisite.
+**Fun** is the recommended middle difficulty. Easy gives each chapter
+something worth discovering within its difficulty ceiling. Challenging can
+assume basic Classic skills. Introduce and practise unfamiliar NeoLemmix
+skills or objects before a puzzle depends on them.
 
 | Length | Proposed playtest target | How the route develops |
 | --- | ---: | --- |
@@ -49,10 +49,10 @@ pack where known. Keep **Retry**, **Hints**, **Try Later** and **Take a Break**
 in their existing flows. Record deferred puzzles as unfinished, including when
 the player reaches the end. An introduction gives the player a chance to
 learn a technique. If they defer it, keep the route and offer hints or a return
-to that lesson. Offer unfinished puzzles and a new Journey from the summary. Use chapter names and the existing pixel artwork
-and completion treatment for character. Keep actions literal and avoid adding a
-story the player must read before play. See [UI principles](UIPrinciples.md)
-and [narrative direction](NarrativeDirection.md).
+to that lesson. Offer unfinished puzzles and a new Journey from the summary.
+Use chapter names, existing pixel artwork and the completion treatment for
+character. Keep actions literal and let the player start playing directly.
+See [UI principles](UIPrinciples.md) and [narrative direction](NarrativeDirection.md).
 
 ## Approaches
 
@@ -113,9 +113,9 @@ and [release scope](ReleaseScope.md#current-bundled-route-counts).
    eligible candidate a chance when it fits the constraints. Record which
    candidates the generator rarely uses so curation can address the cause.
 4. Validate the entire route. Check prerequisites, adjacent difficulty changes,
-   chapter peaks, recovery, duplicate families and source availability.
-   Resample a stretch if it fails. Bound retries and use indexed metadata so
-   an Epic build does not open hundreds of levels in the foreground.
+   chapter peaks, recovery, repeated decisions, duplicate families and source
+   availability. Resample a stretch if it fails. Use indexed metadata and
+   bound retries to keep Epic generation responsive.
 5. Prepare the first level. Save the resolved route before handing over to play.
    Cancellation, a failed load or a failed write leaves the previous save
    available. When the compatible pool cannot supply the selected combination,
@@ -138,6 +138,34 @@ candidates for ordinary practice and challenges when their evidence meets
 the slot's needs. Keep weak discovery estimates away from early or mandatory
 peaks. Expand the eligible catalogue based on gaps in the nine combinations.
 See [difficulty and progression](DifficultyProgression.md).
+
+## Keep Easy interesting
+
+Easy gives players time to see what happens, make a plan and recover from a
+mistake. Each chapter needs a puzzle worth remembering. A single assignment
+can be the highlight if deciding where to make it changes what happens or if
+it produces a satisfying payoff. A short demonstration or breather earns its
+place by preparing for a later puzzle or giving the player a change of pace.
+
+- **Vary what the player decides.** A Builder can cross a gap, catch a falling
+  crowd or create a route back from below. Reusing the skill lets players
+  apply what they know in a new situation. A new tileset can complement that
+  change.
+- **Screen for routine work.** Use replays to flag repeated assignments,
+  long gaps between the last assignment and the rescue quota, and similar
+  action patterns in neighbouring puzzles. Review the flags in play. A single
+  replay can miss the choices the player sees. A quick clear can still be
+  delightful.
+- **Curate examples and their neighbours.** Record the main decision or
+  payoff in reviewed samples and use them to group similar candidates from
+  either engine. Review the opening, each chapter's standout puzzle and the
+  finale. Sample ordinary practice and recovery slots as well. Spread
+  familiar techniques across different situations before repeating a task.
+- **Give Epic room to develop.** Shift the main ideas and puzzle rhythms
+  between chapters. Check the middle and late stretches for routine play.
+  Keep this quality bar when the pool is sparse. Flag the underfilled chapter
+  roles for curation and use the existing unavailable-combination flow when
+  there is too little variety for a full route.
 
 ## What makes the next start fresh
 
@@ -202,15 +230,19 @@ Epic capacity. See the [Easy Puzzles manifest](../Resources/Progression/easy-puz
 and [fan evidence](../Artifacts/LearningJourney/fan-evidence.json).
 
 1. **Audit the pool.** Count exact eligible puzzle families by role and
-   difficulty. Report NeoLemmix support and missing assets, coverage by
-   product, and distinct-family capacity for every Epic curve. Publish no
-   generated mode from a count of raw catalogue rows.
+   difficulty. Report NeoLemmix support, missing assets and coverage by
+   product. Count distinct families and different puzzle decisions across each
+   Epic curve. Publish no generated mode from a count of raw catalogue rows.
 2. **Prove the route design.** Build chapter plans for all nine combinations.
    Use the existing learning data and reviewed puzzles for the first trials.
    Play two generated routes at the same setting with newcomers and returning
    players. Check early stops, later difficulty walls, hint use, enjoyment and
-   whether the second route feels different. For Epic, simulate full routes,
-   review late chapters and conduct end-to-end human play before acceptance.
+   whether the second route feels different. In Easy playtests, ask what the
+   player enjoyed working out, where play began to feel routine and which
+   puzzle they would play again. Record the seed, chapter and puzzle. Revise
+   and retest dull stretches. For Epic, simulate full routes and include
+   middle and late chapters in end-to-end human play before acceptance. Use
+   the [newcomer and veteran playtest protocol](BetaTesting.md#newcomer-and-veteran-playtests).
 3. **Ship the mixed Journey flow.** Exercise all nine combinations where the
    compatible library supports them. Confirm that a reviewed new pack can add
    eligible candidates without a generator change. Verify Classic → NeoLemmix
@@ -232,7 +264,9 @@ sets the exact list. A clean install exposes the combinations that its content
 can supply. Show the required content before starting any other combination.
 Verify at least two different seeds at each combination in the reference
 library. Use a wider seed sweep for invalid transitions, route overlap,
-creator diversity and pool exhaustion.
+creator diversity, repeated decisions and pool exhaustion. Easy acceptance
+requires both an approachable curve and playtest evidence that the puzzles
+stay interesting across the run. A clear rate alone cannot establish that.
 
 The proposed counts, chapter themes and selection weights are tuning choices.
 Preserve independent difficulty and length, a complete campaign at each
