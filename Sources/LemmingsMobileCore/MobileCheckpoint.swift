@@ -94,6 +94,13 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
         return journeyContext.runID == runID && journeyContext.position == position
     }
 
+    /// The curated Journey can withdraw a lesson, shifting the position of an unchanged level.
+    public func matchesCuratedJourney(runID: UUID, levelIdentifier: String) -> Bool {
+        guard self.levelIdentifier == levelIdentifier else { return false }
+        guard let journeyContext else { return true }
+        return journeyContext.runID == runID
+    }
+
     public func matchesPreview(levelIdentifier: String?, journey: JourneyContext) -> Bool {
         guard let levelIdentifier, self.levelIdentifier == levelIdentifier else { return false }
         if let journeyContext { return journeyContext == journey }

@@ -68,6 +68,7 @@ extension MobileGameViewController {
         adapter.settings = { [weak self] in self?.gameSettings.classic ?? ClassicSettings() }
         adapter.settingsProfileID = { [weak self] in self?.settingsProfileID ?? MobileProfiles.defaultID }
         adapter.onDJShuffle = { [weak self] in self?.shuffleMusic() }
+        adapter.onPlayNextTune = { MobileMusic.shared.playNextTune() }
         playfieldView.onDJShuffle = { [weak self] in self?.shuffleMusic() ?? false }
         playfieldView.onCycleGraphics = { [weak self] in self?.cycleGraphics() ?? false }
         adapter.controllerSpeed = { [weak self] in self?.inputSpeed.target ?? 1 }
@@ -449,7 +450,7 @@ extension MobileGameViewController {
             L10n.text("While holding, drag a second finger to pan. Lift the first finger to assign."),
             L10n.text("Three-finger tap on the playfield: change graphics"),
             L10n.text("Two-finger swipe on the playfield: DJ shuffle"),
-            L10n.text("L2 / LT + L3: DJ shuffle"), L10n.text("DualSense touchpad click: DJ shuffle"),
+            L10n.text("L2 / LT + L3: DJ shuffle"), L10n.text("DualSense touchpad click: Next tune"),
             L10n.text("DualSense touchpad swipe: step back / forward")]
         #endif
         #if os(tvOS)

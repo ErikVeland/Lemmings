@@ -30,6 +30,8 @@ import UIKit
     var onTimelinePark: (() -> Void)?
     var onGameMenu: (() -> Void)?
     var onDJShuffle: (() -> Void)?
+    var onPlayNextTune: (() -> Void)?
+    var isNextTuneShortcutActive: (() -> Bool)?
     var settingsProfileID: () -> String = { MobileProfiles.defaultID }
     var controllerSpeed: () -> Double = { 1 }
     var triggerFeedbackEnabled: () -> Bool = { true }
@@ -48,6 +50,7 @@ import UIKit
     private var context: ObjectIdentifier?
     private var lastPoll = 0.0
     private var touchpadClick = ControllerButtonEdge()
+    private var touchpadDevice: ObjectIdentifier?
     let stepFeedback = ControllerStepFeedback()
     private var disabledMenuButton = ControllerButtonEdge()
     private var rewindChordStartedAt: Double?
@@ -60,7 +63,7 @@ import UIKit
         if rewindChordHeld { onRewindHeld?(false) }
         onSpeedKey?(false); bindings.reset(); pressedKeys.removeAll(); lastPoll = 0
         rewindChordStartedAt = nil; rewindChordHeld = false
-        touchpadClick.reset(); stepFeedback.reset()
+        stepFeedback.reset()
         #if os(tvOS)
         tvInput.reset()
         #endif
@@ -68,7 +71,15 @@ import UIKit
 
     /// A page transition primes from the held state before it accepts another press.
     func poll(context newContext: ObjectIdentifier?, at now: Double) {
-        if context != newContext { context = newContext; reset() }
+        if context != newContext { context = newContext; touchpadClick.reset(); reset() }
+        if onPlayNextTune != nil {
+            let active = isNextTuneShortcutActive?() ?? isActive()
+            let controller = active ? GCController.controllers().first { ControllerStepFeedback.hasTouchpadButton($0) } : nil
+            let identity = controller.map { ObjectIdentifier($0) }
+            if identity != touchpadDevice { touchpadDevice = identity; touchpadClick.reset() }
+            processTouchpadClick(controller.map { ControllerStepFeedback.touchpadClicked(on: $0) } ?? false,
+                                 active: controller != nil)
+        }
         #if os(tvOS)
         tvInput.poll(at: now)
         #else
@@ -109,8 +120,6 @@ import UIKit
         _ = controllerConnection.update(isConnected: true, isMenu: isMenu())
         let elapsed = min(0.05, max(0, lastPoll == 0 ? 0 : now - lastPoll))
         lastPoll = now
-        let touchpad = Self.touchpadPressed(on: controller)
-        if touchpadClick.update(pressed: touchpad, active: !isMenu()) { onDJShuffle?() }
         var pressed = Set<ControllerBindings.Button>()
         let buttons: [(ControllerBindings.Button, GCControllerButtonInput?)] = [
             (.a, pad.buttonA), (.b, pad.buttonB), (.x, pad.buttonX), (.y, pad.buttonY),
@@ -163,13 +172,10 @@ import UIKit
         #endif
     }
 
-    static func touchpadPressed(on controller: GCController) -> Bool {
-        if let button = controller.physicalInputProfile.buttons[GCInputDualShockTouchpadButton] {
-            return button.isPressed
-        }
-        if let pad = controller.extendedGamepad as? GCDualSenseGamepad { return pad.touchpadButton.isPressed }
-        if let pad = controller.extendedGamepad as? GCDualShockGamepad { return pad.touchpadButton.isPressed }
-        return false
+    // Keep the edge independent of the gameplay/navigation reset (tvOS resets
+    // gameplay input on every menu poll). A held click must never repeat.
+    func processTouchpadClick(_ pressed: Bool, active: Bool) {
+        if touchpadClick.update(pressed: pressed, active: active) { onPlayNextTune?() }
     }
 
     func perform(_ action: ControllerBindings.Action) {

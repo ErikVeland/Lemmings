@@ -20,6 +20,7 @@ import NxlvKit
     private var boostCanTap = false
     private var receivedInput = false
     private var touchpadClick = ControllerButtonEdge()
+    private var touchpadDevice: ObjectIdentifier?
     private let stepFeedback = ControllerStepFeedback()
     private weak var controller: GCController?
 
@@ -40,21 +41,29 @@ import NxlvKit
             keyboard?.speedControl?.setFast(tapped ? !previous : previous)
         }
     }
-    func disconnect() {
+    func disconnect(resetTouchpad: Bool = true) {
         stopBoost(); keyboard?.speedControl?.cancelInput()
         if receivedInput { keyboard?.handleInterruption() }
         receivedInput = false
         keyboard?.controllerRewindHeld(false)
         bindings.reset(); device = nil; context = nil; wasActive = false
-        touchpadClick.reset(); stepFeedback.stop(); controller = nil
+        if resetTouchpad { touchpadClick.reset(); touchpadDevice = nil }
+        stepFeedback.stop(); controller = nil
     }
     private func poll() {
         let now = ProcessInfo.processInfo.systemUptime
         let dt = min(0.05, max(0, now - previousTime)); previousTime = now
-        guard let keyboard, keyboard.controllerAvailable,
-              let controller = GCController.controllers().first(where: { $0.extendedGamepad != nil }),
-              let pad = controller.extendedGamepad else {
+        guard let keyboard, keyboard.controllerHasFocus(applicationActive: NSApp.isActive) else {
             if device != nil { disconnect() }
+            else if touchpadDevice != nil { touchpadDevice = nil; touchpadClick.reset() }
+            return
+        }
+        let controllers = GCController.controllers()
+        guard keyboard.controllerAvailable,
+              let controller = controllers.first(where: { $0.extendedGamepad != nil }),
+              let pad = controller.extendedGamepad else {
+            if device != nil { disconnect(resetTouchpad: false) }
+            pollTouchpad(on: controllers)
             return
         }
         let identity = ObjectIdentifier(controller)
@@ -71,8 +80,7 @@ import NxlvKit
             (.up,pad.dpad.up), (.down,pad.dpad.down), (.left,pad.dpad.left), (.right,pad.dpad.right)]
         for (key, button) in buttons where button?.isPressed == true { pressed.insert(key) }
         processButtons(pressed, at: now, playing: playing)
-        if touchpadClick.update(pressed: (pad as? GCDualSenseGamepad)?.touchpadButton.isPressed == true,
-            active: keyboard.controllerPlaying) { keyboard.controllerAction(.djShuffle) }
+        pollTouchpad(on: controllers)
         let jog = stepFeedback.jogSteps(on: controller, active: playing && keyboard.controllerEnabled() && keyboard.ownsController())
         if jog != 0 {
             receivedInput = true; stopBoost(at: now)
@@ -92,6 +100,19 @@ import NxlvKit
         let cx = axis(camera.xAxis.value), cy = -axis(camera.yAxis.value)
         if x != 0 || y != 0 { receivedInput = true; keyboard.movePointer(x * dt * 220, y * dt * 220) }
         if cx != 0 || cy != 0 { receivedInput = true; keyboard.panCamera(cx * dt * 240, cy * dt * 240) }
+    }
+
+    private func pollTouchpad(on controllers: [GCController]) {
+        if let touchpad = controllers.first(where: { ControllerStepFeedback.hasTouchpadButton($0) }) {
+            let identity = ObjectIdentifier(touchpad)
+            if touchpadDevice != identity { touchpadDevice = identity; touchpadClick.reset() }
+            processTouchpadClick(ControllerStepFeedback.touchpadClicked(on: touchpad))
+        } else if touchpadDevice != nil { touchpadDevice = nil; touchpadClick.reset() }
+    }
+
+    // This transport shortcut does not depend on whether a menu owns navigation.
+    func processTouchpadClick(_ pressed: Bool) {
+        if touchpadClick.update(pressed: pressed, active: true) { keyboard?.playNextTune?() }
     }
 
     // The hardware reader and deterministic input checks use this same dispatch path.
