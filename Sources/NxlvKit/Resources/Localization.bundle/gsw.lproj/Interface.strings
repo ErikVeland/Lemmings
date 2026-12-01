@@ -1897,7 +1897,6 @@
 "Offline. Local records are saved." = "Offline. Lokali Rekord sind gspeicheret.";
 "Oh Dear. You seem to have made this tribe extinct!" = "Oje. Du häsch dä Stamm wohl uusgrottet!";
 "Oh My! ALL Lemmings!" = "Oje! ALLI Lemming!";
-"Oh My! All Lemmings!" = "Oje! Alli Lemming!";
 "Oh No! More Lemmings" = "Oh No! More Lemmings";
 "Oh No! No More" = "O nei! Kei wiiteri";
 "Oh Yes! More Lemmings" = "Oh Yes! More Lemmings";
@@ -2334,7 +2333,6 @@
 "Resume Hot Seat run" = "Hot-Seat-Rundi wiitermache";
 "Resume Saved Run…" = "Gspeichereti Rundi wiitermache …";
 "Resume journey" = "Reis wiitermache";
-"Resume journey ({0}/{1})" = "Reis wiitermache ({0}/{1})";
 "Resume journey - {0}" = "Reis wiitermache - {0}";
 "Resume level" = "Level wiiterspile";
 "Resume level - {0}" = "Spilstufe wiitermache - {0}";
@@ -2683,7 +2681,6 @@
 "Start a new Hot Seat?" = "En nöie Hot Seat starte?";
 "Start a new session?" = "E neui Sitzig starte?";
 "Start fast-forward at " = "Vorspuule starte bi ";
-"Start journey" = "Reis aafange";
 "Start new Hot Seat" = "Nöie Hot Seat starte";
 "Start new records" = "Neui Rekord aafange";
 "Start nuke" = "Sprängig starte";

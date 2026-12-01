@@ -204,7 +204,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
     var menuTitle: String {
       switch action {
-      case .fullQuest: return L10n.text("Journey")
+      case .fullQuest: return LearningJourney.title
       case .resumeSequence: return L10n.text("Resume route")
       case .resume: return L10n.text("Resume level")
       case .hotSeat: return L10n.text("Hot Seat")
@@ -5546,7 +5546,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       let sessionID = ArcadeStore.shared.hotSeatID
       let owner = ArcadeStore.shared.records.activeProfileID
       let progress = store.learningProgress(hotSeatID: sessionID)
-      let pending = journey.lessons.map(\.entry)
+      let pending = progress.startingEntries(in: journey, unlocksAll: settings.unlockAllClassicLevels)
       if start {
         if let savedJourney {
           if store.activeRun?.id != savedJourney.run.id { try store.resumeRun(id: savedJourney.run.id) }

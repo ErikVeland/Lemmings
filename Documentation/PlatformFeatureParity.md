@@ -1,5 +1,22 @@
 # Cross-platform feature parity
 
+## Golden Path entry in 3.0
+
+Mac, iPhone, iPad, Duo and Apple TV use **Start Golden Path** for the authored
+route. A saved route uses **Resume Golden Path** with its position. The name
+uses existing localised action templates. The saved playlist ID, queue and
+Hot Seat ownership retain their existing format.
+
+If progress survives without a queue, Mac and the shared touch and TV front
+end start at the first unseen lesson. Deferred lessons remain in Revisit.
+The existing unlock and replay behaviour can still use the whole route.
+
+Offscreen source checks covered the saved name, position, selected session
+and normal return paths. The navigation audit checked 90 states, 2,160
+layouts and 720 bitmap renders. The Lemmix iOS and tvOS SDK checks passed.
+Signed device acceptance and the new authored course remain open. See the
+[3.0 evidence register](ReleaseReadiness/3.0/README.md#first-implementation-slice).
+
 ## Gameplay HUD in 2.9
 
 Classic colour Macintosh mode uses the original skill artwork and recessed

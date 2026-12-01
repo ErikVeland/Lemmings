@@ -1897,7 +1897,6 @@
 "Offline. Local records are saved." = "Sense connexió. Els rècords locals estan desats.";
 "Oh Dear. You seem to have made this tribe extinct!" = "Ai, las! Sembla que has fet desaparèixer tota la tribu!";
 "Oh My! ALL Lemmings!" = "Oh My! ALL Lemmings!";
-"Oh My! All Lemmings!" = "Oh My! All Lemmings!";
 "Oh No! More Lemmings" = "Oh No! More Lemmings";
 "Oh No! No More" = "Oh no! Prou!";
 "Oh Yes! More Lemmings" = "Oh Yes! More Lemmings";
@@ -2334,7 +2333,6 @@
 "Resume Hot Seat run" = "Reprèn la partida de torns locals";
 "Resume Saved Run…" = "Reprèn la partida desada…";
 "Resume journey" = "Reprèn el viatge";
-"Resume journey ({0}/{1})" = "Reprèn el viatge ({0}/{1})";
 "Resume journey - {0}" = "Reprèn el viatge - {0}";
 "Resume level" = "Reprèn el nivell";
 "Resume level - {0}" = "Reprèn el nivell - {0}";
@@ -2683,7 +2681,6 @@
 "Start a new Hot Seat?" = "Vols iniciar torns locals nous?";
 "Start a new session?" = "Vols iniciar una sessió nova?";
 "Start fast-forward at " = "Inicia l’avanç ràpid a ";
-"Start journey" = "Comença el viatge";
 "Start new Hot Seat" = "Inicia torns locals nous";
 "Start new records" = "Inicia rècords nous";
 "Start nuke" = "Activa la detonació";

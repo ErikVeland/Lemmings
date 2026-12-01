@@ -1897,7 +1897,6 @@
 "Offline. Local records are saved." = "Sin conexión. Los récords locales se guardan.";
 "Oh Dear. You seem to have made this tribe extinct!" = "¡Vaya! ¡Parece que has extinguido esta tribu!";
 "Oh My! ALL Lemmings!" = "¡Vaya! ¡Todos los lemmings!";
-"Oh My! All Lemmings!" = "¡Vaya! ¡Todos los lemmings!";
 "Oh No! More Lemmings" = "Oh No! More Lemmings";
 "Oh No! No More" = "¡Oh no! No hay más";
 "Oh Yes! More Lemmings" = "Oh Yes! More Lemmings";
@@ -2334,7 +2333,6 @@
 "Resume Hot Seat run" = "Reanudar partida de Hot Seat";
 "Resume Saved Run…" = "Reanudar partida guardada…";
 "Resume journey" = "Reanudar recorrido";
-"Resume journey ({0}/{1})" = "Reanudar recorrido ({0}/{1})";
 "Resume journey - {0}" = "Continuar el recorrido - {0}";
 "Resume level" = "Continuar nivel";
 "Resume level - {0}" = "Reanudar nivel - {0}";
@@ -2683,7 +2681,6 @@
 "Start a new Hot Seat?" = "¿Empezar nuevos turnos?";
 "Start a new session?" = "¿Iniciar una sesión nueva?";
 "Start fast-forward at " = "Iniciar avance rápido a ";
-"Start journey" = "Iniciar recorrido";
 "Start new Hot Seat" = "Empezar nuevos turnos";
 "Start new records" = "Iniciar récords nuevos";
 "Start nuke" = "Iniciar explosión";

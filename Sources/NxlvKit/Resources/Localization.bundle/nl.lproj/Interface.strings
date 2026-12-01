@@ -1897,7 +1897,6 @@
 "Offline. Local records are saved." = "Offline. Lokale records worden opgeslagen.";
 "Oh Dear. You seem to have made this tribe extinct!" = "O jee. Je lijkt deze stam te hebben uitgeroeid!";
 "Oh My! ALL Lemmings!" = "O jee! ALLE Lemmings!";
-"Oh My! All Lemmings!" = "O jee! Alle Lemmings!";
 "Oh No! More Lemmings" = "Oh No! More Lemmings";
 "Oh No! No More" = "Oh No! No More";
 "Oh Yes! More Lemmings" = "Oh Yes! More Lemmings";
@@ -2334,7 +2333,6 @@
 "Resume Hot Seat run" = "Hot Seat-poging hervatten";
 "Resume Saved Run…" = "Opgeslagen spel hervatten…";
 "Resume journey" = "Traject hervatten";
-"Resume journey ({0}/{1})" = "Traject hervatten ({0}/{1})";
 "Resume journey - {0}" = "Ga verder met de tocht: {0}";
 "Resume level" = "Level hervatten";
 "Resume level - {0}" = "Level hervatten - {0}";
@@ -2683,7 +2681,6 @@
 "Start a new Hot Seat?" = "Nieuwe Hot Seat starten?";
 "Start a new session?" = "Nieuwe sessie starten?";
 "Start fast-forward at " = "Doorspoelen starten op ";
-"Start journey" = "Traject starten";
 "Start new Hot Seat" = "Nieuwe Hot Seat starten";
 "Start new records" = "Nieuwe records starten";
 "Start nuke" = "Nuke starten";

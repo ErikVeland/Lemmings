@@ -596,7 +596,7 @@
   "A saved player is unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:193"
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:191"
     ]
   },
   "A section marker has no keyword.": {
@@ -2047,9 +2047,9 @@
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:416",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:42",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:59",
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:133",
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:146",
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:151",
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:132",
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:145",
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:150",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1150",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1186",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1313",
@@ -4049,7 +4049,7 @@
   "Combine: {0}": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/LearningJourney.swift:79"
+      "Sources/NxlvKit/LearningJourney.swift:80"
     ]
   },
   "Come back to these": {
@@ -5008,7 +5008,7 @@
   "Difficult": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/LearningJourney.swift:27"
+      "Sources/NxlvKit/LearningJourney.swift:28"
     ]
   },
   "Difficulty": {
@@ -5077,7 +5077,7 @@
   "Discover: {0}": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/LearningJourney.swift:78"
+      "Sources/NxlvKit/LearningJourney.swift:79"
     ]
   },
   "Display": {
@@ -5883,7 +5883,7 @@
     "kind": "text",
     "references": [
       "Sources/NxlvKit/DifficultyProfile.swift:6",
-      "Sources/NxlvKit/LearningJourney.swift:28"
+      "Sources/NxlvKit/LearningJourney.swift:29"
     ]
   },
   "Exploder": {
@@ -6550,7 +6550,7 @@
   "Fun": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/LearningJourney.swift:25"
+      "Sources/NxlvKit/LearningJourney.swift:26"
     ]
   },
   "Fun 1–5": {
@@ -7886,7 +7886,7 @@
   "Intermediate": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/LearningJourney.swift:26"
+      "Sources/NxlvKit/LearningJourney.swift:27"
     ]
   },
   "Interval": {
@@ -8583,8 +8583,7 @@
   "Journey": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/main.swift:207",
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:133"
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:132"
     ]
   },
   "Journey explored": {
@@ -8596,7 +8595,7 @@
   "Journey is unavailable": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:133"
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:132"
     ]
   },
   "Journey not advanced": {
@@ -10154,7 +10153,7 @@
       "Sources/LemmingsLocal/GameScreen.swift:18",
       "Sources/LemmingsMobileUI/MobileAboutPages.swift:48",
       "Sources/LemmingsMobileUI/MobileGameHints.swift:30",
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:335",
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:333",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1098",
       "Sources/LemmingsMobileUI/MobileRecordsPages.swift:112",
       "Sources/LemmingsMobileUI/MobileStartupViewController.swift:113",
@@ -11867,7 +11866,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:5392",
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:302"
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:300"
     ]
   },
   "No packs": {
@@ -12384,12 +12383,6 @@
     "kind": "text",
     "references": [
       "Sources/NxlvKit/ClassicSaga.swift:276"
-    ]
-  },
-  "Oh My! All Lemmings!": {
-    "kind": "text",
-    "references": [
-      "Sources/NxlvKit/LearningJourney.swift:5"
     ]
   },
   "Oh No! More Lemmings": {
@@ -13846,7 +13839,7 @@
   "Practise: {0}": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/LearningJourney.swift:80"
+      "Sources/NxlvKit/LearningJourney.swift:81"
     ]
   },
   "Precision": {
@@ -14113,7 +14106,7 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:435",
       "Sources/LemmingsLocal/ProgressionMenu.swift:7",
       "Sources/LemmingsLocal/main.swift:4776",
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:144"
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:143"
     ]
   },
   "Progression not created": {
@@ -15294,12 +15287,6 @@
       "Sources/LemmingsMobileCore/MobileLearning.swift:139"
     ]
   },
-  "Resume journey ({0}/{1})": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/MobileHomeArt.swift:6"
-    ]
-  },
   "Resume journey - {0}": {
     "kind": "text",
     "references": [
@@ -15366,6 +15353,7 @@
   "Resume {0} ({1}/{2})": {
     "kind": "text",
     "references": [
+      "Sources/LemmingsGameArt/MobileHomeArt.swift:6",
       "Sources/LemmingsLocal/main.swift:7371"
     ]
   },
@@ -17599,14 +17587,6 @@
       "Sources/LemmingsLocal/GameplayKeyboard.swift:830"
     ]
   },
-  "Start journey": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/MobileHomeArt.swift:21",
-      "Sources/LemmingsGameArt/MobileHomeArt.swift:7",
-      "Sources/LemmingsLocal/LearningJourneyMenu.swift:24"
-    ]
-  },
   "Start new Hot Seat": {
     "kind": "text",
     "references": [
@@ -17662,7 +17642,8 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/TelemetryDashboard.swift:233",
-      "Sources/LemmingsLocal/main.swift:5471"
+      "Sources/LemmingsLocal/main.swift:5471",
+      "Sources/NxlvKit/LearningJourney.swift:6"
     ]
   },
   "Started: {0}": {
@@ -18284,7 +18265,7 @@
   "Take a breather": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/LearningJourney.swift:77"
+      "Sources/NxlvKit/LearningJourney.swift:78"
     ]
   },
   "Take your time": {
@@ -18413,7 +18394,7 @@
   "Techniques": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:149"
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:148"
     ]
   },
   "Teleporters": {
@@ -19478,7 +19459,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:5715",
-      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:245"
+      "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:243"
     ]
   },
   "The player, Hot Seat session or saved run changed before the level loaded.": {
