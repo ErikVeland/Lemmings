@@ -15,6 +15,70 @@ struct MobileJourneyAvailabilityTests {
             levelNumberSnapshot: number)
     }
 
+    @MainActor @Test(arguments: [77, 78, 79])
+    func withdrawnJourneyLessonDoesNotChangeOtherSavedProgress(position: Int) throws {
+        let temporary = try AppStorage.temporary(named: "withdraw-journey-level-79")
+        defer { temporary.removeTemporaryFiles() }
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let storage = AppStorage(applicationSupport: temporary.applicationSupport,
+            resources: root.appendingPathComponent("Resources"), defaults: temporary.defaults)
+        let source = try JSONDecoder().decode(LearningJourney.self, from: Data(contentsOf:
+            storage.resources.appendingPathComponent("Progression/learning.json")))
+        let currentEntries = source.lessons.map(\.entry)
+        let withdrawn = try LevelPlaylistEntry(
+            identity: .init(engine: .classic, packID: "fan:lldb-317", levelID: "joem1.dat#6"),
+            catalogueRevision: "1.2-runtime-v2", sourceRevision: "v1",
+            packNameSnapshot: "joem1", levelNameSnapshot: "Mind your step", levelNumberSnapshot: 7)
+        let excluded = LearningJourneyLibrary.excludedIdentities(storage: storage)
+        var entries = currentEntries
+        entries.insert(withdrawn, at: 78)
+        let previous = entries[77], next = entries[79]
+        #expect(excluded.contains(withdrawn.identity))
+        let playable = try #require(LearningJourneyLibrary.journey(storage: storage))
+        #expect(playable.lessons.map(\.entry) == currentEntries)
+        #expect(playable.lessons.contains { $0.entry.levelNameSnapshot == "The Land of the Bizarre" })
+
+        let run = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
+            pool: .init(id: source.version, summary: LearningJourney.title), entries: entries, currentIndex: position)
+        let snapshot = JourneySessionSnapshot(run: run, l2Progress: ["carry": Data([3])])
+        let expected = position == 77 ? previous : next
+        let seat = "saved-seat"
+        let profile = "test-profile"
+        let oldStore = try LevelPlaylistStore(file: LevelPlaylistStore.fileURL(profileID: profile, storage: storage))
+        #expect(try oldStore.importJourneySession(snapshot, hotSeatID: seat))
+        var progress = LearningJourneyProgress()
+        progress.record(entries[0].identity, won: true)
+        try oldStore.mergeLearningProgress(progress, hotSeatID: seat)
+
+        let reopened = try LevelPlaylistStore(profileID: profile, storage: storage)
+        let migrated = try #require(reopened.resumableLearningJourney(hotSeatID: seat))
+        #expect(migrated.run.id == run.id)
+        #expect(migrated.run.currentEntry == expected)
+        #expect(migrated.run.entries == playable.lessons.map(\.entry))
+        #expect(migrated.hotSeatID == seat && migrated.l2Progress == snapshot.l2Progress)
+        #expect(reopened.learningProgress(hotSeatID: seat) == progress)
+        let incoming = JourneySessionSnapshot(run: run, l2Progress: snapshot.l2Progress, updatedAt: .distantFuture)
+        #expect(try reopened.importJourneySession(incoming, hotSeatID: seat))
+        #expect(reopened.resumableLearningJourney(hotSeatID: seat)?.run == migrated.run)
+
+        var mobile = MobileLearningState()
+        mobile.run = run
+        mobile.progress = progress
+        mobile.refreshJourneySession()
+        try mobile.removeExcludedJourneyLessons(excluded)
+        #expect(mobile.run == migrated.run)
+        #expect(mobile.progress == progress)
+        mobile.importJourneySession(incoming, excluding: excluded)
+        #expect(mobile.run == migrated.run)
+        #expect(mobile.journeySession?.updatedAt == incoming.updatedAt)
+        #expect(mobile.journeySession?.l2Progress == snapshot.l2Progress)
+
+        let personal = try LevelSequenceRun(source: .playlist(UUID()), pool: run.pool,
+            entries: [previous, withdrawn, next], currentIndex: 1)
+        #expect(try personal.removingExcludedJourneyLessons(excluded) == personal)
+    }
+
     @Test func metadataWithoutGameDataCannotPrepareABlankLevel() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
