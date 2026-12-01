@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Community leaderboards, isolated from anonymous aggregate telemetry."""
 import argparse
+from contextlib import closing, contextmanager
 import hashlib
 import json
 import math
@@ -181,12 +182,14 @@ class Store:
                            WHERE board_key=?""", (target, target, key))
         os.chmod(self.root / "rankings.sqlite3", 0o600)
 
+    @contextmanager
     def db(self):
-        db = sqlite3.connect(self.root / "rankings.sqlite3", timeout=10)
-        db.row_factory = sqlite3.Row
-        db.execute("PRAGMA busy_timeout=10000")
-        db.execute("PRAGMA max_page_count=32768")
-        return db
+        with closing(sqlite3.connect(self.root / "rankings.sqlite3", timeout=10)) as db:
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA busy_timeout=10000")
+            db.execute("PRAGMA max_page_count=32768")
+            with db:
+                yield db
 
     def identity(self, token, name=None):
         if not re.fullmatch(r"[a-f0-9]{64}", token or ""):
