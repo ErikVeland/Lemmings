@@ -1,11 +1,12 @@
 # Fresh Journeys for v3
 
-Proposed design, 1 December 2026.
+Proposed design, 1 December 2026. Route placement updated 2 December 2026.
 
-**A fresh start every time you start anew.** New Journey builds a complete
-Classic campaign from the player's available library. Each route teaches and
-revisits skills, gives creators room to surprise the player, and has a finale.
-Once it starts, the route is a saved campaign.
+**Fresh Journeys** are an optional way to play a different Classic campaign
+from the available library. Each route teaches and revisits skills, gives
+creators room to surprise the player, and has a finale. Once it starts, the
+route is a saved campaign. [Golden Path](DifficultyProgression.md#golden-path-in-30)
+is the main authored Journey and the home of the playtest comparison and votes.
 
 The owner chose one pool for official Classic, Classic fan levels and compatible
 NeoLemmix levels. Lemmings 2 and Lemmings 3 keep their native campaigns. Revisit
@@ -15,12 +16,11 @@ Difficulty and length are independent choices.
 ## Starting a Journey
 
 Keep **Continue** primary when the selected session has a resumable game.
-When Home offers **Start Journey** for a fresh session, open the New Journey
-setup. Offer **New Journey** under **Play → Journey** and in the existing
-Hot Seat start flow. Ask for difficulty and length on one page, with a single
-**Start** action. Preselect **Fun** and **Manageable** on the first visit.
-Restore the session's last choices on later visits. Keep the authored Golden
-Path as a named course under **Play → Journey** and retain its existing saves.
+Home gives a fresh session **Start Golden Path** when its content is available.
+Offer **New Journey** as a separate choice under **Play → Journey** and in
+the existing Hot Seat start flow. Ask for difficulty and length on one page,
+with a single **Start** action. Preselect **Fun** and **Manageable** on the
+first visit. Restore the session's last choices on later visits.
 
 | Difficulty | Opening | Middle | Finale |
 | --- | --- | --- | --- |
@@ -272,4 +272,4 @@ The proposed counts, chapter themes and selection weights are tuning choices.
 Preserve independent difficulty and length, a complete campaign at each
 setting, one shared Classic and compatible NeoLemmix pool, and stable saved
 routes. Retain the separate 3.0 content and release commitments in the
-[roadmap](Roadmap.md#30-fresh-journeys).
+[roadmap](Roadmap.md#30-golden-path).
