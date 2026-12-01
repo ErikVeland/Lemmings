@@ -37,5 +37,15 @@
     "reason": "User playtest: nuke-dependent exit glitch is unsuitable for the learning journey.",
     "replaceAtPosition": 70.0,
     "requiresNukeFreeSolution": true
+  },
+  {
+    "identity": {
+      "engine": "classic",
+      "levelID": "5:Frost:6:0:5",
+      "packID": "holidayLemmings1994-MACLEVL-32"
+    },
+    "title": "The Land of the Bizarre",
+    "reason": "Owner playtest: the Journey solution relies on pixel-perfect placement. Keep it in its original campaign.",
+    "runtimeOnly": true
   }
 ]

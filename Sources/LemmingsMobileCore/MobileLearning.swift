@@ -16,6 +16,13 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
         run = try values.decodeIfPresent(LevelSequenceRun.self, forKey: .run)?.removingMultiplayerLevels()
         journeySession = try values.decodeIfPresent(JourneySessionSnapshot.self, forKey: .journeySession)
         savedRuns = try values.decodeIfPresent([LevelSequenceRun].self, forKey: .savedRuns) ?? []
+        try removeExcludedJourneyLessons(LearningJourneyLibrary.excludedIdentities)
+    }
+
+    public mutating func removeExcludedJourneyLessons(_ excluded: Set<LevelCatalogueIdentity>) throws {
+        run = try run?.removingExcludedJourneyLessons(excluded)
+        journeySession = try journeySession?.removingExcludedJourneyLessons(excluded)
+        savedRuns = try savedRuns.compactMap { try $0.removingExcludedJourneyLessons(excluded) }
     }
 
     public mutating func refreshJourneySession() {
@@ -26,8 +33,10 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
         let l2 = current.id == journeySession?.run?.id ? journeySession?.l2Progress ?? [:] : [:]
         journeySession = .init(run: current, l2Progress: l2)
     }
-    public mutating func importJourneySession(_ incoming: JourneySessionSnapshot) {
-        guard incoming.updatedAt > (journeySession?.updatedAt ?? .distantPast) else { return }
+    public mutating func importJourneySession(_ snapshot: JourneySessionSnapshot,
+                                              excluding excluded: Set<LevelCatalogueIdentity> = LearningJourneyLibrary.excludedIdentities) {
+        guard snapshot.updatedAt > (journeySession?.updatedAt ?? .distantPast),
+              let incoming = try? snapshot.removingExcludedJourneyLessons(excluded) else { return }
         if run == nil || run?.source == .playlist(LearningJourney.playlistID) { run = incoming.run }
         journeySession = incoming
     }

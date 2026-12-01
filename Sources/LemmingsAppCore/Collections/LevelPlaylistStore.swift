@@ -123,6 +123,7 @@ import NxlvKit
     public var backupFile: URL { file.appendingPathExtension("backup") }
     private var latestBackupFile: URL { file.appendingPathExtension("latest-backup") }
     private var document = Document()
+    private let excludedJourneyLessons: Set<LevelCatalogueIdentity>
     private var expectedData: Data?
     public private(set) var recovered = false
 
@@ -172,7 +173,8 @@ import NxlvKit
         guard document.journeySessions != previous.journeySessions else { return }
         do { try save(refreshJourneySnapshots: false) } catch { document = previous; throw error }
     }
-    @discardableResult public func importJourneySession(_ incoming: JourneySessionSnapshot, hotSeatID: String?) throws -> Bool {
+    @discardableResult public func importJourneySession(_ snapshot: JourneySessionSnapshot, hotSeatID: String?) throws -> Bool {
+        let incoming = try snapshot.removingExcludedJourneyLessons(excludedJourneyLessons)
         let scope = hotSeatID ?? "solo"
         guard incoming.updatedAt > (document.journeySessions?[scope]?.updatedAt ?? .distantPast) else { return false }
         // A cloud copy can remain under an old Hot Seat ID. Keep the local queue's owner.
@@ -375,7 +377,8 @@ import NxlvKit
     public convenience init(profileID: String, storage: AppStorage = .current(),
                             recoveryHotSeatIDs: [String]? = nil,
                             won: (LevelCatalogueIdentity) -> Bool = { _ in false }) throws {
-        try self.init(file: Self.fileURL(profileID: profileID, storage: storage), won: won) {
+        try self.init(file: Self.fileURL(profileID: profileID, storage: storage), won: won,
+                      excluded: LearningJourneyLibrary.excludedIdentities(storage: storage)) {
             guard let recoveryHotSeatIDs else { return [:] }
             var snapshots: [String: JourneyRecovery] = [:]
             for sessionID in [nil] + recoveryHotSeatIDs.map(Optional.some) {
@@ -394,11 +397,13 @@ import NxlvKit
     }
 
     private init(file: URL, won: (LevelCatalogueIdentity) -> Bool,
+                 excluded: Set<LevelCatalogueIdentity> = LearningJourneyLibrary.excludedIdentities,
                  recoverySnapshots: () -> [String: JourneyRecovery]) throws {
         self.file = file
+        excludedJourneyLessons = excluded
         try load(recoverySnapshots: recoverySnapshots)
         try recoverLegacyHotSeatLearning()
-        try removeExcludedLearningLessons(LearningJourneyLibrary.excludedIdentities)
+        try removeExcludedLearningLessons(excluded)
         if let journey = LearningJourneyLibrary.journey { try migrateLearningJourney(journey, won: won) }
     }
 
@@ -469,22 +474,13 @@ import NxlvKit
     /// Retain run identity, owner and completed visits when an editorial lesson is withdrawn.
     public func removeExcludedLearningLessons(_ excluded: Set<LevelCatalogueIdentity>) throws {
         guard !excluded.isEmpty else { return }
-        func revised(_ run: LevelSequenceRun) throws -> LevelSequenceRun? {
-            guard run.source == .playlist(LearningJourney.playlistID) else { return run }
-            let kept = run.entries.enumerated().filter { !excluded.contains($0.element.identity) }
-            guard !kept.isEmpty else { return nil }
-            let next = kept.firstIndex { $0.offset >= run.currentIndex } ?? kept.count - 1
-            return try LevelSequenceRun(id: run.id, source: run.source, pool: run.pool,
-                entries: kept.map(\.element), currentIndex: next, seed: run.seed,
-                algorithm: run.algorithm, createdAt: run.createdAt)
-        }
         let previous = document
-        let active = try document.activeRun.flatMap(revised)
+        let active = try document.activeRun?.removingExcludedJourneyLessons(excluded)
         var changed = active != document.activeRun
         document.activeRun = active
         if active == nil { document.activeRunHotSeatID = nil; document.activeRunL2Progress = nil }
         document.savedRuns = try savedRuns.compactMap { saved in
-            guard let run = try revised(saved.run) else { changed = true; return nil }
+            guard let run = try saved.run.removingExcludedJourneyLessons(excluded) else { changed = true; return nil }
             changed = changed || run != saved.run
             return SavedRun(run: run, hotSeatID: saved.hotSeatID, l2Progress: saved.l2Progress)
         }

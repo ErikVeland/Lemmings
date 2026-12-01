@@ -567,7 +567,9 @@ def build(pool, witnesses, resources, reference, reviews):
     required_candidates = {}
     resource_by_id = {key(r): r for r in resources}
     exclusions = read(ROOT / 'Resources/Progression/exclusions.json')
-    excluded = {key(r) for r in exclusions}
+    # Preserve the authored seasonal coverage and its proof when an editorial hold
+    # removes a level from the playable Journey only.
+    excluded = {key(r) for r in exclusions if not r.get('runtimeOnly')}
     references = {r['reference']: r for r in reference}
     quota_proofs = {key(proof): proof for proof in read(OUT / 'native-replay-validation.json')
                     if proof['passed'] and proof.get('firstQuotaTick') is not None}

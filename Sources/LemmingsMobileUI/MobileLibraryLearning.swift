@@ -122,6 +122,10 @@ extension MobileLibraryViewController {
               let catalogue else { return false }
         let queue = MobileJourneyLibrary(entries: run.entries, name: run.pool.summary, catalogue: catalogue)
         guard let identifier = try? queue.checkpointLevelIdentifier(at: run.currentIndex) else { return false }
+        if run.source == .playlist(LearningJourney.playlistID), run.pool.id.hasPrefix("learning-") {
+            // The same source level and run can move when an earlier lesson is withdrawn.
+            return checkpoint.matchesCuratedJourney(runID: run.id, levelIdentifier: identifier)
+        }
         return checkpoint.matchesJourney(runID: run.id, position: run.currentIndex, levelIdentifier: identifier)
     }
 
