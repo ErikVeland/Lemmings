@@ -41,11 +41,10 @@
   {
     "identity": {
       "engine": "classic",
-      "levelID": "5:Frost:6:0:5",
-      "packID": "holidayLemmings1994-MACLEVL-32"
+      "levelID": "joem1.dat#6",
+      "packID": "fan:lldb-317"
     },
-    "title": "The Land of the Bizarre",
-    "reason": "Owner playtest: the Journey solution relies on pixel-perfect placement. Keep it in its original campaign.",
-    "runtimeOnly": true
+    "title": "Mind your step",
+    "reason": "Owner playtest: the pixel-perfect solution is unsuitable for Journey. Keep the level available in its fan pack."
   }
 ]

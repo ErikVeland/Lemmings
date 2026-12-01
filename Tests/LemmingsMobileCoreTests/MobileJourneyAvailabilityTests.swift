@@ -25,15 +25,19 @@ struct MobileJourneyAvailabilityTests {
             resources: root.appendingPathComponent("Resources"), defaults: temporary.defaults)
         let source = try JSONDecoder().decode(LearningJourney.self, from: Data(contentsOf:
             storage.resources.appendingPathComponent("Progression/learning.json")))
-        let entries = source.lessons.map(\.entry)
+        let currentEntries = source.lessons.map(\.entry)
+        let withdrawn = try LevelPlaylistEntry(
+            identity: .init(engine: .classic, packID: "fan:lldb-317", levelID: "joem1.dat#6"),
+            catalogueRevision: "1.2-runtime-v2", sourceRevision: "v1",
+            packNameSnapshot: "joem1", levelNameSnapshot: "Mind your step", levelNumberSnapshot: 7)
         let excluded = LearningJourneyLibrary.excludedIdentities(storage: storage)
-        let previous = entries[77], withdrawn = entries[78], next = entries[79]
-        #expect(previous.levelNameSnapshot == "How on Earth?")
-        #expect(withdrawn.levelNameSnapshot == "The Land of the Bizarre")
-        #expect(next.levelNameSnapshot == "Yo-yo Lem-lem")
+        var entries = currentEntries
+        entries.insert(withdrawn, at: 78)
+        let previous = entries[77], next = entries[79]
         #expect(excluded.contains(withdrawn.identity))
         let playable = try #require(LearningJourneyLibrary.journey(storage: storage))
-        #expect(playable.lessons.map(\.entry) == entries.filter { $0.identity != withdrawn.identity })
+        #expect(playable.lessons.map(\.entry) == currentEntries)
+        #expect(playable.lessons.contains { $0.entry.levelNameSnapshot == "The Land of the Bizarre" })
 
         let run = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
             pool: .init(id: source.version, summary: LearningJourney.title), entries: entries, currentIndex: position)
