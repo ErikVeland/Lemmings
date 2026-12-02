@@ -2,6 +2,27 @@
 <rss xmlns:ns0="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
         <title>Ultimate Lemmings</title>
+
+        <item>
+            <title>3.0</title>
+            <pubDate>Wed, 02 Dec 2026 17:22:07 +1000</pubDate>
+            <link>https://github.com/ErikVeland/Lemmings/releases</link>
+            <sparkle:version>120</sparkle:version>
+            <sparkle:shortVersionString>3.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <description><![CDATA[<html><head><meta charset="utf-8"><style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif}h3{font-size:14px;margin:14px 0 4px}h4{font-size:13px;margin:10px 0 2px}ul{padding-left:18px;margin:4px 0}</style></head><body><!-- Release commit: f43a832c36b0cd70c633d8ee9b4cd70f8700ca6f -->
+<ul><li><b>Golden Path.</b> Play Easy, Fun, Challenging and Crazy. Open the map to compare your progress with Erik and Uva. Two frustrating levels leave the Golden Path and remain available in their original collections.</li><li><b>Community Playlists.</b> Publish a playlist, find one to play and save an editable copy. Open supported fan packs and standalone levels in Lemmings 2 and Lemmings 3.</li><li><b>Pick up where you left off.</b> Take a break with up to six fresh, easier puzzles. Return to the same place on the Golden Path. Play the next DJ tune with the DualSense touchpad.</li><li><b>Mac controls.</b> Open Keyboard Commands from Help. Browse Game, Audio, Menus and System, with shortcuts that fit narrow windows. Double-click a Classic or NeoLemmix release-rate arrow to reach the allowed limit. Selected gameplay controls now look pressed in.</li></ul>
+<p>Ultimate Lemmings runs on macOS 12.3 or later on Apple silicon and Intel.</p></body></html>
+]]></description>
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0/UltimateLemmings-3.0-build120.zip" length="2077147220" type="application/octet-stream" sparkle:edSignature="C2emk3Vkn8qH8kGs+1skJWJP70LuC3LzrRuSEshXLxw9N9+fYdIePpqxLabGAdrar4GYccfvs7DZvK7k1PnlAg=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0/UltimateLemmings-build120-from118.delta" sparkle:deltaFrom="118" length="4106910" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="692688" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="1a/kqfrt//WrWsLpc7uk6zlLsdYHLtzEHTlVB+q3CwyHt77IUAFIAsIn8BBJqCIqBwoHQRDrVXNac9FWHywwCQ=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0/UltimateLemmings-build120-from117.delta" sparkle:deltaFrom="117" length="42789374" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="692688" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="VGxMG2m7T8SN6IYe6jS+H24tjrW8NEeYQqKZFnOb/L40cu9kMVayW+wCmM66mAbKSryOzFF3V63xDCM5KRk/AQ=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0/UltimateLemmings-build120-from116.delta" sparkle:deltaFrom="116" length="42787806" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="692688" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="BAla9jq2RQ5kKrgIvJVQMtX8aEcglfJaGtiIs5Bub7IgdWhPv4jQgHuIHwvgbaxX8+NdMUYTAbFw0JbE/ESlAg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0/UltimateLemmings-build120-from115.delta" sparkle:deltaFrom="115" length="47915026" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="692688" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="v9d6eGzoAtfIDOHngMorL5NqGwt8KJ14utk7tEB7tXVy6wVC/BKE+0yUaDVTGkjIXixEz1LnPVJ3K+KqOjAzDQ=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0/UltimateLemmings-build120-from114.delta" sparkle:deltaFrom="114" length="45562174" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="692688" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="bi4U53+b+MQCQdrGtxgvw8Gc3wbuc6j1Ecga53a63vgJMer0d4xrWAqzxDq0MuNGQDo1AC9qNeNjnH7bthZLDw=="/>
+            </sparkle:deltas>
+        </item>
         <item>
             <title>2.9</title>
             <pubDate>Tue, 01 Dec 2026 03:27:17 +1000</pubDate>
