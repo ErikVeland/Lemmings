@@ -748,8 +748,10 @@ public final class ClassicMobileSession: MobileGameSession {
             }
             history = restoredHistory
         } else { history = ClassicDOSRewind(simulation: restored) }
+        history.recoverVisualErasures()
         beforeEndRun = checkpoint.beforeEndRunHistory
             ?? checkpoint.beforeEndRun.map { ClassicDOSRewind(simulation: $0) }
+        beforeEndRun?.recoverVisualErasures()
         replayInitial = checkpoint.replayInitial ?? restored
         usedRewind = checkpoint.usedRewind ?? false
         nukeCount = checkpoint.nukeCount ?? (restored.isNuking ? 1 : 0)

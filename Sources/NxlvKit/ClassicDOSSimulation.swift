@@ -376,6 +376,25 @@ public struct ClassicDOSTerrain: Codable, Equatable, Sendable {
     public var visualErasureRevision: UInt64 { visualErasures?.revision ?? 0 }
     var visualErasureMask: Data { visualErasures?.mask ?? Data() }
 
+    func forEachVisualEdit(comparedTo original: Data, _ update: (Int, Bool) -> Void) {
+        guard original.count == solidPixels.count else { return }
+        original.withUnsafeBytes { (original: UnsafeRawBufferPointer) in
+            visualErasureMask.withUnsafeBytes { (erasures: UnsafeRawBufferPointer) in
+                for index in solidPixels.indices {
+                    let byte = index / 8
+                    let wasErased = byte < erasures.count && (erasures[byte] & (UInt8(1) << (index % 8))) != 0
+                    if solidPixels[index] != original[index] || wasErased {
+                        update(index, solidPixels[index] != 0)
+                    }
+                }
+            }
+        }
+    }
+
+    fileprivate mutating func recoverVisualErasures(from replay: ClassicDOSTerrain) {
+        visualErasures = replay.visualErasures
+    }
+
     /// The two masks end to end, for canonical hashing.
     ///
     /// The pixel arrays are private, so this is the only way a digest can
@@ -631,6 +650,10 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
     /// Remaining animation ticks for a triggered object, in trigger-map order.
     public func objectCooldown(at index: Int) -> Int {
         triggerStates.indices.contains(index) ? triggerStates[index].cooldown : 0
+    }
+
+    mutating func recoverVisualErasures(from replay: ClassicDOSSimulation) {
+        terrain.recoverVisualErasures(from: replay.terrain)
     }
 
     public var activeCount: Int { lemmings.lazy.filter(\.isActive).count }

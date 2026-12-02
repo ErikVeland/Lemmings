@@ -168,6 +168,32 @@ public struct ClassicDOSRewind: Codable, Sendable {
     /// Commands that belong to the current point, excluding a future kept for scrubbing.
     public var appliedCommands: [LoggedCommand] { Array(commands.prefix(appliedCommandCount)) }
 
+    /// Rebuilds artwork edits in an older checkpoint from its retained commands.
+    public mutating func recoverVisualErasures() {
+        let start = earliestTick
+        let end = currentTick
+        guard simulation.terrain.visualErasureMask.isEmpty, start >= 0, end > start,
+              end - start <= ClassicDOSReplayPlayer.defaultTickLimit,
+              commands.prefix(appliedCommandCount).contains(where: { command in
+                  switch command.action {
+                  case .nuke, .assign(_, .bomber), .assign(_, .basher), .assign(_, .miner), .assign(_, .digger):
+                      return true
+                  default:
+                      return false
+                  }
+              }),
+              var replay = preparedSeek(toTick: start) else { return }
+
+        while replay.currentTick < end, !replay.simulation.isComplete {
+            if Task.isCancelled { return }
+            replay.tick()
+        }
+        guard replay.currentTick == end, !replay.simulation.terrain.visualErasureMask.isEmpty,
+              ClassicDOSReplayRecorder.stateHash(of: replay.simulation)
+                == ClassicDOSReplayRecorder.stateHash(of: simulation) else { return }
+        simulation.recoverVisualErasures(from: replay.simulation)
+    }
+
     /// Prepare a private cursor without replaying ticks on the caller's input path.
     public func preparedSeek(toTick target: Int) -> ClassicDOSRewind? {
         guard target >= earliestTick else { return nil }

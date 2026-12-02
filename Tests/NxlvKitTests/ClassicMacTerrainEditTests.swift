@@ -67,6 +67,13 @@ struct ClassicMacTerrainEditTests {
         #expect(dug[bottomStrip] == 0)
         #expect(dug[outsideCut] == 255)
 
+        var rebuilt = history.simulation.terrain
+        let built = rebuilt.addSolid(x: walker.foot.x, y: floor.lowerBound)
+        try #require(built)
+        let dosOffset = (floor.lowerBound * width + walker.foot.x) * 4
+        let dosFrame = ClassicSceneFrame.terrainRGBA(rendered, terrain: rebuilt)
+        #expect(Array(dosFrame[dosOffset..<dosOffset + 4]) == [240, 208, 96, 255])
+
         let finishTick = history.currentTick
         let checkpoint = try JSONEncoder().encode(history)
         history = try JSONDecoder().decode(ClassicDOSRewind.self, from: checkpoint)
@@ -77,6 +84,35 @@ struct ClassicMacTerrainEditTests {
         let replayed = history.seek(toTick: finishTick)
         try #require(replayed)
         #expect(scene.terrainFrame(terrain: history.simulation.terrain) == dug)
+    }
+
+    @Test(arguments: [false, true])
+    func nativeObjectsUseTheVisibleTerrainForPlacement(onlyOverwrite: Bool) throws {
+        let draw = ClassicDrawProperties(isUpsideDown: false, noOverwrite: !onlyOverwrite,
+            onlyOverwrite: onlyOverwrite, isErase: false)
+        let decal: [UInt8] = [255, 0, 0, 255]
+        let terrain: [UInt8] = [0, 255, 0, 255]
+        let clear: [UInt8] = [0, 0, 0, 0]
+        let art = ClassicObjectGraphic(id: 0, width: 2, height: 1, frames: [Data([1, 1])],
+            animationType: .none, firstFrameIndex: 0, triggerLeft: 0, triggerTop: 0,
+            triggerWidth: 0, triggerHeight: 0, triggerEffect: 0, trapSoundEffect: 0)
+        let object = ClassicRenderedObject(placement: .init(x: 0, y: 0, id: 0, draw: draw),
+            graphic: art, rgbaFrames: [Data(decal + decal)])
+        let rendered = ClassicRenderedLevel(width: 2, height: 1, rgba: Data(terrain + clear),
+            solidMask: Data([1, 0]), steelMask: Data([0, 0]), entrances: [], triggers: [], objects: [object])
+        let configuration = ClassicDOSConfiguration(totalLemmings: 1, requiredToSave: 1, timeLimitTicks: nil,
+            initialReleaseRate: 50, entrances: [.init(x: 0, y: 0)])
+        let simulation = try ClassicDOSSimulation(terrain: ClassicDOSTerrain(renderedLevel: rendered),
+            configuration: configuration)
+        let nativePixels = [terrain, clear, terrain, clear, clear, clear, clear, clear].flatMap { $0 }
+        let scene = try macScene(rendered: rendered, pixels: Data(nativePixels), monochrome: false)
+        let row = onlyOverwrite ? [decal, clear, decal, clear] : [terrain, decal, terrain, decal]
+        #expect(scene.rgba(simulation: simulation).prefix(16) == Data(row.flatMap { $0 }))
+        let viewport = SceneRasterContext.Viewport(levelWidth: 2, levelHeight: 1, x: 1, y: 0, width: 1, height: 1)
+        try SceneRasterContext.request.withValue(viewport) {
+            let createdInViewport = try macScene(rendered: rendered, pixels: Data(nativePixels), monochrome: false)
+            #expect(createdInViewport.terrainRGBA == scene.terrainRGBA)
+        }
     }
 
     private func macScene(rendered: ClassicRenderedLevel, pixels: Data, monochrome: Bool) throws -> ClassicMacScene {
@@ -92,7 +128,7 @@ struct ClassicMacTerrainEditTests {
         let art = try ClassicMacArtwork(directory: directory)
         let block = ClassicTerrainPlacement(x: 0, y: 0, id: 0,
             draw: .init(isUpsideDown: false, noOverwrite: false, onlyOverwrite: false, isErase: false))
-        let level = try ClassicLevel(data: Data(count: ClassicLevel.recordSize), terrainOverride: [block], objectsOverride: [])
-        return try ClassicMacScene(level: level, rendered: rendered, artwork: art)
+        let level = try ClassicLevel(data: Data(count: ClassicLevel.recordSize), terrainOverride: [block], objectsOverride: rendered.objects.map(\.placement))
+        return try ClassicMacScene(level: level, rendered: rendered, artwork: art, reconstructUnmatched: false)
     }
 }

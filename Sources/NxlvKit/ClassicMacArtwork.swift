@@ -273,16 +273,17 @@ public struct ClassicMacScene: Sendable {
         arrowGlintBounds = Self.arrowGlintBounds(level: rendered, artwork: artwork, style: style,
             reconstructed: reconstructedObjects, width: width, height: height)
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let fullLevel = SceneRasterContext.Region(x: 0, y: 0, width: width, height: height)
         if source.specialStyle > 0 {
             if (match?.special ?? true), let frame = artwork.frame(1699 + source.specialStyle) {
-                Self.blit(frame, into: &pixels, width: width, height: height,
+                Self.blit(frame, into: &pixels, width: width, region: fullLevel,
                     x: 304 * 2, y: 0)
             } else {
                 let frame = try reconstructUnmatched
                     ? Self.reconstructed(rendered.rgba, width: rendered.width,
                         height: rendered.height, category: .architectural)
                     : Self.doubled(rendered.rgba, width: rendered.width, height: rendered.height)
-                Self.blit(frame, into: &pixels, width: width, height: height, x: 0, y: 0)
+                Self.blit(frame, into: &pixels, width: width, region: fullLevel, x: 0, y: 0)
             }
         }
         var terrainFrames: [Int: ClassicMacArtwork.Frame] = [:]
@@ -315,7 +316,7 @@ public struct ClassicMacScene: Sendable {
                 }
                 frame = terrainFrames[tile.id]!
             } else { throw SequelDataError.invalid(L10n.text("Missing Mac terrain piece \(tile.id).")) }
-            Self.blit(frame, into: &pixels, width: width, height: height,
+            Self.blit(frame, into: &pixels, width: width, region: fullLevel,
                 x: tile.x * 2 + frame.x,
                 y: tile.y * 2 + ((artwork.version == 1 && tile.draw.isUpsideDown) ? 0 : frame.y),
                 flipped: tile.draw.isUpsideDown, erase: tile.draw.isErase, behind: tile.draw.noOverwrite)
@@ -348,31 +349,20 @@ public struct ClassicMacScene: Sendable {
     }
 
     public func terrainFrame(terrain: ClassicDOSTerrain) -> Data {
-        let solid = terrain.renderingSolidMask
-        let original = [UInt8](level.solidMask)
-        guard original.count == solid.count else { return terrainRGBA }
-
         var pixels = [UInt8](terrainRGBA)
         let brick: (UInt8, UInt8, UInt8) = artwork.monochrome ? (255, 255, 255) : (240, 208, 96)
-        terrain.visualErasureMask.withUnsafeBytes { (erasures: UnsafeRawBufferPointer) in
-            for index in solid.indices {
-                let byte = index / 8
-                let wasErased = byte < erasures.count && (erasures[byte] & (UInt8(1) << (index % 8))) != 0
-                guard solid[index] != original[index] || wasErased else { continue }
-                let x = (index % level.width) * 2
-                let y = (index / level.width) * 2
-                for dy in 0..<2 {
-                    for dx in 0..<2 {
-                        let offset = ((y + dy) * width + x + dx) * 4
-                        if solid[index] == 0 {
-                            pixels[offset + 3] = 0
-                        } else {
-                            pixels[offset] = brick.0
-                            pixels[offset + 1] = brick.1
-                            pixels[offset + 2] = brick.2
-                            pixels[offset + 3] = 255
-                        }
+        terrain.forEachVisualEdit(comparedTo: level.solidMask) { index, isSolid in
+            let x = (index % level.width) * 2
+            let y = (index / level.width) * 2
+            for dy in 0..<2 {
+                for dx in 0..<2 {
+                    let offset = ((y + dy) * width + x + dx) * 4
+                    if isSolid {
+                        pixels[offset] = brick.0
+                        pixels[offset + 1] = brick.1
+                        pixels[offset + 2] = brick.2
                     }
+                    pixels[offset + 3] = isSolid ? 255 : 0
                 }
             }
         }
@@ -405,6 +395,7 @@ public struct ClassicMacScene: Sendable {
         let solid = simulation.terrain.renderingSolidMask
         guard solid.count == level.solidMask.count else { return (terrainRGBA, nil) }
         let visualTerrain = terrain ?? terrainFrame(terrain: simulation.terrain)
+        let region = SceneRasterContext.region(width: width, height: height)
         var pixels = [UInt8](SceneRasterContext.crop(visualTerrain, width: width, height: height))
         var glints: GlintCanvas? = wantsGlints ? arrowGlintCanvas() : nil
         var triggerIndex = 0
@@ -454,11 +445,10 @@ public struct ClassicMacScene: Sendable {
                     shaded: !artwork.monochrome, glints: &glints)
                 continue
             }
-            Self.blit(frame, into: &pixels, width: width, height: height,
+            Self.blit(frame, into: &pixels, width: width, region: region,
                 x: placement.x * 2 + frame.x, y: placement.y * 2 + frame.y,
                 flipped: placement.draw.isUpsideDown, behind: placement.draw.noOverwrite,
-                onlyTerrain: placement.draw.onlyOverwrite, solid: solid,
-                visualTerrain: isLiquid ? visualTerrain : nil)
+                onlyTerrain: placement.draw.onlyOverwrite, visualTerrain: visualTerrain)
         }
         return (Data(pixels), glints.flatMap { $0.lit ? ArrowGlints(x: $0.x, y: $0.y,
             width: $0.width, height: $0.height, strength: Data($0.strength)) : nil })
@@ -603,11 +593,9 @@ public struct ClassicMacScene: Sendable {
     }
 
     private static func blit(_ frame: ClassicMacArtwork.Frame, into pixels: inout [UInt8],
-        width: Int, height: Int, x: Int, y: Int, flipped: Bool = false, erase: Bool = false,
-        behind: Bool = false, onlyTerrain: Bool = false, solid: [UInt8]? = nil,
-        visualTerrain: Data? = nil) {
+        width: Int, region: SceneRasterContext.Region, x: Int, y: Int, flipped: Bool = false,
+        erase: Bool = false, behind: Bool = false, onlyTerrain: Bool = false, visualTerrain: Data? = nil) {
         let source = [UInt8](frame.rgba)
-        let region = SceneRasterContext.region(width: width, height: height)
         let x0 = max(0, region.x - x), y0 = max(0, region.y - y)
         let x1 = min(frame.width, region.x + region.width - x), y1 = min(frame.height, region.y + region.height - y)
         guard x0 < x1, y0 < y1 else { return }
@@ -618,14 +606,7 @@ public struct ClassicMacScene: Sendable {
                 guard source[s+3] != 0 else { continue }
                 guard let d = region.offset(x: x + col, y: y + row) else { continue }
                 let original = ((y + row) * width + x + col) * 4
-                let occupied: Bool
-                if let visualTerrain {
-                    occupied = visualTerrain[original + 3] != 0
-                } else if let solid {
-                    occupied = solid[((y + row) / 2) * (width / 2) + (x + col) / 2] != 0
-                } else {
-                    occupied = pixels[d + 3] != 0
-                }
+                let occupied = (visualTerrain?[original + 3] ?? pixels[d + 3]) != 0
                 if behind && occupied { continue }
                 if onlyTerrain && !occupied { continue }
                 if erase { pixels[d+3] = 0 }
