@@ -2136,6 +2136,14 @@ typealias MobileGameControllerBase = UIViewController
     private func makeCheckpoint() throws -> Task<MobileCheckpointEnvelope, Error> {
         let viewport = playfieldView.gameViewport
         let payload = try session.prepareCheckpointPayload()
+        let sequelPopulation: Int?
+        if session.levelIdentifier.hasPrefix("sequel-fan/") {
+            switch session.actionReplayInitial {
+            case let .lemmings2(game): sequelPopulation = game.configuration.total
+            case let .lemmings3(game): sequelPopulation = game.configuration.total
+            default: sequelPopulation = nil
+            }
+        } else { sequelPopulation = nil }
         let metadata = MobileCheckpointEnvelope(
             runID: runID,
             engine: session.engineIdentifier,
@@ -2149,7 +2157,7 @@ typealias MobileGameControllerBase = UIViewController
             payload: Data(),
             scope: turn?.scope,
             owner: turn?.owner ?? soloOwnerID,
-            extraSkillUse: onExtraSkillUse?(), journeyContext: journeyContext
+            extraSkillUse: onExtraSkillUse?(), journeyContext: journeyContext, sequelFanPopulation: sequelPopulation
         )
         return Task.detached(priority: .utility) {
             MobileCheckpointEnvelope(runID: metadata.runID, engine: metadata.engine,
@@ -2157,7 +2165,8 @@ typealias MobileGameControllerBase = UIViewController
                 levelIndex: metadata.levelIndex, levelFingerprint: metadata.levelFingerprint,
                 tick: metadata.tick, selectedControl: metadata.selectedControl, camera: metadata.camera,
                 payload: try payload.encode(), savedAt: metadata.savedAt, scope: metadata.scope, owner: metadata.owner,
-                extraSkillUse: metadata.extraSkillUse, journeyContext: metadata.journeyContext)
+                extraSkillUse: metadata.extraSkillUse, journeyContext: metadata.journeyContext,
+                sequelFanPopulation: metadata.sequelFanPopulation)
         }
     }
 

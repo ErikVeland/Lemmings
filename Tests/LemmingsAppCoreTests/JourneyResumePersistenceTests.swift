@@ -79,7 +79,7 @@ import Testing
         #expect(offline.resumableLearningJourney(hotSeatID: seat)?.run == run)
     }
 
-    @Test(arguments: ["learning-30", "learning-31"])
+    @Test(arguments: ["learning-30", "learning-31", "learning-32"])
     func importedJourneyResumesAfterTheEarlyTimingPuzzles(version: String) throws {
         let temporary = try AppStorage.temporary(named: "imported-journey-revision")
         defer { temporary.removeTemporaryFiles() }
@@ -87,23 +87,30 @@ import Testing
         let storage = AppStorage(applicationSupport: temporary.applicationSupport,
             resources: root.appendingPathComponent("Resources"), defaults: temporary.defaults)
         let journey = try #require(LearningJourneyLibrary.journey(storage: storage))
-        let store = try LevelPlaylistStore(file: storage.applicationSupport.appendingPathComponent("playlists.json"))
+        let profile = "migration-test"
+        let store = try LevelPlaylistStore(profileID: profile, storage: storage)
         try store.add(journey.playlist())
         let unrelated = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
             pool: .init(id: LearningJourney.version, summary: LearningJourney.title), entries: Array(journey.lessons.prefix(2).map(\.entry)))
         try store.startRun(unrelated, hotSeatID: "another-seat")
         let next = try #require(journey.lessons.first { $0.entry.identity.levelID == "68:Wicked:9:1:2" }?.entry)
-        let finale = try #require(journey.lessons.first { $0.entry.identity.levelID == "32:Crazy:13:0:4" }?.entry)
+        let finale = try #require(journey.lessons.last?.entry)
+        let tradeOff = try LevelPlaylistEntry(identity: .init(engine: .classic, packID: finale.identity.packID,
+            levelID: "32:Crazy:13:0:4"), catalogueRevision: finale.catalogueRevision, sourceRevision: finale.sourceRevision,
+            packNameSnapshot: finale.packNameSnapshot, levelNameSnapshot: "It`s a trade off", levelNumberSnapshot: 33)
         let retired = try LevelPlaylistEntry(identity: .init(engine: .classic, packID: finale.identity.packID,
             levelID: "20:Crazy:1:0:1"), catalogueRevision: finale.catalogueRevision, sourceRevision: finale.sourceRevision,
             packNameSnapshot: finale.packNameSnapshot, levelNameSnapshot: "Quote: \"That`s a good level\"", levelNumberSnapshot: 21)
-        var oldEntries = journey.lessons.map(\.entry).filter { $0.identity != finale.identity }
-        oldEntries.insert(finale, at: 77)
+        var oldEntries = journey.lessons.map(\.entry)
+        oldEntries.insert(tradeOff, at: version == "learning-32" ? oldEntries.count : 77)
         if version == "learning-30" { oldEntries.insert(retired, at: 77) }
         let old = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
             pool: .init(id: version, summary: LearningJourney.title), entries: oldEntries, currentIndex: 77)
         let snapshot = JourneySessionSnapshot(run: old, l2Progress: ["carry": Data([3])])
         #expect(try store.importJourneySession(snapshot, hotSeatID: "ekv-uva"))
+        var progress = LearningJourneyProgress()
+        progress.record(tradeOff.identity, won: true)
+        try store.mergeLearningProgress(progress, hotSeatID: "ekv-uva")
         try store.migrateLearningJourney(journey)
         let saved = try #require(store.resumableLearningJourney(hotSeatID: "ekv-uva"))
         #expect(saved.run.id == old.id && saved.run.currentIndex == old.currentIndex)
@@ -111,13 +118,14 @@ import Testing
         #expect(saved.run.currentEntry == next)
         #expect(saved.run.entries.last == finale)
         #expect(Array(saved.run.entries.prefix(77)) == Array(old.entries.prefix(77)))
-        #expect(!saved.run.entries.contains { $0.identity == retired.identity })
+        #expect(!saved.run.entries.contains { $0.identity == retired.identity || $0.identity == tradeOff.identity })
         #expect(saved.l2Progress == ["carry": Data([3])])
         #expect(store.activeRun == unrelated && store.activeRunHotSeatID == "another-seat")
-        let reopened = try LevelPlaylistStore(file: store.file)
+        let reopened = try LevelPlaylistStore(profileID: profile, storage: storage)
         #expect(reopened.resumableLearningJourney(hotSeatID: "ekv-uva")?.run == saved.run)
         #expect(try !reopened.importJourneySession(snapshot, hotSeatID: "ekv-uva"))
         #expect(reopened.resumableLearningJourney(hotSeatID: "ekv-uva")?.run == saved.run)
+        #expect(reopened.learningProgress(hotSeatID: "ekv-uva").completed.contains(tradeOff.identity))
     }
 
     @Test func integrationBuildCannotResolveProductionSavePaths() throws {

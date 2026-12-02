@@ -62,6 +62,69 @@ import NxlvKit
         #expect(!checkpoint.matchesJourney(runID: second.id, position: 0, levelIdentifier: "level"))
     }
 
+    @Test func communityNeoRevisionAndHotSeatRunSurviveReopen() throws {
+        let storage = try AppStorage.temporary(named: "community-neo-playlist")
+        defer { storage.removeTemporaryFiles() }
+        let mobile = MobileStorage(directory: storage.applicationSupport.appendingPathComponent("Mobile/eri"))
+        let bridge = try MobileCollectionsBridge(profileID: "eri", appStorage: storage, mobileStorage: mobile)
+        let neo = MobileCommunityPlaylistContent.neoEntry(.init(
+            identity: .init(engine: .neolemmix, packID: "pack", levelID: "two"),
+            sourceRevision: "exact", packName: "Pack", levelName: "Two"))
+        let classic = MobileFavourites.Entry(pack: "release/lemmings", level: "Fun/1", sourceFingerprint: "original")
+        var lists = MobilePlaylistStore()
+        let created = lists.create(name: "Community levels", entries: [neo, classic])
+        let id = try #require(created)
+        let started = lists.startRun(id, shuffle: false)
+        let run = try #require(started)
+        lists.advance(to: 1)
+        try bridge.save(favourites: .init(), recents: .init(), playlists: lists, hotSeatID: "family")
+
+        let reopened = try MobileCollectionsBridge(profileID: "eri", appStorage: storage, mobileStorage: mobile)
+        let resumed = try #require(reopened.playlists(hotSeatID: "family").run)
+        #expect(reopened.playlists(hotSeatID: nil).run == nil)
+        #expect(resumed.id == run.id && resumed.position == 1)
+        #expect(resumed.entries == [neo, classic])
+        #expect(resumed.entries.map(\.sourceFingerprint) == ["exact", "original"])
+        #expect(reopened.store.activeRun?.entries.map(\.identity.engine) == [.neolemmix, .classic])
+    }
+
+    @Test func missingSequelCopySurvivesOfflineReopenAndImport() throws {
+        let source = try AppStorage.temporary(named: "community-reference-source")
+        let target = try AppStorage.temporary(named: "community-reference-target")
+        defer { source.removeTemporaryFiles(); target.removeTemporaryFiles() }
+        func bridge(_ storage: AppStorage) throws -> MobileCollectionsBridge {
+            try MobileCollectionsBridge(profileID: "eri", appStorage: storage,
+                mobileStorage: .init(directory: storage.applicationSupport.appendingPathComponent("Mobile/eri")))
+        }
+        let levels = [CommunityPlaylist.Level(identity: .init(engine: .lemmings2, packID: "tribes-1", levelID: "2:a"),
+                                             sourceRevision: "exact-l2", packName: "Beach", levelName: "Sand"),
+                      CommunityPlaylist.Level(identity: .init(engine: .lemmings3, packID: "chronicles-1", levelID: "3:b"),
+                                             sourceRevision: "exact-l3", packName: "Classic", levelName: "Stone")]
+        let sourceBridge = try bridge(source)
+        var lists = sourceBridge.playlists
+        let existing = lists.create(name: "Already playing", entries: [.init(pack: "release/lemmings", level: "Fun/1")])
+        let existingID = try #require(existing)
+        let started = lists.startRun(existingID, shuffle: false)
+        let activeRun = try #require(started)
+        try sourceBridge.save(favourites: .init(), recents: .init(), playlists: lists)
+        let created = lists.create(name: "Missing sequels", entries: levels.map(MobileFavourites.Entry.init(communityReference:)))
+        let id = try #require(created)
+        try sourceBridge.save(favourites: .init(), recents: .init(), playlists: lists)
+
+        let reopened = try bridge(source)
+        #expect(reopened.playlists.run?.id == activeRun.id)
+        let copy = try #require(reopened.store.playlist(id: id))
+        let bytes = try JSONEncoder().encode(copy)
+        let imported = try bridge(target)
+        try imported.store.add(JSONDecoder().decode(LevelPlaylist.self, from: bytes), select: false)
+        let received = try #require(imported.playlists.playlist(id))
+        #expect(received.entries.compactMap(\.communityReference) == levels)
+        #expect(imported.playlists.run == nil)
+        let unavailable = MobileListLibrary(entries: received.entries, name: received.name,
+                                            catalogue: MobileCatalogue(portsRoot: target.applicationSupport), lazy: true)
+        #expect(unavailable.entryIndices.isEmpty)
+    }
+
     @Test func legacyPlaylistRunGainsAPersistentIdentityWithoutChangingItsOrder() throws {
         let data = Data(#"{"name":"Old","entries":[],"position":0,"shuffled":true,"seed":42}"#.utf8)
         let decoded = try JSONDecoder().decode(MobilePlaylistRun.self, from: data)

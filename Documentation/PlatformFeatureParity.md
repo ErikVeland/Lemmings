@@ -1,5 +1,41 @@
 # Cross-platform feature parity
 
+## Golden Path entry in 3.0
+
+Mac, iPhone, iPad, Duo and Apple TV use **Start Golden Path** for the authored
+route. A saved route uses **Resume Golden Path** with its position. The name
+uses existing localised action templates. The saved playlist ID, queue and
+Hot Seat ownership retain their existing format.
+
+If progress survives without a queue, Mac and the shared touch and TV front
+end start at the first unseen lesson. Deferred lessons remain in Revisit.
+The existing unlock and replay behaviour can still use the whole route.
+
+The Learning-33 candidate removes *It’s a trade off* from the shared Golden
+Path and its saved queues. The original Oh No! More Lemmings pack keeps the
+level. When an existing queue ends on the removed level, it resumes at the
+last retained lesson and keeps the session and recorded clears. Isolated
+source tests cover local reopen and an incoming saved queue.
+
+Offscreen source checks covered the saved name, position, selected session
+and normal return paths. The navigation audit checked 90 states, 2,160
+layouts and 720 bitmap renders. The Lemmix iOS and tvOS SDK checks passed.
+Signed device acceptance and the new authored course remain open. See the
+[3.0 evidence register](ReleaseReadiness/3.0/README.md#first-implementation-slice).
+
+## Community Playlists · 3.0
+
+| Area | Mac | iPhone, iPad, Duo and Apple TV |
+| --- | --- | --- |
+| Browse, search, open, follow, publish, update and report | Shared hosted catalogue and profile-owned publication credentials. | Same service and local follow state. Apple TV displays a playlist code. |
+| Save a copy | Keeps missing references, including Lemmings 2 and 3. Reopen after importing matching data. | Keeps the same ordered references and allows removal of unavailable entries. |
+| Play | The playlist runner checks the exact revision for Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix. | Classic and supported NeoLemmix use the mobile playlist runner. Lemmings 2 and Lemmings 3 are preview only. |
+| Link opening | Web preview offers both app links. The app waits for Home when a run is active. | Web preview opens the iOS app. Use Open link on Apple TV. |
+| Acceptance | Local service and source checks. Production deployment and package acceptance remain open. | SDK checks and physical-device acceptance are separate. Check focus, input, link opening, missing packs and saved runs on each device. |
+
+See [Community Playlists](CommunityPlaylists.md) for the release scope and
+service contract.
+
 ## Gameplay HUD in 2.9
 
 Classic colour Macintosh mode uses the original skill artwork and recessed
@@ -222,6 +258,7 @@ touch, Duo pose changes, VoiceOver and Siri Remote acceptance remain open.
 | Browse then play | Campaign and collection previews inspect neighbouring levels without changing the active level. An eligible saved attempt can resume from its cover. The preview and its forward button use the same action. | Mac result footers, shared preview actions and Apple TV input geometry run headlessly. VoiceOver has owner sign-off. Physical touch has a separate check. |
 | Recognise the sequel logos | The Play menu renders the original Lemmings 2 lettering at 2× resolution with a transparent background, a continuous copper stroke around the subtitle and coloured edge pixels with partial opacity. | Offscreen Play renders check both sequel targets at Mac, iPhone, iPad, Duo and Apple TV sizes. Physical-device checks remain open. |
 | Find a fan level or a personal record | Fan and NeoLemmix catalogues offer search and completion filters. Profile → Statistics counts recorded attempts, distinct clears, stars and three-star levels. | Native Mac controls and shared phone, iPad, Duo and TV renderers. Legacy records contribute the information they retained. |
+| Import and play native sequel fan packs | Fan Levels includes author source links and an import action. Mac and iOS read ZIPs, loose DAT files and folders. TV reads ZIPs and loose DAT files through its transfer page. Pack-specific results, carry-over and checkpoint identities use the native L2 or L3 engine. | Offscreen import, render, tick and reopen passed for one level per download. The scan constructed 533 native runtimes across 17 downloads. One archived L2 file has no exit. Store SDK checks passed. Physical devices, cross-device service acceptance and signed packages remain open. See the [sequel fan inventory](FanLevels.md#lemmings-2-and-3-in-30). |
 | Resume a multiplayer Journey | Manual Apple TV transfer preserves an archived roster, turn, house rule, completions and a compatible mid-level checkpoint. Automatic cloud sync covers Journey progress. | Two isolated roots restored an exact Classic checkpoint. Offline and reconnect used a mock service. Physical transfers and production sync remain open. |
 | Navigate while data arrives | A late preview or community total preserves the selected action. Cancelling a load prevents a delayed result reopening it. | Headless AppKit, shared bitmap geometry and portable load tests. UIKit routes compile against both SDKs. |
 | Keep a focused menu action in view | VoiceOver focus on an enabled menu action is saved for the existing Back restoration. Scrollable menus anchor a width change to the visible focused row. Disabled actions can still be read. | The UIKit regression checks focus, its scroll position, the resized hit target and a late page refresh. Physical VoiceOver has owner sign-off. The Duo fold has a separate hardware check. |

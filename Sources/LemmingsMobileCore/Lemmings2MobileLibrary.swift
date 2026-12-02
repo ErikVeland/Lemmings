@@ -168,9 +168,21 @@ public final class Lemmings2MobileLibrary: MobileCampaignPreviewLibrary {
             identifier: key, fingerprint: fingerprint, recordsProgress: false)
     }
 
+    func loadFanLevel(_ entry: SequelFanPack.Level, population: Int, summary: MobileLevelSummary,
+                      identifier: String, fingerprint: String,
+                      onComplete: @escaping (Lemmings2Runtime) -> Void) throws -> MobileLevelContent {
+        let level = try Lemmings2Level(data: entry.data)
+        let url = directory.appendingPathComponent("STYLES/" + Lemmings2Campaign.styleNames[level.style] + ".DAT")
+        let style = try Lemmings2Style(data: Data(contentsOf: url))
+        return try makeContent(level: level, style: style, population: population, skills: nil,
+            summary: summary, identifier: identifier, fingerprint: fingerprint, recordsProgress: false,
+            onComplete: onComplete)
+    }
+
     private func makeContent(level selectedLevel: Lemmings2Level, style: Lemmings2Style, population: Int,
                              skills: [Lemmings2Runtime.Skill]?, summary: MobileLevelSummary,
-                             identifier: String, fingerprint: String, recordsProgress: Bool) throws -> MobileLevelContent {
+                             identifier: String, fingerprint: String, recordsProgress: Bool,
+                             onComplete: ((Lemmings2Runtime) -> Void)? = nil) throws -> MobileLevelContent {
         let index = summary.index
         let assets = try loadAssets()
         try Task.checkCancellation()
@@ -185,6 +197,7 @@ public final class Lemmings2MobileLibrary: MobileCampaignPreviewLibrary {
             levelIdentifier: identifier, levelIndex: index,
             levelFingerprint: fingerprint, soundBank: assets.soundBank) { [weak self] completedRuntime in
                 if recordsProgress { self?.record(completedRuntime, at: index) }
+                onComplete?(completedRuntime)
             }
         session.skillCursorFrames = runtime.configuration.skills.map { skill in
             guard let panel = assets.panel, panel.skills.indices.contains(skill.rawValue - 1) else { return nil }

@@ -1,6 +1,6 @@
 # Ultimate Lemmings roadmap through 3.0
 
-Updated 26 October 2026. Earlier milestone dates below retain their original context.
+Updated 2 December 2026. Earlier milestones retain their original dates and evidence.
 
 The [release schedule](ReleaseSchedule.md) now sets delivery priority: Mac first,
 then iOS, then tvOS, then sideloading stores. Ship Mac quickly and skip tests
@@ -16,9 +16,12 @@ generosity. The next stage is to make that experience dependable from a player's
 first assignment to a completed campaign, across the devices the edition supports.
 
 This roadmap turns the milestone evaluation into a delivery sequence. The history
-records delivered foundations. Versions 2.2 onward are proposed milestones with
-completion criteria, without calendar promises. The current
-[2.1.2 checklist](ReleaseReadiness/2.1.2Checklist.md) remains the immediate plan.
+records delivered foundations. The proposed milestones below preserve the original
+planning sequence. The [2.1.2 checklist](ReleaseReadiness/2.1.2Checklist.md)
+records the earlier recovery milestone. The [3.0 plan](#30-golden-path)
+sets the next priorities against the 2.9 baseline.
+The [3.0 implementation plan](3.0ImplementationPlan.md) sets the task order,
+code touchpoints and verification for each change.
 [Release scope](ReleaseScope.md) governs published claims, and the
 [gate register](ReleaseReadiness/gates.json) retains actual acceptance status.
 
@@ -84,7 +87,7 @@ Historical route counts do not certify later engine revisions.
 | 2.1 An edition with its own character | Free basic zoom, independent presentation and conveniences, honest hints, quieter results, optional inspection, short curated games and safer saved journeys. | [2.1 notes](https://github.com/ErikVeland/Lemmings/blob/75fc1f34508d379baced019796cee48ff8ec0e27/Documentation/ReleaseNotes-2.1-build93.md). Hot Seat, THE TROLLEY, music and artwork are cumulative foundations across the release line. |
 | 2.1.1 Published baseline | Journey progress recovery, worldwide rankings and the merged runtime/menu work reached Mac build 95. | [Release record](ReleaseReadiness/2.1.1-build95/README.md). iOS build 18 and tvOS build 8 have separate TestFlight states and acceptance limits. |
 
-## Current baseline
+## Historical content baseline
 
 As recorded on 21 October, Mac 2.1.1 build 95 is published. The 2.1.2 source
 preparation is complete, with final package checks and publication pending.
@@ -119,8 +122,8 @@ not prove impossibility.
 | 2.4 | Native campaigns lead reliably through their transitions and endings. | Chronicles routes and source-behaviour repairs. |
 | 2.5 | Players can revisit selected attempts and discover more of their stories. | Reliable identity, retention and recovery. |
 | 2.6 | The edition has a maintainable, credited and clearly bounded content library. | Continuing content closure, rights work and reproducible handover. |
-| 2.9 | One complete candidate meets the proposed 3.0 acceptance criteria. | All required player, content and platform gates. |
-| 3.0 | A dependable edition from first play to campaign completion and return. | Acceptance of the exact distributed packages. |
+| 2.9 | The shared HUD adapts to each layout. First play, controls and recovery have a stronger baseline. | Carry forward evidence for the exact source, package and device it covers. |
+| 3.0 | Play the curated Golden Path, compare progress with the playtesters and help review the levels ahead of them. | Human review of the campaign, production comparison and voting, and the exact distributed packages. |
 
 These are planning slots, not a requirement to fill every minor version.
 Campaign repairs, device acceptance, content closure and rights work can proceed
@@ -236,7 +239,7 @@ target exists today. A full port is a later release decision, not a proposed 3.0
 requirement. Consoles remain outside the current scope. See the
 [platform plan](ModernReleasePlan.md#platform-plan).
 
-### 2.9 Candidate acceptance
+### 3.0 candidate acceptance
 
 Freeze the source, fixtures, content, credits and platform claims. Assemble the
 results of the earlier milestones into one candidate record. Repeat checks when
@@ -249,15 +252,123 @@ downloaded packages. Keep all automated UI checks offscreen and muted through
 `Tools/UITestRunner/run.py`. Foreground, display and audible checks require the
 explicit requests specified in `AGENTS.md`.
 
-### 3.0 A dependable edition
+### 3.0 Golden Path
 
-The proposed 3.0 promise is a complete player journey: discover a puzzle, try an
-idea, recover, finish a campaign, share a turn and return later with progress intact.
-Its character comes from the music, humour, artwork and optional discoveries
-already established.
+**Golden Path** is the main Journey. It follows an authored curve through
+**Easy → Fun → Challenging → Crazy**. Players can see where they stand against
+Erik and Uva's Hot Seat run. Playing a Golden Path level beyond the one the
+pair has reached opens a **Keep** or **Delete** vote for that level. Votes feed
+the same editorial review that guides the playtest. Each level earns its place
+through ordinary human play. See the [Golden Path curation plan](DifficultyProgression.md#golden-path-in-30).
 
-Proposed acceptance criteria:
+Generated Fresh Journeys remain an optional route under Play. They keep their
+independent difficulty and length choices, with a shared pool of official
+Classic, compatible fan and supported NeoLemmix puzzles. Lemmings 2 and 3 keep
+their own campaigns. See the [Fresh Journeys design](FreshJourneys.md).
 
+The 3.0 release also carries the existing promise of reliable play from
+first attempt to campaign completion and return.
+
+Add the known native Lemmings 2 and Lemmings 3 fan levels to the 3.0 scope.
+Find them in Fan Levels, with the native engine and the pack's own progress.
+The [sequel fan inventory](FanLevels.md#lemmings-2-and-3-in-30) covers full
+campaigns, single tribes and standalone levels. Each product follows its
+existing content policy for bundling, downloads and player import.
+
+[Community Playlists](CommunityPlaylists.md) is a 3.0 headline feature. Players
+can publish a level list, share a link and follow other creators' lists.
+A saved run keeps the order it started with.
+
+#### What 2.9 gives us
+
+| Area | Evidence to carry forward | 3.0 work |
+| --- | --- | --- |
+| Delivery | The Ultimate Lemmings Mac receipt records published build 118. The Ultimate Lemmix 2.9 delivery receipt records Mac build 122 and iOS and tvOS build 121 submitted for App Review. [Mac receipt](https://github.com/ErikVeland/Lemmings/blob/aef276dc/Documentation/ReleaseReadiness/2.9-build118/MacDelivery.json) · [Store receipt](https://github.com/ErikVeland/Lemmings/blob/a465f21b/Documentation/ReleaseReadiness/ultimate-lemmix-2.9/StoreDelivery.json) | Keep a separate package and acceptance record for each product and platform. |
+| Play and presentation | 2.5 reorganised Home, browsing, results and settings. 2.9 refined the shared HUD, original Macintosh skill art, speed and transport, Duo layout and TV pointer. The sequel panels keep their own artwork. | Review the whole flow around the playfield. Verify actual targets, focus and state changes on the candidate. |
+| First play and discovery | The Ultimate Lemmix clean-install profile includes the 120-level NeoLemmix Introduction Pack. The built-in Golden Path is already authored. Starter playlists and Creator Spotlight give players other ways into the library. | Give Golden Path the main Journey entry where its levels are available. Keep the starter playable on a clean install. |
+| Continuity | The shared library can recover an existing profile during setup. Isolated checks cover archived sessions, offline reconnection and a second recovery path. TV has an explicit exact-checkpoint backup path. | Verify a signed reinstall and cross-device restore with production services. Exercise a changed Golden Path revision and both solo and Hot Seat ownership. |
+| Work in progress | Golden Path has review artefacts and a saved Hot Seat playtest. Fresh Journeys has a feature design. The TV follow-up has a screen plan. The latest TV focus, gameplay Hint and Take a Break changes have local evidence. | Reconcile against the exact candidate. Add the public marker, voting and owner review. Verify the amber focus face, the Hint target and returning from a break on hardware. |
+
+See the [2.9 HUD and feature register](PlatformFeatureParity.md), the
+[screen review register](InterfaceHierarchy.md#screen-review-register),
+the [TV interaction model](AppleTVExperience.md) and [save recovery](SaveRecovery.md).
+
+#### What should feel new
+
+1. **A Golden Path worth following.** Start with readable puzzles, make the
+   middle varied and build to a demanding finale. Show the playtest marker on
+   the map. Let players who attempt levels ahead of it flag favourites and bad
+   fits. Put creator and pack credits on level or chapter details.
+2. **A first rescue followed by a reason to return.** Teach aiming, skill selection
+   and assignment in the first playable puzzle. Make Hint, Retry and Continue easy
+   to find. Follow a first-session playtest with a cold reopen on the next day.
+3. **A Journey that keeps its place.** Bind the ordered route to the selected
+   session. Reuse the queue, backup and checkpoint paths. Check Golden Path
+   updates against saved runs. Add mixed Classic and NeoLemmix playback on Mac,
+   mobile and TV for routes that include both engines. Exercise Retry, Next
+   and Hot Seat Ready through each engine change.
+4. **A layout made for its input.** Give Back, focus, scrolling and return paths
+   the same meaning across screens. Use the shared stone controls and bitmap
+   lettering. Keep engine artwork, touch arrangements and the TV effects budget.
+
+#### Screen review for the 3.0 candidate
+
+Extend the existing [screen review register](InterfaceHierarchy.md#screen-review-register).
+Record the default action, initial focus, Back destination and restored state for
+each applicable screen. Inspect the rendered and accessible targets together.
+
+| Screens | Player outcome to verify |
+| --- | --- |
+| Startup, profile, consent, What's New and restore | Start the applicable local puzzle or recover an existing player. Cancel a prompt or picker and return to the same step. Keep optional participation out of the way of play. |
+| Home, Play, Quick Play and saved sessions | Continue opens the selected session's actual route and level. A fresh player can start Golden Path or play the installed starter when the Path's data is unavailable. |
+| Golden Path, map, chapters and finale | See the Easy to Crazy curve and progress relative to Erik and Uva. Understand a stale or unavailable comparison. Keep deferred levels visible at completion. |
+| Fresh Journey setup | Change difficulty and length independently. Explain an unavailable combination before Start. Resume the saved order. |
+| Games, campaigns, packs, search, covers and briefing | Find a named level. Return to the same pack, query, filter, selection and scroll position. Previewing a neighbour preserves the saved queue position. |
+| Collections, playlists, favourites, recents, Spotlight and breaks | Launch or edit the intended source. A break preserves the original attempt. Return to the same collection after play or a cancelled edit. |
+| Playfield, HUD, Pause, camera, Hints, controls help and solutions | Check speed, rewind, skills or tools, minimap and transport in every supported engine. Help returns to paused play. Keep the Hint target visible and reachable. |
+| Players, saved Hot Seat, roster, house rules and Ready | Identify the owner and next player. Back preserves the turn. The explicit handover waits for Ready, including between engines. |
+| Success, partial rescue, failure, details, replay, awards and export | Lead with the applicable Retry or Next action. An eligible attempt offers Keep or Delete in level review, including after a loss. Return from details, a vote, replay or export to the same result and owner. |
+| Owner review | Filter reports by exact level revision and placement. Record Keep, move, replace or retire with a reason. Verify the next manifest and save migration before publishing it. |
+| Profile, records, statistics, achievements, Community and Weekly Rescue | Keep the chosen profile, metric and row. Verify empty, offline and signed-in states. Require live service evidence for advertised scores, invites and hosted replays. |
+| Settings, accessibility, language, sound, About and support | Keep the selected category and reading position. Check long labels, larger text, VoiceOver, reduced motion and flashes, artwork choices and supported native sheets. |
+| Game Data, downloads, import, Cloud Saves and device transfer | Show progress in the current action. Retain the request after cancellation, failure or a missing pack. Distinguish transferred progress from an exact checkpoint. |
+| Engine and platform screens | Include L2 practice and tribe screens, L3 mission and tool screens, original media, the Mac menu bar and panels, the iOS Desk Clock, and TV transfer and source browsing. |
+
+Review first, empty, loading, success, partial, failure, offline, unavailable,
+destructive and recovery states wherever they apply. Distinguish selection,
+focus, press and disabled states by more than colour. Keep one primary action
+visible. In crowded layouts, remove repeat captions before reducing bitmap text
+or input targets. Keep required names and accessible actions.
+
+#### Layout and input coverage
+
+| Platform | Layouts and input to verify |
+| --- | --- |
+| Mac | Minimum and wide windows, live resize, full screen, standard and Retina density. Check pointer, keyboard, controller and VoiceOver. Cover both product profiles and supported Mac architectures. |
+| iPhone | Small and large screens in portrait and landscape. Check cutouts, safe areas, touch, rotation during Pause or a picker, and VoiceOver. |
+| iPad | Portrait, wide landscape and compact windows where supported. Check the adaptive deck, touch, pointer, keyboard, controller and VoiceOver. Include a sustained session on supported older hardware. |
+| Duo | Book, tabletop and flat or open layouts where supported. Check hinge, corners and cutouts. Check a same-size pose change during Home, play, speed selection and a result. Preserve skill, camera, focus and pause state. |
+| Apple TV | Test 720p and 1080p renders, large text and couch-distance reading. Use the Siri Remote ring and swipes, gamepad and VoiceOver. Check the full focused face, scrolling, return focus and one Back action per press. Keep the TV effects budget. |
+
+Apply the shared flows to Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix.
+Use each engine's own panels and rules. Include Classic artwork variants and
+NeoLemmix levels with short and long skill banks. Check a clean install and an
+owned library for each applicable product. Track source, simulator, physical
+input and hosted-service evidence in [platform parity](PlatformFeatureParity.md).
+
+#### Release bar
+
+- Golden Path has human evidence for its Easy, Fun, Challenging and Crazy
+  curve. Each level has a reproducible, ordinary win on its exact ruleset.
+  Resolve exploit-dependent and unfair levels before publishing the route.
+- The public Hot Seat comparison and player review work on each supported
+  layout. Exercise a vote after a loss through owner review, route publication
+  and reopen of an existing save. Preserve progress and turn ownership.
+- Generated Journeys meet their [feature acceptance](FreshJourneys.md#development-and-v3-acceptance)
+  before delivery, including the nine combinations and sustained interest
+  through the middle and late chapters of Easy Epic.
+- Verify publication, link opening, discovery, following and saved copies
+  against the hosted service and the supported platform and engine scope.
 - First-session and next-day observations show usable teaching, help and recovery,
   with recurring barriers repaired and checked again.
 - Native campaigns pass their route, carry-over, source-behaviour, transition and
@@ -265,14 +376,25 @@ Proposed acceptance criteria:
 - The frozen playable bundle meets the existing full-closure policy. Imports retain
   bounded support claims. No inherited Beta or missing-style gap becomes complete
   through a version-number change.
+- The sequel fan inventory accounts for each known pack and standalone level.
+  Verify native launch, dependency resolution and pack progress through the
+  applicable platform routes. Record unavailable sources and open compatibility
+  checks in the release evidence.
 - Every advertised Apple platform has physical input, accessibility, interruption,
-  recovery and sustained-performance evidence for its distributed package.
+  recovery and sustained-performance evidence for its distributed package. Check
+  frame cadence, input response and audio transitions during play and rewind.
 - Saved attempts, progress, assistance and Hot Seat ownership survive upgrades,
   failures and supported sync paths. Handovers remain paused until Ready.
 - Credits, content provenance, distribution rights, release instructions and
   maintainer handover cover the exact shipped scope.
 - Signed packages, update paths, platform delivery records and release notes agree
   with the accepted source and content manifests.
+
+Use Weekly Rescue, Creator Spotlight, soundtrack and replay sharing as reasons
+to return. Put new social modes, expanded bonus systems and new platform ports
+after the Journey, save and screen work. Keep the existing Mac-first schedule.
+A change to a Mac engine still triggers the affected replay checks. Record
+platform acceptance against each distributed package as it becomes ready.
 
 These proposed criteria do not retroactively change the published 2.x
 classifications or close existing gates. If full bundled closure remains distant,
@@ -282,11 +404,20 @@ behaviour for affected players.
 
 ## Next actions and roadmap upkeep
 
-1. Finish 2.1.2 package acceptance against its existing checklist.
-2. Prepare the first-half-hour and next-day sessions on a stable candidate.
-3. Keep Chronicles repair, bundled route closure and missing-style work active.
-4. Record physical-device acceptance against the shared platform matrix.
-5. Select optional retention/comparison work after observed access barriers are fixed.
+1. Pin the next Golden Path candidate and the Erik and Uva Hot Seat marker
+   to the same route revision. Review the Easy-to-Crazy transitions and check
+   the existing Mind Your Step exclusion in local and synced Journey queues.
+2. Prove that players can vote after playing ahead, including after a loss.
+   Follow a vote through owner review, route publication and cold reopen.
+   Include an offline vote and an archived Hot Seat on the retired level.
+3. Review the first half-hour and next-day return against the screen register.
+   Apply the TV screen plan and extend shared fixes to touch, Duo and Mac.
+4. Run the native campaign gates. Repair Chronicles routes and resolve bundled
+   style and rights dependencies. For generated Journeys, audit the reference
+   libraries starting with Easy Epic and prove the shared mixed-engine path.
+5. Verify physical input, accessibility, interruptions, sustained play and
+   production recovery against exact signed packages. Record each delivery in
+   the existing release order.
 
 At each milestone, update the outcome, exact evidence, remaining limits and next
 dependency here. Keep detailed checks in their existing feature documents and

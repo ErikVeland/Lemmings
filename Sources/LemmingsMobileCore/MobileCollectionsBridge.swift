@@ -81,18 +81,27 @@ import NxlvKit
         let projected = shared.map(mobileEntry)
         return projected == mobile && projected.map(\.title) == mobile.map(\.title)
             && projected.map(\.sourceFingerprint) == mobile.map(\.sourceFingerprint)
+            && projected.map(\.communityReference) == mobile.map(\.communityReference)
     }
 
     public static func sharedEntries(_ values: [MobileFavourites.Entry]) throws -> [LevelPlaylistEntry] {
         try values.enumerated().map { index, value in
-            try LevelPlaylistEntry(identity: .init(engine: value.pack.hasPrefix("tribes-") ? .lemmings2 : .classic, packID: value.pack, levelID: value.level),
+            if let reference = value.communityReference { return try reference.savedEntry(number: index + 1) }
+            let engine: LevelSourceEngine
+            if value.pack.hasPrefix("tribes-") { engine = .lemmings2 }
+            else if value.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) { engine = .neolemmix }
+            else { engine = .classic }
+            return try LevelPlaylistEntry(identity: .init(engine: engine, packID: value.pack, levelID: value.level),
                 catalogueRevision: "mobile-v1", sourceRevision: value.sourceFingerprint.map { "mobile-content-v1:" + $0 } ?? "mobile-v1", packNameSnapshot: value.pack,
                 levelNameSnapshot: value.title ?? value.level, levelNumberSnapshot: index + 1)
         }
     }
 
     public static func mobileEntry(_ value: LevelPlaylistEntry) -> MobileFavourites.Entry {
-        .init(pack: value.identity.packID, level: value.identity.levelID, title: value.levelNameSnapshot,
+        if let reference = CommunityPlaylist.Level(savedEntry: value) {
+            return .init(communityReference: reference)
+        }
+        return .init(pack: value.identity.packID, level: value.identity.levelID, title: value.levelNameSnapshot,
             sourceFingerprint: value.sourceRevision.hasPrefix("mobile-content-v1:")
                 ? String(value.sourceRevision.dropFirst("mobile-content-v1:".count)) : nil)
     }

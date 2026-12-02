@@ -46,5 +46,14 @@
     },
     "title": "Mind your step",
     "reason": "Owner playtest: the pixel-perfect solution is unsuitable for Journey. Keep the level available in its fan pack."
+  },
+  {
+    "identity": {
+      "engine": "classic",
+      "levelID": "32:Crazy:13:0:4",
+      "packID": "ohNoMoreLemmings-DLVEL-100"
+    },
+    "title": "It’s a trade off",
+    "reason": "The owner reported pixel-perfect timing. Keep the level available in Oh No! More Lemmings."
   }
 ]

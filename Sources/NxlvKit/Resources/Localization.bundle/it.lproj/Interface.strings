@@ -370,6 +370,7 @@
 "Bricks cannot build straight down." = "I mattoni non permettono di costruire in verticale verso il basso.";
 "Bring {0} more home to match your best." = "Salva altri {0} lemming per eguagliare il tuo record.";
 "Bronze" = "Bronzo";
+"Browse" = "Esplora";
 "Browse levels" = "Sfoglia i livelli";
 "Builder" = "Costruttore";
 "Built {0}" = "Costruiti {0}";
@@ -381,6 +382,7 @@
 "Buy a coffee · {0}" = "Offri un caffè · {0}";
 "Buy me a coffee" = "Offrimi un caffè";
 "By the power of the reunited Talisman" = "Per il potere del Talismano riunito";
+"By {0}" = "Di {0}";
 "C" = "C";
 "CAMERA" = "TELECAMERA";
 "CAMERA, STEP AND SPEED: PAUSED CONTROLS" = "TELECAMERA, PASSO E VELOCITÀ: COMANDI IN PAUSA";
@@ -423,6 +425,7 @@
 "Cannot create sequel artwork." = "Impossibile creare la grafica del sequel.";
 "Cannot delete player" = "Impossibile eliminare il giocatore";
 "Cannot discard saved run" = "Impossibile eliminare la partita salvata";
+"Cannot import fan pack" = "Impossibile importare il pacchetto dei fan";
 "Cannot open Lemmings 2" = "Impossibile aprire Lemmings 2";
 "Cannot open Lemmings 3" = "Impossibile aprire Lemmings 3";
 "Cannot open {0}: {1}" = "Impossibile aprire {0}: {1}";
@@ -464,6 +467,7 @@
 "Check the first long drop. A safe landing is the first part of the route." = "Controlla il primo salto lungo. Un atterraggio sicuro è il primo tratto del percorso.";
 "Checked example route" = "Esempio di soluzione verificato";
 "Checking for new packs..." = "Ricerca di nuovi pacchetti in corso…";
+"Checking game data…" = "Verifica dei dati di gioco…";
 "Checking game files" = "Verifica dei file di gioco";
 "Checking solution..." = "Verifica della soluzione…";
 "Choose" = "Scegli";
@@ -620,8 +624,11 @@
 "Commander of Co-ordination" = "Comandante del coordinamento";
 "Commodore 64 SID Chiptunes" = "Chiptune SID Commodore 64";
 "Community" = "Comunità";
+"Community Playlists" = "Playlist della community";
 "Community bridge before the next official level." = "Livello della community che collega al successivo livello ufficiale.";
 "Community level fills the next curriculum step." = "Il livello della community completa la fase successiva del percorso.";
+"Community playlist unavailable" = "Playlist della community non disponibile";
+"Community playlists unavailable" = "Playlist della community non disponibili";
 "Community records" = "Record della comunità";
 "Compatibility" = "Compatibilità";
 "Complete" = "Completo";
@@ -633,6 +640,8 @@
 "Confirm delete" = "Conferma eliminazione";
 "Confirm end run" = "Conferma fine partita";
 "Confirm new Hot Seat" = "Conferma nuova partita Hot Seat";
+"Confirm report" = "Conferma segnalazione";
+"Confirm unpublish" = "Conferma ritiro";
 "Confirm your game licence" = "Conferma la tua licenza";
 "Congratulations are in order." = "Congratulazioni!";
 "Congratulations, you have rescued Lemmings from every tribe." = "Congratulazioni, hai salvato i lemming di tutte le tribù.";
@@ -662,6 +671,7 @@
 "Controls and assistance" = "Comandi e assistenza";
 "Controls help" = "Guida ai comandi";
 "Copy" = "Copia";
+"Copy link" = "Copia link";
 "Could not animate the talisman: {0}" = "Impossibile animare il Talismano: {0}";
 "Could not build the Lemmings 3 direction-picker test level: {0}" = "Impossibile creare il livello di prova del selettore di direzione di Lemmings 3: {0}";
 "Could not clear completed checkpoint: {0}" = "Impossibile cancellare il checkpoint completato: {0}";
@@ -874,6 +884,7 @@
 "Evacuate all our tribes?" = "Evacuare tutte le nostre tribù?";
 "Evaluators" = "Valutatori";
 "Even when positions change." = "Anche quando cambiano di posto.";
+"Even with {0}" = "Alla pari con {0}";
 "Every 10 distinct levels · Rare" = "Ogni 10 livelli diversi · Raro";
 "Every 3 distinct levels" = "Ogni 3 livelli diversi";
 "Every level" = "Tutti i livelli";
@@ -966,6 +977,7 @@
 "Find a better way" = "Trova un modo migliore";
 "Find a command by key, action or category." = "Cerca un comando per tasto, azione o categoria.";
 "Find a key or command, e.g. rewind, Shift, builder" = "Cerca un tasto o comando, ad esempio riavvolgi, Maiusc o costruttore";
+"Find sequel packs" = "Trova pacchetti per i sequel";
 "Finds the view reliable." = "Trova la vista rassicurante.";
 "Finds this knowledge quietly sustaining." = "Questo pensiero gli dà un sostegno discreto.";
 "Finish a level to see each goal and your progress." = "Completa un livello per vedere gli obiettivi e i progressi.";
@@ -982,6 +994,8 @@
 "Floater" = "Paracadutista";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "I paracadute proteggono un lemming alla volta. Assegnare questa abilità a un lemming non protegge chi arriva dopo.";
 "Focus last assignment" = "Centra l'ultima assegnazione";
+"Follow" = "Segui";
+"Following" = "Playlist seguite";
 "For many generations" = "Per molte generazioni";
 "For the plan is" = "Perché il piano è";
 "Forget familiar names?" = "Eliminare i nomi familiari?";
@@ -1174,10 +1188,14 @@
 "Import" = "Importa";
 "Import Lemmings 2 data" = "Importa dati di Lemmings 2";
 "Import NeoLemmix data" = "Importa dati NeoLemmix";
+"Import fan pack" = "Importa pacchetto dei fan";
 "Import files" = "Importa file";
+"Import one game's levels at a time." = "Importa i livelli di un solo gioco alla volta.";
 "Import owned games" = "Importa i tuoi giochi";
 "Import the resource folder again." = "Importa di nuovo la cartella delle risorse.";
+"Import this fan pack to resume." = "Importa questo pacchetto dei fan per riprendere.";
 "Import your own Classic files to use original artwork." = "Importa i tuoi file di Classic per usare la grafica originale.";
+"Import your {0} game data first." = "Importa prima i dati di gioco di {0}.";
 "Import {0}" = "Importa {0}";
 "Import {0} data" = "Importa dati di {0}";
 "Imported" = "Importato";
@@ -1281,7 +1299,9 @@
 "Invalid native L2 chain." = "Catena L2 nativa non valida.";
 "Invalid native L2 release rate." = "Frequenza di uscita L2 nativa non valida.";
 "Invalid native L2 runtime configuration." = "Configurazione di esecuzione L2 nativa non valida.";
+"Invalid or duplicate pack file: {0}" = "File del pacchetto non valido o duplicato: {0}";
 "Invalid or mismatched L2 campaign result." = "Risultato della campagna L2 non valido o non corrispondente.";
+"Invalid playlist link or code" = "Link o codice della playlist non valido";
 "Invalid quantity '{0}' for {1}." = "Quantità '{0}' non valida per {1}.";
 "Invalid sequel artwork frame." = "Fotogramma delle grafiche del seguito non valido.";
 "Invalid shared campaign owner." = "Proprietario della campagna condivisa non valido.";
@@ -1541,6 +1561,7 @@
 "Levels cleared" = "Livelli completati";
 "Levels cleared: {0}" = "Livelli completati: {0}";
 "Library" = "Libreria";
+"Link copied" = "Link copiato";
 "Link device" = "Collega dispositivo";
 "Lix" = "Lix";
 "Lix artwork" = "Grafica di Lix";
@@ -1556,6 +1577,7 @@
 "Loading replay..." = "Caricamento del replay…";
 "Loading shared counts…" = "Caricamento dei conteggi condivisi…";
 "Loading..." = "Caricamento in corso…";
+"Loading…" = "Caricamento in corso…";
 "Local best" = "Record locale";
 "Local best: {0}. Aim for {1}." = "Record locale: {0}. Punta a {1}.";
 "Local records are not writable." = "Impossibile modificare i record locali.";
@@ -1666,6 +1688,7 @@
 "Missing native L2 Twister mask." = "Maschera Twister L2 nativa mancante.";
 "Missing native L2 thrown-object graphics." = "Grafiche native L2 degli oggetti lanciati mancanti.";
 "Missing or ambiguous Chronicles construction tile." = "Tessera di costruzione di Chronicles mancante o ambigua.";
+"Missing or invalid object files: {0}" = "File degli oggetti mancanti o non validi: {0}";
 "Missing style data: {0}" = "Dati di stile mancanti: {0}";
 "Missing {0} dependency '{1}'." = "Dipendenza {0} '{1}' mancante.";
 "Mobile data is unavailable. Check cellular access for this app or try Wi-Fi." = "I dati mobili non sono disponibili. Controlla che questa app possa usare i dati mobili oppure prova il Wi-Fi.";
@@ -1791,6 +1814,7 @@
 "No Exit? Watch Me" = "A porte chiuse? Guarda!";
 "No L2 lemming animations found." = "Nessuna animazione dei lemming L2 trovata.";
 "No Lemming left behind" = "Nessun lemming viene lasciato indietro";
+"No Lemmings 2 or Lemmings 3 levels found." = "Nessun livello di Lemmings 2 o Lemmings 3 trovato.";
 "No Lemmings data found. {0}" = "Nessun dato di Lemmings trovato. {0}";
 "No NeoLemmix packs were found in that folder." = "Nessun pacchetto NeoLemmix trovato in quella cartella.";
 "No Superzoom uses. Earn one for every 3 no-Rewind three-star levels." = "Nessun Superzoom disponibile. Ottienine uno ogni 3 livelli a tre stelle senza riavvolgere.";
@@ -1818,6 +1842,7 @@
 "No names for new levels" = "Nessun nome per i nuovi livelli";
 "No new easy puzzles" = "Nessun nuovo rompicapo facile";
 "No packs" = "Nessun pacchetto";
+"No playlists" = "Nessuna playlist";
 "No recorded assignments" = "Nessuna assegnazione registrata";
 "No records" = "Nessun record";
 "No records yet." = "Ancora nessun record.";
@@ -1897,7 +1922,6 @@
 "Offline. Local records are saved." = "Non in linea. I record locali sono salvati.";
 "Oh Dear. You seem to have made this tribe extinct!" = "Oh no. Sembra che tu abbia fatto estinguere questa tribù!";
 "Oh My! ALL Lemmings!" = "Oh mamma! TUTTI i Lemmings!";
-"Oh My! All Lemmings!" = "Oh mamma! Tutti i Lemmings!";
 "Oh No! More Lemmings" = "Oh No! More Lemmings";
 "Oh No! No More" = "Oh No! No More";
 "Oh Yes! More Lemmings" = "Oh Yes! More Lemmings";
@@ -1929,6 +1953,7 @@
 "Open Replay Movie…" = "Apri filmato replay…";
 "Open Starter" = "Apri la raccolta iniziale";
 "Open in Stacked pose when idle" = "Apri nella posizione impilata durante l’inattività";
+"Open link" = "Apri link";
 "Open this address on another device:" = "Apri questo indirizzo su un altro dispositivo:";
 "Open this level with its original game data to watch the action replay." = "Apri questo livello con i dati di gioco originali per guardare il replay.";
 "Open when closed and charging" = "Apri durante la ricarica a dispositivo chiuso";
@@ -2003,6 +2028,7 @@
 "PROGRAMMERS" = "PROGRAMMATORI";
 "PROJECT SUPERVISOR" = "SUPERVISORE DEL PROGETTO";
 "PSYGNOSIS  PRESENTS" = "PSYGNOSIS  PRESENTA";
+"Pack source" = "Fonte del pacchetto";
 "Packs" = "Pacchetti";
 "Pan" = "Sposta";
 "Pan the level" = "Sposta la visuale";
@@ -2086,6 +2112,7 @@
 "Players: {0} / 2 minimum" = "Giocatori: {0} / minimo 2";
 "Playing" = "In riproduzione";
 "Playlist" = "Playlist";
+"Playlist link or code" = "Link o codice della playlist";
 "Playlist name" = "Nome playlist";
 "Playlist not changed" = "Playlist non modificata";
 "Playlist not created" = "Playlist non creata";
@@ -2094,7 +2121,10 @@
 "Playlist not renamed" = "Playlist non rinominata";
 "Playlist not saved" = "Playlist non salvata";
 "Playlist not started" = "Playlist non avviata";
+"Playlist published" = "Playlist pubblicata";
+"Playlist saved" = "Playlist salvata";
 "Playlist unavailable" = "Playlist non disponibile";
+"Playlist unpublished" = "Playlist ritirata";
 "Playlist {0}" = "Elenco di riproduzione {0}";
 "Playlists" = "Playlist";
 "Playlists changed in another app. Close and reopen this app." = "Le playlist sono state modificate in un'altra app. Chiudi e riapri questa app.";
@@ -2133,6 +2163,7 @@
 "Press Rewind again to go further back." = "Premi di nuovo Riavvolgi per tornare più indietro.";
 "Press again to switch off" = "Premi di nuovo per disattivare";
 "Preview" = "Anteprima";
+"Preview only on this device" = "Solo anteprima su questo dispositivo";
 "Previous" = "Precedente";
 "Previous best {0}. This run {1}." = "Record precedente {0}. Questa partita {1}.";
 "Previous eligible lemming" = "Lemming idoneo precedente";
@@ -2159,6 +2190,9 @@
 "Progression playlists" = "Playlist di progressione";
 "Project supervisor" = "Supervisore del progetto";
 "Psygnosis  presents" = "Psygnosis  presenta";
+"Publish" = "Pubblica";
+"Publish the level list and your initials ({0})." = "Pubblica l’elenco dei livelli e le tue iniziali ({0}).";
+"Publish update" = "Pubblica modifiche";
 "Pull up a chair. We've got a level to finish." = "Prendi una sedia. Abbiamo un livello da finire.";
 "Purchasing..." = "Acquisto in corso...";
 "Q / Escape" = "Q / Esc";
@@ -2275,6 +2309,7 @@
 "Remove all familiar names, including saved-run assignments. Lemmings will use fictional names again." = "Elimina tutti i nomi familiari, comprese le assegnazioni nelle partite salvate. I lemming torneranno a usare nomi inventati.";
 "Remove favourite" = "Rimuovi dai preferiti";
 "Remove level" = "Rimuovi livello";
+"Remove the playlist from Community." = "Ritira la playlist dalla community.";
 "Remove {0}" = "Rimuovi {0}";
 "Remove {0} from this playlist?" = "Rimuovere {0} da questa playlist?";
 "Rename" = "Rinomina";
@@ -2296,6 +2331,9 @@
 "Replay unavailable" = "Replay non disponibile";
 "Replay unavailable. Retry when connected." = "Replay non disponibile. Riprova quando sei connesso.";
 "Replay, {0}, {1}" = "Replay, {0}, {1}";
+"Report" = "Segnala";
+"Report playlist" = "Segnala playlist";
+"Report playlist?" = "Segnalare la playlist?";
 "Required" = "Richiesto";
 "Required  {0}" = "Richiesto  {0}";
 "Required classic asset file is missing: {0}." = "File di risorsa Classic richiesto mancante: {0}.";
@@ -2334,7 +2372,6 @@
 "Resume Hot Seat run" = "Riprendi partita Hot Seat";
 "Resume Saved Run…" = "Riprendi partita salvata…";
 "Resume journey" = "Riprendi percorso";
-"Resume journey ({0}/{1})" = "Riprendi percorso ({0}/{1})";
 "Resume journey - {0}" = "Riprendi percorso: {0}";
 "Resume level" = "Riprendi il livello";
 "Resume level - {0}" = "Riprendi livello - {0}";
@@ -2485,6 +2522,7 @@
 "Save Current Position" = "Salva posizione attuale";
 "Save Game" = "Salva partita";
 "Save Lemmings run" = "Salva partita di Lemmings";
+"Save a copy" = "Salva una copia";
 "Save and return to library" = "Salva e torna alla raccolta";
 "Save at least 20 more than required in one successful clear." = "In un completamento riuscito, salva almeno 20 lemming in più del necessario.";
 "Save at least 5 extra and 20% of the starting population beyond the requirement." = "Salva almeno 5 lemming in più e supera il requisito del 20% della popolazione iniziale.";
@@ -2530,6 +2568,7 @@
 "Search" = "Cerca";
 "Search keyboard commands" = "Cerca comandi da tastiera";
 "Search levels" = "Cerca livelli";
+"Search playlists" = "Cerca playlist";
 "Section ${0} has no matching $END." = "La sezione ${0} non ha un $END corrispondente.";
 "Sega Genesis / Mega Drive FM" = "FM Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM Sega Genesis";
@@ -2548,8 +2587,10 @@
 "Selected Lix artwork and music use the CC0 dedication." = "Parte della grafica e della musica di Lix è rilasciata con la dedica CC0.";
 "Selection" = "Selezione";
 "Selection effect" = "Effetto di selezione";
+"Send a report and hide this playlist." = "Invia una segnalazione e nascondi questa playlist.";
 "Sequel artwork" = "Grafiche dei seguiti";
 "Sequel artwork requires binary transparency." = "Le grafiche dei seguiti richiedono trasparenza binaria.";
+"Sequel fan packs" = "Pacchetti dei fan per i sequel";
 "Sequel reconstruction exceeds the image limit." = "La ricostruzione del seguito supera il limite dell'immagine.";
 "Sequence not started" = "Sequenza non avviata";
 "Session not changed" = "Sessione non modificata";
@@ -2564,7 +2605,9 @@
 "Shadow" = "Ombra";
 "Shadow tribe movie" = "Filmato della tribù Shadow";
 "Share counts and records" = "Condividi conteggi e record";
+"Share link" = "Condividi link";
 "Share my records" = "Condividi i miei record";
+"Share playlist" = "Condividi playlist";
 "Shared campaign" = "Campagna condivisa";
 "Shared campaign revisions conflict." = "Le revisioni della campagna condivisa sono in conflitto.";
 "Shared play counts" = "Conteggi di gioco condivisi";
@@ -2683,7 +2726,6 @@
 "Start a new Hot Seat?" = "Avviare un nuovo Hot Seat?";
 "Start a new session?" = "Avviare una nuova sessione?";
 "Start fast-forward at " = "Avvia avanzamento rapido a ";
-"Start journey" = "Inizia percorso";
 "Start new Hot Seat" = "Avvia nuovo Hot Seat";
 "Start new records" = "Inizia nuovi record";
 "Start nuke" = "Fai esplodere tutti";
@@ -3184,10 +3226,13 @@
 "This level does not support this skill." = "Questo livello non consente questa abilità.";
 "This level has an exit outside the decoded terrain. Its lower map boundary is not resolved yet." = "Questo livello ha un'uscita fuori dal terreno decodificato. Il limite inferiore della mappa non è ancora stato risolto.";
 "This level needs NeoLemmix features that are not yet supported: {0}." = "Questo livello richiede funzioni NeoLemmix non ancora supportate: {0}.";
+"This level pack exceeds the import limit." = "Questo pacchetto di livelli supera il limite di importazione.";
 "This level uses community styles. Choose Add NeoLemmix Packs and select a NeoLemmix folder with its styles." = "Questo livello usa stili della community. Scegli Aggiungi pacchetti NeoLemmix e seleziona una cartella NeoLemmix con i relativi stili.";
 "This library needs a newer app or exceeds its limits." = "Questa libreria richiede un'app più recente o supera i limiti consentiti.";
 "This pack has no playable levels." = "Questo pacchetto non contiene livelli giocabili.";
 "This player's progress is linked to another Game Center account." = "I progressi di questo giocatore sono collegati a un altro account Game Center.";
+"This playlist cannot be published" = "Impossibile pubblicare questa playlist";
+"This playlist has a newer revision. Refresh and try again." = "Esiste una versione più recente. Aggiorna e riprova.";
 "This reader handles 8 bits per pixel. The file declares {0}." = "Questo lettore gestisce 8 bit per pixel. Il file ne dichiara {0}.";
 "This reflects favourably overall." = "Nel complesso gioca a suo favore.";
 "This removes {0}'s progress, saved runs, scores and achievements. You cannot undo this." = "Questa operazione elimina i progressi, le partite salvate, i punteggi e i premi di {0}. Non è possibile annullarla.";
@@ -3228,6 +3273,7 @@
 "Tip again {0}" = "Un’altra mancia di {0}";
 "Tip {0}" = "Mancia di {0}";
 "Tips are unavailable right now." = "Le mance non sono disponibili al momento.";
+"Title or creator" = "Titolo o autore";
 "To download these assets, you must hold a valid licence for the original game “Lemmings” on at least one platform. By selecting “{0}”, you confirm that you hold that licence." = "Per scaricare queste risorse devi avere una licenza valida per il gioco originale «Lemmings» su almeno una piattaforma. Selezionando «{0}», confermi di avere questa licenza.";
 "Toggle enhanced artwork" = "Attiva/disattiva grafica avanzata";
 "Toggle fast-forward" = "Attiva o disattiva l'avanzamento rapido";
@@ -3305,6 +3351,7 @@
 "Unexpected style in the Chronicles {0} sequence." = "Stile imprevisto nella sequenza Chronicles {0}.";
 "Unexpected tribe in the Classic sequence." = "Tribù imprevista nella sequenza Classic.";
 "Unfinished" = "Incompleto";
+"Unfollow" = "Smetti di seguire";
 "Unknown" = "Sconosciuto";
 "Unknown Chronicles frame encoding {0}." = "Codifica del fotogramma Chronicles {0} sconosciuta.";
 "Unknown Chronicles tribe palette." = "Tavolozza della tribù Chronicles sconosciuta.";
@@ -3323,6 +3370,9 @@
 "Unlock buttons" = "Sblocca pulsanti";
 "Unlock this device to access cloud saves." = "Sblocca questo dispositivo per accedere ai salvataggi cloud.";
 "Unlocked" = "Sbloccato";
+"Unpublish" = "Ritira";
+"Unpublish playlist?" = "Ritirare la playlist?";
+"Unpublish this playlist before deleting it." = "Ritira questa playlist prima di eliminarla.";
 "Unrecognised L2 explosion animation layout." = "Disposizione dell'animazione delle esplosioni L2 non riconosciuta.";
 "Unsupported Chronicles object {0} (flags {1})." = "Oggetto Chronicles {0} non supportato (flag {1}).";
 "Unsupported Chronicles trap animation cycle." = "Ciclo dell'animazione della trappola Chronicles non supportato.";
@@ -3457,6 +3507,7 @@
 "Yamaha YM2149 3-Voice SSG" = "SSG Yamaha YM2149 a 3 voci";
 "Yamaha YM2151 FM + OKI ADPCM Voice" = "FM Yamaha YM2151 + voce OKI ADPCM";
 "Yamaha YM2612 6-Channel FM" = "FM Yamaha YM2612 a 6 canali";
+"You cannot change this publication" = "Non puoi modificare questa pubblicazione";
 "You got a grade \"A\" for merit." = "Hai ottenuto il voto \"A\" per merito.";
 "You have indeed proved to be the one predicted in the prophecy.  But if you were to do it all over again, could you do any better?" = "Hai davvero dimostrato di essere la persona predetta dalla profezia.  Ma se dovessi rifare tutto da capo, sapresti fare ancora meglio?";
 "You obviously had few problems there." = "È evidente che non hai avuto molti problemi.";
@@ -3512,6 +3563,7 @@
 "engine refused to queue {0} for lemming {1} at tick {2}" = "il motore ha rifiutato di accodare {0} per il lemming {1} allo scatto {2}";
 "expected one compressed section, found {0}" = "era attesa una sezione compressa, ne sono state trovate {0}";
 "explosion mask" = "maschera dell'esplosione";
+"fan pack" = "pacchetto dei fan";
 "figure number." = "numero della figura.";
 "final state differs {0}" = "lo stato finale differisce {0}";
 "for many seasons on an ark to" = "per molte stagioni su un'arca verso";
@@ -3607,9 +3659,11 @@
 "{0} Ranked catalogue only, without rewinds." = "{0} Solo catalogo classificato, senza riavvolgimenti.";
 "{0} Start new records to save again. The unreadable files stay in the records folder." = "{0} Crea nuovi record per salvare di nuovo. I file illeggibili restano nella cartella dei record.";
 "{0} achievements across all levels. Left and right change pages. Up and down or 1 to 4 change collections, and the collection names at the bottom of the page select them directly. {1}{2}" = "{0} obiettivi in tutti i livelli. Sinistra e destra cambiano pagina. Su e giù oppure da 1 a 4 cambiano raccolta; i nomi delle raccolte in fondo alla pagina permettono di selezionarle direttamente. {1}{2}";
+"{0} ahead of {1}" = "{0} avanti a {1}";
 "{0} artwork unavailable for this level: {1}" = "Grafiche {0} non disponibili per questo livello: {1}";
 "{0} assigned to lemming {1}." = "{0} assegnata al lemming {1}.";
 "{0} at {1}" = "{0} a {1}";
+"{0} behind {1}" = "{0} dietro a {1}";
 "{0} complete" = "{0} completato";
 "{0} eligible" = "{0} idoneo";
 "{0} eligible lemmings. Skill: {1}." = "{0} lemming idonei. Abilità: {1}.";

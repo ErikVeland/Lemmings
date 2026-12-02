@@ -110,20 +110,8 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
         let tribe = Lemmings3ClassicCampaign.Tribe(rawValue: index / 30 + 1)!
         let localIndex = index % 30
         let level = try Lemmings3Level(data: levelData(at: index))
-        let art = try artBank(for: tribe)
-        let style = art.style
-        let panel = try panels(for: tribe.spriteStyle)
         let permanent = try Lemmings3Objects(data: Data(contentsOf: objectURL(level.permanentObjectsReference, temporary: false)))
         let temporary = try Lemmings3Objects(data: Data(contentsOf: objectURL(level.temporaryObjectsReference, temporary: true)))
-        let scene = try Lemmings3Scene(level: level, style: style, permanent: permanent, temporary: temporary)
-        try Task.checkCancellation()
-        let graphicsPrefix = String(format: "GRAPHICS/TRIBE%03d", tribe.spriteStyle)
-        let sprites = try Lemmings3Sprites(
-            index: Data(contentsOf: directory.appendingPathComponent(graphicsPrefix + ".IND")),
-            commands: Data(contentsOf: directory.appendingPathComponent(graphicsPrefix + ".CMP")))
-        let actorPalette = try Lemmings3Sprites.palette(
-            Data(contentsOf: directory.appendingPathComponent(graphicsPrefix + ".PAL")), over: style.palette)
-        try Task.checkCancellation()
 
         progressLock.lock()
         let loadedCampaign: Lemmings3ClassicCampaign
@@ -142,8 +130,40 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
             throw error
         }
 
+        let fingerprint = MobileContentFingerprint.levelFingerprint(
+            content: contentFingerprint, level: Self.digest(level.rawData))
+        return try makeContent(level: level, permanent: permanent, temporary: temporary,
+            population: override ?? loadedCampaign.population, summary: levels[index],
+            identifier: "lemmings3/\(fingerprint)", fingerprint: fingerprint) { [weak self] completed in
+                if !preview, override == nil { self?.record(completed, at: localIndex, tribe: tribe) }
+            }
+    }
+
+    func loadFanLevel(_ entry: SequelFanPack.Level, population: Int, summary: MobileLevelSummary,
+                      identifier: String, fingerprint: String,
+                      onComplete: @escaping (Lemmings3Runtime) -> Void) throws -> MobileLevelContent {
+        guard let permanent = entry.permanentObjects, let temporary = entry.temporaryObjects else {
+            throw SequelFanPack.Failure.missingObjects(entry.missingObjects)
+        }
+        return try makeContent(level: Lemmings3Level(data: entry.data),
+            permanent: Lemmings3Objects(data: permanent), temporary: Lemmings3Objects(data: temporary),
+            population: population, summary: summary, identifier: identifier, fingerprint: fingerprint,
+            onComplete: onComplete)
+    }
+
+    private func makeContent(level: Lemmings3Level, permanent: Lemmings3Objects, temporary: Lemmings3Objects,
+                             population: Int, summary: MobileLevelSummary, identifier: String, fingerprint: String,
+                             onComplete: @escaping (Lemmings3Runtime) -> Void) throws -> MobileLevelContent {
+        guard let tribe = Lemmings3ClassicCampaign.Tribe(rawValue: level.style) else {
+            throw MobileSessionError.changedLevel
+        }
+        let art = try artBank(for: tribe, spriteStyle: level.lemmingStyle)
+        let style = art.style
+        let panel = try panels(for: level.lemmingStyle)
+        let scene = try Lemmings3Scene(level: level, style: style, permanent: permanent, temporary: temporary)
+        try Task.checkCancellation()
         let runtime = try Lemmings3Runtime(level: level, style: style, permanent: permanent,
-                                           temporary: temporary, total: override ?? loadedCampaign.population)
+                                           temporary: temporary, total: population)
         var creatureBanks: [Lemmings3Runtime.Creature.Kind: Lemmings3MobileSceneRenderer.CreatureBank] = [:]
         for kind in Set(runtime.creatures.map(\.kind)) {
             try Task.checkCancellation()
@@ -176,27 +196,23 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
                 id: index, x: placement.x, y: placement.y, frames: frames)
         }
         let renderer = try Lemmings3MobileSceneRenderer(scene: scene, style: style,
-                                                       sprites: sprites, palette: actorPalette,
+                                                       sprites: art.sprites, palette: art.palette,
                                                        creatureBanks: creatureBanks,
                                                        animatedObjects: animatedObjects, terrainStyle: level.style)
-        let fingerprint = MobileContentFingerprint.levelFingerprint(
-            content: contentFingerprint, level: Self.digest(level.rawData))
         let session = Lemmings3MobileSession(runtime: runtime,
             engineFingerprint: Self.engineFingerprint,
-            levelIdentifier: "lemmings3/\(fingerprint)", levelIndex: index,
+            levelIdentifier: identifier, levelIndex: summary.index,
             levelFingerprint: fingerprint, panelFrame: panel.normal, pressedPanelFrame: panel.pressed,
             directionPickerFrames: try renderer.directionPickerFrames(), renderer: renderer.render,
             ghostRenderer: { runtime, highlight, ghosts in
                 try renderer.render(runtime, highlight: highlight, ghosts: ghosts)
             },
-            soundBank: soundBank) { [weak self] completed in
-                if !preview, override == nil { self?.record(completed, at: localIndex, tribe: tribe) }
-            }
+            soundBank: soundBank, onCompletion: onComplete)
         session.spriteProvider = renderer.spriteHighlight
         session.artworkRenderer = { runtime, highlight, ghosts, mac in
             try renderer.render(runtime, highlight: highlight, ghosts: ghosts, macintosh: mac)
         }
-        return MobileLevelContent(summary: levels[index], session: session)
+        return MobileLevelContent(summary: summary, session: session)
     }
 
     private func record(_ runtime: Lemmings3Runtime, at index: Int,
@@ -231,22 +247,22 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
             String(format: "LEVELS/LEVEL%03d.DAT", tribe.firstLevel + index % 30)))
     }
 
-    private func artBank(for tribe: Lemmings3ClassicCampaign.Tribe) throws -> ArtBank {
+    private func artBank(for tribe: Lemmings3ClassicCampaign.Tribe, spriteStyle: Int) throws -> ArtBank {
         artLock.lock()
         defer { artLock.unlock() }
         try Task.checkCancellation()
-        if let cached = artBanks[tribe.rawValue] { return cached }
+        let key = tribe.rawValue * 100 + spriteStyle
+        if let cached = artBanks[key] { return cached }
         let style = try Lemmings3Style(directory: directory.appendingPathComponent("STYLES"), number: tribe.rawValue)
         try Task.checkCancellation()
-        let prefix = String(format: "GRAPHICS/TRIBE%03d", tribe.spriteStyle)
+        let prefix = String(format: "GRAPHICS/TRIBE%03d", spriteStyle)
         let sprites = try Lemmings3Sprites(index: Data(contentsOf: directory.appendingPathComponent(prefix + ".IND")),
             commands: Data(contentsOf: directory.appendingPathComponent(prefix + ".CMP")))
         let palette = try Lemmings3Sprites.palette(
             Data(contentsOf: directory.appendingPathComponent(prefix + ".PAL")), over: style.palette)
         try Task.checkCancellation()
         let bank = ArtBank(style: style, sprites: sprites, palette: palette)
-        // A library has three tribes. Each decoded bank stays bound to this content revision.
-        artBanks[tribe.rawValue] = bank
+        artBanks[key] = bank
         return bank
     }
 

@@ -1,5 +1,6 @@
 import Testing
 import LemmingsGameArt
+import NxlvKit
 
 struct HomeContinueTests {
     private let resume: [GameFrontEnd.Action] = [.init("resume", "Resume level - EKV"),
@@ -31,6 +32,43 @@ struct HomeContinueTests {
     @Test func hotSeatNamesTheNextPlayer() {
         let page = MobileHomeArt.page(continueAction: nil, hotSeatTurn: "UVA", initials: "EKV v UVA")
         #expect(page.rows.first { $0.id == "hotSeat" }?.title == "Hot Seat: UVA")
+    }
+
+    @Test func goldenPathStartsFromTheSharedHomeAndMap() {
+        #expect(LearningJourney.title == "Golden Path")
+        let action = MobileHomeArt.journeyAction(run: nil)
+        #expect(action.id == "journey")
+        #expect(action.title == L10n.text("Start \(LearningJourney.title)"))
+        let map = MobileHomeArt.journeyPage(title: LearningJourney.title, completed: 0,
+            solved: 0, total: 3, revisit: 0, resume: nil, canContinue: true)
+        #expect(map.footer.filter(\.primary).map(\.id) == ["learningStart"])
+        #expect(map.footer.first { $0.id == "learningStart" }?.title == action.title)
+
+        let home = MobileHomeArt.page(continueAction: action, initials: "EKV")
+        for width in [320.0, 390.0, 744.0, 960.0, 1920.0] {
+            let layout = GameFrontEnd.layout(home, width: width, minimumHeight: 650)
+            let target = layout.targets.first { $0.action.id == "journey" }
+            #expect(target?.action.primary == true)
+            if let target {
+                #expect(layout.action(at: .init(x: target.frame.midX, y: target.frame.midY)) == "journey")
+            }
+        }
+    }
+
+    @Test func goldenPathResumesAnExistingRunWithItsOriginalPosition() throws {
+        let entries = try (1...3).map { number in
+            try LevelPlaylistEntry(identity: .init(engine: .classic, packID: "classic", levelID: "level-\(number)"),
+                catalogueRevision: "catalogue", sourceRevision: "source",
+                packNameSnapshot: "Classic", levelNameSnapshot: "Level \(number)", levelNumberSnapshot: number)
+        }
+        let run = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
+            pool: .init(id: LearningJourney.version, summary: "Oh My! All Lemmings!"),
+            entries: entries, currentIndex: 1)
+        let action = MobileHomeArt.journeyAction(run: run)
+        #expect(action.id == "journey")
+        #expect(action.title == L10n.text("Resume \(LearningJourney.title) (\(2)/\(3))"))
+        #expect(run.currentEntry == entries[1])
+        #expect(run.pool.summary == "Oh My! All Lemmings!")
     }
 
     @Test func playKeepsEveryRouteAndGame() {

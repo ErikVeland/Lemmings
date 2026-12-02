@@ -6,6 +6,10 @@ import XCTest
 @testable import LemmingsLocal
 
 final class BitmapLatinRenderTests: XCTestCase {
+    func testFallbackAmpersandHasVisiblePixels() {
+        XCTAssertTrue(GamePixelTypography.monochromeMask(forSequence: "&")?.contains(255) == true)
+    }
+
     @MainActor func testNativeUnicodeCaptionsAndTargets() throws {
         _ = NSApplication.shared
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

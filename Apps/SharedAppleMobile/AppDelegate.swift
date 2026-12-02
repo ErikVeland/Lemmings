@@ -27,14 +27,17 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     #if os(iOS)
     func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
-        openDeskClock(contexts)
+        handleURLs(contexts)
     }
 
-    private func openDeskClock(_ contexts: Set<UIOpenURLContext>) {
+    private func handleURLs(_ contexts: Set<UIOpenURLContext>) {
         if contexts.contains(where: {
             AppleMobileLaunchURL.opensDeskClock($0.url, info: Bundle.main.infoDictionary ?? [:])
         }) {
             LemmingsMobileApplication.openDeskClock(in: window?.rootViewController)
+        }
+        for context in contexts {
+            LemmingsMobileApplication.openCommunityPlaylist(context.url, in: window?.rootViewController)
         }
     }
 
@@ -66,7 +69,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = window
         window.makeKeyAndVisible()
         #if os(iOS)
-        openDeskClock(connectionOptions.urlContexts)
+        handleURLs(connectionOptions.urlContexts)
         #endif
     }
 }

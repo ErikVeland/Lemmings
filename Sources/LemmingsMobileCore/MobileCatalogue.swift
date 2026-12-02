@@ -29,6 +29,7 @@ public struct MobileContentPack: Equatable, Sendable {
         /// Project-authored native levels with an independent save identity.
         case authoredStarter(folder: String)
         case fan(file: URL)
+        case sequelFan(SequelFanPackStore.Listing)
     }
 
     /// Stable across launches and across the folder a pack happens to live in.
@@ -57,6 +58,7 @@ public final class MobileCatalogue {
 
     public let portsRoot: URL
     public let fanFolders: [URL]
+    public let sequelStore: SequelFanPackStore?
     private var measuredCounts: [String: Int]
     private let bundledScope: BundledPlayableScope?
     private var excludedCounts: [String: Int] = [:]
@@ -66,8 +68,10 @@ public final class MobileCatalogue {
     ///   - portsRoot: Holds the stock release folders.
     ///   - fanFolders: Folders of fan pack ZIPs, most preferred first. A folder may hold a
     ///     `level-counts.json` that maps file names to level counts.
-    public init(portsRoot: URL, fanFolders: [URL] = [], bundledScope: BundledPlayableScope? = nil) {
+    public init(portsRoot: URL, fanFolders: [URL] = [], bundledScope: BundledPlayableScope? = nil,
+                sequelStore: SequelFanPackStore? = nil) {
         self.portsRoot = portsRoot
+        self.sequelStore = sequelStore
         self.fanFolders = fanFolders
         self.bundledScope = bundledScope ?? GameResources.resourceURL.flatMap { try? BundledPlayableScope(resources: $0) }
         var counts: [String: Int] = [:]
@@ -121,6 +125,9 @@ public final class MobileCatalogue {
                                   levelCount: measuredCounts[file.lastPathComponent].map {
                                       max(0, $0 - (excludedCounts[file.standardizedFileURL.path] ?? 0))
                                   })
+            } + (sequelStore?.listings() ?? []).map { pack in
+                MobileContentPack(id: pack.id, family: .fan, title: pack.title,
+                                  source: .sequelFan(pack), levelCount: pack.levelCount)
             }
         }
     }
@@ -143,7 +150,7 @@ public final class MobileCatalogue {
             return pack(id: "authored/" + GameStarterContent.identifier)
         }
         let parts = identifier.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
-        if parts.first == "fan", parts.count > 1 { return pack(id: parts[1]) }
+        if ["fan", "sequel-fan"].contains(parts.first ?? ""), parts.count > 1 { return pack(id: parts[1]) }
         // Official identifiers start with the release name: "lemmings-LEVEL-120/Fun/1".
         guard let key = parts.first?.split(separator: "-").first,
               let title = ClassicTitle(rawValue: String(key)) else { return nil }
@@ -185,7 +192,7 @@ public final class MobileCatalogue {
     // MARK: - Opening
 
     /// Opens a pack. The last few stay in memory, so paging back and forth is instant.
-    public func library(for pack: MobileContentPack) throws -> any MobileGameLibrary {
+    public func library(for pack: MobileContentPack, sequelStorage: MobileStorage? = nil) throws -> any MobileGameLibrary {
         if let hit = opened.first(where: { $0.id == pack.id }) { return hit.library }
         let library: any MobileGameLibrary
         switch pack.source {
@@ -197,6 +204,13 @@ public final class MobileCatalogue {
             library = try ClassicMobileLibrary(directory: portsRoot.appendingPathComponent(folder))
         case let .fan(file):
             library = try ClassicFanMobileLibrary(packURL: file, portsRoot: portsRoot, bundledScope: bundledScope)
+        case let .sequelFan(listing):
+            let kind: MobileGameDataKind = listing.engine == .lemmings2 ? .lemmings2 : .lemmings3
+            guard let directory = try MobileContentStore().resolvedDataDirectory(for: kind) else {
+                throw SequelDataError.invalid(L10n.text("Import your \(kind.displayTitle) game data first."))
+            }
+            let source = try (sequelStore ?? .standard()).pack(id: listing.id)
+            library = try SequelFanMobileLibrary(pack: source, directory: directory, storage: sequelStorage, creator: listing.creator)
         }
         opened.append((pack.id, library))
         if opened.count > 3 { opened.removeFirst() }

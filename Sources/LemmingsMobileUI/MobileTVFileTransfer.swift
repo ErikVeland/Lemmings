@@ -19,6 +19,7 @@ import Darwin
     private let maximumBytes: Int64
     private let maximumEntries: Int
     private let exportURL: URL?
+    private let sourcePage: URL?
     private var completion: ((URL) -> Void)?
     private var listener: NWListener?
     private var connections: [UUID: NWConnection] = [:]
@@ -45,10 +46,11 @@ import Darwin
     static func importFiles(from presenter: UIViewController, directory: Bool, name: String = L10n.text("recovery key"),
                             maximumBytes: Int64 = MobileContentStore.maximumImportBytes,
                             maximumEntries: Int = MobileContentStore.maximumImportEntries,
+                            sourcePage: URL? = nil,
                             completion: @escaping (URL) -> Void) {
         presenter.present(MobileTVFileTransfer(directory: directory, exportURL: nil, importName: name,
                                                maximumBytes: maximumBytes, maximumEntries: maximumEntries,
-                                               completion: completion), animated: true)
+                                               sourcePage: sourcePage, completion: completion), animated: true)
     }
 
     static func exportFile(_ url: URL, from presenter: UIViewController, completion: (() -> Void)? = nil) {
@@ -61,12 +63,14 @@ import Darwin
 
     private init(directory: Bool, exportURL: URL?, importName: String = L10n.text("recovery key"),
                  maximumBytes: Int64 = MobileContentStore.maximumImportBytes,
-                 maximumEntries: Int = MobileContentStore.maximumImportEntries, completion: ((URL) -> Void)?) {
+                 maximumEntries: Int = MobileContentStore.maximumImportEntries,
+                 sourcePage: URL? = nil, completion: ((URL) -> Void)?) {
         self.directory = directory
         self.importName = importName
         self.maximumBytes = maximumBytes
         self.maximumEntries = maximumEntries
         self.exportURL = exportURL
+        self.sourcePage = sourcePage
         self.completion = completion
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .fullScreen
@@ -328,10 +332,14 @@ import Darwin
         }
         let heading = Self.html(L10n.text("Import \(directory ? L10n.text("game folder") : importName)"))
         let chooseFiles = Self.javascript(L10n.text("Choose files first."))
+        let sourceLink = sourcePage.map {
+            "<p><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"\(Self.html($0.absoluteString))\">\(Self.html(L10n.text("Pack source")))</a></p>"
+        } ?? ""
         let transferred = Self.javascript(L10n.text("Transferred. Check Apple TV for validation."))
         return """
         <!doctype html><meta name="viewport" content="width=device-width">
         <title>Ultimate Lemmings</title><h1>\(heading)</h1>
+        \(sourceLink)
         <input id="files" type="file" \(directory ? "webkitdirectory multiple" : "")>
         <button id="send">\(Self.html(L10n.text("Import")))</button><p id="status"></p>
         <script>

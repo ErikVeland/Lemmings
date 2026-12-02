@@ -40,6 +40,11 @@ public struct Lemmings3ClassicCampaign: Sendable {
             return level
         }
     }
+    public init(fanLevel: Lemmings3Level, tribe: Tribe) {
+        self.tribe = tribe
+        levels = [fanLevel]
+    }
+
     public mutating func restore(_ progress: Progress) throws {
         guard progress.version == 1, (progress.tribe ?? .classic) == tribe, levels.indices.contains(progress.index),
               (1...maximumPopulation(before: progress.index)).contains(progress.population),
