@@ -108,7 +108,7 @@ public enum GameControlGroupArt {
 
     public static func draw(in context: CGContext, frame: CGRect, group: CGRect,
                             selected: Bool, face: GamePlayButtonArt.Face? = nil,
-                            monochrome: Bool = false, continuous: Bool = false,
+                            monochrome: Bool = false, continuous: Bool = false, highlighted: Bool = false,
                             bottomLeft: Bool = false, bottomRight: Bool = false,
                             screenEdges: Bool = false, topLeft: Bool = false, topRight: Bool = false, screenRadius: CGFloat? = nil, cornerRadii: GameControlCornerRadii? = nil) {
         let pixel = GameHUDControlGroup.border
@@ -122,12 +122,28 @@ public enum GameControlGroupArt {
         }
         let divider = monochrome ? CGColor(gray: 1, alpha: 1) : CGColor(srgbRed: 0.56, green: 0.59, blue: 0.49, alpha: 1)
         let macStone = !monochrome && face != nil
+        let joinedLeft = frame.minX > group.minX + 0.01
+        let joinedRight = frame.maxX < group.maxX - 0.01
+        let joinedTop = frame.minY > group.minY + 0.01
+        let joinedBottom = frame.maxY < group.maxY - 0.01
         context.saveGState()
         if !monochrome, let face {
-            GamePlayButtonArt.drawBevel(in: context, pixel: pixel, selected: selected && frame == group, path: contour)
+            GamePlayButtonArt.drawBevel(in: context, pixel: pixel, selected: selected, path: contour)
+            if selected && (joinedLeft || joinedRight || joinedTop || joinedBottom) {
+                // Keep the shared contour at the outer edges and add a bevel at each join.
+                let depth = 4 * pixel
+                let left = frame.minX - (joinedLeft ? 0 : depth)
+                let top = frame.minY - (joinedTop ? 0 : depth)
+                let right = frame.maxX + (joinedRight ? pixel : depth)
+                let bottom = frame.maxY + (joinedBottom ? pixel : depth)
+                let cell = CGRect(x: left, y: top, width: right - left, height: bottom - top)
+                GamePlayButtonArt.drawBevel(in: context, pixel: pixel, selected: true) {
+                    GameControlShape.square.path(in: cell, inset: $0)
+                }
+            }
             let texture = continuous ? group : frame
             GamePlayButtonArt.drawFace(in: context, frame: texture.insetBy(dx: -3, dy: -3),
-                selected: false, pixel: pixel, face: face)
+                selected: selected, pixel: pixel, face: face)
         } else {
             context.setFillColor(divider)
             context.addPath(contour(0))
@@ -139,19 +155,14 @@ public enum GameControlGroupArt {
             context.fill(group)
         }
         if selected && monochrome {
-            context.setFillColor(monochrome ? CGColor(gray: 0, alpha: 1)
-                : CGColor(srgbRed: 0.28, green: 0.50, blue: 0.10, alpha: 0.4))
-            context.fill(frame)
-            context.setFillColor(monochrome ? CGColor(gray: 1, alpha: 1)
-                : CGColor(srgbRed: 0.68, green: 0.86, blue: 0.28, alpha: 1))
-            context.fill(CGRect(x: frame.minX + 5, y: frame.maxY - 4,
-                width: max(0, frame.width - 10), height: 2))
+            let rim = frame.insetBy(dx: pixel, dy: pixel)
+            context.setFillColor(divider)
+            context.fill([
+                CGRect(x: rim.minX, y: rim.minY, width: pixel, height: rim.height),
+                CGRect(x: rim.minX, y: rim.maxY - pixel, width: rim.width, height: pixel)
+            ])
         }
-        let joinedLeft = frame.minX > group.minX + 0.01
-        let joinedRight = frame.maxX < group.maxX - 0.01
-        let joinedTop = frame.minY > group.minY + 0.01
-        let joinedBottom = frame.maxY < group.maxY - 0.01
-        if !continuous {
+        if !continuous && !(macStone && selected) {
             let seam = macStone ? GamePlayButtonArt.seam : divider
             context.setFillColor(seam)
             if joinedLeft {
@@ -171,7 +182,7 @@ public enum GameControlGroupArt {
             }
         }
         context.restoreGState()
-        guard selected && !monochrome else { return }
+        guard (selected || highlighted) && !monochrome else { return }
         let glow = CGMutablePath()
         let inset = 2.5 * pixel
         glow.addPath(contour(inset))

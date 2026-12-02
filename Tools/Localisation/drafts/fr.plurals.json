@@ -1,8 +1,4 @@
 {
-  "count.commands": {
-    "one": "%ld commande • Les raccourcis dépendent du contexte indiqué. Échap ferme ce guide.",
-    "other": "%ld commandes • Les raccourcis dépendent du contexte indiqué. Échap ferme ce guide."
-  },
   "count.lemmings": {
     "one": "%ld lemming",
     "other": "%ld lemmings"

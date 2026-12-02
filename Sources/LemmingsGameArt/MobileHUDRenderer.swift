@@ -340,7 +340,7 @@ public enum MobileHUDAction: Hashable, Sendable {
         if authoredSkillIcons?[safe: selectedSkill] == nil, (skillIcons[safe: selectedSkill] ?? nil) == nil,
            let item = items.first(where: { $0.action == .skill(selectedSkill) }) {
             SkillPointerBadge.innerGlow(in: item.frame.insetBy(dx: 3, dy: 3), context: context)
-            outline(item.frame, context: context)
+            drawPressedPanelRim(item.frame, context: context)
         }
     }
 
@@ -384,7 +384,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             if case .skill = item.action {
                 SkillPointerBadge.innerGlow(in: item.frame.insetBy(dx: 3, dy: 3), context: context)
             }
-            outline(item.frame, context: context)
+            drawPressedPanelRim(item.frame, context: context)
         }
     }
 
@@ -522,12 +522,19 @@ public enum MobileHUDAction: Hashable, Sendable {
         }
     }
 
-    private func outline(_ frame: CGRect, context: CGContext) {
+    private func drawPressedPanelRim(_ frame: CGRect, context: CGContext) {
         context.saveGState()
         defer { context.restoreGState() }
-        context.addPath(shape.path(in: frame, inset: 1))
+        func contour(_ inset: CGFloat) -> CGPath { shape.path(in: frame, inset: inset) }
+        context.saveGState()
+        context.addPath(contour(0))
+        context.addPath(contour(4))
+        context.clip(using: .evenOdd)
+        GamePlayButtonArt.drawBevel(in: context, pixel: 1, selected: true, path: contour)
+        context.restoreGState()
+        context.addPath(contour(1))
         context.clip()
-        GameControlGroupArt.drawSelectionGlow(along: shape.path(in: frame, inset: 2.5), context: context)
+        GameControlGroupArt.drawSelectionGlow(along: contour(2.5), context: context)
     }
 
     // MARK: - Compact cells

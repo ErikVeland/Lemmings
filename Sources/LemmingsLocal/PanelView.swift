@@ -195,6 +195,7 @@ enum PanelButton: Equatable {
   /// The CRT source reserves exactly 80 pixels for the controls.
   var isCRTSource = false
   var onButton: ((PanelButton) -> Void)?
+  var onRateLimit: ((Bool) -> Void)?
   var onMinimapScroll: ((Double) -> Void)?
   var onMinimapPosition: ((CGPoint) -> Void)?
 
@@ -486,13 +487,31 @@ enum PanelButton: Equatable {
         else { onSpeedStep?(part, time) }
         return
       }
-      press(match.0, time: time, clickCount: clickCount)
-      // The release rate is the one control a player holds rather than taps.
-      // Stepping it one at a time makes crossing the whole range a chore.
-      if isEnabled(match.0), match.0 == .rateDown || match.0 == .rateUp { startRepeating(match.0) }
+      let button = match.0
+      if button == .rateDown || button == .rateUp {
+        guard isEnabled(button) else { return }
+        if clickCount == 2, let session, let onRateLimit {
+          nukeGesture.reset()
+          let maximum = session is NeoLemmixSession ? button == .rateDown : button == .rateUp
+          onRateLimit(maximum)
+        } else {
+          press(button, time: time)
+          startRepeating(button)
+        }
+        return
+      }
+      press(button, time: time, clickCount: clickCount)
       return
     }
     nukeGesture.reset()
+    if rateValueFrame.contains(point) {
+      if clickCount == 2, isEnabled(.rateUp), let session {
+        let atMaximum = session is NeoLemmixSession
+          ? session.rate == NeoLemmixRules.minimumSpawnInterval : session.rate == 99
+        onRateLimit?(!atMaximum)
+      }
+      return
+    }
     draggingMinimap = minimapContentFrame.contains(point)
     if draggingMinimap { scrollFromMinimap(point) }
   }

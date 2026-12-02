@@ -555,6 +555,7 @@ import NxlvKit
 }
 
 @MainActor final class GameSearchField: NSSearchField {
+    var onConfirm: (() -> Void)?
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         cell = GameSearchFieldCell(textCell: "")

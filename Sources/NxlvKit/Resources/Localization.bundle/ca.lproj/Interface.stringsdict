@@ -2,22 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>count.commands</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>%ld ordre • Les dreceres s’apliquen en el context indicat. Prem Esc per tancar aquesta guia.</string>
-			<key>other</key>
-			<string>%ld ordres • Les dreceres s’apliquen en el context indicat. Prem Esc per tancar aquesta guia.</string>
-		</dict>
-	</dict>
 	<key>count.lemmings</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
