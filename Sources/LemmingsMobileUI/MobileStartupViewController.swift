@@ -171,11 +171,24 @@ import UIKit
             updateFocusIfNeeded()
             #if os(iOS)
             if pendingDeskClock { openDeskClock() }
+            if let id = pendingCommunityPlaylist { openCommunityPlaylist(id) }
             #endif
         }
     }
 
     #if os(iOS)
+    private var pendingCommunityPlaylist: UUID?
+
+    func openCommunityPlaylist(_ id: UUID) {
+        guard let library = content as? MobileLibraryViewController else {
+            pendingCommunityPlaylist = id
+            return
+        }
+        pendingCommunityPlaylist = nil
+        library.loadViewIfNeeded()
+        library.openCommunityPlaylistLink(id)
+    }
+
     func openDeskClock() {
         guard let library = content as? MobileLibraryViewController else {
             pendingDeskClock = true

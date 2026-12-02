@@ -31,6 +31,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
     let unavailableIndices: Set<Int>
     private let entries: [Entry]
     private let storage: MobileStorage
+    private let isolatesProgress: Bool
     private let progressLock = NSRecursiveLock()
     private var progress: Progress
     private var progressFailure: String?
@@ -58,10 +59,11 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         return levels.indices.contains(progress.currentIndex) ? progress.currentIndex : 0
     }
 
-    init(directory: URL, storage: MobileStorage, bundledStarter: NeoLemmixLibrary.Source? = nil) throws {
+    init(directory: URL, storage: MobileStorage, bundledStarter: NeoLemmixLibrary.Source? = nil, isolatesProgress: Bool = false) throws {
         self.directory = directory
         self.storage = storage
-        progress = storage.load(Progress.self, name: "neolemmix-library") ?? Progress()
+        self.isolatesProgress = isolatesProgress
+        progress = isolatesProgress ? Progress() : storage.load(Progress.self, name: "neolemmix-library") ?? Progress()
         let source = NeoLemmixLibrary.Source(
             levelsRoot: MobileNeoLemmixDataLayout.levelsRoot(in: directory),
             stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: directory))
@@ -101,6 +103,17 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         })
     }
 
+    func communityIndex(pack: String, level: String, revision: String?) -> Int? {
+        entries.firstIndex { $0.pack.id == pack && $0.level.levelID == level
+            && $0.level.sourceRevision == revision && $0.stylesRoot != nil }
+    }
+
+    func communityLevel(at index: Int) -> CommunityPlaylist.Level {
+        let entry = entries[index]
+        return .init(identity: .init(engine: .neolemmix, packID: entry.pack.id, levelID: entry.level.levelID),
+                     sourceRevision: entry.level.sourceRevision, packName: entry.pack.title, levelName: entry.summary.title)
+    }
+
     func levelKey(at index: Int) -> String {
         guard entries.indices.contains(index) else { return "" }
         let entry = entries[index]
@@ -113,7 +126,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         return entry.identifier
     }
 
-    func loadLevel(at index: Int) throws -> MobileLevelContent { try loadLevel(at: index, preview: false) }
+    func loadLevel(at index: Int) throws -> MobileLevelContent { try loadLevel(at: index, preview: isolatesProgress) }
 
     func loadPreviewLevel(at index: Int) throws -> MobileLevelContent { try loadLevel(at: index, preview: true) }
 

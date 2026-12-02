@@ -370,6 +370,7 @@
 "Bricks cannot build straight down." = "Met stenen kun je niet recht naar beneden bouwen.";
 "Bring {0} more home to match your best." = "Red nog {0} lemmings om je beste resultaat te evenaren.";
 "Bronze" = "Brons";
+"Browse" = "Bladeren";
 "Browse levels" = "Levels doorzoeken";
 "Builder" = "Bouwer";
 "Built {0}" = "Gebouwd: {0}";
@@ -381,6 +382,7 @@
 "Buy a coffee · {0}" = "Koop een koffie · {0}";
 "Buy me a coffee" = "Trakteer me op een kop koffie";
 "By the power of the reunited Talisman" = "Door de kracht van de herenigde talisman";
+"By {0}" = "Door {0}";
 "C" = "C";
 "CAMERA" = "CAMERA";
 "CAMERA, STEP AND SPEED: PAUSED CONTROLS" = "CAMERA, STAP EN SNELHEID: BEDIENING TIJDENS PAUZE";
@@ -465,6 +467,7 @@
 "Check the first long drop. A safe landing is the first part of the route." = "Controleer de eerste diepe val. Een veilige landing is het eerste deel van de route.";
 "Checked example route" = "Voorbeeldroute gecontroleerd";
 "Checking for new packs..." = "Controleren op nieuwe pakketten…";
+"Checking game data…" = "Spelgegevens controleren…";
 "Checking game files" = "Spelbestanden controleren";
 "Checking solution..." = "Oplossing controleren…";
 "Choose" = "Kiezen";
@@ -621,8 +624,11 @@
 "Commander of Co-ordination" = "Coördinatiecommandant";
 "Commodore 64 SID Chiptunes" = "Chiptunes voor de SID van de Commodore 64";
 "Community" = "Community";
+"Community Playlists" = "Afspeellijsten van de community";
 "Community bridge before the next official level." = "Een communitylevel als tussenstap vóór het volgende officiële level.";
 "Community level fills the next curriculum step." = "Een communitylevel vult de volgende stap in het leertraject.";
+"Community playlist unavailable" = "Afspeellijst van de community niet beschikbaar";
+"Community playlists unavailable" = "Afspeellijsten van de community niet beschikbaar";
 "Community records" = "Records van de community";
 "Compatibility" = "Compatibiliteit";
 "Complete" = "Voltooien";
@@ -634,6 +640,8 @@
 "Confirm delete" = "Verwijderen bevestigen";
 "Confirm end run" = "Poging beëindigen bevestigen";
 "Confirm new Hot Seat" = "Nieuwe Hot Seat bevestigen";
+"Confirm report" = "Melding bevestigen";
+"Confirm unpublish" = "Intrekken bevestigen";
 "Confirm your game licence" = "Bevestig je spellicentie";
 "Congratulations are in order." = "Gefeliciteerd.";
 "Congratulations, you have rescued Lemmings from every tribe." = "Gefeliciteerd, je hebt lemmings uit alle stammen gered.";
@@ -663,6 +671,7 @@
 "Controls and assistance" = "Bediening en hulp";
 "Controls help" = "Bedieningshulp";
 "Copy" = "Kopiëren";
+"Copy link" = "Link kopiëren";
 "Could not animate the talisman: {0}" = "De talisman kon niet worden geanimeerd: {0}";
 "Could not build the Lemmings 3 direction-picker test level: {0}" = "Het testlevel voor de richtingskiezer van Lemmings 3 kon niet worden gemaakt: {0}";
 "Could not clear completed checkpoint: {0}" = "Voltooid checkpoint wissen mislukt: {0}";
@@ -984,6 +993,8 @@
 "Floater" = "Parachutist";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "De zweefvaardigheid beschermt één lemming tegelijk. Geef je die aan één werker, dan is de volgende niet beschermd.";
 "Focus last assignment" = "Focus op laatste toewijzing";
+"Follow" = "Volgen";
+"Following" = "Gevolgde afspeellijsten";
 "For many generations" = "Vele generaties lang";
 "For the plan is" = "Want het plan is";
 "Forget familiar names?" = "Bekende namen wissen?";
@@ -1289,6 +1300,7 @@
 "Invalid native L2 runtime configuration." = "Ongeldige configuratie voor de native L2-runtime.";
 "Invalid or duplicate pack file: {0}" = "Ongeldig of dubbel pakketbestand: {0}";
 "Invalid or mismatched L2 campaign result." = "Ongeldig L2-campagneresultaat of resultaat komt niet overeen.";
+"Invalid playlist link or code" = "Ongeldige link of code voor de afspeellijst";
 "Invalid quantity '{0}' for {1}." = "Ongeldig aantal '{0}' voor {1}.";
 "Invalid sequel artwork frame." = "Ongeldig afbeeldingsframe van het vervolg.";
 "Invalid shared campaign owner." = "Ongeldige eigenaar van de gedeelde campagne.";
@@ -1548,6 +1560,7 @@
 "Levels cleared" = "Levels voltooid";
 "Levels cleared: {0}" = "Levels voltooid: {0}";
 "Library" = "Bibliotheek";
+"Link copied" = "Link gekopieerd";
 "Link device" = "Apparaat koppelen";
 "Lix" = "Lix";
 "Lix artwork" = "Lix-illustraties";
@@ -1563,6 +1576,7 @@
 "Loading replay..." = "Herhaling laden…";
 "Loading shared counts…" = "Gedeelde aantallen laden…";
 "Loading..." = "Laden…";
+"Loading…" = "Laden…";
 "Local best" = "Lokaal record";
 "Local best: {0}. Aim for {1}." = "Lokaal record: {0}. Streef naar {1}.";
 "Local records are not writable." = "Lokale records kunnen niet worden opgeslagen.";
@@ -1827,6 +1841,7 @@
 "No names for new levels" = "Geen namen voor nieuwe levels";
 "No new easy puzzles" = "Geen nieuwe makkelijke puzzels";
 "No packs" = "Geen pakketten";
+"No playlists" = "Geen afspeellijsten";
 "No recorded assignments" = "Geen toewijzingen vastgelegd";
 "No records" = "Geen records";
 "No records yet." = "Nog geen records.";
@@ -1937,6 +1952,7 @@
 "Open Replay Movie…" = "Replayfilm openen…";
 "Open Starter" = "Open de startcollectie";
 "Open in Stacked pose when idle" = "Bij inactiviteit openen in gestapelde stand";
+"Open link" = "Link openen";
 "Open this address on another device:" = "Open dit adres op een ander apparaat:";
 "Open this level with its original game data to watch the action replay." = "Open dit level met de oorspronkelijke gamegegevens om de actiereplay te bekijken.";
 "Open when closed and charging" = "Openen tijdens opladen in gesloten stand";
@@ -2095,6 +2111,7 @@
 "Players: {0} / 2 minimum" = "Spelers: {0} / minimaal 2";
 "Playing" = "Bezig met spelen";
 "Playlist" = "Afspeellijst";
+"Playlist link or code" = "Link of code van de afspeellijst";
 "Playlist name" = "Naam van afspeellijst";
 "Playlist not changed" = "Afspeellijst niet gewijzigd";
 "Playlist not created" = "Afspeellijst niet gemaakt";
@@ -2103,7 +2120,10 @@
 "Playlist not renamed" = "Afspeellijst niet hernoemd";
 "Playlist not saved" = "Afspeellijst niet opgeslagen";
 "Playlist not started" = "Afspeellijst niet gestart";
+"Playlist published" = "Afspeellijst gepubliceerd";
+"Playlist saved" = "Afspeellijst opgeslagen";
 "Playlist unavailable" = "Afspeellijst niet beschikbaar";
+"Playlist unpublished" = "Afspeellijst ingetrokken";
 "Playlist {0}" = "Afspeellijst {0}";
 "Playlists" = "Afspeellijsten";
 "Playlists changed in another app. Close and reopen this app." = "Afspeellijsten zijn gewijzigd in een andere app. Sluit deze app en open haar opnieuw.";
@@ -2142,6 +2162,7 @@
 "Press Rewind again to go further back." = "Druk nogmaals op Terugspoelen om verder terug te gaan.";
 "Press again to switch off" = "Druk nogmaals om uit te schakelen";
 "Preview" = "Voorbeeld";
+"Preview only on this device" = "Alleen voorbeeld op dit apparaat";
 "Previous" = "Vorige";
 "Previous best {0}. This run {1}." = "Vorig record {0}. Deze poging {1}.";
 "Previous eligible lemming" = "Vorige geschikte lemming";
@@ -2168,6 +2189,9 @@
 "Progression playlists" = "Voortgangsafspeellijsten";
 "Project supervisor" = "Projectleider";
 "Psygnosis  presents" = "Psygnosis  presenteert";
+"Publish" = "Publiceren";
+"Publish the level list and your initials ({0})." = "Publiceer de lijst met levels en je initialen ({0}).";
+"Publish update" = "Wijzigingen publiceren";
 "Pull up a chair. We've got a level to finish." = "Schuif aan. We hebben een level af te maken.";
 "Purchasing..." = "Bezig met kopen...";
 "Q / Escape" = "Q / Escape";
@@ -2284,6 +2308,7 @@
 "Remove all familiar names, including saved-run assignments. Lemmings will use fictional names again." = "Wis alle bekende namen, ook de toewijzingen in opgeslagen spellen. Lemmingen krijgen weer verzonnen namen.";
 "Remove favourite" = "Uit favorieten verwijderen";
 "Remove level" = "Level verwijderen";
+"Remove the playlist from Community." = "Verwijder de afspeellijst uit de community.";
 "Remove {0}" = "{0} verwijderen";
 "Remove {0} from this playlist?" = "{0} uit deze afspeellijst verwijderen?";
 "Rename" = "Hernoemen";
@@ -2305,6 +2330,9 @@
 "Replay unavailable" = "Replay niet beschikbaar";
 "Replay unavailable. Retry when connected." = "Replay niet beschikbaar. Probeer het opnieuw zodra er verbinding is.";
 "Replay, {0}, {1}" = "Replay, {0}, {1}";
+"Report" = "Melden";
+"Report playlist" = "Afspeellijst melden";
+"Report playlist?" = "Afspeellijst melden?";
 "Required" = "Vereist";
 "Required  {0}" = "Vereist  {0}";
 "Required classic asset file is missing: {0}." = "Vereist Classic-bestand ontbreekt: {0}.";
@@ -2493,6 +2521,7 @@
 "Save Current Position" = "Huidige positie opslaan";
 "Save Game" = "Spel opslaan";
 "Save Lemmings run" = "Lemmings-poging opslaan";
+"Save a copy" = "Een kopie opslaan";
 "Save and return to library" = "Opslaan en terug naar bibliotheek";
 "Save at least 20 more than required in one successful clear." = "Red bij één geslaagde voltooiing minstens 20 lemmings meer dan vereist.";
 "Save at least 5 extra and 20% of the starting population beyond the requirement." = "Red minstens 5 lemmings extra en daarnaast 20% van de beginpopulatie boven het vereiste aantal.";
@@ -2538,6 +2567,7 @@
 "Search" = "Zoeken";
 "Search keyboard commands" = "Toetsenbordopdrachten zoeken";
 "Search levels" = "Levels zoeken";
+"Search playlists" = "Afspeellijsten zoeken";
 "Section ${0} has no matching $END." = "Sectie ${0} heeft geen bijbehorende $END.";
 "Sega Genesis / Mega Drive FM" = "Sega Genesis / Mega Drive FM";
 "Sega Genesis FM" = "Sega Genesis FM";
@@ -2556,6 +2586,7 @@
 "Selected Lix artwork and music use the CC0 dedication." = "Een deel van de beelden en muziek van Lix is vrijgegeven onder CC0.";
 "Selection" = "Selectie";
 "Selection effect" = "Selectie-effect";
+"Send a report and hide this playlist." = "Meld en verberg deze afspeellijst.";
 "Sequel artwork" = "Vervolgafbeeldingen";
 "Sequel artwork requires binary transparency." = "Voor vervolgafbeeldingen is binaire transparantie vereist.";
 "Sequel fan packs" = "Fanpakketten voor de vervolggames";
@@ -2573,7 +2604,9 @@
 "Shadow" = "Schaduw";
 "Shadow tribe movie" = "Film van de schaduwstam";
 "Share counts and records" = "Tellingen en records delen";
+"Share link" = "Link delen";
 "Share my records" = "Mijn records delen";
+"Share playlist" = "Afspeellijst delen";
 "Shared campaign" = "Gedeelde campagne";
 "Shared campaign revisions conflict." = "De versies van de gedeelde campagne conflicteren.";
 "Shared play counts" = "Gedeelde spelaantallen";
@@ -3197,6 +3230,8 @@
 "This library needs a newer app or exceeds its limits." = "Voor deze bibliotheek is een nieuwere app nodig of ze overschrijdt de limieten.";
 "This pack has no playable levels." = "Dit pakket bevat geen speelbare levels.";
 "This player's progress is linked to another Game Center account." = "De voortgang van deze speler is gekoppeld aan een ander Game Center-account.";
+"This playlist cannot be published" = "Deze afspeellijst kan niet worden gepubliceerd";
+"This playlist has a newer revision. Refresh and try again." = "Er is een nieuwere versie van deze afspeellijst. Vernieuw en probeer het opnieuw.";
 "This reader handles 8 bits per pixel. The file declares {0}." = "Deze lezer ondersteunt 8 bits per pixel. Het bestand geeft {0} op.";
 "This reflects favourably overall." = "Al met al pleit dit in het voordeel.";
 "This removes {0}'s progress, saved runs, scores and achievements. You cannot undo this." = "Hiermee verwijder je de voortgang, opgeslagen pogingen, scores en prestaties van {0}. Dit kan niet ongedaan worden gemaakt.";
@@ -3237,6 +3272,7 @@
 "Tip again {0}" = "Nog een fooi van {0}";
 "Tip {0}" = "Fooi van {0}";
 "Tips are unavailable right now." = "Fooien zijn momenteel niet beschikbaar.";
+"Title or creator" = "Titel of maker";
 "To download these assets, you must hold a valid licence for the original game “Lemmings” on at least one platform. By selecting “{0}”, you confirm that you hold that licence." = "Om deze bestanden te downloaden moet je een geldige licentie hebben voor het oorspronkelijke spel “Lemmings” op ten minste één platform. Door “{0}” te kiezen bevestig je dat je die licentie hebt.";
 "Toggle enhanced artwork" = "Uitgebreide illustraties wisselen";
 "Toggle fast-forward" = "Doorspoelen in-/uitschakelen";
@@ -3314,6 +3350,7 @@
 "Unexpected style in the Chronicles {0} sequence." = "Onverwachte stijl in de Chronicles-reeks {0}.";
 "Unexpected tribe in the Classic sequence." = "Onverwachte stam in de Classic-reeks.";
 "Unfinished" = "Onvoltooid";
+"Unfollow" = "Ontvolgen";
 "Unknown" = "Onbekend";
 "Unknown Chronicles frame encoding {0}." = "Onbekende framecodering van Chronicles {0}.";
 "Unknown Chronicles tribe palette." = "Onbekend stammenpalet van Chronicles.";
@@ -3332,6 +3369,9 @@
 "Unlock buttons" = "Knoppen ontgrendelen";
 "Unlock this device to access cloud saves." = "Ontgrendel dit apparaat om toegang te krijgen tot cloudopslag.";
 "Unlocked" = "Ontgrendeld";
+"Unpublish" = "Intrekken";
+"Unpublish playlist?" = "Afspeellijst intrekken?";
+"Unpublish this playlist before deleting it." = "Trek deze afspeellijst in voordat je die verwijdert.";
 "Unrecognised L2 explosion animation layout." = "Niet-herkende indeling van de L2-explosieanimatie.";
 "Unsupported Chronicles object {0} (flags {1})." = "Niet-ondersteund Chronicles-object {0} (vlaggen {1}).";
 "Unsupported Chronicles trap animation cycle." = "Niet-ondersteunde animatiecyclus van Chronicles-val.";
@@ -3466,6 +3506,7 @@
 "Yamaha YM2149 3-Voice SSG" = "Yamaha YM2149 SSG met 3 stemmen";
 "Yamaha YM2151 FM + OKI ADPCM Voice" = "Yamaha YM2151 FM + OKI ADPCM-stem";
 "Yamaha YM2612 6-Channel FM" = "Yamaha YM2612 6-kanaals FM";
+"You cannot change this publication" = "Je kunt deze publicatie niet wijzigen";
 "You got a grade \"A\" for merit." = "Je hebt een \"A\" gehaald voor inzet.";
 "You have indeed proved to be the one predicted in the prophecy.  But if you were to do it all over again, could you do any better?" = "Je hebt inderdaad bewezen degene te zijn die in de profetie werd voorspeld. Maar als je het allemaal opnieuw zou doen, zou het dan beter gaan?";
 "You obviously had few problems there." = "Je had daar duidelijk weinig problemen mee.";

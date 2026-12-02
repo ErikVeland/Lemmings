@@ -275,6 +275,10 @@ The [sequel fan inventory](FanLevels.md#lemmings-2-and-3-in-30) covers full
 campaigns, single tribes and standalone levels. Each product follows its
 existing content policy for bundling, downloads and player import.
 
+[Community Playlists](CommunityPlaylists.md) is a 3.0 headline feature. Players
+can publish a level list, share a link and follow other creators' lists.
+A saved run keeps the order it started with.
+
 #### What 2.9 gives us
 
 | Area | Evidence to carry forward | 3.0 work |
@@ -363,6 +367,8 @@ input and hosted-service evidence in [platform parity](PlatformFeatureParity.md)
 - Generated Journeys meet their [feature acceptance](FreshJourneys.md#development-and-v3-acceptance)
   before delivery, including the nine combinations and sustained interest
   through the middle and late chapters of Easy Epic.
+- Verify publication, link opening, discovery, following and saved copies
+  against the hosted service and the supported platform and engine scope.
 - First-session and next-day observations show usable teaching, help and recovery,
   with recurring barriers repaired and checked again.
 - Native campaigns pass their route, carry-over, source-behaviour, transition and

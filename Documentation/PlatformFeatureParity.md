@@ -23,6 +23,19 @@ layouts and 720 bitmap renders. The Lemmix iOS and tvOS SDK checks passed.
 Signed device acceptance and the new authored course remain open. See the
 [3.0 evidence register](ReleaseReadiness/3.0/README.md#first-implementation-slice).
 
+## Community Playlists · 3.0
+
+| Area | Mac | iPhone, iPad, Duo and Apple TV |
+| --- | --- | --- |
+| Browse, search, open, follow, publish, update and report | Shared hosted catalogue and profile-owned publication credentials. | Same service and local follow state. Apple TV displays a playlist code. |
+| Save a copy | Keeps missing references, including Lemmings 2 and 3. Reopen after importing matching data. | Keeps the same ordered references and allows removal of unavailable entries. |
+| Play | The playlist runner checks the exact revision for Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix. | Classic and supported NeoLemmix use the mobile playlist runner. Lemmings 2 and Lemmings 3 are preview only. |
+| Link opening | Web preview offers both app links. The app waits for Home when a run is active. | Web preview opens the iOS app. Use Open link on Apple TV. |
+| Acceptance | Local service and source checks. Production deployment and package acceptance remain open. | SDK checks and physical-device acceptance are separate. Check focus, input, link opening, missing packs and saved runs on each device. |
+
+See [Community Playlists](CommunityPlaylists.md) for the release scope and
+service contract.
+
 ## Gameplay HUD in 2.9
 
 Classic colour Macintosh mode uses the original skill artwork and recessed

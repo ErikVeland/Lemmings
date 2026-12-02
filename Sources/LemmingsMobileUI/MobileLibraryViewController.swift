@@ -29,6 +29,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case about, aboutForums, developerTip
         case levelDetails
         case journey, progression, techniques, rankings, weeklyRescue
+        case communityPlaylists, communityPlaylist, communityPlaylistInput, communityPublication(UUID)
         case collections, creatorSpotlights, shortGames, l2Practice, playlists, playlist(UUID), addToPlaylist, players, cloudSaves, shuffleAll, hotSeat, hotSeats, progress, profileStatistics, progressPlayer(String), progressLevel(String, String?), records, achievements, recordLevel(String), recordHint(String)
     }
     #if os(tvOS)
@@ -142,7 +143,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var hasNeoLemmixData: Bool {
         neoLemmixDirectory != nil
     }
-    private var neoLemmixDirectory: URL? {
+    var neoLemmixDirectory: URL? {
         store?.resolvedDataDirectory(for: .neoLemmix)
             ?? (configuration == .ultimateLemmix ? NeoLemmixStarter.root() : nil)
     }
@@ -213,6 +214,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var storage: MobileStorage { .standard(profile: profiles.active.id) }
     lazy var favourites = MobileFavourites.load(from: storage, legacy: profiles.active.id == MobileProfiles.defaultID)
     lazy var recents = MobileRecents.load(from: storage, legacy: profiles.active.id == MobileProfiles.defaultID)
+    var communityPlaylists: CommunityPlaylists { mobileRankings.community.playlists }
+    var communityPlaylistMenu = MobileCommunityPlaylistMenu()
+    var pendingCommunityPlaylist: UUID?
     lazy var playlists = MobilePlaylistStore.load(from: storage, legacy: profiles.active.id == MobileProfiles.defaultID)
     /// Set while the Players page keyboard edits a name, and while Shuffle all scans the packs.
     var renamingPlayer = false
@@ -229,6 +233,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var shufflePool: (entries: [MobileFavourites.Entry], packs: Int)?
     var shuffleScanning = false
     var starterPlaylist: MobilePlaylist?
+    var checkedCommunityPlaylist: (id: UUID, entries: Set<MobileFavourites.Entry>)?
     var playlistSelection: Int?
     var confirmingDelete = false
     /// Non-nil while the keyboard edits a playlist name.
@@ -453,6 +458,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         searchField.frame = CGRect(x: -100, y: -100, width: 10, height: 10)
         searchField.addAction(UIAction { [weak self] _ in
             guard let self else { return }
+            if self.route == .communityPlaylistInput {
+                self.rebuild()
+                return
+            }
             if self.syncDraft != nil {
                 self.syncDraft = String(AppleCloudLibraryTransport.cleanCode(self.searchField.text ?? "").prefix(12))
                 self.searchField.text = self.syncDraft
@@ -475,7 +484,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }
             self.rebuild()
         }, for: .editingChanged)
-        searchField.addAction(UIAction { [weak self] _ in self?.searchField.resignFirstResponder(); self?.rebuild() }, for: .editingDidEndOnExit)
+        searchField.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            self.searchField.resignFirstResponder()
+            if self.route == .communityPlaylistInput { self.submitCommunityPlaylistInput() }
+            else { self.rebuild() }
+        }, for: .editingDidEndOnExit)
         view.addSubview(searchField)
         do {
             let configured = try MobileContentStore()
@@ -1191,7 +1205,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                                          .init("next", L10n.text("Level >"), enabled: rankIndex + 1 < rank.count && canSelectJourneyLevel(selectedIndex + 1)),
                                          .init("levelDetails", L10n.text("Details")),
                                          .init("favourite", isFavourite(selectedIndex) ? L10n.text("Remove favourite") : L10n.text("Add favourite"), selected: isFavourite(selectedIndex), icon: .favourite),
-                                         .init("addPlaylist", L10n.text("Playlist"), enabled: catalogue != nil && favouriteIdentity(selectedIndex) != nil)]
+                                         .init("addPlaylist", L10n.text("Playlist"), enabled: catalogue != nil && playlistEntryForSelection(selectedIndex) != nil)]
                                     + (library is Lemmings2MobileLibrary ? [.init("l2Practice", L10n.text("Practice"))] : [])
                                     + (currentPack != nil && activeRun == nil && library.levels.count > 1 ? [.init("random", L10n.text("Random 10"))] : [])
                                     + [.init("back", L10n.text("Back")),
@@ -1225,6 +1239,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case .weeklyRescue:
             canvas.page = weeklyRescuePage()
             canvas.preview = nil
+        case .communityPlaylists, .communityPlaylist, .communityPlaylistInput, .communityPublication:
+            canvas.page = communityPlaylistPage(); canvas.preview = nil
         case .rankings:
             canvas.page = rankingsPage(subtitle: subtitle); canvas.preview = nil
         case .whatsNew:
@@ -1461,6 +1477,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if route != next { canvas.focusedID = nil }
         globalNavigation.focusedID = nil
         route = next; notice = ""
+        if next == .home, let id = pendingCommunityPlaylist {
+            Task { [weak self] in
+                guard let self, self.route == .home, self.pendingCommunityPlaylist == id else { return }
+                self.openCommunityPlaylistLink(id)
+            }
+        }
         if next == .firstPlayer { searchField.text = nameDraft }
         if next == .levelCatalogue { searchField.text = catalogueQuery }
         if case .family(.fan) = next { searchField.text = searchQuery }
@@ -1661,7 +1683,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             guard route == .soundtrack else { return }
             MobileMusicLibraries.shared.downloadAll()
         default:
-            if handleRecords(id) || handleHotSeat(id) || handleCollections(id) { return }
+            if handleCommunityPlaylist(id) || handleRecords(id) || handleHotSeat(id) || handleCollections(id) { return }
             if id.hasPrefix("lib."), let pack = MobileMusicLibraries.shared.catalogue?.packs.first(where: { $0.id == String(id.dropFirst(4)) }) {
                 let libraries = MobileMusicLibraries.shared
                 if libraries.progress[pack.id] != nil { libraries.cancel(pack) }

@@ -15,6 +15,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 import uuid
 
+from playlists import MAX_BODY, PlaylistCatalogue, PlaylistConflict, PlaylistForbidden, playlist_id
+
 MAX_ACTIONS = 8 * 1024 * 1024
 MAX_MOVIE = 64 * 1024 * 1024
 MAX_STORAGE = 1024 * 1024 * 1024
@@ -180,6 +182,7 @@ class Store:
                 db.execute("""UPDATE runs SET stars=CASE WHEN won=0 THEN 0 WHEN saved>=? THEN 3
                            WHEN saved>=MIN(json_extract(conditions,'$.rescueRequirement')+1,?) THEN 2 ELSE 1 END
                            WHERE board_key=?""", (target, target, key))
+        self.playlists = PlaylistCatalogue(self.db)
         os.chmod(self.root / "rankings.sqlite3", 0o600)
 
     @contextmanager
@@ -393,22 +396,66 @@ class Handler(BaseHTTPRequestHandler):
 
     def response(self, status, value=None):
         body = b"" if value is None else canonical(value).encode()
+        self.send_body(status, "application/json", body)
+
+    def send_body(self, status, content_type, body):
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
-    def body(self):
+    def body(self, limit=16384):
         if self.headers.get_content_type() != "application/json":
             raise ValueError("Expected JSON")
-        size = integer(int(self.headers.get("Content-Length", "0")), 1, 16384)
+        size = integer(int(self.headers.get("Content-Length", "0")), 1, limit)
         value = json.loads(self.rfile.read(size))
         if not isinstance(value, dict):
             raise ValueError("Expected an object")
         return value
+
+    def dispatch_playlists(self, path, token):
+        catalogue = self.server.store.playlists
+        if path.path == "/v1/playlists" and self.command == "GET":
+            query = parse_qs(path.query, strict_parsing=True)
+            if set(query) - {"q", "page"} or any(len(v) != 1 for v in query.values()):
+                raise ValueError("Invalid query")
+            term = query.get("q", [""])[0]
+            if len(term.encode()) > 128:
+                raise ValueError("Invalid search")
+            page = integer(int(query.get("page", ["0"])[0]), 0, 100)
+            return self.response(200, catalogue.browse(term, page))
+        if path.query:
+            return self.response(404)
+        if path.path.startswith("/p/") and self.command in ("GET", "HEAD"):
+            page = catalogue.preview(playlist_id(path.path[3:]))
+            if page:
+                return self.send_body(200, "text/html; charset=utf-8", page)
+            return self.response(404)
+        if path.path == "/v1/playlists/owned" and self.command == "DELETE":
+            catalogue.remove_owner(token)
+            return self.response(204)
+        parts = path.path.removeprefix("/v1/playlists/").split("/")
+        if len(parts) == 2 and parts[1] == "report" and self.command == "POST":
+            return self.response(204 if catalogue.report(playlist_id(parts[0]), token) else 404)
+        if len(parts) != 1:
+            return self.response(404)
+        identifier = playlist_id(parts[0])
+        if self.command == "PUT":
+            return self.response(200, catalogue.publish(identifier, token, self.body(MAX_BODY)))
+        if self.command == "DELETE":
+            body = self.body()
+            if set(body) != {"expectedRevision"}:
+                raise ValueError("Invalid withdrawal")
+            expected = integer(body["expectedRevision"], 1, 2**31 - 2)
+            return self.response(200, {"revision": catalogue.withdraw(identifier, token, expected)})
+        if self.command == "GET":
+            value = catalogue.get(identifier)
+            return self.response(200, value) if value else self.response(404)
+        return self.response(404)
 
     def dispatch(self):
         if self.headers.get("Origin") or self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length", [])) > 1:
@@ -416,6 +463,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path)
         token = self.headers.get("Authorization", "").removeprefix("Bearer ")
         store = self.server.store
+        if path.path == "/v1/playlists" or path.path.startswith(("/v1/playlists/", "/p/")):
+            return self.dispatch_playlists(path, token)
         if self.command == "GET":
             if path.path == "/v1/health":
                 return self.response(200, {"status": "ok", "version": 1})
@@ -491,6 +540,10 @@ class Handler(BaseHTTPRequestHandler):
     def handle_method(self):
         try:
             self.dispatch()
+        except PlaylistForbidden:
+            self.response(403, {"error": "Playlist belongs to another creator or was removed"})
+        except PlaylistConflict:
+            self.response(409, {"error": "Playlist has a newer revision"})
         except PermissionError:
             self.response(401, {"error": "Authentication required"})
         except FileExistsError:
@@ -502,7 +555,7 @@ class Handler(BaseHTTPRequestHandler):
         except (TimeoutError, ConnectionError, BrokenPipeError):
             pass
 
-    do_GET = do_POST = do_PUT = do_DELETE = handle_method
+    do_HEAD = do_GET = do_POST = do_PUT = do_DELETE = handle_method
 
 def main():
     parser = argparse.ArgumentParser()

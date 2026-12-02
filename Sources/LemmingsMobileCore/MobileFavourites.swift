@@ -1,4 +1,5 @@
 import Foundation
+import LemmingsAppCore
 
 /// The levels a player has starred, across every pack.
 public struct MobileFavourites: Equatable, Sendable {
@@ -9,8 +10,19 @@ public struct MobileFavourites: Equatable, Sendable {
         public var title: String?
         /// Curated copies retain the exact installed content across saved runs and shared storage.
         public let sourceFingerprint: String?
+        public let communityReference: CommunityPlaylist.Level?
+
         public init(pack: String, level: String, title: String? = nil, sourceFingerprint: String? = nil) {
             self.pack = pack; self.level = level; self.title = title; self.sourceFingerprint = sourceFingerprint
+            communityReference = nil
+        }
+
+        public init(communityReference: CommunityPlaylist.Level) {
+            pack = "community-reference/" + communityReference.identity.engine.rawValue + "/" + communityReference.identity.packID
+            level = communityReference.identity.levelID
+            title = communityReference.levelName
+            sourceFingerprint = nil
+            self.communityReference = communityReference
         }
 
         public static func == (a: Entry, b: Entry) -> Bool { a.pack == b.pack && a.level == b.level }
@@ -56,6 +68,8 @@ public struct MobileFavourites: Equatable, Sendable {
 /// A long list can open `lazily`: titles come from the entries, and a pack opens only
 /// when one of its levels is played.
 public final class MobileListLibrary: MobileCampaignPreviewLibrary {
+    public typealias ExternalLevel = (library: any MobileGameLibrary, index: Int)
+
     public let levels: [MobileLevelSummary]
     public let displayName: String
     /// For each level shown, its position in the entry list this library was built from.
@@ -67,7 +81,8 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
     private let catalogue: MobileCatalogue
     private let lazy: Bool
 
-    public init(entries: [MobileFavourites.Entry], name: String, catalogue: MobileCatalogue, lazy: Bool = false, singleRank: String? = nil) {
+    public init(entries: [MobileFavourites.Entry], name: String, catalogue: MobileCatalogue, lazy: Bool = false,
+                singleRank: String? = nil, external: ((MobileFavourites.Entry) -> ExternalLevel?)? = nil) {
         displayName = name
         self.entries = entries
         self.catalogue = catalogue
@@ -97,6 +112,17 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
         }
         for (entryIndex, entry) in entries.enumerated() {
             if Task.isCancelled { break }
+            if let source = external?(entry) {
+                let level = source.library.levels[source.index]
+                opened[entry.pack] = source.library
+                found.append((entry.pack, source.index))
+                sources.append(entryIndex)
+                summaries.append(.init(index: summaries.count, rank: singleRank ?? level.packName,
+                                       number: summaries.count + 1, title: level.title,
+                                       origin: level.origin, packName: level.packName))
+                continue
+            }
+            if entry.communityReference != nil || entry.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) { continue }
             if lazy {
                 found.append((entry.pack, -1))
                 sources.append(entryIndex)
@@ -136,6 +162,9 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
             libraries[entry.pack] = opened
         }
         guard let library = libraries[entry.pack] else { return nil }
+        if entry.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix), resolved[index].index >= 0 {
+            return (entry.pack, resolved[index].index, library)
+        }
         guard Self.matchesSource(entry, library: library) else { return nil }
         if resolved[index].index < 0 {
             guard let found = library.levels.indices.first(where: { library.levelKey(at: $0) == entry.level }) else { return nil }
@@ -149,7 +178,7 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
         return (try? MobileContentFingerprint.digest(directory: directory)) == expected
     }
 
-    private static func matchesSource(_ entry: MobileFavourites.Entry, library: any MobileGameLibrary) -> Bool {
+    static func matchesSource(_ entry: MobileFavourites.Entry, library: any MobileGameLibrary) -> Bool {
         guard let fingerprint = entry.sourceFingerprint else { return true }
         if let fan = library as? ClassicFanMobileLibrary { return fan.pack.fingerprint == fingerprint }
         guard let classic = library as? ClassicMobileLibrary else { return false }
