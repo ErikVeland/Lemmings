@@ -370,6 +370,7 @@
 "Bricks cannot build straight down." = "Mit Ziegeln kann man nicht gerade nach unten bauen.";
 "Bring {0} more home to match your best." = "Rette noch {0}, um deinen Bestwert einzustellen.";
 "Bronze" = "Bronze";
+"Browse" = "Stöbern";
 "Browse levels" = "Level durchsuchen";
 "Builder" = "Baumeister";
 "Built {0}" = "{0} gebaut";
@@ -381,6 +382,7 @@
 "Buy a coffee · {0}" = "Kaffee kaufen · {0}";
 "Buy me a coffee" = "Spendier mir einen Kaffee";
 "By the power of the reunited Talisman" = "Durch die Kraft des wiedervereinten Talismans";
+"By {0}" = "Von {0}";
 "C" = "C";
 "CAMERA" = "Kamera";
 "CAMERA, STEP AND SPEED: PAUSED CONTROLS" = "KAMERA, SCHRITT UND TEMPO: STEUERUNG BEI PAUSE";
@@ -464,6 +466,7 @@
 "Check the first long drop. A safe landing is the first part of the route." = "Prüfe den ersten tiefen Abgrund. Eine sichere Landung ist der erste Teil des Weges.";
 "Checked example route" = "Ein geprüftes Lösungsbeispiel";
 "Checking for new packs..." = "Suche nach neuen Paketen …";
+"Checking game data…" = "Spieldaten werden geprüft …";
 "Checking game files" = "Spieldateien werden geprüft";
 "Checking solution..." = "Lösung wird geprüft…";
 "Choose" = "Auswählen";
@@ -620,8 +623,11 @@
 "Commander of Co-ordination" = "Koordinationskommandant";
 "Commodore 64 SID Chiptunes" = "SID-Chiptunes für den Commodore 64";
 "Community" = "Community";
+"Community Playlists" = "Playlists der Community";
 "Community bridge before the next official level." = "Community-Level als Übergang zum nächsten offiziellen Level.";
 "Community level fills the next curriculum step." = "Community-Level als nächster Schritt im Lernpfad.";
+"Community playlist unavailable" = "Community-Playlist nicht verfügbar";
+"Community playlists unavailable" = "Community-Playlists nicht verfügbar";
 "Community records" = "Rekorde der Community";
 "Compatibility" = "Kompatibilität";
 "Complete" = "Abschließen";
@@ -633,6 +639,8 @@
 "Confirm delete" = "Löschen bestätigen";
 "Confirm end run" = "Lauf beenden bestätigen";
 "Confirm new Hot Seat" = "Neues Hot Seat bestätigen";
+"Confirm report" = "Meldung bestätigen";
+"Confirm unpublish" = "Zurückziehen bestätigen";
 "Confirm your game licence" = "Spiellizenz bestätigen";
 "Congratulations are in order." = "Glückwunsch!";
 "Congratulations, you have rescued Lemmings from every tribe." = "Glückwunsch, du hast Lemminge aus jedem Stamm gerettet.";
@@ -662,6 +670,7 @@
 "Controls and assistance" = "Steuerung und Spielhilfen";
 "Controls help" = "Steuerungshilfe";
 "Copy" = "Kopieren";
+"Copy link" = "Link kopieren";
 "Could not animate the talisman: {0}" = "Der Talisman konnte nicht animiert werden: {0}";
 "Could not build the Lemmings 3 direction-picker test level: {0}" = "Das Testlevel für die Richtungswahl in Lemmings 3 konnte nicht erstellt werden: {0}";
 "Could not clear completed checkpoint: {0}" = "Abgeschlossener Checkpoint konnte nicht gelöscht werden: {0}";
@@ -982,6 +991,8 @@
 "Floater" = "Fallschirmspringer";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "Ein Fallschirm schützt jeweils nur einen Lemming. Wer ihn einem Lemming zuweist, schützt damit nicht den nächsten.";
 "Focus last assignment" = "Letzte Zuweisung fokussieren";
+"Follow" = "Folgen";
+"Following" = "Gefolgte Playlists";
 "For many generations" = "Viele Generationen lang";
 "For the plan is" = "Denn der Plan ist";
 "Forget familiar names?" = "Vertraute Namen löschen?";
@@ -1282,6 +1293,7 @@
 "Invalid native L2 release rate." = "Ungültige native L2-Auslassrate.";
 "Invalid native L2 runtime configuration." = "Ungültige native L2-Laufzeitkonfiguration.";
 "Invalid or mismatched L2 campaign result." = "Ungültiges oder nicht passendes L2-Kampagnenergebnis.";
+"Invalid playlist link or code" = "Playlist-Link oder Code ist ungültig";
 "Invalid quantity '{0}' for {1}." = "Ungültige Menge „{0}“ für {1}.";
 "Invalid sequel artwork frame." = "Ungültiger Grafikframe des Sequels.";
 "Invalid shared campaign owner." = "Ungültiger Besitzer der gemeinsamen Kampagne.";
@@ -1541,6 +1553,7 @@
 "Levels cleared" = "Abgeschlossene Level";
 "Levels cleared: {0}" = "Abgeschlossene Level: {0}";
 "Library" = "Bibliothek";
+"Link copied" = "Link kopiert";
 "Link device" = "Gerät verknüpfen";
 "Lix" = "Lix";
 "Lix artwork" = "Lix-Grafik";
@@ -1556,6 +1569,7 @@
 "Loading replay..." = "Wiederholung wird geladen…";
 "Loading shared counts…" = "Gemeinsame Zahlen werden geladen …";
 "Loading..." = "Wird geladen …";
+"Loading…" = "Wird geladen …";
 "Local best" = "Lokaler Bestwert";
 "Local best: {0}. Aim for {1}." = "Lokaler Bestwert: {0}. Ziel: {1}.";
 "Local records are not writable." = "Lokale Rekorde können nicht gespeichert werden.";
@@ -1818,6 +1832,7 @@
 "No names for new levels" = "Keine Namen für neue Level";
 "No new easy puzzles" = "Keine neuen leichten Rätsel";
 "No packs" = "Keine Pakete";
+"No playlists" = "Keine Playlists";
 "No recorded assignments" = "Keine Zuweisungen erfasst";
 "No records" = "Keine Rekorde";
 "No records yet." = "Noch keine Rekorde.";
@@ -1929,6 +1944,7 @@
 "Open Replay Movie…" = "Replayfilm öffnen…";
 "Open Starter" = "Starter-Sammlung öffnen";
 "Open in Stacked pose when idle" = "Bei Inaktivität in gestapelter Position öffnen";
+"Open link" = "Link öffnen";
 "Open this address on another device:" = "Öffne diese Adresse auf einem anderen Gerät:";
 "Open this level with its original game data to watch the action replay." = "Öffne dieses Level mit seinen Originalspieldaten, um die Aktionswiedergabe anzusehen.";
 "Open when closed and charging" = "Beim Laden in geschlossenem Zustand öffnen";
@@ -2086,6 +2102,7 @@
 "Players: {0} / 2 minimum" = "Spieler: {0} / mindestens 2";
 "Playing" = "Spiel läuft";
 "Playlist" = "Playlist";
+"Playlist link or code" = "Playlist-Link oder Code";
 "Playlist name" = "Name der Levelliste";
 "Playlist not changed" = "Playlist nicht geändert";
 "Playlist not created" = "Playlist nicht erstellt";
@@ -2094,7 +2111,10 @@
 "Playlist not renamed" = "Playlist nicht umbenannt";
 "Playlist not saved" = "Playlist nicht gespeichert";
 "Playlist not started" = "Playlist nicht gestartet";
+"Playlist published" = "Playlist veröffentlicht";
+"Playlist saved" = "Playlist gespeichert";
 "Playlist unavailable" = "Playlist nicht verfügbar";
+"Playlist unpublished" = "Playlist zurückgezogen";
 "Playlist {0}" = "Wiedergabeliste {0}";
 "Playlists" = "Playlists";
 "Playlists changed in another app. Close and reopen this app." = "Playlists wurden in einer anderen App geändert. Schließe diese App und öffne sie erneut.";
@@ -2133,6 +2153,7 @@
 "Press Rewind again to go further back." = "Drücke erneut auf Zurückspulen, um weiter zurückzugehen.";
 "Press again to switch off" = "Zum Ausschalten erneut drücken";
 "Preview" = "Vorschau";
+"Preview only on this device" = "Auf diesem Gerät nur als Vorschau verfügbar";
 "Previous" = "Zurück";
 "Previous best {0}. This run {1}." = "Vorheriger Bestwert {0}. Dieser Lauf {1}.";
 "Previous eligible lemming" = "Vorheriger Lemming, der eine Fähigkeit erhalten kann";
@@ -2159,6 +2180,9 @@
 "Progression playlists" = "Fortschritts-Playlists";
 "Project supervisor" = "Projektleiter";
 "Psygnosis  presents" = "Psygnosis  präsentiert";
+"Publish" = "Veröffentlichen";
+"Publish the level list and your initials ({0})." = "Veröffentliche die Levelliste und deine Initialen ({0}).";
+"Publish update" = "Änderungen veröffentlichen";
 "Pull up a chair. We've got a level to finish." = "Setz dich. Wir haben noch ein Level vor uns.";
 "Purchasing..." = "Kauf läuft...";
 "Q / Escape" = "Q / Escape";
@@ -2275,6 +2299,7 @@
 "Remove all familiar names, including saved-run assignments. Lemmings will use fictional names again." = "Alle vertrauten Namen und ihre Zuordnungen in gespeicherten Spielen entfernen. Die Lemminge erhalten wieder erfundene Namen.";
 "Remove favourite" = "Aus Favoriten entfernen";
 "Remove level" = "Level entfernen";
+"Remove the playlist from Community." = "Ziehe die Playlist aus der Community zurück.";
 "Remove {0}" = "{0} entfernen";
 "Remove {0} from this playlist?" = "{0} aus dieser Playlist entfernen?";
 "Rename" = "Umbenennen";
@@ -2296,6 +2321,9 @@
 "Replay unavailable" = "Replay nicht verfügbar";
 "Replay unavailable. Retry when connected." = "Wiedergabe nicht verfügbar. Versuche es erneut, sobald eine Verbindung besteht.";
 "Replay, {0}, {1}" = "Wiedergabe, {0}, {1}";
+"Report" = "Melden";
+"Report playlist" = "Playlist melden";
+"Report playlist?" = "Playlist melden?";
 "Required" = "Erforderlich";
 "Required  {0}" = "Erforderlich  {0}";
 "Required classic asset file is missing: {0}." = "Erforderliche Classic-Inhaltsdatei fehlt: {0}.";
@@ -2485,6 +2513,7 @@
 "Save Current Position" = "Aktuelle Position speichern";
 "Save Game" = "Spiel speichern";
 "Save Lemmings run" = "Lemmings-Lauf speichern";
+"Save a copy" = "Kopie speichern";
 "Save and return to library" = "Speichern und zur Bibliothek zurückkehren";
 "Save at least 20 more than required in one successful clear." = "Rette bei einem erfolgreichen Abschluss mindestens 20 mehr als erforderlich.";
 "Save at least 5 extra and 20% of the starting population beyond the requirement." = "Rette mindestens 5 und zusätzlich 20 % der Startpopulation über das Ziel hinaus.";
@@ -2530,6 +2559,7 @@
 "Search" = "Suchen";
 "Search keyboard commands" = "Tastaturbefehle suchen";
 "Search levels" = "Level suchen";
+"Search playlists" = "Playlists suchen";
 "Section ${0} has no matching $END." = "Abschnitt ${0} hat kein passendes $END.";
 "Sega Genesis / Mega Drive FM" = "FM-Musik für Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM-Musik für Sega Genesis";
@@ -2548,6 +2578,7 @@
 "Selected Lix artwork and music use the CC0 dedication." = "Ausgewählte Grafiken und Musikstücke aus Lix stehen unter CC0.";
 "Selection" = "Auswahl";
 "Selection effect" = "Auswahlmarkierung";
+"Send a report and hide this playlist." = "Melde und blende diese Playlist aus.";
 "Sequel artwork" = "Sequel-Grafik";
 "Sequel artwork requires binary transparency." = "Sequel-Grafik benötigt binäre Transparenz.";
 "Sequel reconstruction exceeds the image limit." = "Die Sequel-Rekonstruktion überschreitet das Bildlimit.";
@@ -2564,7 +2595,9 @@
 "Shadow" = "Schatten";
 "Shadow tribe movie" = "Film des Schattenstamms";
 "Share counts and records" = "Zählerstände und Rekorde teilen";
+"Share link" = "Link teilen";
 "Share my records" = "Meine Rekorde teilen";
+"Share playlist" = "Playlist teilen";
 "Shared campaign" = "Gemeinsame Kampagne";
 "Shared campaign revisions conflict." = "Versionen der gemeinsamen Kampagne stehen im Konflikt.";
 "Shared play counts" = "Gemeinsame Spielzahlen";
@@ -3188,6 +3221,8 @@
 "This library needs a newer app or exceeds its limits." = "Diese Bibliothek benötigt eine neuere App oder überschreitet ihre Grenzwerte.";
 "This pack has no playable levels." = "Dieses Paket enthält keine spielbaren Level.";
 "This player's progress is linked to another Game Center account." = "Der Fortschritt dieses Spielers ist mit einem anderen Game-Center-Account verknüpft.";
+"This playlist cannot be published" = "Diese Playlist kann nicht veröffentlicht werden";
+"This playlist has a newer revision. Refresh and try again." = "Für diese Playlist gibt es eine neuere Version. Lade sie neu und versuche es erneut.";
 "This reader handles 8 bits per pixel. The file declares {0}." = "Dieser Reader verarbeitet 8 Bit pro Pixel. Die Datei gibt {0} an.";
 "This reflects favourably overall." = "Das fällt insgesamt positiv auf.";
 "This removes {0}'s progress, saved runs, scores and achievements. You cannot undo this." = "Dadurch werden der Fortschritt, gespeicherte Läufe, Punktzahlen und Erfolge von {0} gelöscht. Das lässt sich nicht rückgängig machen.";
@@ -3228,6 +3263,7 @@
 "Tip again {0}" = "Nochmals {0} Trinkgeld";
 "Tip {0}" = "Trinkgeld: {0}";
 "Tips are unavailable right now." = "Trinkgelder sind derzeit nicht verfügbar.";
+"Title or creator" = "Titel oder Ersteller";
 "To download these assets, you must hold a valid licence for the original game “Lemmings” on at least one platform. By selecting “{0}”, you confirm that you hold that licence." = "Um diese Spieldaten herunterzuladen, benötigst du eine gültige Lizenz für das Originalspiel „Lemmings“ auf mindestens einer Plattform. Mit „{0}“ bestätigst du, dass du diese Lizenz besitzt.";
 "Toggle enhanced artwork" = "Erweiterte Grafik umschalten";
 "Toggle fast-forward" = "Vorspulen umschalten";
@@ -3305,6 +3341,7 @@
 "Unexpected style in the Chronicles {0} sequence." = "Unerwarteter Stil in der Chronicles-Sequenz {0}.";
 "Unexpected tribe in the Classic sequence." = "Unerwarteter Stamm in der Classic-Sequenz.";
 "Unfinished" = "Unvollendet";
+"Unfollow" = "Nicht mehr folgen";
 "Unknown" = "Unbekannt";
 "Unknown Chronicles frame encoding {0}." = "Unbekannte Chronicles-Framekodierung {0}.";
 "Unknown Chronicles tribe palette." = "Unbekannte Chronicles-Stammespalette.";
@@ -3323,6 +3360,9 @@
 "Unlock buttons" = "Tasten freischalten";
 "Unlock this device to access cloud saves." = "Entsperre dieses Gerät, um auf Cloud-Spielstände zuzugreifen.";
 "Unlocked" = "Freigeschaltet";
+"Unpublish" = "Zurückziehen";
+"Unpublish playlist?" = "Playlist zurückziehen?";
+"Unpublish this playlist before deleting it." = "Ziehe diese Playlist vor dem Löschen zurück.";
 "Unrecognised L2 explosion animation layout." = "Unbekanntes Layout einer L2-Explosionsanimation.";
 "Unsupported Chronicles object {0} (flags {1})." = "Nicht unterstütztes Chronicles-Objekt {0} (Flags {1}).";
 "Unsupported Chronicles trap animation cycle." = "Nicht unterstützter Chronicles-Fallenanimationszyklus.";
@@ -3457,6 +3497,7 @@
 "Yamaha YM2149 3-Voice SSG" = "Yamaha YM2149 3-Stimmen-SSG";
 "Yamaha YM2151 FM + OKI ADPCM Voice" = "Yamaha YM2151 FM + OKI-ADPCM-Stimme";
 "Yamaha YM2612 6-Channel FM" = "Yamaha YM2612 6-Kanal-FM";
+"You cannot change this publication" = "Du kannst diese Veröffentlichung nicht ändern";
 "You got a grade \"A\" for merit." = "Du hast für deine Leistung die Note „A“ erhalten.";
 "You have indeed proved to be the one predicted in the prophecy.  But if you were to do it all over again, could you do any better?" = "Du hast tatsächlich bewiesen, dass du der in der Prophezeiung Auserwählte bist. Aber könntest du es noch besser machen, wenn du alles wiederholen würdest?";
 "You obviously had few problems there." = "Du hattest dort offensichtlich kaum Probleme.";

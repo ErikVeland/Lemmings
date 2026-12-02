@@ -62,6 +62,32 @@ import NxlvKit
         #expect(!checkpoint.matchesJourney(runID: second.id, position: 0, levelIdentifier: "level"))
     }
 
+    @Test func communityNeoRevisionAndHotSeatRunSurviveReopen() throws {
+        let storage = try AppStorage.temporary(named: "community-neo-playlist")
+        defer { storage.removeTemporaryFiles() }
+        let mobile = MobileStorage(directory: storage.applicationSupport.appendingPathComponent("Mobile/eri"))
+        let bridge = try MobileCollectionsBridge(profileID: "eri", appStorage: storage, mobileStorage: mobile)
+        let neo = MobileCommunityPlaylistContent.neoEntry(.init(
+            identity: .init(engine: .neolemmix, packID: "pack", levelID: "two"),
+            sourceRevision: "exact", packName: "Pack", levelName: "Two"))
+        let classic = MobileFavourites.Entry(pack: "release/lemmings", level: "Fun/1", sourceFingerprint: "original")
+        var lists = MobilePlaylistStore()
+        let created = lists.create(name: "Community levels", entries: [neo, classic])
+        let id = try #require(created)
+        let started = lists.startRun(id, shuffle: false)
+        let run = try #require(started)
+        lists.advance(to: 1)
+        try bridge.save(favourites: .init(), recents: .init(), playlists: lists, hotSeatID: "family")
+
+        let reopened = try MobileCollectionsBridge(profileID: "eri", appStorage: storage, mobileStorage: mobile)
+        let resumed = try #require(reopened.playlists(hotSeatID: "family").run)
+        #expect(reopened.playlists(hotSeatID: nil).run == nil)
+        #expect(resumed.id == run.id && resumed.position == 1)
+        #expect(resumed.entries == [neo, classic])
+        #expect(resumed.entries.map(\.sourceFingerprint) == ["exact", "original"])
+        #expect(reopened.store.activeRun?.entries.map(\.identity.engine) == [.neolemmix, .classic])
+    }
+
     @Test func legacyPlaylistRunGainsAPersistentIdentityWithoutChangingItsOrder() throws {
         let data = Data(#"{"name":"Old","entries":[],"position":0,"shuffled":true,"seed":42}"#.utf8)
         let decoded = try JSONDecoder().decode(MobilePlaylistRun.self, from: data)

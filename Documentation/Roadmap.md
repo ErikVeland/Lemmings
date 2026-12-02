@@ -256,8 +256,14 @@ idea, recover, finish a campaign, share a turn and return later with progress in
 Its character comes from the music, humour, artwork and optional discoveries
 already established.
 
+[Community Playlists](CommunityPlaylists.md) is a 3.0 headline feature. Players
+can publish a level list, share a link and follow other creators' lists.
+A saved run keeps the order it started with.
+
 Proposed acceptance criteria:
 
+- Verify publication, link opening, discovery, following and saved copies
+  against the hosted service and the supported platform and engine scope.
 - First-session and next-day observations show usable teaching, help and recovery,
   with recurring barriers repaired and checked again.
 - Native campaigns pass their route, carry-over, source-behaviour, transition and

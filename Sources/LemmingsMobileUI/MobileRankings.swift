@@ -163,6 +163,9 @@ extension MobileLibraryViewController {
             sharing: community.endpoint == nil ? nil : community.sharing(profiles.activeID),
             gameCenter: rankings.gameCenter.available,
             worldwide: SavedLemmingsCounter(local: AnonymousTelemetry.shared.localSavedTotal, global: worldwideSavedTotal).homeCaption)
+        if communityPlaylists.available {
+            page.footer.append(.init("communityPlaylists", L10n.text("Community Playlists")))
+        }
         if rankings.gameCenter.weeklyRound() != nil {
             page.footer.append(.init("weeklyRescue", L10n.text("Weekly Rescue")))
         }

@@ -76,6 +76,11 @@ extension MobileLibraryViewController {
         if let catalogue {
             let shown = MobileListLibrary(entries: list.entries, name: list.name, catalogue: catalogue)
             for (offset, index) in shown.entryIndices.enumerated() { titles[index] = shown.levels[offset].title }
+            if communityNeoSource != nil {
+                for (index, entry) in list.entries.enumerated() where entry.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) {
+                    titles[index] = entry.title ?? entry.level
+                }
+            }
         }
         let tribes = Lemmings2ShortPlayMobileLibrary.matches(list.entries)
         if tribes, store?.resolvedDataDirectory(for: .lemmings2) != nil {
@@ -96,6 +101,9 @@ extension MobileLibraryViewController {
                 footer.append(.init("entryDown", L10n.text("Down"), enabled: selected + 1 < list.entries.count))
             }
             footer.append(.init("entryRemove", L10n.text("Remove")))
+        }
+        if communityPlaylists.available, !list.entries.isEmpty || communityPlaylists.isPublished(id, profile: profiles.activeID) {
+            footer.append(.init("communityPublish.\(id.uuidString)", L10n.text("Share playlist")))
         }
         footer += [.init("listRename", L10n.text("Rename")),
                    .init("listDelete", confirmingDelete ? L10n.text("Confirm delete") : L10n.text("Delete"), selected: confirmingDelete),
@@ -235,6 +243,11 @@ extension MobileLibraryViewController {
     /// The first tap asks for confirmation. A second tap deletes the playlist and its saved run.
     private func deleteSelectedPlaylist() {
         guard let id = editablePlaylistID else { return }
+        if communityPlaylists.isPublished(id, profile: profiles.activeID) {
+            notice = L10n.text("Unpublish this playlist before deleting it.")
+            rebuild()
+            return
+        }
         if !confirmingDelete { confirmingDelete = true; rebuild(); return }
         playlists.delete(id)
         savePlaylists()
@@ -264,9 +277,21 @@ extension MobileLibraryViewController {
 
     // MARK: - Adding levels
 
+    func playlistEntryForSelection(_ index: Int) -> MobileFavourites.Entry? {
+        guard let library, library.levels.indices.contains(index) else { return nil }
+        if let neo = library as? NeoLemmixMobileLibrary, !neo.unavailableIndices.contains(index) {
+            return MobileCommunityPlaylistContent.neoEntry(neo.communityLevel(at: index))
+        }
+        if let list = library as? MobileListLibrary, let source = list.resolvedOrigin(of: index),
+           let neo = source.library as? NeoLemmixMobileLibrary {
+            return MobileCommunityPlaylistContent.neoEntry(neo.communityLevel(at: source.index))
+        }
+        guard let identity = favouriteIdentity(index) else { return nil }
+        return .init(pack: identity.pack, level: identity.level, title: library.levels[index].title)
+    }
+
     private func addCurrentLevel(to id: UUID?) {
-        guard let id, starterRoute(id) == nil, let identity = favouriteIdentity(selectedIndex) else { return }
-        let entry = MobileFavourites.Entry(pack: identity.pack, level: identity.level, title: library?.levels[selectedIndex].title)
+        guard let id, starterRoute(id) == nil, let entry = playlistEntryForSelection(selectedIndex) else { return }
         let added = playlists.add(entry, to: id)
         savePlaylists()
         notice = added ? L10n.text("ADDED") : L10n.text("ALREADY IN PLAYLIST")
@@ -302,11 +327,19 @@ extension MobileLibraryViewController {
         // A long list shows its titles without opening every pack.
         let lazy = run != nil || (entries.count > 100 && entries.allSatisfy { $0.title != nil })
         let ports = catalogue.portsRoot, fan = listFanFolders(for: run, catalogue: catalogue)
+        let neo = communityNeoSource
+        let isPortable = entries.contains { $0.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) }
         openLibrary({
-            MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy, singleRank: singleRank)
+            Self.playlistLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan),
+                                 neo: neo, lazy: lazy, singleRank: singleRank)
         }) { [self] opened in
             guard let list = opened as? MobileListLibrary, !list.levels.isEmpty else {
                 if back == .creatorSpotlights { notice = L10n.text("Matching game data unavailable") }
+                rebuild()
+                return
+            }
+            if isPortable, list.entryIndices != Array(entries.indices) {
+                notice = L10n.text("Matching game data unavailable")
                 rebuild()
                 return
             }
@@ -314,7 +347,8 @@ extension MobileLibraryViewController {
             currentPack = nil
             activeRun = run
             previewLoader = MobileMenuPreviewLoader {
-                MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy, singleRank: singleRank)
+                Self.playlistLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan),
+                                     neo: neo, lazy: lazy, singleRank: singleRank)
             }
             selectedIndex = min(position, list.levels.count - 1)
             selectedPreview = nil
@@ -364,7 +398,9 @@ extension MobileLibraryViewController {
                 let checkpoint = try await checkpointStore.load(owner: owner, scope: scope)
                 guard !Task.isCancelled, profiles.activeID == owner, hotSeat?.scope == scope else { return }
                 let sources = MobileCatalogue(portsRoot: catalogue.portsRoot, fanFolders: listFanFolders(for: run, catalogue: catalogue))
-                let queue = MobileListLibrary(entries: run.entries, name: run.name, catalogue: sources, lazy: true)
+                let queue = Self.playlistLibrary(entries: run.entries, name: run.name, catalogue: sources,
+                                                 neo: communityNeoSource, lazy: true)
+                guard queue.entryIndices == Array(run.entries.indices) else { throw CommunityPlaylistError.contentUnavailable }
                 let identifier = try queue.checkpointLevelIdentifier(at: run.position)
                 let matching = checkpoint.flatMap {
                     checkpointMatchesSession($0) && $0.matchesJourney(runID: run.id, position: run.position,

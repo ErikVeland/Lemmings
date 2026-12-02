@@ -124,6 +124,25 @@ private final class FixtureArtwork: ClassicMobileArtworkProvider {
         }
     }
 
+    @Test func communityCopiesResolveExactAuthoredDataInPublishedOrder() throws {
+        try withStarter { starter in
+            let catalogue = MobileCatalogue(portsRoot: starter.directory.deletingLastPathComponent())
+            let pack = "authored/" + GameStarterContent.identifier
+            let entries = [2, 0].map { MobileFavourites.Entry(pack: pack, level: starter.levelKey(at: $0)) }
+            let shared = try MobileCommunityPlaylistContent.publication(entries, catalogue: catalogue)
+            #expect(shared.map(\.identity.packID) == Array(repeating: StarterPlaylistCatalogue.authoredPackID, count: 2))
+            let copy = try MobileCommunityPlaylistContent.localEntries(shared, catalogue: catalogue)
+            #expect(copy == entries)
+            #expect(copy.allSatisfy { $0.sourceFingerprint != nil })
+            let first = shared[0]
+            let changed = CommunityPlaylist.Level(identity: first.identity, sourceRevision: "a different revision",
+                packName: first.packName, levelName: first.levelName)
+            #expect(throws: CommunityPlaylistError.self) {
+                try MobileCommunityPlaylistContent.localEntries([changed, shared[1]], catalogue: catalogue)
+            }
+        }
+    }
+
     @Test func starterAvailabilityAndPixels() throws {
         try withStarter { library in
             #expect(library.isStarter)

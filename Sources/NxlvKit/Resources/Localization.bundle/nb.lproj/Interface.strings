@@ -370,6 +370,7 @@
 "Bricks cannot build straight down." = "Du kan ikke bygge rett ned med murstein.";
 "Bring {0} more home to match your best." = "Få {0} flere hjem for å tangere rekorden din.";
 "Bronze" = "Bronse";
+"Browse" = "Bla gjennom";
 "Browse levels" = "Bla gjennom brett";
 "Builder" = "Bygger";
 "Built {0}" = "Bygde {0}";
@@ -381,6 +382,7 @@
 "Buy a coffee · {0}" = "Kjøp en kaffe · {0}";
 "Buy me a coffee" = "Spander en kaffe på meg";
 "By the power of the reunited Talisman" = "Ved kraften i den gjenforente talismanen";
+"By {0}" = "Av {0}";
 "C" = "C";
 "CAMERA" = "KAMERA";
 "CAMERA, STEP AND SPEED: PAUSED CONTROLS" = "KAMERA, TRINN OG FART: KONTROLLER PÅ PAUSE";
@@ -464,6 +466,7 @@
 "Check the first long drop. A safe landing is the first part of the route." = "Sjekk det første lange fallet. En trygg landing er den første delen av ruten.";
 "Checked example route" = "Kontrollert eksempelrute";
 "Checking for new packs..." = "Ser etter nye pakker …";
+"Checking game data…" = "Sjekker spilldata …";
 "Checking game files" = "Kontrollerer spillfilene";
 "Checking solution..." = "Kontrollerer løsningen…";
 "Choose" = "Velg";
@@ -620,8 +623,11 @@
 "Commander of Co-ordination" = "Koordineringssjef";
 "Commodore 64 SID Chiptunes" = "Commodore 64 SID-brikkemusikk";
 "Community" = "Fellesskap";
+"Community Playlists" = "Fellesskapets spillelister";
 "Community bridge before the next official level." = "Et felleskapsbrett før neste offisielle brett.";
 "Community level fills the next curriculum step." = "Et felleskapsbrett fyller neste trinn i opplæringen.";
+"Community playlist unavailable" = "Fellesskapets spilleliste er utilgjengelig";
+"Community playlists unavailable" = "Fellesskapets spillelister er utilgjengelige";
 "Community records" = "Fellesskapets rekorder";
 "Compatibility" = "Kompatibilitet";
 "Complete" = "Fullfør";
@@ -633,6 +639,8 @@
 "Confirm delete" = "Bekreft sletting";
 "Confirm end run" = "Bekreft at forsøket avsluttes";
 "Confirm new Hot Seat" = "Bekreft ny Hot Seat";
+"Confirm report" = "Bekreft rapportering";
+"Confirm unpublish" = "Bekreft tilbaketrekking";
 "Confirm your game licence" = "Bekreft spillisensen din";
 "Congratulations are in order." = "Gratulerer!";
 "Congratulations, you have rescued Lemmings from every tribe." = "Gratulerer, du har reddet lemminger fra alle stammene.";
@@ -662,6 +670,7 @@
 "Controls and assistance" = "Kontroller og hjelp";
 "Controls help" = "Kontrollhjelp";
 "Copy" = "Kopier";
+"Copy link" = "Kopier lenke";
 "Could not animate the talisman: {0}" = "Kunne ikke animere talismanen: {0}";
 "Could not build the Lemmings 3 direction-picker test level: {0}" = "Kunne ikke bygge testbrettet for retningsvelgeren i Lemmings 3: {0}";
 "Could not clear completed checkpoint: {0}" = "Kunne ikke slette fullført sjekkpunkt: {0}";
@@ -982,6 +991,8 @@
 "Floater" = "Fallskjermhopper";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "Sveveferdigheten beskytter én lemming om gangen. Selv om du gir én lemming ferdigheten, er den neste fortsatt ubeskyttet.";
 "Focus last assignment" = "Fokuser på siste tildeling";
+"Follow" = "Følg";
+"Following" = "Spillelister du følger";
 "For many generations" = "I mange generasjoner";
 "For the plan is" = "For planen er";
 "Forget familiar names?" = "Slette kjente navn?";
@@ -1282,6 +1293,7 @@
 "Invalid native L2 release rate." = "Ugyldig innebygd utslippsfart for L2.";
 "Invalid native L2 runtime configuration." = "Ugyldig innebygd kjøretidskonfigurasjon for L2.";
 "Invalid or mismatched L2 campaign result." = "Ugyldig L2-kampanjeresultat eller resultat som ikke samsvarer.";
+"Invalid playlist link or code" = "Ugyldig lenke eller kode for spillelisten";
 "Invalid quantity '{0}' for {1}." = "Ugyldig mengde '{0}' for {1}.";
 "Invalid sequel artwork frame." = "Ugyldig grafikkframe fra oppfølgeren.";
 "Invalid shared campaign owner." = "Ugyldig eier av delt kampanje.";
@@ -1541,6 +1553,7 @@
 "Levels cleared" = "Brett fullført";
 "Levels cleared: {0}" = "Brett fullført: {0}";
 "Library" = "Bibliotek";
+"Link copied" = "Lenken er kopiert";
 "Link device" = "Koble til enhet";
 "Lix" = "Lix";
 "Lix artwork" = "Lix-grafikk";
@@ -1556,6 +1569,7 @@
 "Loading replay..." = "Laster opptak…";
 "Loading shared counts…" = "Laster inn delte tellinger …";
 "Loading..." = "Laster inn …";
+"Loading…" = "Laster inn …";
 "Local best" = "Lokal rekord";
 "Local best: {0}. Aim for {1}." = "Lokal rekord: {0}. Sikt mot {1}.";
 "Local records are not writable." = "Kan ikke skrive lokale rekorder.";
@@ -1818,6 +1832,7 @@
 "No names for new levels" = "Ingen navn til nye brett";
 "No new easy puzzles" = "Ingen nye lette nøtter";
 "No packs" = "Ingen pakker";
+"No playlists" = "Ingen spillelister";
 "No recorded assignments" = "Ingen tildelinger registrert";
 "No records" = "Ingen rekorder";
 "No records yet." = "Ingen rekorder ennå.";
@@ -1929,6 +1944,7 @@
 "Open Replay Movie…" = "Åpne reprisevideo…";
 "Open Starter" = "Åpne startsamlingen";
 "Open in Stacked pose when idle" = "Åpne i stablet stilling ved inaktivitet";
+"Open link" = "Åpne lenke";
 "Open this address on another device:" = "Åpne denne adressen på en annen enhet:";
 "Open this level with its original game data to watch the action replay." = "Åpne dette brettet med de opprinnelige spilldataene for å se reprisen.";
 "Open when closed and charging" = "Åpne under lading når enheten er lukket";
@@ -2086,6 +2102,7 @@
 "Players: {0} / 2 minimum" = "Spillere: {0} / minst 2";
 "Playing" = "Spiller";
 "Playlist" = "Spilleliste";
+"Playlist link or code" = "Lenke eller kode for spillelisten";
 "Playlist name" = "Spillelistenavn";
 "Playlist not changed" = "Spillelisten ble ikke endret";
 "Playlist not created" = "Spillelisten ble ikke opprettet";
@@ -2094,7 +2111,10 @@
 "Playlist not renamed" = "Spillelisten fikk ikke nytt navn";
 "Playlist not saved" = "Spillelisten ble ikke lagret";
 "Playlist not started" = "Spillelisten ble ikke startet";
+"Playlist published" = "Spillelisten er publisert";
+"Playlist saved" = "Spillelisten er lagret";
 "Playlist unavailable" = "Spillelisten er utilgjengelig";
+"Playlist unpublished" = "Spillelisten er trukket tilbake";
 "Playlist {0}" = "Spilleliste {0}";
 "Playlists" = "Spillelister";
 "Playlists changed in another app. Close and reopen this app." = "Spillelistene ble endret i en annen app. Lukk og åpne denne appen på nytt.";
@@ -2133,6 +2153,7 @@
 "Press Rewind again to go further back." = "Trykk på Spol tilbake igjen for å gå lenger tilbake.";
 "Press again to switch off" = "Trykk igjen for å slå av";
 "Preview" = "Forhåndsvisning";
+"Preview only on this device" = "Kun forhåndsvisning på denne enheten";
 "Previous" = "Forrige";
 "Previous best {0}. This run {1}." = "Forrige rekord {0}. Dette forsøket {1}.";
 "Previous eligible lemming" = "Forrige tilgjengelige lemming";
@@ -2159,6 +2180,9 @@
 "Progression playlists" = "Framdriftsspillelister";
 "Project supervisor" = "Prosjektleder";
 "Psygnosis  presents" = "Psygnosis presenterer";
+"Publish" = "Publiser";
+"Publish the level list and your initials ({0})." = "Publiser listen over nivåer og initialene dine ({0}).";
+"Publish update" = "Publiser endringer";
 "Pull up a chair. We've got a level to finish." = "Finn en stol. Vi har et brett å fullføre.";
 "Purchasing..." = "Kjøper...";
 "Q / Escape" = "Q / Escape";
@@ -2275,6 +2299,7 @@
 "Remove all familiar names, including saved-run assignments. Lemmings will use fictional names again." = "Slett alle kjente navn, også tildelinger i lagrede spill. Lemenene får oppdiktede navn igjen.";
 "Remove favourite" = "Fjern favoritt";
 "Remove level" = "Fjern brett";
+"Remove the playlist from Community." = "Fjern spillelisten fra fellesskapet.";
 "Remove {0}" = "Fjern {0}";
 "Remove {0} from this playlist?" = "Fjerne {0} fra denne spillelisten?";
 "Rename" = "Gi nytt navn";
@@ -2296,6 +2321,9 @@
 "Replay unavailable" = "Reprise utilgjengelig";
 "Replay unavailable. Retry when connected." = "Reprise er utilgjengelig. Prøv igjen når du er tilkoblet.";
 "Replay, {0}, {1}" = "Reprise, {0}, {1}";
+"Report" = "Rapporter";
+"Report playlist" = "Rapporter spillelisten";
+"Report playlist?" = "Rapportere spillelisten?";
 "Required" = "Påkrevd";
 "Required  {0}" = "Påkrevd  {0}";
 "Required classic asset file is missing: {0}." = "Påkrevd Classic-ressursfil mangler: {0}.";
@@ -2485,6 +2513,7 @@
 "Save Current Position" = "Lagre gjeldende posisjon";
 "Save Game" = "Lagre spill";
 "Save Lemmings run" = "Lagre Lemmings-forsøk";
+"Save a copy" = "Lagre en kopi";
 "Save and return to library" = "Lagre og gå tilbake til biblioteket";
 "Save at least 20 more than required in one successful clear." = "Redd minst 20 flere enn kravet i én vellykket fullføring.";
 "Save at least 5 extra and 20% of the starting population beyond the requirement." = "Redd minst 5 ekstra og 20 % av startbefolkningen utover kravet.";
@@ -2530,6 +2559,7 @@
 "Search" = "Søk";
 "Search keyboard commands" = "Søk etter tastaturkommandoer";
 "Search levels" = "Søk etter brett";
+"Search playlists" = "Søk etter spillelister";
 "Section ${0} has no matching $END." = "Seksjonen ${0} mangler samsvarende $END.";
 "Sega Genesis / Mega Drive FM" = "Sega Genesis / Mega Drive FM";
 "Sega Genesis FM" = "Sega Genesis FM";
@@ -2548,6 +2578,7 @@
 "Selected Lix artwork and music use the CC0 dedication." = "Utvalgt grafikk og musikk fra Lix er frigitt under CC0.";
 "Selection" = "Valg";
 "Selection effect" = "Valgeffekt";
+"Send a report and hide this playlist." = "Send en rapport og skjul denne spillelisten.";
 "Sequel artwork" = "Grafikk fra oppfølgerne";
 "Sequel artwork requires binary transparency." = "Grafikk fra oppfølgerne krever binær gjennomsiktighet.";
 "Sequel reconstruction exceeds the image limit." = "Rekonstruksjonen av oppfølgergrafikken overskrider bildegrensen.";
@@ -2564,7 +2595,9 @@
 "Shadow" = "Skygge";
 "Shadow tribe movie" = "Film av skyggestammen";
 "Share counts and records" = "Del tall og rekorder";
+"Share link" = "Del lenke";
 "Share my records" = "Del rekordene mine";
+"Share playlist" = "Del spillelisten";
 "Shared campaign" = "Delt kampanje";
 "Shared campaign revisions conflict." = "Versjonene av den delte kampanjen er i konflikt.";
 "Shared play counts" = "Delte antall spill";
@@ -3188,6 +3221,8 @@
 "This library needs a newer app or exceeds its limits." = "Dette biblioteket krever en nyere app eller overskrider grensene.";
 "This pack has no playable levels." = "Denne pakken har ingen spillbare brett.";
 "This player's progress is linked to another Game Center account." = "Framdriften til denne spilleren er knyttet til en annen Game Center-konto.";
+"This playlist cannot be published" = "Denne spillelisten kan ikke publiseres";
+"This playlist has a newer revision. Refresh and try again." = "Det finnes en nyere versjon. Last inn på nytt og prøv igjen.";
 "This reader handles 8 bits per pixel. The file declares {0}." = "Denne leseren håndterer 8 bit per piksel. Filen oppgir {0}.";
 "This reflects favourably overall." = "Alt i alt gir dette et godt inntrykk.";
 "This removes {0}'s progress, saved runs, scores and achievements. You cannot undo this." = "Dette fjerner framdriften, lagrede forsøk, poeng og utmerkelser for {0}. Dette kan ikke angres.";
@@ -3228,6 +3263,7 @@
 "Tip again {0}" = "Gi driks igjen: {0}";
 "Tip {0}" = "Driks: {0}";
 "Tips are unavailable right now." = "Driks er ikke tilgjengelig akkurat nå.";
+"Title or creator" = "Tittel eller opphavsperson";
 "To download these assets, you must hold a valid licence for the original game “Lemmings” on at least one platform. By selecting “{0}”, you confirm that you hold that licence." = "For å laste ned disse filene må du ha en gyldig lisens for originalspillet «Lemmings» på minst én plattform. Når du velger «{0}», bekrefter du at du har en slik lisens.";
 "Toggle enhanced artwork" = "Slå forbedret grafikk av/på";
 "Toggle fast-forward" = "Slå hurtigspoling av/på";
@@ -3305,6 +3341,7 @@
 "Unexpected style in the Chronicles {0} sequence." = "Uventet stil i Chronicles-sekvensen {0}.";
 "Unexpected tribe in the Classic sequence." = "Uventet stamme i Classic-sekvensen.";
 "Unfinished" = "Uferdig";
+"Unfollow" = "Slutt å følge";
 "Unknown" = "Ukjent";
 "Unknown Chronicles frame encoding {0}." = "Ukjent frame-koding i Chronicles: {0}.";
 "Unknown Chronicles tribe palette." = "Ukjent stammefargepalett i Chronicles.";
@@ -3323,6 +3360,9 @@
 "Unlock buttons" = "Lås opp knapper";
 "Unlock this device to access cloud saves." = "Lås opp denne enheten for å få tilgang til skylagringer.";
 "Unlocked" = "Låst opp";
+"Unpublish" = "Trekk tilbake";
+"Unpublish playlist?" = "Trekke tilbake spillelisten?";
+"Unpublish this playlist before deleting it." = "Trekk tilbake spillelisten før du sletter den.";
 "Unrecognised L2 explosion animation layout." = "Ukjent oppsett for L2-eksplosjonsanimasjon.";
 "Unsupported Chronicles object {0} (flags {1})." = "Ikke-støttet Chronicles-objekt {0} (flagg {1}).";
 "Unsupported Chronicles trap animation cycle." = "Ikke-støttet animasjonssyklus for felle i Chronicles.";
@@ -3457,6 +3497,7 @@
 "Yamaha YM2149 3-Voice SSG" = "Yamaha YM2149 SSG med 3 stemmer";
 "Yamaha YM2151 FM + OKI ADPCM Voice" = "Yamaha YM2151 FM + OKI ADPCM-stemme";
 "Yamaha YM2612 6-Channel FM" = "Yamaha YM2612 FM med 6 kanaler";
+"You cannot change this publication" = "Du kan ikke endre denne publiseringen";
 "You got a grade \"A\" for merit." = "Du fikk karakteren «A» for innsatsen.";
 "You have indeed proved to be the one predicted in the prophecy.  But if you were to do it all over again, could you do any better?" = "Du har virkelig vist at du er den som profetien forutsa. Men hvis du skulle gjøre det hele om igjen, kunne du gjort det bedre?";
 "You obviously had few problems there." = "Du hadde tydeligvis få problemer der.";

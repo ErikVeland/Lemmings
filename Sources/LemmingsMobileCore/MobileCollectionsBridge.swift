@@ -85,7 +85,11 @@ import NxlvKit
 
     public static func sharedEntries(_ values: [MobileFavourites.Entry]) throws -> [LevelPlaylistEntry] {
         try values.enumerated().map { index, value in
-            try LevelPlaylistEntry(identity: .init(engine: value.pack.hasPrefix("tribes-") ? .lemmings2 : .classic, packID: value.pack, levelID: value.level),
+            let engine: LevelSourceEngine
+            if value.pack.hasPrefix("tribes-") { engine = .lemmings2 }
+            else if value.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) { engine = .neolemmix }
+            else { engine = .classic }
+            return try LevelPlaylistEntry(identity: .init(engine: engine, packID: value.pack, levelID: value.level),
                 catalogueRevision: "mobile-v1", sourceRevision: value.sourceFingerprint.map { "mobile-content-v1:" + $0 } ?? "mobile-v1", packNameSnapshot: value.pack,
                 levelNameSnapshot: value.title ?? value.level, levelNumberSnapshot: index + 1)
         }

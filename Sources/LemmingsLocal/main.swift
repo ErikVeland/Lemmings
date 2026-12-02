@@ -438,6 +438,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private weak var levelBrowserPackPage: GameMenuPage?
   private weak var levelBrowserPackCarousel: LevelCoverFlowView?
   private var levelBrowserVisiblePackKeys: Set<String> = []
+  private var communityPlaylists: CommunityPlaylists { HostedRankings.shared.playlists }
   private var playlistFanLoadTask: Task<Void, Never>?
   private var playlistFanDiscoveryTask: Task<([LevelBrowserFanPackDiscovery], Set<String>), Never>?
   private weak var playlistLibraryPage: GameMenuPage?
@@ -483,6 +484,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var arcadeSequenceRecovery: SequenceRunRecovery?
   private var weeklyPlaying: WeeklyRescue.Round?
   private var weeklyActivityListener: AnyObject?
+  private var pendingCommunityPlaylist: UUID?
   private var waitingForWeeklyActivity = false
   private var sequenceRecoveryFailed = false
 
@@ -1992,7 +1994,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     window.contentView = classicContent ?? plainRoot
     window.resizeIncrements = NSSize(width: 1, height: 1)
     window.minSize = NSSize(width: 900, height: 620)
-    if waitingForWeeklyActivity {
+    if waitingForWeeklyActivity || pendingCommunityPlaylist != nil {
       Task { [weak self] in self?.openWaitingWeeklyActivity() }
     }
     window.title = AppDistribution.name
@@ -5172,6 +5174,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let shuffle = page.addSecondaryAction(L10n.text("Shuffle"), at: 1) { [weak self] in
       self?.startPlaylist(id: id, shuffled: true)
     }
+    if communityPlaylists.available, !playlist.entries.isEmpty || communityPlaylists.isPublished(id, profile: ArcadeStore.shared.records.activeProfileID) {
+      page.addSecondaryAction(L10n.text("Share playlist"), at: 2) { [weak self] in self?.showPlaylistPublication(id) }
+    }
     page.preferControllerControl(playlist.entries.isEmpty ? add : play)
     page.onBack = { [weak self, weak page] in
       guard let self, let page else { return }
@@ -5276,6 +5281,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
       guard let self, let page, let editorPage,
             let store = try? self.playlistStore(),
             let current = store.playlist(id: id) else { return }
+      if self.communityPlaylists.isPublished(id, profile: ArcadeStore.shared.records.activeProfileID) {
+        GameScreen.shared.message(L10n.text("Playlist published"), detail: L10n.text("Unpublish this playlist before deleting it."))
+        return
+      }
       let deletesActiveRun: Bool
       if case let .playlist(activeID)? = store.activeRun?.source {
         deletesActiveRun = activeID == id
@@ -10025,15 +10034,39 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   /// Community: the worldwide total above the leaderboards.
   @objc private func showCommunity() {
-    guard GameCenterScores.shared.weeklyRound() != nil else { playfield.onLeaderboards?(); return }
+    let weeklyAvailable = GameCenterScores.shared.weeklyRound() != nil
+    guard weeklyAvailable || communityPlaylists.available else { playfield.onLeaderboards?(); return }
     let page = GameMenuPage(title: L10n.text("Community"))
-    let weekly = page.addListAction(L10n.text("Weekly Rescue"), at: 0) { [weak self] in self?.showWeeklyRescue() }
-    page.addListAction(L10n.text("Leaderboards"), at: 1) { [weak self] in self?.playfield.onLeaderboards?() }
+    let boards = page.addListAction(L10n.text("Leaderboards"), at: 0) { [weak self] in self?.playfield.onLeaderboards?() }
+    if weeklyAvailable {
+      page.addListAction(L10n.text("Weekly Rescue"), at: 1) { [weak self] in self?.showWeeklyRescue() }
+    }
+    if communityPlaylists.available {
+      page.addListAction(L10n.text("Community Playlists"), at: weeklyAvailable ? 2 : 1) { [weak self] in
+        self?.showCommunityPlaylists()
+      }
+    }
     page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
-    GameScreen.shared.present(page, owner: window, focus: weekly)
+    GameScreen.shared.present(page, owner: window, focus: boards)
+  }
+
+  func application(_ application: NSApplication, open urls: [URL]) {
+    let types = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
+    let schemes = Set(types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }.map { $0.lowercased() })
+    pendingCommunityPlaylist = urls.compactMap { CommunityPlaylist.appLinkID($0, schemes: schemes) }.first
+      ?? pendingCommunityPlaylist
+    openWaitingCommunityPlaylist()
+  }
+
+  private func openWaitingCommunityPlaylist() {
+    guard let id = pendingCommunityPlaylist, window != nil, !preparingLaunch, firstProfilePage == nil, !sequelIsActive,
+          flow?.screen == .title || (flow == nil && session == nil), communityPlaylists.available else { return }
+    pendingCommunityPlaylist = nil
+    showCommunityPlaylists(link: id)
   }
 
   private func openWaitingWeeklyActivity() {
+    if pendingCommunityPlaylist != nil { openWaitingCommunityPlaylist(); return }
     guard waitingForWeeklyActivity, !preparingLaunch, firstProfilePage == nil, !sequelIsActive,
           flow?.screen == .title, GameCenterScores.shared.weeklyRound() != nil else { return }
     waitingForWeeklyActivity = false
@@ -10869,6 +10902,260 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+
+@MainActor private extension AppDelegate {
+  func showCommunityPlaylists(query: String = "", index: Int = 0, following: Bool = false, link: UUID? = nil) {
+    let profile = ArcadeStore.shared.records.activeProfileID
+    let page = GameMenuPage(title: L10n.text("Community Playlists"), subtitle: following ? L10n.text("Following") : query)
+    page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+    let search = page.addPrimaryAction(L10n.text("Search")) { [weak self, weak page] in
+      guard let self, let page else { return }
+      self.communityPlaylistInput(L10n.text("Search playlists"), placeholder: L10n.text("Title or creator"), value: query) { [weak self, weak page] value in
+        guard let self, let page else { return }
+        GameScreen.shared.dismiss(page)
+        self.showCommunityPlaylists(query: value)
+      }
+    }
+    page.addSecondaryAction(L10n.text("Open link")) { [weak self, weak page] in
+      guard let self, let page else { return }
+      self.communityPlaylistInput(L10n.text("Open link"), placeholder: L10n.text("Playlist link or code")) { [weak self, weak page] value in
+        guard let self, let page else { return }
+        guard let id = self.communityPlaylists.linkID(value) else {
+          GameScreen.shared.message(L10n.text("Playlists"), detail: CommunityPlaylistError.invalidLink.localizedDescription)
+          return
+        }
+        self.openCommunityPlaylist(id, from: page)
+      }
+    }
+    page.addSecondaryAction(following ? L10n.text("Browse") : L10n.text("Following"), at: 1) { [weak self, weak page] in
+      guard let self, let page else { return }
+      GameScreen.shared.dismiss(page)
+      self.showCommunityPlaylists(following: !following)
+    }
+    GameScreen.shared.present(page, owner: window, focus: search)
+    if let link { openCommunityPlaylist(link, from: page) }
+    if !following { page.setStatistics([L10n.text("Loading…")]) }
+    Task { [weak self, weak page] in
+      guard let self, let page else { return }
+      do {
+        let result = following ? nil : try await self.communityPlaylists.browse(query: query, page: index)
+        guard GameScreen.shared.contains(page), ArcadeStore.shared.records.activeProfileID == profile else { return }
+        let items = (result?.playlists ?? self.communityPlaylists.following(profile)).filter {
+          !self.communityPlaylists.isHidden($0.id, profile: profile)
+        }
+        page.setStatistics(items.isEmpty ? [L10n.text("No playlists")] : [])
+        for (row, item) in items.enumerated() {
+          weak var button: NSButton?
+          button = page.addListAction(item.label, at: row) { [weak self, weak page] in
+            guard let page else { return }
+            self?.openCommunityPlaylist(item.id, from: page, showingFollows: following) { [weak page] in
+              button?.removeFromSuperview()
+              page?.needsLayout = true
+            }
+          }
+        }
+        if index > 0 {
+          page.addListAction(L10n.text("Previous page"), at: items.count) { [weak self, weak page] in
+            guard let self, let page else { return }
+            GameScreen.shared.dismiss(page)
+            self.showCommunityPlaylists(query: query, index: index - 1)
+          }
+        }
+        if result?.hasMore == true {
+          page.addListAction(L10n.text("Next page"), at: items.count + (index > 0 ? 1 : 0)) { [weak self, weak page] in
+            guard let self, let page else { return }
+            GameScreen.shared.dismiss(page)
+            self.showCommunityPlaylists(query: query, index: index + 1)
+          }
+        }
+      } catch {
+        if GameScreen.shared.contains(page) { page.setStatistics([L10n.text("Community playlists unavailable")]) }
+      }
+    }
+  }
+
+  func communityPlaylistInput(_ title: String, placeholder: String, value: String = "", submit: @escaping (String) -> Void) {
+    let page = GameMenuPage(title: title)
+    let field = GameSearchField(frame: CGRect(x: 156, y: 166, width: 680, height: 48))
+    field.placeholderString = placeholder
+    field.setAccessibilityLabel(placeholder)
+    field.stringValue = value
+    page.body.addSubview(field)
+    let action = page.addPrimaryAction(title == L10n.text("Open link") ? L10n.text("Open") : L10n.text("Search")) { [weak page, weak field] in
+      guard let page, let field else { return }
+      GameScreen.shared.dismiss(page)
+      submit(field.stringValue)
+    }
+    action.keyEquivalent = "\r"
+    action.keyEquivalentModifierMask = []
+    page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+    GameScreen.shared.present(page, owner: window, focus: field)
+  }
+
+  func openCommunityPlaylist(_ id: UUID, from caller: GameMenuPage, showingFollows: Bool = false,
+                             removeRow: (() -> Void)? = nil) {
+    let profile = ArcadeStore.shared.records.activeProfileID
+    guard !communityPlaylists.isHidden(id, profile: profile) else { return }
+    Task { [weak self, weak caller] in
+      guard let self else { return }
+      do {
+        let item = try await self.communityPlaylists.open(id)
+        guard let caller, GameScreen.shared.controllerPage(in: self.window) === caller,
+              ArcadeStore.shared.records.activeProfileID == profile else { return }
+        self.communityPlaylists.refreshFollow(item.summary, profile: profile)
+        self.showCommunityPlaylist(item, profile: profile, removeRow: removeRow)
+      } catch {
+        guard let caller, GameScreen.shared.controllerPage(in: self.window) === caller else { return }
+        if showingFollows, let failure = error as? CommunityPlaylistError, case .unavailable = failure,
+           let item = self.communityPlaylists.following(profile).first(where: { $0.id == id }) {
+          GameScreen.shared.confirm(item.name, detail: failure.localizedDescription,
+                                    actionTitle: L10n.text("Unfollow")) {
+            self.communityPlaylists.toggleFollow(item, profile: profile)
+            removeRow?()
+          }
+        } else { GameScreen.shared.message(L10n.text("Playlists"), detail: error.localizedDescription) }
+      }
+    }
+  }
+
+  func showCommunityPlaylist(_ item: CommunityPlaylist, profile: String, removeRow: (() -> Void)?) {
+    let page = GameMenuPage(title: item.name, subtitle: L10n.text("By \(item.creator)"))
+    let play = page.addPrimaryAction(L10n.text("Play")) { [weak self, weak page] in
+      if let page { self?.copyCommunityPlaylist(item, from: page, play: true) }
+    }
+    page.addSecondaryAction(L10n.text("Save a copy")) { [weak self, weak page] in
+      if let page { self?.copyCommunityPlaylist(item, from: page, play: false) }
+    }
+    page.addSecondaryAction(L10n.text("Copy link"), at: 1) { [weak self] in self?.copyCommunityPlaylistLink(item.id) }
+    let service = communityPlaylists
+    func followTitle() -> String {
+      service.following(profile).contains { $0.id == item.id } ? L10n.text("Unfollow") : L10n.text("Follow")
+    }
+    weak var follow: NSButton?
+    follow = page.addListAction(followTitle(), at: 0) {
+      service.toggleFollow(item.summary, profile: profile)
+      follow?.title = followTitle()
+      follow?.needsDisplay = true
+    }
+    page.addListAction(L10n.text("Report playlist"), at: 1) { [weak self, weak page] in
+      guard let self, let page else { return }
+      GameScreen.shared.confirm(L10n.text("Report playlist?"), detail: L10n.text("Send a report and hide this playlist."),
+                                actionTitle: L10n.text("Report")) { [weak self, weak page] in
+        Task {
+          guard let self else { return }
+          do {
+            try await self.communityPlaylists.report(item.id, profile: profile)
+            removeRow?()
+            if let page, GameScreen.shared.contains(page) { GameScreen.shared.dismiss(page) }
+          } catch { GameScreen.shared.message(L10n.text("Playlists"), detail: error.localizedDescription) }
+        }
+      }
+    }
+    for (index, level) in item.entries.enumerated() {
+      let row = page.addListAction("\(level.levelName)  ·  \(level.packName)", at: index + 2) {}
+      row.isEnabled = false
+    }
+    page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+    GameScreen.shared.present(page, owner: window, focus: play)
+  }
+
+  func copyCommunityPlaylist(_ item: CommunityPlaylist, from page: GameMenuPage, play: Bool) {
+    let profile = ArcadeStore.shared.records.activeProfileID
+    let scope = ArcadeStore.shared.hotSeatID
+    let discovery = makeLevelBrowserDiscoveryTask()
+    let loading = GameScreen.shared.beginLoading(owner: window)
+    Task { [weak self, weak page] in
+      let catalogue = await discovery.value
+      GameScreen.shared.endLoading(loading)
+      guard let catalogue, let self, let page, GameScreen.shared.controllerPage(in: self.window) === page,
+            ArcadeStore.shared.records.activeProfileID == profile, ArcadeStore.shared.hotSeatID == scope else { return }
+      self.rebuildLevelCatalogue(catalogue)
+      let packs = Set(item.entries.map(\.identity.packID))
+      self.ensureFanPacksResolved(forPackIDs: packs, title: item.name) { [weak self, weak page] _ in
+        guard let self, let page, GameScreen.shared.contains(page),
+              ArcadeStore.shared.records.activeProfileID == profile, ArcadeStore.shared.hotSeatID == scope else { return }
+        do {
+          let store = try self.playlistStore()
+          let playlist = try item.makeCopy { level in
+            guard let current = self.levelCatalogue.resolve(level.identity),
+                  let revision = self.playlistSourceRevision(for: level.identity) else { throw CommunityPlaylistError.contentUnavailable }
+            return try level.localEntry(catalogueRevision: self.levelCatalogue.revision, sourceRevision: revision, number: current.number)
+          }
+          if play && !playlist.entries.allSatisfy({ self.playlistResolution(for: $0).canStart }) {
+            throw CommunityPlaylistError.contentUnavailable
+          }
+          let oldID = self.communityPlaylists.copyID(item, profile: profile)
+          let existing = oldID.flatMap { store.playlist(id: $0) }
+          let matching = existing.flatMap { old in
+            old.name == playlist.name && old.entries.map(\.identity) == playlist.entries.map(\.identity)
+              && old.entries.map(\.sourceRevision) == playlist.entries.map(\.sourceRevision)
+              && old.entries.map(\.catalogueRevision) == playlist.entries.map(\.catalogueRevision) ? old : nil
+          }
+          let selection = play ? matching ?? playlist : playlist
+          if selection.id == playlist.id {
+            try store.add(playlist, select: false)
+            if play { self.communityPlaylists.rememberCopy(playlist.id, of: item, profile: profile) }
+          }
+          if play { self.startResolvedPlaylist(id: selection.id, shuffled: false) }
+          else { GameScreen.shared.message(L10n.text("Playlist saved"), detail: item.name) }
+        } catch { GameScreen.shared.message(item.name, detail: error.localizedDescription) }
+      }
+    }
+  }
+
+  func copyCommunityPlaylistLink(_ id: UUID) {
+    guard let link = communityPlaylists.link(id) else { return }
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(link.absoluteString, forType: .string)
+    GameScreen.shared.message(L10n.text("Link copied"), detail: "")
+  }
+
+  func showPlaylistPublication(_ id: UUID) {
+    let profile = ArcadeStore.shared.records.activeProfileID
+    guard let list = try? playlistStore().playlist(id: id),
+          let creator = ArcadeStore.shared.records.profile(profile)?.initials else { return }
+    let page = GameMenuPage(title: L10n.text("Share playlist"), subtitle: list.name)
+    let service = communityPlaylists
+    let published = service.isPublished(id, profile: profile)
+    page.setStatistics([L10n.text("Publish the level list and your initials (\(creator)).")])
+    let publish = page.addPrimaryAction(published ? L10n.text("Publish update") : L10n.text("Publish")) { [weak self, weak page] in
+      guard let self, let page else { return }
+      Task {
+        do {
+          let entries = try list.entries.map { entry -> CommunityPlaylist.Level in
+            guard !entry.identity.packID.hasPrefix("imported:") else { throw CommunityPlaylistError.unsupported }
+            return .init(identity: entry.identity, sourceRevision: entry.sourceRevision,
+                         packName: entry.packNameSnapshot, levelName: entry.levelNameSnapshot)
+          }
+          _ = try await service.publish(id: id, name: list.name, creator: creator, entries: entries, profile: profile)
+          guard GameScreen.shared.contains(page) else { return }
+          GameScreen.shared.dismiss(page)
+          self.showPlaylistPublication(id)
+        } catch { GameScreen.shared.message(list.name, detail: error.localizedDescription) }
+      }
+    }
+    publish.isEnabled = !list.entries.isEmpty
+    if published {
+      page.addSecondaryAction(L10n.text("Copy link")) { [weak self] in self?.copyCommunityPlaylistLink(id) }
+      page.addSecondaryAction(L10n.text("Unpublish"), at: 1) { [weak self, weak page] in
+        guard let self, let page else { return }
+        GameScreen.shared.confirm(L10n.text("Unpublish playlist?"), detail: L10n.text("Remove the playlist from Community."),
+                                  actionTitle: L10n.text("Unpublish")) {
+          Task {
+            do {
+              try await service.withdraw(id, profile: profile)
+              guard GameScreen.shared.contains(page) else { return }
+              GameScreen.shared.dismiss(page)
+              self.showPlaylistPublication(id)
+            } catch { GameScreen.shared.message(list.name, detail: error.localizedDescription) }
+          }
+        }
+      }
+    }
+    page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+    GameScreen.shared.present(page, owner: window, focus: publish)
+  }
 }
 
 #if !APP_INTEGRATION_TESTS
