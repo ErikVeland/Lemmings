@@ -1,0 +1,44 @@
+{
+  "product": "Ultimate Lemmings",
+  "platform": "macOS",
+  "version": "3.0",
+  "build": 119,
+  "checkedUTC": "2026-12-02T05:33:38.980476+00:00",
+  "sourceCommit": "763bab986764bb4193f384f27082f21b362b889a",
+  "release": "https://github.com/ErikVeland/Lemmings/releases/tag/untagged-223fa567c8e9a18f0a93",
+  "releaseState": "GitHub draft",
+  "assets": [
+    {
+      "name": "UltimateLemmings-3.0-build119-slim.zip",
+      "assetID": 820729277,
+      "sourceCommit": "763bab986764bb4193f384f27082f21b362b889a",
+      "bytes": 292795832,
+      "sha256": "dec04a83fbf78c12640ca8d421f12098cd2f979e604b51d20a66f7d56c161f56",
+      "notarisationID": "c73cb772-621b-475f-b3bf-200750cb1066",
+      "gatekeeper": "Accepted",
+      "architectures": [
+        "arm64",
+        "x86_64"
+      ]
+    },
+    {
+      "name": "UltimateLemmings-3.0-build119.zip",
+      "assetID": 820756745,
+      "sourceCommit": "763bab986764bb4193f384f27082f21b362b889a",
+      "bytes": 2076866805,
+      "sha256": "43fffe35032ce0be2e83a93783aae25f31990a4a4709be41ccb3d1842a771ba6",
+      "notarisationID": "e2b5c916-bd5f-41e5-85c4-7c8b02733cea",
+      "gatekeeper": "Accepted",
+      "architectures": [
+        "arm64",
+        "x86_64"
+      ]
+    }
+  ],
+  "checks": {
+    "engineReplays": "Lemmings 2 recorded campaign completions and native Lemmings 2 and 3 fixture suites passed. The offscreen audit covered 562 levels and refreshed 294 rescue proofs and 315 rescue records.",
+    "archives": "Both universal builds passed Developer ID, notarisation, Gatekeeper, archive integrity and GitHub digest verification.",
+    "skipped": "Broad integration suites, interactive launch, and signed upgrade acceptance remain open.",
+    "updater": "The public Sparkle feed still serves 2.9."
+  }
+}
