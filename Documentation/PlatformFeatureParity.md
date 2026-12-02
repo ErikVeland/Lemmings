@@ -109,7 +109,7 @@ Offscreen checks reproduce the reported “Just dig!” shaft and confirm that
 all 21 stray pixels clear. The mobile cache refreshes on the last sweep even
 though the DOS collision mask is already empty there.
 
-Lemmings 2 updates destructible custom terrain together with the playfield.
+Lemmings 2 clears cuts from static and animated destructible custom terrain.
 Native 2× artwork keeps its authored background colours around cuts. Cannon
 rails use the same frame position on Mac, mobile and TV. Lemmings 3 draws the
 authored background and traps under edited terrain in PC and Macintosh modes.
