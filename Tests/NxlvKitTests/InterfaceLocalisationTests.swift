@@ -105,7 +105,9 @@ final class InterfaceLocalisationTests: XCTestCase {
         let bundle = try XCTUnwrap(Bundle(url: resources))
         let table = try XCTUnwrap(NSDictionary(contentsOf: resources.appendingPathComponent("ta.lproj/Interface.strings")) as? [String: String])
         let plurals = try XCTUnwrap(NSDictionary(contentsOf: resources.appendingPathComponent("ta.lproj/Interface.stringsdict")) as? [String: [String: Any]])
-        XCTAssertEqual(plurals.count, 8)
+        let englishPlurals = try XCTUnwrap(NSDictionary(contentsOf: resources.appendingPathComponent("en.lproj/Interface.stringsdict")) as? [String: Any])
+        XCTAssertEqual(Set(plurals.keys), Set(englishPlurals.keys))
+        XCTAssertNotNil(plurals["count.levels"])
         var pluralTexts: [String] = []
         for preference in ["ta-IN", "ta-LK"] {
             let language = InterfaceLocalisation(bundle: bundle, preferredLanguages: [preference])
