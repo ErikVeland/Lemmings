@@ -63,10 +63,10 @@ remain visible under Fan levels. The shared classification lives in
 
 The 3.0 scope includes the known native sequel packs and standalone levels
 from both pages of the [Levels for Other Engines board](https://www.lemmingsforums.net/index.php?board=23.0).
-Use the [forum's pack index](https://www.lemmingsforums.net/index.php?topic=4941.0)
-and both sequel collection threads to find additional releases and revisions.
+The inventory uses the [forum's pack index](https://www.lemmingsforums.net/index.php?topic=4941.0)
+and both sequel collection threads.
 
-| Engine | Pack or collection | Archive check on 2 December 2026 |
+| Engine | Pack or download | Source check on 2 December 2026 |
 | --- | --- | --- |
 | Lemmings 2 | Kieran Millar — [Quest From Kieran 2](https://www.lemmingsforums.net/index.php?topic=3655.0) | 120 level files. |
 | Lemmings 2 | Kieran Millar — [The Lost Tribe](https://www.lemmingsforums.net/index.php?topic=3655.0) | 10 level files in a separate archive. |
@@ -76,13 +76,23 @@ and both sequel collection threads to find additional releases and revisions.
 | Lemmings 2 | Kieran Millar — [Lemmings ... In Space!](https://www.lemmingsforums.net/index.php?topic=4135.0) | 10 level files, v2. |
 | Lemmings 2 | Ste Woz Ere — [Tribes of Steel](https://www.lemmingsforums.net/index.php?topic=5664.0) | 120 level files, v13.12. The author lists this as a work in progress. |
 | Lemmings 2 | Chris Hodges — [Lemmings 2 Pack](https://www.lemmingsforums.net/index.php?topic=3261.0) | 33 level files in the PC archive. |
-| Lemmings 2 | [Custom levels thread](https://www.lemmingsforums.net/index.php?topic=990.0) | 81 level files in the 2013 compilation, including revisions. Inventory later posts and attachments separately. |
+| Lemmings 2 | [Custom levels thread](https://www.lemmingsforums.net/index.php?topic=990.0) | 81 level files in the 2013 compilation, including revisions and an untitled file with no exit. |
+| Lemmings 2 | weirdybeardy — [You Only Lem Twice](https://www.lemmingsforums.net/index.php?topic=990.msg32064#msg32064) | One early revision. |
+| Lemmings 2 | weirdybeardy — [You Only Lem Twice and Oot 'n' Aboot!](https://www.lemmingsforums.net/index.php?topic=990.msg32520#msg32520) | Two loose DAT files from the same post. |
+| Lemmings 2 | geoo — [Recycling Plant](https://www.lemmingsforums.net/index.php?topic=990.msg33027#msg33027) | One loose DAT revision. |
+| Lemmings 2 | geoo — [Give-And-Take](https://www.lemmingsforums.net/index.php?topic=990.msg33063#msg33063) | One loose DAT revision. |
 | Lemmings 3 | Kieran Millar — [Quest From Kieran 3](https://www.lemmingsforums.net/index.php?topic=4072.0) | 90 fan levels with referenced object data. Seven extra slots and their object files match the stock game byte for byte. |
 | Lemmings 3 | Clam — [Clam Spammer's Egyptian Tribe](https://www.lemmingsforums.net/index.php?topic=897.0) | 30 level files with object data. The archive puts them in a subfolder. See the [Chronicles collection thread](https://www.lemmingsforums.net/index.php?topic=966.0) for source context. |
+| Lemmings 3 | Clam — [Egyptian Tribe Demo](https://www.lemmingsforums.net/index.php?topic=897.0) | Five earlier level and object file sets. |
 
-The Swift decoders read 531 level files across the 11 archives. The imported
-catalogue contains 524 entries after it omits seven stock L3 slots from the
-exact Quest From Kieran 3 archive. The count includes historical L2 revisions.
+The source audit checked 173 DAT and archive attachments across 13 forum
+topics. It found five loose L2 revisions outside the compilation. A sixth
+loose file, Breeze into the Light, matches an archived revision after
+decompression. Clam's demo adds five L3 entries with distinct object data.
+
+The Swift decoders read 541 level files across 17 downloads. The imported
+catalogue contains 534 entries after it omits seven stock L3 slots from the
+exact Quest From Kieran 3 archive.
 
 Fan Levels offers **Find sequel packs** and **Import fan pack**. The source list
 links to the author posts. Mac and iOS accept ZIPs, loose DAT files and folders.
@@ -90,17 +100,21 @@ On Apple TV, the existing transfer page accepts a ZIP or loose DAT file and can
 open the author post on a companion device. The app reads installed sequel
 assets and keeps each imported revision available offline.
 
-Offscreen tests installed, rendered, stepped and reopened a level from each
-archive. A full scan constructed 515 of 524 native runtimes. All 120 L3 fan
-entries and all 12 ten-entrance Tribes of Steel finales passed construction.
+Offscreen tests imported each download. They rendered, stepped and reopened
+one level per download. The full scan constructed 533 native runtimes,
+including all 125 L3 entries and all 12 ten-entrance Tribes of Steel finales.
+It restored and replayed the opening 80 ticks of all eight L2 auto-filler
+levels. The stock L2 replay gate verified 120 routes, 70 carry-over variants
+and all 12 tribe chains.
 
-| Open L2 case | Archive members |
-| --- | --- |
-| Type 15 auto-filler needs source-backed simulation and replay coverage. | Chris Hodges `LEVEL092.DAT`, `LEVEL094.DAT`, `LEVEL095.DAT`. Compilation `what_a_twist.DAT`, `tick1.dat`, `tick1_v2.dat`, `tick2.dat`, `tick2_v2.dat`. |
-| The untitled Highland file has an entrance and no exit. Confirm its intended role. | Compilation `l2levels/geoo/Highland.dat`. |
+New native L2 checkpoints with active fill streams reopen across processes.
+Older checkpoints can still fail if their hash included a process address.
 
-Complete the loose-attachment inventory, full gameplay checks, signed-package
-acceptance and physical-device checks before claiming full coverage.
+The compilation retains `l2levels/geoo/Highland.dat`. This untitled file has
+an entrance and no exit. It cannot run as a playable level.
+
+Winning routes for the fan levels, signed packages and physical-device
+checks remain open.
 
 Show the author's current revision in Fan Levels. Retain identified older
 revisions for compatible saves. Give each pack its own identity and keep its

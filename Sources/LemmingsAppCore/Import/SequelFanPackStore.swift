@@ -17,8 +17,8 @@ public struct SequelFanPackStore: Sendable {
         case folder(title: String, files: [String: Data])
 
         var known: SequelFanSource? {
-            guard case let .file(name, data) = self, (name as NSString).pathExtension.lowercased() == "zip" else { return nil }
-            return SequelFanSource.matching(archive: data)
+            guard case let .file(_, data) = self else { return nil }
+            return SequelFanSource.matching(data: data)
         }
 
         func decode(known: SequelFanSource?) throws -> SequelFanPack {

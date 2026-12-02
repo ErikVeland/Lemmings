@@ -61,7 +61,7 @@ public struct SequelFanPack: Sendable {
             try self.init(title: displayTitle ?? file.deletingPathExtension, files: files,
                           levelTitles: levelTitles, excludedSlots: excludedSlots)
         } else {
-            try self.init(title: file.deletingPathExtension, files: [name: data])
+            try self.init(title: displayTitle ?? file.deletingPathExtension, files: [name: data])
         }
     }
 

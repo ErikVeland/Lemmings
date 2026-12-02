@@ -1364,7 +1364,7 @@
   "An L2 valve or teleporter has no matching object.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:324"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:379"
     ]
   },
   "An alias ${0} section has no FROM field.": {
@@ -8097,7 +8097,7 @@
   "Invalid L2 entrance positions.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:314"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:366"
     ]
   },
   "Invalid L2 explosion animation.": {
@@ -8133,7 +8133,7 @@
   "Invalid L2 interactive object configuration.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:317"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:369"
     ]
   },
   "Invalid L2 overlay symbol.": {
@@ -8375,19 +8375,19 @@
   "Invalid native L2 chain.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:379"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:435"
     ]
   },
   "Invalid native L2 release rate.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:398"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:454"
     ]
   },
   "Invalid native L2 runtime configuration.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:286"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:337"
     ]
   },
   "Invalid or duplicate pack file: {0}": {
@@ -10016,7 +10016,7 @@
       "Sources/LemmingsLocal/main.swift:4434",
       "Sources/LemmingsLocal/main.swift:4474",
       "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:76",
-      "Sources/NxlvKit/SequelFanPack.swift:110"
+      "Sources/NxlvKit/SequelFanPack.swift:113"
     ]
   },
   "Level {0}  {1}": {
@@ -10909,13 +10909,13 @@
   "Missing native L2 Twister mask.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:294"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:345"
     ]
   },
   "Missing native L2 thrown-object graphics.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:291"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:342"
     ]
   },
   "Missing or ambiguous Chronicles construction tile.": {
@@ -11359,7 +11359,7 @@
   "Native terrain masks are required for the selected tribe skills.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:310"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:361"
     ]
   },
   "Need 50 survivors to complete this tribe.": {
@@ -11812,7 +11812,7 @@
   "No entrance in the native L2 level.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:385"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:441"
     ]
   },
   "No established target for this level yet.": {
@@ -12369,7 +12369,7 @@
   "Object type {0} is not yet supported by the native preview.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:356"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:412"
     ]
   },
   "Observe": {
@@ -17241,7 +17241,7 @@
   "Skill {0} is not yet supported by the native preview.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:389"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:445"
     ]
   },
   "Skills": {
@@ -18686,7 +18686,7 @@
   "The Bomber terrain mask is required.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:300"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:351"
     ]
   },
   "The Cast in Order of Appearance:": {
@@ -18916,7 +18916,7 @@
   "The Planter terrain frames are required.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:297"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:348"
     ]
   },
   "The Prophecy": {
@@ -18940,7 +18940,7 @@
   "The Stomper terrain mask is required.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:303"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:354"
     ]
   },
   "The Tame Shift": {
@@ -20557,7 +20557,7 @@
   "This caller has restricted native play to the Classic tribe.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:331"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:387"
     ]
   },
   "This checked route does not need a skill assignment. Watch where the lemmings walk before intervening.": {
@@ -20756,7 +20756,7 @@
   "This level has an exit outside the decoded terrain. Its lower map boundary is not resolved yet.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Runtime.swift:342"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:398"
     ]
   },
   "This level needs NeoLemmix features that are not yet supported: {0}.": {
@@ -21605,7 +21605,7 @@
     "kind": "text",
     "references": [
       "Sources/NxlvKit/Lemmings2Objects.swift:35",
-      "Sources/NxlvKit/Lemmings2Runtime.swift:347"
+      "Sources/NxlvKit/Lemmings2Runtime.swift:403"
     ]
   },
   "Unknown object effect '{0}'.": {

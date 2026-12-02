@@ -895,12 +895,20 @@ public struct L2RunRecovery: Codable, Sendable {
         self.progress = progress; self.inputs = inputs; self.practice = practice
     }
     public static func stateHash(_ game: Lemmings2Runtime, includeConfiguration: Bool = false) throws -> String {
+        try stateHash(game, includeConfiguration: includeConfiguration, encodeFillStreams: true)
+    }
+    private static func stateHash(_ game: Lemmings2Runtime, includeConfiguration: Bool = false,
+                                  encodeFillStreams: Bool) throws -> String {
         var digest = SHA256()
         for child in Mirror(reflecting: game).children {
             guard child.label != "soundEvents", includeConfiguration || child.label != "configuration" else { continue }
             if child.label == "bonusSkillSlot", game.bonusSkillSlot == nil { continue }
             digest.update(data: Data((child.label ?? "").utf8))
-            digest.update(data: try RecoveryValueEncoding.data(child.value))
+            if encodeFillStreams, child.label == "fillStreams", let state = game.fillCheckpointState {
+                digest.update(data: state)
+            } else {
+                digest.update(data: try RecoveryValueEncoding.data(child.value))
+            }
         }
         return digest.finalize().map { String(format: "%02x", $0) }.joined()
     }
@@ -945,8 +953,13 @@ public struct L2RunRecovery: Codable, Sendable {
                 beforeNukeCount = index
             }
         }
-        guard game.tick == checkpoint.tick, !game.isComplete,
-            try Self.stateHash(game) == checkpoint.stateHash else { throw RunRecoveryError.invalid }
+        guard game.tick == checkpoint.tick, !game.isComplete else { throw RunRecoveryError.invalid }
+        if try Self.stateHash(game) != checkpoint.stateHash {
+            guard game.fillCheckpointState != nil,
+                  try Self.stateHash(game, encodeFillStreams: false) == checkpoint.stateHash else {
+                throw RunRecoveryError.invalid
+            }
+        }
         _ = game.drainSoundEvents()
         return (game, beforeNuke, beforeNukeCount)
     }

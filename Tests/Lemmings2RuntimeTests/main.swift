@@ -1180,6 +1180,65 @@ func testFillSkills() throws {
     print("PASS distinct fill, sand and glue rules, emission limits and settling")
 }
 
+func testAutoFillers() throws {
+    let base = try fixture().configuration
+    func filler(id: Int, x: Int) -> Lemmings2InteractiveObject {
+        .init(id: id, kind: .autoFiller, triggers: [], frameCount: 1, initiallyActive: true,
+              destinationX: x, destinationY: 34)
+    }
+    let source = filler(id: 2, x: 35)
+    func level(objects: [Lemmings2InteractiveObject], solid: [Bool],
+               firstRelease: Int = 35) throws -> Lemmings2Runtime {
+        try .init(configuration: .init(width: base.width, height: base.height,
+            pixels: solid.map { $0 ? 6 : 0 }, solid: solid, palette: base.palette,
+            entrance: base.entrance, exits: base.exits, skills: [.filler], supplies: [1],
+            total: 1, timeLimit: base.timeLimit, releaseInterval: base.releaseInterval,
+            terrainMasks: base.terrainMasks, firstReleaseTick: firstRelease, interactiveObjects: objects))
+    }
+
+    var trough = base.solid
+    for y in 48..<60 {
+        trough[y * base.width + source.destinationX - 1] = true
+        trough[y * base.width + source.destinationX + 1] = true
+    }
+    var game = try level(objects: [source], solid: trough)
+    game.step()
+    check(game.fillParticles.count == 2 && game.fillParticles.map(\.y) == [36, 35],
+          "Auto-filler did not emit one falling pair on the first tick")
+    let checkpoint = game
+    for _ in 0..<80 { game.step() }
+    check(game.terrainRevision > 0, "Auto-filler did not alter the terrain")
+    var replay = checkpoint
+    for _ in 0..<80 { replay.step() }
+    check(replay.pixels == game.pixels && replay.terrainRevision == game.terrainRevision,
+          "Auto-filler terrain differed after restoring a runtime snapshot")
+
+    var blocked = base.solid
+    blocked[(source.destinationY - 1) * base.width + source.destinationX] = true
+    var stalled = try level(objects: [source], solid: blocked)
+    for _ in 0..<15 { stalled.step() }
+    check(stalled.fillParticles.isEmpty && stalled.terrainRevision == 0,
+          "A blocked first pair started an auto-filler stream")
+
+    let valve = Lemmings2InteractiveObject(id: 1, kind: .valve,
+        triggers: [.init(x: 20, y: 45, width: 1, height: 15)], frameCount: 1, linkedID: source.id)
+    var switched = try level(objects: [valve, source], solid: base.solid, firstRelease: 1)
+    switched.step()
+    check(switched.lemmings.first?.state == .switchingValve && switched.fillParticles.count == 2,
+          "The valve did not switch off its auto-filler after the first pair")
+    switched.step()
+    check(switched.fillParticles.count == 2 && switched.fillParticles.map(\.y) == [38, 37],
+          "The disabled auto-filler emitted another pair or lost the pair already falling")
+
+    let four = [35, 45, 55, 65].enumerated().map { filler(id: $0.offset, x: $0.element) }
+    var full = try level(objects: four, solid: base.solid)
+    for _ in 0..<46 { full.step() }
+    check(full.lemmings.first?.state == .walking, "Auto-filler capacity test has no walker")
+    check(!full.assign(slot: 0, to: 0) && full.supplies[0] == 1,
+          "A fill skill used a slot already occupied by auto-fillers")
+    print("PASS auto-filler startup, blocked source, terrain, snapshot and shared capacity")
+}
+
 func testAttractor() throws {
     var game = try fixture()
     while game.lemmings.first?.state != .walking { game.step() }
@@ -1929,6 +1988,7 @@ do {
     try testSwimmer()
     try testAttractor()
     try testFillSkills()
+    try testAutoFillers()
     try testBallooner()
     try testPlanter(syntheticMasks())
     try testRockClimber()
