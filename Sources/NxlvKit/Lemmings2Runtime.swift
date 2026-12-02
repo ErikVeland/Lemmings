@@ -309,7 +309,8 @@ public struct Lemmings2Runtime: Sendable {
               !c.skills.contains(.flameThrower) || c.terrainMasks.flame.count == 2 else {
             throw SequelDataError.invalid(L10n.text("Native terrain masks are required for the selected tribe skills."))
         }
-        guard c.entrances.count <= 8, c.entrances.allSatisfy({
+        // Tribes of Steel uses ten hatches in each tribe finale.
+        guard c.entrances.count <= 10, c.entrances.allSatisfy({
             $0.x >= 0 && $0.x < c.width && $0.y >= 0 && $0.y < c.height
         }) else { throw SequelDataError.invalid(L10n.text("Invalid L2 entrance positions.")) }
         guard Set(c.interactiveObjects.map(\.id)).count == c.interactiveObjects.count,

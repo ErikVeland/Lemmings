@@ -53,6 +53,7 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
     public var extraSkillUse: ExtraSkillUse?
     /// Nil only in older saves. An empty context identifies new standalone attempts.
     public var journeyContext: JourneyContext?
+    public var sequelFanPopulation: Int?
 
     public init(
         runID: UUID,
@@ -69,7 +70,8 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
         scope: String? = nil,
         owner: String? = nil,
         extraSkillUse: ExtraSkillUse? = nil,
-        journeyContext: JourneyContext? = .init()
+        journeyContext: JourneyContext? = .init(),
+        sequelFanPopulation: Int? = nil
     ) {
         self.runID = runID
         self.engine = engine
@@ -86,6 +88,7 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
         self.owner = owner
         self.extraSkillUse = extraSkillUse
         self.journeyContext = journeyContext
+        self.sequelFanPopulation = sequelFanPopulation
     }
 
     public func matchesJourney(runID: UUID, position: Int, levelIdentifier: String?) -> Bool {
@@ -124,6 +127,10 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
               journeyContext.map({ context in
                   (context.runID == nil && context.position == nil)
                       || (context.runID != nil && context.position.map { (0..<100_000).contains($0) } == true)
+              }) ?? true,
+              sequelFanPopulation.map({ population in
+                  levelIdentifier.hasPrefix("sequel-fan/") &&
+                  (1...(engine == "lemmings2" ? 60 : 65_535)).contains(population)
               }) ?? true,
               extraSkillUse.map({ $0.attemptID == runID && $0.originalConditions.isValid && $0.conditions != nil }) ?? true else {
             throw MobileCheckpointError.invalid

@@ -302,8 +302,9 @@ extension MobileLibraryViewController {
         // A long list shows its titles without opening every pack.
         let lazy = run != nil || (entries.count > 100 && entries.allSatisfy { $0.title != nil })
         let ports = catalogue.portsRoot, fan = listFanFolders(for: run, catalogue: catalogue)
+        let sequels = catalogue.sequelStore
         openLibrary({
-            MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy, singleRank: singleRank)
+            MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan, sequelStore: sequels), lazy: lazy, singleRank: singleRank)
         }) { [self] opened in
             guard let list = opened as? MobileListLibrary, !list.levels.isEmpty else {
                 if back == .creatorSpotlights { notice = L10n.text("Matching game data unavailable") }
@@ -314,7 +315,7 @@ extension MobileLibraryViewController {
             currentPack = nil
             activeRun = run
             previewLoader = MobileMenuPreviewLoader {
-                MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy, singleRank: singleRank)
+                MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan, sequelStore: sequels), lazy: lazy, singleRank: singleRank)
             }
             selectedIndex = min(position, list.levels.count - 1)
             selectedPreview = nil
@@ -363,7 +364,8 @@ extension MobileLibraryViewController {
             do {
                 let checkpoint = try await checkpointStore.load(owner: owner, scope: scope)
                 guard !Task.isCancelled, profiles.activeID == owner, hotSeat?.scope == scope else { return }
-                let sources = MobileCatalogue(portsRoot: catalogue.portsRoot, fanFolders: listFanFolders(for: run, catalogue: catalogue))
+                let sources = MobileCatalogue(portsRoot: catalogue.portsRoot, fanFolders: listFanFolders(for: run, catalogue: catalogue),
+                                              sequelStore: catalogue.sequelStore)
                 let queue = MobileListLibrary(entries: run.entries, name: run.name, catalogue: sources, lazy: true)
                 let identifier = try queue.checkpointLevelIdentifier(at: run.position)
                 let matching = checkpoint.flatMap {

@@ -269,6 +269,12 @@ their own campaigns. See the [Fresh Journeys design](FreshJourneys.md).
 The 3.0 release also carries the existing promise of reliable play from
 first attempt to campaign completion and return.
 
+Add the known native Lemmings 2 and Lemmings 3 fan levels to the 3.0 scope.
+Find them in Fan Levels, with the native engine and the pack's own progress.
+The [sequel fan inventory](FanLevels.md#lemmings-2-and-3-in-30) covers full
+campaigns, single tribes and standalone levels. Each product follows its
+existing content policy for bundling, downloads and player import.
+
 #### What 2.9 gives us
 
 | Area | Evidence to carry forward | 3.0 work |
@@ -364,6 +370,10 @@ input and hosted-service evidence in [platform parity](PlatformFeatureParity.md)
 - The frozen playable bundle meets the existing full-closure policy. Imports retain
   bounded support claims. No inherited Beta or missing-style gap becomes complete
   through a version-number change.
+- The sequel fan inventory accounts for each known pack and standalone level.
+  Verify native launch, dependency resolution and pack progress through the
+  applicable platform routes. Record unavailable sources and open compatibility
+  checks in the release evidence.
 - Every advertised Apple platform has physical input, accessibility, interruption,
   recovery and sustained-performance evidence for its distributed package. Check
   frame cadence, input response and audio transitions during play and rewind.

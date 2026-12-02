@@ -38,6 +38,7 @@ public struct RunRecovery: Codable, Sendable {
     public var neoLevelID: String? = nil
     public var neoPackName: String? = nil
     public var fan: FanRunRecovery? = nil
+    public var sequelFan: SequelFanRunRecovery? = nil
     /// The Classic engine state at `tick`. A later build restores from it
     /// when its engine no longer replays `events` to the same state, so an
     /// update never strands a saved run.
@@ -110,6 +111,12 @@ public struct RunRecovery: Codable, Sendable {
             guard l2 == nil, l3 == nil, neo == nil, dataSetID == "fan-classic",
                 sourcePath?.hasPrefix("/") == true, levelIndex == fan.index else { throw RunRecoveryError.invalid }
             try fan.validate()
+        }
+        if let sequelFan {
+            guard sequelFan.packID.hasPrefix("fan:sequel-"), sequelFan.packID.utf8.count <= 128,
+                  (0..<SequelFanPack.maximumMembers).contains(sequelFan.levelIndex),
+                  (1...65_535).contains(sequelFan.population),
+                  l2 != nil || l3 != nil, l2?.practice == nil else { throw RunRecoveryError.invalid }
         }
         if let l2 {
             guard neo == nil, l3 == nil, events.isEmpty, sourcePath?.hasPrefix("/") == true,
@@ -964,5 +971,17 @@ public struct L2RunRecovery: Codable, Sendable {
         guard game.tick == tick, !game.isComplete else { throw RunRecoveryError.invalid }
         _ = game.drainSoundEvents()
         return game
+    }
+}
+
+public struct SequelFanRunRecovery: Codable, Sendable {
+    public let packID: String
+    public let levelIndex: Int
+    public let population: Int
+
+    public init(packID: String, levelIndex: Int, population: Int) {
+        self.packID = packID
+        self.levelIndex = levelIndex
+        self.population = population
     }
 }

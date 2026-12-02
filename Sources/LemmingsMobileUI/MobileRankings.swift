@@ -55,13 +55,17 @@ import UIKit
 
 extension MobileLibraryViewController {
     func mobileArcadeLevel(session: any MobileGameSession, summary: MobileLevelSummary, pack: String) -> ArcadeLevel {
+        let fanParts = session.levelIdentifier.split(separator: "/")
+        let sequelFan = fanParts.count == 4 && fanParts[0] == "sequel-fan"
+        let fanPack = sequelFan ? String(fanParts[1]) : nil
+        let fanLevel = sequelFan ? String(fanParts[2]) : nil
         if let tribes = session as? Lemmings2MobileSession {
             let c = tribes.initialRuntime.configuration
             let skills = Dictionary(zip(c.skills, c.supplies).map {
                 (TrolleyCapture.skillKey($0.0.name), $0.1)
             }, uniquingKeysWith: +)
             let levelID = c.isPractice ? "practice-\(session.levelIndex)" : "\(session.levelIndex / 10):\(session.levelIndex % 10)"
-            let conditions = TrolleyConditions(gameID: "lemmings2", packID: "tribes", levelID: levelID,
+            let conditions = TrolleyConditions(gameID: "lemmings2", packID: fanPack ?? "tribes", levelID: fanLevel ?? levelID,
                 levelFingerprint: session.levelFingerprint, rulesetVersion: session.engineFingerprint,
                 physicsMode: session.engineFingerprint, population: c.total, rescueRequirement: 1,
                 startingSkills: skills, timeLimitSeconds: Double(c.timeLimit),
@@ -74,7 +78,7 @@ extension MobileLibraryViewController {
         if let chronicles = session as? Lemmings3MobileSession {
             let c = chronicles.initialRuntime.configuration
             let number = (session.levelIndex / 30) * 100 + 1 + session.levelIndex % 30
-            let conditions = TrolleyConditions(gameID: "lemmings3", packID: "chronicles", levelID: String(number),
+            let conditions = TrolleyConditions(gameID: "lemmings3", packID: fanPack ?? "chronicles", levelID: fanLevel ?? String(number),
                 levelFingerprint: session.levelFingerprint, rulesetVersion: session.engineFingerprint,
                 physicsMode: session.engineFingerprint, population: c.total + c.extras.count, rescueRequirement: 1,
                 startingSkills: [:], timeLimitSeconds: Double(c.timeLimit),

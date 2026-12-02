@@ -59,6 +59,64 @@ New downloads and local imports use the same rules. Unrecognised collections
 remain visible under Fan levels. The shared classification lives in
 `FanLevelOrganisation.swift`, including the explicit aliases for older archives.
 
+## Lemmings 2 and 3 in 3.0
+
+The 3.0 scope includes the known native sequel packs and standalone levels
+from both pages of the [Levels for Other Engines board](https://www.lemmingsforums.net/index.php?board=23.0).
+Use the [forum's pack index](https://www.lemmingsforums.net/index.php?topic=4941.0)
+and both sequel collection threads to find additional releases and revisions.
+
+| Engine | Pack or collection | Archive check on 2 December 2026 |
+| --- | --- | --- |
+| Lemmings 2 | Kieran Millar — [Quest From Kieran 2](https://www.lemmingsforums.net/index.php?topic=3655.0) | 120 level files. |
+| Lemmings 2 | Kieran Millar — [The Lost Tribe](https://www.lemmingsforums.net/index.php?topic=3655.0) | 10 level files in a separate archive. |
+| Lemmings 2 | Kieran Millar — [Fun With Blockers](https://www.lemmingsforums.net/index.php?topic=4113.0) | 10 level files, v2. |
+| Lemmings 2 | Kieran Millar — [Holiday Tribe 2017](https://www.lemmingsforums.net/index.php?topic=3604.0) | 10 level files. |
+| Lemmings 2 | Kieran Millar — [Holiday Tribe 2020](https://www.lemmingsforums.net/index.php?topic=5247.0) | 10 level files, v4. |
+| Lemmings 2 | Kieran Millar — [Lemmings ... In Space!](https://www.lemmingsforums.net/index.php?topic=4135.0) | 10 level files, v2. |
+| Lemmings 2 | Ste Woz Ere — [Tribes of Steel](https://www.lemmingsforums.net/index.php?topic=5664.0) | 120 level files, v13.12. The author lists this as a work in progress. |
+| Lemmings 2 | Chris Hodges — [Lemmings 2 Pack](https://www.lemmingsforums.net/index.php?topic=3261.0) | 33 level files in the PC archive. |
+| Lemmings 2 | [Custom levels thread](https://www.lemmingsforums.net/index.php?topic=990.0) | 81 level files in the 2013 compilation, including revisions. Inventory later posts and attachments separately. |
+| Lemmings 3 | Kieran Millar — [Quest From Kieran 3](https://www.lemmingsforums.net/index.php?topic=4072.0) | 90 fan levels with referenced object data. Seven extra slots and their object files match the stock game byte for byte. |
+| Lemmings 3 | Clam — [Clam Spammer's Egyptian Tribe](https://www.lemmingsforums.net/index.php?topic=897.0) | 30 level files with object data. The archive puts them in a subfolder. See the [Chronicles collection thread](https://www.lemmingsforums.net/index.php?topic=966.0) for source context. |
+
+The Swift decoders read 531 level files across the 11 archives. The imported
+catalogue contains 524 entries after it omits seven stock L3 slots from the
+exact Quest From Kieran 3 archive. The count includes historical L2 revisions.
+
+Fan Levels offers **Find sequel packs** and **Import fan pack**. The source list
+links to the author posts. Mac and iOS accept ZIPs, loose DAT files and folders.
+On Apple TV, the existing transfer page accepts a ZIP or loose DAT file and can
+open the author post on a companion device. The app reads installed sequel
+assets and keeps each imported revision available offline.
+
+Offscreen tests installed, rendered, stepped and reopened a level from each
+archive. A full scan constructed 515 of 524 native runtimes. All 120 L3 fan
+entries and all 12 ten-entrance Tribes of Steel finales passed construction.
+
+| Open L2 case | Archive members |
+| --- | --- |
+| Type 15 auto-filler needs source-backed simulation and replay coverage. | Chris Hodges `LEVEL092.DAT`, `LEVEL094.DAT`, `LEVEL095.DAT`. Compilation `what_a_twist.DAT`, `tick1.dat`, `tick1_v2.dat`, `tick2.dat`, `tick2_v2.dat`. |
+| The untitled Highland file has an entrance and no exit. Confirm its intended role. | Compilation `l2levels/geoo/Highland.dat`. |
+
+Complete the loose-attachment inventory, full gameplay checks, signed-package
+acceptance and physical-device checks before claiming full coverage.
+
+Show the author's current revision in Fan Levels. Retain identified older
+revisions for compatible saves. Give each pack its own identity and keep its
+authored order, tribe and population rules. Standalone puzzles keep their
+source credit and use their own records. Distinct levels can share a DOS
+filename. Only merge byte-identical records after checking all dependencies.
+Include L3 object data and required asset revisions in checkpoint compatibility.
+
+Reuse the installed sequel assets and keep the original campaigns intact.
+Use the same fan library on Mac, iPhone, iPad, Duo and Apple TV. For each
+product, apply its existing policy to bundling and in-app distribution.
+A player can use the author's source and import a supported archive where
+the product's policy calls for local import. See the
+[3.0 implementation plan](3.0ImplementationPlan.md#9-finish-the-wider-library-and-optional-replayability)
+and [acceptance register](ReleaseReadiness/3.0/README.md#acceptance-matrix).
+
 ## Alternate artwork
 
 Macintosh and Amiga modes use release artwork for pieces that match the stock

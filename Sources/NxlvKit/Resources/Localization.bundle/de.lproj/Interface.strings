@@ -423,6 +423,7 @@
 "Cannot create sequel artwork." = "Artwork für das Sequel kann nicht erstellt werden.";
 "Cannot delete player" = "Spieler kann nicht gelöscht werden";
 "Cannot discard saved run" = "Gespeicherter Lauf kann nicht verworfen werden";
+"Cannot import fan pack" = "Fanpaket kann nicht importiert werden";
 "Cannot open Lemmings 2" = "Lemmings 2 kann nicht geöffnet werden";
 "Cannot open Lemmings 3" = "Lemmings 3 kann nicht geöffnet werden";
 "Cannot open {0}: {1}" = "{0} kann nicht geöffnet werden: {1}";
@@ -966,6 +967,7 @@
 "Find a better way" = "Finde einen besseren Weg";
 "Find a command by key, action or category." = "Suche einen Befehl nach Taste, Aktion oder Kategorie.";
 "Find a key or command, e.g. rewind, Shift, builder" = "Suche eine Taste oder einen Befehl, z. B. Zurückspulen, Umschalt oder Baumeister";
+"Find sequel packs" = "Fanpakete für die Fortsetzungen suchen";
 "Finds the view reliable." = "Findet die Aussicht verlässlich.";
 "Finds this knowledge quietly sustaining." = "Findet in diesem Wissen stillen Halt.";
 "Finish a level to see each goal and your progress." = "Schließe ein Level ab, um alle Ziele und deinen Fortschritt zu sehen.";
@@ -1174,10 +1176,14 @@
 "Import" = "Importieren";
 "Import Lemmings 2 data" = "Lemmings-2-Daten importieren";
 "Import NeoLemmix data" = "NeoLemmix-Daten importieren";
+"Import fan pack" = "Fanpaket importieren";
 "Import files" = "Dateien importieren";
+"Import one game's levels at a time." = "Importiere jeweils nur Level eines Spiels.";
 "Import owned games" = "Eigene Spiele importieren";
 "Import the resource folder again." = "Importiere den Ressourcenordner erneut.";
+"Import this fan pack to resume." = "Importiere dieses Fanpaket, um weiterzuspielen.";
 "Import your own Classic files to use original artwork." = "Importiere deine eigenen Classic-Dateien, um die Originalgrafik zu verwenden.";
+"Import your {0} game data first." = "Importiere zuerst deine Spieldaten für {0}.";
 "Import {0}" = "{0} importieren";
 "Import {0} data" = "{0}-Daten importieren";
 "Imported" = "Importiert";
@@ -1281,6 +1287,7 @@
 "Invalid native L2 chain." = "Ungültige native L2-Kette.";
 "Invalid native L2 release rate." = "Ungültige native L2-Auslassrate.";
 "Invalid native L2 runtime configuration." = "Ungültige native L2-Laufzeitkonfiguration.";
+"Invalid or duplicate pack file: {0}" = "Ungültige oder doppelte Paketdatei: {0}";
 "Invalid or mismatched L2 campaign result." = "Ungültiges oder nicht passendes L2-Kampagnenergebnis.";
 "Invalid quantity '{0}' for {1}." = "Ungültige Menge „{0}“ für {1}.";
 "Invalid sequel artwork frame." = "Ungültiger Grafikframe des Sequels.";
@@ -1666,6 +1673,7 @@
 "Missing native L2 Twister mask." = "Native L2-Twistermaske fehlt.";
 "Missing native L2 thrown-object graphics." = "Native L2-Grafik für geworfene Objekte fehlt.";
 "Missing or ambiguous Chronicles construction tile." = "Chronicles-Baukachel fehlt oder ist nicht eindeutig.";
+"Missing or invalid object files: {0}" = "Fehlende oder ungültige Objektdateien: {0}";
 "Missing style data: {0}" = "Stildaten fehlen: {0}";
 "Missing {0} dependency '{1}'." = "Abhängigkeit „{1}“ für {0} fehlt.";
 "Mobile data is unavailable. Check cellular access for this app or try Wi-Fi." = "Mobile Daten sind nicht verfügbar. Prüfe, ob diese App mobile Daten nutzen darf, oder versuche es über WLAN.";
@@ -1791,6 +1799,7 @@
 "No Exit? Watch Me" = "Kein Ausgang? Pass auf!";
 "No L2 lemming animations found." = "Keine L2-Lemming-Animationen gefunden.";
 "No Lemming left behind" = "Kein Lemming bleibt zurück";
+"No Lemmings 2 or Lemmings 3 levels found." = "Keine Level für Lemmings 2 oder Lemmings 3 gefunden.";
 "No Lemmings data found. {0}" = "Keine Lemmings-Daten gefunden. {0}";
 "No NeoLemmix packs were found in that folder." = "In diesem Ordner wurden keine NeoLemmix-Pakete gefunden.";
 "No Superzoom uses. Earn one for every 3 no-Rewind three-star levels." = "Keine Superzooms verfügbar. Verdiene einen für jeweils 3 Drei-Sterne-Level ohne Zurückspulen.";
@@ -2002,6 +2011,7 @@
 "PROGRAMMERS" = "PROGRAMMIERER";
 "PROJECT SUPERVISOR" = "PROJEKTLEITER";
 "PSYGNOSIS  PRESENTS" = "PSYGNOSIS  PRÄSENTIERT";
+"Pack source" = "Quelle des Pakets";
 "Packs" = "Pakete";
 "Pan" = "Verschieben";
 "Pan the level" = "Level verschieben";
@@ -2548,6 +2558,7 @@
 "Selection effect" = "Auswahlmarkierung";
 "Sequel artwork" = "Sequel-Grafik";
 "Sequel artwork requires binary transparency." = "Sequel-Grafik benötigt binäre Transparenz.";
+"Sequel fan packs" = "Fanpakete für die Fortsetzungen";
 "Sequel reconstruction exceeds the image limit." = "Die Sequel-Rekonstruktion überschreitet das Bildlimit.";
 "Sequence not started" = "Die Abfolge wurde nicht begonnen";
 "Session not changed" = "Sitzung nicht geändert";
@@ -3181,6 +3192,7 @@
 "This level does not support this skill." = "Dieses Level unterstützt diese Fähigkeit nicht.";
 "This level has an exit outside the decoded terrain. Its lower map boundary is not resolved yet." = "Dieses Level hat einen Ausgang außerhalb des decodierten Geländes. Die untere Kartengrenze ist noch nicht bestimmt.";
 "This level needs NeoLemmix features that are not yet supported: {0}." = "Dieses Level benötigt noch nicht unterstützte NeoLemmix-Funktionen: {0}.";
+"This level pack exceeds the import limit." = "Dieses Levelpaket überschreitet das Importlimit.";
 "This level uses community styles. Choose Add NeoLemmix Packs and select a NeoLemmix folder with its styles." = "Dieses Level verwendet Community-Stile. Wähle „NeoLemmix-Pakete hinzufügen“ und dann einen NeoLemmix-Ordner mit den zugehörigen Stilen.";
 "This library needs a newer app or exceeds its limits." = "Diese Bibliothek benötigt eine neuere App oder überschreitet ihre Grenzwerte.";
 "This pack has no playable levels." = "Dieses Paket enthält keine spielbaren Level.";
@@ -3509,6 +3521,7 @@
 "engine refused to queue {0} for lemming {1} at tick {2}" = "Engine hat abgelehnt, {0} für Lemming {1} bei Takt {2} einzureihen";
 "expected one compressed section, found {0}" = "Ein komprimierter Abschnitt erwartet, gefunden wurden {0}";
 "explosion mask" = "Explosionsmaske";
+"fan pack" = "Fanpaket";
 "figure number." = "Figurennummer.";
 "final state differs {0}" = "Endzustand weicht ab: {0}";
 "for many seasons on an ark to" = "viele Jahreszeiten lang auf einer Arche, um";

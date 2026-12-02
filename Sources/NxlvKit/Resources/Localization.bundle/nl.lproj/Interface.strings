@@ -423,6 +423,7 @@
 "Cannot create sequel artwork." = "Artwork voor het vervolg kan niet worden gemaakt.";
 "Cannot delete player" = "Speler kan niet worden verwijderd";
 "Cannot discard saved run" = "Opgeslagen spel kan niet worden gewist";
+"Cannot import fan pack" = "Fanpakket kan niet worden geïmporteerd";
 "Cannot open Lemmings 2" = "Lemmings 2 kan niet worden geopend";
 "Cannot open Lemmings 3" = "Lemmings 3 kan niet worden geopend";
 "Cannot open {0}: {1}" = "Kan {0} niet openen: {1}";
@@ -966,6 +967,7 @@
 "Find a better way" = "Vind een betere manier";
 "Find a command by key, action or category." = "Zoek een opdracht op toets, actie of categorie.";
 "Find a key or command, e.g. rewind, Shift, builder" = "Zoek een toets of opdracht, zoals terugspoelen, Shift of bouwer";
+"Find sequel packs" = "Zoek pakketten voor de vervolggames";
 "Finds the view reliable." = "Vindt het uitzicht betrouwbaar.";
 "Finds this knowledge quietly sustaining." = "Put stille troost uit die wetenschap.";
 "Finish a level to see each goal and your progress." = "Voltooi een level om alle doelen en je voortgang te zien.";
@@ -1174,10 +1176,14 @@
 "Import" = "Importeren";
 "Import Lemmings 2 data" = "Lemmings 2-gegevens importeren";
 "Import NeoLemmix data" = "NeoLemmix-gegevens importeren";
+"Import fan pack" = "Importeer fanpakket";
 "Import files" = "Bestanden importeren";
+"Import one game's levels at a time." = "Importeer levels van één spel tegelijk.";
 "Import owned games" = "Eigen spellen importeren";
 "Import the resource folder again." = "Importeer de map met spelbestanden opnieuw.";
+"Import this fan pack to resume." = "Importeer dit fanpakket om verder te spelen.";
 "Import your own Classic files to use original artwork." = "Importeer je eigen Classic-bestanden om de oorspronkelijke afbeeldingen te gebruiken.";
+"Import your {0} game data first." = "Importeer eerst je spelgegevens voor {0}.";
 "Import {0}" = "{0} importeren";
 "Import {0} data" = "Gegevens van {0} importeren";
 "Imported" = "Geïmporteerd";
@@ -1281,6 +1287,7 @@
 "Invalid native L2 chain." = "Ongeldige native L2-keten.";
 "Invalid native L2 release rate." = "Ongeldige native L2-uitstroomsnelheid.";
 "Invalid native L2 runtime configuration." = "Ongeldige configuratie voor de native L2-runtime.";
+"Invalid or duplicate pack file: {0}" = "Ongeldig of dubbel pakketbestand: {0}";
 "Invalid or mismatched L2 campaign result." = "Ongeldig L2-campagneresultaat of resultaat komt niet overeen.";
 "Invalid quantity '{0}' for {1}." = "Ongeldig aantal '{0}' voor {1}.";
 "Invalid sequel artwork frame." = "Ongeldig afbeeldingsframe van het vervolg.";
@@ -1666,6 +1673,7 @@
 "Missing native L2 Twister mask." = "Het native L2-twistermasker ontbreekt.";
 "Missing native L2 thrown-object graphics." = "De native L2-afbeeldingen van gegooide objecten ontbreken.";
 "Missing or ambiguous Chronicles construction tile." = "De constructietegel van Chronicles ontbreekt of is niet eenduidig.";
+"Missing or invalid object files: {0}" = "Ontbrekende of ongeldige objectbestanden: {0}";
 "Missing style data: {0}" = "Stijlgegevens ontbreken: {0}";
 "Missing {0} dependency '{1}'." = "Afhankelijkheid {0} '{1}' ontbreekt.";
 "Mobile data is unavailable. Check cellular access for this app or try Wi-Fi." = "Mobiele data is niet beschikbaar. Controleer of deze app mobiele data mag gebruiken of probeer wifi.";
@@ -1791,6 +1799,7 @@
 "No Exit? Watch Me" = "Geen uitgang? Let maar op";
 "No L2 lemming animations found." = "Geen L2-lemminganimaties gevonden.";
 "No Lemming left behind" = "Geen enkele lemming achtergelaten";
+"No Lemmings 2 or Lemmings 3 levels found." = "Geen levels voor Lemmings 2 of Lemmings 3 gevonden.";
 "No Lemmings data found. {0}" = "Geen Lemmings-gegevens gevonden. {0}";
 "No NeoLemmix packs were found in that folder." = "Geen NeoLemmix-pakketten gevonden in die map.";
 "No Superzoom uses. Earn one for every 3 no-Rewind three-star levels." = "Geen Superzoom-gebruik. Verdien er één voor elke 3 levels met drie sterren zonder terug te spoelen.";
@@ -2002,6 +2011,7 @@
 "PROGRAMMERS" = "PROGRAMMEURS";
 "PROJECT SUPERVISOR" = "PROJECTLEIDER";
 "PSYGNOSIS  PRESENTS" = "PSYGNOSIS  PRESENTEERT";
+"Pack source" = "Bron van het pakket";
 "Packs" = "Pakketten";
 "Pan" = "Verschuiven";
 "Pan the level" = "Over het niveau pannen";
@@ -2548,6 +2558,7 @@
 "Selection effect" = "Selectie-effect";
 "Sequel artwork" = "Vervolgafbeeldingen";
 "Sequel artwork requires binary transparency." = "Voor vervolgafbeeldingen is binaire transparantie vereist.";
+"Sequel fan packs" = "Fanpakketten voor de vervolggames";
 "Sequel reconstruction exceeds the image limit." = "De reconstructie van de vervolgafbeelding overschrijdt de afbeeldingslimiet.";
 "Sequence not started" = "Reeks niet begonnen";
 "Session not changed" = "Sessie niet gewijzigd";
@@ -3181,6 +3192,7 @@
 "This level does not support this skill." = "Dit level ondersteunt deze vaardigheid niet.";
 "This level has an exit outside the decoded terrain. Its lower map boundary is not resolved yet." = "Dit level heeft een uitgang buiten het gedecodeerde terrein. De ondergrens van de kaart is nog niet bepaald.";
 "This level needs NeoLemmix features that are not yet supported: {0}." = "Dit level vereist NeoLemmix-functies die nog niet worden ondersteund: {0}.";
+"This level pack exceeds the import limit." = "Dit levelpakket overschrijdt de importlimiet.";
 "This level uses community styles. Choose Add NeoLemmix Packs and select a NeoLemmix folder with its styles." = "Dit level gebruikt communitystijlen. Kies NeoLemmix-pakketten toevoegen en selecteer een NeoLemmix-map met de bijbehorende stijlen.";
 "This library needs a newer app or exceeds its limits." = "Voor deze bibliotheek is een nieuwere app nodig of ze overschrijdt de limieten.";
 "This pack has no playable levels." = "Dit pakket bevat geen speelbare levels.";
@@ -3509,6 +3521,7 @@
 "engine refused to queue {0} for lemming {1} at tick {2}" = "engine weigerde {0} voor lemming {1} in tick {2} in de wachtrij te plaatsen";
 "expected one compressed section, found {0}" = "één gecomprimeerde sectie verwacht; {0} gevonden";
 "explosion mask" = "explosiemasker";
+"fan pack" = "fanpakket";
 "figure number." = "figuurnummer.";
 "final state differs {0}" = "eindstatus wijkt af {0}";
 "for many seasons on an ark to" = "vele seizoenen lang op een ark om";

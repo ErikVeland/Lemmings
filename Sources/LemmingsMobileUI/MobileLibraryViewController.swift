@@ -24,7 +24,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     required init?(coder: NSCoder) { nil }
 
     enum Route: Equatable {
-        case home, play, support, family(MobileFamily), fanGroup([String]), levelCatalogue, levels, settings, settingsGroup(MobileSettingsGroup), language, controllerMappings, playInsights, soundtrack, data
+        case home, play, support, family(MobileFamily), fanGroup([String]), sequelFanSources, levelCatalogue, levels, settings, settingsGroup(MobileSettingsGroup), language, controllerMappings, playInsights, soundtrack, data
         case firstPlayer, whatsNew, effectsWelcome, telemetryConsent, insightsToken, insightsClear, familiarNames
         case about, aboutForums, developerTip
         case levelDetails
@@ -243,6 +243,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var searchQuery = ""
     let searchField = UITextField()
     private var fanUpdateStatus = ""
+    #if os(iOS)
+    private weak var sequelFanPicker: UIDocumentPickerViewController?
+    #endif
     private var fanUpdating = false
     var pendingCheckpoint: MobileCheckpointEnvelope?
     var selectedIndex = 0
@@ -1149,6 +1152,14 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = .init(title: family.title, subtitle: subtitle,
                                 rows: rows, footer: [.init("home", L10n.text("Back"))])
             canvas.preview = nil
+        case .sequelFanSources:
+            let rows = SequelFanSource.catalogue.enumerated().map { index, source in
+                GameFrontEnd.Action("sequelFan.source.\(index)", [source.title, source.creator]
+                    .compactMap { $0 }.joined(separator: " · "))
+            }
+            canvas.page = .init(title: L10n.text("Sequel fan packs"), rows: rows,
+                footer: [.init("sequelFan.back", L10n.text("Back"))])
+            canvas.preview = nil
         case .levelCatalogue:
             canvas.page = levelCataloguePage(subtitle: subtitle); canvas.preview = nil
         case .levels:
@@ -1544,6 +1555,13 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 navigate(path.count > 1 ? .fanGroup(Array(path.dropLast())) : .family(.fan))
             }
         case "fanUpdate": checkForFanPacks()
+        case "sequelFan.import": chooseSequelFanPack()
+        case "sequelFan.sources": navigate(.sequelFanSources)
+        case "sequelFan.back": navigate(.family(.fan))
+        case "sequelFan.packSource":
+            if let currentPack, case let .sequelFan(listing) = currentPack.source, let url = listing.sourcePage {
+                openSequelFanSource(url)
+            }
         case "search":
             if searchField.isFirstResponder { searchField.resignFirstResponder() } else { searchField.becomeFirstResponder() }
             rebuild()
@@ -1651,11 +1669,14 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 else { libraries.download(pack) }
                 rebuild()
             } else if id.hasPrefix("family."), let family = MobileFamily(rawValue: String(id.dropFirst(7))) {
-                if catalogue?.packs(in: family).isEmpty == true {
+                if family != .fan, catalogue?.packs(in: family).isEmpty == true {
                     showMissingGameData(for: id)
                 } else {
                     openFamily(family)
                 }
+            } else if id.hasPrefix("sequelFan.source."), let index = Int(id.dropFirst(17)),
+                      SequelFanSource.catalogue.indices.contains(index) {
+                openSequelFanSource(SequelFanSource.catalogue[index].page)
             } else if id.hasPrefix("fanGroup.") {
                 let path: [String]
                 if case let .fanGroup(current) = route { path = current } else { path = [] }
@@ -1739,7 +1760,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         let details = Dictionary(packs.map { ($0.id, ($0.levelCount.map { "  \($0)" } ?? "") + solvedMark($0)) }, uniquingKeysWith: { first, _ in first })
         return FanLevelLibraryArt.page(root: fanLibraryRoot(), path: path, query: searchQuery,
             editing: searchField.isFirstResponder, status: subtitle.isEmpty ? fanUpdateStatus : subtitle,
-            updating: fanUpdating, packDetails: details)
+            updating: fanUpdating, packDetails: details, supportsSequelImport: true)
     }
 
     func showMissingGameData(for action: String) {
@@ -1758,10 +1779,14 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     private func openFamily(_ family: MobileFamily) {
+        if family == .fan {
+            searchQuery = ""; searchField.text = ""
+            navigate(.family(.fan))
+            return
+        }
         guard let catalogue else { return }
         let packs = catalogue.packs(in: family)
-        if family == .fan { searchQuery = ""; searchField.text = ""; navigate(.family(.fan)) }
-        else if packs.count == 1, let pack = packs.first { openPack(pack, back: .home) }
+        if packs.count == 1, let pack = packs.first { openPack(pack, back: .home) }
         else { navigate(.family(family)) }
     }
 
@@ -1769,13 +1794,18 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     func openPack(_ pack: MobileContentPack, back: Route, checkpoint: MobileCheckpointEnvelope? = nil,
                   play index: Int? = nil, browse browseIndex: Int? = nil) {
         guard let catalogue else { return }
-        let ports = catalogue.portsRoot, fan = catalogue.fanFolders
-        openLibrary({ try MobileCatalogue(portsRoot: ports, fanFolders: fan).library(for: pack) }) { [self] loaded in
+        let ports = catalogue.portsRoot, fan = catalogue.fanFolders, sequel = catalogue.sequelStore
+        let progressStorage = learningStorage
+        let load: @Sendable () throws -> any MobileGameLibrary = {
+            try MobileCatalogue(portsRoot: ports, fanFolders: fan, sequelStore: sequel)
+                .library(for: pack, sequelStorage: progressStorage)
+        }
+        openLibrary({ try load() }) { [self] loaded in
             guard let loaded else { navigate(.data); return }
             library = loaded
             activeRun = nil
             currentPack = pack
-            previewLoader = MobileMenuPreviewLoader { try MobileCatalogue(portsRoot: ports, fanFolders: fan).library(for: pack) }
+            previewLoader = MobileMenuPreviewLoader { try load() }
             selectedIndex = 0; selectedPreview = nil; browserShown = false
             if pack.family == .fan, checkpoint == nil, index == nil, browseIndex == nil {
                 openLevelCatalogue(back: back)
@@ -2051,6 +2081,63 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         #endif
     }
 
+    private func openSequelFanSource(_ source: URL) {
+        #if os(tvOS)
+        chooseSequelFanPack(source: source)
+        #else
+        UIApplication.shared.open(source)
+        #endif
+    }
+
+    private func chooseSequelFanPack(source: URL? = nil) {
+        guard !loading, game == nil else { return }
+        #if os(tvOS)
+        MobileTVFileTransfer.importFiles(from: self, directory: false, name: L10n.text("fan pack"),
+                                        maximumBytes: Int64(SequelFanPack.maximumSourceBytes), maximumEntries: 1,
+                                        sourcePage: source) { [weak self] source in
+            self?.installSequelFanPack(source)
+        }
+        #else
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.zip, .folder, UTType(filenameExtension: "dat") ?? .data],
+                                                     asCopy: false)
+        sequelFanPicker = picker
+        picker.delegate = self; picker.allowsMultipleSelection = false
+        present(picker, animated: true)
+        #endif
+    }
+
+    private func installSequelFanPack(_ source: URL) {
+        loading = true
+        rebuild()
+        let scoped = source.startAccessingSecurityScopedResource()
+        let packs = catalogue?.sequelStore ?? SequelFanPackStore.standard()
+        Task {
+            defer {
+                if scoped { source.stopAccessingSecurityScopedResource() }
+                #if os(tvOS)
+                MobileTVFileTransfer.removeImportedFiles(source)
+                #endif
+            }
+            let result = await Task.detached(priority: .userInitiated) {
+                Result { try packs.install(from: source) }
+            }.value
+            loading = false
+            switch result {
+            case let .success(listing):
+                let support = FileManager.default.urls(for: MobileStorage.localDirectory, in: .userDomainMask).first
+                if catalogue?.sequelStore == nil {
+                    catalogue = await MobileCatalogueLoader().load(resources: GameResources.resourceURL, support: support, sequelStore: packs)
+                }
+                notice = ""
+                if let pack = catalogue?.pack(id: listing.id) { openPack(pack, back: .family(.fan)) }
+                else { rebuild() }
+            case let .failure(error):
+                notice = error.localizedDescription
+                rebuild()
+            }
+        }
+    }
+
     private func chooseResourceData() {
         guard !loading, game == nil else { return }
         importingResources = true
@@ -2069,7 +2156,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     #if os(iOS)
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let source = urls.first else { return }
-        receiveGameData(source)
+        if controller === sequelFanPicker { installSequelFanPack(source) }
+        else { receiveGameData(source) }
     }
     #endif
     func receiveGameData(_ source: URL) {
@@ -2172,7 +2260,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 MobileWidgetResources.publish()
                 let support = try? FileManager.default.url(for: MobileStorage.localDirectory, in: .userDomainMask,
                                                            appropriateFor: nil, create: false)
-                catalogue = await MobileCatalogueLoader().load(resources: GameResources.resourceURL, support: support)
+                catalogue = await MobileCatalogueLoader().load(resources: GameResources.resourceURL, support: support,
+                sequelStore: .standard())
                 if isImportingGameAssets { loadingIntro.stop(restoreMenuMusic: false) }
                 library = nil; currentPack = nil; activeRun = nil
                 previewLoader = nil; selectedPreview = nil; selectedIndex = 0
@@ -2226,6 +2315,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 return
             }
         }
+        if checkpoint.levelIdentifier.hasPrefix("sequel-fan/") {
+            if let pack = catalogue?.pack(forLevelIdentifier: checkpoint.levelIdentifier) {
+                openPack(pack, back: .family(.fan), checkpoint: checkpoint)
+            } else { notice = L10n.text("Import this fan pack to resume."); rebuild() }
+            return
+        }
         if checkpoint.engine == "lemmings2" {
             openLemmings2(at: checkpoint.levelIndex, checkpoint: checkpoint)
             return
@@ -2255,6 +2350,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             return
         }
         if checkpointResumesLearningRun(checkpoint) { openLearningRun(); return }
+        if checkpoint.levelIdentifier.hasPrefix("sequel-fan/") {
+            if let pack = catalogue?.pack(forLevelIdentifier: checkpoint.levelIdentifier) {
+                openPack(pack, back: .family(.fan), browse: checkpoint.levelIndex)
+            } else { notice = L10n.text("Import this fan pack to resume."); rebuild() }
+            return
+        }
         switch checkpoint.engine {
         case "lemmings2": openLemmings2(at: checkpoint.levelIndex)
         case "lemmings3": openLemmings3(at: checkpoint.levelIndex)
@@ -2521,6 +2622,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             next.onRecordCompletion = { [weak self, weak session = content.session] snapshot in
                 guard let self, let session else { return ([], L10n.text("Records are not available.")) }
                 if snapshot.didWin {
+                    if let fan = library as? SequelFanMobileLibrary, !inRun {
+                        do { try fan.record(session, at: index) }
+                        catch { return ([], error.localizedDescription) }
+                    }
                     let origin: (ClassicFanMobileLibrary, Int)?
                     if let fan = library as? ClassicFanMobileLibrary { origin = (fan, index) }
                     else if let list = library as? MobileFavouritesLibrary, let source = list.resolvedOrigin(of: index),
@@ -2662,6 +2767,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                         else if try self.advanceLearningRun() { self.startLevel(index + 1, checkpoint: nil) }
                     } catch { next.showPreparationError(error.localizedDescription) }
                 case .next:
+                    if let fan = library as? SequelFanMobileLibrary, !inRun {
+                        if let following = fan.nextLevel(after: index) { self.startLevel(following, checkpoint: nil) }
+                        else { next.onExit?(.library) }
+                        return
+                    }
                     if isEasy, let run = self.learning.run,
                        !EasyPuzzleCatalogue.canContinue(run, wins: self.learning.progress.completed) {
                         next.onExit?(.doneEasyPuzzles)

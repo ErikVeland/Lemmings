@@ -1,4 +1,5 @@
 #if os(iOS) || os(tvOS)
+import LemmingsAppCore
 import LemmingsGameArt
 import LemmingsMobileCore
 import NxlvKit
@@ -26,10 +27,14 @@ extension MobileLibraryViewController {
     func levelCataloguePage(subtitle: String) -> GameFrontEnd.Page {
         let neo = library as? NeoLemmixMobileLibrary
         let packs = neo?.cataloguePacks ?? [library?.levels ?? []]
-        let unavailable = neo?.unavailableIndices ?? []
-        return CatalogueLevelArt.page(title: currentPack?.title ?? library?.displayName ?? L10n.text("Levels"),
+        let unavailable = neo?.unavailableIndices ?? (library as? SequelFanMobileLibrary)?.unavailableIndices ?? []
+        var page = CatalogueLevelArt.page(title: currentPack?.title ?? library?.displayName ?? L10n.text("Levels"),
             packs: packs, cleared: solved, unavailable: unavailable, query: catalogueQuery, filter: catalogueFilter,
             editing: searchField.isFirstResponder, pageIndex: cataloguePageIndex, status: subtitle)
+        if let currentPack, case let .sequelFan(listing) = currentPack.source, listing.sourcePage != nil {
+            page.listTools.append(.init("sequelFan.packSource", L10n.text("Pack source")))
+        }
+        return page
     }
 
     func handleLevelCatalogue(_ id: String) -> Bool {

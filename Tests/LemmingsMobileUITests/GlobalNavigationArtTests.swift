@@ -6,6 +6,30 @@ import LemmingsGameArt
 import NxlvKit
 
 struct GlobalNavigationArtTests {
+    @Test(arguments: [false, true])
+    func sequelPackActionsRenderAndRemainReachable(installed: Bool) throws {
+        let packs: [FanLevelOrganisation.Pack] = installed
+            ? [.init(id: "fan:sequel-quest", title: "Quest From Kieran 2")] : []
+        let root = FanLevelOrganisation.library(packs)
+        let page = FanLevelLibraryArt.page(root: root, path: [], supportsSequelImport: true)
+        for width: CGFloat in [280, 390, 760, 834, 1920] {
+            let scale: CGFloat = width == 1920 ? 2 : 1
+            let layout = GameListToolsArt.layout(width: width, actions: page.listTools, scale: scale)
+            let bounds = CGRect(origin: .zero, size: layout.size)
+            let context = try #require(CGContext(data: nil, width: Int(width), height: Int(layout.size.height),
+                bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            for id in ["sequelFan.import", "sequelFan.sources"] {
+                let target = try #require(layout.targets.first { $0.action.id == id })
+                #expect(bounds.contains(target.frame))
+                #expect(layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == id)
+                #expect(layout.targets.allSatisfy { $0.action.id == id || !$0.frame.intersects(target.frame) })
+                GameListToolsArt.draw(layout, typography: nil, highlighted: id, scale: scale, in: context)
+                #expect(context.makeImage() != nil)
+            }
+        }
+    }
+
     @Test func fanEntriesNeverContainListToolsAndNavigationFitsEveryViewport() throws {
         let packs = (0..<6001).map { FanLevelOrganisation.Pack(id: "pack\($0)", title: "Collection \($0)") }
         let root = FanLevelOrganisation.library(packs)

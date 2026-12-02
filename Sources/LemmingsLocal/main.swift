@@ -6,6 +6,7 @@ import LemmingsAudio
 import LemmingsGameArt
 import LemmingsMobileCore
 import WidgetKit
+import UniformTypeIdentifiers
 import NxlvKit
 #if !ULTIMATE_LEMMIX_STORE
 import Sparkle
@@ -578,6 +579,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
       // the saved inputs or state, and rejects only a state it cannot reproduce.
       guard checkpoint.profileID == ArcadeStore.shared.playingProfileID,
         checkpoint.hotSeatID == ArcadeStore.shared.hotSeatID else { throw RunRecoveryError.differentSession }
+      if let fan = checkpoint.sequelFan {
+        let selection = try SequelFanSelection.restore(fan)
+        guard (selection.pack.engine == .lemmings2 && checkpoint.l2 != nil)
+          || (selection.pack.engine == .lemmings3 && checkpoint.l3 != nil) else { throw RunRecoveryError.differentGame }
+        saveRunCheckpoint(immediately: true)
+        startSequelFanLevel(selection, recovery: checkpoint)
+        return
+      }
       if checkpoint.l2 != nil {
         guard let path = checkpoint.sourcePath else { throw RunRecoveryError.invalid }
         let next = try Lemmings2PlayWindow(root: URL(fileURLWithPath: path), recovery: checkpoint)
@@ -1150,6 +1159,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let fileMenu = addMenu(L10n.text("File"))
     _ = add(fileMenu, L10n.text("Add Game…"), #selector(chooseContent), "o")
     _ = add(fileMenu, L10n.text("Add Fan Level Folder…"), #selector(chooseFanFolder), "")
+    _ = add(fileMenu, L10n.text("Import fan pack"), #selector(chooseSequelFanPack), "")
     _ = add(fileMenu, L10n.text("Add NeoLemmix Packs…"), #selector(chooseNeoLemmixPacks), "")
     fileMenu.addItem(.separator())
     _ = add(fileMenu, L10n.text("Open Level File…"), #selector(chooseNxlvLevel), "O",
@@ -1721,7 +1731,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
                             expectedLevelID: String? = nil,
                             expectedSourceRevision: String? = nil,
                             sequenceRunID: UUID? = nil,
-                            sequenceIdentity: LevelCatalogueIdentity? = nil) -> Bool {
+                            sequenceIdentity: LevelCatalogueIdentity? = nil,
+                            sequelFan: SequelFanSelection? = nil) -> Bool {
     do {
       let selectedRoot = try root ?? AppDistribution.lemmings2()
       let next = try recovered ?? Lemmings2PlayWindow(
@@ -1732,8 +1743,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
           Lemmings2PlayWindow.playlistProgressID(root: selectedRoot)],
         expectedLevelID: expectedLevelID,
         expectedSourceRevision: expectedSourceRevision,
-        recordsCampaignProgress: sequenceRunID == nil)
-      if selection != nil { retainBrowserForReturn() }
+        recordsCampaignProgress: sequenceRunID == nil,
+        sequelFan: sequelFan)
+      if selection != nil || sequelFan != nil { retainBrowserForReturn() }
       GameScreen.shared.dismissAll()
       if !sequelIsActive { classicContent = window.contentView }
       suspendCurrentEngine()
@@ -1766,9 +1778,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
         setSequencePlayingIdentity(sequenceIdentity)
         next.learningResultActions = learningResultActions(runID: sequenceRunID, level: sequenceIdentity)
       }
+      if let sequelFan {
+        let index = sequelFan.progress.nextLevel(after: sequelFan.index)
+        next.sequenceContinueTitle = index == nil ? L10n.text("Back to library") : L10n.text("Next level")
+        next.onFanContinue = { [weak self] in self?.continueSequelFanPack(sequelFan.pack, at: index) }
+      }
       next.attach(to: window)
       next.setAudioSettings(settings, muted: audioMuted)
-      window.title = L10n.text("Lemmings 2 — The Tribes")
+      window.title = sequelFan?.pack.title ?? L10n.text("Lemmings 2 — The Tribes")
       window.resizeIncrements = NSSize(width: 1, height: 1)
       window.minSize = NSSize(width: 640, height: 502)
       next.present()
@@ -1793,7 +1810,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
                             expectedLevelID: String? = nil,
                             expectedSourceRevision: String? = nil,
                             sequenceRunID: UUID? = nil,
-                            sequenceIdentity: LevelCatalogueIdentity? = nil) -> Bool {
+                            sequenceIdentity: LevelCatalogueIdentity? = nil,
+                            sequelFan: SequelFanSelection? = nil) -> Bool {
     do {
       let next = try recovered ?? Lemmings3PlayWindow(
         root: root ?? AppDistribution.lemmings3(),
@@ -1801,8 +1819,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
         selection: selection,
         expectedLevelID: expectedLevelID,
         expectedSourceRevision: expectedSourceRevision,
-        recordsCampaignProgress: sequenceRunID == nil)
-      if selection != nil { retainBrowserForReturn() }
+        recordsCampaignProgress: sequenceRunID == nil,
+        sequelFan: sequelFan)
+      if selection != nil || sequelFan != nil { retainBrowserForReturn() }
       GameScreen.shared.dismissAll()
       if !sequelIsActive { classicContent = window.contentView }
       suspendCurrentEngine()
@@ -1835,9 +1854,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
         setSequencePlayingIdentity(sequenceIdentity)
         next.learningResultActions = learningResultActions(runID: sequenceRunID, level: sequenceIdentity)
       }
+      if let sequelFan {
+        let index = sequelFan.progress.nextLevel(after: sequelFan.index)
+        next.sequenceContinueTitle = index == nil ? L10n.text("Back to library") : L10n.text("Next level")
+        next.onFanContinue = { [weak self] in self?.continueSequelFanPack(sequelFan.pack, at: index) }
+      }
       next.attach(to: window)
       next.setAudioSettings(settings, muted: audioMuted)
-      window.title = GamePresentationText.display(Lemmings3Brand.current.displayName)
+      window.title = sequelFan?.pack.title ?? GamePresentationText.display(Lemmings3Brand.current.displayName)
       window.resizeIncrements = NSSize(width: 1, height: 1)
       window.minSize = NSSize(width: 1050, height: 680)
       next.present()
@@ -3806,7 +3830,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func fanLevelGroups(query: String = "") -> FanLevelOrganisation.Group {
-    FanLevelOrganisation.library(levelBrowserPacks(for: .fan).map { .init(id: $0.id, title: $0.name) }, query: query)
+    let classic = levelBrowserPacks(for: .fan).map { FanLevelOrganisation.Pack(id: $0.id, title: $0.name) }
+    let sequels = SequelFanPackStore.standard().listings().map { FanLevelOrganisation.Pack(id: $0.id, title: $0.title) }
+    return FanLevelOrganisation.library(classic + sequels, query: query)
   }
 
   private func presentFanLevelGroups(path: [String] = [], query: String = "") {
@@ -3818,13 +3844,18 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     page.onSelect = { [weak self, weak page] group in
       guard let self else { return }
-      if let id = group.packID, let pack = self.levelCatalogue.packs.first(where: { $0.id == id }) {
+      if let id = group.packID, id.hasPrefix("fan:sequel-") {
+        do { self.presentSequelFanPack(try SequelFanPackStore.standard().pack(id: id)) }
+        catch { self.showLaunchError(group.title, error) }
+      } else if let id = group.packID, let pack = self.levelCatalogue.packs.first(where: { $0.id == id }) {
         self.presentLevelBrowser(for: pack)
       } else if group.packID == nil {
         self.presentFanLevelGroups(path: path + [group.id], query: page?.query ?? "")
       }
     }
     if path.isEmpty {
+      page.addSecondaryAction(L10n.text("Find sequel packs")) { [weak self] in self?.presentSequelFanSources() }
+      page.addSecondaryAction(L10n.text("Import fan pack")) { [weak self] in self?.chooseSequelFanPack() }
       page.addSecondaryAction(L10n.text("Playlists")) { [weak self] in self?.presentPlaylistLibrary() }
       page.addPrimaryAction(L10n.text("Shuffle all")) { [weak self] in self?.prepareShuffleAllFanLevels() }
     }
@@ -7450,6 +7481,72 @@ let achievementProgressKey = "ClassicAchievementProgress"
     guard allowNavigationAwayFromSequence() else { return }
     fanScreen = .off
     openLevelBrowser(family: .fan)
+  }
+
+  @objc private func chooseSequelFanPack() {
+    guard allowNavigationAwayFromSequence() else { return }
+    Task { @MainActor in
+      let panel = NSOpenPanel()
+      panel.canChooseFiles = true
+      panel.canChooseDirectories = true
+      panel.allowedContentTypes = [.zip, UTType(filenameExtension: "dat") ?? .data]
+      guard let url = await chooseResourceFile(panel) else { return }
+      let store = SequelFanPackStore.standard()
+      let scoped = url.startAccessingSecurityScopedResource()
+      defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+      do {
+        let pack = try await Task.detached(priority: .userInitiated) {
+          let listing = try store.install(from: url)
+          return try store.pack(id: listing.id)
+        }.value
+        refreshOpenLevelPackBrowser()
+        if GameScreen.shared.controllerPage(in: window) == nil { presentFanLevelGroups() }
+        presentSequelFanPack(pack)
+      } catch { showLaunchError(L10n.text("Cannot import fan pack"), error) }
+    }
+  }
+
+  private func presentSequelFanSources() {
+    let page = GameMenuPage(title: L10n.text("Sequel fan packs"))
+    for (index, source) in SequelFanSource.catalogue.enumerated() {
+      let title = [source.title, source.creator].compactMap { $0 }.joined(separator: " · ")
+      _ = page.addListAction(title, at: index) { NSWorkspace.shared.open(source.page) }
+    }
+    GameScreen.shared.present(page, owner: window)
+  }
+
+  private func presentSequelFanPack(_ pack: SequelFanPack) {
+    let listing = SequelFanPackStore.standard().listings().first { $0.id == pack.id }
+    let subtitle = [pack.engine.displayName, listing?.creator].compactMap { $0 }.joined(separator: " · ")
+    let page = GameMenuPage(title: pack.title, subtitle: subtitle)
+    if let source = listing?.sourcePage {
+      page.addSecondaryAction(L10n.text("Pack source")) { NSWorkspace.shared.open(source) }
+    }
+    for (index, level) in pack.levels.enumerated() {
+      let button = page.addListAction(level.title, at: index) { [weak self] in
+        self?.continueSequelFanPack(pack, at: index)
+      }
+      if !level.isAvailable {
+        button.toolTip = SequelFanPack.Failure.missingObjects(level.missingObjects).localizedDescription
+      }
+    }
+    GameScreen.shared.present(page, owner: window)
+  }
+
+  private func continueSequelFanPack(_ pack: SequelFanPack, at index: Int?) {
+    guard let index else { returnToBrowsing(); return }
+    guard allowNavigationAwayFromSequence() else { return }
+    do { startSequelFanLevel(try SequelFanSelection(pack: pack, index: index)) }
+    catch { showLaunchError(pack.title, error) }
+  }
+
+  private func startSequelFanLevel(_ selection: SequelFanSelection, recovery: RunRecovery? = nil) {
+    launchMode = .singleTitle
+    switch selection.pack.engine {
+    case .lemmings2: openNativeL2(recovery: recovery, sequelFan: selection)
+    case .lemmings3: openNativeL3(recovery: recovery, sequelFan: selection)
+    default: break
+    }
   }
 
   /// Adds an optional local folder alongside the automatic collection.

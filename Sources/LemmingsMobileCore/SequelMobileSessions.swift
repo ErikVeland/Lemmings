@@ -769,6 +769,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
     public private(set) var usedRewind = false
     public private(set) var bonusSkillID: String?
     public var initialRuntime: Lemmings3Runtime { initial }
+    public var campaignSurvivors: Int { runtime.survivors }
     public var existingLevelSkills: Set<String> {
         Set(initial.configuration.pickups.map(\.tool).filter { $0 != .clock }.map { String(describing: $0) })
             .union(initial.lemmings.compactMap(\.tool).filter { $0 != .clock }.map { String(describing: $0) })

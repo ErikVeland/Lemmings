@@ -172,6 +172,12 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
         return MobileLevelContent(summary: levels[index], session: content.session)
     }
 
+    func loadSequelLevel(at index: Int, population: Int) throws -> MobileLevelContent? {
+        guard let target = resolve(index), let library = target.library as? SequelFanMobileLibrary else { return nil }
+        let content = try library.loadLevel(at: target.index, population: population)
+        return MobileLevelContent(summary: levels[index], session: content.session)
+    }
+
     public func loadPreviewLevel(at index: Int) throws -> MobileLevelContent {
         guard let target = resolve(index) else { throw MobileSessionError.changedLevel }
         let content = try target.library.levelForInspection(at: target.index)

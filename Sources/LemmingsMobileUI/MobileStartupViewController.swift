@@ -138,7 +138,8 @@ import UIKit
             MobileWidgetResources.publish()
             let support = try? FileManager.default.url(for: MobileStorage.localDirectory, in: .userDomainMask,
                                                        appropriateFor: nil, create: false)
-            let catalogue = await MobileCatalogueLoader().load(resources: GameResources.resourceURL, support: support)
+            let catalogue = await MobileCatalogueLoader().load(resources: GameResources.resourceURL, support: support,
+                sequelStore: .standard())
             guard !Task.isCancelled else { return }
             #if os(iOS)
             startupBackdropTask?.cancel()

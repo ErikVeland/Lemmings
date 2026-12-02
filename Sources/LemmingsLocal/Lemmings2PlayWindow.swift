@@ -68,6 +68,9 @@ import NxlvKit
     private let explosion: Lemmings2Explosion
     private let practice: Lemmings2Practice
     private var practiceLevel: Lemmings2Level?
+    private let sequelFan: SequelFanSelection?
+    private let fanLevel: Lemmings2Level?
+    var onFanContinue: (() -> Void)?
     private var practiceChoice = 0
     private var practiceSkills: [Lemmings2Runtime.Skill] = [.jumper,.runner,.builder,.basher,.digger,.climber,.floater,.roper]
     private var hoverPracticeSkill: Int?
@@ -131,14 +134,16 @@ import NxlvKit
         let c = game.configuration
         let skills = Dictionary(zip(c.skills, c.supplies).map { (TrolleyCapture.skillKey($0.0.name), $0.1) }, uniquingKeysWith: +)
         let rules = practiceLevel == nil ? "l2-native-v1" : "l2-practice-v1"
-        let fingerprint = level.fingerprint + ":" + TrolleyCapture.contentFingerprint(root: root)
-        let conditions = TrolleyConditions(gameID: "lemmings2", packID: "tribes", levelID: practiceLevel == nil ? "\(campaign.tribe):\(campaign.level)" : "practice-\(practiceChoice)",
+        let fingerprint = sequelFan?.fingerprint(root: root)
+            ?? level.fingerprint + ":" + TrolleyCapture.contentFingerprint(root: root)
+        let conditions = TrolleyConditions(gameID: "lemmings2", packID: sequelFan?.pack.id ?? "tribes",
+            levelID: sequelFan?.entry.path ?? (practiceLevel == nil ? "\(campaign.tribe):\(campaign.level)" : "practice-\(practiceChoice)"),
             levelFingerprint: fingerprint, rulesetVersion: rules, physicsMode: rules,
             population: c.total, rescueRequirement: 1, startingSkills: skills, timeLimitSeconds: Double(c.timeLimit),
             modifiers: ["practice": String(c.isPractice), "releaseInterval": String(c.releaseInterval),
                         "firstReleaseTick": String(c.firstReleaseTick),
                         "practiceSkills": c.isPractice ? c.skills.map { String($0.rawValue) }.joined(separator: ",") : "", "goldRequirement": String(max(1, c.total - level.allowedLossesForGold))])
-        return ArcadeLevel(id: "l2:" + level.fingerprint, title: level.title,
+        return ArcadeLevel(id: sequelFan?.recordID ?? "l2:" + level.fingerprint, title: level.title,
             game: L10n.text("Lemmings 2 - \(Lemmings2Campaign.tribeNames[level.style])"), rules: rules,
             total: c.total, required: 1, conditions: conditions)
     }
@@ -171,7 +176,9 @@ import NxlvKit
     private var award: Lemmings2Award?
     private var hoverTribe: Int?
     private let progressKey: String
-    private var level: Lemmings2Level { practiceLevel ?? campaign.current }
+    private var level: Lemmings2Level { fanLevel ?? practiceLevel ?? campaign.current }
+    private var startingPopulation: Int { sequelFan?.population ?? campaign.population }
+    private var savesAttempt: Bool { recordsCampaignProgress || sequenceRecovery != nil || sequelFan != nil }
 
     private struct DecodedAssets: Sendable {
         let practice: Lemmings2Practice
@@ -219,6 +226,7 @@ import NxlvKit
          expectedLevelID: String? = nil,
          expectedSourceRevision: String? = nil,
          recordsCampaignProgress: Bool = true,
+         sequelFan: SequelFanSelection? = nil,
          expectedRecoveryEngine: String = RunRecovery.bundledEngine) throws {
         if let recovery {
             _ = try recovery.validated()
@@ -239,16 +247,18 @@ import NxlvKit
             }
         }
         self.root = root
+        self.sequelFan = sequelFan
+        fanLevel = try sequelFan.map { try Lemmings2Level(data: $0.entry.data) }
         let decoded = try Self.decodedAssets(root: root)
         practice = decoded.practice; assets = decoded.front
         sounds = try Lemmings2SoundPlayer(root: root, bank: decoded.sound)
         campaign = decoded.campaign; sprites = decoded.sprites; masks = decoded.masks
         intern = decoded.intern; explosion = decoded.explosion; walker = decoded.walker
-        self.recordsCampaignProgress = recordsCampaignProgress
+        self.recordsCampaignProgress = recordsCampaignProgress && sequelFan == nil
         progressKey = Self.campaignProgressKey(root: root)
         if !recordsCampaignProgress, let sequenceProgress {
             try campaign.restore(JSONDecoder().decode(Lemmings2Campaign.Progress.self, from: sequenceProgress))
-        } else if let data = UserDefaults.standard.data(forKey: progressKey),
+        } else if sequelFan == nil, let data = UserDefaults.standard.data(forKey: progressKey),
            let saved = try? JSONDecoder().decode(Lemmings2Campaign.Progress.self, from: data) {
             try? campaign.restore(saved)
         }
@@ -561,7 +571,8 @@ import NxlvKit
             // Compare the level only. Other data files may change between builds;
             // the replay below still requires the exact saved state.
             guard let initial, let fingerprint = arcadeLevel?.conditions?.levelFingerprint,
-                fingerprint.split(separator: ":").first == recovery.levelFingerprint.split(separator: ":").first
+                (sequelFan != nil ? fingerprint == recovery.levelFingerprint
+                    : fingerprint.split(separator: ":").first == recovery.levelFingerprint.split(separator: ":").first)
             else { throw RunRecoveryError.differentGame }
             let restored = try saved.restore(initial: initial, checkpoint: recovery)
             game = restored.0; beforeNuke = restored.1; beforeNukeInputCount = restored.2
@@ -579,7 +590,7 @@ import NxlvKit
             arcadeLevelSnapshot = arcadeLevel
             restoringRun = false
             releasePointerInput(); refreshGame()
-        } else if selection != nil { prepareBriefing() }
+        } else if selection != nil || sequelFan != nil { prepareBriefing() }
         timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.update() }
         }
@@ -1201,7 +1212,7 @@ import NxlvKit
         do {
             let replacement = try practiceLevel != nil
                 ? Lemmings2Practice.runtime(level:level,style:style,masks:masks,skills:practiceSkills)
-                : Lemmings2Runtime(level:level,style:style,masks:masks,total:campaign.population)
+                : Lemmings2Runtime(level:level,style:style,masks:masks,total:startingPopulation)
             try canvas.load(level: level, style: style, sprites: sprites, intern: intern, explosion: explosion, walker: walker)
             game = replacement; initial = replacement
             dj.resetLevel()
@@ -1239,6 +1250,7 @@ import NxlvKit
         refreshGame()
     }
     private func recordCollectionVisit() {
+        guard sequelFan == nil else { return }
         if practiceLevel == nil {
             let selection = LevelSelection(tribe: campaign.tribe, level: campaign.level)
             let source = LevelPreviewSource.lemmings2(root: root, selection: selection, expectedLevelID: level.fingerprint)
@@ -1276,7 +1288,7 @@ import NxlvKit
         arcadeLevelSnapshot = arcadeLevel
         recordCollectionVisit()
         if let arcadeLevel { AnonymousTelemetry.shared.start(arcadeLevel, hotSeat: arcadeHotSeatID != nil, attemptID: arcadeRunID) }
-        if recordsCampaignProgress, let arcadeLevel { ArcadeStore.shared.beginAttempt(id: arcadeRunID, profileID: arcadeProfileID,
+        if recordsCampaignProgress || sequelFan != nil, let arcadeLevel { ArcadeStore.shared.beginAttempt(id: arcadeRunID, profileID: arcadeProfileID,
             level: arcadeLevel, previousID: previousAttemptID) }
         runMovie.begin(ticksPerSecond: Lemmings2Runtime.ticksPerSecond, title: L10n.text("Lemmings 2 - \(level.title)"))
         runMovie.onWillReview = { [weak self] in self?.suspendAudioOutput() }
@@ -1481,6 +1493,7 @@ import NxlvKit
             nukeCount: nukeCount, rewindCount: 0, undoCount: undoCount, selectedSkill: selected,
             scrollX: Double(canvas.cameraX), scrollY: Double(canvas.cameraY))
         checkpoint.sourcePath = root.path
+        checkpoint.sequelFan = sequelFan?.checkpoint
         checkpoint.l2 = L2RunRecovery(progress: progress, inputs: recoveryInputs, practice: recoveryPractice)
         checkpoint.hotSeatID = arcadeHotSeatID
         checkpoint.extraSkillUse = ArcadeStore.shared.records.extraSkillUse(attemptID: arcadeRunID, profileID: arcadeProfileID)
@@ -1488,7 +1501,7 @@ import NxlvKit
         return checkpoint
     }
     func saveCheckpoint(immediately: Bool = false, waitForDisk: Bool = true) {
-        guard recordsCampaignProgress || sequenceRecovery != nil else { return }
+        guard savesAttempt else { return }
         let now = ProcessInfo.processInfo.systemUptime
         guard immediately || now - lastCheckpointTime >= 5 else { return }
         do {
@@ -1500,7 +1513,7 @@ import NxlvKit
     }
 
     func saveBeforeSessionChange() throws {
-        guard recordsCampaignProgress || sequenceRecovery != nil else { return }
+        guard savesAttempt else { return }
         if let game, let checkpoint = try makeCheckpoint(engine: RunRecovery.bundledEngine) {
             recoveryStore.save(checkpoint, immediately: true,
                 prepareStateHash: { try L2RunRecovery.stateHash(game) }) { [weak self] error in self?.message = error }
@@ -1731,10 +1744,14 @@ import NxlvKit
             }
             PrecisionZoomController.shared.finish(attemptID: arcadeRunID, didWin: game.didWin)
             syncPrecisionZoom()
-            if recordsCampaignProgress || sequenceRecovery != nil {
+            if savesAttempt {
                 do { try recoveryStore.clear(arcadeRunID) } catch { message = error.localizedDescription }
             }
             runMovie.finish()
+            if let sequelFan, game.didWin {
+                do { try sequelFan.progress.record(survivors: game.saved, at: sequelFan.index) }
+                catch { message = error.localizedDescription }
+            }
             if practiceLevel == nil && recordsCampaignProgress { recordRoute(game) }
             if practiceLevel == nil && recordsCampaignProgress {
                 _ = campaign.record(game); persist(); onProgressChanged?()
@@ -1937,7 +1954,10 @@ import NxlvKit
         if screen == .intro { show(.menu); return }
         if screen == .menu && key.lowercased() == "i" { startIntroduction(); return }
         if key == "\u{1b}" {
-            if screen == .playing { paused = true; show(.menu) }
+            if sequelFan != nil {
+                if screen == .playing { presentPauseMenu() }
+                else { onReturnToLibrary?() }
+            } else if screen == .playing { paused = true; show(.menu) }
             else if screen == .message { show(previousScreen) }
             else { show(.menu) }
             return
@@ -2001,6 +2021,10 @@ import NxlvKit
             return
         }
         if onSequenceContinue?(game.didWin) == true { return }
+        if let onFanContinue {
+            if game.didWin { onFanContinue() } else { retryLevel() }
+            return
+        }
         guard recordsCampaignProgress else { prepareBriefing(); return }
         if game.didWin && campaign.level == 9 { show(.talisman) }
         else if campaign.advance(after: game) { persist(); prepareBriefing() }
@@ -2008,7 +2032,7 @@ import NxlvKit
     }
     func releasePointerForMenu() { canvas.capturePointer(active: false); releasePointerInput(); saveCheckpoint(immediately: true) }
     private func recordLevelChoices() -> [ArcadeLevel] {
-        guard let current = arcadeLevel, practiceLevel == nil else { return RecordLevelNavigation.savedLevels(current: arcadeLevel) }
+        guard let current = arcadeLevel, practiceLevel == nil, sequelFan == nil else { return RecordLevelNavigation.savedLevels(current: arcadeLevel) }
         let first = campaign.tribe * 10
         let entries = (0..<10).map { (id: "\(campaign.tribe):\($0)", title: campaign.levels[first + $0].title) }
         return RecordLevelNavigation.levels(current: current, entries: entries)
@@ -2054,12 +2078,12 @@ import NxlvKit
         if let initial { ArcadeStore.shared.preserveHotSeatGhost(run: run, sessionID: arcadeHotSeatID,
             initial: .lemmings2(initial), final: .lemmings2(game),
             commands: recoveryInputs.map(LeaderboardActionReplay.Command.l2)) }
-        arcadeReport = (recordsCampaignProgress || onSequenceContinue != nil)
+        arcadeReport = (recordsCampaignProgress || onSequenceContinue != nil || sequelFan != nil)
             ? ArcadeStore.shared.record(run)
             : ArcadeStore.shared.previewReport(for: run)
         syncPrecisionZoom()
         guard let arcadeReport else { return }
-        if recordsCampaignProgress {
+        if recordsCampaignProgress || sequelFan != nil {
             runMovie.preserveRecord(arcadeReport)
             if let initial { ArcadeStore.shared.preserveActions(run: run, initial: .lemmings2(initial),
                 final: .lemmings2(game), commands: recoveryInputs.map(LeaderboardActionReplay.Command.l2)) }
@@ -2114,6 +2138,7 @@ import NxlvKit
         persist(); prepareBriefing()
     }
     private var resultContinueTitle: String {
+        if sequelFan != nil { return game?.didWin == false ? L10n.text("Retry level") : sequenceContinueTitle }
         if practiceLevel != nil { return L10n.text("Practice levels") }
         if onSequenceContinue != nil { return game?.didWin == false ? L10n.text("Retry level") : sequenceContinueTitle }
         return campaign.level == 9 ? L10n.text("Continue") : L10n.text("Next level")
@@ -2199,7 +2224,8 @@ import NxlvKit
                 try? campaign.select(tribe: tribe); persist(); prepareBriefing()
             }
         case .briefing:
-            if inside(148, 120, 40, 31) { changeLevel(-1) }
+            if sequelFan != nil { startLevel() }
+            else if inside(148, 120, 40, 31) { changeLevel(-1) }
             else if inside(273, 120, 40, 31) { changeLevel(1) }
             else { startLevel() }
         case .results:
@@ -2353,14 +2379,14 @@ import NxlvKit
                 let width = preview.size.width * scale, height = preview.size.height * scale
                 front.drawImage(preview, rect: NSRect(x: 232 - width / 2, y: 99 - height / 2, width: width, height: height))
             }
-            if practiceLevel == nil && campaign.level > 0 { sprite("INFO", 5, 152, 127) }
-            if practiceLevel == nil && campaign.level < campaign.unlockedLevel(in: campaign.tribe) { sprite("INFO", 4, 279, 127) }
-            front.fittedText(practiceLevel != nil ? L10n.text("Practice") : "\(Lemmings2Campaign.tribeNames[campaign.tribe]) \(campaign.level + 1)",
+            if sequelFan == nil && practiceLevel == nil && campaign.level > 0 { sprite("INFO", 5, 152, 127) }
+            if sequelFan == nil && practiceLevel == nil && campaign.level < campaign.unlockedLevel(in: campaign.tribe) { sprite("INFO", 4, 279, 127) }
+            front.fittedText(sequelFan?.pack.title ?? (practiceLevel != nil ? L10n.text("Practice") : "\(Lemmings2Campaign.tribeNames[campaign.tribe]) \(campaign.level + 1)"),
                              font: assets.font, palette: palette("INFO"),
                              rect: NSRect(x: 145, y: 135, width: 173, height: 13))
             front.fittedText(level.title, font: assets.font, palette: palette("INFO"),
                              rect: NSRect(x: 145, y: 150, width: 173, height: 24))
-            text(L10n.text("\(practiceLevel != nil ? 60 : campaign.population) Lemmings"), 231, 176, centered: true)
+            text(L10n.text("\(practiceLevel != nil ? 60 : startingPopulation) Lemmings"), 231, 176, centered: true)
             text(L10n.text("TIME \(level.timeLimitSeconds / 60):\(String(format: "%02d", level.timeLimitSeconds % 60))"), 231, 187, centered: true)
         case .results:
             picture("ROCKWALL", palette("MEDALS"))
