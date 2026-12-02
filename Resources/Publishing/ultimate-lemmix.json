@@ -20,7 +20,7 @@
       }
     },
     "tvos": {
-      "build": 121,
+      "build": 122,
       "bundleIdentifier": "academy.glasscode.ultimatelemmix",
       "project": "Apps/UltimateLemmixTVOS/UltimateLemmixTVOS.xcodeproj",
       "scheme": "UltimateLemmixTVOS",
@@ -30,6 +30,6 @@
       }
     }
   },
-  "version": "2.9",
+  "version": "3.0",
   "releaseBranch": "release/ultimate-lemmix"
 }

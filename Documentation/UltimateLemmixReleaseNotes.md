@@ -1,9 +1,9 @@
 # Ultimate Lemmix release history
 
-The current source version is **2.9** (Mac build 122, iOS build 121, tvOS build 121).
-Read the [2.9 release notes](ReleaseNotes-UltimateLemmix-2.9-build122.md).
+The current source version is **3.0** (Mac build 122, iOS build 121, tvOS build 122).
+Read the [3.0 release notes](ReleaseNotes-UltimateLemmix-3.0-build122.md).
 
-The App Store release is in preparation. See the [2.8.1 delivery record](ReleaseReadiness/ultimate-lemmix-2.8.1/MobileDelivery.json) for the previous update.
+The 3.0 candidate is for Apple TV. See the [2.9 delivery record](ReleaseReadiness/ultimate-lemmix-2.9/StoreDelivery.json) for the previous submissions.
 
 ## Earlier release records
 
