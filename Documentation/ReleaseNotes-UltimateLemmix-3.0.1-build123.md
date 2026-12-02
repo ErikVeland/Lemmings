@@ -12,6 +12,9 @@ Lemmings 2 keeps custom terrain and native artwork aligned. Lemmings 3 cuts
 reveal the background on iPhone, iPad, Duo and Apple TV. NeoLemmix clears
 decals from removed ground.
 
+With HD effects on, the rescue glow can soften to a thin rim as graphics
+performance drops on Mac, iPhone, iPad and Duo.
+
 Apple TV menus highlight the focused control and wrap captions at word
 boundaries. A question-mark button opens hints from the playfield on iPhone,
 iPad, Duo and Apple TV when the controls have room for it.
