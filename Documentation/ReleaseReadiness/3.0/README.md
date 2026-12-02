@@ -180,10 +180,23 @@ the same 2.9 resource tree. The focused mobile Journey and cloud checks passed
 
 ### Publication status
 
-As of 2 December, GitHub reports [v2.9](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9)
-as the latest Ultimate Lemmings release. The combined candidate needs the
-approved Erik & Uva snapshot in production, Keep/Delete submission and owner
-curation, and the remaining stage and finale playtests. The bundled route and
-engine closure register needs current candidate evidence. Signed Mac packages
-and real upgrade checks come first. Ultimate Lemmix has its own signed
-acceptance and Store delivery.
+On 2 December 2026, the GlassCode rankings host deployed the service
+source from `8491312a`. The online SQLite backup passed its integrity
+check. Startup retained 480 ranking players, 3,761 runs and the live
+completion catalogue. The installer kept a separate configuration
+backup in `/var/backups/lemmings-rankings/20261202T025454Z`.
+
+Platform HTTP checks passed through the public proxy. The rankings smoke
+test uploaded and downloaded a temporary score, action replay and
+movie, then removed them. The playlist smoke test verified preview,
+revision updates, stale edit rejection and withdrawal. The public
+marker route returns 404 until a benchmark is published.
+
+GitHub reports [v2.9](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9)
+as the latest Ultimate Lemmings release. Marker publication needs the
+designated Hot Seat save and its verified contiguous clears.
+The combined app candidate still needs
+Keep/Delete submission and owner curation, the remaining playtest and
+bundled route evidence, signed packages and upgrade checks. The reviewed
+TV depth edits are in the original checkout. An isolated merge found
+conflicts in shared HUD and menu source.

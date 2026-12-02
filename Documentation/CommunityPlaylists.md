@@ -63,6 +63,12 @@ a missing or changed pack, Hot Seat handover and both products' link opening.
 Test the web preview and app from the deployed host before announcing the
 feature. Local service tests and SDK builds do not establish live acceptance.
 
+On 2 December 2026, the production HTTP check published a test playlist,
+opened its web preview, updated its revision and withdrew it. It also
+verified the rejection of an unauthorised publication and a stale edit.
+The temporary publication was removed. Signed app and physical-device
+acceptance remain open.
+
 ## Golden Path integration
 
 Keep playlist discovery inside Community and publication inside the playlist

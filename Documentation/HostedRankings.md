@@ -139,8 +139,12 @@ API and copy the replay directory when adding the service to host backups.
 
 ## Deploy and check
 
-Stage `Tools/Rankings/server.py`, `Resources/Trolley/verified-maxima.json` and
-`Tools/Rankings/deployment/` together, then run `deployment/install.py` as root.
+Stage `server.py`, `playlists.py`, `moderate_playlists.py`, `golden_path.py`
+and `deployment/` from `Tools/Rankings`. Place the approved
+`verified-maxima.json` alongside the Python files. Back up the live SQLite
+database before running `deployment/install.py` as root. Use the live
+completion catalogue for a service-only deploy that keeps the current
+ranking thresholds.
 The installer saves the previous route, unit, code and catalogue under
 `/var/backups/lemmings-rankings/<timestamp>`. It checks Nginx and the loopback health
 endpoint before reloading the proxy. Activation failure restores the prior files.
