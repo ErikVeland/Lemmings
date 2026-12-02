@@ -299,11 +299,32 @@ private func checkMacintoshBevel() throws {
     GameControlGroupArt.draw(in: joined, frame: CGRect(x: 48, y: 8, width: 40, height: 40),
         group: frame, selected: true, face: .speed)
     let selected = bytes(joined)
+    func red(_ x: Int, _ y: Int) -> UInt8 { selected[(y * joined.width + x) * 4] }
+    let top = red(64, 9), bottom = red(64, 46), left = red(49, 28), right = red(86, 28)
+    try check(top < bottom && right < left,
+        "A selected button must reverse its bevel inside a joined row (top \(top), bottom \(bottom), left \(left), right \(right))")
+    try check(selected[seam - 4..<seam] == rgba[seam - 4..<seam], "Selection changed the neighbouring button")
     let near = seam + 2 * 4, far = seam + 10 * 4
-    try check(selected[near] >= rgba[near] && selected[near + 1] > rgba[near + 1] + 20
-        && selected[near + 2] >= rgba[near + 2] && selected[far..<far + 4] == rgba[far..<far + 4],
-        "Selection edge does not add light with a local falloff")
-    print("PASS Macintosh bevel lights the top and right, follows the rounded contour and reverses when pressed")
+    try check(selected[near + 1] > rgba[near + 1] + 20 && selected[far] < rgba[far],
+        "A selected button must keep its edge glow and darken its stone face")
+
+    let stacked = try surface(CGSize(width: 96, height: 96))
+    GameControlGroupArt.draw(in: stacked, frame: CGRect(x: 8, y: 48, width: 40, height: 40),
+        group: CGRect(x: 8, y: 8, width: 80, height: 80), selected: true, face: .pause,
+        continuous: true, screenEdges: true)
+    let pressed = bytes(stacked)
+    try check(pressed[(49 * stacked.width + 28) * 4] < pressed[(86 * stacked.width + 28) * 4],
+        "A selected button must reverse its bevel in a stacked continuous group")
+
+    let monochrome = try surface(CGSize(width: 96, height: 56))
+    let middle = CGRect(x: 32, y: 8, width: 32, height: 40)
+    GameControlGroupArt.draw(in: monochrome, frame: middle, group: frame, selected: true,
+        face: .skill(1), monochrome: true)
+    let mono = bytes(monochrome)
+    func ink(_ x: Int, _ y: Int) -> UInt8 { mono[(y * monochrome.width + x) * 4] }
+    try check(ink(48, 9) == 0 && ink(48, 46) == 255 && ink(33, 28) == 255 && ink(62, 28) == 0,
+        "A selected monochrome button must show a recessed rim")
+    print("PASS Macintosh bevel reverses on selected single and joined controls, including monochrome")
 }
 
 private func checkMacintoshCounters(_ typography: GameMenuTypography) throws {

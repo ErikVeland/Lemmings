@@ -209,7 +209,7 @@ Lemmings is the GitHub Mac release. Ultimate Lemmix is the App Store product.
 | --- | --- | --- |
 | Mac | 2.9 build 122, waiting for review | No 3.0 package uploaded. The first 3.0 submission still needs the Golden Path map and benchmark, Community Playlists, native sequel fan imports, the fresh Journey breaks, and the Mac keyboard and HUD changes. |
 | iPhone, iPad and Duo | 2.9 build 121, waiting for review | No 3.0 package uploaded. The first 3.0 submission still needs the Golden Path map and benchmark, Community Playlists, native sequel fan imports, fresh Journey breaks and the pressed HUD controls. |
-| Apple TV | 3.0 build 122, waiting for review, from `2cb5621f` | This build includes the Golden Path benchmark, Community Playlists and native sequel fan import. It still needs the fresh Journey breaks, pressed HUD artwork and the later TV overhaul. The overhaul covers depth, focus, large-text word breaks and menu flows. |
+| Apple TV | 3.0 build 122, waiting for review, from `2cb5621f` | This build includes the Golden Path benchmark, Community Playlists and native sequel fan import. It still needs the fresh Journey breaks, pressed HUD artwork and the later TV overhaul. The overhaul covers depth, focus, large-text word breaks, the direct gameplay Hint control and menu flows. |
 
 The TV 3.0 source already includes the Duo HUD redraw change in the shared
 UIKit controls. Physical Duo fold and rotation checks remain open. Complete
