@@ -55,7 +55,11 @@ typealias MobileGameControllerBase = UIViewController
     var soloOwnerID: String?
     var journeyContext = MobileCheckpointEnvelope.JourneyContext()
     var canDefer = false
-    var offersJourneyBreak = false
+    var onJourneyBreak: (() -> Void)?
+    var journeyBreakSourcePage: GameFrontEnd.Page? {
+        guard !transitionInFlight, !overlay.isHidden else { return nil }
+        return overlayCanvas.page
+    }
     var isEasyPuzzle = false
     var isWeeklyRescue = false
     var onWeeklyResult: (() -> Void)?
@@ -1628,12 +1632,12 @@ typealias MobileGameControllerBase = UIViewController
             ]
             for index in overlayCanvas.page.footer.indices.suffix(2) { overlayCanvas.page.footer[index].group = .playback }
         }
-        if offersJourneyBreak || isEasyPuzzle {
+        if onJourneyBreak != nil || isEasyPuzzle {
             let action = String(overlayActions.count)
             overlayActions.append { [weak self] in
                 guard let self else { return }
                 if isEasyPuzzle { finish(.anotherPuzzle) }
-                else { leaveToLibrary(destination: .easyPuzzles) }
+                else { onJourneyBreak?() }
             }
             overlayCanvas.page.footer.append(.init(action, isEasyPuzzle ? L10n.text("Another puzzle") : L10n.text("Take a break")))
         }
@@ -1927,8 +1931,8 @@ typealias MobileGameControllerBase = UIViewController
             } else {
                 actions.append((L10n.text("Another puzzle"), { [weak self] in self?.finish(.anotherPuzzle) }))
             }
-        } else if !snapshot.didWin, offersJourneyBreak {
-            actions.append((L10n.text("Take a break"), { [weak self] in self?.finish(.easyPuzzles) }))
+        } else if !snapshot.didWin, onJourneyBreak != nil {
+            actions.append((L10n.text("Take a break"), { [weak self] in self?.onJourneyBreak?() }))
         }
         if !snapshot.didWin, canDefer {
             actions.append((L10n.text("LATER"), { [weak self] in
@@ -2091,6 +2095,15 @@ typealias MobileGameControllerBase = UIViewController
         } catch {
             showRecoveryOverlay(title: error.localizedDescription) { [weak self] in self?.leaveToLibrary(destination: destination) }
         }
+    }
+
+    func leaveForJourneyBreak() {
+        if session.snapshot.isComplete { finish(.easyPuzzles) }
+        else { leaveToLibrary(destination: .easyPuzzles) }
+    }
+
+    func showJourneyBreakMessage(_ message: String) {
+        showOverlay(title: message, actions: [(L10n.text("BACK"), overlayReturnAction())])
     }
 
     private func saveCheckpoint(reason: MobileCheckpointReason) {

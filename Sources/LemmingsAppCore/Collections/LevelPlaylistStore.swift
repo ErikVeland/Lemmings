@@ -622,9 +622,12 @@ import NxlvKit
         try startRun(saved.run, hotSeatID: saved.hotSeatID, l2Progress: saved.l2Progress)
     }
 
-    @discardableResult public func advanceActiveRun() throws -> Bool {
+    @discardableResult public func advanceActiveRun(excluding: Set<LevelCatalogueIdentity> = []) throws -> Bool {
         guard var run = document.activeRun else { return false }
         guard run.advance() else { return false }
+        while excluding.contains(run.currentEntry.identity) {
+            guard run.advance() else { return false }
+        }
         let previous = document
         document.activeRun = run
         do { try save() } catch { document = previous; throw error }

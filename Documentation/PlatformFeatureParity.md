@@ -23,6 +23,14 @@ layouts and 720 bitmap renders. The Lemmix iOS and tvOS SDK checks passed.
 Signed device acceptance and the new authored course remain open. See the
 [3.0 evidence register](ReleaseReadiness/3.0/README.md#first-implementation-slice).
 
+## Journey breaks in 3.0
+
+Take a break prepares up to six fresh Classic fan or supported NeoLemmix
+levels around half the current Golden Path level’s difficulty. Mac, iPhone,
+iPad, Duo and Apple TV use the same scoring and exclusion rules. They skip
+recorded attempts and clears for the active players. If no suitable level
+is ready, the current Journey stays open with its checkpoint.
+
 ## Keyboard help and gameplay control states
 
 Mac groups the Keyboard Commands guide into Game, Audio, Menus and System.

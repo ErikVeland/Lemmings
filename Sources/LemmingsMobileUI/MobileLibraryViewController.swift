@@ -2571,12 +2571,22 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 isFan: content.session.levelIdentifier.hasPrefix("fan/"), isLearningJourney: journeyMusic)
             let isEasy = inLearning && learning.run?.source == .easyPuzzles
             next.canDefer = inLearning && !isEasy
-            next.offersJourneyBreak = inLearning && !isEasy && !EasyPuzzleCatalogue.puzzles.isEmpty
+            var preparedBreak: [LevelPlaylistEntry]?
+            if inLearning, let run = learning.run, run.source == .playlist(LearningJourney.playlistID) {
+                next.onJourneyBreak = { [weak self, weak next] in
+                    guard let self, let next else { return }
+                    self.prepareJourneyBreak(from: next, runID: run.id) { [weak next] entries in
+                        preparedBreak = entries
+                        next?.leaveForJourneyBreak()
+                    }
+                }
+            }
             next.isEasyPuzzle = isEasy
             if isEasy {
                 next.canContinueEasyPuzzles = { [weak self] in
                     guard let self, let run = learning.run else { return false }
-                    return EasyPuzzleCatalogue.canContinue(run, wins: learning.progress.completed)
+                    return EasyPuzzleCatalogue.canContinue(run, wins: learning.progress.completed,
+                        excluding: easyPuzzleExclusions(for: run))
                 }
             }
             next.soloOwnerID = profiles.activeID
@@ -2757,7 +2767,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                     }
                     if inLearning {
                         var saved = learning
-                        guard saved.advanceAfterWonResult(runID: runID, position: index) else { return }
+                        let excluded = saved.run.map { easyPuzzleExclusions(for: $0) } ?? []
+                        guard saved.advanceAfterWonResult(runID: runID, position: index, excluding: excluded) else { return }
                         try saveLearningState(saved)
                     } else {
                         var saved = playlists
@@ -2787,7 +2798,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                         do { try self.finishEasyPuzzles() }
                         catch { self.notice = error.localizedDescription }
                     }
-                    if action == .easyPuzzles { self.startEasyPuzzles() }
+                    if action == .easyPuzzles, let entries = preparedBreak {
+                        do { try self.startJourneyBreak(entries) }
+                        catch { self.notice = error.localizedDescription }
+                        preparedBreak = nil
+                    }
                     if action == .library, self.route == .levels { self.selectLevel(self.selectedIndex) }
                     self.loadCheckpoint(); self.rebuild(); self.presentCloudAuthentication()
                     self.openWaitingWeeklyActivity()
@@ -2804,7 +2819,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                         guard let run = state.run, run.source == .easyPuzzles, run.currentIndex == index else { return }
                         try EasyPuzzleCatalogue.rememberSwap(run.currentEntry, profileID: self.profiles.activeID, sessionID: self.hotSeat?.id)
                         if run.isAtEnd { next.onExit?(.doneEasyPuzzles) }
-                        else if try self.advanceLearningRun() { self.startLevel(index + 1, checkpoint: nil) }
+                        else if try self.advanceLearningRun(), let following = self.learning.run?.currentIndex {
+                            self.startLevel(following, checkpoint: nil)
+                        } else { next.onExit?(.doneEasyPuzzles) }
                     } catch { next.showPreparationError(error.localizedDescription) }
                 case .next:
                     if let fan = library as? SequelFanMobileLibrary, !inRun {
@@ -2813,7 +2830,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                         return
                     }
                     if isEasy, let run = self.learning.run,
-                       !EasyPuzzleCatalogue.canContinue(run, wins: self.learning.progress.completed) {
+                       !EasyPuzzleCatalogue.canContinue(run, wins: self.learning.progress.completed,
+                           excluding: self.easyPuzzleExclusions(for: run)) {
                         next.onExit?(.doneEasyPuzzles)
                         return
                     }
