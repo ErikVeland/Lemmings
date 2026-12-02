@@ -106,3 +106,13 @@ The new diagnostic regressions name the failing lesson or the first differing
 slot. The existing ordering and failure gates remain in place. Review the
 opening against the actual playtest run and check a fair ordinary solution
 or replacement for the finale before regenerating the 3.0 manifest.
+
+### Learning-32 reproduction restored
+
+The owner’s Learning-32 commit `a94acb359` contains matching plans for the
+protected 78-lesson opening and the capstone range. A later consolidation
+restored older plans alongside the new runtime manifest. Restoring the matching
+plans and regenerating their review records passed the authoring check and all
+nine Python tests. The 296 shipped lessons, their order and their solution file
+match the previous runtime files byte for byte. This establishes the existing
+route as a reproducible baseline for 3.0 curation.

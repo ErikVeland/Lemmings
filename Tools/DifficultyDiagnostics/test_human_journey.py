@@ -13,6 +13,22 @@ def item(position, lower=None, upper=None, skills=('basher',), official=True):
 
 
 class GoldenPathAdmissionTests(unittest.TestCase):
+    def test_checked_in_authoring_inputs_match_the_bundled_journey(self):
+        manifest = journey.read(journey.ROOT / 'Resources/Progression/learning.json')
+        course = journey.read(journey.OUT / 'course-plan.json')
+        seasonal = journey.read(journey.OUT / 'seasonal-plan.json')
+        chapters = {chapter['id']: chapter for chapter in course['chapters']}
+
+        self.assertEqual(journey.VERSION, manifest['version'])
+        prefix = seasonal['preservedOpening']
+        self.assertEqual([lesson['identity'] for lesson in course['lessons'][:len(prefix)]], prefix)
+        self.assertEqual([lesson['entry']['identity'] for lesson in manifest['lessons'][:len(prefix)]], prefix)
+        for lesson in course['lessons']:
+            with self.subTest(lesson=lesson['title']):
+                chapter = chapters[lesson['chapter']]
+                self.assertLessEqual(chapter['start'], lesson['position'])
+                self.assertLessEqual(lesson['position'], chapter['end'])
+
     def test_authoring_reports_the_lesson_outside_its_chapter(self):
         identity = {'engine': 'classic', 'packID': 'pack', 'levelID': 'late'}
         lesson = {'title': 'Final puzzle', 'identity': identity, 'sourceRevision': 'source',
@@ -69,8 +85,11 @@ class GoldenPathAdmissionTests(unittest.TestCase):
         self.assertEqual(result['sourceEntries'], 72)
         self.assertEqual(result['uniqueSeasonalSourcesAdded'], 70)
         self.assertEqual(result['exactStateAliases'], 2)
-        self.assertTrue(all(level['nativeReplayPassed'] and level['step'] > 80 for level in result['levels']))
-        self.assertEqual({level['step'] for level in result['levels'] if level['identity'] != level['representedBy']}, {296, 297})
+        opening = journey.read(journey.OUT / 'seasonal-plan.json')['preservedOpening']
+        self.assertTrue(all(level['nativeReplayPassed'] and level['step'] > len(opening) for level in result['levels']))
+        total = len(manifest['lessons'])
+        self.assertEqual({level['step'] for level in result['levels'] if level['identity'] != level['representedBy']},
+                         {total - 2, total - 1})
 
     def test_a_duplicate_title_cannot_replace_an_exact_state_alias(self):
         manifest = journey.read(journey.ROOT / 'Resources/Progression/learning.json')
