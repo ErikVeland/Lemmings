@@ -82,12 +82,21 @@ extension MobileLibraryViewController {
                 }
             }
         }
+        if let checked = checkedCommunityPlaylist, checked.id == id {
+            for (index, entry) in list.entries.enumerated() where entry.communityReference != nil && checked.entries.contains(entry) {
+                titles[index] = entry.title ?? entry.level
+            }
+        }
         let tribes = Lemmings2ShortPlayMobileLibrary.matches(list.entries)
         if tribes, store?.resolvedDataDirectory(for: .lemmings2) != nil {
             for (index, entry) in list.entries.enumerated() { titles[index] = entry.title ?? entry.level }
         }
         let rows = list.entries.enumerated().map { index, entry -> GameFrontEnd.Action in
-            let title = titles[index].map { "\(index + 1)  " + $0 } ?? L10n.text("\(index + 1)  Unavailable")
+            let title: String
+            if let available = titles[index] { title = "\(index + 1)  " + available }
+            else if let reference = entry.communityReference {
+                title = ["\(index + 1)  " + reference.levelName, reference.packName, L10n.text("Unavailable")].joined(separator: "  ·  ")
+            } else { title = L10n.text("\(index + 1)  Unavailable") }
             return .init("entry.\(index)", title, enabled: true, selected: playlistSelection == index)
         }
         let playable = !list.entries.isEmpty && (tribes ? store?.resolvedDataDirectory(for: .lemmings2) != nil : titles.count == list.entries.count)
@@ -196,8 +205,16 @@ extension MobileLibraryViewController {
         playlistSelection = nil
         confirmingDelete = false
         starterPlaylist = nil
+        checkedCommunityPlaylist = nil
         navigate(.playlist(id))
-        guard let starter = starterRoute(id), let ports = catalogue?.portsRoot else { return }
+        guard let catalogue else { return }
+        guard let starter = starterRoute(id) else {
+            if let list = playlists.playlist(id), list.entries.contains(where: { $0.communityReference != nil }) {
+                checkCommunityPlaylist(list, catalogue: catalogue)
+            }
+            return
+        }
+        let ports = catalogue.portsRoot
         let owner = profiles.activeID, scope = hotSeat?.scope
         loading = true
         rebuild()
@@ -211,6 +228,27 @@ extension MobileLibraryViewController {
             learningTask = nil; loading = false
             starterPlaylist = playlist
             if playlist == nil { notice = L10n.text("Matching game data unavailable") }
+            rebuild()
+        }
+    }
+
+    private func checkCommunityPlaylist(_ list: MobilePlaylist, catalogue: MobileCatalogue) {
+        let ports = catalogue.portsRoot, fan = catalogue.fanFolders, neo = communityNeoSource
+        let owner = profiles.activeID, scope = hotSeat?.scope
+        loading = true
+        rebuild()
+        learningTask = Task { [weak self] in
+            let worker = Task.detached(priority: .utility) {
+                Self.playlistLibrary(entries: list.entries, name: list.name,
+                    catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan),
+                    neo: neo, lazy: false).entryIndices
+            }
+            let indices = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
+            guard let self, !Task.isCancelled, route == .playlist(list.id),
+                  profiles.activeID == owner, hotSeat?.scope == scope else { return }
+            checkedCommunityPlaylist = (list.id, Set(indices.map { list.entries[$0] }))
+            learningTask = nil
+            loading = false
             rebuild()
         }
     }
@@ -318,7 +356,8 @@ extension MobileLibraryViewController {
     /// Opens a list of levels from any packs as the current library.
     func openList(_ entries: [MobileFavourites.Entry], name: String, back: Route, run: MobilePlaylistRun? = nil, position: Int = 0,
                   checkpoint: MobileCheckpointEnvelope? = nil, startImmediately: Bool = false,
-                  restoringMatchingCheckpoint: Bool = false, singleRank: String? = nil) {
+                  restoringMatchingCheckpoint: Bool = false, singleRank: String? = nil,
+                  beforeInstall: (() -> Bool)? = nil) {
         if let run, Lemmings2ShortPlayMobileLibrary.matches(entries) {
             openTribesShortRun(run, back: back, position: position, checkpoint: checkpoint, startImmediately: startImmediately)
             return
@@ -328,13 +367,13 @@ extension MobileLibraryViewController {
         let lazy = run != nil || (entries.count > 100 && entries.allSatisfy { $0.title != nil })
         let ports = catalogue.portsRoot, fan = listFanFolders(for: run, catalogue: catalogue)
         let neo = communityNeoSource
-        let isPortable = entries.contains { $0.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) }
+        let isPortable = entries.contains { $0.communityReference != nil || $0.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) }
         openLibrary({
             Self.playlistLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan),
                                  neo: neo, lazy: lazy, singleRank: singleRank)
         }) { [self] opened in
             guard let list = opened as? MobileListLibrary, !list.levels.isEmpty else {
-                if back == .creatorSpotlights { notice = L10n.text("Matching game data unavailable") }
+                if back == .creatorSpotlights || isPortable { notice = L10n.text("Matching game data unavailable") }
                 rebuild()
                 return
             }
@@ -343,6 +382,7 @@ extension MobileLibraryViewController {
                 rebuild()
                 return
             }
+            if let beforeInstall, !beforeInstall() { rebuild(); return }
             library = list
             currentPack = nil
             activeRun = run
@@ -362,7 +402,20 @@ extension MobileLibraryViewController {
     }
 
     private func playPlaylist(shuffle: Bool) {
-        guard let id = editablePlaylistID, let run = playlists.startRun(id, shuffle: shuffle) else { return }
+        guard let id = editablePlaylistID, let list = playlists.playlist(id) else { return }
+        if list.entries.contains(where: { $0.communityReference != nil }) {
+            let previous = playlists, owner = profiles.activeID, scope = hotSeat?.scope
+            var next = previous
+            guard !loading, let run = next.startRun(id, shuffle: shuffle), collectionsBridge != nil else { return }
+            openList(run.entries, name: run.name, back: .playlist(id), run: run) { [weak self] in
+                guard let self, profiles.activeID == owner, hotSeat?.scope == scope, playlists == previous else { return false }
+                playlists = next
+                savePlaylists()
+                return playlists.run?.id == run.id
+            }
+            return
+        }
+        guard let run = playlists.startRun(id, shuffle: shuffle) else { return }
         savePlaylists()
         openList(run.entries, name: run.name, back: .playlist(id), run: run)
     }

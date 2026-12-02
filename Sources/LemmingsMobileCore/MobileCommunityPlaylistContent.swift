@@ -27,8 +27,15 @@ public enum MobileCommunityPlaylistContent {
     }
 
     public static func localEntries(_ levels: [CommunityPlaylist.Level], catalogue: MobileCatalogue) throws -> [MobileFavourites.Entry] {
+        let matched = matchingEntries(levels, catalogue: catalogue).compactMap { $0 }
+        try Task.checkCancellation()
+        guard matched.count == levels.count else { throw CommunityPlaylistError.contentUnavailable }
+        return matched
+    }
+
+    public static func matchingEntries(_ levels: [CommunityPlaylist.Level], catalogue: MobileCatalogue) -> [MobileFavourites.Entry?] {
         var libraries: [LevelCatalogueIdentity: (MobileContentPack, any MobileGameLibrary)] = [:]
-        return try levels.map { level in
+        func resolve(_ level: CommunityPlaylist.Level) throws -> MobileFavourites.Entry {
             try Task.checkCancellation()
             let identity = level.identity
             guard identity.engine == .classic else { throw CommunityPlaylistError.contentUnavailable }
@@ -58,6 +65,7 @@ public enum MobileCommunityPlaylistContent {
             return .init(pack: pack.id, level: library.levelKey(at: index), title: library.levels[index].title,
                          sourceFingerprint: fingerprint)
         }
+        return levels.map { try? resolve($0) }
     }
 
     private static func publishedLevel(at index: Int, pack: MobileContentPack, library: any MobileGameLibrary,

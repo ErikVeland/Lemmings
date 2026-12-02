@@ -18,6 +18,22 @@ final class CommunityPlaylistTests: XCTestCase {
         XCTAssertThrowsError(try first.localEntry(catalogueRevision: "local", sourceRevision: "different", number: 1))
     }
 
+    func testCopyKeepsAnUnresolvedSequelReferenceInPublishedOrder() throws {
+        let first = CommunityPlaylist.Level(identity: .init(engine: .lemmings2, packID: "tribes-1", levelID: "2:exact"),
+                                            sourceRevision: "l2-data", packName: "Beach", levelName: "Sand")
+        let second = CommunityPlaylist.Level(identity: .init(engine: .lemmings3, packID: "chronicles-1", levelID: "1:exact"),
+                                             sourceRevision: "l3-data", packName: "Classic", levelName: "Another level")
+        let published = CommunityPlaylist(id: UUID(), revision: 2, name: "Sequels", creator: "EKV", entries: [first, second])
+        let copy = try published.makeRecoverableCopy()
+        let reopened = try JSONDecoder().decode(LevelPlaylist.self, from: JSONEncoder().encode(copy))
+        XCTAssertEqual(reopened.entries.map(\.identity), [first.identity, second.identity])
+        XCTAssertEqual(reopened.entries.map(\.sourceRevision), ["l2-data", "l3-data"])
+        XCTAssertEqual(reopened.entries.map(\.levelNumberSnapshot), [1, 2])
+        XCTAssertEqual(reopened.entries.map(CommunityPlaylist.Level.init(savedEntry:)), [first, second])
+        XCTAssertNil(CommunityPlaylist.Level(savedEntry: try first.localEntry(catalogueRevision: "local",
+                                                                               sourceRevision: "l2-data", number: 1)))
+    }
+
     @MainActor func testFollowsAreProfileOwnedAndTrackTheCurrentRevision() throws {
         let storage = try AppStorage.temporary(named: "community-follow")
         defer { storage.removeTemporaryFiles() }

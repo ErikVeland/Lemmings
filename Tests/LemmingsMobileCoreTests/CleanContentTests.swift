@@ -126,7 +126,8 @@ private final class FixtureArtwork: ClassicMobileArtworkProvider {
 
     @Test func communityCopiesResolveExactAuthoredDataInPublishedOrder() throws {
         try withStarter { starter in
-            let catalogue = MobileCatalogue(portsRoot: starter.directory.deletingLastPathComponent())
+            let ports = starter.directory.deletingLastPathComponent()
+            let catalogue = MobileCatalogue(portsRoot: ports)
             let pack = "authored/" + GameStarterContent.identifier
             let entries = [2, 0].map { MobileFavourites.Entry(pack: pack, level: starter.levelKey(at: $0)) }
             let shared = try MobileCommunityPlaylistContent.publication(entries, catalogue: catalogue)
@@ -134,6 +135,9 @@ private final class FixtureArtwork: ClassicMobileArtworkProvider {
             let copy = try MobileCommunityPlaylistContent.localEntries(shared, catalogue: catalogue)
             #expect(copy == entries)
             #expect(copy.allSatisfy { $0.sourceFingerprint != nil })
+            let unavailable = MobileCatalogue(portsRoot: ports.appendingPathComponent("missing"))
+            #expect(MobileCommunityPlaylistContent.matchingEntries(shared, catalogue: unavailable).allSatisfy { $0 == nil })
+            #expect(MobileCommunityPlaylistContent.matchingEntries(shared, catalogue: catalogue).compactMap { $0 } == entries)
             let first = shared[0]
             let changed = CommunityPlaylist.Level(identity: first.identity, sourceRevision: "a different revision",
                 packName: first.packName, levelName: first.levelName)

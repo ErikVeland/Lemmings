@@ -4563,10 +4563,12 @@ let achievementProgressKey = "ClassicAchievementProgress"
   ) -> PlaylistEntryResolution {
     guard let current = levelCatalogue.resolve(saved.identity),
           levelBrowserRoutes[saved.identity] != nil else { return .missing }
-    guard saved.catalogueRevision == levelCatalogue.revision,
-          saved.sourceRevision == playlistSourceRevision(for: saved.identity)
-            || isBundledClassic(current) else {
-      return .changed
+    let exactRevision = saved.sourceRevision == playlistSourceRevision(for: saved.identity)
+    if CommunityPlaylist.Level(savedEntry: saved) != nil {
+      guard exactRevision else { return .changed }
+    } else {
+      guard saved.catalogueRevision == levelCatalogue.revision,
+            exactRevision || isBundledClassic(current) else { return .changed }
     }
     switch liveLevelAvailability(current) {
     case .available: return .available(current)
@@ -11022,10 +11024,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
   func showCommunityPlaylist(_ item: CommunityPlaylist, profile: String, removeRow: (() -> Void)?) {
     let page = GameMenuPage(title: item.name, subtitle: L10n.text("By \(item.creator)"))
     let play = page.addPrimaryAction(L10n.text("Play")) { [weak self, weak page] in
-      if let page { self?.copyCommunityPlaylist(item, from: page, play: true) }
+      if let page { self?.playCommunityPlaylist(item, from: page) }
     }
-    page.addSecondaryAction(L10n.text("Save a copy")) { [weak self, weak page] in
-      if let page { self?.copyCommunityPlaylist(item, from: page, play: false) }
+    page.addSecondaryAction(L10n.text("Save a copy")) { [weak self] in
+      guard let self, ArcadeStore.shared.records.activeProfileID == profile else { return }
+      do {
+        try self.playlistStore().add(item.makeRecoverableCopy(), select: false)
+        GameScreen.shared.message(L10n.text("Playlist saved"), detail: item.name)
+      } catch { GameScreen.shared.message(item.name, detail: error.localizedDescription) }
     }
     page.addSecondaryAction(L10n.text("Copy link"), at: 1) { [weak self] in self?.copyCommunityPlaylistLink(item.id) }
     let service = communityPlaylists
@@ -11060,7 +11066,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     GameScreen.shared.present(page, owner: window, focus: play)
   }
 
-  func copyCommunityPlaylist(_ item: CommunityPlaylist, from page: GameMenuPage, play: Bool) {
+  func playCommunityPlaylist(_ item: CommunityPlaylist, from page: GameMenuPage) {
     let profile = ArcadeStore.shared.records.activeProfileID
     let scope = ArcadeStore.shared.hotSeatID
     let discovery = makeLevelBrowserDiscoveryTask()
@@ -11082,7 +11088,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
                   let revision = self.playlistSourceRevision(for: level.identity) else { throw CommunityPlaylistError.contentUnavailable }
             return try level.localEntry(catalogueRevision: self.levelCatalogue.revision, sourceRevision: revision, number: current.number)
           }
-          if play && !playlist.entries.allSatisfy({ self.playlistResolution(for: $0).canStart }) {
+          if !playlist.entries.allSatisfy({ self.playlistResolution(for: $0).canStart }) {
             throw CommunityPlaylistError.contentUnavailable
           }
           let oldID = self.communityPlaylists.copyID(item, profile: profile)
@@ -11092,13 +11098,12 @@ let achievementProgressKey = "ClassicAchievementProgress"
               && old.entries.map(\.sourceRevision) == playlist.entries.map(\.sourceRevision)
               && old.entries.map(\.catalogueRevision) == playlist.entries.map(\.catalogueRevision) ? old : nil
           }
-          let selection = play ? matching ?? playlist : playlist
+          let selection = matching ?? playlist
           if selection.id == playlist.id {
             try store.add(playlist, select: false)
-            if play { self.communityPlaylists.rememberCopy(playlist.id, of: item, profile: profile) }
+            self.communityPlaylists.rememberCopy(playlist.id, of: item, profile: profile)
           }
-          if play { self.startResolvedPlaylist(id: selection.id, shuffled: false) }
-          else { GameScreen.shared.message(L10n.text("Playlist saved"), detail: item.name) }
+          self.startResolvedPlaylist(id: selection.id, shuffled: false)
         } catch { GameScreen.shared.message(item.name, detail: error.localizedDescription) }
       }
     }

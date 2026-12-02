@@ -5,6 +5,7 @@ public struct CommunityPlaylist: Codable, Equatable, Identifiable, Sendable {
     public static let maximumLevels = 100
 
     public struct Level: Codable, Equatable, Sendable {
+        private static let savedReferenceRevision = "community-reference-v1"
         public let identity: LevelCatalogueIdentity
         public let sourceRevision: String
         public let packName: String
@@ -15,6 +16,16 @@ public struct CommunityPlaylist: Codable, Equatable, Identifiable, Sendable {
             self.sourceRevision = sourceRevision
             self.packName = packName
             self.levelName = levelName
+        }
+
+        public init?(savedEntry: LevelPlaylistEntry) {
+            guard savedEntry.catalogueRevision == Self.savedReferenceRevision else { return nil }
+            self.init(identity: savedEntry.identity, sourceRevision: savedEntry.sourceRevision,
+                      packName: savedEntry.packNameSnapshot, levelName: savedEntry.levelNameSnapshot)
+        }
+
+        public func savedEntry(number: Int) throws -> LevelPlaylistEntry {
+            try localEntry(catalogueRevision: Self.savedReferenceRevision, sourceRevision: sourceRevision, number: number)
         }
 
         public func localEntry(catalogueRevision: String, sourceRevision actual: String, number: Int) throws -> LevelPlaylistEntry {
@@ -57,6 +68,12 @@ public struct CommunityPlaylist: Codable, Equatable, Identifiable, Sendable {
 
     public func makeCopy(resolve: (Level) throws -> LevelPlaylistEntry) throws -> LevelPlaylist {
         try LevelPlaylist(name: name, entries: entries.map(resolve))
+    }
+
+    public func makeRecoverableCopy() throws -> LevelPlaylist {
+        try LevelPlaylist(name: name, entries: entries.enumerated().map { index, entry in
+            try entry.savedEntry(number: index + 1)
+        })
     }
 
     public static func link(_ id: UUID, endpoint: URL) -> URL {

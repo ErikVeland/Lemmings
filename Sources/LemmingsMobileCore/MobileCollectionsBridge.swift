@@ -81,10 +81,12 @@ import NxlvKit
         let projected = shared.map(mobileEntry)
         return projected == mobile && projected.map(\.title) == mobile.map(\.title)
             && projected.map(\.sourceFingerprint) == mobile.map(\.sourceFingerprint)
+            && projected.map(\.communityReference) == mobile.map(\.communityReference)
     }
 
     public static func sharedEntries(_ values: [MobileFavourites.Entry]) throws -> [LevelPlaylistEntry] {
         try values.enumerated().map { index, value in
+            if let reference = value.communityReference { return try reference.savedEntry(number: index + 1) }
             let engine: LevelSourceEngine
             if value.pack.hasPrefix("tribes-") { engine = .lemmings2 }
             else if value.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) { engine = .neolemmix }
@@ -96,7 +98,10 @@ import NxlvKit
     }
 
     public static func mobileEntry(_ value: LevelPlaylistEntry) -> MobileFavourites.Entry {
-        .init(pack: value.identity.packID, level: value.identity.levelID, title: value.levelNameSnapshot,
+        if let reference = CommunityPlaylist.Level(savedEntry: value) {
+            return .init(communityReference: reference)
+        }
+        return .init(pack: value.identity.packID, level: value.identity.levelID, title: value.levelNameSnapshot,
             sourceFingerprint: value.sourceRevision.hasPrefix("mobile-content-v1:")
                 ? String(value.sourceRevision.dropFirst("mobile-content-v1:".count)) : nil)
     }

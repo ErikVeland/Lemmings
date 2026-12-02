@@ -1,4 +1,5 @@
 import Foundation
+import LemmingsAppCore
 
 /// The levels a player has starred, across every pack.
 public struct MobileFavourites: Equatable, Sendable {
@@ -9,8 +10,19 @@ public struct MobileFavourites: Equatable, Sendable {
         public var title: String?
         /// Curated copies retain the exact installed content across saved runs and shared storage.
         public let sourceFingerprint: String?
+        public let communityReference: CommunityPlaylist.Level?
+
         public init(pack: String, level: String, title: String? = nil, sourceFingerprint: String? = nil) {
             self.pack = pack; self.level = level; self.title = title; self.sourceFingerprint = sourceFingerprint
+            communityReference = nil
+        }
+
+        public init(communityReference: CommunityPlaylist.Level) {
+            pack = "community-reference/" + communityReference.identity.engine.rawValue + "/" + communityReference.identity.packID
+            level = communityReference.identity.levelID
+            title = communityReference.levelName
+            sourceFingerprint = nil
+            self.communityReference = communityReference
         }
 
         public static func == (a: Entry, b: Entry) -> Bool { a.pack == b.pack && a.level == b.level }
@@ -110,7 +122,7 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
                                        origin: level.origin, packName: level.packName))
                 continue
             }
-            if entry.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) { continue }
+            if entry.communityReference != nil || entry.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) { continue }
             if lazy {
                 found.append((entry.pack, -1))
                 sources.append(entryIndex)

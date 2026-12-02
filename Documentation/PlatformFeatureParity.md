@@ -5,7 +5,8 @@
 | Area | Mac | iPhone, iPad, Duo and Apple TV |
 | --- | --- | --- |
 | Browse, search, open, follow, publish, update and report | Shared hosted catalogue and profile-owned publication credentials. | Same service and local follow state. Apple TV displays a playlist code. |
-| Save a copy and play | Route through the existing playlist runner and exact level revision checks. Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix. | Classic and supported NeoLemmix use the mobile playlist runner. Lemmings 2 and Lemmings 3 are preview only. |
+| Save a copy | Keeps missing references, including Lemmings 2 and 3. Reopen after importing matching data. | Keeps the same ordered references and allows removal of unavailable entries. |
+| Play | The playlist runner checks the exact revision for Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix. | Classic and supported NeoLemmix use the mobile playlist runner. Lemmings 2 and Lemmings 3 are preview only. |
 | Link opening | Web preview offers both app links. The app waits for Home when a run is active. | Web preview opens the iOS app. Use Open link on Apple TV. |
 | Acceptance | Local service and source checks. Production deployment and package acceptance remain open. | SDK checks and physical-device acceptance are separate. Check focus, input, link opening, missing packs and saved runs on each device. |
 

@@ -17,8 +17,10 @@ names. The preview can open either app on Mac or iOS. You can also paste the
 link or code into **Open link** in the app.
 
 **Follow** adds a playlist to **Following** on this device. Opening it fetches the
-current revision. **Save a copy** creates a separate editable playlist. **Play**
-starts a run with the published order. It keeps a reusable local copy of the
+current revision. **Save a copy** keeps the full editable list, including missing
+levels. Reopen the copy after installing matching data. On mobile and Apple TV,
+you can remove a preview-only sequel entry to play the remaining supported levels.
+**Play** starts a run with the published order. It keeps a reusable local copy of the
 published revision for the playlist runner. The run keeps its own position,
 checkpoint and Hot Seat ownership. A creator's later edits affect future runs.
 
@@ -70,6 +72,8 @@ Both 3.0 features extend the hosted rankings router and deployment installer.
 Community Playlists uses `/v1/playlists`, `/p/` previews and its own database
 tables. Keep those routes and migrations alongside the Golden Path routes.
 The Mac app delegate and mobile Community navigation also need a shared merge
-review. A publication references the existing level identity and source revision.
-It does not change the Golden Path lesson identity, attempt evidence or voting
-contract.
+review. Resolve the roadmap and platform register together. Regenerate the
+English catalogue and source index with `python3 Tools/Localisation/catalogue.py`
+after the source merge. A publication uses the existing level identity and
+source revision. Golden Path retains its lesson identity, attempt evidence and
+voting contract.

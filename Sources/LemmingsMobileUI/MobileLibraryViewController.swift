@@ -233,6 +233,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var shufflePool: (entries: [MobileFavourites.Entry], packs: Int)?
     var shuffleScanning = false
     var starterPlaylist: MobilePlaylist?
+    var checkedCommunityPlaylist: (id: UUID, entries: Set<MobileFavourites.Entry>)?
     var playlistSelection: Int?
     var confirmingDelete = false
     /// Non-nil while the keyboard edits a playlist name.

@@ -54,11 +54,22 @@ extension MobileLibraryViewController {
 
     nonisolated static func playlistLibrary(entries: [MobileFavourites.Entry], name: String, catalogue: MobileCatalogue,
                                            neo: MobileCommunityNeoSource?, lazy: Bool, singleRank: String? = nil) -> MobileListLibrary {
-        guard let neo, entries.contains(where: { $0.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) }),
-              let source = try? neo.open() else {
-            return MobileListLibrary(entries: entries, name: name, catalogue: catalogue, lazy: lazy, singleRank: singleRank)
+        let references = entries.compactMap(\.communityReference)
+        let classic = references.filter { $0.identity.engine == .classic }
+        let matching = MobileCommunityPlaylistContent.matchingEntries(classic, catalogue: catalogue)
+        let classicEntries = Dictionary(zip(classic.map(\.identity), matching), uniquingKeysWith: { first, _ in first })
+        let localEntries = entries.map { entry in
+            guard let reference = entry.communityReference else { return entry }
+            if reference.identity.engine == .neolemmix { return MobileCommunityPlaylistContent.neoEntry(reference) }
+            return classicEntries[reference.identity].flatMap { $0 } ?? entry
         }
-        return MobileListLibrary(entries: entries, name: name, catalogue: catalogue, singleRank: singleRank) { entry in
+        let exactOrder = !references.isEmpty
+        guard let neo, localEntries.contains(where: { $0.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) }),
+              let source = try? neo.open() else {
+            return MobileListLibrary(entries: localEntries, name: name, catalogue: catalogue,
+                                     lazy: lazy && !exactOrder, singleRank: singleRank)
+        }
+        return MobileListLibrary(entries: localEntries, name: name, catalogue: catalogue, singleRank: singleRank) { entry in
             neo.index(of: entry, in: source).map { (source, $0) }
         }
     }
@@ -95,7 +106,8 @@ extension MobileLibraryViewController {
             let following = communityPlaylists.following(profile).contains { $0.id == item.id }
             let playable = menu.resolved != nil && !menu.busy && collectionsBridge != nil
             return CommunityPlaylistArt.detail(item, following: following, playable: playable,
-                checking: menu.checkingContent, contentAvailable: menu.resolved != nil,
+                checking: menu.checkingContent, canSaveCopy: collectionsBridge != nil && !menu.busy,
+                contentAvailable: menu.resolved != nil,
                 busy: menu.busy, confirmingReport: menu.confirmation == "report", status: menu.status)
         case let .communityPublication(id):
             let published = communityPlaylists.isPublished(id, profile: profile)
@@ -315,8 +327,14 @@ extension MobileLibraryViewController {
     }
 
     private func saveCommunityPlaylist(play: Bool) {
-        guard let item = communityPlaylistMenu.selected, let entries = communityPlaylistMenu.resolved,
-              collectionsBridge != nil else { return }
+        guard let item = communityPlaylistMenu.selected, collectionsBridge != nil, !communityPlaylistMenu.busy else { return }
+        let entries: [MobileFavourites.Entry]
+        if play {
+            guard let resolved = communityPlaylistMenu.resolved else { return }
+            entries = resolved
+        } else {
+            entries = item.entries.map(MobileFavourites.Entry.init(communityReference:))
+        }
         let profile = profiles.activeID
         let old = play ? communityPlaylists.copyID(item, profile: profile).flatMap(playlists.playlist) : nil
         let matching = old.flatMap { list in
@@ -349,11 +367,12 @@ extension MobileLibraryViewController {
         runPlaylistRequest { [weak self] in
             let entries = try await Task.detached(priority: .utility) {
                 let isNeo: (MobileFavourites.Entry) -> Bool = { $0.pack.hasPrefix(MobileCommunityPlaylistContent.neoPrefix) }
-                let classic = list.entries.filter { !isNeo($0) }
+                let classic = list.entries.filter { $0.communityReference == nil && !isNeo($0) }
                 let refs = try MobileCommunityPlaylistContent.publication(classic, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan))
                 let sources = Dictionary(zip(classic, refs), uniquingKeysWith: { first, _ in first })
                 let neoLibrary = list.entries.contains(where: isNeo) ? try neo?.open() : nil
                 return try list.entries.map { entry in
+                    if let reference = entry.communityReference { return reference }
                     if let value = sources[entry] { return value }
                     guard let neo, let neoLibrary, let index = neo.index(of: entry, in: neoLibrary) else {
                         throw CommunityPlaylistError.contentUnavailable

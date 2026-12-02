@@ -23,15 +23,28 @@ final class CommunityPlaylistLayoutTests: XCTestCase {
         for size in sizes {
             var rendered: [Data] = []
             for available in [true, false] {
-                let page = CommunityPlaylistArt.detail(item, following: available, playable: available, checking: false,
-                    contentAvailable: available, busy: false, confirmingReport: !available, status: "")
+                let shown: CommunityPlaylist
+                if available { shown = item }
+                else {
+                    let sequel = CommunityPlaylist.Level(identity: .init(engine: .lemmings2, packID: "tribes-1", levelID: "2:exact"),
+                                                         sourceRevision: "missing", packName: "Beach", levelName: "Sand")
+                    shown = CommunityPlaylist(id: item.id, revision: item.revision, name: item.name, creator: item.creator,
+                                              entries: [sequel] + Array(entries.dropFirst()))
+                }
+                let page = CommunityPlaylistArt.detail(shown, following: available, playable: available, checking: false,
+                    canSaveCopy: true, contentAvailable: available, busy: false, confirmingReport: !available, status: "")
                 let layout = GameFrontEnd.layout(page, width: size.width, minimumHeight: size.height)
                 let byID = Dictionary(uniqueKeysWithValues: layout.targets.map { ($0.action.id, $0) })
                 XCTAssertEqual(layout.details.count, available ? 20 : 21)
+                if !available { XCTAssertEqual(page.details.first, L10n.text("Preview only on this device")) }
                 XCTAssertEqual(page.backAction?.id, "communityListBack")
                 XCTAssertEqual(byID["communityFollow"]?.action.selected, available)
                 let play = try XCTUnwrap(byID["communityPlay"])
                 XCTAssertEqual(play.action.enabled, available)
+                XCTAssertEqual(play.action.primary, available)
+                let save = try XCTUnwrap(byID["communityCopy"])
+                XCTAssertTrue(save.action.enabled)
+                XCTAssertEqual(save.action.primary, !available)
                 XCTAssertLessThan(play.frame.maxY, try XCTUnwrap(layout.details.first).minY)
                 XCTAssertLessThan(play.frame.maxY, size.height)
                 for target in layout.targets {
