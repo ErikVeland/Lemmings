@@ -171,6 +171,13 @@ The map fixtures include current and cached markers. The native Mac check
 also verifies the accessibility label and button hit targets. The iOS and
 tvOS Store entry points and UIKit regression sources typechecked.
 
+The native L2 runtime checks passed. All 120 campaign levels loaded and
+advanced on the standard 2.9 resource tree, and its four practice maps passed.
+The longer campaign replay run stopped after 48 successful witnesses. Full
+candidate replay acceptance remains open. The L3 runtime suite passed against
+the same 2.9 resource tree. The focused mobile Journey and cloud checks passed
+62 tests.
+
 ### Publication status
 
 As of 2 December, GitHub reports [v2.9](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9)
