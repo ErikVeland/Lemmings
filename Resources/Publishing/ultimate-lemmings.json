@@ -4,7 +4,7 @@
   "storeArtwork": false,
   "platforms": {
     "macos": {
-      "build": 119,
+      "build": 120,
       "bundleIdentifier": "academy.glasscode.lemmings",
       "infoPlist": "Resources/Info.plist",
       "buildScript": "Scripts/build-local-app.sh"

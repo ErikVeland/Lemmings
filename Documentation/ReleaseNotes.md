@@ -2,8 +2,8 @@
 
 ## Current source and delivery queue
 
-The current source version is **3.0** (Mac build 119, iOS build 48, tvOS build 23).
-Read the [3.0 release notes](ReleaseNotes-3.0-build119.md).
+The current source version is **3.0** (Mac build 120, iOS build 48, tvOS build 23).
+Read the [3.0 release notes](ReleaseNotes-3.0-build120.md).
 
 The iOS and tvOS build numbers record the last Ultimate Lemmings mobile candidates.
 
