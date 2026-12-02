@@ -22,6 +22,13 @@ import UIKit
         #endif
         return nil
     }()
+    #if os(iOS)
+    private static var rescueBudget = fixedVisuals.map { AdaptiveFXPerformance(profile: $0.profile, adaptFixedEffects: true) }
+    static var rescueHazeAllowed: Bool {
+        refreshPressure()
+        return (rescueBudget ?? adaptive).presentation.rescueHazeAllowed
+    }
+    #endif
     private static var framesPerSecond: Double = constrained ? 30 : 60
     private static var lastPoll = -Double.infinity
     static var presentation: FXPresentationBudget {
@@ -44,6 +51,7 @@ import UIKit
         let profile = FXDeviceProfile.detect(device: device, mobile: true, foldable: true)
         if profile.prefersFixedMobileEffects {
             fixedVisuals = AdaptiveFXPerformance(profile: profile)
+            rescueBudget = AdaptiveFXPerformance(profile: profile, adaptFixedEffects: true)
             refreshPressure(force: true)
         }
         #endif
@@ -78,6 +86,10 @@ import UIKit
         let resources = DeviceEffectPressure.shared.snapshot()
         adaptive.setPressure(ceiling: ceiling, framesPerSecond: framesPerSecond, now: now, resources: resources)
         fixedVisuals?.setPressure(ceiling: ceiling, framesPerSecond: framesPerSecond, now: now, resources: resources)
+        #if os(iOS)
+        let rescueCeiling: FXQuality = resources.requiresVisualEmergencyBudget ? .minimal : ceiling
+        rescueBudget?.setPressure(ceiling: rescueCeiling, framesPerSecond: framesPerSecond, now: now)
+        #endif
     }
     static func memoryWarning() {
         DeviceEffectPressure.shared.noteMemoryPressure()
@@ -85,12 +97,24 @@ import UIKit
     }
     static func recordCPU(_ seconds: Double, source: String) {
         refreshPressure()
-        adaptive.recordCPU(seconds, source: source, now: ProcessInfo.processInfo.systemUptime)
+        let now = ProcessInfo.processInfo.systemUptime
+        adaptive.recordCPU(seconds, source: source, now: now)
+        #if os(iOS)
+        if source == "frame" {
+            rescueBudget?.recordGameplayFrame(seconds: seconds, now: now)
+        } else {
+            rescueBudget?.recordCPU(seconds, source: source, now: now)
+        }
+        #endif
         DeviceEffectPressure.shared.setAudioQuality(adaptive.cpu.quality.rawValue)
     }
     static func recordGPU(_ seconds: Double, source: String) {
         refreshPressure()
-        adaptive.recordGPU(seconds, source: source, now: ProcessInfo.processInfo.systemUptime)
+        let now = ProcessInfo.processInfo.systemUptime
+        adaptive.recordGPU(seconds, source: source, now: now)
+        #if os(iOS)
+        rescueBudget?.recordGPU(seconds, source: source, now: now)
+        #endif
     }
 }
 #endif

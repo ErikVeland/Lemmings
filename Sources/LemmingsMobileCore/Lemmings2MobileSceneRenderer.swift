@@ -66,8 +66,9 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
                 ?? (part.type == 2 ? min(part.frames.count - 1, max(0, runtime.tick - 20))
                     : part.component.graphicsFlags & 0x10 != 0 ? runtime.tick / 2 : 0)
             let frame = part.frames[(frameIndex % part.frames.count + part.frames.count) % part.frames.count]
-            Self.composite(frame, palette: runtime.configuration.palette,
-                           atX: part.x + movement + frame.x, y: part.y + frame.y,
+            let x = part.x + movement + frame.x, y = part.y + frame.y
+            let visibleFrame = part.clippedArtwork(frame, atX: x, y: y, in: runtime) ?? frame
+            Self.composite(visibleFrame, palette: runtime.configuration.palette, atX: x, y: y,
                            width: width, height: height, category: part.type == 6 ? .liquid : .mechanical, into: &rgba)
         }
 

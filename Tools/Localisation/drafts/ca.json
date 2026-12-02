@@ -2855,6 +2855,8 @@
   "Temporary boost; release to restore speed": "Acceleració temporal; deixa anar per recuperar la velocitat",
   "Ten distinct three-star levels without rewind, undo or a bonus skill.": "Deu nivells diferents de tres estrelles sense rebobinar, desfer ni fer servir habilitats addicionals.",
   "Terms of Use": "Condicions d’ús",
+  "Terrain and artwork": "Terreny i gràfics",
+  "Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt.": "Els talls al terreny queden nets en tots els modes gràfics. Pots canviar la profunditat de color de Classic i continuar la mateixa partida.",
   "Terrain graphic '{0}:{1}' is ambiguous.": "El gràfic de terreny «{0}:{1}» és ambigu.",
   "Terrain graphic '{0}:{1}' is missing.": "Falta el gràfic de terreny «{0}:{1}».",
   "Terrain group '{0}' cannot use WIDTH or HEIGHT.": "El grup de terreny «{0}» no pot emprar WIDTH ni HEIGHT.",

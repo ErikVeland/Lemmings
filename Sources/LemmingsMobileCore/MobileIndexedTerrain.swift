@@ -44,13 +44,14 @@ final class MobileIndexedTerrainCache: @unchecked Sendable {
         }
     }
 
-    static func expand(_ pixels: [UInt8], palette: [UInt8]) -> [UInt8] {
-        var result = [UInt8](repeating: 255, count: pixels.count * 4)
-        for (index, colour) in pixels.enumerated() {
+    static func expand(_ pixels: [UInt8], palette: [UInt8], transparentIndex: UInt8? = nil) -> [UInt8] {
+        var result = [UInt8](repeating: 0, count: pixels.count * 4)
+        for (index, colour) in pixels.enumerated() where colour != transparentIndex {
             let source = Int(colour) * 4, target = index * 4
             result[target] = palette[source]
             result[target + 1] = palette[source + 1]
             result[target + 2] = palette[source + 2]
+            result[target + 3] = 255
         }
         return result
     }
@@ -67,9 +68,12 @@ final class MobileEditedTerrain: @unchecked Sendable {
     private let palette: [UInt8]
     private let bricks: [UInt8]
     private let width: Int
+    private let transparentIndex: UInt8?
 
-    init(pixels: [UInt8], background: [UInt8], palette: [UInt8], bricks: [UInt8], width: Int) {
-        self.base = MobileIndexedTerrainCache.expand(pixels, palette: palette)
+    init(pixels: [UInt8], background: [UInt8], palette: [UInt8], bricks: [UInt8], width: Int,
+         transparentIndex: UInt8? = nil) {
+        self.base = MobileIndexedTerrainCache.expand(pixels, palette: palette, transparentIndex: transparentIndex)
+        self.transparentIndex = transparentIndex
         self.background = background
         self.palette = palette
         self.bricks = bricks
@@ -89,12 +93,13 @@ final class MobileEditedTerrain: @unchecked Sendable {
             rgba[target + 2] = base[target + 2]; rgba[target + 3] = base[target + 3]
         }
         for (index, filled) in edits where background.indices.contains(index) && (cached == nil || lastEdits[index] != filled) {
-            let colour = filled ? bricks[(index / width % 8) * 8 + index % width % 8] : background[index]
+            let colour = filled ? bricks[(index / width % 8) * 8 + index % width % 8] : (transparentIndex ?? background[index])
             let source = Int(colour) * 4, target = index * 4
-            rgba[target] = palette[source]
-            rgba[target + 1] = palette[source + 1]
-            rgba[target + 2] = palette[source + 2]
-            rgba[target + 3] = 255
+            let opaque = colour != transparentIndex
+            rgba[target] = opaque ? palette[source] : 0
+            rgba[target + 1] = opaque ? palette[source + 1] : 0
+            rgba[target + 2] = opaque ? palette[source + 2] : 0
+            rgba[target + 3] = opaque ? 255 : 0
         }
         lastEdits = edits
         cached = retains ? rgba : nil

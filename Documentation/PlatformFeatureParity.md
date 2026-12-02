@@ -1,5 +1,21 @@
 # Cross-platform feature parity
 
+## Adaptive rescue haze
+
+Classic, supported NeoLemmix, Lemmings 2 and Lemmings 3 share the rescue cue.
+Mac, iPhone, iPad and Duo show a steady gold haze at the playfield edges with
+HD effects enabled and both rendering budgets at full quality at a 60 Hz
+target. The faint rim takes over when the budget drops or reduced flashes is on.
+The haze can return after measured recovery. Levels that require every lemming
+show the cue for up to 1.5 seconds. Apple TV omits rescue lighting under its
+effects budget.
+
+Live playfields composite four cached gradient strips. Mac CRT draws the haze at
+source resolution. Muted offscreen captures verify the haze, rim and reset in
+Classic, Lemmings 2 and Lemmings 3. A 6K Mac bitmap check measured about 0.11 ms
+of scene-side CPU draw time for each cue. The iOS and tvOS SDK checks pass.
+Physical-device frame pacing and appearance checks remain open.
+
 ## Golden Path entry in 3.0
 
 Mac, iPhone, iPad, Duo and Apple TV use **Start Golden Path** for the authored
@@ -75,27 +91,33 @@ HUD renders. The checks exercise the native Classic, Lemmings 2 and Lemmings 3
 HUDs and a supported NeoLemmix fixture. Physical Duo touch and pose changes,
 VoiceOver and Siri Remote input remain device checks.
 
-## Classic Macintosh terrain cuts
+## Terrain artwork in 3.0.1
 
 Classic applies the full footprint of a dig, bash, mine or blast to native
-2× artwork. This clears pixels in cells that have no DOS collision. Colour
-and monochrome Macintosh artwork and native Amiga artwork share this path
-on Mac, iPhone, iPad, Duo and Apple TV.
+artwork. This clears pixels in cells that have no DOS collision. DOS, Amiga,
+colour and monochrome Macintosh artwork and the Custom fallback share the
+same edit history on Mac, iPhone, iPad, Duo and Apple TV. Rebuilt terrain
+keeps its current colour. Changing Mac artwork or colour depth keeps the live
+attempt.
 
-Rewind and new checkpoints retain the erase history. A checkpoint from an
-older build can still restore its DOS terrain. Replaying the skill rebuilds
-the erase history for that cut.
+Rewind and new checkpoints retain the erase history. On mobile and Apple TV,
+older checkpoints recover eligible cuts when their recorded moves reproduce
+the saved state. A checkpoint without compatible moves still restores its
+saved terrain. Replaying the skill rebuilds the erase history for that cut.
 
 Offscreen checks reproduce the reported “Just dig!” shaft and confirm that
 all 21 stray pixels clear. The mobile cache refreshes on the last sweep even
 though the DOS collision mask is already empty there.
 
-All 292 official Classic replays match their recorded states. Rewind checks
-pass. The iOS and tvOS SDK checks compile the shared renderer. Physical-device
-display acceptance remains open.
+Lemmings 2 updates destructible custom terrain together with the playfield.
+Native 2× artwork keeps its authored background colours around cuts. Cannon
+rails use the same frame position on Mac, mobile and TV. Lemmings 3 draws the
+authored background and traps under edited terrain in PC and Macintosh modes.
+NeoLemmix clips terrain-only decals to surviving terrain after cuts. Lix imports continue to draw their exact mask.
 
-Lemmings 2 and 3 scale their current terrain after applying edits. NeoLemmix
-clips its 2× terrain to the live physics mask.
+Offscreen checks cover live edits, rewind, checkpoint loading, artwork and
+display settings, and native artwork. Physical-device display acceptance
+remains open. See the [3.0.1 checks](ReleaseReadiness/3.0.1/README.md).
 
 ## Apple TV menus and gameplay hints
 

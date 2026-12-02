@@ -42,7 +42,8 @@ import LemmingsMobileCore
         }
         if defaults.data(forKey: MobileSettings.defaultsKey) == nil {
             var settings = MobileSettings(pauseToAssign: old.preferences.planningOnSkillChange,
-                                          musicEnabled: old.preferences.musicEnabled)
+                                          musicEnabled: old.preferences.musicEnabled,
+                                          skillSelectionPauseChoiceMade: true)
             settings.classic.controllerSwapSticks = old.preferences.swapSticks
             settings.classic.controllerMappings = old.preferences.validated.mappings
             settings.classic.interfaceSize = old.preferences.validated.textScale > 1 ? .large : .standard

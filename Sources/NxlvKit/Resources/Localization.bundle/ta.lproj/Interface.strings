@@ -2856,6 +2856,8 @@
 "Temporary boost; release to restore speed" = "தற்காலிக வேக உயர்வு. முந்தைய வேகத்திற்குத் திரும்ப விடு";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "பின்னோக்கு, செயல்தவிர்ப்பு அல்லது கூடுதல் திறன் இல்லாமல் மூன்று நட்சத்திரம் பெற்ற பத்து வெவ்வேறு நிலைகள்.";
 "Terms of Use" = "பயன்பாட்டு விதிமுறைகள்";
+"Terrain and artwork" = "நிலப்பரப்பும் வரைகலையும்";
+"Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt." = "எல்லா வரைகலை முறைகளிலும் நிலப்பரப்பின் வெட்டுகள் தெளிவாக இருக்கும். கிளாசிக் முறையில் வண்ண ஆழத்தை மாற்றிவிட்டு அதே முயற்சியைத் தொடரலாம்.";
 "Terrain graphic '{0}:{1}' is ambiguous." = "நிலப்பரப்பு வரைபடம் '{0}:{1}' தெளிவற்றது.";
 "Terrain graphic '{0}:{1}' is missing." = "நிலப்பரப்பு வரைபடம் '{0}:{1}' காணவில்லை.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "'{0}' நிலப்பரப்புக் குழு WIDTH அல்லது HEIGHT பயன்படுத்தக்கூடாது.";

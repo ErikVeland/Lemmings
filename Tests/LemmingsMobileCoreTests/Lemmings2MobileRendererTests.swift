@@ -45,8 +45,9 @@ struct Lemmings2MobileRendererTests {
         #expect(canvas == [80, 90, 100, 255, 0, 0, 0, 0])
     }
 
-    @MainActor @Test func diggerClearsTerrainMadeFromAStaticObject() throws {
-        let (level, style) = try terrainObjectFixture()
+    @MainActor @Test(arguments: [false, true])
+    func diggerClearsTerrainMadeFromAnObject(_ animated: Bool) throws {
+        let (level, style) = try terrainObjectFixture(animated: animated)
         let sprites = try Lemmings2Sprites(data: form("L2VL", sections: [("LMFF", Data([0, 0]))]))
         let renderer = try Lemmings2MobileSceneRenderer(level: level, style: style, sprites: sprites)
         let mask = Lemmings2SpriteFrame(x: 4, y: 0, width: 9, height: 3,
@@ -167,7 +168,7 @@ struct Lemmings2MobileRendererTests {
         #expect(frame.rgba == background + background + background + background)
     }
 
-    private func terrainObjectFixture() throws -> (Lemmings2Level, Lemmings2Style) {
+    private func terrainObjectFixture(animated: Bool) throws -> (Lemmings2Level, Lemmings2Style) {
         func object(type: UInt8, solidity: UInt8, graphicsFlags: UInt8 = 0) -> Data {
             var header = Data(repeating: 0, count: 20)
             header[0] = 1
@@ -180,13 +181,17 @@ struct Lemmings2MobileRendererTests {
 
         var palette = Data(repeating: 0, count: 386)
         palette[5] = 63
-        let tiles = Data([2, 0]) + Data(repeating: 0, count: 128) + Data(repeating: 1, count: 128)
+        palette[8] = 63
+        let tiles = Data([3, 0]) + Data(repeating: 0, count: 128) + Data(repeating: 1, count: 128)
+            + Data(repeating: 2, count: 128)
         let objects = Data([4, 0]) + object(type: 2, solidity: 0x40, graphicsFlags: 0x80)
-            + object(type: 5, solidity: 0) + object(type: 5, solidity: 0x40) + object(type: 5, solidity: 0x10)
+            + object(type: 5, solidity: 0, graphicsFlags: animated ? 0x10 : 0)
+            + object(type: 5, solidity: 0x40) + object(type: 5, solidity: 0x10)
+        let frames = animated ? Data([2, 0, 2, 0, 1, 0, 2, 0, 2, 0]) : Data([1, 0, 2, 0, 1, 0])
+        let animation = animated ? Data([1, 0, 2, 0, 1, 0, 1, 0, 0, 0, 2, 0]) : Data([1, 0, 1, 0, 1, 0, 1, 0, 0, 0])
         let style = try Lemmings2Style(data: form("L2VG", sections: [
             ("L2CL", palette), ("L2BL", tiles), ("L2OB", objects),
-            ("L2BF", Data([1, 0, 2, 0, 1, 0])), ("L2BI", Data([1, 0, 0, 0])),
-            ("L2BA", Data([1, 0, 1, 0, 1, 0, 1, 0, 0, 0]))
+            ("L2BF", frames), ("L2BI", Data([1, 0, 0, 0])), ("L2BA", animation)
         ]))
 
         var header = Data(repeating: 0, count: 74)

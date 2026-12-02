@@ -115,6 +115,45 @@ struct Lemmings3MobileRendererTests {
         }
     }
 
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["LEMMINGS_MOBILE_L3_DATA"] != nil))
+    @MainActor func aSpadeCutRevealsTheBackgroundAtBothScales() throws {
+        let path = try #require(ProcessInfo.processInfo.environment["LEMMINGS_MOBILE_L3_DATA"])
+        let root = URL(fileURLWithPath: path)
+        func read(_ filename: String) throws -> Data { try Data(contentsOf: root.appendingPathComponent(filename)) }
+        let level = try Lemmings3Level(data: read("LEVELS/LEVEL002.DAT"))
+        let style = try Lemmings3Style(directory: root.appendingPathComponent("STYLES"), number: level.style)
+        let permanent = try Lemmings3Objects(data: read(String(format: "LEVELS/PERM%03d.OBS", level.permanentObjectsReference)))
+        let temporary = try Lemmings3Objects(data: read(String(format: "LEVELS/TEMP%03d.OBS", level.temporaryObjectsReference)))
+        let scene = try Lemmings3Scene(level: level, style: style, permanent: permanent, temporary: temporary)
+        let prefix = String(format: "GRAPHICS/TRIBE%03d", level.lemmingStyle)
+        let sprites = try Lemmings3Sprites(index: read(prefix + ".IND"), commands: read(prefix + ".CMP"))
+        let palette = try Lemmings3Sprites.palette(read(prefix + ".PAL"), over: style.palette)
+        let renderer = try Lemmings3MobileSceneRenderer(scene: scene, style: style, sprites: sprites,
+            palette: palette, terrainStyle: level.style)
+        var run = try Lemmings3Runtime(level: level, style: style, permanent: permanent, temporary: temporary)
+        while run.tick < 422 && !run.isComplete {
+            for lemming in run.lemmings where lemming.tool == .spade && lemming.state == .walking && lemming.y == 88 {
+                _ = run.useTool(to: lemming.id, direction: .down)
+            }
+            run.step()
+        }
+        let x = 34, y = 90
+        try #require(run.terrainEdits[y * level.width + x] == false)
+        let background = MobileIndexedTerrainCache.expand(scene.background.pixels, palette: palette)
+        let source = try SequelMacFrame(width: level.width, height: level.height, rgba: background, sourcePalette: palette)
+        let high = try SequelMacArtwork.reconstruct(source, category: .lemmings3Terrain(style: level.style))
+        let region = SceneRasterContext.Viewport(levelWidth: level.width, levelHeight: level.height,
+            x: x, y: y, width: 1, height: 1)
+        try SceneRasterContext.request.withValue(region) {
+            try SceneRasterContext.drawActors.withValue(false) {
+                let native = try renderer.render(run, highlight: nil)
+                let mac = try renderer.render(run, highlight: nil, ghosts: [], macintosh: true)
+                #expect(native.rgba == Data(SceneRasterContext.crop(background, width: level.width, height: level.height)))
+                #expect(mac.rgba == Data(SceneRasterContext.crop(high.rgba, width: high.width, height: high.height)))
+            }
+        }
+    }
+
     @Test func fireballUsesTheNativeSixByFourFootprint() {
         var canvas = [UInt8](repeating: 0, count: 6 * 4 * 4)
 

@@ -2856,6 +2856,8 @@
 "Temporary boost; release to restore speed" = "Accelerazione temporanea; rilascia per ripristinare la velocità";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Dieci livelli diversi a tre stelle senza riavvolgere, annullare o usare un'abilità bonus.";
 "Terms of Use" = "Condizioni d’uso";
+"Terrain and artwork" = "Terreno e grafica";
+"Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt." = "I tagli nel terreno restano puliti in tutte le modalità grafiche. Puoi cambiare la profondità del colore in Classic e continuare lo stesso tentativo.";
 "Terrain graphic '{0}:{1}' is ambiguous." = "La grafica del terreno '{0}:{1}' è ambigua.";
 "Terrain graphic '{0}:{1}' is missing." = "La grafica del terreno '{0}:{1}' è mancante.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "Il gruppo di terreno '{0}' non può usare WIDTH o HEIGHT.";

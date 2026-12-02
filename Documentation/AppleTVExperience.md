@@ -254,9 +254,9 @@ all three CRT bloom passes and their scratch textures. A presentation target
 below 60 Hz also disables bloom. Bloom returns only after measured recovery.
 Thermal limits also remove bloom immediately. This is a
 conservative TV presentation policy following reported completion-glow slowdown.
-It is not physical-device performance acceptance. iPhone, iPad and Mac now use
-only a faint pixel border for rescue feedback. Their other full-screen effect
-policies retain their existing budgets. Jubilant music starts its same-composition
+Physical-device performance acceptance remains open. On Mac, iPhone, iPad
+and Duo, the rendering budget selects a gold haze or a faint rim for rescue
+feedback. Jubilant music starts its same-composition
 lift immediately when the rescue target is secured, subject to the player's
 alternate-soundtrack preference and available arrangements.
 

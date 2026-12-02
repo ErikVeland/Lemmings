@@ -231,7 +231,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var settingsProfileID: String?
   private var audioMuted = false
   private var audioIsSleeping = false
-  private var previousDepth = ClassicColorDepth.full
   private var rankChoice = 0
   private var progress = ModernCampaignProgress()
   private var achievements = ClassicAchievementProgress()
@@ -1415,7 +1414,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var nativeFrameKey: [UInt64] = []
   /// Draws the game at its own size for the tube to enlarge.
   private func composeNativeFrame() -> CGImage? {
-    let key = [playfield.presentationRevision, panel.presentationRevision]
+    let hazeRevision: UInt64 = playfield.showsRescueHaze ? 1 : 0
+    let key = [playfield.presentationRevision, panel.presentationRevision, hazeRevision]
     if phase == .playing, key == nativeFrameKey, let nativeFrame { return nativeFrame }
     guard let playfieldRep = playfield.bitmapImageRepForCachingDisplay(in: playfield.bounds),
       let panelRep = panel.bitmapImageRepForCachingDisplay(in: panel.bounds)
@@ -1436,7 +1436,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       context.draw(fieldImage, in: CGRect(x: 0, y: 80, width: 640, height: 320))
     }
     nativeFrame = context.makeImage()
-    nativeFrameKey = [playfield.presentationRevision, panel.presentationRevision]
+    nativeFrameKey = [playfield.presentationRevision, panel.presentationRevision, hazeRevision]
     return nativeFrame
   }
 
@@ -1497,6 +1497,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   /// changed nothing would be worse than one that is absent.
   private func apply(_ updated: ClassicSettings, forceArtworkRefresh: Bool = false) {
     let artworkChanged = forceArtworkRefresh || settings.graphics != updated.graphics
+    let colourDepthChanged = settings.colorDepth != updated.colorDepth
     let musicChanged = settings.music != updated.music || settings.shuffleMusic != updated.shuffleMusic
       || settings.menuMusic != updated.menuMusic
     let djPoolChanged = settings.djIncludesOtherSoundtracks != updated.djIncludesOtherSoundtracks
@@ -1580,11 +1581,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
       playfield.needsDisplay = true
     }
 
-    // Colour depth changes the palette, so the level has to be rebuilt.
-    if !sequelIsActive, updated.colorDepth != previousDepth {
-      previousDepth = updated.colorDepth
-      if let flow, let level = flow.currentLevelIndex { loadLevel(at: level) }
-      playfield.needsDisplay = true
+    if colourDepthChanged, !sequelIsActive, session is ClassicSession, let level = artworkLevel,
+      let ground = artworkGroundOverride ?? grounds[level.groundStyle] {
+      applyClassicPalette(from: ground)
     }
   }
 
@@ -1618,7 +1617,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
     settingsProfileID = owner
     settings = PlayerControlSettings.load(from: .standard, profileID: owner, legacy: settings).applying(to: settings)
     GameAccessibility.interfaceSize = settings.interfaceSize
-    previousDepth = settings.colorDepth
     speedControl.variableEnabled = settings.modernControlsEnabled && settings.variableSpeedEnabled
     speedControl.ridiculousEnabled = settings.ridiculousSpeedEnabled
     panel.modernControlsEnabled = settings.modernControlsEnabled
@@ -3189,15 +3187,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
       playfield.levelImage = image
       configureArtwork(level, rendered: rendered, groundOverride: groundOverride,
         specialOverride: specialOverride)
-      if var palette = try? ClassicLemmingPalette.inLevelVGA(
-        terrainPalette: ground.terrainPalette) {
-        // Reducing the palette rather than the pixels means terrain, sprites
-        // and the status bar all shift together, as a palette change did.
-        if settings.colorDepth == .amigaOCS { palette = palette.quantizedToAmigaOCS }
-        playfield.palette = palette
-        playfield.invalidateSprites()
-        panel.panelImage = makePanelImage()
-      }
+      applyClassicPalette(from: ground)
+      panel.panelImage = makePanelImage()
 
       adopt(
         ClassicSession(
@@ -3210,6 +3201,12 @@ let achievementProgressKey = "ClassicAchievementProgress"
       setStatus(L10n.text("Level error: \(error)"))
       return false
     }
+  }
+
+  private func applyClassicPalette(from ground: ClassicGroundSet) {
+    guard let palette = try? ClassicLemmingPalette.inLevelVGA(terrainPalette: ground.terrainPalette) else { return }
+    playfield.palette = settings.colorDepth == .amigaOCS ? palette.quantizedToAmigaOCS : palette
+    playfield.invalidateSprites()
   }
 
   private func configureArtwork(_ level: ClassicLevel, rendered: ClassicRenderedLevel,
@@ -3261,18 +3258,19 @@ let achievementProgressKey = "ClassicAchievementProgress"
         art = try ClassicMacArtwork(directory: root.appendingPathComponent(family))
         macArtworkCache[key] = art
       }
-      playfield.macArtwork = art
-      panel.macArtwork = art
-      panel.usesMacStyleControls = activeGraphics != .amiga
       if activeGraphics == .amiga, groundOverride != nil {
         guard let fanMatch, (fanMatch.pieces.share(of: level) ?? 1) >= 0.5,
           level.specialStyle == 0 || fanMatch.pieces.special else { return }
       }
       // Macintosh mode reconstructs changed pieces from the pack's source pixels.
       guard groundOverride == nil || fanMatch != nil else { return }
-      playfield.macScene = try ClassicMacScene(level: level, rendered: rendered, artwork: art,
+      let scene = try ClassicMacScene(level: level, rendered: rendered, artwork: art,
         groundSet: groundOverride ?? grounds[level.groundStyle], match: fanMatch?.pieces,
         reconstructUnmatched: activeGraphics != .amiga)
+      playfield.macScene = scene
+      playfield.macArtwork = art
+      panel.macArtwork = art
+      panel.usesMacStyleControls = activeGraphics != .amiga
     } catch {
       setStatus(L10n.text("\(settings.graphics.displayName) artwork unavailable for this level: \(error)"))
     }
