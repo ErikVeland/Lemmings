@@ -189,13 +189,12 @@ backup in `/var/backups/lemmings-rankings/20261202T025454Z`.
 Platform HTTP checks passed through the public proxy. The rankings smoke
 test uploaded and downloaded a temporary score, action replay and
 movie, then removed them. The playlist smoke test verified preview,
-revision updates, stale edit rejection and withdrawal. The public
-marker route returns 404 until a benchmark is published.
+revision updates, stale edit rejection and withdrawal. The approved
+Learning-33 benchmark is live. An anonymous HTTPS read using the
+native client decoded the published snapshot.
 
 GitHub reports [v2.9](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9)
-as the latest Ultimate Lemmings release. Marker publication needs the
-designated Hot Seat save and its verified contiguous clears.
-The combined app candidate still needs
+as the latest Ultimate Lemmings release. The combined app candidate needs
 Keep/Delete submission and owner curation, the remaining playtest and
 bundled route evidence, signed packages and upgrade checks. The reviewed
 TV depth edits are in the original checkout. An isolated merge found
