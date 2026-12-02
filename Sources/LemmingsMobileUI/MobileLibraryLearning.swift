@@ -137,7 +137,8 @@ extension MobileLibraryViewController {
             completed: completedJourneyLevelCount, solved: saved.progress.solvedCount(in: journey),
             total: journey.lessons.count, revisit: revisit.count,
             resume: resume.map { ($0.currentIndex + 1, $0.entries.count) },
-            canContinue: !unseen.isEmpty || MobileSettings.current(from: .standard).classic.unlockAllClassicLevels)
+            canContinue: !unseen.isEmpty || MobileSettings.current(from: .standard).classic.unlockAllClassicLevels,
+            comparison: GoldenPathComparisonText.line(journey: journey, progress: saved.progress, snapshot: goldenPathMarker))
     }
     func progressionPage(subtitle: String) -> GameFrontEnd.Page {
         .init(title: L10n.text("Progression"), subtitle: subtitle,

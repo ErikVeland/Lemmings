@@ -12,7 +12,7 @@ public enum MobileHomeArt {
 
     public static func journeyPage(title: String, subtitle: String = "", completed: Int,
         solved: Int, total: Int, revisit: Int, resume: (position: Int, count: Int)?,
-        canContinue: Bool) -> GameFrontEnd.Page {
+        canContinue: Bool, comparison: String? = nil) -> GameFrontEnd.Page {
         var footer = [GameFrontEnd.Action("home", L10n.text("Back"))]
         if let resume {
             footer.append(.init("learningResume", L10n.text("Resume  \(resume.position)/\(resume.count)"), primary: true))
@@ -26,7 +26,8 @@ public enum MobileHomeArt {
             .init("learningBrowse", L10n.text("Choose level"), enabled: resume != nil),
             .init("learningRevisit", L10n.text("Revisit  \(revisit)"), enabled: revisit > 0),
             .init("progression", L10n.text("Progression playlists"))],
-            details: [L10n.text("Completed levels \(completed)"), L10n.text("Current route \(solved)/\(total)")],
+            details: [L10n.text("Completed levels \(completed)"), L10n.text("Current route \(solved)/\(total)")]
+                + (comparison.map { [$0] } ?? []),
             footer: footer)
     }
 

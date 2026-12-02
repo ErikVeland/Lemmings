@@ -884,6 +884,7 @@
 "Evacuate all our tribes?" = "Evacuare tutte le nostre tribù?";
 "Evaluators" = "Valutatori";
 "Even when positions change." = "Anche quando cambiano di posto.";
+"Even with {0}" = "Alla pari con {0}";
 "Every 10 distinct levels · Rare" = "Ogni 10 livelli diversi · Raro";
 "Every 3 distinct levels" = "Ogni 3 livelli diversi";
 "Every level" = "Tutti i livelli";
@@ -3658,9 +3659,11 @@
 "{0} Ranked catalogue only, without rewinds." = "{0} Solo catalogo classificato, senza riavvolgimenti.";
 "{0} Start new records to save again. The unreadable files stay in the records folder." = "{0} Crea nuovi record per salvare di nuovo. I file illeggibili restano nella cartella dei record.";
 "{0} achievements across all levels. Left and right change pages. Up and down or 1 to 4 change collections, and the collection names at the bottom of the page select them directly. {1}{2}" = "{0} obiettivi in tutti i livelli. Sinistra e destra cambiano pagina. Su e giù oppure da 1 a 4 cambiano raccolta; i nomi delle raccolte in fondo alla pagina permettono di selezionarle direttamente. {1}{2}";
+"{0} ahead of {1}" = "{0} avanti a {1}";
 "{0} artwork unavailable for this level: {1}" = "Grafiche {0} non disponibili per questo livello: {1}";
 "{0} assigned to lemming {1}." = "{0} assegnata al lemming {1}.";
 "{0} at {1}" = "{0} a {1}";
+"{0} behind {1}" = "{0} dietro a {1}";
 "{0} complete" = "{0} completato";
 "{0} eligible" = "{0} idoneo";
 "{0} eligible lemmings. Skill: {1}." = "{0} lemming idonei. Abilità: {1}.";

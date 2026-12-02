@@ -440,6 +440,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private weak var levelBrowserPackCarousel: LevelCoverFlowView?
   private var levelBrowserVisiblePackKeys: Set<String> = []
   private var communityPlaylists: CommunityPlaylists { HostedRankings.shared.playlists }
+  private lazy var goldenPathMarkerFeed = HostedRankings.shared.endpoint.map {
+    GoldenPathMarkerFeed(endpoint: $0, defaults: HostedRankings.shared.defaults)
+  }
   private var playlistFanLoadTask: Task<Void, Never>?
   private var playlistFanDiscoveryTask: Task<([LevelBrowserFanPackDiscovery], Set<String>), Never>?
   private weak var playlistLibraryPage: GameMenuPage?
@@ -5599,14 +5602,19 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
       let next = savedJourney?.run.currentEntry ?? pending.first
       let lesson = journey.lessons.first { $0.entry.identity == next?.identity }
-      let page = LearningJourneyMenu.hub(next: lesson, solved: progress.solvedCount(in: journey),
+      let solved = progress.solvedCount(in: journey)
+      let allCompleted = JourneyCompletionSummary.count(profileID: owner, hotSeatID: sessionID,
+        learning: progress, entries: store.completedLearningEntries(hotSeatID: sessionID),
+        profileIDs: ArcadeStore.shared.records.profiles.map(\.id))
+      let markerFeed = goldenPathMarkerFeed
+      let cached = markerFeed?.cached.map(GoldenPathMarkerFeed.Snapshot.cached) ?? .unavailable
+      let comparison = GoldenPathComparisonText.line(journey: journey, progress: progress, snapshot: cached)
+      let page = LearningJourneyMenu.hub(next: lesson, solved: solved,
         total: journey.lessons.count, later: progress.revisit(in: journey).count, resume: savedJourney != nil,
         restoresCheckpoint: savedJourney.flatMap {
           try? sequenceCheckpoint(for: $0.run, hotSeatID: $0.hotSeatID)
         } != nil,
-        allCompleted: JourneyCompletionSummary.count(profileID: owner, hotSeatID: sessionID,
-          learning: progress, entries: store.completedLearningEntries(hotSeatID: sessionID),
-          profileIDs: ArcadeStore.shared.records.profiles.map(\.id)),
+        allCompleted: allCompleted, comparison: comparison,
         play: { [weak self] in
           guard let self, self.playlistStoreCache?.store === store,
                 ArcadeStore.shared.hotSeatID == sessionID,
@@ -5628,6 +5636,18 @@ let achievementProgressKey = "ClassicAchievementProgress"
           self?.presentLearningRevisit()
         })
       GameScreen.shared.present(page, owner: self.window)
+      if let markerFeed {
+        Task { [weak page] in
+          let snapshot = await markerFeed.refresh()
+          guard let page, GameScreen.shared.contains(page), ArcadeStore.shared.hotSeatID == sessionID,
+                ArcadeStore.shared.records.activeProfileID == owner else { return }
+          let updated = GoldenPathComparisonText.line(journey: journey, progress: progress, snapshot: snapshot)
+          guard updated != comparison else { return }
+          page.setDetail(LearningJourneyMenu.hubDetail(next: lesson, solved: solved, total: journey.lessons.count,
+            allCompleted: allCompleted, comparison: updated), preservesLines: true)
+          page.needsLayout = true
+        }
+      }
     } catch { GameScreen.shared.message(L10n.text("Journey unavailable"), detail: error.localizedDescription) }
   }
 

@@ -51,6 +51,20 @@ struct GoldenPathProgressTests {
         }
     }
 
+    @Test func mapShowsOneComparisonAndDatesTheCachedCopy() throws {
+        let entries = try Self.entries(4)
+        let route = try #require(GoldenPathRoute(manifestRevision: "route-1", entries: entries, rulesRevision: "rules-1"))
+        let marker = GoldenPathMarker(id: UUID(), position: route.position(for: Self.clears(entries.prefix(1))),
+            publishedAt: Date(timeIntervalSince1970: 10))
+        let position = route.position(for: Self.clears(entries.prefix(2)))
+        let current = try #require(GoldenPathComparisonText.line(player: position, snapshot: .current(marker)))
+        let cached = try #require(GoldenPathComparisonText.line(player: position, snapshot: .cached(marker)))
+        #expect(current.contains("Erik & Uva"))
+        #expect(!current.contains("\n"))
+        #expect(cached.hasPrefix(current + "\n"))
+        #expect(GoldenPathComparisonText.line(player: position, snapshot: .unavailable) == nil)
+    }
+
     static func entries(_ count: Int, revisedSlot: Int? = nil) throws -> [LevelPlaylistEntry] {
         try (1...count).map { number in
             try .init(identity: .init(engine: .classic, packID: "fixture", levelID: "level-\(number)"),

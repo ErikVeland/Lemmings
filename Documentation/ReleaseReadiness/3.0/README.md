@@ -152,11 +152,31 @@ local result is `.build/v3-publication/finale-native.json`, SHA-256
 This covers the authored route on the recorded Mac resources. Candidate
 packaging, other bundled routes and first-play difficulty remain open.
 
+### Combined feature candidate
+
+Merge `bc2477b4` combines Community Playlists with native sequel fan
+imports on the shared 3.0 branch. The mobile playlist loader keeps both
+the portable level checks and the native sequel store. It prepares the
+same queue for preview and checkpoint restore. The combined release
+catalogue has 3,741 translation keys and no direct UI literals flagged.
+
+The rankings service uses one transaction owner for playlists. All 27 local
+HTTP and service tests passed, with resource warnings treated as errors.
+The Golden Path checks cover anonymous read, operator publish, withdrawal,
+restart and immutable snapshot IDs. The map shows one comparison and the
+date of a cached marker. Continue or Resume stays primary.
+
+The updated bitmap audit passed 90 states, 2,160 layouts and 720 renders.
+The map fixtures include current and cached markers. The native Mac check
+also verifies the accessibility label and button hit targets. The iOS and
+tvOS Store entry points and UIKit regression sources typechecked.
+
 ### Publication status
 
 As of 2 December, GitHub reports [v2.9](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9)
-as the latest Ultimate Lemmings release. The Golden Path candidate needs
-stage and finale playtests, the public Erik & Uva marker and the full
-Keep/Delete review flow. The bundled route and engine closure register needs
-current candidate evidence. Signed Mac packages and real upgrade checks come
-first. Ultimate Lemmix has its own signed acceptance and Store delivery.
+as the latest Ultimate Lemmings release. The combined candidate needs the
+approved Erik & Uva snapshot in production, Keep/Delete submission and owner
+curation, and the remaining stage and finale playtests. The bundled route and
+engine closure register needs current candidate evidence. Signed Mac packages
+and real upgrade checks come first. Ultimate Lemmix has its own signed
+acceptance and Store delivery.

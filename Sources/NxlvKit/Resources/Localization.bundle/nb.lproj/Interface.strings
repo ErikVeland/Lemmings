@@ -884,6 +884,7 @@
 "Evacuate all our tribes?" = "Evakuere alle stammene våre?";
 "Evaluators" = "Evaluerere";
 "Even when positions change." = "Selv når plassene byttes.";
+"Even with {0}" = "Likt med {0}";
 "Every 10 distinct levels · Rare" = "Per 10 ulike brett · Sjelden";
 "Every 3 distinct levels" = "Hvert 3. ulike nivå";
 "Every level" = "Alle brett";
@@ -3658,9 +3659,11 @@
 "{0} Ranked catalogue only, without rewinds." = "{0} Kun rangert katalog, uten tilbakespoling.";
 "{0} Start new records to save again. The unreadable files stay in the records folder." = "{0} Start nye rekorder for å lagre igjen. Filene som ikke kan leses, blir liggende i rekordmappen.";
 "{0} achievements across all levels. Left and right change pages. Up and down or 1 to 4 change collections, and the collection names at the bottom of the page select them directly. {1}{2}" = "{0} prestasjoner på tvers av alle brett. Venstre og høyre bytter side. Opp og ned eller 1 til 4 bytter samling, og samlingsnavnene nederst på siden velger dem direkte. {1}{2}";
+"{0} ahead of {1}" = "{0} foran {1}";
 "{0} artwork unavailable for this level: {1}" = "{0}-grafikk er utilgjengelig for dette brettet: {1}";
 "{0} assigned to lemming {1}." = "{0} tildelt lemming {1}.";
 "{0} at {1}" = "{0} ved {1}";
+"{0} behind {1}" = "{0} bak {1}";
 "{0} complete" = "{0} fullført";
 "{0} eligible" = "{0} tilgjengelig";
 "{0} eligible lemmings. Skill: {1}." = "{0} tilgjengelige lemminger. Ferdighet: {1}.";

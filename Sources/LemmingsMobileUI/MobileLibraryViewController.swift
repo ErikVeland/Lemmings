@@ -127,6 +127,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var learningTask: Task<Void, Never>?
     var learningPreparing = false
     lazy var mobileRankings = MobileRankingsController(presenter: self, store: arcadeStore)
+    private lazy var goldenPathMarkerFeed = mobileRankings.community.endpoint.map {
+        GoldenPathMarkerFeed(endpoint: $0, defaults: mobileRankings.community.defaults)
+    }
+    var goldenPathMarker = GoldenPathMarkerFeed.Snapshot.unavailable
+    private var goldenPathMarkerTask: Task<Void, Never>?
     lazy var libraryInput = makeLibraryInput()
     nonisolated(unsafe) private var inputLink: CADisplayLink?
     private var viewIsVisible = false
@@ -1416,6 +1421,19 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     func navigate(_ requested: Route) {
         guard !restoringResources, !confirmingGameAssetLicence else { return }
         let next = requested
+        goldenPathMarkerTask?.cancel()
+        goldenPathMarkerTask = nil
+        if next == .journey, let feed = goldenPathMarkerFeed {
+            goldenPathMarker = feed.cached.map(GoldenPathMarkerFeed.Snapshot.cached) ?? .unavailable
+            goldenPathMarkerTask = Task { [weak self] in
+                let marker = await feed.refresh()
+                guard let self, !Task.isCancelled, route == .journey, marker != goldenPathMarker else { return }
+                goldenPathMarker = marker
+                let focus = canvas.focusedID
+                rebuild()
+                if let focus { canvas.focusAction(focus) }
+            }
+        }
         let position = NavigationPosition(route: route, offset: scrollView.contentOffset, focus: canvas.focusedID)
         let returning = navigationHistory.lastIndex { $0.route == next }
         let restore: NavigationPosition?
