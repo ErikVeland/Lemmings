@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 import uuid
 
+from golden_path import GoldenPathCatalogue
 from playlists import MAX_BODY, PlaylistCatalogue, PlaylistConflict, PlaylistForbidden, playlist_id
 
 MAX_ACTIONS = 8 * 1024 * 1024
@@ -183,6 +184,7 @@ class Store:
                            WHEN saved>=MIN(json_extract(conditions,'$.rescueRequirement')+1,?) THEN 2 ELSE 1 END
                            WHERE board_key=?""", (target, target, key))
         self.playlists = PlaylistCatalogue(self.db)
+        self.golden_path = GoldenPathCatalogue(self.db)
         os.chmod(self.root / "rankings.sqlite3", 0o600)
 
     @contextmanager
@@ -463,6 +465,12 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path)
         token = self.headers.get("Authorization", "").removeprefix("Bearer ")
         store = self.server.store
+        if path.path == "/v1/golden-path/marker":
+            if path.query:
+                raise ValueError("The marker does not accept query parameters")
+            if self.command not in ("GET", "HEAD"):
+                return self.response(405)
+            return self.response(*store.golden_path.current())
         if path.path == "/v1/playlists" or path.path.startswith(("/v1/playlists/", "/p/")):
             return self.dispatch_playlists(path, token)
         if self.command == "GET":
