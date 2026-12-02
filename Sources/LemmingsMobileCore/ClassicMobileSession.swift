@@ -121,6 +121,7 @@ public final class ClassicMobileSession: MobileGameSession {
 
     private let initialStateHash: String
     private let renderedLevel: ClassicRenderedLevel?
+    private lazy var dioramaArtwork = renderedLevel.map { [UInt8]($0.rgba) } ?? []
     private let authoredLevel: ClassicLevel?
     private let ground: ClassicGroundSet?
     private let artworkFamily: String?
@@ -355,6 +356,53 @@ public final class ClassicMobileSession: MobileGameSession {
             width: Double(renderedLevel?.width ?? simulation.terrain.width),
             height: Double(renderedLevel?.height ?? simulation.terrain.height)
         )
+    }
+
+    public var dioramaTerrain: MobileDioramaTerrain? {
+        let builtInStyle: Int? = authoredLevel.flatMap { level in
+            guard level.specialStyle == 0 else { return nil }
+            if let artworkMatch {
+                guard level.terrain.allSatisfy({ artworkMatch.terrain.contains($0.id) }) else { return nil }
+            } else if artworkFamily == nil, !levelIdentifier.hasPrefix("vision/workshop/") {
+                return nil
+            }
+            return level.groundStyle
+        }
+        return .init(width: simulation.terrain.width, height: simulation.terrain.height,
+                     solid: simulation.terrain.renderingSolidMask, initialSolid: levelInitial.terrain.renderingSolidMask,
+                     steel: [UInt8](simulation.terrain.steelMask), style: builtInStyle, artwork: dioramaArtwork)
+    }
+
+    public var dioramaActors: [MobileDioramaActor] {
+        simulation.lemmings.filter(\.isActive).map { actor in
+            let openingCanopy = actor.action == .floating && actor.animationFrame < 4
+            return .init(id: actor.id, foot: .init(x: Double(actor.foot.x), y: Double(actor.foot.y)),
+                         direction: actor.direction == .left ? -1 : 1,
+                         action: openingCanopy ? ClassicLemmingPose.umbrellaOpening.rawValue : actor.action.rawValue,
+                         animationFrame: actor.animationFrame, fallDistance: actor.fallDistance)
+        }
+    }
+
+    public var dioramaProps: [MobileDioramaProp] {
+        guard let renderedLevel else { return [] }
+        let placements = renderedLevel.objects.compactMap { object -> MobileDioramaProp? in
+            let kind: MobileDioramaProp.Kind
+            switch ClassicDOSObjectEffect(rawValue: object.graphic.triggerEffect) {
+            case .exit: kind = .exit
+            case .water: kind = .water
+            case .fire: kind = .fire
+            case .triggeredTrap: kind = .trap
+            case .oneWayLeft: kind = .oneWayLeft
+            case .oneWayRight: kind = .oneWayRight
+            default: return nil
+            }
+            guard object.placement.slot < renderedLevel.interactiveObjectSlotLimit else { return nil }
+            return .init(kind, x: object.placement.x, y: object.placement.y,
+                         width: object.graphic.width, height: object.graphic.height)
+        }
+        return placements + renderedLevel.entrances.map {
+            .init(.hatch, x: $0.x - 6, y: $0.y - 13, width: 28, height: 13)
+        }
     }
 
     public var isSimulationComplete: Bool {

@@ -227,6 +227,9 @@ public protocol MobileGameSession: AnyObject {
     var levelIndex: Int { get }
     var levelFingerprint: String { get }
     var levelSize: MobileSize { get }
+    var dioramaTerrain: MobileDioramaTerrain? { get }
+    var dioramaActors: [MobileDioramaActor] { get }
+    var dioramaProps: [MobileDioramaProp] { get }
     var initialCameraOrigin: MobilePoint { get }
     var ticksPerSecond: Double { get }
     var snapshot: MobileGameSnapshot { get }
@@ -314,6 +317,10 @@ public protocol MobileGameSession: AnyObject {
 }
 
 public extension MobileGameSession {
+    var dioramaTerrain: MobileDioramaTerrain? { nil }
+    var dioramaActors: [MobileDioramaActor] { [] }
+    var dioramaProps: [MobileDioramaProp] { [] }
+
     var maximumHUDSeconds: Int? { snapshot.remainingSeconds }
     var maximumHUDPopulation: Int { snapshot.total }
     var minimapActorPoints: [MobilePoint] { [] }

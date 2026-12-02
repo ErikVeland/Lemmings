@@ -1565,3 +1565,13 @@ save recovery remain separate from these source and packaging checks.
 See the [Store submission evidence](ReleaseReadiness/ultimate-lemmix-2.4.2-build108/store-submission/README.md)
 for the final package and service state. Public redistribution of the full
 restoration collection remains uncleared.
+
+## The Clay Cut on Vision Pro
+
+The isolated Clay Cut target plays one original Workshop level through the
+shared Classic session. It supports a mixed-immersion tabletop, a movable
+volume, spatial selection, frame stepping, rewind and a local checkpoint.
+The target uses separate app and save identities. The automated route and
+Mac renderer checks leave table placement, stereo appearance, accessibility,
+performance and spatial input open on a physical headset.
+[Clay Cut source and checks](ClayCutVision.md)

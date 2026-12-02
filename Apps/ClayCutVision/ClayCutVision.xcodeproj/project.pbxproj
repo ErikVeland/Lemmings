@@ -1,0 +1,545 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0528119AED9A5E3E3A9332D2 /* DioramaCraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = D802396D5D536BBA40596FD5 /* DioramaCraft.swift */; };
+		0B48D758C67175CBDC23CA12 /* Twill.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4E596AC10016545BC77B569F /* Twill.jpg */; };
+		1C2DE70756B88963BA5ADDF8 /* place.wav in Resources */ = {isa = PBXBuildFile; fileRef = E12219F61AE867AC644B12C7 /* place.wav */; };
+		202E70B14D13216AD3A77F22 /* BootLeatherNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = F4D3836F04E686C19EED022A /* BootLeatherNormal.png */; };
+		2E475D82341FD2E505E215EF /* OliveYarn.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D42E0A26859A4F169B7B0DB3 /* OliveYarn.jpg */; };
+		2E4E94DB82B4228D4145F0D4 /* MossNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = 7B24D224118DCB27BCFB059D /* MossNormal.png */; };
+		3629B8FF83C7170BF8B1507E /* hazard.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3AE8EEBA68A0F3233D482381 /* hazard.wav */; };
+		3EFAA24DB9659DECAD4BBF6A /* exit.wav in Resources */ = {isa = PBXBuildFile; fileRef = A312F4884C98921256D6D792 /* exit.wav */; };
+		41AB5C645E47310D5428A42E /* DioramaFigure.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD3C11DAC145D3E8123401FC /* DioramaFigure.swift */; };
+		45A773B131F35579A60AA76C /* TrouserCotton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C34AD0A4E2843BB4EECDAC6A /* TrouserCotton.jpg */; };
+		47F910D58E7D03752DFB531D /* StrataRoughness.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A08DDAC12DD29862A40CDFE /* StrataRoughness.png */; };
+		4FD839340F243AA360B396FC /* DioramaScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6C8FD467031034A3CE9F6AA /* DioramaScene.swift */; };
+		588BD13DEC1C73D340DC35D5 /* FaceCottonNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = 23DAEFDDE3B1E94625838527 /* FaceCottonNormal.png */; };
+		60B9B2263D134126D7F3436C /* SandstoneNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = C50F1DEAA22493141BBE9B21 /* SandstoneNormal.png */; };
+		620249CF9E284BCF3860A99A /* OliveYarnRoughness.png in Resources */ = {isa = PBXBuildFile; fileRef = 80648A926742504C132BA057 /* OliveYarnRoughness.png */; };
+		62885A8F2BD1D091A26B0C85 /* DioramaClothSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A23063AAE1C2BB4C90B185 /* DioramaClothSurface.swift */; };
+		633C3E5C068AA19D3A532B31 /* DioramaPuppetSculpt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 076750B6C4678BE989D15CB3 /* DioramaPuppetSculpt.swift */; };
+		6474C386FC320429523761EE /* DioramaLandmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = BACC3DDA318C2624AC922611 /* DioramaLandmarks.swift */; };
+		648F2CE82778EA5CFF6046A4 /* Sandstone.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 313622286F6AA64E587BC024 /* Sandstone.jpg */; };
+		6959CEE1A780F84FFA504397 /* assign.wav in Resources */ = {isa = PBXBuildFile; fileRef = D3A54F31FB0EE213131B7B32 /* assign.wav */; };
+		6F9B1C43E0CA76360A148410 /* LemmingsDiorama in Frameworks */ = {isa = PBXBuildFile; productRef = 25F3F9746DFB5B223FF18372 /* LemmingsDiorama */; };
+		76DE0E512B1C08D624C4AC31 /* TwillRoughness.png in Resources */ = {isa = PBXBuildFile; fileRef = 040CDBE52149CC1006615E6C /* TwillRoughness.png */; };
+		88845359E3A0BA34DB72404D /* DioramaPuppetTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = BED801EA335C53609235C581 /* DioramaPuppetTools.swift */; };
+		89D381A855B1DB223B76DE30 /* NxlvKit in Frameworks */ = {isa = PBXBuildFile; productRef = 19FB9115ED24CA811EE94167 /* NxlvKit */; };
+		8D2F996D84336F3510F45BD6 /* FaceCotton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F0A8FCA79B4BDA62F3C7B6AB /* FaceCotton.jpg */; };
+		92DBC81170F7C3C702800B36 /* ClayRoughness.png in Resources */ = {isa = PBXBuildFile; fileRef = C0B15AF609AE2F1DD4630205 /* ClayRoughness.png */; };
+		954915D680D78FF7EB15F6CD /* LemmingsGameArt in Frameworks */ = {isa = PBXBuildFile; productRef = 388DC7D8077BC8EE7303E33A /* LemmingsGameArt */; };
+		9923FBE4413A8E77202AB445 /* DioramaDock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4118228B28B4099A8FFD481 /* DioramaDock.swift */; };
+		A3E30DAD3D60FB32BC7957D2 /* DioramaSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E0A38E350B2EBA447B4A13 /* DioramaSection.swift */; };
+		AC1C6AEE24A01DD8B9D0DDE9 /* cut.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0847AC30888FFE1ABE8A58C2 /* cut.wav */; };
+		B17570BD518736C75FB8BB5A /* DioramaTerrainDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6095D230B3DE92021B31750D /* DioramaTerrainDetails.swift */; };
+		B55CB261C0DA102FA74CAC0B /* DioramaPuppetFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7642D3179278B3D6C7809B36 /* DioramaPuppetFace.swift */; };
+		B5F355A61ED7500F99CCBBD9 /* Moss.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C9AB7BFBA124E2ACE3E3D376 /* Moss.jpg */; };
+		B8250F1848088575E94F9647 /* OliveYarnNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = FEEC3AA83B41A488335C3141 /* OliveYarnNormal.png */; };
+		C6DA763FDDE954B167A39E27 /* DioramaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A699832690FE9F325B1D43 /* DioramaApp.swift */; };
+		DE4B2C7A038BC40F3B333CC7 /* DioramaPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEEA0BA0B45E4D6FD3523F06 /* DioramaPlay.swift */; };
+		E267F67377E80904C202B0FB /* Clay.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4E8CDEA7D7217DC48C33A191 /* Clay.jpg */; };
+		E4EE750265297CFC2BE729A9 /* hatch.wav in Resources */ = {isa = PBXBuildFile; fileRef = 6B64922E62055DFEFD9B2CFF /* hatch.wav */; };
+		E8DB82762FF974528679009A /* TrouserCottonNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = 90EFA87030E380E3ECA760E6 /* TrouserCottonNormal.png */; };
+		EA8E1D020E2591B8882BEB1E /* BootLeather.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FEA2AE28C1EC957EC588D5A3 /* BootLeather.jpg */; };
+		EB9AA30B0A505580D57F364B /* StrataNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = E6C4C62A210E97A10FFC19F6 /* StrataNormal.png */; };
+		F05EE0D75EBF5CBFF2C38F8A /* TwillNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = 472DA468FD695352FDEB8864 /* TwillNormal.png */; };
+		F32F7F2F8885E8240321C263 /* MossRoughness.png in Resources */ = {isa = PBXBuildFile; fileRef = 8C9128B3B17F895DFF36C1F4 /* MossRoughness.png */; };
+		F3A1862D3655FB9F3B756DD8 /* Strata.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77233E0FB9839F5ABE6BC558 /* Strata.jpg */; };
+		F415D8BFD9AEB4832B6DFCA6 /* ClayNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = D5596BCE2D6D1FC7AC369961 /* ClayNormal.png */; };
+		F4A28FBB1C971141F369F689 /* DioramaSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BF07111B0D2E38F1C156AA4 /* DioramaSound.swift */; };
+		F703260A9159243358D48240 /* LemmingsMobileCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9B7D45A4BA6B60A6713E2033 /* LemmingsMobileCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		040CDBE52149CC1006615E6C /* TwillRoughness.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = TwillRoughness.png; sourceTree = "<group>"; };
+		076750B6C4678BE989D15CB3 /* DioramaPuppetSculpt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaPuppetSculpt.swift; sourceTree = "<group>"; };
+		0847AC30888FFE1ABE8A58C2 /* cut.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = cut.wav; sourceTree = "<group>"; };
+		16A23063AAE1C2BB4C90B185 /* DioramaClothSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaClothSurface.swift; sourceTree = "<group>"; };
+		23DAEFDDE3B1E94625838527 /* FaceCottonNormal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = FaceCottonNormal.png; sourceTree = "<group>"; };
+		313622286F6AA64E587BC024 /* Sandstone.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = Sandstone.jpg; sourceTree = "<group>"; };
+		3A08DDAC12DD29862A40CDFE /* StrataRoughness.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = StrataRoughness.png; sourceTree = "<group>"; };
+		3AE8EEBA68A0F3233D482381 /* hazard.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = hazard.wav; sourceTree = "<group>"; };
+		472DA468FD695352FDEB8864 /* TwillNormal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = TwillNormal.png; sourceTree = "<group>"; };
+		4E596AC10016545BC77B569F /* Twill.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = Twill.jpg; sourceTree = "<group>"; };
+		4E8CDEA7D7217DC48C33A191 /* Clay.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = Clay.jpg; sourceTree = "<group>"; };
+		6095D230B3DE92021B31750D /* DioramaTerrainDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaTerrainDetails.swift; sourceTree = "<group>"; };
+		6B64922E62055DFEFD9B2CFF /* hatch.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = hatch.wav; sourceTree = "<group>"; };
+		7642D3179278B3D6C7809B36 /* DioramaPuppetFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaPuppetFace.swift; sourceTree = "<group>"; };
+		77233E0FB9839F5ABE6BC558 /* Strata.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = Strata.jpg; sourceTree = "<group>"; };
+		7B24D224118DCB27BCFB059D /* MossNormal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MossNormal.png; sourceTree = "<group>"; };
+		80648A926742504C132BA057 /* OliveYarnRoughness.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = OliveYarnRoughness.png; sourceTree = "<group>"; };
+		8BF07111B0D2E38F1C156AA4 /* DioramaSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaSound.swift; sourceTree = "<group>"; };
+		8C9128B3B17F895DFF36C1F4 /* MossRoughness.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MossRoughness.png; sourceTree = "<group>"; };
+		90EFA87030E380E3ECA760E6 /* TrouserCottonNormal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = TrouserCottonNormal.png; sourceTree = "<group>"; };
+		A312F4884C98921256D6D792 /* exit.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = exit.wav; sourceTree = "<group>"; };
+		B6C8FD467031034A3CE9F6AA /* DioramaScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaScene.swift; sourceTree = "<group>"; };
+		BACC3DDA318C2624AC922611 /* DioramaLandmarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaLandmarks.swift; sourceTree = "<group>"; };
+		BD3C11DAC145D3E8123401FC /* DioramaFigure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaFigure.swift; sourceTree = "<group>"; };
+		BED801EA335C53609235C581 /* DioramaPuppetTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaPuppetTools.swift; sourceTree = "<group>"; };
+		C0B15AF609AE2F1DD4630205 /* ClayRoughness.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ClayRoughness.png; sourceTree = "<group>"; };
+		C34AD0A4E2843BB4EECDAC6A /* TrouserCotton.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = TrouserCotton.jpg; sourceTree = "<group>"; };
+		C50F1DEAA22493141BBE9B21 /* SandstoneNormal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = SandstoneNormal.png; sourceTree = "<group>"; };
+		C9AB7BFBA124E2ACE3E3D376 /* Moss.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = Moss.jpg; sourceTree = "<group>"; };
+		CBE518358B61DCD0CB203919 /* Lemmings */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Lemmings; path = ../..; sourceTree = SOURCE_ROOT; };
+		D1A699832690FE9F325B1D43 /* DioramaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaApp.swift; sourceTree = "<group>"; };
+		D3A54F31FB0EE213131B7B32 /* assign.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = assign.wav; sourceTree = "<group>"; };
+		D4118228B28B4099A8FFD481 /* DioramaDock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaDock.swift; sourceTree = "<group>"; };
+		D42E0A26859A4F169B7B0DB3 /* OliveYarn.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = OliveYarn.jpg; sourceTree = "<group>"; };
+		D5596BCE2D6D1FC7AC369961 /* ClayNormal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ClayNormal.png; sourceTree = "<group>"; };
+		D802396D5D536BBA40596FD5 /* DioramaCraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaCraft.swift; sourceTree = "<group>"; };
+		DC508B05779BAA327BE6DEED /* ClayCutVision.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ClayCutVision.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E12219F61AE867AC644B12C7 /* place.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = place.wav; sourceTree = "<group>"; };
+		E6C4C62A210E97A10FFC19F6 /* StrataNormal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = StrataNormal.png; sourceTree = "<group>"; };
+		F0A8FCA79B4BDA62F3C7B6AB /* FaceCotton.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = FaceCotton.jpg; sourceTree = "<group>"; };
+		F2E0A38E350B2EBA447B4A13 /* DioramaSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaSection.swift; sourceTree = "<group>"; };
+		F4D3836F04E686C19EED022A /* BootLeatherNormal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = BootLeatherNormal.png; sourceTree = "<group>"; };
+		FEA2AE28C1EC957EC588D5A3 /* BootLeather.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = BootLeather.jpg; sourceTree = "<group>"; };
+		FEEA0BA0B45E4D6FD3523F06 /* DioramaPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaPlay.swift; sourceTree = "<group>"; };
+		FEEC3AA83B41A488335C3141 /* OliveYarnNormal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = OliveYarnNormal.png; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1DDE5B8807A64BC16F2535E6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6F9B1C43E0CA76360A148410 /* LemmingsDiorama in Frameworks */,
+				F703260A9159243358D48240 /* LemmingsMobileCore in Frameworks */,
+				89D381A855B1DB223B76DE30 /* NxlvKit in Frameworks */,
+				954915D680D78FF7EB15F6CD /* LemmingsGameArt in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		215CE105C96E6C640B0F7371 /* Materials */ = {
+			isa = PBXGroup;
+			children = (
+				FEA2AE28C1EC957EC588D5A3 /* BootLeather.jpg */,
+				F4D3836F04E686C19EED022A /* BootLeatherNormal.png */,
+				4E8CDEA7D7217DC48C33A191 /* Clay.jpg */,
+				D5596BCE2D6D1FC7AC369961 /* ClayNormal.png */,
+				C0B15AF609AE2F1DD4630205 /* ClayRoughness.png */,
+				F0A8FCA79B4BDA62F3C7B6AB /* FaceCotton.jpg */,
+				23DAEFDDE3B1E94625838527 /* FaceCottonNormal.png */,
+				C9AB7BFBA124E2ACE3E3D376 /* Moss.jpg */,
+				7B24D224118DCB27BCFB059D /* MossNormal.png */,
+				8C9128B3B17F895DFF36C1F4 /* MossRoughness.png */,
+				D42E0A26859A4F169B7B0DB3 /* OliveYarn.jpg */,
+				FEEC3AA83B41A488335C3141 /* OliveYarnNormal.png */,
+				80648A926742504C132BA057 /* OliveYarnRoughness.png */,
+				313622286F6AA64E587BC024 /* Sandstone.jpg */,
+				C50F1DEAA22493141BBE9B21 /* SandstoneNormal.png */,
+				77233E0FB9839F5ABE6BC558 /* Strata.jpg */,
+				E6C4C62A210E97A10FFC19F6 /* StrataNormal.png */,
+				3A08DDAC12DD29862A40CDFE /* StrataRoughness.png */,
+				C34AD0A4E2843BB4EECDAC6A /* TrouserCotton.jpg */,
+				90EFA87030E380E3ECA760E6 /* TrouserCottonNormal.png */,
+				4E596AC10016545BC77B569F /* Twill.jpg */,
+				472DA468FD695352FDEB8864 /* TwillNormal.png */,
+				040CDBE52149CC1006615E6C /* TwillRoughness.png */,
+			);
+			path = Materials;
+			sourceTree = "<group>";
+		};
+		39D18B16F38245478F0C2E82 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				D1A699832690FE9F325B1D43 /* DioramaApp.swift */,
+				16A23063AAE1C2BB4C90B185 /* DioramaClothSurface.swift */,
+				D802396D5D536BBA40596FD5 /* DioramaCraft.swift */,
+				D4118228B28B4099A8FFD481 /* DioramaDock.swift */,
+				BD3C11DAC145D3E8123401FC /* DioramaFigure.swift */,
+				BACC3DDA318C2624AC922611 /* DioramaLandmarks.swift */,
+				FEEA0BA0B45E4D6FD3523F06 /* DioramaPlay.swift */,
+				7642D3179278B3D6C7809B36 /* DioramaPuppetFace.swift */,
+				076750B6C4678BE989D15CB3 /* DioramaPuppetSculpt.swift */,
+				BED801EA335C53609235C581 /* DioramaPuppetTools.swift */,
+				B6C8FD467031034A3CE9F6AA /* DioramaScene.swift */,
+				F2E0A38E350B2EBA447B4A13 /* DioramaSection.swift */,
+				8BF07111B0D2E38F1C156AA4 /* DioramaSound.swift */,
+				6095D230B3DE92021B31750D /* DioramaTerrainDetails.swift */,
+				E9BB3CA545F8001CE8B82DCD /* Audio */,
+				215CE105C96E6C640B0F7371 /* Materials */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		B7D1F916403D40117C8937E5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DC508B05779BAA327BE6DEED /* ClayCutVision.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BA1CDD4E1148627DEAB2D3A8 = {
+			isa = PBXGroup;
+			children = (
+				E4455A75423C94AEFCD5DEB2 /* Packages */,
+				39D18B16F38245478F0C2E82 /* Sources */,
+				B7D1F916403D40117C8937E5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E4455A75423C94AEFCD5DEB2 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				CBE518358B61DCD0CB203919 /* Lemmings */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		E9BB3CA545F8001CE8B82DCD /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				D3A54F31FB0EE213131B7B32 /* assign.wav */,
+				0847AC30888FFE1ABE8A58C2 /* cut.wav */,
+				A312F4884C98921256D6D792 /* exit.wav */,
+				6B64922E62055DFEFD9B2CFF /* hatch.wav */,
+				3AE8EEBA68A0F3233D482381 /* hazard.wav */,
+				E12219F61AE867AC644B12C7 /* place.wav */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0E33F95B0F98572C31029A64 /* ClayCutVision */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 922779BC39C7C7D85A4FDF53 /* Build configuration list for PBXNativeTarget "ClayCutVision" */;
+			buildPhases = (
+				8199122C3D5CAF84A79F9834 /* Sources */,
+				9FB2BACEE01AAA27398EBCAE /* Resources */,
+				1DDE5B8807A64BC16F2535E6 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ClayCutVision;
+			packageProductDependencies = (
+				25F3F9746DFB5B223FF18372 /* LemmingsDiorama */,
+				9B7D45A4BA6B60A6713E2033 /* LemmingsMobileCore */,
+				19FB9115ED24CA811EE94167 /* NxlvKit */,
+				388DC7D8077BC8EE7303E33A /* LemmingsGameArt */,
+			);
+			productName = ClayCutVision;
+			productReference = DC508B05779BAA327BE6DEED /* ClayCutVision.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		302C020E3C2232A45867D880 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+			};
+			buildConfigurationList = FF6B1C3E8244CC4C43B89937 /* Build configuration list for PBXProject "ClayCutVision" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BA1CDD4E1148627DEAB2D3A8;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				6E3DA1FD17F04FD931B4F6F1 /* XCLocalSwiftPackageReference "../.." */,
+			);
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0E33F95B0F98572C31029A64 /* ClayCutVision */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9FB2BACEE01AAA27398EBCAE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EA8E1D020E2591B8882BEB1E /* BootLeather.jpg in Resources */,
+				202E70B14D13216AD3A77F22 /* BootLeatherNormal.png in Resources */,
+				E267F67377E80904C202B0FB /* Clay.jpg in Resources */,
+				F415D8BFD9AEB4832B6DFCA6 /* ClayNormal.png in Resources */,
+				92DBC81170F7C3C702800B36 /* ClayRoughness.png in Resources */,
+				8D2F996D84336F3510F45BD6 /* FaceCotton.jpg in Resources */,
+				588BD13DEC1C73D340DC35D5 /* FaceCottonNormal.png in Resources */,
+				B5F355A61ED7500F99CCBBD9 /* Moss.jpg in Resources */,
+				2E4E94DB82B4228D4145F0D4 /* MossNormal.png in Resources */,
+				F32F7F2F8885E8240321C263 /* MossRoughness.png in Resources */,
+				2E475D82341FD2E505E215EF /* OliveYarn.jpg in Resources */,
+				B8250F1848088575E94F9647 /* OliveYarnNormal.png in Resources */,
+				620249CF9E284BCF3860A99A /* OliveYarnRoughness.png in Resources */,
+				648F2CE82778EA5CFF6046A4 /* Sandstone.jpg in Resources */,
+				60B9B2263D134126D7F3436C /* SandstoneNormal.png in Resources */,
+				F3A1862D3655FB9F3B756DD8 /* Strata.jpg in Resources */,
+				EB9AA30B0A505580D57F364B /* StrataNormal.png in Resources */,
+				47F910D58E7D03752DFB531D /* StrataRoughness.png in Resources */,
+				45A773B131F35579A60AA76C /* TrouserCotton.jpg in Resources */,
+				E8DB82762FF974528679009A /* TrouserCottonNormal.png in Resources */,
+				0B48D758C67175CBDC23CA12 /* Twill.jpg in Resources */,
+				F05EE0D75EBF5CBFF2C38F8A /* TwillNormal.png in Resources */,
+				76DE0E512B1C08D624C4AC31 /* TwillRoughness.png in Resources */,
+				6959CEE1A780F84FFA504397 /* assign.wav in Resources */,
+				AC1C6AEE24A01DD8B9D0DDE9 /* cut.wav in Resources */,
+				3EFAA24DB9659DECAD4BBF6A /* exit.wav in Resources */,
+				E4EE750265297CFC2BE729A9 /* hatch.wav in Resources */,
+				3629B8FF83C7170BF8B1507E /* hazard.wav in Resources */,
+				1C2DE70756B88963BA5ADDF8 /* place.wav in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8199122C3D5CAF84A79F9834 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C6DA763FDDE954B167A39E27 /* DioramaApp.swift in Sources */,
+				62885A8F2BD1D091A26B0C85 /* DioramaClothSurface.swift in Sources */,
+				0528119AED9A5E3E3A9332D2 /* DioramaCraft.swift in Sources */,
+				9923FBE4413A8E77202AB445 /* DioramaDock.swift in Sources */,
+				41AB5C645E47310D5428A42E /* DioramaFigure.swift in Sources */,
+				6474C386FC320429523761EE /* DioramaLandmarks.swift in Sources */,
+				DE4B2C7A038BC40F3B333CC7 /* DioramaPlay.swift in Sources */,
+				B55CB261C0DA102FA74CAC0B /* DioramaPuppetFace.swift in Sources */,
+				633C3E5C068AA19D3A532B31 /* DioramaPuppetSculpt.swift in Sources */,
+				88845359E3A0BA34DB72404D /* DioramaPuppetTools.swift in Sources */,
+				4FD839340F243AA360B396FC /* DioramaScene.swift in Sources */,
+				A3E30DAD3D60FB32BC7957D2 /* DioramaSection.swift in Sources */,
+				F4A28FBB1C971141F369F689 /* DioramaSound.swift in Sources */,
+				B17570BD518736C75FB8BB5A /* DioramaTerrainDetails.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		294D4A5EB5D86DD81786C860 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "The Clay Cut";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.puzzle-games";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = academy.glasscode.ultimatelemmings.claycut.vision;
+				PRODUCT_NAME = "Clay Cut Vision";
+				SDKROOT = xros;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 2.0;
+			};
+			name = Debug;
+		};
+		D5AD8A7AA5089D5E5D2EA07B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E46958BF1909F442B88A627C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "The Clay Cut";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.puzzle-games";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = academy.glasscode.ultimatelemmings.claycut.vision;
+				PRODUCT_NAME = "Clay Cut Vision";
+				SDKROOT = xros;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 2.0;
+			};
+			name = Release;
+		};
+		ED2158C72B1FD0D29FEE5C99 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		922779BC39C7C7D85A4FDF53 /* Build configuration list for PBXNativeTarget "ClayCutVision" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				294D4A5EB5D86DD81786C860 /* Debug */,
+				E46958BF1909F442B88A627C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FF6B1C3E8244CC4C43B89937 /* Build configuration list for PBXProject "ClayCutVision" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ED2158C72B1FD0D29FEE5C99 /* Debug */,
+				D5AD8A7AA5089D5E5D2EA07B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		6E3DA1FD17F04FD931B4F6F1 /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		19FB9115ED24CA811EE94167 /* NxlvKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NxlvKit;
+		};
+		25F3F9746DFB5B223FF18372 /* LemmingsDiorama */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LemmingsDiorama;
+		};
+		388DC7D8077BC8EE7303E33A /* LemmingsGameArt */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LemmingsGameArt;
+		};
+		9B7D45A4BA6B60A6713E2033 /* LemmingsMobileCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LemmingsMobileCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 302C020E3C2232A45867D880 /* Project object */;
+}

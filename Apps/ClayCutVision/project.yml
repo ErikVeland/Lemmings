@@ -1,0 +1,35 @@
+name: ClayCutVision
+packages:
+  LemmingsNativePort:
+    path: ../..
+targets:
+  ClayCutVision:
+    type: application
+    platform: visionOS
+    deploymentTarget: "2.0"
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: academy.glasscode.ultimatelemmings.claycut.vision
+        PRODUCT_NAME: Clay Cut Vision
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: The Clay Cut
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.puzzle-games
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+    dependencies:
+      - package: LemmingsNativePort
+        product: LemmingsDiorama
+      - package: LemmingsNativePort
+        product: LemmingsMobileCore
+      - package: LemmingsNativePort
+        product: NxlvKit
+      - package: LemmingsNativePort
+        product: LemmingsGameArt
+schemes:
+  ClayCutVision:
+    build:
+      targets:
+        ClayCutVision: all
