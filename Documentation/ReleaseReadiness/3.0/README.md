@@ -92,20 +92,18 @@ Local logs and captures are in `.build/v3-execution`. The Home change uses the
 current authored route. The 3.0 Easy-to-Crazy course and public playtest marker
 have their own acceptance work.
 
-### Authored course blocker
+### Original authored course blocker
 
-The checked-in curriculum generator targets Learning-30. The app bundles
-Learning-32. The generator stops on *It's a trade off*. Its authored position
-is 990 and the capstone range ends at 985. Its playtest note flags pixel-perfect
+The previous curriculum generator targeted Learning-30. The app bundled
+Learning-32. The generator stopped on *It's a trade off*. Its authored position
+was 990 and the restored capstone range ended at 985. The playtest note flags pixel-perfect
 timing. An in-memory check with the chapter bound widened exposed a second
-failure. The edited course differs from the protected opening at slot 5.
-The bundled route also puts two seasonal levels inside that opening. The
+failure. The edited course differed from the protected opening at slot 5.
+The bundled route also put two seasonal levels inside that opening. The
 seasonal suite reproduces this failure on the unmodified source.
 
 The new diagnostic regressions name the failing lesson or the first differing
-slot. The existing ordering and failure gates remain in place. Review the
-opening against the actual playtest run and check a fair ordinary solution
-or replacement for the finale before regenerating the 3.0 manifest.
+slot. The validation still enforces ordering and rejects invalid inputs.
 
 ### Learning-32 reproduction restored
 
@@ -143,6 +141,15 @@ The standalone resource and replay tools now compile with the shared
 Classic loaders. The resource tool verified four exact resource identities
 from Ultimate Lemmings 2.9 build 118, including Classic, a fan level, a
 seasonal level and the candidate finale.
+
+On 2 December, the current Classic engine at `6d601c39` passed all 295
+Learning-33 winning replays against the standard 2.9 build 118 resources.
+The verifier matched each source and replay revision. It checked the exact
+final state and recorded the rescue quota tick and remaining tools. The
+local result is `.build/v3-publication/finale-native.json`, SHA-256
+`a6410e0b63bc5f7ed1cfb24e74321545e2a0d286ebbfa29c50a2bd9b1606de04`.
+This covers the authored route on the recorded Mac resources. Candidate
+packaging, other bundled routes and first-play difficulty remain open.
 
 ### Publication status
 

@@ -11,6 +11,12 @@ If progress survives without a queue, Mac and the shared touch and TV front
 end start at the first unseen lesson. Deferred lessons remain in Revisit.
 The existing unlock and replay behaviour can still use the whole route.
 
+The Learning-33 candidate removes *It’s a trade off* from the shared Golden
+Path and its saved queues. The original Oh No! More Lemmings pack keeps the
+level. When an existing queue ends on the removed level, it resumes at the
+last retained lesson and keeps the session and recorded clears. Isolated
+source tests cover local reopen and an incoming saved queue.
+
 Offscreen source checks covered the saved name, position, selected session
 and normal return paths. The navigation audit checked 90 states, 2,160
 layouts and 720 bitmap renders. The Lemmix iOS and tvOS SDK checks passed.
