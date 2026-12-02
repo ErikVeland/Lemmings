@@ -371,6 +371,7 @@
 "Bring {0} more home to match your best." = "Rescata a {0} más para igualar tu mejor resultado.";
 "Bronze" = "Bronce";
 "Browse" = "Explorar";
+"Browse games" = "Explorar juegos";
 "Browse levels" = "Explorar niveles";
 "Builder" = "Constructor";
 "Built {0}" = "Construido {0}";
@@ -1665,6 +1666,7 @@
 "Medieval" = "Medieval";
 "Medieval Tribe" = "Tribu medieval";
 "Menu" = "Menú";
+"Menu text size" = "Tamaño del texto del menú";
 "Menus & results" = "Menús y resultados";
 "Menus always use standard controls: D-pad selects, {0} confirms, {1} returns." = "Los menús siempre usan los controles estándar: la cruceta selecciona, {0} confirma y {1} vuelve.";
 "Met. " = "Cumplido. ";
@@ -2191,6 +2193,7 @@
 "Q / Escape" = "Q / Escape";
 "Q AGAIN TO QUIT  *  ESCAPE TO STAY" = "Q DE NUEVO PARA SALIR  *  ESC PARA SEGUIR";
 "Queued" = "En cola";
+"Quick play" = "Partida rápida";
 "Quit {0}" = "Salir de {0}";
 "Quit?" = "¿Salir?";
 "R / B" = "R / B";
@@ -2430,6 +2433,7 @@
 "Room for everyone" = "Hay espacio para todos";
 "Rope aim exceeds the level bounds." = "El apuntado de la cuerda supera los límites del nivel.";
 "Roper" = "Lanzacuerdas";
+"Routes" = "Rutas";
 "Run complete" = "Partida completada";
 "Run could not continue" = "No se pudo continuar la partida";
 "Run details" = "Detalles de la partida";

@@ -219,6 +219,13 @@ import UIKit
             guard let key = press.key, key.modifierFlags.intersection([.control, .alternate]).isEmpty else {
                 unhandled.insert(press); continue
             }
+            let name = Self.name(key)
+            #if os(tvOS)
+            if isMenu(), ["up", "down", "left", "right"].contains(name) {
+                unhandled.insert(press)
+                continue
+            }
+            #endif
             if key.modifierFlags.contains(.command) {
                 guard !isMenu(), isActive(), let command = GameplayCommands.command(key: Self.name(key),
                     shift: key.modifierFlags.contains(.shift), command: true) else {
@@ -228,7 +235,6 @@ import UIKit
                 continue
             }
             guard pressedKeys.insert(key.keyCode).inserted else { continue }
-            let name = Self.name(key)
             if isMenu() {
                 switch name {
                 case "return", " ": onMenuActivate?()
@@ -246,6 +252,12 @@ import UIKit
         return presses.subtracting(unhandled)
     }
     func ended(_ presses: Set<UIPress>) -> Set<UIPress> {
+        #if os(tvOS)
+        let presses = presses.filter { press in
+            guard let key = press.key else { return false }
+            return pressedKeys.contains(key.keyCode)
+        }
+        #endif
         for press in presses { if let key = press.key {
             pressedKeys.remove(key.keyCode)
             if Self.name(key) == "f" { onSpeedKey?(false) }

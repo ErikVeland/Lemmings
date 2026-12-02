@@ -66,10 +66,12 @@ extension MobileLibraryViewController {
     }
     func settingsPage(_ group: MobileSettingsGroup, inGame: Bool = false) -> GameFrontEnd.Page {
         #if os(iOS)
+        let television = false
         let respectMuteAvailable = true
         let foldable = MobileSystemRegions.isFoldable(in: view)
         let calendarDenied = group == .deskClock && EventKitDeskClockSource.authorization() == .denied
         #else
+        let television = true
         let respectMuteAvailable = false
         let foldable = false, calendarDenied = false
         #endif
@@ -78,7 +80,8 @@ extension MobileLibraryViewController {
                                sharingAvailable: AnonymousTelemetry.shared.sharingAvailable, displayAvailable: true, inGame: inGame,
                                language: interfaceLanguage, respectMuteAvailable: respectMuteAvailable,
                                foldable: foldable, calendarDenied: calendarDenied,
-                               ghostsVisible: inGame && hotSeat != nil ? arcadeStore.hotSeatGhostsVisible : nil)
+                               ghostsVisible: inGame && hotSeat != nil ? arcadeStore.hotSeatGhostsVisible : nil,
+                               television: television)
         if group == .graphics, GameArtworkResources.lixArtwork != nil {
             let source = GameArtworkSkin.lixEnabled ? "Lix" : L10n.text("Original")
             page.rows.insert(.init("setting.characterArtwork", L10n.text("Art set") + ": " + source,
