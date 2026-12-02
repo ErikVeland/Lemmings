@@ -36,7 +36,8 @@ class PlaylistTests(unittest.TestCase):
             with urllib.request.urlopen(request, timeout=3) as result:
                 return result.status, result.read()
         except urllib.error.HTTPError as error:
-            return error.code, error.read()
+            with error:
+                return error.code, error.read()
 
     def test_publish_browse_update_and_withdraw(self):
         def publish(value, token="a" * 64):

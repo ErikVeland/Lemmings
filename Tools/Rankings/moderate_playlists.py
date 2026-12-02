@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List playlist reports or withdraw a reported playlist on the service host."""
 import argparse
-from contextlib import closing
+from contextlib import closing, contextmanager
 import json
 from pathlib import Path
 import sqlite3
@@ -16,15 +16,17 @@ def main():
     args = parser.parse_args()
     if not (args.data / "rankings.sqlite3").is_file():
         parser.error("Choose an existing service database directory.")
-    def connect():
-        db = sqlite3.connect(args.data / "rankings.sqlite3", timeout=10)
-        db.row_factory = sqlite3.Row
-        return db
+    @contextmanager
+    def database():
+        with closing(sqlite3.connect(args.data / "rankings.sqlite3", timeout=10)) as db:
+            db.row_factory = sqlite3.Row
+            with db:
+                yield db
 
     if args.remove:
-        PlaylistCatalogue(connect).moderate(args.remove)
+        PlaylistCatalogue(database).moderate(args.remove)
         return
-    with closing(connect()) as db:
+    with database() as db:
         for row in db.execute("""
             SELECT p.id, json_extract(p.content,'$.name') AS name, p.revision, count(*) AS reports
             FROM playlist_reports r JOIN community_playlists p

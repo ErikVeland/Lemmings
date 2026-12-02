@@ -1,5 +1,4 @@
 """Published level lists, stored separately from profiles, scores and saves."""
-from contextlib import closing
 from html import escape
 import hashlib
 import json
@@ -96,9 +95,9 @@ class PlaylistForbidden(Exception):
 
 
 class PlaylistCatalogue:
-    def __init__(self, connect):
-        self.connect = connect
-        with closing(connect()) as db, db:
+    def __init__(self, database):
+        self.database = database
+        with database() as db:
             db.executescript(SCHEMA)
 
     @staticmethod
@@ -106,13 +105,13 @@ class PlaylistCatalogue:
         return dict(id=row["id"], revision=row["revision"], **json.loads(row["content"]))
 
     def get(self, identifier):
-        with closing(self.connect()) as db:
+        with self.database() as db:
             row = db.execute("SELECT * FROM community_playlists WHERE id=? AND content IS NOT NULL",
                              (identifier,)).fetchone()
             return self.envelope(row) if row else None
 
     def browse(self, query, page):
-        with closing(self.connect()) as db:
+        with self.database() as db:
             rows = db.execute(
                 """SELECT id,revision,json_extract(content,'$.name') AS name,
                           json_extract(content,'$.creator') AS creator,
@@ -127,7 +126,7 @@ class PlaylistCatalogue:
         value, expected = validate(payload)
         content = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         search = (value["name"] + " " + value["creator"]).casefold()
-        with closing(self.connect()) as db, db:
+        with self.database() as db:
             db.execute("BEGIN IMMEDIATE")
             if db.execute("SELECT 1 FROM retired_playlist_owners WHERE owner=?", (owner,)).fetchone():
                 raise PlaylistForbidden()
@@ -155,7 +154,7 @@ class PlaylistCatalogue:
 
     def withdraw(self, identifier, token, expected):
         owner = owner_key(token)
-        with closing(self.connect()) as db, db:
+        with self.database() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM community_playlists WHERE id=?", (identifier,)).fetchone()
             if not row:
@@ -172,7 +171,7 @@ class PlaylistCatalogue:
             return revision
 
     def remove_owner(self, token):
-        with closing(self.connect()) as db, db:
+        with self.database() as db:
             db.execute("BEGIN IMMEDIATE")
             owner = owner_key(token)
             # Retain a marker only for credentials that have published.
@@ -185,7 +184,7 @@ class PlaylistCatalogue:
 
     def report(self, identifier, token):
         reporter = owner_key(token)
-        with closing(self.connect()) as db, db:
+        with self.database() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT revision FROM community_playlists WHERE id=? AND content IS NOT NULL",
                              (identifier,)).fetchone()
@@ -201,7 +200,7 @@ class PlaylistCatalogue:
             return True
 
     def moderate(self, identifier):
-        with closing(self.connect()) as db, db:
+        with self.database() as db:
             db.execute("UPDATE community_playlists SET content=NULL,search='',moderated=1 WHERE id=?", (identifier,))
 
     def preview(self, identifier):
