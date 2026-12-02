@@ -1,0 +1,51 @@
+{
+  "product": "Ultimate Lemmings",
+  "version": "3.0",
+  "build": 120,
+  "sourceCommit": "f43a832c36b0cd70c633d8ee9b4cd70f8700ca6f",
+  "release": "https://github.com/ErikVeland/Lemmings/releases/tag/v3.0",
+  "publishedUTC": "2026-12-02T07:23:10Z",
+  "sparkleFeed": "https://raw.githubusercontent.com/ErikVeland/Lemmings/main/appcast.xml",
+  "sparkleFeedCommit": "5f2b3e20a8d0e4f451e451a11506135e06a8c19e",
+  "notarisation": {
+    "standard": "b1777a90-1958-4dd6-b506-1a3e9c4defc7",
+    "slim": "642f07b4-98a6-45a8-91eb-80d8a88b0d0a"
+  },
+  "assets": [
+    {
+      "name": "UltimateLemmings-3.0-build120-slim.zip",
+      "bytes": 293076552,
+      "sha256": "1d07e88ac1dca7d29690e2342f5f10776e1b6970937e4102b661e934abb73cf4"
+    },
+    {
+      "name": "UltimateLemmings-3.0-build120.zip",
+      "bytes": 2077147220,
+      "sha256": "fce8c95d954b3cc6afda0ef485fe3529ea2b996c8a5f49b48ca331b7f66005ca"
+    },
+    {
+      "name": "UltimateLemmings-build120-from114.delta",
+      "bytes": 45562174,
+      "sha256": "0668915f3607c43712ac575b350153733df9d43ca888ec385f5785f3b979b4a5"
+    },
+    {
+      "name": "UltimateLemmings-build120-from115.delta",
+      "bytes": 47915026,
+      "sha256": "25fa61d9d881e25ca17dc23c12c2007f0a74d7b4ffe62eaf8fb0dcd631993b8d"
+    },
+    {
+      "name": "UltimateLemmings-build120-from116.delta",
+      "bytes": 42787806,
+      "sha256": "bae2e1380c6eb8fc9fbf9968bdd0eb4e1140204673a83f2f4f02e267cef7c733"
+    },
+    {
+      "name": "UltimateLemmings-build120-from117.delta",
+      "bytes": 42789374,
+      "sha256": "96349c15f04800e1f69fd58d55624796bafed86cabfcc1f8cb0fc342fa8ffde6"
+    },
+    {
+      "name": "UltimateLemmings-build120-from118.delta",
+      "bytes": 4106910,
+      "sha256": "589afe8883aba349469e23107abb624fb89e5389a518940a8789f3e3c82c65a2"
+    }
+  ]
+}
