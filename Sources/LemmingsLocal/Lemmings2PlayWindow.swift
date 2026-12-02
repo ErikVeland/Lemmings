@@ -2860,9 +2860,10 @@ import NxlvKit
     private var terrainCategory: SequelMacCategory = .architectural
     private var reloadArtwork: (() throws -> Void)?
     private func image(width: Int, height: Int, pixels: [UInt8], palette: [UInt8], opaque: [Bool]? = nil,
-                       category: SequelMacCategory = .sprite) -> NSImage {
+                       category: SequelMacCategory = .sprite, preservedPixels: [Bool]? = nil) -> NSImage {
         try! artworkRenderer.image(width: width, height: height, pixels: pixels,
-            palette: palette, opaque: opaque ?? Array(repeating: true, count: pixels.count), category: category)
+            palette: palette, opaque: opaque ?? Array(repeating: true, count: pixels.count), category: category,
+            preservedPixels: preservedPixels)
     }
     func refreshArtwork() throws {
         skillIconIdentifiers.removeAll()
@@ -3033,7 +3034,7 @@ import NxlvKit
         sprites["PARACHUTE"] = try intern.animation(19).map { frame in
             (image(width:frame.width,height:frame.height,pixels:frame.pixels,palette:style.palette,opaque:frame.opaque,category:.mechanical),frame.x,frame.y)
         }
-        for part in resolved.parts where !part.frames.isEmpty {
+        for part in resolved.parts where part.drawsSeparatelyFromTerrain && !part.frames.isEmpty {
                 let frames = part.frames.map {
                     (image: image(width: $0.width, height: $0.height, pixels: $0.pixels, palette: style.palette,
                           opaque: $0.opaque, category: part.type == 6 ? .liquid : .mechanical), x: $0.x, y: $0.y)
@@ -3054,7 +3055,8 @@ import NxlvKit
         if game.tick < (self.game?.tick ?? 0) { selectionFade.reset(); directionPulse.reset(); obviousDirectionPulse.reset(); crowdPresentation.reset() }
         if terrainRevision != game.terrainRevision || game.tick < (self.game?.tick ?? 0) {
             terrain = image(width: game.configuration.width, height: game.configuration.height,
-                            pixels: game.pixels, palette: game.configuration.palette, category: terrainCategory)
+                            pixels: game.pixels, palette: game.configuration.palette, category: terrainCategory,
+                            preservedPixels: SequelArtworkPreference.enabled ? game.pixels.map { $0 == 0 } : nil)
             terrainRevision = game.terrainRevision
         }
         self.game = game
@@ -3589,8 +3591,9 @@ import NxlvKit
         if usesTrails { drawLemmings(game, ghostsOnly: true) }
         for object in objects where !object.frames.isEmpty {
             let machine = game.machines.first { $0.id == object.id }
-            let movement = machine.map { object.special ? $0.displacement : 0 } ?? 0
-            let frame = machine.map { object.special ? $0.frame % object.frames.count : (($0.displacement % object.frames.count) + object.frames.count) % object.frames.count }
+            let placement = machine?.artworkPlacement(special: object.special, frameCount: object.frames.count)
+            let movement = placement?.offsetX ?? 0
+            let frame = placement?.frame
                 ?? ([4, 9, 10, 12].contains(object.type) ? (game.objectFrames[object.id] ?? 0) % object.frames.count
                 : object.entrance ? min(object.frames.count - 1, max(0, game.tick - 20))
                 : (object.animated ? game.tick / 2 % object.frames.count : 0))

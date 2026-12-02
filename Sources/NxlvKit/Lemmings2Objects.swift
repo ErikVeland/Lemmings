@@ -10,6 +10,13 @@ public struct Lemmings2Objects: Sendable {
         public let component: Lemmings2Style.Component
         public let frames: [Lemmings2SpriteFrame]
         public let trigger: Lemmings2Runtime.Rect?
+
+        var replacesMapTiles: Bool { component.graphicsFlags & 0xa0 == 0 }
+
+        /// Draw static, destructible tiles through the live terrain so cuts stay visible.
+        public var drawsSeparatelyFromTerrain: Bool {
+            !replacesMapTiles || component.solidity & 0x50 != 0 || frames.count != 1 || type == 1 || type == 7
+        }
     }
     public let parts: [Part]
 
