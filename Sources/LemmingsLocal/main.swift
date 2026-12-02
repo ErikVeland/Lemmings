@@ -2248,6 +2248,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       self.advancePhase()
     }
     panel.onButton = { [weak self] button in self?.handle(button) }
+    panel.onRateLimit = { [weak self] maximum in self?.setGameplayRateLimit(maximum: maximum) }
     panel.timeline.speedState = { [weak self] in self?.speedControl.state }
     panel.timeline.canChooseSpeed = { [weak self] in
         guard let self else { return false }
@@ -9241,6 +9242,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
     updateStatus()
   }
 
+  private func setGameplayRateLimit(maximum: Bool) {
+    guard phase == .playing, let session, !session.isComplete else { return }
+    let oldRate = session.rate
+    session.setRateLimit(maximum: maximum)
+    rateFeedback(from: oldRate, session: session)
+    playfield.needsDisplay = true
+    updateStatus()
+  }
+
   private var pendingRateFeedback = false
   private func rateFeedback(from oldRate: Int, session: any GameSession) {
     if session is NeoLemmixSession { pendingRateFeedback = true }
@@ -10361,7 +10371,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   @objc private func showKeyboardCommands() {
     if let nativeL2Window { nativeL2Window.showKeyboardCommands(); return }
     if let nativeL3Window { nativeL3Window.showKeyboardCommands(); return }
-    gameplayKeyboard?.showHelp()
+    gameplayKeyboard?.showCommandList()
   }
 
   private func installKeyboardShortcuts() {
@@ -10574,13 +10584,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
       self.handle(delta < 0 ? .rateDown : .rateUp)
     }
     keyboard.rateLimit = { [weak self] direction in
-      guard let self, let session = self.session else { return }
-      // The panel shows a spawn interval in NeoLemmix, so its "+" is the slowest rate.
-      let oldRate = session.rate
-      session.setRateLimit(maximum: session.rateLabel == L10n.text("Interval") ? direction < 0 : direction > 0)
-      self.rateFeedback(from: oldRate, session: session)
-      self.playfield.needsDisplay = true; self.panel.needsDisplay = true
-      self.updateStatus()
+      guard let self else { return }
+      self.setGameplayRateLimit(maximum: self.session is NeoLemmixSession ? direction < 0 : direction > 0)
     }
     keyboard.nukeToggle = { [weak self] in
       guard let self, self.phase == .playing, self.session?.isComplete == false else { return }

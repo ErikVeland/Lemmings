@@ -103,7 +103,7 @@ import NxlvKit
     private var userPausedMusic = false
     private var assignmentFocus = AssignmentFocus()
     private var gameplayKeyboard: GameplayKeyboard?
-    func showKeyboardCommands() { gameplayKeyboard?.showHelp() }
+    func showKeyboardCommands() { gameplayKeyboard?.showCommandList() }
     private let speedControl = GameSpeedControl(legacyMultiplier: 3)
     private var fastForward: Bool {
         get { speedControl.isFast }

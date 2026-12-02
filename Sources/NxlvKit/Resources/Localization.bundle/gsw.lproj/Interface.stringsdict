@@ -2,22 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>count.commands</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>%ld Befehl • Chürzel gälted im aazeigte Bereich. Esc macht d Aaleitig zue.</string>
-			<key>other</key>
-			<string>%ld Befähl • Chürzel gälted im aazeigte Bereich. Esc macht d Aaleitig zue.</string>
-		</dict>
-	</dict>
 	<key>count.lemmings</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

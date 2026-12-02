@@ -467,7 +467,7 @@ import LemmingsGameArt
         back.wrapsTitle = true
         back.onPress = { [weak page] in if let page { GameScreen.shared.goBack(from: page) } }
         addSubview(back)
-        if GameScreen.shared.onMainMenu != nil, let menu = page as? GameMenuPage {
+        if GameScreen.shared.onMainMenu != nil, let menu = page as? GameMenuPage, menu.showsGlobalNavigation {
             menu.installNavigationFooter(home: home, back: back)
         }
         setAccessibilityElement(true)
@@ -484,7 +484,8 @@ import LemmingsGameArt
     }
     override func layout() {
         super.layout()
-        let visible = !pageHasNavigation && GameScreen.shared.onMainMenu != nil && (page as? ArcadeView)?.onFirstPlay == nil
+        let visible = !pageHasNavigation && GameScreen.shared.onMainMenu != nil
+            && (page as? ArcadeView)?.onFirstPlay == nil && (page as? GameMenuPage)?.showsGlobalNavigation != false
         home.isHidden = !visible
         let showsBack = (page as? GameMenuPage)?.controllerBackButton.isHidden != true
         back.title = (page as? GameMenuPage)?.backTitle ?? (page as? SolutionReplayPage)?.navigationBackButton?.title ?? L10n.text("Back")
@@ -573,11 +574,13 @@ import LemmingsGameArt
     var onBack: (() -> Void)?
     var onHorizontalNavigation: ((Int) -> Void)?
     let body = NSView()
+    var showsGlobalNavigation = true
+    var scrollableBodyHeight: CGFloat?
     var listTopInset: CGFloat = 0
     var listMinimumHeight: CGFloat = 56
     var listColumnsEnabled = true
     private var listActions: [(index: Int, button: NSButton)] = []
-    var adaptsToViewport: Bool { !listActions.isEmpty || !canvas.statisticsRows.isEmpty }
+    var adaptsToViewport: Bool { scrollableBodyHeight != nil || !listActions.isEmpty || !canvas.statisticsRows.isEmpty }
     private var listHeadings: [Int: String] = [:]
     private var footerActions: [NSView] = []
     weak var sidebarTabs: GameTabs?
@@ -614,8 +617,8 @@ import LemmingsGameArt
             canvas.adaptive = true
             let loadingHeight = loadingIndicator == nil ? 0 : GameLoadingIndicator.height
             func preferredContentHeight(at width: CGFloat) -> CGFloat {
-                canvas.statisticsRows.isEmpty ? listGrid(width: width - 88).height + 24 + listTopInset
-                    : canvas.statisticsHeight
+                scrollableBodyHeight ?? (canvas.statisticsRows.isEmpty ? listGrid(width: width - 88).height + 24 + listTopInset
+                    : canvas.statisticsHeight)
             }
             var scale = max(1, min(GameAccessibility.scale, bounds.width / 320, bounds.height / 400))
             if scale < 2, bounds.width >= 1760 {
@@ -636,7 +639,7 @@ import LemmingsGameArt
             layoutFooterActions()
             let contentHeight = preferredContentHeight(at: width)
             let excess = max(0, body.frame.height - contentHeight)
-            if excess > 0 {
+            if scrollableBodyHeight == nil, excess > 0 {
                 canvas.frame.origin.y = floor(excess * scale / 2)
                 canvas.frame.size.height = (height - excess) * scale
                 canvas.bounds.size.height = height - excess

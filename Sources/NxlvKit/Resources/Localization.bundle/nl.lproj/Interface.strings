@@ -618,7 +618,6 @@
 "Colour depth" = "Kleurdiepte";
 "Combine: {0}" = "Combineren: {0}";
 "Come back to these" = "Bewaar deze voor later";
-"Command" = "Opdracht";
 "Command category" = "Opdrachtcategorie";
 "Command+Z: Step back" = "Command+Z: stap terug";
 "Commander of Co-ordination" = "Coördinatiecommandant";
@@ -875,7 +874,6 @@
 "Entrance IDs must be unique." = "Ingangs-ID's moeten uniek zijn.";
 "Entrance {0} is outside the simulation terrain." = "Ingang {0} ligt buiten het simulatieterrein.";
 "Epicurus valued freedom from pain and anxiety. Simple pleasures, friendship and moderation support a good life." = "Epicurus hechtte waarde aan vrijheid van pijn en onrust. Eenvoudige genoegens, vriendschap en gematigdheid dragen bij aan een goed leven.";
-"Esc  •  Save and return to the main menu     Space  •  Pause     F  •  Fast-forward\n{0}" = "Esc  •  Opslaan en terug naar het hoofdmenu     Spatie  •  Pauzeren     F  •  Doorspoelen\n{0}";
 "Escape / Q: Library" = "Escape / Q: bibliotheek";
 "Estimate" = "Schatting";
 "Estimate from resources and object structure; no validated solution." = "Schatting op basis van middelen en objectstructuur; geen gevalideerde oplossing.";
@@ -975,8 +973,6 @@
 "File" = "Bestand";
 "Filler" = "Vuller";
 "Find a better way" = "Vind een betere manier";
-"Find a command by key, action or category." = "Zoek een opdracht op toets, actie of categorie.";
-"Find a key or command, e.g. rewind, Shift, builder" = "Zoek een toets of opdracht, zoals terugspoelen, Shift of bouwer";
 "Find sequel packs" = "Zoek pakketten voor de vervolggames";
 "Finds the view reliable." = "Vindt het uitzicht betrouwbaar.";
 "Finds this knowledge quietly sustaining." = "Put stille troost uit die wetenschap.";
@@ -1374,7 +1370,6 @@
 "Keyboard commands" = "Toetsenbordopdrachten";
 "Keyboard commands…" = "Toetsenbordopdrachten…";
 "Keyboard overlay. The level is paused. Escape closes the overlay." = "Toetsenbordoverlay. Het level is gepauzeerd. Escape sluit de overlay.";
-"Keys" = "Toetsen";
 "Knitted a scarf for someone taller." = "Breide een sjaal voor iemand die langer is.";
 "Knows when the bakery opens." = "Weet hoe laat de bakker opengaat.";
 "Knows whose it was." = "Weet van wie het was.";
@@ -1697,7 +1692,6 @@
 "Modern Sound" = "Modern geluid";
 "Modern keyboard controls" = "Moderne toetsenbordbediening";
 "Modern open level format (.nxlv) and custom style pack support." = "Ondersteuning voor het open levelbestandstype (.nxlv) en aangepaste stijlmodellen.";
-"Modern shortcuts are off. Use number keys for skills; enable modern controls in Settings." = "Moderne sneltoetsen zijn uitgeschakeld. Gebruik cijfertoetsen voor vaardigheden of schakel moderne bediening in bij Instellingen.";
 "Modifier for extra actions" = "Hulptoets voor extra acties";
 "Monitor" = "Monitor";
 "Monochrome" = "Monochroom";
@@ -1884,7 +1878,6 @@
 "Nuke active." = "Nuke actief.";
 "Nuke; press again to undo" = "Alles opblazen; druk opnieuw om ongedaan te maken";
 "Nukes" = "Nukes";
-"Number keys select skills by position. Letter bindings follow the current level." = "Cijfertoetsen kiezen vaardigheden op positie. Lettertoetsen zijn afhankelijk van het huidige niveau.";
 "Number keys select skills.\nModern letter and focus shortcuts are off." = "Cijfertoetsen kiezen vaardigheden.\nModerne sneltoetsen voor letters en focus zijn uitgeschakeld.";
 "OCS / ECS 32-Color 3-Plane / 4-Plane" = "OCS / ECS 32 kleuren, 3 vlakken / 4 vlakken";
 "OF A GREAT DARKNESS SOON TO ENGULF US" = "VAN EEN GROTE DUISTERNIS DIE ONS BINNENKORT ZAL OVERSPOELEN";
@@ -3482,7 +3475,6 @@
 "What's new in {0}" = "Wat is er nieuw in {0}";
 "When lemmings overlap, favour an eligible lemming still approaching rather than one that has turned away." = "Als lemmings elkaar overlappen, geef dan voorrang aan een geschikte lemming die nog nadert in plaats van een die is omgekeerd.";
 "When the Tribes settled in these lands" = "Toen de stammen zich in deze landen vestigden";
-"Where" = "Waar";
 "While holding, drag a second finger to pan. Lift the first finger to assign." = "Sleep tijdens het vasthouden met een tweede vinger om het beeld te verplaatsen. Til de eerste vinger op om toe te wijzen.";
 "Who did some graphic stuff." = "Die wat grafisch werk deed.";
 "Who saved us once before" = "Die ons eerder heeft gered";

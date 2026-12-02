@@ -1,8 +1,4 @@
 {
-  "count.commands": {
-    "one": "%ld opdracht • Sneltoetsen gelden in de getoonde context. Esc sluit deze handleiding.",
-    "other": "%ld opdrachten • Sneltoetsen gelden in de getoonde context. Esc sluit deze handleiding."
-  },
   "count.lemmings": {
     "one": "%ld lemming",
     "other": "%ld lemmings"

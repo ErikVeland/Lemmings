@@ -134,7 +134,7 @@ public enum GamePlayButtonArt {
         defer { context.restoreGState() }
         context.saveGState()
         drawBevel(in: context, pixel: pixel, selected: selected) { shape.path(in: frame, inset: $0) }
-        drawFace(in: context, frame: frame, selected: false, pixel: pixel, face: face)
+        drawFace(in: context, frame: frame, selected: selected, pixel: pixel, face: face)
         context.restoreGState()
         if selected {
             context.addPath(shape.path(in: frame, inset: pixel))
@@ -152,7 +152,7 @@ public enum GamePlayButtonArt {
         context.fillPath()
 
         let rim = path(pixel)
-        context.setFillColor(bevelShade)
+        context.setFillColor(bevelLight)
         context.addPath(rim)
         context.fillPath()
         context.saveGState()
@@ -161,10 +161,9 @@ public enum GamePlayButtonArt {
         let direction = selected ? -2 * pixel : 2 * pixel
         var offset = CGAffineTransform(translationX: -direction, y: direction)
         if let shiftedRim = rim.copy(using: &offset) {
-            context.setFillColor(bevelLight)
-            context.addPath(rim)
+            context.setFillColor(bevelShade)
             context.addPath(shiftedRim)
-            context.fillPath(using: .evenOdd)
+            context.fillPath()
         }
         context.restoreGState()
 

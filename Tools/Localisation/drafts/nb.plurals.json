@@ -1,8 +1,4 @@
 {
-  "count.commands": {
-    "one": "%ld kommando • Snarveier gjelder i vist sammenheng. Esc lukker denne veiledningen.",
-    "other": "%ld kommandoer • Snarveier gjelder i vist sammenheng. Esc lukker denne veiledningen."
-  },
   "count.lemmings": {
     "one": "Du reddet %ld lemming",
     "other": "Du reddet %ld lemminger"
