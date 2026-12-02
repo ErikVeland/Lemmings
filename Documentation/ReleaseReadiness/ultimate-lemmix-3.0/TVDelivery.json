@@ -1,0 +1,38 @@
+{
+  "product": "Ultimate Lemmix",
+  "version": "3.0",
+  "platform": "tvOS",
+  "build": 122,
+  "sourceCommit": "2cb5621fbb9ef98a4acbf71f24ea86a393ea4da9",
+  "upload": "Accepted",
+  "processing": "Valid",
+  "review": "Waiting for Review",
+  "release": "Manual after approval",
+  "appStoreConnect": {
+    "checkedUTC": "2026-12-02T04:42:21.847517+00:00",
+    "platform": "TV_OS",
+    "version": "3.0",
+    "build": "122",
+    "buildID": "32f9ff87-9c80-4b3a-9a30-86c48493765a",
+    "versionID": "80d19cda-e892-461c-89c3-b6a85dba6f5e",
+    "reviewSubmissionID": "89368f4e-6301-4e32-8e3f-8ef79c0f2319",
+    "reviewState": "WAITING_FOR_REVIEW",
+    "versionState": "WAITING_FOR_REVIEW",
+    "releaseType": "MANUAL"
+  },
+  "package": {
+    "bytes": 65569362,
+    "sha256": "0ff84a3bf271559399eeea7fb3636e8857b75d003c2913e06fe0d0dc6565e2cd",
+    "allChecksPassed": true
+  },
+  "checks": {
+    "engineProofs": 294,
+    "rescueRecords": 315,
+    "physicalDevice": "Siri Remote and signed upgrade checks remain open."
+  },
+  "version29": {
+    "iOS": "Waiting for Review",
+    "macOS": "Waiting for Review",
+    "tvOS": "Available on the App Store"
+  }
+}
