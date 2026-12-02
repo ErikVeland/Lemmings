@@ -10,6 +10,7 @@ public enum EasyPuzzleCatalogue {
 
     public static var title: String { L10n.text("Easy puzzles") }
     public static let puzzles = puzzles(storage: .current())
+    public static let journeyBreakPuzzles = journeyBreakPuzzles(storage: .current())
     public static let maximumWins = 3
     public static let queueSize = 6
 
@@ -20,6 +21,162 @@ public enum EasyPuzzleCatalogue {
         return values.filter {
             $0.entry.identity.engine == .classic && (0..<200).contains($0.score)
                 && !$0.skills.isEmpty && LearningJourney.isSinglePlayer($0.entry)
+        }
+    }
+
+    public static func journeyBreakPuzzles(storage: AppStorage) -> [Puzzle] {
+        let url = storage.resources.appendingPathComponent("Progression/journey-breaks.json")
+        guard let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([Puzzle].self, from: data)) ?? []
+    }
+
+    public static func journeyBreakScore(for entry: LevelPlaylistEntry, in journey: LearningJourney?) -> Double? {
+        if let lesson = journey?.lessons.first(where: { $0.entry.identity == entry.identity }) { return lesson.score }
+        return DifficultyLibrary.cachedProfiles().reversed().first {
+            $0.key.identity == entry.identity && $0.key.levelRevision == entry.sourceRevision
+        }?.overallScore
+    }
+
+    public static func neoLemmixPuzzle(entry: LevelPlaylistEntry, file: URL) -> Puzzle? {
+        guard !Task.isCancelled, let level = neoLemmixLevel(at: file) else { return nil }
+        let key = DifficultyCacheKey(identity: entry.identity, levelRevision: entry.sourceRevision)
+        let profile = DifficultyScorer.analyse(key: key, metadata: .init(level: level))
+        return Puzzle(entry: entry, score: Int(profile.overallScore.rounded()), skills: [])
+    }
+
+    private static func neoLemmixLevel(at file: URL) -> NxlvLevel? {
+        guard let data = try? Data(contentsOf: file),
+              let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1),
+              let level = NxlvLevel(text: text) else { return nil }
+        return level
+    }
+
+    public static func canOpenNeoLemmixPuzzle(file: URL, styles: URL) -> Bool {
+        guard !Task.isCancelled, let level = neoLemmixLevel(at: file) else { return false }
+        let resolution = NxlvStyleResolver(stylesRootURL: styles).resolve(level: level)
+        guard resolution.isComplete else { return false }
+        let result = NxlvRenderer().render(level: level, resolution: resolution)
+        guard let rendered = result.renderedLevel, !result.hasErrors else { return false }
+        return (try? NeoLemmixSimulation(level: level, renderedLevel: rendered)) != nil
+    }
+
+    public static func journeyBreakQueue(from puzzles: [Puzzle], currentScore: Double,
+                                         excluding: Set<LevelCatalogueIdentity>, seed: UInt64,
+                                         limit: Int = queueSize) -> [LevelPlaylistEntry] {
+        guard currentScore.isFinite, currentScore > 0, limit > 0 else { return [] }
+        let target = currentScore / 2
+        let band = max(12, target / 4)
+        let playedNeoRevisions = Set(puzzles.compactMap { puzzle in
+            puzzle.entry.identity.engine == .neolemmix && excluding.contains(puzzle.entry.identity)
+                ? puzzle.entry.sourceRevision : nil
+        })
+        var seen: Set<LevelCatalogueIdentity> = []
+        var neoRevisions: Set<String> = []
+        let ordered = puzzles.sorted {
+            let a = $0.entry.identity, b = $1.entry.identity
+            return (a.engine.rawValue, a.packID, a.levelID) < (b.engine.rawValue, b.packID, b.levelID)
+        }
+        let eligible = ordered.filter { puzzle in
+            let entry = puzzle.entry, identity = entry.identity
+            return (identity.engine == .neolemmix || (identity.engine == .classic && identity.packID.hasPrefix("fan:")))
+                && (0...1000).contains(puzzle.score) && Double(puzzle.score) < currentScore
+                && !excluding.contains(identity) && LearningJourney.isSinglePlayer(entry)
+                && seen.insert(identity).inserted
+                && (identity.engine != .neolemmix || (!playedNeoRevisions.contains(entry.sourceRevision)
+                    && neoRevisions.insert(entry.sourceRevision).inserted))
+        }
+        let scores = Dictionary(uniqueKeysWithValues: eligible.map { ($0.entry.identity, $0.score) })
+        guard let shuffled = try? LevelShuffleAlgorithm.splitMix64FisherYatesV1.ordered(eligible.map(\.entry), seed: seed)
+        else { return [] }
+        func distanceBand(_ entry: LevelPlaylistEntry) -> Int {
+            Int(abs(Double(scores[entry.identity] ?? 0) - target) / band)
+        }
+        var bands = Dictionary(grouping: shuffled, by: distanceBand)
+        var result: [LevelPlaylistEntry] = []
+        for distance in bands.keys.sorted() {
+            var entries = bands.removeValue(forKey: distance) ?? []
+            while !entries.isEmpty && result.count < limit {
+                let index = entries.firstIndex { $0.identity.packID != result.last?.identity.packID } ?? 0
+                result.append(entries.remove(at: index))
+            }
+            if result.count == limit { break }
+        }
+        return result
+    }
+
+    @MainActor public static func journeyBreakExclusions(
+        from entries: [LevelPlaylistEntry], current: LevelCatalogueIdentity, profileID: String, sessionID: String?,
+        players: Set<String>, records: ArcadeRecords, recentlyPlayed: [LevelPlaylistEntry],
+        defaults: UserDefaults = .standard
+    ) -> Set<LevelCatalogueIdentity> {
+        var excluded: Set<LevelCatalogueIdentity> = [current]
+        excluded.formUnion(recentlyPlayed.map { entry in
+            let identity = entry.identity
+            if identity.engine == .classic && (identity.packID.hasPrefix("lldb-") || identity.packID.hasPrefix("file-")) {
+                return .init(engine: .classic, packID: "fan:" + identity.packID, levelID: identity.levelID)
+            }
+            return identity
+        })
+        let owners = players.union([profileID])
+        var scopes = owners.map { ($0, Optional<String>.none) }
+        if let sessionID { scopes.append((profileID, sessionID)) }
+        var clearedFans: Set<String> = []
+        var clearedIndices: [String: Set<Int>] = [:]
+        for (owner, session) in scopes {
+            let progress = GameProgressPreferences.learning(profileID: owner, sessionID: session, defaults: defaults)
+            excluded.formUnion(progress.completed)
+            excluded.formUnion(progress.later)
+            excluded.formUnion(swaps(profileID: owner, sessionID: session, defaults: defaults))
+            clearedFans.formUnion(GameProgressPreferences.fanLevels(profileID: owner, sessionID: session, defaults: defaults))
+            let captured = GameProgressPreferences.capture(defaults: defaults, profileID: owner,
+                profileIDs: records.profiles.map(\.id), sessionID: session)
+            for (key, value) in captured.values {
+                if key.hasPrefix("cleared/"), case let .completed(indices) = value {
+                    clearedIndices[String(key.dropFirst(8)), default: []].formUnion(indices)
+                }
+            }
+        }
+        for entry in entries where entry.identity.engine == .classic && entry.identity.packID.hasPrefix("fan:") {
+            let identity = entry.identity
+            let pack = String(identity.packID.dropFirst(4))
+            let label = identity.levelID.hasSuffix("#-1")
+                ? (String(identity.levelID.dropLast(3)) as NSString).lastPathComponent : entry.levelNameSnapshot
+            if clearedFans.contains("v2|catalogue:\(pack)|\(label)")
+                || clearedFans.contains("\(entry.packNameSnapshot)|\(label)")
+                || clearedIndices[pack, default: []].contains(entry.levelNumberSnapshot - 1) {
+                excluded.insert(identity)
+            }
+        }
+        for start in records.trolley.starts where owners.contains(start.profileID) {
+            if let identity = communityIdentity(start.conditions) { excluded.insert(identity) }
+        }
+        for run in records.runs + records.trolley.attempts.map(\.run) where owners.contains(run.profileID) {
+            if let conditions = run.level.conditions, let identity = communityIdentity(conditions) { excluded.insert(identity) }
+        }
+        return excluded
+    }
+
+    static func communityIdentity(_ conditions: TrolleyConditions) -> LevelCatalogueIdentity? {
+        switch conditions.gameID {
+        case "neolemmix":
+            return .init(engine: .neolemmix, packID: conditions.packID, levelID: conditions.levelID)
+        case "fan":
+            let pack = conditions.packID
+            let id = pack.hasPrefix("fan:") ? String(pack.dropFirst(4))
+                : pack.hasPrefix("lldb-") || pack.hasPrefix("file-") ? pack
+                : ClassicFanPack.catalogueID(URL(fileURLWithPath: pack))
+            let level = conditions.levelID
+            if level.hasPrefix("fan/"), let member = level.split(separator: "/", maxSplits: 3).last {
+                return .init(engine: .classic, packID: "fan:" + id, levelID: String(member))
+            }
+            guard let separator = level.lastIndex(of: ":") else {
+                return .init(engine: .classic, packID: "fan:" + id, levelID: level)
+            }
+            let section = level[level.index(after: separator)...]
+            let member = level[..<separator] + "#" + (section == "whole-file" ? "-1" : section)
+            return .init(engine: .classic, packID: "fan:" + id, levelID: String(member))
+        default:
+            return nil
         }
     }
 
@@ -58,13 +215,20 @@ public enum EasyPuzzleCatalogue {
         return result.map(\.entry)
     }
 
-    public static func run(entries: [LevelPlaylistEntry]) throws -> LevelSequenceRun {
-        try LevelSequenceRun(source: .easyPuzzles, pool: LevelPool(id: "easy-puzzles-v1", summary: title),
+    public static func run(entries: [LevelPlaylistEntry], journeyBreak: Bool = false) throws -> LevelSequenceRun {
+        try LevelSequenceRun(source: .easyPuzzles,
+                             pool: LevelPool(id: journeyBreak ? "journey-break-v1" : "easy-puzzles-v1", summary: title),
                              entries: Array(entries.prefix(queueSize)))
     }
 
-    public static func canContinue(_ run: LevelSequenceRun, wins: Set<LevelCatalogueIdentity>) -> Bool {
-        !run.isAtEnd && run.entries.prefix(run.currentIndex + 1).filter { wins.contains($0.identity) }.count < maximumWins
+    public static func isJourneyBreak(_ run: LevelSequenceRun) -> Bool {
+        run.source == .easyPuzzles && run.pool.id == "journey-break-v1"
+    }
+
+    public static func canContinue(_ run: LevelSequenceRun, wins: Set<LevelCatalogueIdentity>,
+                                  excluding: Set<LevelCatalogueIdentity> = []) -> Bool {
+        run.entries.dropFirst(run.currentIndex + 1).contains { !excluding.contains($0.identity) }
+            && run.entries.prefix(run.currentIndex + 1).filter { wins.contains($0.identity) }.count < maximumWins
     }
 
     @MainActor public static func exclusions(profileID: String, sessionID: String?,

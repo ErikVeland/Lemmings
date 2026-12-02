@@ -23,6 +23,16 @@ import NxlvKit
 
     var currentAttemptID: UUID { arcadeRunID }
     var currentLevelFingerprint: String? { arcadeLevel.conditions?.levelFingerprint }
+    var journeyBreakMetadata: DifficultyMetadataEvidence? {
+        let configuration = initial.configuration
+        let tools = Dictionary(configuration.pickups.map { (String($0.tool.rawValue), $0.quantity) },
+            uniquingKeysWith: +)
+        let interactions = [!configuration.pickups.isEmpty, !configuration.traps.isEmpty,
+            !configuration.creatures.isEmpty, !configuration.extras.isEmpty].filter { $0 }.count
+        return .init(availableSkills: tools, population: configuration.total + configuration.extras.count,
+            rescueRequirement: 1, timeLimitFrames: Int(Double(configuration.timeLimit) * Lemmings3Runtime.ticksPerSecond),
+            interactingSystems: interactions)
+    }
     var onReturnToLibrary: (() -> Void)?
     var onProgressChanged: (() -> Void)?
     var onCampaignCompleted: (() -> Void)?

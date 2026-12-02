@@ -4,6 +4,55 @@ import XCTest
 @testable import LemmingsAppCore
 
 final class EasyPuzzleTests: XCTestCase {
+    func testJourneyBreakChoosesFreshCommunityLevelsNearHalfDifficulty() throws {
+        let attempted = try puzzle("1", pack: "fan:lldb-9", score: 150)
+        let first = try puzzle("2", pack: "fan:lldb-9", score: 145)
+        let neo = try puzzle("3", pack: "community", score: 155, engine: .neolemmix)
+        let warmup = try puzzle("4", pack: "fan:lldb-10", score: 40)
+        let official = try puzzle("5", pack: "campaign", score: 150)
+        let harder = try puzzle("6", pack: "fan:lldb-11", score: 310)
+        let pool = [attempted, first, neo, warmup, official, harder]
+        let queue = EasyPuzzleCatalogue.journeyBreakQueue(from: pool, currentScore: 300,
+            excluding: [attempted.entry.identity], seed: 42)
+        XCTAssertEqual(Set(queue.prefix(2)), Set([first.entry, neo.entry]))
+        XCTAssertEqual(queue.dropFirst(2), [warmup.entry])
+        XCTAssertEqual(queue, EasyPuzzleCatalogue.journeyBreakQueue(from: Array(pool.reversed()), currentScore: 300,
+            excluding: [attempted.entry.identity], seed: 42))
+        XCTAssertTrue(EasyPuzzleCatalogue.journeyBreakQueue(from: pool, currentScore: 35,
+            excluding: [], seed: 42).isEmpty)
+        let run = try EasyPuzzleCatalogue.run(entries: queue, journeyBreak: true)
+        XCTAssertTrue(EasyPuzzleCatalogue.isJourneyBreak(run))
+        XCTAssertEqual(try JSONDecoder().decode(LevelSequenceRun.self, from: JSONEncoder().encode(run)), run)
+    }
+
+    @MainActor func testJourneyBreakSkipsRecordedStartsAndEarlierClearsForTheWholeSeat() throws {
+        let storage = try AppStorage.temporary(named: "journey-break-history")
+        defer { storage.removeTemporaryFiles() }
+        let owner = ArcadeProfile.legacyID
+        var records = ArcadeRecords()
+        let attempted = try puzzle("1", pack: "fan:lldb-9", score: 140).entry
+        let cleared = try puzzle("2", pack: "fan:lldb-10", score: 150).entry
+        let fresh = try puzzle("3", pack: "fan:lldb-11", score: 152).entry
+        let current = try puzzle("4", pack: "campaign", score: 300).entry
+        let conditions = TrolleyConditions(gameID: "fan", packID: "0009-Fixture.zip", levelID: "levels.dat:1",
+            levelFingerprint: String(repeating: "a", count: 64), rulesetVersion: "classic-dos-v1",
+            physicsMode: "classic-dos-v1", population: 10, rescueRequirement: 5, startingSkills: [:],
+            timeLimitSeconds: nil)
+        records.beginTrolleyAttempt(.init(id: UUID(), profileID: owner, conditions: conditions))
+        storage.defaults.set([cleared.levelNumberSnapshot - 1], forKey: "mobile.completed.lldb-10.hotseat.pair")
+        let excluded = EasyPuzzleCatalogue.journeyBreakExclusions(from: [attempted, cleared, fresh],
+            current: current.identity, profileID: owner, sessionID: "pair", players: [owner],
+            records: records, recentlyPlayed: [], defaults: storage.defaults)
+        XCTAssertEqual(excluded, [current.identity, attempted.identity, cleared.identity])
+
+        let run = try EasyPuzzleCatalogue.run(entries: [attempted, cleared, fresh], journeyBreak: true)
+        let store = try LevelPlaylistStore(file: storage.applicationSupport.appendingPathComponent("playlists.json"))
+        try store.startRun(run, hotSeatID: "pair")
+        XCTAssertTrue(try store.advanceActiveRun(excluding: excluded))
+        XCTAssertEqual(store.activeRun?.currentEntry, fresh)
+        XCTAssertEqual(store.activeRun?.currentIndex, 2)
+    }
+
     func testSelectionKeepsFamiliarSkillsAndVariesPacks() throws {
         let familiar = try puzzle("1", pack: "pack-a", score: 100, skills: ["builder"])
         let samePack = try puzzle("2", pack: "pack-a", score: 99, skills: ["builder"])
@@ -68,9 +117,9 @@ final class EasyPuzzleTests: XCTestCase {
         XCTAssertTrue(GameProgressPreferences.learning(profileID: "host", defaults: second.defaults).completed.isEmpty)
     }
 
-    private func puzzle(_ number: String, pack: String, score: Int,
-                        skills: [String] = ["builder"]) throws -> EasyPuzzleCatalogue.Puzzle {
-        let entry = try LevelPlaylistEntry(identity: .init(engine: .classic, packID: pack, levelID: "levels.dat#" + number),
+    private func puzzle(_ number: String, pack: String, score: Int, skills: [String] = ["builder"],
+                        engine: LevelSourceEngine = .classic) throws -> EasyPuzzleCatalogue.Puzzle {
+        let entry = try LevelPlaylistEntry(identity: .init(engine: engine, packID: pack, levelID: "levels.dat#" + number),
             catalogueRevision: "test", sourceRevision: "test", packNameSnapshot: pack, levelNameSnapshot: "Puzzle " + number,
             levelNumberSnapshot: Int(number)!)
         return .init(entry: entry, score: score, skills: skills)
