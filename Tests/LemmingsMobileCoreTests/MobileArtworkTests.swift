@@ -126,6 +126,53 @@ struct MobileArtworkTests {
         for _ in 0..<24 { game.tick(); try checkTerrainCache(game) }
     }
 
+    @Test func finalDigSweepRefreshesCachedMacintoshTerrain() throws {
+        let directory = Self.root.appendingPathComponent(".build/ios-ports/lemmings_dos_1991-07-30")
+        let macRoot = Self.root.appendingPathComponent(".build/mac-artwork/export")
+        let set = try ClassicDataSet.detect(directory: directory)
+        let level = try #require(set.campaign.levels.first).level
+        let ground = try ClassicGroundSet.load(style: level.groundStyle, from: directory)
+        let assets = try ClassicMainDATAssets.load(from: directory)
+        let rendered = try ClassicLevelRenderer.render(level, groundSet: ground)
+        let simulation = try ClassicDOSSimulation(level: level, renderedLevel: rendered, mainDATAssets: assets)
+        let resources = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: resources) }
+        try FileManager.default.createSymbolicLink(at: resources.appendingPathComponent("MacArtwork"), withDestinationURL: macRoot)
+        let game = ClassicMobileSession(simulation: simulation, renderedLevel: rendered, assets: assets, palette: [],
+            levelIdentifier: "just-dig", levelIndex: 0, authoredLevel: level, ground: ground,
+            artworkFamily: "lemmings", artworkRoot: resources)
+        var settings = ClassicSettings()
+        settings.graphics = .macintosh
+        settings.colorDepth = .full
+        game.applySettings(settings)
+
+        for _ in 0..<133 { game.tick() }
+        let digger = try #require(game.finalSimulation.lemmings.first)
+        try #require(digger.foot == ClassicDOSPoint(x: 801, y: 79))
+        try #require(game.assign(control: 7, to: digger.id))
+        for _ in 0..<210 where game.finalSimulation.lemmings[0].foot.y < 105 { game.tick() }
+        try #require(game.finalSimulation.lemmings[0].foot.y == 105)
+        let solid = game.finalSimulation.terrain.solidMask
+
+        let viewport = SceneRasterContext.Viewport(levelWidth: rendered.width, levelHeight: rendered.height,
+            x: 797, y: 105, width: 9, height: 1)
+        try SceneRasterContext.request.withValue(viewport) {
+            try SceneRasterContext.drawActors.withValue(false) {
+                let before = try game.render(highlight: nil)
+                try #require(before.width == 18 && before.height == 2)
+                try #require(before.rgba[3] == 255)
+
+                for _ in 0..<8 where game.finalSimulation.lemmings[0].action == .digging { game.tick() }
+                try #require(game.finalSimulation.lemmings[0].action == .falling)
+                #expect(game.finalSimulation.terrain.solidMask == solid)
+                let after = try game.render(highlight: nil)
+                #expect(stride(from: 3, to: after.rgba.count, by: 4).allSatisfy { after.rgba[$0] == 0 })
+                try checkTerrainCache(game)
+            }
+        }
+    }
+
     private func checkTerrainCache(_ game: ClassicMobileSession) throws {
         let cached = try game.render(highlight: nil)
         game.releaseTransientResources()

@@ -348,25 +348,35 @@ public struct ClassicMacScene: Sendable {
     }
 
     public func terrainFrame(terrain: ClassicDOSTerrain) -> Data {
-        Data(terrainPixels(solid: terrain.renderingSolidMask))
-    }
-
-    private func terrainPixels(solid: [UInt8]) -> [UInt8] {
-        var pixels = [UInt8](terrainRGBA)
+        let solid = terrain.renderingSolidMask
         let original = [UInt8](level.solidMask)
-        guard original.count == solid.count else { return pixels }
-        for i in solid.indices where solid[i] != original[i] {
-            let x = (i % level.width) * 2, y = (i / level.width) * 2
-            for dy in 0..<2 { for dx in 0..<2 {
-                let p = ((y + dy) * width + x + dx) * 4
-                if solid[i] == 0 { pixels[p + 3] = 0 }
-                else {
-                    let colour: (UInt8, UInt8, UInt8) = artwork.monochrome ? (255, 255, 255) : (240, 208, 96)
-                    pixels[p] = colour.0; pixels[p+1] = colour.1; pixels[p+2] = colour.2; pixels[p+3] = 255
+        guard original.count == solid.count else { return terrainRGBA }
+
+        var pixels = [UInt8](terrainRGBA)
+        let brick: (UInt8, UInt8, UInt8) = artwork.monochrome ? (255, 255, 255) : (240, 208, 96)
+        terrain.visualErasureMask.withUnsafeBytes { (erasures: UnsafeRawBufferPointer) in
+            for index in solid.indices {
+                let byte = index / 8
+                let wasErased = byte < erasures.count && (erasures[byte] & (UInt8(1) << (index % 8))) != 0
+                guard solid[index] != original[index] || wasErased else { continue }
+                let x = (index % level.width) * 2
+                let y = (index / level.width) * 2
+                for dy in 0..<2 {
+                    for dx in 0..<2 {
+                        let offset = ((y + dy) * width + x + dx) * 4
+                        if solid[index] == 0 {
+                            pixels[offset + 3] = 0
+                        } else {
+                            pixels[offset] = brick.0
+                            pixels[offset + 1] = brick.1
+                            pixels[offset + 2] = brick.2
+                            pixels[offset + 3] = 255
+                        }
+                    }
                 }
-            } }
+            }
         }
-        return pixels
+        return Data(pixels)
     }
 
     /// Light above SDR white on the lit arrow edges, by scene pixel.
@@ -394,7 +404,7 @@ public struct ClassicMacScene: Sendable {
         glints wantsGlints: Bool) -> (rgba: Data, glints: ArrowGlints?) {
         let solid = simulation.terrain.renderingSolidMask
         guard solid.count == level.solidMask.count else { return (terrainRGBA, nil) }
-        let visualTerrain = terrain ?? Data(terrainPixels(solid: solid))
+        let visualTerrain = terrain ?? terrainFrame(terrain: simulation.terrain)
         var pixels = [UInt8](SceneRasterContext.crop(visualTerrain, width: width, height: height))
         var glints: GlintCanvas? = wantsGlints ? arrowGlintCanvas() : nil
         var triggerIndex = 0

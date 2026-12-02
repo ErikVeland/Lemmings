@@ -144,6 +144,7 @@ public struct ClassicDOSRewind: Codable, Sendable {
             }
         }
         let stateBytes = max(1, simulation.terrain.width * simulation.terrain.height * 2
+            + simulation.terrain.visualErasureMask.count
             + simulation.lemmings.count * MemoryLayout<ClassicDOSLemming>.stride + 4_096)
         let limit = max(1, min(maximumKeyframes + (usesRecentCache ? 5 : 0),
             RuntimeMemoryBudget.shared.snapshot().historyBytes / stateBytes))

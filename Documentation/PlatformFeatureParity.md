@@ -75,6 +75,28 @@ HUD renders. The checks exercise the native Classic, Lemmings 2 and Lemmings 3
 HUDs and a supported NeoLemmix fixture. Physical Duo touch and pose changes,
 VoiceOver and Siri Remote input remain device checks.
 
+## Classic Macintosh terrain cuts
+
+Classic applies the full footprint of a dig, bash, mine or blast to native
+2× artwork. This clears pixels in cells that have no DOS collision. Colour
+and monochrome Macintosh artwork and native Amiga artwork share this path
+on Mac, iPhone, iPad, Duo and Apple TV.
+
+Rewind and new checkpoints retain the erase history. A checkpoint from an
+older build can still restore its DOS terrain. Replaying the skill rebuilds
+the erase history for that cut.
+
+Offscreen checks reproduce the reported “Just dig!” shaft and confirm that
+all 21 stray pixels clear. The mobile cache refreshes on the last sweep even
+though the DOS collision mask is already empty there.
+
+All 292 official Classic replays match their recorded states. Rewind checks
+pass. The iOS and tvOS SDK checks compile the shared renderer. Physical-device
+display acceptance remains open.
+
+Lemmings 2 and 3 scale their current terrain after applying edits. NeoLemmix
+clips its 2× terrain to the live physics mask.
+
 ## NeoLemmix starter pack
 
 Ultimate Lemmix starts fresh Store installs in IchoTolot’s NeoLemmix
