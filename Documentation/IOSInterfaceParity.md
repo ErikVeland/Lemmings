@@ -51,7 +51,7 @@ subsequent sequel and supported NeoLemmix source work and its remaining limits.
 | Hot Seat | Attempt-owner records, scoped checkpoints, paused Ready pages, transactional turn saves, duplicate transition guards and previous-player ghosts for Classic, L2 and L3 |
 | Online | Shared Game Center IDs and score rules, iOS authentication adapter, hosted board consent, worldwide pages and verified action replay loading |
 | Input | Shared command data, keyboard discovery and presses including Command+Z step back, controller remapping/aim/pan/tap/hold speed, page focus/scrolling and pointer targeting |
-| Presentation | Original DOS, Mac and Amiga Classic artwork, shared CRT shaders, selection/assignment/explosion effects, rescue border, failure transitions and result stars |
+| Presentation | Original DOS, Mac and Amiga Classic artwork, shared CRT shaders, selection/assignment/explosion effects, adaptive rescue haze, failure transitions and result stars |
 | Audio | Shared Adaptive DJ and recording/module decks, pause rhythm, speed pitch, failure/nuke recovery, retry brake, positional effects, chimes and now-playing notices |
 | Information | What's New, explicit effects welcome, anonymous count consent, real local/shared Play Insights and background fan-count measurement |
 
@@ -622,8 +622,9 @@ its authored limits. L2/L3 adapters expose no release-rate control.
 
 Mobile audio uses 12 spatial voices and at most three concurrent rescue sounds
 on pre-Apple7 GPUs, versus 24 and six on newer GPUs. Desktop defaults are unchanged.
-Overlapping rescue silhouettes share one glow, with at most two on older devices.
-Older devices omit scenery glow and the full-screen speed shader. Other soft effects
+The playfield uses a gold rescue haze when the rendering budget has room.
+Constrained presentation uses a faint rim. Older devices omit the full-screen
+speed shader. Other soft effects
 are capped at 180,000 pixels and 20 Hz; newer devices cap the overlay at 720,000 pixels.
 Fast-forward drains accumulated sound cues once per displayed frame. These limits
 do not alter simulation rules, rescue counts or the sharp game image.

@@ -9,6 +9,14 @@ import LemmingsGameArt
 }
 
 @MainActor struct MobileTVSelectionTests {
+    @Test func tvHomeExposesContinueAndShortGames() {
+        let home = MobileHomeArt.page(continueAction: .init("resume", "Resume fixture"),
+            initials: "", showsAbout: true, television: true)
+        #expect(home.rows.map(\.id) == ["resume", "play", "shortGames", "hotSeat", "profile", "worldwide"])
+        #expect(home.rows.filter(\.primary).map(\.id) == ["resume"])
+        #expect(home.footer.contains { $0.id == "about" && $0.enabled })
+    }
+
     @Test func firstPlayerKeepsFocusWhenTheWorldwideCountArrives() throws {
         let canvas = MobileMenuCanvas(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
         canvas.requiresNeutralActivation = true

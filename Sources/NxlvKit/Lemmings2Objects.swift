@@ -10,6 +10,36 @@ public struct Lemmings2Objects: Sendable {
         public let component: Lemmings2Style.Component
         public let frames: [Lemmings2SpriteFrame]
         public let trigger: Lemmings2Runtime.Rect?
+
+        var replacesMapTiles: Bool { component.graphicsFlags & 0xa0 == 0 }
+        private var isDestructibleMapTile: Bool { replacesMapTiles && component.solidity & 0x50 == 0 }
+
+        /// Draw static, destructible tiles through the live terrain so cuts stay visible.
+        public var drawsSeparatelyFromTerrain: Bool {
+            !isDestructibleMapTile || frames.count != 1 || type == 1 || type == 7
+        }
+
+        public func clippedArtwork(_ frame: Lemmings2SpriteFrame, atX x: Int, y: Int,
+                                   in game: Lemmings2Runtime) -> Lemmings2SpriteFrame? {
+            guard isDestructibleMapTile, game.terrainRevision != 0 else { return nil }
+            let original = game.configuration
+            var opaque = frame.opaque
+            var clipped = false
+            for row in 0..<frame.height where (0..<original.height).contains(y + row) {
+                for column in 0..<frame.width where (0..<original.width).contains(x + column) {
+                    let source = row * frame.width + column
+                    let destination = (y + row) * original.width + x + column
+                    if opaque[source], original.solid[destination],
+                       !game.isSolid(x + column, y + row) || original.pixels[destination] != game.pixels[destination] {
+                        opaque[source] = false
+                        clipped = true
+                    }
+                }
+            }
+            guard clipped else { return nil }
+            return Lemmings2SpriteFrame(x: frame.x, y: frame.y, width: frame.width, height: frame.height,
+                                        pixels: frame.pixels, opaque: opaque)
+        }
     }
     public let parts: [Part]
 

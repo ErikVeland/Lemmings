@@ -114,6 +114,7 @@ private func checkUI(_ value: Bool, _ message: String) throws {
     try checkUI(!session.lemmings.isEmpty, "Classic rescue fixture has no released lemmings")
     let view = PlayfieldView(frame: CGRect(x: 0, y: 0, width: 900, height: 400))
     view.phase = .playing; view.session = session; view.assets = try ClassicMainDATAssets.load(from: Bundle.main.resourceURL!.appendingPathComponent("Ports/lemmings_dos_1991-07-30"))
+    view.hdEffectsEnabled = false
     view.palette = ClassicLemmingPalette.panelVGA
     let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
         space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -130,6 +131,7 @@ extension Lemmings2PlayWindow {
         for _ in 0..<120 { game?.step() }
         for _ in 0..<600 where game?.lemmings.contains(where: { $0.active }) != true { game?.step() }
         refreshGame()
+        canvas.hdEffectsEnabled = false
         if let id = game?.lemmings.first(where: { $0.active })?.id { canvas.focusLemming(id) }
         try checkRescueCanvas(canvas, name: "lemmings2", set: { self.canvas.completionGlowAmount = $0; self.canvas.reduceFlashes = $1 }, effects: { self.canvas.rescueAuras })
     }
@@ -142,6 +144,7 @@ extension Lemmings3PlayWindow {
         for _ in 0..<120 { game.step() }
         for _ in 0..<600 where !game.lemmings.contains(where: { $0.active }) { game.step() }
         refresh()
+        canvas.hdEffectsEnabled = false
         if let id = game.lemmings.first(where: { $0.active })?.id { canvas.focusLemming(id) }
         try checkRescueCanvas(canvas, name: "lemmings3", set: { self.canvas.completionGlowAmount = $0; self.canvas.reduceFlashes = $1 }, effects: { self.canvas.rescueAuras })
     }

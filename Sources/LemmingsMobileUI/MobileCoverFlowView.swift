@@ -1,5 +1,6 @@
 #if os(iOS) || os(tvOS)
 import LemmingsGameArt
+import LemmingsMobileCore
 import NxlvKit
 import UIKit
 
@@ -51,6 +52,8 @@ import UIKit
 
     private struct RenderState: Equatable {
         let selected: Bool
+        let focused: Bool
+        let reduceFlashes: Bool
         let hasArtwork: Bool
         let size: CGSize
         let displayScale: CGFloat
@@ -70,6 +73,13 @@ import UIKit
         let pan = UIPanGestureRecognizer(target: self, action: #selector(panned(_:)))
         addGestureRecognizer(pan)
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped(_:))))
+        #else
+        for direction in [UISwipeGestureRecognizer.Direction.left, .right] {
+            let swipe = UISwipeGestureRecognizer(target: self, action: #selector(swiped(_:)))
+            swipe.direction = direction
+            swipe.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirect.rawValue)]
+            addGestureRecognizer(swipe)
+        }
         #endif
         isAccessibilityElement = true
         accessibilityLabel = L10n.text("Level selector")
@@ -85,20 +95,39 @@ import UIKit
     required init?(coder: NSCoder) { nil }
 
     #if os(tvOS)
+    private var trackingSelect = false
     override var canBecomeFocused: Bool { !titles.isEmpty }
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
-        layer.borderWidth = isFocused ? 2 : 0
-        layer.borderColor = UIColor.white.cgColor
+        if !isFocused { trackingSelect = false }
+        layoutCards()
     }
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
-        if presses.contains(where: { $0.type == .leftArrow }) { select(selectedIndex - 1, animated: false); return }
-        if presses.contains(where: { $0.type == .rightArrow }) { select(selectedIndex + 1, animated: false); return }
+        if presses.contains(where: { $0.type == .leftArrow || $0.key?.keyCode == .keyboardLeftArrow }) {
+            select(selectedIndex - 1, animated: false); return
+        }
+        if presses.contains(where: { $0.type == .rightArrow || $0.key?.keyCode == .keyboardRightArrow }) {
+            select(selectedIndex + 1, animated: false); return
+        }
+        if presses.contains(where: { $0.type == .select }) { trackingSelect = isFocused; return }
         super.pressesBegan(presses, with: event)
     }
     override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
-        if presses.contains(where: { $0.type == .select }) { _ = accessibilityActivate(); return }
+        if presses.contains(where: { $0.type == .select }) {
+            let shouldActivate = trackingSelect && isFocused
+            trackingSelect = false
+            if shouldActivate { _ = accessibilityActivate() }
+            return
+        }
         super.pressesEnded(presses, with: event)
+    }
+    override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        trackingSelect = false
+        super.pressesCancelled(presses, with: event)
+    }
+    @objc private func swiped(_ recognizer: UISwipeGestureRecognizer) {
+        guard isFocused else { return }
+        select(selectedIndex + (recognizer.direction == .left ? 1 : -1), animated: true)
     }
     #endif
 
@@ -121,7 +150,23 @@ import UIKit
     func select(_ index: Int, animated: Bool) {
         guard !titles.isEmpty else { return }
         target = CGFloat(min(max(0, index), titles.count - 1))
-        if animated && artworkLoadingEnabled { startLink() } else { position = target; positionChanged() }
+        var shouldAnimate = animated && artworkLoadingEnabled
+        #if os(tvOS)
+        if shouldAnimate {
+            shouldAnimate = !UIAccessibility.isReduceMotionEnabled
+                && !MobileSettings.current(from: .standard).classic.reduceMotion
+        }
+        #endif
+        if shouldAnimate {
+            startLink()
+        } else {
+            #if os(tvOS)
+            link?.invalidate()
+            link = nil
+            #endif
+            position = target
+            positionChanged()
+        }
     }
 
     override func accessibilityIncrement() { select(selectedIndex + 1, animated: true) }
@@ -185,11 +230,21 @@ import UIKit
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        #if os(tvOS)
+        let reduceFlashes = isFocused && MobileTVFocusReflection.reduceFlashes
+        #else
+        let reduceFlashes = false
+        #endif
         for index in lower...upper {
             let card = cards[index] ?? makeCard(index)
             let selected = index == selectedIndex
-            let state = RenderState(selected: selected, hasArtwork: artwork[index] != nil, size: geometry.cardSize,
-                                    displayScale: traitCollection.displayScale)
+            #if os(tvOS)
+            let focused = selected && isFocused
+            #else
+            let focused = false
+            #endif
+            let state = RenderState(selected: selected, focused: focused, reduceFlashes: focused && reduceFlashes,
+                                    hasArtwork: artwork[index] != nil, size: geometry.cardSize, displayScale: traitCollection.displayScale)
             if rendered[index] != state { render(card, index: index, state: state) }
             let placement = LevelCoverArt.placement(offset: CGFloat(index) - position, selected: selected, geometry: geometry)
             var transform = CATransform3DIdentity
@@ -220,10 +275,16 @@ import UIKit
         let format = UIGraphicsImageRendererFormat.preferred()
         format.opaque = false
         format.scale = state.displayScale
+        #if os(tvOS)
+        let television = true
+        #else
+        let television = false
+        #endif
         let image = UIGraphicsImageRenderer(size: state.size, format: format).image { context in
             LevelCoverArt.draw(in: context.cgContext, bounds: CGRect(origin: .zero, size: state.size),
                                title: titles[index], artwork: artwork[index], selected: state.selected,
-                               typography: MobileGameArt.typography, actionTitle: actionTitle)
+                               typography: MobileGameArt.typography, actionTitle: actionTitle,
+                               focused: state.focused, television: television, reduceFlashes: state.reduceFlashes)
         }
         card.contents = image.cgImage
         card.contentsScale = format.scale

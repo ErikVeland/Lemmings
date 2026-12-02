@@ -2398,6 +2398,7 @@ import NxlvKit
     private var menuSelection = 0
     var failureMoodAmount: CGFloat = 0
     var completionGlowAmount: CGFloat = 0
+    private let rescueDecoration = MacRescueDecoration()
     private var terrain: NSImage?
     private var sprites: [[NSImage]] = []
     private var objects: [(Int, Int, Int, Bool, [NSImage])] = []
@@ -2561,18 +2562,18 @@ import NxlvKit
         }
         let staged = Lemmings3Canvas()
         staged.terrainCategory = terrainCategory
-        try staged.populate(scene: scene, style: style, permanent: permanent, temporary: temporary, sprites: bank, root: root)
+        try staged.populate(scene: scene, style: style, permanent: permanent, sprites: bank, root: root)
         terrain = staged.terrain; sprites = staged.sprites; objects = staged.objects
         foreground = staged.foreground; foregroundPixels = staged.foregroundPixels
         palette = staged.palette; brickPixels = staged.brickPixels; renderedEdits = [:]
         pickupImages = staged.pickupImages; creatureImages = staged.creatureImages
         mapWidth = staged.mapWidth; mapHeight = staged.mapHeight
     }
-    private func populate(scene: Lemmings3Scene, style: Lemmings3Style, permanent: Lemmings3Objects, temporary: Lemmings3Objects, sprites bank: Lemmings3Sprites, root: URL) throws {
+    private func populate(scene: Lemmings3Scene, style: Lemmings3Style, permanent: Lemmings3Objects, sprites bank: Lemmings3Sprites, root: URL) throws {
         objects = []; pickupImages = [:]; creatureImages = [:]; renderedEdits = [:]
         mapWidth = scene.image.width; mapHeight = scene.image.height; palette = style.palette
         terrain = try image(width: mapWidth, height: mapHeight, pixels: scene.background.pixels, palette: style.palette, category: terrainCategory)
-        foregroundPixels = Array(repeating: 255, count: mapWidth * mapHeight)
+        foregroundPixels = scene.foreground
         // Native 8x8 construction tile. Its placement rules remain experimental.
         brickPixels = try style.constructionTile().pixels
         sprites = try bank.animations.map { animation in
@@ -2596,15 +2597,6 @@ import NxlvKit
                 return try image(width: frame.width, height: frame.height, pixels: frame.pixels, palette: style.palette, opaque: frame.pixels.map { $0 != 255 }, category: object.flags == 0x4001 ? .liquid : .mechanical)
             }
             objects.append((placementIndex, placed.x, placed.y, object.flags == 0x0402, frames))
-        }
-        for placed in temporary.placements {
-            let frame = try style.temporary.image(object: placed.identifier, palette: style.palette)
-            for y in 0..<frame.height where placed.y + y < mapHeight {
-                for x in 0..<frame.width where placed.x + x < mapWidth {
-                    let colour = frame.pixels[y * frame.width + x]
-                    if colour != 255 { foregroundPixels[(placed.y + y) * mapWidth + placed.x + x] = colour }
-                }
-            }
         }
         foreground = try image(width: mapWidth, height: mapHeight, pixels: foregroundPixels, palette: palette, opaque: foregroundPixels.map { $0 != 255 }, category: terrainCategory)
         for tool in Lemmings3Runtime.Tool.allCases {
@@ -2681,12 +2673,14 @@ import NxlvKit
         }
         updateSpeedTrails()
         NSColor.black.setFill(); bounds.fill()
-        guard let game, let terrain else { return }
+        guard let game, let terrain else { rescueDecoration.hideHaze(); return }
         speedTrails.draw(enabled: usesTrails && menuRows == nil, in: playfieldRect) {
             drawWorld(game, terrain: terrain)
         }
         if let context = NSGraphicsContext.current?.cgContext {
-            RescueCelebration.draw(in: playfieldRect, amount: completionGlowAmount, context: context)
+            let showsHaze = menuRows == nil
+                && MacRescueDecoration.showsHaze(amount: completionGlowAmount, enabled: hdEffectsEnabled && !reduceFlashes)
+            rescueDecoration.drawCue(in: self, rect: playfieldRect, amount: completionGlowAmount, context: context, showsHaze: showsHaze)
         }
         FailureMoodOverlay.draw(in: playfieldRect, amount: failureMoodAmount)
         if menuRows == nil {

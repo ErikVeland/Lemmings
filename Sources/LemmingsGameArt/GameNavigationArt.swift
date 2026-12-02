@@ -3,9 +3,10 @@ import NxlvKit
 
 /// A fixed shelf outside the scrolling page. Back remains part of the page beneath it.
 public enum GameNavigationArt {
-    public static func actions(back: Bool = false, backTitle: String? = nil, secondary: String? = nil) -> [GameFrontEnd.Action] {
+    public static func actions(back: Bool = false, backTitle: String? = nil, secondary: String? = nil,
+                               home: Bool = true) -> [GameFrontEnd.Action] {
         (back ? [.init("navigation.back", backTitle ?? L10n.text("Back"), backNavigation: true)] : [])
-            + [.init("navigation.home", L10n.text("Main menu"), backNavigation: false)]
+            + (home ? [.init("navigation.home", L10n.text("Main menu"), backNavigation: false)] : [])
             + (secondary.map { [.init("navigation.secondary", $0, backNavigation: false)] } ?? [])
     }
 
@@ -18,6 +19,18 @@ public enum GameNavigationArt {
             (action.title.split(whereSeparator: \.isWhitespace).map { GameTextLayout.width(of: String($0)) }.max() ?? 0) + 24
         }.max() ?? 44
         let columns = max(1, min(actions.count, Int((available + gap) / (minimum + gap))))
+        if television, columns >= actions.count, !actions.isEmpty {
+            let cell = min(384, (available - CGFloat(actions.count - 1) * gap) / CGFloat(actions.count))
+            let height = max(buttonHeight, actions.map { GameTextLayout.height($0.title, width: cell - 24) + 12 }.max() ?? buttonHeight)
+            let ordered = actions.filter { $0.id != "navigation.home" } + actions.filter { $0.id == "navigation.home" }
+            let origin = (width - (CGFloat(actions.count) * (cell + gap) - gap)) / 2
+            let targets = ordered.enumerated().map { index, action in
+                GameFrontEnd.Target(action: action, frame: CGRect(x: origin + CGFloat(index) * (cell + gap),
+                    y: inset, width: cell, height: height))
+            }
+            return .init(size: CGSize(width: width, height: height + inset * 2), board: .zero,
+                heading: .zero, subtitle: .zero, preview: .zero, details: [], targets: targets)
+        }
         var remaining = actions.filter { $0.id != "navigation.home" }
         var groups: [[GameFrontEnd.Action]] = []
         if let home = actions.first(where: { $0.id == "navigation.home" }) {

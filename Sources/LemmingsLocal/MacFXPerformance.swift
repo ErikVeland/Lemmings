@@ -8,6 +8,7 @@ import NxlvKit
 @MainActor final class MacFXPerformance {
     static let shared = MacFXPerformance()
     private var budget: AdaptiveFXPerformance
+    private var rescueBudget: AdaptiveFXPerformance?
     private var lastPoll = -Double.infinity
     private var displayFramesPerSecond: Double = 60
     #if PERFORMANCE_TESTS
@@ -27,8 +28,19 @@ import NxlvKit
         poll()
         return budget.presentation
     }
+    var rescueHazeAllowed: Bool {
+        #if PERFORMANCE_TESTS
+        if let overrideQuality { return overrideQuality == .full }
+        #endif
+        poll()
+        return (rescueBudget ?? budget).presentation.rescueHazeAllowed
+    }
     private init() {
-        budget = AdaptiveFXPerformance(profile: .detect(device: MTLCreateSystemDefaultDevice(), mobile: false))
+        let profile = FXDeviceProfile.detect(device: MTLCreateSystemDefaultDevice(), mobile: false)
+        budget = AdaptiveFXPerformance(profile: profile)
+        if profile.prefersFullDesktopEffects {
+            rescueBudget = AdaptiveFXPerformance(profile: profile, adaptFixedEffects: true)
+        }
     }
     private func poll() {
         let now = ProcessInfo.processInfo.systemUptime
@@ -51,9 +63,9 @@ import NxlvKit
                 .underPressure(thermalLevel: thermal, lowPower: process.isLowPowerModeEnabled,
                     memoryPressure: sharedResources.maximumOverlayPixels <= 262_144)
         } else { resources = sharedResources }
-        budget.setPressure(ceiling: pressure,
-                           framesPerSecond: min(displayFramesPerSecond, process.isLowPowerModeEnabled ? 30 : 60), now: now,
-                           resources: resources)
+        let rate = min(displayFramesPerSecond, process.isLowPowerModeEnabled ? 30 : 60)
+        budget.setPressure(ceiling: pressure, framesPerSecond: rate, now: now, resources: resources)
+        rescueBudget?.setPressure(ceiling: pressure, framesPerSecond: rate, now: now, resources: sharedResources)
     }
     func configureDisplay(_ screen: NSScreen) {
         let rate = Double(max(1, min(60, screen.maximumFramesPerSecond)))
@@ -65,11 +77,14 @@ import NxlvKit
         poll()
         let now = ProcessInfo.processInfo.systemUptime
         budget.recordGameplayFrame(seconds: seconds, now: now)
+        rescueBudget?.recordGameplayFrame(seconds: seconds, now: now)
         DeviceEffectPressure.shared.setAudioQuality(budget.cpu.quality.rawValue)
     }
     func recordGPU(_ seconds: Double, source: String) {
         poll()
-        budget.recordGPU(seconds, source: source, now: ProcessInfo.processInfo.systemUptime)
+        let now = ProcessInfo.processInfo.systemUptime
+        budget.recordGPU(seconds, source: source, now: now)
+        rescueBudget?.recordGPU(seconds, source: source, now: now)
     }
 }
 #endif

@@ -193,14 +193,13 @@ and inactive clocks, camera bounds and exit return. iOS/tvOS SDK modules and app
 entry points compile. Native UIKit focus delivery, physical remote/VoiceOver,
 layer compositing and frame timing remain open device acceptance checks.
 
-## Fixed TV menus and transport
+## TV menus and transport
 
-The normal TV frontend uses a fixed Home board with saved play on the left,
-libraries on the right, full-width player identity and build/status text, and a
-fixed footer. It selects the largest fitting whole-pixel scale and disables Home
-scrolling. Settings groups, controls, remapping and soundtrack libraries use a
-paged two-column grid, with Back at bottom-left and Previous/Next in fixed slots.
-All shared iOS settings and Reset remain reachable.
+Home places the active route above its destinations and uses the largest fitting
+whole-pixel scale. Browse games and Quick play return to their Home actions.
+Settings keeps category tabs and Back visible while its list scrolls. When a
+page exceeds the viewport, native focus can move between actions and text.
+Projected sidewalls, recessed previews and focus rims fit the existing targets.
 
 Circle toggles planning pause/play directly. Its native Back press and release
 cannot also open the pause menu. Menu owns that menu. R2 uses fast-forward and

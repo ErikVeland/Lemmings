@@ -93,6 +93,31 @@ private func require(_ value: @autoclosure () -> Bool, _ message: String) throws
         mac.setPressure(ceiling: .full, framesPerSecond: 60, now: 53, resources: macResources)
         try require(mac.presentation.gpuQuality == .full && mac.presentation.enhancedEffectsAllowed,
                     "M-series effects remained reduced after real pressure cleared")
+        for profile in [desktop, FXDeviceProfile(hasMetal: true, modernGPU: false, enhancedEffectsSupported: false,
+            processorCount: 6, recommendedWorkingSet: gib, physicalMemory: 4 * gib, mobile: true, foldable: true)] {
+            var rescue = AdaptiveFXPerformance(profile: profile, adaptFixedEffects: true)
+            try require(rescue.presentation.rescueHazeAllowed, "Capable device lost its rescue haze")
+            for tick in 0..<180 {
+                let now = Double(tick) / 60
+                rescue.recordGameplayFrame(seconds: 0.002, now: now)
+                rescue.recordGPU(0.020, source: "crt", now: now)
+            }
+            try require(!rescue.presentation.rescueHazeAllowed, "Rescue haze ignored sustained GPU load")
+            for tick in 180..<1_200 {
+                let now = Double(tick) / 60
+                rescue.recordGameplayFrame(seconds: 0.002, now: now)
+                rescue.recordGPU(0.002, source: "crt", now: now)
+            }
+            try require(rescue.presentation.rescueHazeAllowed, "Rescue haze did not return after recovery")
+            for tick in 1_200..<1_380 {
+                rescue.recordGameplayFrame(seconds: 0.002, now: 20 + Double(tick - 1_200) / 30)
+            }
+            try require(!rescue.presentation.rescueHazeAllowed, "Rescue haze ignored late scene frames")
+        }
+        var lowRateRescue = AdaptiveFXPerformance(profile: desktop, adaptFixedEffects: true)
+        lowRateRescue.setPressure(ceiling: .full, framesPerSecond: 30, now: 0)
+        try require(!lowRateRescue.presentation.rescueHazeAllowed, "Rescue haze ran at a reduced frame target")
+        print("PASS rescue haze fallback, measured recovery and reduced cadence")
         let baseM1 = FXDeviceProfile(hasMetal: true, modernGPU: true, enhancedEffectsSupported: true,
             processorCount: 8, recommendedWorkingSet: 5 * gib, physicalMemory: 8 * gib, desktop: true)
         var entryMac = AdaptiveFXPerformance(profile: baseM1)
@@ -262,6 +287,8 @@ private func require(_ value: @autoclosure () -> Bool, _ message: String) throws
                                          processorCount: 6, recommendedWorkingSet: 1_073_741_824, television: true, mobile: true)
         let olderTV = FXDeviceProfile(hasMetal: true, modernGPU: false, enhancedEffectsSupported: true,
                                      processorCount: 2, recommendedWorkingSet: 33_554_432, television: true)
+        try require(!AdaptiveFXPerformance(profile: television).presentation.rescueHazeAllowed,
+                    "Television enabled a rescue haze")
         try require(television.initialQuality == .balanced && olderTV.initialQuality == .minimal,
                     "TV must reserve capacity before effects have device measurements")
         try require(!television.prefersFixedMobileEffects && !television.supportsEnhancedEffects

@@ -71,10 +71,13 @@ public enum SequelMacArtwork {
     /// Asset-specific corrections use high-resolution coordinates and cannot
     /// change opacity, frame size, registration or animation state.
     public static func reconstruct(_ source: SequelMacFrame, category: SequelMacCategory,
-                                   edits: [PixelEdit] = []) throws -> SequelMacFrame {
+                                   edits: [PixelEdit] = [], preservedPixels: [Bool]? = nil) throws -> SequelMacFrame {
         let w = source.width, h = source.height
         guard w <= 4096, h <= 4096, w * h <= 4 * 1024 * 1024 else {
             throw SequelDataError.invalid(L10n.text("Sequel reconstruction exceeds the image limit."))
+        }
+        guard preservedPixels == nil || preservedPixels?.count == w * h else {
+            throw SequelDataError.invalid(L10n.text("Invalid sequel artwork frame."))
         }
         let ruleCategory: SequelMacCategory = category == .lemmings2Walker ? .sprite : category
         let table = Lemmings2MacRuleTables.tables[ruleCategory] ?? [:]
@@ -172,6 +175,18 @@ public enum SequelMacArtwork {
                 throw SequelDataError.invalid(L10n.text("Artwork correction would change transparency."))
             }
             output[p] = edit.red; output[p+1] = edit.green; output[p+2] = edit.blue
+        }
+        if let preservedPixels {
+            // Keep adjacent terrain colours out of the four display pixels of each masked cell.
+            for index in preservedPixels.indices where preservedPixels[index] {
+                let x = index % w, y = index / w
+                let pixel = source.rgba[(index * 4)..<(index * 4 + 4)]
+                for dy in 0..<2 {
+                    let target = ((y * 2 + dy) * w * 2 + x * 2) * 4
+                    output[target..<target + 4] = pixel
+                    output[target + 4..<target + 8] = pixel
+                }
+            }
         }
         return try SequelMacFrame(width: w*2, height: h*2, x: source.x*2, y: source.y*2, rgba: output,
                                  sourcePalette: source.sourcePalette)

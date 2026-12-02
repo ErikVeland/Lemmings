@@ -130,6 +130,31 @@ private final class DeferredRewindSession: MobileGameSession {
         }
     }
 
+    @Test func gameplayHintTargetReturnsToPlanningAndCancelsPendingLoad() async throws {
+        try await withGame { game in
+            game.resumePlay(offerSkillSelectionChoice: false)
+            let tick = game.session.snapshot.tick
+            let hint = try #require(game.hud.hintButton)
+            let centre = CGPoint(x: hint.frame.midX, y: hint.frame.midY)
+            #expect(game.hud.hitTest(centre, with: nil) === hint)
+            #if os(tvOS)
+            game.tvPointerPoint = game.hud.convert(centre, to: game.view)
+            #expect(game.activateTVPointerControl())
+            #else
+            hint.sendActions(for: .touchDown)
+            hint.sendActions(for: .touchUpInside)
+            #endif
+            #expect(game.playState.phase == .planning)
+            #expect(!game.overlay.isHidden)
+            game.overlayCanvas.goBack()
+            try await Task.sleep(for: .milliseconds(100))
+            #expect(game.overlay.isHidden)
+            #expect(game.hud.isUserInteractionEnabled)
+            #expect(game.playState.phase == .planning)
+            #expect(game.session.snapshot.tick == tick)
+        }
+    }
+
     @Test func landscapeSettingsTabsReturnToTheOriginalPausedCaller() async throws {
         try await withGame { game in
             let library = MobileLibraryViewController()

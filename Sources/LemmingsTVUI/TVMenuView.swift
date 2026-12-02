@@ -1,6 +1,7 @@
 #if os(tvOS)
 import LemmingsGameArt
 import LemmingsAppCore
+import LemmingsMobileUI
 import NxlvKit
 import UIKit
 
@@ -95,10 +96,12 @@ import UIKit
 
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
-        guard let button = context.nextFocusedView as? UIButton, buttons.contains(button) else { return }
-        focusedID = button.accessibilityIdentifier?.replacingOccurrences(of: "tv.menu.", with: "")
-        initialFocus = focusedID
-        // Native focus ownership with a pixel outline avoids stretching or filtering artwork.
+        let next = (context.nextFocusedView as? UIButton).flatMap { buttons.contains($0) ? $0 : nil }
+        MobileTVFocusReflection.update(in: self, target: next, context: context, coordinator: coordinator)
+        if let button = next {
+            focusedID = button.accessibilityIdentifier?.replacingOccurrences(of: "tv.menu.", with: "")
+            initialFocus = focusedID
+        } else { focusedID = nil }
         setNeedsDisplay()
     }
 
@@ -107,7 +110,7 @@ import UIKit
         context.saveGState(); defer { context.restoreGState() }
         context.translateBy(x: origin.x, y: origin.y); context.scaleBy(x: scale, y: scale)
         TVMenuArt.draw(page, focused: focusedID, preview: preview, typography: TVArtwork.typography,
-            portraits: TVArtwork.portraits, textScale: textScale, in: context)
+            portraits: TVArtwork.portraits, textScale: textScale, reduceFlashes: MobileTVFocusReflection.reduceFlashes, in: context)
     }
 }
 #endif

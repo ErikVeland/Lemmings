@@ -51,17 +51,19 @@ import NxlvKit
     }
 
     func image(width: Int, height: Int, pixels: [UInt8], palette: [UInt8],
-               opaque: [Bool]? = nil, category: SequelMacCategory, frontEnd: Bool = false) throws -> NSImage {
+               opaque: [Bool]? = nil, category: SequelMacCategory, frontEnd: Bool = false,
+               preservedPixels: [Bool]? = nil) throws -> NSImage {
         let enabled = SequelArtworkPreference.enabled
         var digest = SHA256()
         digest.update(data: Data("\(SequelMacArtwork.revision)/\(enabled)/\(width)/\(height)/\(category.rawValue)/front-end-1/\(frontEnd)".utf8))
         digest.update(data: Data(pixels)); digest.update(data: Data(palette))
         if let opaque { digest.update(data: Data(opaque.map { $0 ? 1 : 0 })) }
         else { digest.update(data: Data([2])) }
+        if let preservedPixels { digest.update(data: Data(preservedPixels.map { $0 ? 1 : 0 })) }
         let key = digest.finalize().map { String(format: "%02x", $0) }.joined() as NSString
         if let cached = cache.object(forKey: key) { return cached }
         let source = try SequelMacFrame(width: width, height: height, pixels: pixels, palette: palette, opaque: opaque)
-        var frame = try enabled ? SequelMacArtwork.reconstruct(source, category: category) : source
+        var frame = try enabled ? SequelMacArtwork.reconstruct(source, category: category, preservedPixels: preservedPixels) : source
         if enabled && frontEnd {
             frame = try Self.frontEndContours(source, reconstructed: frame)
         }

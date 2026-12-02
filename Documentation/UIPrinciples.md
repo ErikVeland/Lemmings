@@ -15,7 +15,10 @@ sentences. Apply this to new UI and changes to existing UI.
 - Distinguish state through shape as well as colour. Earned stars are filled;
   unearned stars are outlined. An unknown target uses a question mark.
 - Keep one primary action per screen. Give it a stronger outline and a directional
-  marker. Selection has an underline; keyboard focus has its own outline.
+  marker. Use an underline for selection and a separate outline for focus.
+- On Apple TV, draw shallow sidewalls on stone controls and recess previews.
+  Light the focused face with a pale rim and a green reflection. Keep captions
+  and input targets fixed. Honour Reduce Motion and Reduce Flashes.
 - Keep quantities and player identity visible. They explain the current situation.
 - Keep concise names for actions without a familiar symbol. Do not replace a clear
   action name with an invented icon or an initial.
@@ -74,6 +77,8 @@ Keep button labels on one line across the UI. Shorten the wording or move
 supporting information to the surrounding view before adding a line. Omit
 optional details that do not fit. If two lines are necessary, group the action
 and its supporting text with two colours. Keep the full accessible name.
+On Apple TV, wrap at spaces and give long captions room. Use an ellipsis for a
+word that exceeds the available width.
 
 Mac Home gives the default action a full-width stone button above two equal rows
 of destinations. Play shows the default route, the games, other routes and

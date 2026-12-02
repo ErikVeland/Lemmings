@@ -14,7 +14,6 @@ text or binary assets.
 - `NeoLemmixTerrain` stores solid, steel, and one-way masks.
 - `NeoLemmixConfiguration` stores timing, entrances, zones, preplaced lemmings, traits, and skills.
 - `NeoLemmixConfiguration(level:renderedLevel:)` converts an `NxlvLevel` and `NxlvRenderedLevel`.
-- The static renderer clips paint objects to solid terrain.
 - `NeoLemmixReplayCommand` schedules an assignment, spawn interval change, or nuke command by tick and sequence.
 - `NxrpReplayDecoder` imports current section-based `.nxrp` metadata and
   commands. It retains all 21 current skill names, including skills that the
@@ -98,6 +97,14 @@ completed Stoner uses the external canonical 16-by-11
 right-facing offset. Its owner and source-pixel index are retained, existing
 terrain is not overwritten, and foreground gadgets keep their layer. The larger
 32-by-32 animation frame is not used as the persistent terrain image.
+
+The live scene clips paint and terrain-only decals to surviving original terrain.
+Cuts remove decals. Bricks and Stoners that fill a cut show their own artwork.
+Rewind restores decals where the original terrain returns.
+Macintosh artwork checks the alpha of each 2× terrain pixel.
+
+Bricks over intact translucent terrain carry the same construction data as
+bricks that fill a cut. The renderer hides decals in both cases.
 
 Unlock buttons and locked exits retain every primary-animation frame. They
 start on CE frame 1 when buttons exist, advance after lemming processing on the

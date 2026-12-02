@@ -36,8 +36,15 @@ extension MobileLibraryViewController {
         }
     }
     func shortGamesPage(subtitle: String) -> GameFrontEnd.Page {
-        ShortGamesArt.page(available: Set(shortGamesEntries.keys).union(EasyPuzzleCatalogue.puzzles.isEmpty ? [] : ["easy-puzzles"]), selected: shortGamesSelection,
+        var page = ShortGamesArt.page(available: Set(shortGamesEntries.keys).union(EasyPuzzleCatalogue.puzzles.isEmpty ? [] : ["easy-puzzles"]), selected: shortGamesSelection,
                            loading: shortGamesPreparing, subtitle: subtitle)
+        #if os(tvOS)
+        page.title = L10n.text("Quick play")
+        if previousRoute == .home {
+            page.footer[0] = .init("quickPlayBack", L10n.text("Back"), backNavigation: true)
+        }
+        #endif
+        return page
     }
 
     func openShortGames() {
