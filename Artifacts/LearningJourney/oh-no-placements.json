@@ -448,10 +448,5 @@
     "level": "This Corrosion",
     "objective": "placement:{\"engine\": \"classic\", \"levelID\": \"62:Wicked:3:9:0\", \"packID\": \"ohNoMoreLemmings-DLVEL-100\"}",
     "step": 295
-  },
-  {
-    "level": "It`s a trade off",
-    "objective": "placement:{\"engine\": \"classic\", \"levelID\": \"32:Crazy:13:0:4\", \"packID\": \"ohNoMoreLemmings-DLVEL-100\"}",
-    "step": 296
   }
 ]

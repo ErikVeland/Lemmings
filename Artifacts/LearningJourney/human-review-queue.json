@@ -12229,7 +12229,7 @@
       "learningRole": "practice",
       "lower": 932.9875000000001,
       "position": 932.9875000000001,
-      "reference": "Zany/Got_anything..._Lemmingy___.nxlv",
+      "reference": "Gentle/Get_a_little_extra_help.nxlv",
       "replayRevision": "b77510c5ab859931c8491ee2f3ee315074671b4ec806fc551a1c272b7e64f86a",
       "sourceRevision": "9b8270f81c049e91081141c6091a69a62cb8610a45c023152015d74876ada07e",
       "sourceURL": "https://www.lemmingsforums.net/index.php?topic=4374.0",
@@ -12615,132 +12615,12 @@
     "title": "Inside the bone"
   },
   {
-    "comparisons": [
-      {
-        "executionDistance": 0.831,
-        "level": "Got anything....Lemmingy???",
-        "ordinal": 94,
-        "reference": "Zany/Got_anything..._Lemmingy___.nxlv"
-      },
-      {
-        "executionDistance": 1.984,
-        "level": "This Corrosion",
-        "ordinal": 141,
-        "reference": "Lunatic/This_Corrosion.nxlv"
-      },
-      {
-        "executionDistance": 2.546,
-        "level": "It's Lemmingentry Watson",
-        "ordinal": 34,
-        "reference": "Quirky/It's_Lemmingentry,_Watson.nxlv"
-      }
-    ],
-    "context": {
-      "allowedLosses": 10,
-      "assignmentDemandEvidence": "Native-verified successful assignments before the rescue quota",
-      "assignments": 4,
-      "availableSkillTypes": 5,
-      "canSlowReleaseBelowStartingRate": false,
-      "completionSeconds": 111.94117647058823,
-      "discoveryDifficulty": "unknown from replay",
-      "exhaustedUsedSkills": [
-        "digger",
-        "builder"
-      ],
-      "firstQuotaTick": 1894,
-      "hatchCount": 1,
-      "initialHatchIntervalSeconds": 3.1176470588235294,
-      "jobChanges": 0,
-      "maximumReleaseRate": 99,
-      "minimumReleaseRate": 1,
-      "narrowActions": 1,
-      "peakAssignmentsInTwoSeconds": 1,
-      "peakAssignmentsPerSecond": 1,
-      "peakAssignmentsPerTick": 1,
-      "peakDistinctWorkersPerSecond": 1,
-      "population": 20,
-      "probedAssignments": 4,
-      "quotaTimingVerified": true,
-      "remainingSeconds": 68.58823529411765,
-      "remainingSecondsAtReplayEnd": 68.05882352941177,
-      "replayRevision": "dd376e8cfbea43901a8f196343725e12403a6e7d34deba0057f9be3f2875722f",
-      "required": 10,
-      "rescueFraction": 0.5,
-      "savedAboveRequirement": 1,
-      "scarceAvailableSkills": [
-        "builder",
-        "climber",
-        "digger",
-        "floater"
-      ],
-      "slowestHatchIntervalSeconds": 3.1176470588235294,
-      "sourceToolScarcity": 87.8,
-      "spareUsedSkills": {
-        "builder": 0,
-        "digger": 0,
-        "miner": 2
-      },
-      "spatialToleranceMeasured": false,
-      "startingReleaseRate": 1,
-      "ticksWithMultipleAssignments": 0,
-      "timingProbeComplete": false,
-      "totalAvailableSkills": 8,
-      "usedSkillUtilisation": {
-        "builder": 1.0,
-        "digger": 1.0,
-        "miner": 0.3333333333333333
-      },
-      "usedSkills": {
-        "builder": 2,
-        "digger": 1,
-        "miner": 1
-      },
-      "workers": 4
-    },
-    "diagnosticEstimate": {
-      "eligibleForGoldenPath": true,
-      "lower": 445.0,
-      "meaning": "Official route comparison with unknown discovery",
-      "position": 495.0,
-      "upper": 730.0
-    },
     "identity": {
       "engine": "classic",
       "levelID": "32:Crazy:13:0:4",
       "packID": "ohNoMoreLemmings-DLVEL-100"
     },
-    "pack": "Oh No! More Lemmings",
-    "placement": {
-      "adjustment": "The player reported pixel-perfect timing. Place this puzzle last.",
-      "basis": "teachingCurriculum",
-      "comparisonPlacement": {
-        "basis": "solutionEstimate",
-        "lower": 355.0,
-        "position": 730.0,
-        "reference": "Zany/Got_anything..._Lemmingy___.nxlv",
-        "replayRevision": "dd376e8cfbea43901a8f196343725e12403a6e7d34deba0057f9be3f2875722f",
-        "sourceRevision": "6dad75cd5148ba209afd886fd0c7e6dc4d6d3d92ea17eb05c98fbecc8778ac25",
-        "sourceURL": "https://www.lemmingsforums.net/index.php?topic=4374.0",
-        "upper": 730.0
-      },
-      "courseChapter": "capstones",
-      "learningRole": "challenge",
-      "lower": 990.0,
-      "position": 990.0,
-      "reference": "Zany/Got_anything..._Lemmingy___.nxlv",
-      "replayRevision": "dd376e8cfbea43901a8f196343725e12403a6e7d34deba0057f9be3f2875722f",
-      "sourceRevision": "6dad75cd5148ba209afd886fd0c7e6dc4d6d3d92ea17eb05c98fbecc8778ac25",
-      "sourceURL": "https://www.lemmingsforums.net/index.php?topic=4374.0",
-      "upper": 990.0
-    },
-    "risks": [
-      "incomplete timing probes",
-      "spatial tolerance unmeasured",
-      "narrow measured timing",
-      "witness exhausts at least one used skill"
-    ],
-    "sourceRevision": "6dad75cd5148ba209afd886fd0c7e6dc4d6d3d92ea17eb05c98fbecc8778ac25",
-    "status": "included in authored teaching curriculum; novice playtesting outstanding",
+    "status": "excluded or missing exact source/winning replay evidence",
     "title": "It`s a trade off"
   },
   {

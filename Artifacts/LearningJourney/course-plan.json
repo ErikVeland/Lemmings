@@ -119,8 +119,8 @@
       "title": "Consolidate advanced route planning"
     },
     {
-      "end": 990.0,
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "end": 985.0,
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "id": "capstones",
       "requires": [
         "advanced-routes"
@@ -3504,23 +3504,8 @@
       "role": "challenge",
       "sourceRevision": "6dad75cd5148ba209afd886fd0c7e6dc4d6d3d92ea17eb05c98fbecc8778ac25",
       "title": "This Corrosion"
-    },
-    {
-      "chapter": "capstones",
-      "identity": {
-        "engine": "classic",
-        "levelID": "32:Crazy:13:0:4",
-        "packID": "ohNoMoreLemmings-DLVEL-100"
-      },
-      "position": 990.0,
-      "previousStep": 157,
-      "reason": "The player reported pixel-perfect timing. Place this puzzle last.",
-      "replayRevision": "dd376e8cfbea43901a8f196343725e12403a6e7d34deba0057f9be3f2875722f",
-      "role": "challenge",
-      "sourceRevision": "6dad75cd5148ba209afd886fd0c7e6dc4d6d3d92ea17eb05c98fbecc8778ac25",
-      "title": "It`s a trade off"
     }
   ],
-  "meaning": "Full editorial review of the 226 retained lessons. Chapter goals and per-level roles describe intended learning progression, not novice playtest results. Placement positions are course ordinals, not measured human difficulty.",
+  "meaning": "Editorial review of the 225 retained lessons. Chapter goals and roles describe the intended progression. Positions give the course order. Novice playtests measure difficulty.",
   "version": "course-plan-1"
 }

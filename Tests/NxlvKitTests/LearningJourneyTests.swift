@@ -52,7 +52,7 @@ struct LearningJourneyTests {
         let journey = try bundledJourney()
         let oldEntries = journey.lessons.filter { !LearningJourney.isOfficialSeasonal($0.entry) }.map(\.entry)
         let openingCount = 78
-        #expect(oldEntries.count == 226)
+        #expect(oldEntries.count == 225)
         #expect(Array(journey.lessons.prefix(openingCount).map(\.entry)) == Array(oldEntries.prefix(openingCount)))
         let run = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
             pool: .init(id: "learning-29", summary: "Existing journey"), entries: oldEntries, currentIndex: openingCount)

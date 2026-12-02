@@ -1,10 +1,10 @@
 # Golden Path progression
 
-296 Classic-mechanics lessons: 294 official levels and 2 entries from fan archives.
+295 Classic-mechanics lessons: 293 official levels and 2 entries from fan archives.
 
-All 296 lessons have an authored place in 13 teaching chapters. `course-plan.json` and `seasonal-plan.json` pin each source, winning route, chapter, learning role and placement reason. `course-review.json` records each transition, measured pressures and earlier practice examples. The seasonal plan preserves the first 78 lessons of this course.
+All 295 lessons have an authored place in 13 teaching chapters. `course-plan.json` and `seasonal-plan.json` pin each source, winning route, chapter, learning role and placement reason. `course-review.json` records each transition, measured pressures and earlier practice examples. The seasonal plan preserves the first 78 lessons of this course.
 
-The Learning-32 revision removed That’s a good level from the Golden Path and moved It’s a trade off to the end after the owner reported pixel-perfect timing. Both remain in Oh No! More Lemmings. The finale still needs a fair solution or replacement for 3.0.
+Learning-33 removes It’s a trade off from the Golden Path after the owner reported pixel-perfect timing. It remains in Oh No! More Lemmings with That’s a good level, which Learning-32 withdrew. Time waits for no Lemming and This Corrosion close the route. The finale still needs human difficulty review.
 
 The simple practice routes use at most two skill types, no worker job changes or measured narrow actions, and retain spare used skills and a rescue margin. Every Tame level supplies 20 of all eight skills, starts at release rate 1 and requires 25 of 50 lemmings. Their elaborate stored replays no longer push these practice levels behind hard puzzles.
 
@@ -22,7 +22,7 @@ The course uses introductions, repeated practice, recovery lessons and chapter c
 
 Human pressure is tracked across rescue percentage, available tool types and quantities, used-tool reserves, starting and minimum release rate, hatch count, assignments per tick and second, distinct workers needing commands, and skill chains. Classic cannot reduce release below the authored starting rate. The native exporter verified hatch counts and rate limits for all source levels. Hatches share the global spawn clock; their count is a coordination demand, not a multiplier on spawn frequency. Same-tick commands can be separated with Pause and are not labelled physically simultaneous clicks.
 
-All 296 exact native replay records include the first tick that reaches the rescue quota and the tools left at that tick. Commands after that point do not inflate the useful workload. Deadline pressure uses time left when the quota is reached, not when the replay shuts down. Tool scarcity uses the available inventory separately from witness reserves. The 72 seasonal source routes were rerun for learning-30. Existing non-seasonal proof records are retained.
+All 295 exact native replay records include the first tick that reaches the rescue quota and the tools left at that tick. Commands after that point do not inflate the useful workload. Deadline pressure uses time left when the quota is reached, not when the replay shuts down. Tool scarcity uses the available inventory separately from witness reserves. The 72 seasonal source routes were rerun for learning-30. Existing non-seasonal proof records are retained.
 
 Eight measured pressure axes cover rescue, tool scarcity, minimum release rate, hatches, command density, worker skill chains, precision and deadline. After the foundations, no transition raises more than two axes by over 30 points. No lesson introduces more than two peaks over the pressure already seen twice. These checks catch compound jumps; they do not measure the difficulty of discovering a trick.
 
@@ -42,7 +42,7 @@ Eight measured pressure axes cover rescue, tool scarcity, minimum release rate, 
 | 164–188 | Combine strict rescue and tool budgets | Combine worker planning, rescue discipline and limited tools after their separate chapters. Put repeated skill-chain practice before Quicky, then reserve more complex combinations for the chapter end. |
 | 189–229 | Work under clocks and fast releases | Introduce clocks and fast releases in familiar routes, then combine them with limited stock, full rescue and multiple entrances. Use time to first rescue quota, not replay shutdown time. |
 | 230–276 | Consolidate advanced route planning | Apply the learned tools to longer, less obvious layouts. Alternate complex challenges with familiar routes that retain recovery room. These placements remain editorial assessments of discovery. |
-| 277–296 | Finish with the hardest combinations | Finish with special pacing, demanding coordination and precise timing. |
+| 277–295 | Finish with the hardest combinations | Finish with demanding coordination and skills from earlier chapters. |
 
 ## Evidence limits
 
@@ -332,7 +332,7 @@ Regenerate with `zsh Scripts/generate-learning-journey.sh BUNDLED_RESOURCES`. Ch
 | 268 | Quirky 9 | And now, the end is near... | Consolidate advanced route planning | practice | Expert | teachingCurriculum |
 | 269 | Zany 30 | Presents of Mind II | Consolidate advanced route planning | practice | Expert | seasonalCurriculum |
 | 270 | Gentle 1 | Check Your Hints! | Consolidate advanced route planning | practice | Expert | seasonalCurriculum |
-| 271 | Zany 30 | The Next Lemeration | Consolidate advanced route planning | practice | Expert | seasonalCurriculum |
+| 271 | Gentle 9 | The Next Lemeration | Consolidate advanced route planning | practice | Expert | seasonalCurriculum |
 | 272 | Manic 29 | The Voyage Home... | Consolidate advanced route planning | practice | Expert | seasonalCurriculum |
 | 273 | Gentle 17 | A Single Lemming... | Consolidate advanced route planning | practice | Expert | seasonalCurriculum |
 | 274 | Manic 14 | Break On Through | Consolidate advanced route planning | practice | Expert | seasonalCurriculum |
@@ -357,4 +357,3 @@ Regenerate with `zsh Scripts/generate-learning-journey.sh BUNDLED_RESOURCES`. Ch
 | 293 | Gentle 10 | Surprise Package? | Finish with the hardest combinations | challenge | Expert | seasonalCurriculum |
 | 294 | Lunatic 13 | Time waits for no Lemming | Finish with the hardest combinations | practice | Expert | userPlaytest |
 | 295 | Lunatic 13 | This Corrosion | Finish with the hardest combinations | challenge | Expert | userPlaytest |
-| 296 | Zany 30 | It`s a trade off | Finish with the hardest combinations | challenge | Expert | teachingCurriculum |

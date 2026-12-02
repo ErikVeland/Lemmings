@@ -119,8 +119,8 @@
       "title": "Consolidate advanced route planning"
     },
     {
-      "end": 990.0,
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "end": 985.0,
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "id": "capstones",
       "requires": [
         "advanced-routes"
@@ -129,7 +129,7 @@
       "title": "Finish with the hardest combinations"
     }
   ],
-  "journeyVersion": "learning-32",
+  "journeyVersion": "learning-33",
   "lessons": [
     {
       "chapter": "foundations",
@@ -18075,7 +18075,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Editorial chapter and role; novice discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "35:Mega Drive Sunsoft:6:0:35",
@@ -18140,7 +18140,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "30:Blizzard:15:7:6",
@@ -18205,7 +18205,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "27:Hail:12:3:3",
@@ -18270,7 +18270,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "22:Blizzard:7:6:6",
@@ -18335,7 +18335,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "16:Hail:1:2:0",
@@ -18400,7 +18400,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "19:Hail:4:2:3",
@@ -18465,7 +18465,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "25:Blizzard:10:7:1",
@@ -18530,7 +18530,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "9:Frost:10:1:1",
@@ -18595,7 +18595,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "25:Hail:10:3:1",
@@ -18660,7 +18660,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Editorial chapter and role; novice discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "61:Wicked:2:4:6",
@@ -18725,7 +18725,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "18:Hail:3:2:2",
@@ -18790,7 +18790,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "24:Blizzard:9:7:0",
@@ -18855,7 +18855,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Editorial chapter and role; novice discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "64:Taxing:5:2:6",
@@ -18920,7 +18920,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Editorial chapter and role; novice discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "58:Mega Drive Sunsoft:29:0:58",
@@ -18985,7 +18985,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "22:Hail:7:2:6",
@@ -19050,7 +19050,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "7:Frost:8:0:7",
@@ -19115,7 +19115,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Seasonal placement is provisional; human discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "21:Hail:6:2:5",
@@ -19180,7 +19180,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Editorial chapter and role; novice discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "33:Crazy:14:1:5",
@@ -19245,7 +19245,7 @@
     {
       "chapter": "capstones",
       "discoveryAssessment": "Editorial chapter and role; novice discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
+      "goal": "Finish with demanding coordination and skills from earlier chapters.",
       "identity": {
         "engine": "classic",
         "levelID": "62:Wicked:3:9:0",
@@ -19306,71 +19306,6 @@
       "quotaTimingVerified": true,
       "role": "challenge",
       "step": 295
-    },
-    {
-      "chapter": "capstones",
-      "discoveryAssessment": "Editorial chapter and role; novice discovery remains unmeasured",
-      "goal": "Finish with special pacing, demanding coordination and precise timing.",
-      "identity": {
-        "engine": "classic",
-        "levelID": "32:Crazy:13:0:4",
-        "packID": "ohNoMoreLemmings-DLVEL-100"
-      },
-      "level": "It`s a trade off",
-      "newPressurePeaks": [],
-      "placementReason": "The player reported pixel-perfect timing. Place this puzzle last.",
-      "preparationExamples": [
-        {
-          "identity": {
-            "engine": "classic",
-            "levelID": "27:Crazy:8:3:5",
-            "packID": "ohNoMoreLemmings-DLVEL-100"
-          },
-          "level": "KEEP ON TRUCKING",
-          "step": 169
-        },
-        {
-          "identity": {
-            "engine": "classic",
-            "levelID": "81:Taxing:22:4:6",
-            "packID": "lemmings-LEVEL-120"
-          },
-          "level": "Come on over to my place",
-          "step": 63
-        },
-        {
-          "identity": {
-            "engine": "classic",
-            "levelID": "87:Havoc:8:1:7",
-            "packID": "ohNoMoreLemmings-DLVEL-100"
-          },
-          "level": "Lemming about town",
-          "step": 115
-        }
-      ],
-      "pressureAxes": {
-        "assignmentDensity": 0,
-        "availableToolScarcity": 87.8,
-        "hatches": 0.0,
-        "minimumReleaseRate": 1,
-        "precision": 25,
-        "quotaDeadline": 42.84313725490196,
-        "rescue": 50.0,
-        "skillChains": 0
-      },
-      "pressureRises": {
-        "assignmentDensity": 0,
-        "availableToolScarcity": 16.675,
-        "hatches": 0,
-        "minimumReleaseRate": 0,
-        "precision": 0,
-        "quotaDeadline": 25.343,
-        "rescue": 0,
-        "skillChains": 0
-      },
-      "quotaTimingVerified": true,
-      "role": "challenge",
-      "step": 296
     }
   ],
   "meaning": "A complete editorial review with measured pressure and earlier practice examples. Course positions are ordinal. Small numerical position gaps do not prove human difficulty. Novel discovery and special pacing remain explicit human validation gaps.",

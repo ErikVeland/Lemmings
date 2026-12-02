@@ -44730,7 +44730,7 @@
         "learningRole": "practice",
         "lower": 932.9875000000001,
         "position": 932.9875000000001,
-        "reference": "Zany/Got_anything..._Lemmingy___.nxlv",
+        "reference": "Gentle/Get_a_little_extra_help.nxlv",
         "replayRevision": "b77510c5ab859931c8491ee2f3ee315074671b4ec806fc551a1c272b7e64f86a",
         "sourceRevision": "9b8270f81c049e91081141c6091a69a62cb8610a45c023152015d74876ada07e",
         "sourceURL": "https://www.lemmingsforums.net/index.php?topic=4374.0",
@@ -44740,24 +44740,28 @@
       "purpose": "Later puzzle practice with community and variant evidence",
       "reference": {
         "author": "Oh No! More Lemmings",
-        "number": 30,
-        "ordinal": 94,
+        "number": 9,
+        "ordinal": 9,
         "population": 20,
-        "rank": "Zany",
-        "rankIndex": 2,
-        "reference": "Zany/Got_anything..._Lemmingy___.nxlv",
-        "required": 19,
-        "sha256": "6b4654ac3cd6beba48c4214d4e692ce7d8e54e0cd74e8c7b85ab1d6fe8ee1039",
+        "rank": "Gentle",
+        "rankIndex": 0,
+        "reference": "Gentle/Get_a_little_extra_help.nxlv",
+        "required": 20,
+        "sha256": "ba95f51859f2c388b58b38d952087b0d9179257c38069491f1038176159c58ce",
         "skills": {
-          "blocker": 2,
-          "bomber": 1,
-          "builder": 6,
-          "digger": 1
+          "basher": 10,
+          "blocker": 10,
+          "bomber": 10,
+          "builder": 10,
+          "climber": 10,
+          "digger": 10,
+          "floater": 10,
+          "miner": 10
         },
         "sourceURL": "https://www.lemmingsforums.net/index.php?topic=4374.0",
         "spawnInterval": 53,
         "timeLimitSeconds": null,
-        "title": "Got anything... Lemmingy???"
+        "title": "Get a little extra help"
       },
       "requiredPreparation": [],
       "risks": [
@@ -45594,8 +45598,8 @@
         "workers": 9
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -45758,8 +45762,8 @@
         "workers": 11
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -45889,8 +45893,8 @@
         "workers": 4
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -46021,8 +46025,8 @@
         "workers": 6
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -46171,8 +46175,8 @@
         "workers": 1
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -46321,8 +46325,8 @@
         "workers": 2
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -46460,8 +46464,8 @@
         "workers": 3
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -46602,8 +46606,8 @@
         "workers": 3
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -46742,8 +46746,8 @@
         "workers": 5
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -46919,8 +46923,8 @@
         "workers": 1
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -47070,8 +47074,8 @@
         "workers": 7
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -47214,8 +47218,8 @@
         "workers": 4
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -47379,8 +47383,8 @@
         "workers": 6
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -47522,8 +47526,8 @@
         "workers": 31
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -47676,8 +47680,8 @@
         "workers": 6
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -47810,8 +47814,8 @@
         "workers": 1
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -47931,8 +47935,8 @@
         "workers": 0
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -48082,8 +48086,8 @@
         "workers": 5
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -48232,8 +48236,8 @@
         "workers": 4
       },
       "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
+        "end": 985.0,
+        "goal": "Finish with demanding coordination and skills from earlier chapters.",
         "id": "capstones",
         "requires": [
           "advanced-routes"
@@ -48321,187 +48325,11 @@
         "different population",
         "Classic retains a time limit"
       ]
-    },
-    {
-      "comparisons": [
-        {
-          "distance": 0.8306,
-          "position": 470.0,
-          "reference": "Zany/Got_anything..._Lemmingy___.nxlv"
-        },
-        {
-          "distance": 1.9842,
-          "position": 705.0,
-          "reference": "Lunatic/This_Corrosion.nxlv"
-        },
-        {
-          "distance": 2.5461,
-          "position": 170.0,
-          "reference": "Quirky/It's_Lemmingentry,_Watson.nxlv"
-        },
-        {
-          "distance": 2.7611,
-          "position": 490.0,
-          "reference": "Manic/The_Lemming_Funhouse.nxlv"
-        },
-        {
-          "distance": 2.9731,
-          "position": 515.0,
-          "reference": "Manic/Down_the_tube.nxlv"
-        }
-      ],
-      "context": {
-        "allowedLosses": 10,
-        "assignmentDemandEvidence": "Native-verified successful assignments before the rescue quota",
-        "assignments": 4,
-        "availableSkillTypes": 5,
-        "canSlowReleaseBelowStartingRate": false,
-        "completionSeconds": 111.94117647058823,
-        "discoveryDifficulty": "unknown from replay",
-        "exhaustedUsedSkills": [
-          "digger",
-          "builder"
-        ],
-        "firstQuotaTick": 1894,
-        "hatchCount": 1,
-        "initialHatchIntervalSeconds": 3.1176470588235294,
-        "jobChanges": 0,
-        "maximumReleaseRate": 99,
-        "minimumReleaseRate": 1,
-        "narrowActions": 1,
-        "peakAssignmentsInTwoSeconds": 1,
-        "peakAssignmentsPerSecond": 1,
-        "peakAssignmentsPerTick": 1,
-        "peakDistinctWorkersPerSecond": 1,
-        "population": 20,
-        "probedAssignments": 4,
-        "quotaTimingVerified": true,
-        "remainingSeconds": 68.58823529411765,
-        "remainingSecondsAtReplayEnd": 68.05882352941177,
-        "replayRevision": "dd376e8cfbea43901a8f196343725e12403a6e7d34deba0057f9be3f2875722f",
-        "required": 10,
-        "rescueFraction": 0.5,
-        "savedAboveRequirement": 1,
-        "scarceAvailableSkills": [
-          "builder",
-          "climber",
-          "digger",
-          "floater"
-        ],
-        "slowestHatchIntervalSeconds": 3.1176470588235294,
-        "sourceToolScarcity": 87.8,
-        "spareUsedSkills": {
-          "builder": 0,
-          "digger": 0,
-          "miner": 2
-        },
-        "spatialToleranceMeasured": false,
-        "startingReleaseRate": 1,
-        "ticksWithMultipleAssignments": 0,
-        "timingProbeComplete": false,
-        "totalAvailableSkills": 8,
-        "usedSkillUtilisation": {
-          "builder": 1.0,
-          "digger": 1.0,
-          "miner": 0.3333333333333333
-        },
-        "usedSkills": {
-          "builder": 2,
-          "digger": 1,
-          "miner": 1
-        },
-        "workers": 4
-      },
-      "courseChapter": {
-        "end": 990.0,
-        "goal": "Finish with special pacing, demanding coordination and precise timing.",
-        "id": "capstones",
-        "requires": [
-          "advanced-routes"
-        ],
-        "start": 940,
-        "title": "Finish with the hardest combinations"
-      },
-      "difficultyVerdict": null,
-      "humanPressureAxes": {
-        "assignmentDensity": 0,
-        "availableToolScarcity": 87.8,
-        "hatches": 0.0,
-        "minimumReleaseRate": 1,
-        "precision": 25,
-        "quotaDeadline": 42.84313725490196,
-        "rescue": 50.0,
-        "skillChains": 0
-      },
-      "identity": {
-        "engine": "classic",
-        "levelID": "32:Crazy:13:0:4",
-        "packID": "ohNoMoreLemmings-DLVEL-100"
-      },
-      "learningRole": "challenge",
-      "lesson": "Practise: Builder + Digger",
-      "level": "It`s a trade off",
-      "objective": "placement:{\"engine\": \"classic\", \"levelID\": \"32:Crazy:13:0:4\", \"packID\": \"ohNoMoreLemmings-DLVEL-100\"}",
-      "placement": {
-        "adjustment": "The player reported pixel-perfect timing. Place this puzzle last.",
-        "basis": "teachingCurriculum",
-        "comparisonPlacement": {
-          "basis": "solutionEstimate",
-          "lower": 355.0,
-          "position": 730.0,
-          "reference": "Zany/Got_anything..._Lemmingy___.nxlv",
-          "replayRevision": "dd376e8cfbea43901a8f196343725e12403a6e7d34deba0057f9be3f2875722f",
-          "sourceRevision": "6dad75cd5148ba209afd886fd0c7e6dc4d6d3d92ea17eb05c98fbecc8778ac25",
-          "sourceURL": "https://www.lemmingsforums.net/index.php?topic=4374.0",
-          "upper": 730.0
-        },
-        "courseChapter": "capstones",
-        "learningRole": "challenge",
-        "lower": 990.0,
-        "position": 990.0,
-        "reference": "Zany/Got_anything..._Lemmingy___.nxlv",
-        "replayRevision": "dd376e8cfbea43901a8f196343725e12403a6e7d34deba0057f9be3f2875722f",
-        "sourceRevision": "6dad75cd5148ba209afd886fd0c7e6dc4d6d3d92ea17eb05c98fbecc8778ac25",
-        "sourceURL": "https://www.lemmingsforums.net/index.php?topic=4374.0",
-        "upper": 990.0
-      },
-      "placementReason": "The player reported pixel-perfect timing. Place this puzzle last.",
-      "purpose": "Later puzzle practice with community and variant evidence",
-      "reference": {
-        "author": "Oh No! More Lemmings",
-        "number": 30,
-        "ordinal": 94,
-        "population": 20,
-        "rank": "Zany",
-        "rankIndex": 2,
-        "reference": "Zany/Got_anything..._Lemmingy___.nxlv",
-        "required": 19,
-        "sha256": "6b4654ac3cd6beba48c4214d4e692ce7d8e54e0cd74e8c7b85ab1d6fe8ee1039",
-        "skills": {
-          "blocker": 2,
-          "bomber": 1,
-          "builder": 6,
-          "digger": 1
-        },
-        "sourceURL": "https://www.lemmingsforums.net/index.php?topic=4374.0",
-        "spawnInterval": 53,
-        "timeLimitSeconds": null,
-        "title": "Got anything... Lemmingy???"
-      },
-      "requiredPreparation": [],
-      "risks": [
-        "incomplete timing probes",
-        "spatial tolerance unmeasured",
-        "narrow measured timing",
-        "witness exhausts at least one used skill"
-      ],
-      "teachingPhase": null,
-      "variantDifferences": []
     }
   ],
   "limits": "Course positions are editorial ordinals, not measured difficulty scores. Every transition has a measured pressure review and earlier practice examples, but insight and special pacing still need novice playtesting. An elaborate witness need not be the easiest route. Native quota timing removes replay shutdown delay; it does not prove a fastest solution.",
   "poolSize": 1721,
   "selectionPolicy": "Every retained lesson has a pinned chapter, learning role and placement reason in the complete course plan. Skills, generous combinations, tool budgets, worker routes, precision and separate entrances prepare the later combined pressures, clocks and capstones. Required rescue timing and successful tool use come from exact native playback. Player-reported walls retain later floors. New estimates cannot silently enter the authored course. No fixed-size padding.",
-  "targetSize": 296,
+  "targetSize": 295,
   "version": "curriculum-13"
 }

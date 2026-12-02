@@ -6036,23 +6036,5 @@
       "different population",
       "Classic retains a time limit"
     ]
-  },
-  {
-    "demand": 990.0,
-    "level": "It`s a trade off",
-    "newSkills": [],
-    "pressureWarnings": [],
-    "rawReplayScore": 272.0327659874961,
-    "rawReplayScoreChange": -70.81153501440781,
-    "referenceStep": 1.0,
-    "reportedTooHard": false,
-    "risks": [
-      "incomplete timing probes",
-      "spatial tolerance unmeasured",
-      "narrow measured timing",
-      "witness exhausts at least one used skill"
-    ],
-    "step": 296,
-    "variantDifferences": []
   }
 ]

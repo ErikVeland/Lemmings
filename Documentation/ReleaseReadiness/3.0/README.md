@@ -116,3 +116,39 @@ plans and regenerating their review records passed the authoring check and all
 nine Python tests. The 296 shipped lessons, their order and their solution file
 match the previous runtime files byte for byte. This establishes the existing
 route as a reproducible baseline for 3.0 curation.
+
+### Learning-33 candidate
+
+Learning-33 removes *It’s a trade off* from Golden Path after the owner reported
+pixel-perfect timing. The Oh No! More Lemmings campaign retains the level.
+The 295 remaining level entries keep their order and exact source identities.
+One comparison citation on *The Next Lemeration* changed after regeneration.
+The solution file matches Learning-32 byte for byte.
+
+The curriculum check, ten Python checks and 54 focused Swift tests passed.
+The Swift tests ran offscreen and muted. They cover import from Learning-30,
+31 and 32, resuming past a withdrawn lesson, the former finale, an archived
+Hot Seat, Home and checkpoint ownership. The final slot falls back to
+*This Corrosion* and retains the saved run ID and carried data.
+The campaign inventory check verified 322 fixture hashes.
+
+The broader difficulty suite ran 43 tests. Seven failures also reproduce
+against Learning-32. They cover the early full-rescue tutorial, the opening
+and open-practice structure, the initial visibility of the exit in
+*The Undiscovered Country*, and the pending seasonal review of
+*A Block from Home*. Review these against the owner's protected opening and
+seasonal scope before accepting the stage curve.
+
+The standalone resource and replay tools now compile with the shared
+Classic loaders. The resource tool verified four exact resource identities
+from Ultimate Lemmings 2.9 build 118, including Classic, a fan level, a
+seasonal level and the candidate finale.
+
+### Publication status
+
+As of 2 December, GitHub reports [v2.9](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9)
+as the latest Ultimate Lemmings release. The Golden Path candidate needs
+stage and finale playtests, the public Erik & Uva marker and the full
+Keep/Delete review flow. The bundled route and engine closure register needs
+current candidate evidence. Signed Mac packages and real upgrade checks come
+first. Ultimate Lemmix has its own signed acceptance and Store delivery.

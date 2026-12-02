@@ -26,6 +26,8 @@ that Erik and Uva have yet to reach. Revisit the placement of fair puzzles
 later in the curve. **Mind Your Step** is the removal example. The owner
 excluded Classic `fan:lldb-317` / `joem1.dat#6` from Journey because the
 playtested solution required pixel-perfect input. It remains in its fan pack.
+Learning-33 applies the same rule to *It’s a trade off*. It remains playable in
+Oh No! More Lemmings.
 See the [Journey exclusions](../Resources/Progression/exclusions.json).
 
 ### Playtest progress
@@ -115,17 +117,16 @@ vote delivery separately from local and simulator checks. Use the
 
 ## Meaning and scope
 
-The Learning-30 Golden Path has 297 unique puzzles in 13 authored teaching chapters. The full order
-is pinned in `Artifacts/LearningJourney/course-plan.json` and `seasonal-plan.json`, with exact sources,
-winning replays, chapter goals, learning roles and placement reasons. Course
-positions are editorial ordinals. They are not measured human difficulty scores.
-Original measured replay scores remain unchanged.
+The Learning-33 candidate has 295 unique puzzles in 13 teaching chapters.
+`Artifacts/LearningJourney/course-plan.json` and `seasonal-plan.json` pin the
+order, sources, winning replays, chapter goals, learning roles and placement
+reasons. Course positions give the authored order. Replay scores retain their
+original measurements.
 
-Learning-30 preserves the complete first 80 learning-29 lesson records after
-Erik and Uva reported a good curve through approximately 80 completed lessons.
-It adds 70 seasonal sources to the later course. All 72 official 1991–1994
-Xmas/Holiday entries are represented. Two exact-state equivalents already form
-the closing pair. See the [later-curve review](JourneyCurveReview-2026-10-26.md).
+Learning-33 preserves the 78-lesson opening of Learning-32. The route still
+represents all 72 official 1991–1994 Xmas/Holiday sources. Two exact-state
+equivalents form the closing pair. The earlier playtest review records how
+the seasonal expansion began. See the [later-curve review](JourneyCurveReview-2026-10-26.md).
 
 The opening has 30 beginner lessons: the original skill tutorials, Cellbash,
 simple native practice and all 20 Tame levels. Fifteen lessons then combine
@@ -152,13 +153,14 @@ hatches increase coordination demand without multiplying spawn frequency.
 Same-tick assignments can use Pause. They do not establish physically simultaneous
 clicks or prove that the recorded execution is necessary.
 
-All 297 native replay records include the first tick that reaches the rescue quota
-and the tools remaining at that tick. Successful tool consumption must match the
-recorded commands before quota. Later commands do not inflate useful workload.
+The retained native replay records include the first tick that reaches the
+rescue quota and the tools remaining at that tick. Successful tool consumption
+must match the recorded commands before quota. The workload counts only
+commands before quota.
 Deadline pressure uses the quota tick rather than replay shutdown. This corrects
 false deadline pressure in routes that had already won before running to timeout.
 
-`course-review.json` records all 297 transitions across eight pressure axes:
+`course-review.json` records all 295 lessons across eight pressure axes:
 rescue, available tool scarcity, minimum release rate, hatches, command density,
 worker skill chains, precision and deadline. After the foundations, a transition
 cannot raise more than two axes by over 30 points. A lesson cannot introduce more

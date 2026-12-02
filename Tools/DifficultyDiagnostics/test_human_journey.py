@@ -29,6 +29,19 @@ class GoldenPathAdmissionTests(unittest.TestCase):
                 self.assertLessEqual(chapter['start'], lesson['position'])
                 self.assertLessEqual(lesson['position'], chapter['end'])
 
+    def test_reported_timing_variant_is_retired_only_from_the_journey(self):
+        identity = {'engine': 'classic', 'packID': 'ohNoMoreLemmings-DLVEL-100',
+                    'levelID': '32:Crazy:13:0:4'}
+        progression = journey.ROOT / 'Resources/Progression'
+        exclusions = journey.read(progression / 'exclusions.json')
+        manifest = journey.read(progression / 'learning.json')
+        library = journey.read(journey.ROOT / 'Artifacts/ClassicProgression/audit.json')
+
+        self.assertIn(identity, [row['identity'] for row in exclusions])
+        self.assertNotIn(identity, [lesson['entry']['identity'] for lesson in manifest['lessons']])
+        self.assertIn(identity, [row['entry']['identity'] for row in library])
+        self.assertEqual(manifest['lessons'][-1]['entry']['levelNameSnapshot'], 'This Corrosion')
+
     def test_authoring_reports_the_lesson_outside_its_chapter(self):
         identity = {'engine': 'classic', 'packID': 'pack', 'levelID': 'late'}
         lesson = {'title': 'Final puzzle', 'identity': identity, 'sourceRevision': 'source',
@@ -89,7 +102,7 @@ class GoldenPathAdmissionTests(unittest.TestCase):
         self.assertTrue(all(level['nativeReplayPassed'] and level['step'] > len(opening) for level in result['levels']))
         total = len(manifest['lessons'])
         self.assertEqual({level['step'] for level in result['levels'] if level['identity'] != level['representedBy']},
-                         {total - 2, total - 1})
+                         {total - 1, total})
 
     def test_a_duplicate_title_cannot_replace_an_exact_state_alias(self):
         manifest = journey.read(journey.ROOT / 'Resources/Progression/learning.json')

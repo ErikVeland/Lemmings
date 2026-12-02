@@ -4,7 +4,7 @@ import Foundation
 public struct LearningJourney: Codable, Equatable, Sendable {
     public static let title = "Golden Path"
     public static var startTitle: String { L10n.text("Start \(title)") }
-    public static let version = "learning-32"
+    public static let version = "learning-33"
     public static let communityPlacementPolicy = "teaching-curriculum-3"
     public static let playlistID = UUID(uuidString: "80368144-659B-4697-B2D0-76894BF20B18")!
     public static let maximumScoreStep = 65.0

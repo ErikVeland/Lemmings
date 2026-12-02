@@ -21,7 +21,7 @@ SOURCE = 'https://www.lemmingsforums.net/index.php?topic=4374.0'
 RANKS = ['Gentle', 'Quirky', 'Zany', 'Manic', 'Lunatic']
 BASIC = {'climber', 'floater', 'bomber', 'blocker', 'builder', 'basher', 'miner', 'digger'}
 POLICY = 'teaching-curriculum-3'
-VERSION = 'learning-32'
+VERSION = 'learning-33'
 MAINLINE_PACKS = {'lemmings-LEVEL-120', 'ohNoMoreLemmings-DLVEL-100',
                   'ohYesMoreLemmings-OHYES-60'}
 # An explicit counterpart with a changed title, not a fuzzy fan-level match.
@@ -946,7 +946,7 @@ def report(manifest, plan, pending, transitions):
     lines = ['# Golden Path progression', '',
         f"{len(lessons)} Classic-mechanics lessons: {summary['official']} official levels and {summary['fan']} entries from fan archives.", '',
         f'All {len(lessons)} lessons have an authored place in 13 teaching chapters. `course-plan.json` and `seasonal-plan.json` pin each source, winning route, chapter, learning role and placement reason. `course-review.json` records each transition, measured pressures and earlier practice examples. The seasonal plan preserves the first {opening_count} lessons of this course.', '',
-        'The Learning-32 revision removed That’s a good level from the Golden Path and moved It’s a trade off to the end after the owner reported pixel-perfect timing. Both remain in Oh No! More Lemmings. The finale still needs a fair solution or replacement for 3.0.', '',
+        'Learning-33 removes It’s a trade off from the Golden Path after the owner reported pixel-perfect timing. It remains in Oh No! More Lemmings with That’s a good level, which Learning-32 withdrew. Time waits for no Lemming and This Corrosion close the route. The finale still needs human difficulty review.', '',
         'The simple practice routes use at most two skill types, no worker job changes or measured narrow actions, and retain spare used skills and a rescue margin. Every Tame level supplies 20 of all eight skills, starts at release rate 1 and requires 25 of 50 lemmings. Their elaborate stored replays no longer push these practice levels behind hard puzzles.', '',
         f"[Redux's community order]({SOURCE}) remains comparison evidence. Its edited NeoLemmix counterparts do not certify beginner suitability in Classic. A retail rank alone must not hide useful easier practice. The course brings generous construction routes forward, introduces small budgets before complex combinations, and reserves clocks and the hardest combinations for later chapters. Original measured replay scores remain unchanged. Course positions are editorial ordinals, not measurements of human difficulty.", '',
         'The path has no level-count quota. Unreviewed fan and NeoLemmix levels remain in the review queue, even when their artwork or winning replay looks easy. A short solution cannot establish how hard the trick is to discover. Reviewed fan bridges must fit between nearby official lessons, stay within their human-reviewed difficulty bounds and use previously practised skills. They fill real gaps rather than add variety.', '',
