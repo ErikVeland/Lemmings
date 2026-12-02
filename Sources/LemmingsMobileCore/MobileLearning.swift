@@ -206,7 +206,8 @@ public final class MobileJourneyLibrary: MobileCampaignPreviewLibrary {
         guard entries.indices.contains(index) else { throw MobileSessionError.changedLevel }
         let entry = entries[index], identity = entry.identity
         if identity.engine == .neolemmix {
-            if neoLemmix == nil { neoLemmix = try openNeoLemmix?() }
+            guard let openNeoLemmix else { throw MobileSessionError.journeyEngineUnavailable }
+            if neoLemmix == nil { neoLemmix = try openNeoLemmix() }
             let key = "neolemmix/\(identity.packID)/\(identity.levelID)/\(entry.sourceRevision)"
             guard let neoLemmix, let source = neoLemmix.levels.indices.first(where: { neoLemmix.levelKey(at: $0) == key })
             else { throw MobileSessionError.changedLevel }
