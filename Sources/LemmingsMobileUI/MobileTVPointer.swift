@@ -4,9 +4,9 @@ import LemmingsMobileCore
 import UIKit
 
 @MainActor final class MobileTVPointerView: UIView {
-    var point: CGPoint? { didSet { setNeedsDisplay() } }
-    var eligible = false
-    var occupied = false
+    var point: CGPoint? { didSet { if point != oldValue { setNeedsDisplay() } } }
+    var eligible = false { didSet { if eligible != oldValue { setNeedsDisplay() } } }
+    var occupied = false { didSet { if occupied != oldValue { setNeedsDisplay() } } }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -23,6 +23,51 @@ import UIKit
     override func draw(_ rect: CGRect) {
         guard let point, let context = UIGraphicsGetCurrentContext() else { return }
         TVPlayfieldArt.drawAimPointer(at: point, eligible: eligible, occupied: occupied, context: context)
+    }
+}
+
+@MainActor final class MobileTVControlLightView: UIView {
+    private var lightPosition = CGPoint(x: 0.5, y: 0.5)
+    private var reduceFlashes = false
+    private var contour: CGPath?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        contentMode = .redraw
+        isOpaque = false
+        isHidden = true
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
+        accessibilityElementsHidden = true
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func updateContour(_ path: CGPath?, in frame: CGRect) {
+        var translation = CGAffineTransform(translationX: -frame.minX, y: -frame.minY)
+        contour = path?.copy(using: &translation)
+        setNeedsDisplay()
+    }
+
+    func show(in frame: CGRect, aim: CGPoint, reduceMotion: Bool, reduceFlashes: Bool) {
+        func roundedFraction(_ value: CGFloat) -> CGFloat {
+            (min(1, max(0, value)) * 12).rounded() / 12
+        }
+        let position = reduceMotion || reduceFlashes ? CGPoint(x: 0.5, y: 0.5) : CGPoint(
+            x: roundedFraction((aim.x - frame.minX) / frame.width),
+            y: roundedFraction((aim.y - frame.minY) / frame.height))
+        if frame != self.frame { self.frame = frame }
+        guard lightPosition != position || self.reduceFlashes != reduceFlashes else { return }
+        lightPosition = position
+        self.reduceFlashes = reduceFlashes
+        setNeedsDisplay()
+    }
+
+    override func draw(_ rect: CGRect) {
+        guard let context = UIGraphicsGetCurrentContext() else { return }
+        GameStoneArt.drawTactileFocus(in: context, frame: bounds, lightPosition: lightPosition,
+                                    reduceFlashes: reduceFlashes, contour: contour)
     }
 }
 
@@ -80,16 +125,18 @@ extension MobileGameViewController {
     }
 
     func updateTVPointer() {
-        tvPointerView.frame = view.bounds
+        if tvPointerView.frame != view.bounds { tvPointerView.frame = view.bounds }
         tvPointerView.isHidden = !overlay.isHidden || !playState.canEdit || isChoosingToolDirection
+            || !lifecycle.isForeground || lifecycle.isInterrupted
         tvPointerView.point = tvPointerPoint
-        let overControl = tvPointerPoint.map {
-            let location = hud.convert($0, from: view)
-            return hud.pointerAction(at: location) != nil || hud.mapPoint(at: location) != nil
-        } ?? false
+        let location = tvPointerView.isHidden ? nil : tvPointerPoint.map { hud.convert($0, from: view) }
+        let overButton = hud.updateTVControlLight(at: location,
+            reduceMotion: gameSettings.classic.reduceMotion || UIAccessibility.isReduceMotionEnabled,
+            reduceFlashes: gameSettings.classic.reduceFlashes)
+        let overControl = overButton || location.flatMap { hud.mapPoint(at: $0) } != nil
         tvPointerView.eligible = overControl || highlightedTarget?.state == .eligible
         tvPointerView.occupied = overControl || highlightedTarget != nil
-        view.bringSubviewToFront(tvPointerView)
+        if view.subviews.last !== tvPointerView { view.bringSubviewToFront(tvPointerView) }
     }
 
     @discardableResult func activateTVPointerControl() -> Bool {

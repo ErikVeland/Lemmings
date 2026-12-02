@@ -5,6 +5,8 @@ import Foundation
 public struct Lemmings3Scene: Sendable {
     public let image: SequelIndexedImage
     public let background: SequelIndexedImage
+    /// Temporary artwork at level coordinates. Palette index 255 is transparent.
+    public let foreground: [UInt8]
     public let backgroundAttributes: [UInt16]
     /// Native 8x2-cell tags expanded to pixel coordinates. These are independent
     /// of palette colours and include background, terrain, and object events.
@@ -21,6 +23,7 @@ public struct Lemmings3Scene: Sendable {
         var pixels = Array(repeating: skyIndex, count: level.width * level.height)
         var attributes = [UInt16](repeating: 0x1000, count: pixels.count)
         var backgroundPixels = pixels
+        var foregroundPixels = [UInt8](repeating: 255, count: pixels.count)
         var backgroundAttributes = attributes
         for (layer, pair) in [(permanent, style.permanent), (temporary, style.temporary)].enumerated() {
             let (placements, bank) = pair
@@ -40,7 +43,11 @@ public struct Lemmings3Scene: Sendable {
                         // Empty cells in sparse overlays leave the existing block intact.
                         // Keep nonzero event tags even when their graphics are transparent.
                         if colour != 255 || tag != 0 { attributes[py * level.width + px] = tag }
-                        if colour != 255 { pixels[py * level.width + px] = colour }
+                        if colour != 255 {
+                            let index = py * level.width + px
+                            pixels[index] = colour
+                            if layer == 1 { foregroundPixels[index] = colour }
+                        }
                     }
                 }
             }
@@ -49,6 +56,7 @@ public struct Lemmings3Scene: Sendable {
         image = SequelIndexedImage(width: level.width, height: level.height, pixels: pixels, palette: style.palette)
         self.attributes = attributes
         background = SequelIndexedImage(width: level.width, height: level.height, pixels: backgroundPixels, palette: style.palette)
+        foreground = foregroundPixels
         self.backgroundAttributes = backgroundAttributes
     }
 }

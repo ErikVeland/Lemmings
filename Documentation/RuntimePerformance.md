@@ -647,8 +647,9 @@ Reduce Motion and Reduce Flashes preferences still control which effects run.
 
 The sharp scene, physical selection outline, simulation clock and replay clocks
 retain their existing resolution and timing. The policy does not increase effect
-brightness. Rescue feedback now uses only the faint rim described below. When reducing nuke
-bursts, both Metal and software output retain the bounded exposure burst.
+brightness. The rescue cue can use a cached gold haze at full quality. When
+reducing nuke bursts, both Metal and software output retain the bounded exposure
+burst.
 
 The CRT view retains three source/flash texture slots and their CPU drawing
 contexts. A submitted slot is immutable until its GPU command completes. At a
@@ -691,24 +692,28 @@ transitions and physical HDR brightness still need manual validation before a
 public release. This work does not run the public release audit or publish a
 version.
 
-## Rescue feedback, 14 October 2026
+## Rescue feedback
 
 Jubilant music now takes priority as soon as the rescue target is secured,
 including 100% rescue levels. The shared DJ player begins its 2.6-second fade
 immediately. It does not wait for the opening hold or bar alignment. Paused
 output defers the cue, and the alternate-soundtrack preference still applies.
 
-Classic, Lemmings 2 and Lemmings 3 no longer blur scenery or build golden sprite
-masks for rescue feedback. Their Mac and iOS playfields draw only one faint
-single-pixel rim at 10% opacity. TV retains no completion glow. The shared state
-uses the existing game clock, has no timer, and requests a redraw only on entry,
-reset or brief expiry. Mobile updates its decoration only, without rebuilding
-or uploading the CRT source for the rescue cue. All-rescued cues expire after
-1.5 seconds. Game rules, selection, assignment feedback and input targets retain
-their existing behaviour.
+The October performance update replaced scenery blur and golden sprite masks
+with a faint rim at 10% opacity. Mac and iOS now also offer a steady gold haze.
+Four cached strips feather gold into the playfield edges. A full CPU and GPU
+budget at a 60 Hz target admits the haze when HD Effects is on and Reduce Flashes
+is off. The optional budget adapts under load even when other effects stay at
+fixed quality. The rim appears when the budget drops. TV omits completion light.
 
-Focused core checks cover one-shot music cues, 100% rescue, perimeter-only pixel
-changes, brief expiry, rewind reset and 1,000 repeated updates without redraws.
+The shared state uses the existing game clock. Native flat views and mobile
+composite the cached strips in layers. The strips update when the cue, its
+quality or the view size changes. Mac CRT draws them at source resolution.
+Captures above one megapixel use the rim. All-rescued cues expire after
+1.5 seconds.
+
+The October core checks covered one-shot music cues, 100% rescue, perimeter-only
+pixel changes, brief expiry, rewind reset and 1,000 repeated updates without redraws.
 Offscreen, muted Classic/L2/L3 canvas checks pass with less than 1% changed
 pixels and no crowd auras. The local debug bitmap-capture averages were
 0.60/0.61 ms for Classic, 3.74/3.17 ms for L2 and 4.55/4.49 ms for L3

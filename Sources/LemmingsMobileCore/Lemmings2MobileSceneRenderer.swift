@@ -53,18 +53,23 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
         var rgba = terrainCache.frame(pixels: runtime.pixels, palette: runtime.configuration.palette)
         if macintosh {
             rgba = [UInt8](try macTerrain.frame(width: width, height: height, rgba: rgba,
-                palette: runtime.configuration.palette, category: .lemmings2Terrain(tribe: runtime.configuration.tribe)).rgba)
+                palette: runtime.configuration.palette, category: .lemmings2Terrain(tribe: runtime.configuration.tribe),
+                preservedPixels: runtime.pixels.map { $0 == 0 }).rgba)
         }
         rgba = SceneRasterContext.crop(rgba, width: width * (macintosh ? 2 : 1), height: height * (macintosh ? 2 : 1))
-        for part in objects.parts where !part.frames.isEmpty {
+        for part in objects.parts where part.drawsSeparatelyFromTerrain && !part.frames.isEmpty {
             let machine = runtime.machines.first(where: { $0.id == part.objectIndex })
-            let movement = machine?.displacement ?? 0
-            let frameIndex = machine?.frame ?? runtime.objectFrames[part.objectIndex]
+            let placement = machine?.artworkPlacement(special: part.component.graphicsFlags & 0x20 != 0,
+                frameCount: part.frames.count)
+            let movement = placement?.offsetX ?? 0
+            let frameIndex = placement?.frame ?? runtime.objectFrames[part.objectIndex]
                 ?? (part.type == 2 ? min(part.frames.count - 1, max(0, runtime.tick - 20))
                     : part.component.graphicsFlags & 0x10 != 0 ? runtime.tick / 2 : 0)
             let frame = part.frames[(frameIndex % part.frames.count + part.frames.count) % part.frames.count]
-            Self.composite(frame, palette: runtime.configuration.palette,
-                           atX: part.x + movement, y: part.y, width: width, height: height, category: part.type == 6 ? .liquid : .mechanical, into: &rgba)
+            let x = part.x + movement + frame.x, y = part.y + frame.y
+            let visibleFrame = part.clippedArtwork(frame, atX: x, y: y, in: runtime) ?? frame
+            Self.composite(visibleFrame, palette: runtime.configuration.palette, atX: x, y: y,
+                           width: width, height: height, category: part.type == 6 ? .liquid : .mechanical, into: &rgba)
         }
 
         if let flash = animations["EXPLOSION"]?.first {

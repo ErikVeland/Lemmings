@@ -89,17 +89,14 @@ struct MobileSettingsTabsArtTests {
                 var page = MobileSettingsArt.page(group, settings: .init(), displayAvailable: true, foldable: true)
                 let tabs = MobileSettingsTabsArt.actions(selected: group, inGame: false, television: television)
                 let tabLayout = MobileSettingsTabsArt.layout(width: size.width, actions: tabs, television: television)
-                let navigation = GameNavigationArt.layout(width: size.width, actions: GameNavigationArt.actions(back: true))
+                let navigation = GameNavigationArt.layout(width: size.width, actions: GameNavigationArt.actions(back: true), television: television)
                 let body = CGRect(x: 0, y: tabLayout.size.height, width: size.width,
                     height: size.height - tabLayout.size.height - navigation.size.height)
                 #expect(body.height >= 44)
                 page.footer.removeAll { $0.isBackNavigation }
-                if television {
-                    page.televisionGrid = true
-                    page = TVMenuPresentation.settingsPage(page, index: 0, width: size.width, height: body.height)
-                }
+                if television { page.televisionGrid = true }
                 let layout = GameFrontEnd.layout(page, width: size.width, minimumHeight: body.height)
-                if television { #expect(layout.size.height == body.height) }
+                if television { #expect(layout.targets.map(\.action.id) == page.rows.map(\.id) + page.orderedFooter.map(\.id)) }
                 let context = try #require(CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,
                     bytesPerRow: Int(size.width) * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
                 context.translateBy(x: 0, y: size.height); context.scaleBy(x: 1, y: -1)

@@ -395,6 +395,7 @@ public final class ClassicMobileSession: MobileGameSession {
 
     public func tick() {
         cachedRender = nil
+        let erasureRevision = simulation.terrain.visualErasureRevision
         if isReadOnly {
             let next = simulation.tickCount + 1
             for event in playbackEvents[next] ?? [] where event.afterTick != true {
@@ -402,7 +403,7 @@ public final class ClassicMobileSession: MobileGameSession {
                 applyReplayAction(event.action)
             }
             let events = history.tick()
-            invalidateTerrain(for: events)
+            invalidateTerrain(for: events, previousErasureRevision: erasureRevision)
             for event in events {
                 if case let .skillAssigned(_, skill) = event {
                     recordReplaySkill(skill)
@@ -414,14 +415,15 @@ public final class ClassicMobileSession: MobileGameSession {
             }
         } else {
             let events = history.tick()
-            invalidateTerrain(for: events)
+            invalidateTerrain(for: events, previousErasureRevision: erasureRevision)
             soundCues += ClassicSoundCue.positionedCues(for: events, lemmings: simulation.lemmings, entrances: simulation.configuration.entrances)
         }
         if !simulation.isNuking { beforeEndRun = nil }
     }
 
-    private func invalidateTerrain(for events: [ClassicDOSEvent]) {
-        if events.contains(where: {
+    private func invalidateTerrain(for events: [ClassicDOSEvent], previousErasureRevision: UInt64) {
+        let nativeArtErased = nativeScene != nil && simulation.terrain.visualErasureRevision != previousErasureRevision
+        if nativeArtErased || events.contains(where: {
             switch $0 {
             case .terrainAdded, .terrainRemoved: return true
             default: return false
@@ -746,8 +748,10 @@ public final class ClassicMobileSession: MobileGameSession {
             }
             history = restoredHistory
         } else { history = ClassicDOSRewind(simulation: restored) }
+        history.recoverVisualErasures()
         beforeEndRun = checkpoint.beforeEndRunHistory
             ?? checkpoint.beforeEndRun.map { ClassicDOSRewind(simulation: $0) }
+        beforeEndRun?.recoverVisualErasures()
         replayInitial = checkpoint.replayInitial ?? restored
         usedRewind = checkpoint.usedRewind ?? false
         nukeCount = checkpoint.nukeCount ?? (restored.isNuking ? 1 : 0)

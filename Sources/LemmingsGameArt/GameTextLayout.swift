@@ -48,16 +48,18 @@ public enum GameTextLayout {
     }
 
     public static func lines(_ text: String, width: CGFloat, face: GameMenuTypography.Face = .small, scale: Int = 1,
-                             font: ClassicMacUserInterface.Font? = nil, preservesCase: Bool = false) -> [String] {
+                             font: ClassicMacUserInterface.Font? = nil, preservesCase: Bool = false,
+                             preservesWords: Bool = false) -> [String] {
         guard !text.isEmpty else { return [] }
         return wrapped(BitmapTamilGlyphs.sequences(in: GameMenuTypography.menuText(text, preservesCase: preservesCase)),
-                       width: width, space: " ", text: { $0 },
+                       width: width, space: " ", overflowMarker: preservesWords ? "..." : nil, text: { $0 },
                        measure: { self.width(of: $0, face: face, scale: scale, font: font, preservesCase: preservesCase) })
             .map { $0.joined() }
     }
 
     /// Shared wrapping keeps palette runs and plain text on the same boundaries.
     static func wrapped<Element>(_ elements: [Element], width: CGFloat, space: Element,
+                                 overflowMarker: Element? = nil,
                                  text: (Element) -> String, measure: (String) -> CGFloat) -> [[Element]] {
         let limit = max(1, width)
         var paragraphs: [[Element]] = [[]]
@@ -72,6 +74,17 @@ public enum GameTextLayout {
                 var word = token
                 if !line.isEmpty, measure((line + [space] + word).map(text).joined()) > limit {
                     result.append(line); line = []
+                }
+                if let overflowMarker, measure(word.map(text).joined()) > limit {
+                    if measure(text(overflowMarker)) <= limit {
+                        var prefix: [Element] = []
+                        for element in word {
+                            guard measure((prefix + [element, overflowMarker]).map(text).joined()) <= limit else { break }
+                            prefix.append(element)
+                        }
+                        result.append(prefix + [overflowMarker])
+                    }
+                    continue
                 }
                 while measure(word.map(text).joined()) > limit {
                     var count = 0, part: [Element] = []
@@ -124,9 +137,10 @@ public enum GameTextLayout {
     public static func draw(_ text: String, in box: CGRect, typography: GameMenuTypography, face: GameMenuTypography.Face = .small,
                             scale: Int = 1, palette: GameMenuTypography.Palette = .blue,
                             alignment: GameMenuTypography.Alignment = .center, alpha: CGFloat = 1,
-                            preservesCase: Bool = false, context: CGContext) {
+                            preservesCase: Bool = false, preservesWords: Bool = false, context: CGContext) {
         let font = typography.font(face)
-        let lines = lines(text, width: box.width, face: face, scale: scale, font: font, preservesCase: preservesCase)
+        let lines = lines(text, width: box.width, face: face, scale: scale, font: font,
+                          preservesCase: preservesCase, preservesWords: preservesWords)
         let pitch = linePitch(text, face: face, scale: scale, font: font)
         let top = box.midY - CGFloat(lines.count) * pitch / 2
         for (index, line) in lines.enumerated() {

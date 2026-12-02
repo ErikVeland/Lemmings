@@ -415,7 +415,7 @@ public struct Lemmings2Runtime: Sendable {
         // L2.RKO 18e8–19ad replaces map tiles with ordinary object graphics.
         // Non-solid artwork clears its entire tile area, including buried exits.
         // Special sprites (0x20) remain overlays and do not replace the map.
-        for part in objects.parts where part.component.graphicsFlags & 0xa0 == 0 {
+        for part in objects.parts where part.replacesMapTiles {
             guard let frame = part.frames.first else { continue }
             for y in 0..<frame.height { for x in 0..<frame.width {
                 let px = part.x + frame.x + x, py = part.y + frame.y + y

@@ -54,12 +54,14 @@ public struct Lemmings3MobileSceneRenderer: Sendable {
     }
 
     private let macTerrain = MobileSequelArtworkCache(capacity: 1)
+    private let macBackground = MobileSequelArtworkCache(capacity: 1)
     private static let macFrames = MobileSequelArtworkCache()
     private let terrainCategory: SequelMacCategory
     private let scene: Lemmings3Scene
     private let palette: [UInt8]
     private let animations: [Lemmings3Sprites.Animation]
     private let terrain: MobileEditedTerrain
+    private let background: [UInt8]
     private let toolFrames: [Int: SequelIndexedImage]
     private let creatureBanks: [Lemmings3Runtime.Creature.Kind: CreatureBank]
     private let animatedObjects: [Int: AnimatedObject]
@@ -82,9 +84,11 @@ public struct Lemmings3MobileSceneRenderer: Sendable {
               scene.image.width <= Int.max / scene.image.height,
               scene.image.pixels.count == scene.image.width * scene.image.height,
               scene.background.pixels.count == scene.image.pixels.count,
+              scene.foreground.count == scene.image.pixels.count,
               bricks.count >= 64 else { throw MobileSessionError.invalidFrame }
-        terrain = MobileEditedTerrain(pixels: scene.image.pixels, background: scene.background.pixels,
-                                      palette: palette, bricks: bricks, width: scene.image.width)
+        background = MobileIndexedTerrainCache.expand(scene.background.pixels, palette: palette)
+        terrain = MobileEditedTerrain(pixels: scene.foreground, background: scene.background.pixels,
+            palette: palette, bricks: bricks, width: scene.image.width, transparentIndex: 255)
         toolFrames = try Dictionary(uniqueKeysWithValues: Lemmings3Runtime.Tool.allCases.map { tool in
             (tool.rawValue, try style.permanent.image(object: tool.sourceIdentifier, palette: style.palette))
         })
@@ -147,16 +151,29 @@ public struct Lemmings3MobileSceneRenderer: Sendable {
         let height = scene.image.height
         guard width > 0, height > 0, width <= Int.max / height,
               scene.image.pixels.count == width * height else { throw MobileSessionError.invalidFrame }
-        var rgba = terrain.frame(edits: runtime.terrainEdits)
+        var rgba = background
+        var foreground = terrain.frame(edits: runtime.terrainEdits)
         let scale = macintosh ? 2 : 1
-        if macintosh { rgba = [UInt8](try macTerrain.frame(width: width, height: height, rgba: rgba, palette: palette, category: terrainCategory).rgba) }
+        if macintosh {
+            rgba = [UInt8](try macBackground.frame(width: width, height: height, rgba: rgba,
+                palette: palette, category: terrainCategory).rgba)
+            foreground = [UInt8](try macTerrain.frame(width: width, height: height, rgba: foreground,
+                palette: palette, category: terrainCategory).rgba)
+        }
         rgba = SceneRasterContext.crop(rgba, width: width * scale, height: height * scale)
+        foreground = SceneRasterContext.crop(foreground, width: width * scale, height: height * scale)
         for trap in runtime.configuration.traps {
             guard let object = animatedObjects[trap.id],
                   let frameIndex = Self.animatedFrameIndex(runtime.trapFrame(id: trap.id), count: object.frames.count),
                   object.frames.indices.contains(frameIndex) else { continue }
             let frame = object.frames[frameIndex]
             Self.composite(frame, x: object.x, y: object.y, width: width, height: height, into: &rgba)
+        }
+        // Permanent objects sit behind the editable terrain in the native scene.
+        for offset in stride(from: 0, to: foreground.count, by: 4) where foreground[offset + 3] != 0 {
+            rgba[offset] = foreground[offset]
+            rgba[offset + 1] = foreground[offset + 1]
+            rgba[offset + 2] = foreground[offset + 2]
         }
         for pickup in runtime.pickups where pickup.quantity > 0 {
             guard let frame = toolFrames[pickup.tool.rawValue] else { continue }

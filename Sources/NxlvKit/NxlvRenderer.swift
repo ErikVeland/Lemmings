@@ -128,6 +128,7 @@ public struct NxlvRenderedGadget: Sendable, Equatable {
   /// remain an explicit renderer limit until their CE state machine is wired.
   public let secondaryAnimations: [NxlvRenderedGadgetAnimation]
   public let noOverwrite: Bool
+  public let onlyOnTerrain: Bool
   /// CE moving-background parameters. Zero speed means no translation.
   public let backgroundSpeed: Int
   public let backgroundAngle: Int
@@ -159,7 +160,8 @@ public struct NxlvRenderedGadget: Sendable, Equatable {
     backgroundSpeed: Int = 0,
     backgroundAngle: Int = 0,
     backgroundOriginX: Int? = nil,
-    backgroundOriginY: Int? = nil
+    backgroundOriginY: Int? = nil,
+    onlyOnTerrain: Bool = false
   ) {
     self.style = style
     self.piece = piece
@@ -180,10 +182,38 @@ public struct NxlvRenderedGadget: Sendable, Equatable {
     self.primaryZIndex = primaryZIndex
     self.secondaryAnimations = secondaryAnimations
     self.noOverwrite = noOverwrite
+    self.onlyOnTerrain = onlyOnTerrain
     self.backgroundSpeed = backgroundSpeed
     self.backgroundAngle = ((backgroundAngle % 16) + 16) % 16
     self.backgroundOriginX = backgroundOriginX ?? x
     self.backgroundOriginY = backgroundOriginY ?? y
+  }
+
+  var visualLayer: NxlvGadgetVisualLayer {
+    NxlvGadgetVisualLayer(effect: effect, noOverwrite: noOverwrite, onlyOnTerrain: onlyOnTerrain)
+  }
+}
+
+enum NxlvGadgetVisualLayer {
+  case background, noOverwrite, terrainDecal, oneWayArrow, foreground
+
+  init(effect: NxlvObjectEffect, noOverwrite: Bool, onlyOnTerrain: Bool) {
+    switch effect {
+    case .paint:
+      self = .terrainDecal
+    case .background where !onlyOnTerrain:
+      self = .background
+    case .oneWayLeft, .oneWayRight, .oneWayUp, .oneWayDown:
+      self = .oneWayArrow
+    default:
+      if onlyOnTerrain && !noOverwrite {
+        self = .terrainDecal
+      } else if noOverwrite && !onlyOnTerrain {
+        self = .noOverwrite
+      } else {
+        self = .foreground
+      }
+    }
   }
 }
 
@@ -543,6 +573,11 @@ private struct PreparedGadgetPlacement {
   let y: Int
   let style: String
   let piece: String
+
+  var visualLayer: NxlvGadgetVisualLayer {
+    NxlvGadgetVisualLayer(effect: prepared.effect, noOverwrite: source.noOverwrite,
+      onlyOnTerrain: source.onlyOnTerrain)
+  }
 }
 
 private struct GroupGraphic {
@@ -607,6 +642,7 @@ private struct NxlvRenderEngine {
     var foregroundLayer = PixelPlane(width: level.width, height: level.height)
     var oneWayMask = Array(repeating: UInt8(0), count: pixelCount)
     var renderedGadgets: [NxlvRenderedGadget] = []
+    var staticTerrainBackgrounds: [NxlvRenderedGadget] = []
     let preparedGadgets = prepareGadgets()
 
     drawBackground(into: &backgroundLayer)
@@ -615,7 +651,8 @@ private struct NxlvRenderEngine {
       preparedGadgets,
       initial: &backgroundLayer,
       liveBase: &liveBackgroundLayer,
-      renderedGadgets: &renderedGadgets
+      renderedGadgets: &renderedGadgets,
+      staticTerrainBackgrounds: &staticTerrainBackgrounds
     )
     drawTerrain(into: &terrainLayer)
     drawForegroundGadgets(
@@ -625,6 +662,8 @@ private struct NxlvRenderEngine {
       oneWayMask: &oneWayMask,
       renderedGadgets: &renderedGadgets
     )
+    // Append new visual entries after the IDs used by saved animation states.
+    renderedGadgets.append(contentsOf: staticTerrainBackgrounds)
 
     var composite = backgroundLayer.rgba
     compositeLayer(terrainLayer.rgba, over: &composite)
@@ -1055,38 +1094,40 @@ private struct NxlvRenderEngine {
     _ gadgets: [PreparedGadgetPlacement],
     initial: inout PixelPlane,
     liveBase: inout PixelPlane,
-    renderedGadgets: inout [NxlvRenderedGadget]
+    renderedGadgets: inout [NxlvRenderedGadget],
+    staticTerrainBackgrounds: inout [NxlvRenderedGadget]
   ) {
     for item in gadgets where item.prepared.effect == .background {
       let objectX = item.x - item.prepared.animationOffsetX
       let objectY = item.y - item.prepared.animationOffsetY
-      for layer in staticVisualLayers(item.prepared) {
-        compositeVisual(
-          layer.plane,
-          atX: objectX + layer.offsetX,
-          y: objectY + layer.offsetY,
-          noOverwrite: item.source.noOverwrite,
-          clipToSolid: nil,
-          into: &initial
-        )
-      }
       let isDynamic = (item.source.speed ?? 0) != 0
         || item.prepared.frames.count > 1
         || item.prepared.secondaryAnimations.contains { $0.frames.count > 1 }
-      guard isDynamic else {
+      if item.visualLayer == .background {
         for layer in staticVisualLayers(item.prepared) {
           compositeVisual(
             layer.plane,
             atX: objectX + layer.offsetX,
             y: objectY + layer.offsetY,
-            noOverwrite: item.source.noOverwrite,
+            noOverwrite: false,
             clipToSolid: nil,
-            into: &liveBase
+            into: &initial
           )
+          if !isDynamic {
+            compositeVisual(
+              layer.plane,
+              atX: objectX + layer.offsetX,
+              y: objectY + layer.offsetY,
+              noOverwrite: false,
+              clipToSolid: nil,
+              into: &liveBase
+            )
+          }
         }
-        continue
+        if !isDynamic { continue }
       }
-      renderedGadgets.append(NxlvRenderedGadget(
+      guard isDynamic || retainsVisualLayers else { continue }
+      let rendered = NxlvRenderedGadget(
         style: item.style,
         piece: item.piece,
         effect: .background,
@@ -1124,8 +1165,14 @@ private struct NxlvRenderEngine {
         backgroundSpeed: item.source.speed ?? 0,
         backgroundAngle: item.source.angle ?? 0,
         backgroundOriginX: objectX,
-        backgroundOriginY: objectY
-      ))
+        backgroundOriginY: objectY,
+        onlyOnTerrain: item.source.onlyOnTerrain
+      )
+      if isDynamic {
+        renderedGadgets.append(rendered)
+      } else {
+        staticTerrainBackgrounds.append(rendered)
+      }
     }
   }
 
@@ -1178,11 +1225,12 @@ private struct NxlvRenderEngine {
   ) {
     let hasButtons = gadgets.contains { $0.prepared.effect == .unlockButton }
     for item in gadgets {
+      let visualLayer = item.visualLayer
+      if visualLayer == .background { continue }
       let gadget = item.source
       let prepared = item.prepared
       let style = item.style
       let piece = item.piece
-      if prepared.effect == .background { continue }
       let destinationX = item.x
       let destinationY = item.y
       let startsOpen = prepared.effect == .lockedExit && !hasButtons
@@ -1190,13 +1238,10 @@ private struct NxlvRenderEngine {
       let objectX = destinationX - prepared.animationOffsetX
       let objectY = destinationY - prepared.animationOffsetY
       let directional = prepared.direction != .none
-      let clipMask: [UInt8]?
-      if directional {
-        clipMask = terrain.oneWayEligible
-      } else if prepared.effect == .paint || gadget.onlyOnTerrain {
-        clipMask = terrain.solid
-      } else {
-        clipMask = nil
+      let clipMask: [UInt8]? = switch visualLayer {
+      case .oneWayArrow: terrain.oneWayEligible
+      case .terrainDecal: terrain.solid
+      default: nil
       }
       let noOverwritePrior = foreground.rgba
       for layer in staticVisualLayers(prepared, primaryFrame: primaryFrame) {
@@ -1204,13 +1249,14 @@ private struct NxlvRenderEngine {
           layer.plane,
           atX: objectX + layer.offsetX,
           y: objectY + layer.offsetY,
-          noOverwrite: gadget.noOverwrite,
+          noOverwrite: visualLayer == .noOverwrite,
           noOverwriteAgainst: terrain.rgba,
           noOverwritePrior: noOverwritePrior,
           clipToSolid: clipMask,
           into: &foreground
         )
       }
+      if prepared.effect == .background { continue }
       if directional {
         applyOneWayDirection(
           prepared,
@@ -1234,6 +1280,7 @@ private struct NxlvRenderEngine {
           y: destinationY
         )
       }
+      let retainedClipMask = directional ? clipMask : nil
       renderedGadgets.append(
         NxlvRenderedGadget(
           style: style,
@@ -1254,13 +1301,13 @@ private struct NxlvRenderEngine {
               $0,
               atX: destinationX,
               y: destinationY,
-              clipToSolid: clipMask,
+              clipToSolid: retainedClipMask,
               canvasWidth: terrain.width,
               canvasHeight: terrain.height
             )
           } : [],
           macAnimationRGBA: retainsVisualLayers ? prepared.frames.map {
-            clippedMacGadgetRGBA($0, atX: destinationX, y: destinationY, clipToSolid: clipMask,
+            clippedMacGadgetRGBA($0, atX: destinationX, y: destinationY, clipToSolid: retainedClipMask,
               canvasWidth: terrain.width, canvasHeight: terrain.height)
           } : [],
           initialAnimationFrame: startsOpen ? 0 : prepared.initialFrame,
@@ -1278,14 +1325,14 @@ private struct NxlvRenderEngine {
                   $0,
                   atX: objectX + animation.offsetX,
                   y: objectY + animation.offsetY,
-                  clipToSolid: clipMask,
+                  clipToSolid: retainedClipMask,
                   canvasWidth: terrain.width,
                   canvasHeight: terrain.height
                 )
               },
               macFramesRGBA: animation.frames.map {
                 clippedMacGadgetRGBA($0, atX: objectX + animation.offsetX, y: objectY + animation.offsetY,
-                  clipToSolid: clipMask, canvasWidth: terrain.width, canvasHeight: terrain.height)
+                  clipToSolid: retainedClipMask, canvasWidth: terrain.width, canvasHeight: terrain.height)
               },
               initialFrame: animation.initialFrame,
               state: animation.state,
@@ -1293,7 +1340,8 @@ private struct NxlvRenderEngine {
               triggers: animation.triggers
             )
           } : [],
-          noOverwrite: gadget.noOverwrite
+          noOverwrite: gadget.noOverwrite,
+          onlyOnTerrain: gadget.onlyOnTerrain
         ))
     }
   }

@@ -895,7 +895,7 @@ typealias MobileGameControllerBase = UIViewController
         let showsMenuButton = true
         let television = false
         #endif
-        return MobileHUDLayout.make(
+        let layout = MobileHUDLayout.make(
             container: MobileSize(width: view.bounds.width, height: view.bounds.height),
             safeArea: MobileInsets(top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right),
             hasRate: session.snapshot.releaseRate != nil,
@@ -912,6 +912,7 @@ typealias MobileGameControllerBase = UIViewController
             variableSpeed: gameSettings.classic.variableSpeedEnabled
         ).addingSpeedTiers(inputSpeed.variableEnabled && !session.isReadOnly ? inputSpeed.availableSteps : [],
                            atDisplayEdge: MobileSystemRegions.usesFullDisplay(in: view))
+        return session.isReadOnly ? layout : layout.addingHintButton()
     }
 
     func handle(_ action: MobileHUDAction) {
@@ -964,6 +965,20 @@ typealias MobileGameControllerBase = UIViewController
             return
         case .menu:
             pausePlay(showControls: true)
+        case .hints:
+            guard !session.isReadOnly else { return }
+            showHints { [weak self] in
+                guard let self, playState.phase == .planning, lifecycle.isForeground,
+                      !lifecycle.isInterrupted, !lifecycle.requiresPlayerResume else { return }
+                hintRequestID = UUID()
+                revealGameplayHUD()
+                updateHUD()
+                view.setNeedsLayout()
+                #if os(tvOS)
+                updateTVPointer()
+                #endif
+                UIAccessibility.post(notification: .screenChanged, argument: hud.hintButton)
+            }
         case .endRun:
             if session.snapshot.isEndingRun {
                 _ = session.undoEndRun()

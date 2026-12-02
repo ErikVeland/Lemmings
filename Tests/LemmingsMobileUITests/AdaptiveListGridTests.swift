@@ -51,20 +51,15 @@ struct AdaptiveListGridTests {
         #expect(grid.height < CGFloat(grid.rows.count) * longest)
     }
 
-    @Test func tvPaginationUsesTheSameColumnsAndKeepsEveryAction() {
+    @Test func tvListsKeepAllSectionsAndActionsInTheScrollViewport() {
         var source = GameFrontEnd.Page(title: "Choose a collection", rows: actions(57), footer: [.init("back", "Back")])
         source.televisionGrid = true
         source.rowHeadings = ["item.0": "Classic", "item.17": "Lemmings 2", "item.39": "Lemmings 3"]
         for size in [CGSize(width: 960, height: 496), .init(width: 640, height: 360)] {
-            var restored: [String] = []
-            for index in 0..<100 {
-                let page = TVMenuPresentation.settingsPage(source, index: index, width: size.width, height: size.height)
-                let layout = TVMenuPresentation.settingsLayout(page, width: size.width, height: size.height)
-                #expect(layout.size.height <= size.height)
-                restored += page.rows.map(\.id)
-                if !page.footer.contains(where: { $0.id == TVMenuPresentation.nextID && $0.enabled }) { break }
-            }
-            #expect(restored == source.rows.map(\.id))
+            let layout = TVMenuPresentation.settingsLayout(source, width: size.width, height: size.height)
+            #expect(layout.size.height > size.height)
+            #expect(layout.rowHeadings.map(\.0) == ["Classic", "Lemmings 2", "Lemmings 3"])
+            #expect(layout.targets.map(\.action.id) == source.rows.map(\.id) + ["back"])
         }
     }
 

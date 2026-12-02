@@ -349,8 +349,9 @@ final class ClassicSession: GameSession {
 
 
   func tick() {
+    let erasureRevision = simulation.terrain.visualErasureRevision
     let events = history.tick()
-    if events.contains(where: { event in
+    if simulation.terrain.visualErasureRevision != erasureRevision || events.contains(where: { event in
       switch event { case .terrainAdded, .terrainRemoved: return true; default: return false }
     }) { terrainRevision &+= 1 }
     lastCues = ClassicSoundCue.cues(for: events)

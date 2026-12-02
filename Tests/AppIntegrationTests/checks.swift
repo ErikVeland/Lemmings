@@ -4067,16 +4067,30 @@ extension AppDelegate {
       return view.subviews.compactMap(findGuide).first
     }
     guard let guide = sheet.contentView.flatMap(findGuide) else { throw IntegrationFailure(message: "Missing command reference") }
-    // Rows can list alternatives, such as "Escape / Q". Check each listed key.
+    guard let table = guide.subviews.compactMap({ ($0 as? NSScrollView)?.documentView as? NSTableView }).first else {
+      throw IntegrationFailure(message: "Missing command table")
+    }
+    func commandLabels() -> [String] {
+      (0..<table.numberOfRows).compactMap { row in
+        guide.tableView(table, viewFor: table.tableColumns.first, row: row)?.accessibilityLabel()
+      }
+    }
     func lists(_ key: String) -> Bool {
-      guide.commands.contains { $0.keys.components(separatedBy: " / ").contains(key) }
+      commandLabels().contains {
+        $0.components(separatedBy: ". ").first?.components(separatedBy: " / ").contains(key) == true
+      }
+    }
+    func searchGuide(_ query: String) {
+      guide.search.stringValue = query
+      guide.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: guide.search))
     }
     try check(lists("Escape") && lists("N"), "Guide omitted navigation bindings")
-    guide.search.stringValue = "rewind"; guide.refresh()
-    try check(!guide.filtered.isEmpty && guide.filtered.allSatisfy { $0.action.localizedCaseInsensitiveContains("rewind") }, "Command search did not filter")
-    guide.search.stringValue = "no-command-matches-this"; guide.refresh()
-    try check(guide.filtered.isEmpty, "Command search did not show an empty result")
-    guide.search.stringValue = ""; guide.refresh()
+    searchGuide("rewind")
+    let matches = commandLabels()
+    try check(!matches.isEmpty && matches.allSatisfy { $0.localizedCaseInsensitiveContains("rewind") }, "Command search did not filter")
+    searchGuide("no-command-matches-this")
+    try check(table.numberOfRows == 0, "Command search did not show an empty result")
+    searchGuide("")
     sheet.contentView?.layoutSubtreeIfNeeded()
     if let content = sheet.contentView, let bitmap = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
       content.cacheDisplay(in: content.bounds, to: bitmap)
@@ -10238,12 +10252,50 @@ private final class MacRateCapture: @unchecked Sendable {
 }
 
 extension AppDelegate {
+  private func testClassicAppearancePreservesTerrain() throws {
+    guard let index = dataSets.firstIndex(where: { $0.set.title == .lemmings }) else {
+      throw IntegrationFailure(message: "The Classic appearance fixture is missing")
+    }
+    let originalSettings = settings
+    defer { apply(originalSettings) }
+    var appearance = settings
+    appearance.graphics = .dosVGA
+    appearance.colorDepth = .full
+    appearance.display = .flat
+    appearance.shuffleGraphics = false
+    apply(appearance)
+    gamePicker.selectItem(at: index)
+    selectDataSet()
+    loadLevel(at: 0)
+    guard let game = session as? ClassicSession else {
+      throw IntegrationFailure(message: "The Classic appearance fixture did not start")
+    }
+    for _ in 0..<133 { game.tick() }
+    try check(game.assign(skillIndex: 7, to: 0) == nil, "The appearance fixture could not assign Dig")
+    for _ in 0..<210 where game.simulation.lemmings.first?.action == .digging { game.tick() }
+    try check(!game.simulation.terrain.isSolid(x: 801, y: 100), "The appearance fixture did not cut the platform")
+    let runID = arcadeRunID
+    let digest = ClassicDOSReplayRecorder.stateHash(of: game.simulation)
+    for source in gameplayGraphics {
+      for depth in ClassicColorDepth.allCases {
+        appearance.graphics = source
+        appearance.colorDepth = depth
+        apply(appearance)
+        try check((session as? ClassicSession) === game && arcadeRunID == runID
+          && ClassicDOSReplayRecorder.stateHash(of: game.simulation) == digest,
+          "Changing artwork or colour depth replaced the live Classic run")
+      }
+    }
+    print("PASS Classic artwork and colour depth retain the live terrain, run identity and replay state")
+  }
+
   fileprivate func testMacintoshFidelity() async throws {
     if window == nil { buildInterface() }
     loadContent(); GameScreen.shared.dismissAll()
     playfield.startCountdown.cancel(); settings.musicVolume = 0; settings.soundVolume = 0
     audioMuted = true; applyAudioSettings()
     defer { effects.onPlay = nil; effects.setMuted(true); music.stop(); soundtrack.stop(); dj.stop(); GameScreen.shared.dismissAll() }
+    try testClassicAppearancePreservesTerrain()
     let captures = URL(fileURLWithPath: ".build/mac-fidelity/screens")
     try FileManager.default.createDirectory(at: captures, withIntermediateDirectories: true)
     func write(_ image: CGImage, _ name: String) throws {

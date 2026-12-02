@@ -371,6 +371,7 @@
 "Bring {0} more home to match your best." = "Få {0} flere hjem for å tangere rekorden din.";
 "Bronze" = "Bronse";
 "Browse" = "Bla gjennom";
+"Browse games" = "Bla gjennom spill";
 "Browse levels" = "Bla gjennom brett";
 "Builder" = "Bygger";
 "Built {0}" = "Bygde {0}";
@@ -1665,6 +1666,7 @@
 "Medieval" = "Middelalder";
 "Medieval Tribe" = "Middelalderstammen";
 "Menu" = "Meny";
+"Menu text size" = "Tekststørrelse i menyer";
 "Menus & results" = "Menyer og resultater";
 "Menus always use standard controls: D-pad selects, {0} confirms, {1} returns." = "Menyer bruker alltid standardkontroller: Retningsknappen velger, {0} bekrefter, {1} går tilbake.";
 "Met. " = "Nådd. ";
@@ -2191,6 +2193,7 @@
 "Q / Escape" = "Q / Escape";
 "Q AGAIN TO QUIT  *  ESCAPE TO STAY" = "Q IGJEN FOR Å AVSLUTTE  *  ESC FOR Å BLI";
 "Queued" = "Lagt i kø";
+"Quick play" = "Hurtigspill";
 "Quit {0}" = "Avslutt {0}";
 "Quit?" = "Avslutte?";
 "R / B" = "R / B";
@@ -2430,6 +2433,7 @@
 "Room for everyone" = "Plass til alle";
 "Rope aim exceeds the level bounds." = "Tauets siktepunkt overskrider brettgrensene.";
 "Roper" = "Taumester";
+"Routes" = "Ruter";
 "Run complete" = "Forsøk fullført";
 "Run could not continue" = "Kunne ikke fortsette forsøket";
 "Run details" = "Forsøksdetaljer";
@@ -2852,6 +2856,8 @@
 "Temporary boost; release to restore speed" = "Midlertidig fartsøkning; slipp for å gjenopprette farten";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Ti forskjellige brett med tre stjerner, uten tilbakespoling, angring eller bonusferdigheter.";
 "Terms of Use" = "Bruksvilkår";
+"Terrain and artwork" = "Terreng og grafikk";
+"Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt." = "Kutt i terrenget holder seg rene i alle grafikkmoduser. Du kan endre fargedybden i Classic og fortsette samme forsøk.";
 "Terrain graphic '{0}:{1}' is ambiguous." = "Terrenggrafikken '{0}:{1}' er tvetydig.";
 "Terrain graphic '{0}:{1}' is missing." = "Terrenggrafikken '{0}:{1}' mangler.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "Terrenggruppen '{0}' kan ikke bruke WIDTH eller HEIGHT.";

@@ -142,11 +142,28 @@ import CoreImage.CIFilterBuiltins
         #if os(iOS)
         completionGlow.set(active: RescueCelebration.isSecured(saved: saved, required: required, isComplete: isComplete, didWin: didWin),
             brief: RescueCelebration.requiresAll(required: required, total: total))
+        refreshRescueDecoration()
         #endif
     }
     var failed = false { didSet { failureMood.set(active: failed, animated: !motionReduced) } }
     private var motionReduced: Bool { displaySettings.reduceMotion || UIAccessibility.isReduceMotionEnabled }
-    var displaySettings = MobileSettings.current(from: .standard).classic { didSet { updateTube() } }
+    var displaySettings = MobileSettings.current(from: .standard).classic {
+        didSet {
+            updateTube()
+            #if os(iOS)
+            refreshRescueDecoration()
+            #endif
+        }
+    }
+
+    #if os(iOS)
+    private func refreshRescueDecoration() {
+        let amount = completionGlow.amount
+        let haze = amount > 0 && displaySettings.hdEffectsEnabled && !displaySettings.reduceFlashes
+            && MobileDevicePerformance.rescueHazeAllowed
+        decoration.update(amount: amount, haze: haze)
+    }
+    #endif
 
     init(viewport: MobileViewport, automaticallyFitsViewport: Bool = true, initialCameraFocus: MobilePoint? = nil) {
         gameViewport = viewport
@@ -208,13 +225,6 @@ import CoreImage.CIFilterBuiltins
             #endif
             self.setNeedsDisplay()
         }
-        #if os(iOS)
-        completionGlow.onChange = { [weak self] value in
-            guard let self else { return }
-            self.decoration.rescueAmount = value
-        }
-        #endif
-
         #if os(iOS)
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(handlePinch(_:)))
         pinch.delegate = self
@@ -361,6 +371,7 @@ import CoreImage.CIFilterBuiltins
         }
         #if os(iOS)
         completionGlow.advance(at: now)
+        refreshRescueDecoration()
         #endif
         if explosionBirths.values.contains(where: { $0.expires > 0 && $0.expires <= now }) {
             for (id, value) in explosionBirths where value.expires > 0 && value.expires <= now { explosionBirths[id] = (value.tick, 0) }
@@ -1008,12 +1019,37 @@ extension MobilePlayfieldView: UIPointerInteractionDelegate {}
     }
 }
 @MainActor private final class MobilePlayfieldDecoration: UIView {
-    var rescueAmount: CGFloat = 0 { didSet { setNeedsDisplay() } }
+    #if os(iOS)
+    private var rescueAmount: CGFloat = 0
+    private var showsHaze = false
+    private lazy var haze = RescueBackgroundGlow()
+
+    func update(amount: CGFloat, haze showsHaze: Bool) {
+        guard rescueAmount != amount || self.showsHaze != showsHaze else { return }
+        if rescueAmount != amount { setNeedsDisplay() }
+        rescueAmount = amount
+        self.showsHaze = showsHaze
+        updateHaze()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateHaze()
+    }
+
+    private func updateHaze() {
+        if showsHaze {
+            if haze.layer.superlayer == nil { layer.addSublayer(haze.layer) }
+            haze.update(in: bounds, amount: rescueAmount)
+        } else {
+            haze.update(in: bounds, amount: 0)
+        }
+    }
+
     override func draw(_ rect: CGRect) {
-        #if os(iOS)
         guard let context = UIGraphicsGetCurrentContext() else { return }
         RescueCelebration.draw(in: bounds, amount: rescueAmount, context: context)
-        #endif
     }
+    #endif
 }
 #endif

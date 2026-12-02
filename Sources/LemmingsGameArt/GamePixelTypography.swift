@@ -107,11 +107,12 @@ public enum GamePixelTypography {
         return (left, max(ink, advance))
     }
 
-    public static func lines(_ text: String, width: CGFloat) -> [String] {
+    public static func lines(_ text: String, width: CGFloat, preservesWords: Bool = false) -> [String] {
         guard !text.isEmpty else { return [] }
         let plain = GameMenuTypography.menuText(text)
         return GameTextLayout.wrapped(BitmapTamilGlyphs.sequences(in: plain), width: width, space: " ",
-            text: { $0 }, measure: { CGFloat(self.width(of: $0)) }).map { $0.joined() }
+            overflowMarker: preservesWords ? "..." : nil, text: { $0 },
+            measure: { CGFloat(self.width(of: $0)) }).map { $0.joined() }
     }
 
     public static func verticalBounds(of text: String) -> (top: Int, bottom: Int) {

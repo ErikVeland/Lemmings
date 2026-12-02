@@ -2703,9 +2703,9 @@ import NxlvKit
     var rewindCurrentTick = 0
     var failureMoodAmount: CGFloat = 0
     var completionGlowAmount: CGFloat = 0
+    private let rescueDecoration = MacRescueDecoration()
     private var sprites: [String: [(image: NSImage, x: Int, y: Int)]] = [:]
-    private var objects: [(id: Int, type: Int, x: Int, y: Int, entrance: Bool, animated: Bool, special: Bool,
-                           frames: [(image: NSImage, x: Int, y: Int)])] = []
+    private var objects: [(part: Lemmings2Objects.Part, frames: [NSImage])] = []
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -2860,9 +2860,10 @@ import NxlvKit
     private var terrainCategory: SequelMacCategory = .architectural
     private var reloadArtwork: (() throws -> Void)?
     private func image(width: Int, height: Int, pixels: [UInt8], palette: [UInt8], opaque: [Bool]? = nil,
-                       category: SequelMacCategory = .sprite) -> NSImage {
+                       category: SequelMacCategory = .sprite, preservedPixels: [Bool]? = nil) -> NSImage {
         try! artworkRenderer.image(width: width, height: height, pixels: pixels,
-            palette: palette, opaque: opaque ?? Array(repeating: true, count: pixels.count), category: category)
+            palette: palette, opaque: opaque ?? Array(repeating: true, count: pixels.count), category: category,
+            preservedPixels: preservedPixels)
     }
     func refreshArtwork() throws {
         skillIconIdentifiers.removeAll()
@@ -3033,12 +3034,12 @@ import NxlvKit
         sprites["PARACHUTE"] = try intern.animation(19).map { frame in
             (image(width:frame.width,height:frame.height,pixels:frame.pixels,palette:style.palette,opaque:frame.opaque,category:.mechanical),frame.x,frame.y)
         }
-        for part in resolved.parts where !part.frames.isEmpty {
-                let frames = part.frames.map {
-                    (image: image(width: $0.width, height: $0.height, pixels: $0.pixels, palette: style.palette,
-                          opaque: $0.opaque, category: part.type == 6 ? .liquid : .mechanical), x: $0.x, y: $0.y)
-                }
-                objects.append((part.objectIndex, part.type, part.x, part.y, part.type == 2, part.component.graphicsFlags & 0x10 != 0, part.component.graphicsFlags & 0x20 != 0, frames))
+        for part in resolved.parts where part.drawsSeparatelyFromTerrain && !part.frames.isEmpty {
+            let frames = part.frames.map {
+                image(width: $0.width, height: $0.height, pixels: $0.pixels, palette: style.palette,
+                      opaque: $0.opaque, category: part.type == 6 ? .liquid : .mechanical)
+            }
+            objects.append((part, frames))
         }
         game = nil
         resetCamera(level: level)
@@ -3054,7 +3055,8 @@ import NxlvKit
         if game.tick < (self.game?.tick ?? 0) { selectionFade.reset(); directionPulse.reset(); obviousDirectionPulse.reset(); crowdPresentation.reset() }
         if terrainRevision != game.terrainRevision || game.tick < (self.game?.tick ?? 0) {
             terrain = image(width: game.configuration.width, height: game.configuration.height,
-                            pixels: game.pixels, palette: game.configuration.palette, category: terrainCategory)
+                            pixels: game.pixels, palette: game.configuration.palette, category: terrainCategory,
+                            preservedPixels: SequelArtworkPreference.enabled ? game.pixels.map { $0 == 0 } : nil)
             terrainRevision = game.terrainRevision
         }
         self.game = game
@@ -3501,14 +3503,14 @@ import NxlvKit
         turnBadge.place(in: CGRect(x: origin.x, y: origin.y, width: visibleWidth * zoom, height: 192 * zoom))
         updateSpeedTrails()
         NSColor.black.setFill(); bounds.fill()
-        guard let game, let terrain else { return }
+        guard let game, let terrain else { rescueDecoration.hideHaze(); return }
         speedTrails.draw(enabled: usesTrails,
             in: NSRect(x: origin.x, y: origin.y, width: visibleWidth * zoom, height: 192 * zoom)) {
             drawWorld(game, terrain: terrain)
         }
         if let context = NSGraphicsContext.current?.cgContext {
-            RescueCelebration.draw(in: CGRect(x: origin.x, y: origin.y, width: visibleWidth * zoom, height: 192 * zoom),
-                                   amount: completionGlowAmount, context: context)
+            let showsHaze = MacRescueDecoration.showsHaze(amount: completionGlowAmount, enabled: hdEffectsEnabled && !reduceFlashes)
+            rescueDecoration.drawCue(in: self, rect: gameplayRect, amount: completionGlowAmount, context: context, showsHaze: showsHaze)
         }
         FailureMoodOverlay.draw(
             in: CGRect(x: origin.x, y: origin.y, width: visibleWidth * zoom, height: 192 * zoom),
@@ -3587,15 +3589,22 @@ import NxlvKit
         precisionLens.applyToCurrentGraphicsContext()
         drawBackgroundImage(terrain, x: 0, y: 0)
         if usesTrails { drawLemmings(game, ghostsOnly: true) }
-        for object in objects where !object.frames.isEmpty {
-            let machine = game.machines.first { $0.id == object.id }
-            let movement = machine.map { object.special ? $0.displacement : 0 } ?? 0
-            let frame = machine.map { object.special ? $0.frame % object.frames.count : (($0.displacement % object.frames.count) + object.frames.count) % object.frames.count }
-                ?? ([4, 9, 10, 12].contains(object.type) ? (game.objectFrames[object.id] ?? 0) % object.frames.count
-                : object.entrance ? min(object.frames.count - 1, max(0, game.tick - 20))
-                : (object.animated ? game.tick / 2 % object.frames.count : 0))
-            let sprite = object.frames[frame]
-            drawBackgroundImage(sprite.image, x: CGFloat(object.x + movement + sprite.x), y: CGFloat(object.y + sprite.y))
+        for (part, frames) in objects {
+            let machine = game.machines.first { $0.id == part.objectIndex }
+            let placement = machine?.artworkPlacement(special: part.component.graphicsFlags & 0x20 != 0,
+                frameCount: frames.count)
+            let movement = placement?.offsetX ?? 0
+            let frame = placement?.frame
+                ?? ([4, 9, 10, 12].contains(part.type) ? (game.objectFrames[part.objectIndex] ?? 0) % frames.count
+                : part.type == 2 ? min(frames.count - 1, max(0, game.tick - 20))
+                : (part.component.graphicsFlags & 0x10 != 0 ? game.tick / 2 % frames.count : 0))
+            let sprite = part.frames[frame]
+            let x = part.x + movement + sprite.x, y = part.y + sprite.y
+            let visibleImage = part.clippedArtwork(sprite, atX: x, y: y, in: game).map {
+                image(width: $0.width, height: $0.height, pixels: $0.pixels, palette: game.configuration.palette,
+                      opaque: $0.opaque, category: part.type == 6 ? .liquid : .mechanical)
+            } ?? frames[frame]
+            drawBackgroundImage(visibleImage, x: CGFloat(x), y: CGFloat(y))
         }
         if let smoke = sprites["SMOKE"] {
             for machine in game.machines where machine.kind == .cannon && machine.delay > 0 && smoke.count == 8 {

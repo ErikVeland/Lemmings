@@ -325,6 +325,22 @@ public struct ClassicDOSTerrain: Codable, Equatable, Sendable {
     private var solidPixels: [UInt8]
     private let steelPixels: [UInt8]
 
+    private struct VisualErasures: Codable, Equatable, Sendable {
+        var mask: Data
+        var revision: UInt64 = 0
+
+        mutating func insert(_ index: Int) {
+            let byte = index / 8
+            let bit = UInt8(1) << (index % 8)
+            guard mask.indices.contains(byte), mask[byte] & bit == 0 else { return }
+            mask[byte] |= bit
+            revision &+= 1
+        }
+    }
+
+    // Older checkpoints can restore their collision mask without this field.
+    private var visualErasures: VisualErasures?
+
     public init(width: Int, height: Int, solidMask: Data, steelMask: Data) throws {
         guard width > 0, height > 0, width <= Int.max / height else {
             throw ClassicDOSSimulationError.invalidTerrainSize(width: width, height: height)
@@ -355,6 +371,29 @@ public struct ClassicDOSTerrain: Codable, Equatable, Sendable {
     /// Immutable, copy-on-write storage for scene rendering without materialising Data.
     public var renderingSolidMask: [UInt8] { solidPixels }
     public var steelMask: Data { Data(steelPixels) }
+
+    /// Advances when a skill first sweeps a cell, even if DOS collision stays the same.
+    public var visualErasureRevision: UInt64 { visualErasures?.revision ?? 0 }
+    var visualErasureMask: Data { visualErasures?.mask ?? Data() }
+
+    func forEachVisualEdit(comparedTo original: Data, _ update: (Int, Bool) -> Void) {
+        guard original.count == solidPixels.count else { return }
+        original.withUnsafeBytes { (original: UnsafeRawBufferPointer) in
+            visualErasureMask.withUnsafeBytes { (erasures: UnsafeRawBufferPointer) in
+                for index in solidPixels.indices {
+                    let byte = index / 8
+                    let wasErased = byte < erasures.count && (erasures[byte] & (UInt8(1) << (index % 8))) != 0
+                    if solidPixels[index] != original[index] || wasErased {
+                        update(index, solidPixels[index] != 0)
+                    }
+                }
+            }
+        }
+    }
+
+    fileprivate mutating func recoverVisualErasures(from replay: ClassicDOSTerrain) {
+        visualErasures = replay.visualErasures
+    }
 
     /// The two masks end to end, for canonical hashing.
     ///
@@ -393,8 +432,7 @@ public struct ClassicDOSTerrain: Codable, Equatable, Sendable {
         guard contains(x: x, y: y) else { return false }
         let index = y * width + x
         guard solidPixels[index] != 0, steelPixels[index] == 0 else { return false }
-        solidPixels[index] = 0
-        return true
+        return removeDOSPixel(x: x, y: y)
     }
 
     /// DOS checks steel at skill-specific probe points before applying a mask.
@@ -402,6 +440,11 @@ public struct ClassicDOSTerrain: Codable, Equatable, Sendable {
     fileprivate mutating func removeDOSPixel(x: Int, y: Int) -> Bool {
         guard contains(x: x, y: y) else { return false }
         let index = y * width + x
+        // Native artwork can cover a cell that has no DOS collision.
+        if visualErasures == nil {
+            visualErasures = VisualErasures(mask: Data(count: (solidPixels.count - 1) / 8 + 1))
+        }
+        visualErasures?.insert(index)
         guard solidPixels[index] != 0 else { return false }
         solidPixels[index] = 0
         return true
@@ -607,6 +650,10 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
     /// Remaining animation ticks for a triggered object, in trigger-map order.
     public func objectCooldown(at index: Int) -> Int {
         triggerStates.indices.contains(index) ? triggerStates[index].cooldown : 0
+    }
+
+    mutating func recoverVisualErasures(from replay: ClassicDOSSimulation) {
+        terrain.recoverVisualErasures(from: replay.terrain)
     }
 
     public var activeCount: Int { lemmings.lazy.filter(\.isActive).count }
