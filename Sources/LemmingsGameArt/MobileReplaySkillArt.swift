@@ -41,12 +41,12 @@ public enum MobileReplaySkillArt {
         return nil
     }
     public static func draw(uses: [MobileReplaySkillUse], tick: Int, rate: Double, in rect: CGRect,
-                            typography: GameMenuTypography?, context: CGContext) {
+                            typography: GameMenuTypography?, television: Bool = false, context: CGContext) {
         guard rect.width > 0, rect.height > 0 else { return }
         context.saveGState()
         defer { context.restoreGState() }
         context.clip(to: rect)
-        GameDisplayArt.draw(in: context, frame: rect)
+        GameDisplayArt.draw(in: context, frame: rect, television: television)
         let inner = rect.insetBy(dx: 8, dy: 4)
         let font = typography?.font(.small)
         let heading = GameTextLayout.truncated(L10n.text("Skills used"), width: inner.width, font: font)

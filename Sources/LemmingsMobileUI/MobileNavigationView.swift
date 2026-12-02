@@ -8,6 +8,7 @@ import NxlvKit
     var onHome: (() -> Void)?
     var onBack: (() -> Void)?
     var showsBack = false { didSet { if oldValue != showsBack { rebuild() } } }
+    var showsHome = true { didSet { if oldValue != showsHome { rebuild() } } }
     var backTitle = L10n.text("Back") { didSet { if oldValue != backTitle { rebuild() } } }
     var onSecondary: (() -> Void)?
     override var isUserInteractionEnabled: Bool {
@@ -29,7 +30,11 @@ import NxlvKit
     }
     private var headingHeight: CGFloat { headingTitle == nil ? 0 : 48 }
     var focusedID: String? {
-        didSet { for button in buttons { button.isSelectedState = button.accessibilityIdentifier == focusedID } }
+        didSet {
+            #if os(iOS)
+            for button in buttons { button.isSelectedState = button.accessibilityIdentifier == focusedID }
+            #endif
+        }
     }
     var actions: [GameFrontEnd.Action] {
         isHidden || !isUserInteractionEnabled ? [] : navigationLayout.targets.map(\.action)
@@ -45,18 +50,21 @@ import NxlvKit
     }
     #endif
     var shelfHeight: CGFloat { navigationLayout.size.height }
+    private var visibleActions: [GameFrontEnd.Action] {
+        GameNavigationArt.actions(back: showsBack, backTitle: backTitle, secondary: secondaryTitle, home: showsHome)
+    }
     func height(for width: CGFloat) -> CGFloat {
         #if os(tvOS)
-        return headingHeight + GameNavigationArt.layout(width: width, actions: GameNavigationArt.actions(back: showsBack, backTitle: backTitle, secondary: secondaryTitle), television: true).size.height
+        return headingHeight + GameNavigationArt.layout(width: width, actions: visibleActions, television: true).size.height
         #else
-        return headingHeight + GameNavigationArt.layout(width: width, actions: GameNavigationArt.actions(back: showsBack, backTitle: backTitle, secondary: secondaryTitle)).size.height
+        return headingHeight + GameNavigationArt.layout(width: width, actions: visibleActions).size.height
         #endif
     }
     private var navigationLayout: GameFrontEnd.Layout {
         #if os(tvOS)
-        GameNavigationArt.layout(width: bounds.width, actions: GameNavigationArt.actions(back: showsBack, backTitle: backTitle, secondary: secondaryTitle), television: true)
+        GameNavigationArt.layout(width: bounds.width, actions: visibleActions, television: true)
         #else
-        GameNavigationArt.layout(width: bounds.width, actions: GameNavigationArt.actions(back: showsBack, backTitle: backTitle, secondary: secondaryTitle))
+        GameNavigationArt.layout(width: bounds.width, actions: visibleActions)
         #endif
     }
     override init(frame: CGRect) {
@@ -73,12 +81,14 @@ import NxlvKit
     required init?(coder: NSCoder) { nil }
     private func rebuild() {
         buttons.forEach { $0.removeFromSuperview() }
-        buttons = GameNavigationArt.actions(back: showsBack, backTitle: backTitle, secondary: secondaryTitle).map { action in
+        buttons = visibleActions.map { action in
             let button = MobilePixelButton()
             button.title = action.title
             button.accessibilityIdentifier = action.id
             button.isEnabled = isUserInteractionEnabled
+            #if os(iOS)
             button.isSelectedState = action.id == focusedID
+            #endif
             button.onPress = { [weak self] in
                 guard let self, self.isUserInteractionEnabled else { return }
                 self.activate(action.id)

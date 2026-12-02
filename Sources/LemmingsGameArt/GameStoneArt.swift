@@ -347,9 +347,155 @@ public enum GameStoneArt {
         context.restoreGState()
     }
 
-    public static func draw(in context: CGContext, frame: CGRect, selected: Bool, pixel: CGFloat, shape: GameControlShape = .square) {
+    public static func draw(in context: CGContext, frame: CGRect, selected: Bool, pixel: CGFloat,
+                            shape: GameControlShape = .square, focused: Bool = false, television: Bool = false,
+                            reduceFlashes: Bool = false) {
         drawSocket(in: context, frame: frame, selected: selected, pixel: pixel, shape: shape)
         drawAccent(in: context, frame: frame, selected: selected, pixel: pixel)
+        if television { drawTVDepth(in: context, frame: frame, pixel: pixel, shape: shape, raised: focused) }
+        if focused {
+            let front = television ? tvProjection(in: frame, pixel: pixel, raised: true)?.front ?? frame : frame
+            drawFocus(in: context, frame: front, pixel: pixel, shape: shape, reduceFlashes: reduceFlashes)
+        }
+    }
+
+    private static let tvSocketRecess = CGColor(srgbRed: 0.035, green: 0.052, blue: 0.047, alpha: 1)
+    private static let tvRightWall = CGColor(srgbRed: 0.17, green: 0.21, blue: 0.19, alpha: 1)
+    private static let tvBottomWall = CGColor(srgbRed: 0.078, green: 0.115, blue: 0.098, alpha: 1)
+    private static let tvFrontLip = CGColor(srgbRed: 0.52, green: 0.62, blue: 0.55, alpha: 0.55)
+
+    private static func tvProjection(in frame: CGRect, pixel: CGFloat, raised: Bool) -> (front: CGRect, steps: Int)? {
+        guard pixel.isFinite, pixel > 0, frame.width.isFinite, frame.height.isFinite,
+              frame.minX.isFinite, frame.minY.isFinite, min(frame.width, frame.height) >= 12 * pixel else { return nil }
+        let steps = raised ? 4 : 2
+        let base = frame.insetBy(dx: pixel, dy: pixel)
+        let wall = CGFloat(steps) * pixel
+        let front = CGRect(x: base.minX, y: base.minY, width: base.width - wall, height: base.height - wall)
+        return (front, steps)
+    }
+
+    /// Project the stone's sidewalls into its socket. Leave the centre of the authored face visible.
+    public static func drawTVDepth(in context: CGContext, frame: CGRect, pixel: CGFloat = 1,
+                                   shape: GameControlShape = .square, raised: Bool = false) {
+        guard let projection = tvProjection(in: frame, pixel: pixel, raised: raised) else { return }
+        let front = projection.front
+        let face = shape.path(in: front)
+        let rear = front.offsetBy(dx: CGFloat(projection.steps) * pixel, dy: CGFloat(projection.steps) * pixel)
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setShouldAntialias(false)
+        context.addPath(shape.path(in: frame, inset: pixel))
+        context.clip()
+
+        context.saveGState()
+        context.addRect(frame)
+        context.addPath(face)
+        context.clip(using: .evenOdd)
+        context.setFillColor(tvSocketRecess)
+        context.fill(frame)
+
+        // Sweep the front contour to the rear in whole pixels. The front masks the hidden walls.
+        for step in 1...projection.steps {
+            let offset = CGFloat(step) * pixel
+            context.addPath(shape.path(in: front.offsetBy(dx: offset, dy: offset)))
+        }
+        context.clip()
+        context.setFillColor(tvRightWall)
+        context.fill(frame)
+        context.setFillColor(tvBottomWall)
+        context.move(to: CGPoint(x: frame.minX, y: front.maxY))
+        context.addLine(to: CGPoint(x: front.maxX, y: front.maxY))
+        context.addLine(to: CGPoint(x: rear.maxX, y: rear.maxY))
+        context.addLine(to: CGPoint(x: frame.maxX, y: frame.maxY))
+        context.addLine(to: CGPoint(x: frame.minX, y: frame.maxY))
+        context.closePath()
+        context.fillPath()
+        context.restoreGState()
+
+        context.setStrokeColor(tvFrontLip)
+        context.setLineWidth(pixel)
+        shape.stroke(front, inset: pixel / 2, in: context)
+    }
+
+    public static let focusEdge = CGColor(srgbRed: 0.81, green: 1, blue: 0.86, alpha: 1)
+    private static let focusPhosphor = CGColor(srgbRed: 0.23, green: 1, blue: 0.39, alpha: 1)
+    private static let focusLight: [CGColor] = [
+        CGColor(srgbRed: 0.94, green: 1, blue: 0.96, alpha: 0.18),
+        CGColor(srgbRed: 0.94, green: 1, blue: 0.96, alpha: 0),
+    ]
+
+    public static func drawFocus(in context: CGContext, frame: CGRect, pixel: CGFloat,
+                                 shape: GameControlShape = .square, reduceFlashes: Bool = false) {
+        guard !frame.isEmpty, pixel > 0 else { return }
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.addPath(shape.path(in: frame, inset: pixel))
+        context.clip()
+        if reduceFlashes {
+            context.setStrokeColor(focusEdge.copy(alpha: 0.55) ?? focusEdge)
+            context.setLineWidth(pixel)
+            shape.stroke(frame, inset: 2 * pixel, in: context)
+            return
+        }
+        context.setBlendMode(.plusLighter)
+        if let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: focusLight as CFArray, locations: [0, 1]) {
+            context.drawLinearGradient(gradient, start: CGPoint(x: frame.midX, y: frame.minY + pixel),
+                end: CGPoint(x: frame.midX, y: frame.minY + frame.height * 0.42), options: [])
+        }
+        context.setLineWidth(pixel)
+        for (inset, alpha) in [(6.0, 0.07), (5.0, 0.15), (4.0, 0.28), (3.0, 0.47)] {
+            context.setStrokeColor(focusPhosphor.copy(alpha: alpha) ?? focusPhosphor)
+            shape.stroke(frame, inset: inset * pixel, in: context)
+        }
+        context.setBlendMode(.normal)
+        context.setStrokeColor(focusEdge)
+        context.setLineWidth(pixel)
+        shape.stroke(frame, inset: 2 * pixel, in: context)
+    }
+
+    /// Light follows a point in the unit square. The relief stays inside the original stone.
+    public static func drawTactileFocus(in context: CGContext, frame: CGRect, lightPosition: CGPoint,
+                                        reduceFlashes: Bool = false, contour: CGPath? = nil) {
+        guard frame.width > 8, frame.height > 8 else { return }
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.clip(to: frame)
+        if let contour {
+            context.addPath(contour)
+            context.clip()
+        }
+        drawTVDepth(in: context, frame: frame, raised: true)
+        context.setLineWidth(1)
+        context.setStrokeColor(focusEdge.copy(alpha: reduceFlashes ? 0.55 : 0.78) ?? focusEdge)
+        context.stroke(frame.insetBy(dx: 1.5, dy: 1.5))
+        if let contour {
+            context.setLineWidth(2)
+            context.addPath(contour)
+            context.strokePath()
+            context.setLineWidth(1)
+        }
+        guard !reduceFlashes else { return }
+
+        context.setFillColor(CGColor(gray: 0, alpha: 0.38))
+        context.fill(CGRect(x: frame.minX + 2, y: frame.maxY - 5, width: frame.width - 4, height: 3))
+        context.setStrokeColor(focusPhosphor.copy(alpha: 0.25) ?? focusPhosphor)
+        context.stroke(frame.insetBy(dx: 2.5, dy: 2.5))
+
+        let x = min(1, max(0, lightPosition.x))
+        let y = min(1, max(0, lightPosition.y))
+        let centre = CGPoint(x: frame.minX + frame.width * (0.15 + 0.7 * x),
+                             y: frame.minY + frame.height * (0.08 + 0.17 * y))
+        let radius = min(frame.width * 0.43, frame.height * 0.64)
+        let light = [focusEdge.copy(alpha: 0.48) ?? focusEdge,
+                     focusPhosphor.copy(alpha: 0.16) ?? focusPhosphor,
+                     focusPhosphor.copy(alpha: 0) ?? focusPhosphor]
+        let top = CGRect(x: frame.minX + 2, y: frame.minY + 2, width: frame.width - 4, height: frame.height * 0.4 - 2)
+        context.clip(to: top)
+        if let reflection = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                                       colors: light as CFArray, locations: [0, 0.46, 1]) {
+            context.drawRadialGradient(reflection, startCenter: centre, startRadius: 0,
+                                       endCenter: centre, endRadius: radius, options: [])
+        }
     }
 
     public static func drawProgress(_ fraction: Double, in context: CGContext, frame: CGRect,

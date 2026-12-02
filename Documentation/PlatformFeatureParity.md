@@ -97,6 +97,25 @@ display acceptance remains open.
 Lemmings 2 and 3 scale their current terrain after applying edits. NeoLemmix
 clips its 2× terrain to the live physics mask.
 
+## Apple TV menus and gameplay hints
+
+Apple TV draws projected stone controls and recessed previews within their
+existing targets. Native focus lights the control rim. Long pages include
+focus stops for reading, and captions wrap at spaces. Settings scrolls beneath
+the category tabs. Browse games and Quick play return to their Home actions.
+
+On iPhone, iPad, Duo and Apple TV, the gameplay status bar offers a question-mark
+button for hints where space permits. Closing a hint returns the player to
+paused planning. Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix
+levels share the hint action. The Apple TV pointer lights one enabled HUD
+control at a time. Reduce Motion and Reduce Flashes keep this effect steady.
+
+Muted offscreen checks cover 240 TV menu renders, 256 mobile and TV HUD
+renders, and 12 Duo hint layouts across the four engines. The checks compare
+focus, disabled states, captions and hit targets. The iOS and tvOS SDK checks
+compile the shared source and the focused UIKit tests. Physical remote and
+touch input, VoiceOver and TV frame pacing remain open.
+
 ## NeoLemmix starter pack
 
 Ultimate Lemmix starts fresh Store installs in IchoTolot’s NeoLemmix

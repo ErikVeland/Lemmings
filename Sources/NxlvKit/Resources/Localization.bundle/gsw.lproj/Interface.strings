@@ -371,6 +371,7 @@
 "Bring {0} more home to match your best." = "Bring no {0} hei, zum dis beschte Resultat z erreiche.";
 "Bronze" = "Bronzemedaille";
 "Browse" = "Stöbere";
+"Browse games" = "Spiil dureluege";
 "Browse levels" = "Spilstufe dürblättere";
 "Builder" = "Bruggebauer";
 "Built {0}" = "{0} baut";
@@ -1665,6 +1666,7 @@
 "Medieval" = "Mittelalter";
 "Medieval Tribe" = "Mittelalter-Stamm";
 "Menu" = "Menü";
+"Menu text size" = "Menüschriftgrössi";
 "Menus & results" = "Menüs und Resultat";
 "Menus always use standard controls: D-pad selects, {0} confirms, {1} returns." = "Menüs bruuched immer d Standardstüürig: s Stüürchruuz wählt uus, {0} bestätigt, {1} gaht zrugg.";
 "Met. " = "Erfüllt. ";
@@ -2191,6 +2193,7 @@
 "Q / Escape" = "Q / Esc";
 "Q AGAIN TO QUIT  *  ESCAPE TO STAY" = "NOMAL Q ZUM BEÄNDE  *  ESC ZUM BLIIBE";
 "Queued" = "I de Warteschlange";
+"Quick play" = "Schnäll spiile";
 "Quit {0}" = "{0} beände";
 "Quit?" = "Beände?";
 "R / B" = "R / B";
@@ -2430,6 +2433,7 @@
 "Room for everyone" = "Platz für alli";
 "Rope aim exceeds the level bounds." = "S Seil ziilt über d Spilstufe use.";
 "Roper" = "Seilwerfer";
+"Routes" = "Spiilwäg";
 "Run complete" = "Rundi abgschlosse";
 "Run could not continue" = "D Rundi hät sich nöd wiiterfüere lah";
 "Run details" = "Versuechsdetails";

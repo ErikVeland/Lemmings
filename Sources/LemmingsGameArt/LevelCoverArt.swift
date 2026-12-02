@@ -67,13 +67,16 @@ public enum LevelCoverArt {
 
     /// Draws the card and its faded reflection into `bounds`.
     public static func draw(in context: CGContext, bounds: CGRect, title: String, artwork: CGImage?,
-                            selected: Bool, typography: GameMenuTypography?, actionTitle: String? = nil) {
+                            selected: Bool, typography: GameMenuTypography?, actionTitle: String? = nil,
+                            focused: Bool = false, television: Bool = false, reduceFlashes: Bool = false) {
         let cover = coverBounds(for: bounds)
         GameDisplayArt.draw(in: context, frame: cover)
+        if television { GameStoneArt.drawTVDepth(in: context, frame: cover, pixel: 2, raised: focused) }
         if selected {
             GameDisplayArt.outline(in: context, frame: cover,
                 color: CGColor(srgbRed: 0.6755, green: 0.8639, blue: 0.2804, alpha: 1), pixel: 2)
         }
+        if focused { GameStoneArt.drawFocus(in: context, frame: cover, pixel: 2, reduceFlashes: reduceFlashes) }
         let content = content(of: cover, focused: selected)
         let frame = artworkFrame(in: content)
         drawArtwork(artwork, in: frame, context: context)
@@ -81,24 +84,29 @@ public enum LevelCoverArt {
             if artwork == nil {
                 let height = GameTextLayout.height(title, width: content.width)
                 if height <= content.height {
-                    GameTextLayout.draw(title, in: content, typography: typography, palette: .green, context: context)
+                    GameTextLayout.draw(title, in: content, typography: typography, palette: .green,
+                                        preservesWords: television, context: context)
                 }
             }
         }
 
         if selected, let actionTitle, let typography {
-            drawAction(actionTitle, in: frame, typography: typography, context: context)
+            drawAction(actionTitle, in: frame, typography: typography, focused: focused,
+                       television: television, reduceFlashes: reduceFlashes, context: context)
         }
 
         drawReflection(in: context, bounds: bounds, cover: cover, frame: frame, artwork: artwork, selected: selected)
     }
 
-    public static func drawAction(_ title: String, in frame: CGRect, typography: GameMenuTypography, context: CGContext) {
+    public static func drawAction(_ title: String, in frame: CGRect, typography: GameMenuTypography,
+                                  focused: Bool = false, television: Bool = false, reduceFlashes: Bool = false,
+                                  context: CGContext) {
         let width = GameTextLayout.width(of: title, font: typography.font(.small)) + 16
         let height = CGFloat(typography.font(.small)?.cellHeight ?? 18) + 8
         guard width + 8 <= frame.width, height + 8 <= frame.height else { return }
         let badge = CGRect(x: floor(frame.maxX - width - 4), y: floor(frame.maxY - height - 4), width: width, height: height)
-        GameStoneArt.draw(in: context, frame: badge, selected: true, pixel: 1)
+        GameStoneArt.draw(in: context, frame: badge, selected: true, pixel: 1,
+                          focused: focused, television: television, reduceFlashes: reduceFlashes)
         GameTextLayout.draw(title, in: badge.insetBy(dx: 5, dy: 2), typography: typography, palette: .green, context: context)
     }
 

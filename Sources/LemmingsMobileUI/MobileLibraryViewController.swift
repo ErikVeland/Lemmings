@@ -880,6 +880,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         menuBackGesture?.isEnabled = !globalNavigation.isHidden
         #endif
         if !globalNavigation.isHidden {
+            #if os(tvOS)
+            let returnsHome = (route == .play || route == .shortGames) && previousRoute == .home
+            globalNavigation.showsHome = !returnsHome
+            #endif
             globalNavigation.showsBack = browserShown || canvas.page.backAction != nil
             globalNavigation.backTitle = browserShown ? L10n.text("Back") : canvas.page.backAction?.title ?? L10n.text("Back")
             let previousBottom = menuRegion.maxY
@@ -1118,21 +1122,22 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         canvas.playerName = hidePlayerName ? nil : playerName(hotSeat?.turn ?? profiles.activeID)
         unfold.stop()
         let subtitle = loading ? L10n.text("Loading...") : notice
+        #if os(tvOS)
+        let television = true
+        #else
+        let television = false
+        #endif
         switch route {
         case .home:
             // With one profile, naming it on Home says nothing new.
             let initials = hotSeat.map { $0.players.map(playerName).joined(separator: " v ") }
                 ?? (profiles.players.count > 1 ? profiles.active.name : "")
             let nextPlayerIndex = hotSeat.flatMap { $0.players.firstIndex(of: $0.turn) }
-            #if os(iOS)
-            let showsAbout = true
-            #else
-            let showsAbout = false
-            #endif
             // Community totals live on Community. Home shows only what the player needs next.
             canvas.page = MobileHomeArt.page(continueAction: homeContinuations().continueAction,
                 hotSeatTurn: hotSeat.map { playerName($0.turn) },
-                initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle, showsAbout: showsAbout)
+                initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle, showsAbout: true,
+                television: television, quickPlayAvailable: catalogue != nil && !loading)
             #if os(iOS)
             if MobileResourceAccess.isStore, let support = supportPurchases.homeAction {
                 canvas.page.footer.append(support)
@@ -1142,7 +1147,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case .play:
             let routes = homeContinuations()
             canvas.page = MobileHomeArt.playPage(journey: routes.journey, resume: routes.resume,
-                families: gameFamilyActions(), collectionsAvailable: catalogue != nil, subtitle: subtitle)
+                families: gameFamilyActions(), collectionsAvailable: catalogue != nil, subtitle: subtitle,
+                television: television)
             canvas.preview = nil
         case .support:
             if MobileResourceAccess.isStore && previousRoute != .about {

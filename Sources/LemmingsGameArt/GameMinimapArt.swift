@@ -34,9 +34,9 @@ public enum GameMinimapArt {
 
     public static func draw(in context: CGContext, bounds: CGRect, image: CGImage?, visible: CGRect, levelSize: CGSize, overlay: Bool = false,
                             thumbnail: GameMinimapThumbnail? = nil, displayBounds: CGRect? = nil, sideBorders: Bool = true,
-                            trailingBorder: Bool = true) {
+                            trailingBorder: Bool = true, television: Bool = false) {
         let bounds = drawingFrame(in: bounds, displayBounds: displayBounds)
-        if overlay { GameDisplayArt.draw(in: context, frame: bounds, sideBorders: sideBorders, trailingBorder: trailingBorder) }
+        if overlay { GameDisplayArt.draw(in: context, frame: bounds, sideBorders: sideBorders, trailingBorder: trailingBorder, television: television) }
         let map = content(in: overlay ? bounds.insetBy(dx: 4, dy: 4) : bounds, levelSize: levelSize)
         guard !map.isEmpty else { return }
         context.saveGState()

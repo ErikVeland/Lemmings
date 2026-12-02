@@ -16,6 +16,7 @@ public enum MobileHUDAction: Hashable, Sendable {
     case stepBackward
     case step
     case menu
+    case hints
 }
 
 /// UIKit and the audit tool draw the same pixels and route the same input rectangles.
@@ -102,7 +103,7 @@ public enum MobileHUDAction: Hashable, Sendable {
         self.panelImage = panelImage; self.typography = typography
         self.pressedPanelImage = pressedPanelImage
         items = Self.targets(layout: layout, snapshot: snapshot, selectedSkill: selectedSkill,
-                             paused: paused, speed: speed, endRunArmed: endRunArmed)
+                             paused: paused, speed: speed, endRunArmed: endRunArmed, readOnly: readOnly)
         let rates = items.filter { if case .releaseRate = $0.action { return true }; return false }
         let rate = layout.portrait?.rateValue.map { value in rates.reduce(value) { $0.union($1.frame) } }
         rateFrame = rate
@@ -159,7 +160,7 @@ public enum MobileHUDAction: Hashable, Sendable {
     }
 
     public static func targets(layout: MobileHUDLayout, snapshot: MobileGameSnapshot, selectedSkill: Int,
-                               paused: Bool, speed: Double, endRunArmed: Bool) -> [Item] {
+                               paused: Bool, speed: Double, endRunArmed: Bool, readOnly: Bool = false) -> [Item] {
         var descriptors: [(MobileHUDAction, Int?, String)] = []
         if let rate = snapshot.releaseRate {
             descriptors.append((.releaseRate(-1), 0, L10n.text("Decrease release rate, currently \(rate)")))
@@ -198,6 +199,10 @@ public enum MobileHUDAction: Hashable, Sendable {
                     ? CGRect(x: layout.speedArrows[0].maxX, y: frame.y,
                              width: layout.speedArrows[1].minX - layout.speedArrows[0].maxX, height: frame.height) : nil
             )
+        }
+        if let frame = layout.hintFrame, !readOnly, !snapshot.isComplete {
+            items.append(Item(action: .hints, frame: frame, sourceCell: nil,
+                              accessibilityLabel: L10n.text("Hints"), speedInputFrame: nil))
         }
         if layout.speedArrows.count == 2 {
             items.append(Item(action: .speedStep(-1), frame: layout.speedArrows[0], sourceCell: nil,
@@ -276,6 +281,7 @@ public enum MobileHUDAction: Hashable, Sendable {
                 for item in items { drawCell(item, context: context) }
             }
         }
+        if layout.television { GameDisplayArt.drawTVRecess(in: context, frame: statusFrame, sideBorders: false) }
         let frames = Self.statusFrames(layout: layout, hasPlayer: playerName != nil && replayLevel == nil, displayBounds: displayBounds)
         if let playerName, let player = frames.player {
             let identity = Self.playerFrames(in: player, name: playerName, portrait: playerPortrait, typography: typography)
@@ -287,7 +293,8 @@ public enum MobileHUDAction: Hashable, Sendable {
         }
         if let replayLevel {
             let parts = Self.replayStatusFrames(in: frames.counters)
-            MobileReplayTitleArt.draw(level: replayLevel, in: parts.title, typography: typography, context: context)
+            MobileReplayTitleArt.draw(level: replayLevel, in: parts.title, typography: typography,
+                                      television: layout.television, context: context)
             drawStatus(in: parts.counters, context: context)
         } else { drawStatus(in: frames.counters, context: context) }
     }
@@ -320,7 +327,7 @@ public enum MobileHUDAction: Hashable, Sendable {
                 drawGlyphButton(item, context: context, pixel: panel.bevel)
             case .speed:
                 drawSpeed(item.frame, bevel: panel.bevel, context: context)
-            case .rewind, .stepBackward, .step, .menu:
+            case .rewind, .stepBackward, .step, .menu, .hints:
                 drawIconButton(item, context: context)
             case .speedStep, .speedTier, .speedPicker:
                 break
@@ -356,7 +363,7 @@ public enum MobileHUDAction: Hashable, Sendable {
                  .endRun where endRunArmed || snapshot.isEndingRun == true,
                  .speed where speed > 1:
                 drawPressedPanelCell(item, panel: panel, context: context)
-            case .rewind, .stepBackward, .step, .menu:
+            case .rewind, .stepBackward, .step, .menu, .hints:
                 drawIconButton(item, context: context)
             default:
                 break
@@ -539,29 +546,40 @@ public enum MobileHUDAction: Hashable, Sendable {
 
     // MARK: - Compact cells
 
-    private func drawCell(_ item: Item, context: CGContext) {
+    public func controlContour(for item: Item) -> CGPath? {
         let frame = item.frame
-        context.saveGState()
-        defer { context.restoreGState() }
-        let contour: CGPath?
         if layout.portrait != nil {
             let group = item.action == .menu ? headerSurface ?? controlGroup(containing: frame) : controlGroup(containing: frame)
             let corners = cornerFlags(for: group)
-            contour = GameControlGroupArt.path(in: group, bottomLeft: corners.left, bottomRight: corners.right, screenEdges: duoCorners, topLeft: duoCorners && item.action == .menu, topRight: duoCorners && item.action == .menu, screenRadius: screenRadius, cornerRadii: bitmapCorners)
-        } else if shape == .rounded {
-            contour = shape.path(in: frame, inset: 1)
-        } else { contour = nil }
+            return GameControlGroupArt.path(in: group, bottomLeft: corners.left, bottomRight: corners.right,
+                screenEdges: duoCorners, topLeft: duoCorners && item.action == .menu, topRight: duoCorners && item.action == .menu,
+                screenRadius: screenRadius, cornerRadii: bitmapCorners)
+        }
+        return shape == .rounded ? shape.path(in: frame, inset: 1) : nil
+    }
+
+    private func drawCell(_ item: Item, context: CGContext) {
+        let frame = item.frame
+        let selected: Bool = switch item.action {
+        case let .skill(index): index == selectedSkill
+        case .pause: paused
+        case .endRun: snapshot.isEndingRun || endRunArmed
+        case .speed: speed > 1
+        case let .speedTier(tier): speed == tier
+        default: false
+        }
+        context.saveGState()
+        defer {
+            if layout.television && !selected {
+                GameStoneArt.drawTVDepth(in: context, frame: frame.intersection(item.inputFrame), shape: shape)
+            }
+            context.restoreGState()
+        }
+        let contour = controlContour(for: item)
         if let contour {
             context.addPath(contour)
             context.clip()
         }
-        let selected: Bool
-        if case let .skill(index) = item.action { selected = index == selectedSkill }
-        else if item.action == .pause { selected = paused }
-        else if item.action == .endRun { selected = snapshot.isEndingRun == true }
-        else if item.action == .speed { selected = speed > 1 }
-        else { selected = false }
-
         switch item.action {
         case .releaseRate:
             let socket = layout.portrait != nil ? frame : CGRect(x: frame.minX, y: frame.minY + 18, width: frame.width, height: frame.height - 18)
@@ -609,7 +627,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             drawGlyphButton(item, context: context, pixel: 1)
         case .speed:
             drawSpeed(frame, bevel: 1, context: context)
-        case .menu, .rewind, .stepBackward, .step:
+        case .menu, .rewind, .stepBackward, .step, .hints:
             drawIconButton(item, context: context)
         case .speedPicker:
             drawSpeedTierSocket(frame, selected: false, context: context)
@@ -621,11 +639,10 @@ public enum MobileHUDAction: Hashable, Sendable {
                 context.fill(CGRect(x: floor(frame.midX) - half, y: top + CGFloat(row), width: 2 * half + 1, height: 1))
             }
         case let .speedTier(tier):
-            let chosen = speed == tier
-            drawSpeedTierSocket(frame, selected: chosen, context: context)
+            drawSpeedTierSocket(frame, selected: selected, context: context)
             SpeedPanelArt.drawMultiplier(Self.speedLabel(tier), in: frame.insetBy(dx: 3, dy: 6),
                 interface: typography?.interface, context: context)
-            if chosen {
+            if selected {
                 context.setFillColor(CGColor(gray: 1, alpha: 1))
                 let top = duoCorners ? min(frame.maxY - 5, floor(frame.midY) + 16) : frame.maxY - 5
                 context.fill(CGRect(x: frame.midX - 8, y: top, width: 16, height: 2))
@@ -670,13 +687,18 @@ public enum MobileHUDAction: Hashable, Sendable {
                 GameStoneArt.draw(in: context, frame: item.frame, selected: false, pixel: 1, shape: shape)
             }
         } else {
-            let face: GamePlayButtonArt.Face = item.action == .rewind ? .rewind
-                : item.action == .stepBackward ? .stepBackward : .stepForward
+            let face: GamePlayButtonArt.Face = switch item.action {
+            case .hints: .hints
+            case .rewind: .rewind
+            case .stepBackward: .stepBackward
+            default: .stepForward
+            }
             drawStoneSocket(item.frame, selected: false, pixel: 1, face: face, context: context)
         }
         let glyph: PanelGlyphArt
         switch item.action {
         case .menu: glyph = .mobileMenu
+        case .hints: glyph = .hints
         case .rewind: glyph = .rewind
         case .stepBackward: glyph = .stepBackward
         default: glyph = .stepForward
@@ -911,7 +933,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             let navigationCount = (layout.supportsRewind ? 3 : 1) + (layout.showsMenuButton ? 1 : 0)
             if let navigation = layout.interface.controlFrames.suffix(navigationCount).first,
                navigation.minY < frame.maxY, navigation.maxY > frame.minY {
-                frame.size.width = max(0, navigation.minX - frame.minX - 4)
+                frame.size.width = max(0, min(frame.width, navigation.minX - frame.minX - 4))
             }
         }
         let banks = layout.statusBanks.map { bank -> CGRect in
@@ -924,7 +946,8 @@ public enum MobileHUDAction: Hashable, Sendable {
             return (player, trailing)
         }
         guard hasPlayer else { return (nil, frame) }
-        let playerWidth = min(200, max(90, floor(frame.width * 0.28)))
+        let minimumPlayerWidth: CGFloat = layout.hintFrame == nil ? 90 : 72
+        let playerWidth = min(200, max(minimumPlayerWidth, floor(frame.width * 0.28)))
         return (CGRect(x: frame.minX, y: frame.minY, width: playerWidth, height: frame.height),
                 CGRect(x: frame.minX + playerWidth + 8, y: frame.minY,
                        width: max(0, frame.width - playerWidth - 8), height: frame.height))

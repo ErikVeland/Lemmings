@@ -371,6 +371,7 @@
 "Bring {0} more home to match your best." = "உங்கள் சிறந்த பொருத்தமாக {0} மேலும் வீட்டிற்கு கொண்டு.";
 "Bronze" = "வெண்கலம்";
 "Browse" = "உலாவு";
+"Browse games" = "விளையாட்டுகளை உலாவு";
 "Browse levels" = "நிலைகளை உலவு";
 "Builder" = "படிக்கட்டு அமைப்பவர்";
 "Built {0}" = "அமைத்தது {0}";
@@ -1665,6 +1666,7 @@
 "Medieval" = "இடைக்காலம்";
 "Medieval Tribe" = "இடைக்காலக் குலம்";
 "Menu" = "பட்டி";
+"Menu text size" = "பட்டி உரை அளவு";
 "Menus & results" = "பட்டிகளும் முடிவுகளும்";
 "Menus always use standard controls: D-pad selects, {0} confirms, {1} returns." = "மெனுக்கள் எப்போதும் நிலையான கட்டுப்பாடுகளைப் பயன்படுத்துகின்றன: D-pad தேர்ந்தெடுக்கிறது, {0} உறுதிப்படுத்துகிறது, {1} திரும்புகிறது.";
 "Met. " = "நிறைவேறியது. ";
@@ -2191,6 +2193,7 @@
 "Q / Escape" = "Q / Escape";
 "Q AGAIN TO QUIT  *  ESCAPE TO STAY" = "வெளியேற Q-ஐ மீண்டும் அழுத்தவும்  *  தொடர Esc-ஐ அழுத்தவும்";
 "Queued" = "வரிசையில் உள்ளது";
+"Quick play" = "விரைவு ஆட்டம்";
 "Quit {0}" = "{0} இலிருந்து வெளியேறு";
 "Quit?" = "வெளியேறவா?";
 "R / B" = "R / B";
@@ -2430,6 +2433,7 @@
 "Room for everyone" = "அனைவருக்கும் இடம்";
 "Rope aim exceeds the level bounds." = "கயிறு இலக்கு நிலை வரம்புகளை மீறுகிறது.";
 "Roper" = "கயிறு வீசுபவர்";
+"Routes" = "வழிகள்";
 "Run complete" = "ஆட்டம் முடிந்தது";
 "Run could not continue" = "ஆட்டத்தைத் தொடர முடியவில்லை";
 "Run details" = "ஆட்ட விவரங்கள்";

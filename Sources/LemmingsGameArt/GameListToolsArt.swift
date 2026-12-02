@@ -1,7 +1,7 @@
 import CoreGraphics
 import NxlvKit
 
-/// List tools use a fixed band. Search is a flat input well, distinct from destination buttons.
+/// List tools use a fixed band. Search sits inside a recessed well.
 public enum GameListToolsArt {
     public static func layout(width: CGFloat, actions: [GameFrontEnd.Action], scale: CGFloat = 1) -> GameFrontEnd.Layout {
         let inset: CGFloat = 6, gap: CGFloat = 8
@@ -59,17 +59,31 @@ public enum GameListToolsArt {
     }
 
     public static func draw(_ layout: GameFrontEnd.Layout, typography: GameMenuTypography?,
-                            highlighted: String? = nil, scale: CGFloat = 1, shape: GameControlShape = .square, in context: CGContext) {
+                            highlighted: String? = nil, scale: CGFloat = 1, shape: GameControlShape = .square,
+                            fullButtonFocus: Bool = false, reduceFlashes: Bool = false, in context: CGContext) {
         context.setFillColor(CGColor(gray: 0, alpha: 1))
         context.fill(CGRect(origin: .zero, size: layout.size))
         for target in layout.targets {
             let frame = target.frame
+            let focused = target.action.enabled && target.action.id == highlighted
+            let showsStone = fullButtonFocus && target.action.id != "search"
+            if showsStone {
+                GameStoneArt.draw(in: context, frame: frame, selected: false, pixel: scale,
+                                  shape: shape, focused: focused, television: true, reduceFlashes: reduceFlashes)
+            }
             if target.action.id == "search" {
                 context.setFillColor(CGColor(gray: 0.045, alpha: 1))
                 shape.fill(frame, in: context)
                 context.setStrokeColor(CGColor(gray: highlighted == "search" ? 1 : 0.48, alpha: 1))
                 context.setLineWidth(1)
                 shape.stroke(frame, inset: 0.5, in: context)
+                if fullButtonFocus {
+                    GameStoneArt.drawTVDepth(in: context, frame: frame, pixel: scale, shape: shape)
+                    if focused {
+                        GameStoneArt.drawFocus(in: context, frame: frame, pixel: scale,
+                                               shape: shape, reduceFlashes: reduceFlashes)
+                    }
+                }
                 let p = scale
                 let origin = CGPoint(x: frame.minX + 12, y: frame.midY - 8 * p)
                 context.setStrokeColor(CGColor(srgbRed: 0.35, green: 0.7, blue: 1, alpha: 1))
@@ -94,18 +108,21 @@ public enum GameListToolsArt {
                 context.addLine(to: CGPoint(x: box.minX, y: box.maxY))
                 context.strokePath()
             } else {
-                context.setFillColor(CGColor(gray: 0.025, alpha: 1))
-                shape.fill(frame, in: context)
-                context.setStrokeColor(CGColor(gray: 0.35, alpha: target.action.enabled ? 1 : 0.45))
-                context.setLineWidth(1)
-                shape.stroke(frame, inset: 0.5, in: context)
+                if !showsStone {
+                    context.setFillColor(CGColor(gray: 0.025, alpha: 1))
+                    shape.fill(frame, in: context)
+                    context.setStrokeColor(CGColor(gray: 0.35, alpha: target.action.enabled ? 1 : 0.45))
+                    context.setLineWidth(1)
+                    shape.stroke(frame, inset: 0.5, in: context)
+                }
                 context.saveGState()
                 context.setAlpha(target.action.enabled ? 1 : 0.45)
                 context.translateBy(x: frame.minX + 12, y: frame.minY + 6)
                 context.scaleBy(x: scale, y: scale)
                 let box = CGRect(x: 0, y: 0, width: (frame.width - 24) / scale, height: (frame.height - 12) / scale)
                 if let typography {
-                    GameTextLayout.draw(target.action.title, in: box, typography: typography, context: context)
+                    GameTextLayout.draw(target.action.title, in: box, typography: typography,
+                                        preservesWords: fullButtonFocus, context: context)
                 } else {
                     GamePixelTypography.draw(target.action.title, in: box, context: context, typography: nil, maximumScale: 1)
                 }
@@ -114,7 +131,7 @@ public enum GameListToolsArt {
                     context.setFillColor(CGColor(srgbRed: 0.48, green: 0.8, blue: 0.24, alpha: 1))
                     context.fill(CGRect(x: frame.minX + 8, y: frame.maxY - 5, width: frame.width - 16, height: 3))
                 }
-                if target.action.id == highlighted {
+                if focused && !fullButtonFocus {
                     context.setStrokeColor(CGColor(gray: 1, alpha: 1))
                     context.setLineWidth(2)
                     shape.stroke(frame, inset: 3, in: context)

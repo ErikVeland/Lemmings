@@ -38,14 +38,24 @@ VoiceOver and first-launch delivery still require a device check.
 ## Presentation and input
 
 The app uses the shared bitmap fonts, portraits, stone controls, native game
-renderers, HUD, pause overview and result pages. Native UIKit focus supplies a
-white outline over the exact bitmap action targets. Standard, Large and Extra
-Large menu sizes use 2x, 3x and 4x whole-pixel scales. Long pages scroll. Pause
-keeps Resume pinned. Transfer pages also scroll so Back remains reachable.
+renderers, HUD, pause overview and result pages. TV shows shallow sidewalls on
+stone buttons and recessed previews. Native focus lights the button rim and
+moves a reflection across the face. Selection keeps its own underline. The
+artwork and input targets use the same bounds. Reduce Motion holds the
+reflection still. Reduce Flashes uses a softer rim.
 
-Menus use native TV focus. Carousel left/right selects a level and Select opens
-it. Back returns through the shared navigation. The system keyboard supplies
-search, player names, playlist names and cloud linking codes.
+Home offers Browse games and Quick play beside the active route. Back returns
+to the opening action. Left and Right select a level in the carousel. Select
+opens the focused level. Longer pages let the player move focus through text
+and actions in the same scroll view. Settings keeps its category tabs and Back
+available while the list scrolls. Pause keeps Resume pinned. The system
+keyboard handles search, player names, playlist names and cloud linking codes.
+
+During play, the pointer lights one enabled HUD control at a time. Use the
+question-mark button to open a hint. Close it to return to paused planning.
+Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix levels share this path.
+The renderer uses one control-sized overlay and keeps the TV effects budget.
+Physical Siri Remote, gamepad and VoiceOver checks remain open.
 
 Gameplay has no on-screen hamburger or Menu button on TV. Siri Remote Back and
 controller Options/Menu open the pause menu. The shared HUD omits both the bitmap

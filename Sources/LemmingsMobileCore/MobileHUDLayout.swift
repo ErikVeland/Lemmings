@@ -76,7 +76,7 @@ public struct MobileHUDLayout: Equatable, Sendable {
         MobileDisplayRegions.freeFrames(in: interface.statusFrame, avoiding: reservedRegions)
             .sorted { $0.minX < $1.minX }
     }
-    public let interface: MobileInterfaceLayout
+    public private(set) var interface: MobileInterfaceLayout
     public let panel: MobilePanelMetrics?
     /// Whole-number scale of the panel art inside the touch grid used on narrow screens. Zero beside a panel.
     public let compactScale: CGFloat
@@ -90,10 +90,32 @@ public struct MobileHUDLayout: Equatable, Sendable {
     public let isDiorama: Bool
     public private(set) var showsMenuButton = true
     public private(set) var television = false
+    public private(set) var hintFrame: CGRect?
 
     public static let panelWidth: CGFloat = 320
     public static let panelHeight: CGFloat = 40
     public static let rowHeight: CGFloat = 44
+
+    public func addingHintButton() -> Self {
+        guard canPlay, hintFrame == nil else { return self }
+        let status = interface.statusFrame
+        let width = television ? 64.0 : Self.rowHeight
+        let occupied = reservedRegions + interface.controlFrames.filter { $0.intersects(status) }
+            .map { MobileReservedRegion(kind: .occlusion, frame: $0) }
+        guard let bank = MobileDisplayRegions.freeFrames(in: status, avoiding: occupied)
+            .filter({ $0.width >= width && $0.height >= Self.rowHeight })
+            .max(by: { $0.maxX < $1.maxX }) else { return self }
+        let frame = CGRect(x: bank.maxX - width, y: bank.minY + floor((bank.height - Self.rowHeight) / 2),
+                           width: width, height: Self.rowHeight)
+        let counters = MobileRect(x: status.x, y: status.y, width: max(0, frame.minX - status.minX - 4),
+                                  height: status.height)
+        var layout = self
+        layout.interface = MobileInterfaceLayout(orientation: interface.orientation, safeFrame: interface.safeFrame,
+            playfieldFrame: interface.playfieldFrame, statusFrame: counters, controlsFrame: interface.controlsFrame,
+            controlFrames: interface.controlFrames, controlsPlacement: interface.controlsPlacement)
+        layout.hintFrame = frame
+        return layout
+    }
 
     public static func make(container: MobileSize, safeArea: MobileInsets, hasRate: Bool, skillCount: Int,
                             reservedRegions: [MobileReservedRegion] = [], supportsRewind: Bool = false,

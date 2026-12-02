@@ -47,7 +47,7 @@ public enum MobileSettingsArt {
                             displayAvailable: Bool = false, inGame: Bool = false,
                             language: InterfaceLanguage = .system, respectMuteAvailable: Bool = true,
                             foldable: Bool = false, calendarDenied: Bool = false,
-                            ghostsVisible: Bool? = nil) -> GameFrontEnd.Page {
+                            ghostsVisible: Bool? = nil, television: Bool = false) -> GameFrontEnd.Page {
         let c = settings.classic
         typealias Action = GameFrontEnd.Action
         func toggle(_ id: String, _ title: String, _ selected: Bool, enabled: Bool = true) -> Action {
@@ -112,7 +112,7 @@ public enum MobileSettingsArt {
                 rows.insert(toggle("respectMute", L10n.text("Respect Mute Setting"), settings.respectMuteSetting), at: 0)
             }
         case .accessibility:
-            rows = [choice("uiSize", L10n.text("UI size"), c.interfaceSize.title),
+            rows = [choice("uiSize", television ? L10n.text("Menu text size") : L10n.text("UI size"), c.interfaceSize.title),
                     toggle("songInfo", L10n.text("Show song info"), c.showSongInfo),
                     toggle("staticHome", L10n.text("Static home screen"), c.staticHomeScreen),
                     toggle("motion", L10n.text("Reduce motion"), c.reduceMotion),
@@ -129,6 +129,10 @@ public enum MobileSettingsArt {
             rows = [toggle("telemetry", L10n.text("Share counts and records"), sharing, enabled: sharingAvailable),
                     .init("familiarNames", L10n.text("Familiar names")),
                     .init("cloudSaves", L10n.text("Cloud saves"))]
+        }
+        if television, group == .accessibility, let flashes = rows.firstIndex(where: { $0.id == "setting.flashes" }) {
+            let action = rows.remove(at: flashes)
+            rows.insert(action, at: 1)
         }
         // Hot Seat ghosts belong to the Hot Seat page. During a Hot Seat level, in-game Settings is the point of use.
         if group == .gameplay, let ghostsVisible,
@@ -178,7 +182,7 @@ public enum MobileSettingsArt {
         return page
     }
 
-    private static func buttonTitle(_ button: ControllerBindings.Button, television: Bool = false) -> String {
+    public static func buttonTitle(_ button: ControllerBindings.Button, television: Bool = false) -> String {
         if television {
             switch button {
             case .a: return L10n.text("Cross / A")

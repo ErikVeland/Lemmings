@@ -371,6 +371,7 @@
 "Bring {0} more home to match your best." = "Red nog {0} lemmings om je beste resultaat te evenaren.";
 "Bronze" = "Brons";
 "Browse" = "Bladeren";
+"Browse games" = "Spellen bekijken";
 "Browse levels" = "Levels doorzoeken";
 "Builder" = "Bouwer";
 "Built {0}" = "Gebouwd: {0}";
@@ -1665,6 +1666,7 @@
 "Medieval" = "Middeleeuws";
 "Medieval Tribe" = "Middeleeuwse stam";
 "Menu" = "Menu";
+"Menu text size" = "Menutekstgrootte";
 "Menus & results" = "Menu’s en resultaten";
 "Menus always use standard controls: D-pad selects, {0} confirms, {1} returns." = "Menu's gebruiken altijd de standaardbediening: D-pad selecteert, {0} bevestigt, {1} gaat terug.";
 "Met. " = "Behaald. ";
@@ -2191,6 +2193,7 @@
 "Q / Escape" = "Q / Escape";
 "Q AGAIN TO QUIT  *  ESCAPE TO STAY" = "Q NOGMAALS OM AF TE SLUITEN  *  ESC OM TE BLIJVEN";
 "Queued" = "In wachtrij";
+"Quick play" = "Snel spelen";
 "Quit {0}" = "{0} afsluiten";
 "Quit?" = "Afsluiten?";
 "R / B" = "R / B";
@@ -2430,6 +2433,7 @@
 "Room for everyone" = "Ruimte voor iedereen";
 "Rope aim exceeds the level bounds." = "Het touwrichtpunt valt buiten de levelgrenzen.";
 "Roper" = "Touwschieter";
+"Routes" = "Routes spelen";
 "Run complete" = "Poging voltooid";
 "Run could not continue" = "De poging kon niet worden voortgezet";
 "Run details" = "Pogingsgegevens";
