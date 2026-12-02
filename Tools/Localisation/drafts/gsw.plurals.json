@@ -1,8 +1,4 @@
 {
-  "count.commands": {
-    "one": "%ld Befehl • Chürzel gälted im aazeigte Bereich. Esc macht d Aaleitig zue.",
-    "other": "%ld Befähl • Chürzel gälted im aazeigte Bereich. Esc macht d Aaleitig zue."
-  },
   "count.lemmings": {
     "one": "%ld Lemming",
     "other": "%ld Lemminge"

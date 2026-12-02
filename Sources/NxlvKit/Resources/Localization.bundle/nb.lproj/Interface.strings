@@ -618,7 +618,6 @@
 "Colour depth" = "Fargedybde";
 "Combine: {0}" = "Kombiner: {0}";
 "Come back to these" = "Kom tilbake til disse";
-"Command" = "Kommando";
 "Command category" = "Kommandokategori";
 "Command+Z: Step back" = "Command+Z: Gå ett trinn tilbake";
 "Commander of Co-ordination" = "Koordineringssjef";
@@ -875,7 +874,6 @@
 "Entrance IDs must be unique." = "Inngangs-ID-er må være unike.";
 "Entrance {0} is outside the simulation terrain." = "Inngang {0} er utenfor simuleringsterrenget.";
 "Epicurus valued freedom from pain and anxiety. Simple pleasures, friendship and moderation support a good life." = "Epikur satte pris på frihet fra smerte og uro. Enkle gleder, vennskap og måtehold bidrar til et godt liv.";
-"Esc  •  Save and return to the main menu     Space  •  Pause     F  •  Fast-forward\n{0}" = "Esc  •  Lagre og gå tilbake til hovedmenyen     Mellomrom  •  Pause     F  •  Spol fram\n{0}";
 "Escape / Q: Library" = "Escape / Q: Bibliotek";
 "Estimate" = "Anslag";
 "Estimate from resources and object structure; no validated solution." = "Anslag ut fra ressurser og objektstruktur; ingen validert løsning.";
@@ -975,8 +973,6 @@
 "File" = "Fil";
 "Filler" = "Fyller";
 "Find a better way" = "Finn en bedre måte";
-"Find a command by key, action or category." = "Søk etter en kommando med tast, handling eller kategori.";
-"Find a key or command, e.g. rewind, Shift, builder" = "Søk etter en tast eller kommando, for eksempel spole tilbake, Skift eller bygger";
 "Find sequel packs" = "Finn pakker til oppfølgerne";
 "Finds the view reliable." = "Synes utsikten er til å stole på.";
 "Finds this knowledge quietly sustaining." = "Finner en stille trøst i å vite dette.";
@@ -1374,7 +1370,6 @@
 "Keyboard commands" = "Tastaturkommandoer";
 "Keyboard commands…" = "Tastaturkommandoer…";
 "Keyboard overlay. The level is paused. Escape closes the overlay." = "Tastaturoverlegg. Brettet er satt på pause. Escape lukker overlegget.";
-"Keys" = "Taster";
 "Knitted a scarf for someone taller." = "Strikket et skjerf til noen som var høyere.";
 "Knows when the bakery opens." = "Vet når bakeriet åpner.";
 "Knows whose it was." = "Vet hvem det tilhørte.";
@@ -1697,7 +1692,6 @@
 "Modern Sound" = "Moderne lyd";
 "Modern keyboard controls" = "Moderne tastaturkontroller";
 "Modern open level format (.nxlv) and custom style pack support." = "Støtte for det moderne, åpne brettformatet (.nxlv) og egendefinerte stilpakker.";
-"Modern shortcuts are off. Use number keys for skills; enable modern controls in Settings." = "Moderne snarveier er av. Bruk talltastene for ferdigheter, eller slå på moderne kontroller i Innstillinger.";
 "Modifier for extra actions" = "Tilleggstast for ekstra handlinger";
 "Monitor" = "Skjerm";
 "Monochrome" = "Monokrom";
@@ -1884,7 +1878,6 @@
 "Nuke active." = "Sprenging aktiv.";
 "Nuke; press again to undo" = "Spreng alle; trykk igjen for å angre";
 "Nukes" = "Sprenginger";
-"Number keys select skills by position. Letter bindings follow the current level." = "Talltastene velger ferdigheter etter plassering. Bokstavtastene følger gjeldende brett.";
 "Number keys select skills.\nModern letter and focus shortcuts are off." = "Talltastene velger ferdigheter.\nModerne snarveier for bokstaver og fokus er av.";
 "OCS / ECS 32-Color 3-Plane / 4-Plane" = "OCS / ECS 32 farger, 3 plan / 4 plan";
 "OF A GREAT DARKNESS SOON TO ENGULF US" = "OM ET STORT MØRKE SOM SNART VIL OPPSLUKE OSS";
@@ -3482,7 +3475,6 @@
 "What's new in {0}" = "Dette er nytt i {0}";
 "When lemmings overlap, favour an eligible lemming still approaching rather than one that has turned away." = "Når lemminger overlapper, prioriter en tilgjengelig lemming som fortsatt nærmer seg, framfor en som har snudd.";
 "When the Tribes settled in these lands" = "Da stammene bosatte seg i disse landene";
-"Where" = "Hvor";
 "While holding, drag a second finger to pan. Lift the first finger to assign." = "Dra med en annen finger mens du holder, for å flytte visningen. Løft den første fingeren for å tildele.";
 "Who did some graphic stuff." = "Som laget litt grafikk.";
 "Who saved us once before" = "Som reddet oss en gang før";

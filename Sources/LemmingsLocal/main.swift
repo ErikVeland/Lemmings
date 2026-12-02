@@ -2248,6 +2248,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       self.advancePhase()
     }
     panel.onButton = { [weak self] button in self?.handle(button) }
+    panel.onRateLimit = { [weak self] maximum in self?.setGameplayRateLimit(maximum: maximum) }
     panel.timeline.speedState = { [weak self] in self?.speedControl.state }
     panel.timeline.canChooseSpeed = { [weak self] in
         guard let self else { return false }
@@ -5409,11 +5410,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
     do {
       let store = try playlistStore()
       let previous = store.activeRun
-      if previous?.source == .easyPuzzles, store.activeRunHotSeatID == seat {
+      if let previous, previous.source == .easyPuzzles, !EasyPuzzleCatalogue.isJourneyBreak(previous),
+         store.activeRunHotSeatID == seat {
         startActiveSequence()
         return
       }
-      if let saved = store.savedRuns.first(where: { $0.hotSeatID == seat && $0.run.source == .easyPuzzles }) {
+      if let saved = store.savedRuns.first(where: {
+        $0.hotSeatID == seat && $0.run.source == .easyPuzzles && !EasyPuzzleCatalogue.isJourneyBreak($0.run)
+      }) {
         try saveBeforeSessionChange()
         try store.resumeRun(id: saved.run.id)
         prepareLibrary(preservingMusic: false, resumeMusic: false)
@@ -5463,6 +5467,98 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
   }
 
+  private func startJourneyBreak(runID: UUID, level: LevelCatalogueIdentity) {
+    guard isLearningJourneyActive, let store = sequencePlaylistStore, let journey = store.activeRun,
+          journey.id == runID, journey.currentEntry.identity == level else { return }
+    guard let sourceWindow = nativeL2Window?.window ?? nativeL3Window?.window ?? window,
+          let sourcePage = GameScreen.shared.controllerPage(in: sourceWindow) else { return }
+    let seat = ArcadeStore.shared.hotSeatID
+    let fanArchives = levelBrowserFanPacks
+    let fan = EasyPuzzleCatalogue.journeyBreakPuzzles.filter { fanArchives[$0.entry.identity.packID] != nil }
+    let excluded = journeyBreakExclusions(for: fan.map(\.entry), current: level, store: store)
+    let neo = levelBrowserRoutes.compactMap { identity, route -> (LevelPlaylistEntry, URL, URL)? in
+      guard case let .neolemmix(source, _, _, _, _, styles?) = route,
+            let entry = try? playlistEntry(for: identity) else { return nil }
+      return (entry, source.url, styles)
+    }
+    let current = journey.currentEntry
+    let lessonBook = LearningJourneyLibrary.journey
+    let fallback = (nativeL2Window?.journeyBreakMetadata ?? nativeL3Window?.journeyBreakMetadata)
+      ?? artworkLevel.map { DifficultyLibrary.metadata($0, rank: nil) }
+    let seed = UInt64.random(in: UInt64.min...UInt64.max)
+    cancelPlaylistFanLoading()
+    let loading = GameScreen.shared.beginLoading(owner: sourceWindow)
+    playlistFanLoadTask = Task { [weak self] in
+      let worker = Task.detached(priority: .utility) {
+        let key = DifficultyCacheKey(identity: current.identity, levelRevision: current.sourceRevision)
+        let score = EasyPuzzleCatalogue.journeyBreakScore(for: current, in: lessonBook)
+          ?? fallback.map { DifficultyScorer.analyse(key: key, metadata: $0).overallScore }
+        guard let score else { return [LevelPlaylistEntry]() }
+        let puzzles = fan + neo.compactMap { EasyPuzzleCatalogue.neoLemmixPuzzle(entry: $0.0, file: $0.1) }
+        let sources = Dictionary(uniqueKeysWithValues: neo.map { ($0.0.identity, ($0.1, $0.2)) })
+        let ranked = EasyPuzzleCatalogue.journeyBreakQueue(from: puzzles, currentScore: score,
+          excluding: excluded, seed: seed, limit: puzzles.count)
+        var revisions: [String: String] = [:]
+        return Array(ranked.lazy.filter { entry in
+          guard !Task.isCancelled else { return false }
+          if let (file, styles) = sources[entry.identity] {
+            return EasyPuzzleCatalogue.canOpenNeoLemmixPuzzle(file: file, styles: styles)
+          }
+          let pack = entry.identity.packID
+          if let known = revisions[pack] { return known == entry.sourceRevision }
+          let revision = fanArchives[pack].flatMap { FanLevelLibrary.archiveFingerprint($0) } ?? ""
+          revisions[pack] = revision
+          return revision == entry.sourceRevision
+        }.prefix(16))
+      }
+      let shortlist = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
+      GameScreen.shared.endLoading(loading)
+      guard let self, !Task.isCancelled else { return }
+      self.playlistFanLoadTask = nil
+      guard self.sequenceRunMatches(runID, identity: level),
+            GameScreen.shared.controllerPage(in: sourceWindow) === sourcePage else { return }
+      self.ensureFanPacksResolved(for: shortlist, title: EasyPuzzleCatalogue.title) { [weak self] failures in
+        guard let self, self.sequenceRunMatches(runID, identity: level),
+              GameScreen.shared.controllerPage(in: sourceWindow) === sourcePage else { return }
+        let latest = self.journeyBreakExclusions(for: shortlist, current: level, store: store)
+        let available = shortlist.filter { entry in
+          !latest.contains(entry.identity) && !failures.contains(entry.identity.packID)
+            && self.playlistResolution(for: entry).canStart
+        }
+        guard !available.isEmpty else {
+          GameScreen.shared.message(L10n.text("No new easy puzzles"), detail: L10n.text("Choose another game or resume your journey."))
+          return
+        }
+        do {
+          let run = try EasyPuzzleCatalogue.run(entries: available, journeyBreak: true)
+          try self.saveBeforeSessionChange()
+          try store.startRun(run, hotSeatID: seat)
+          self.prepareLibrary(preservingMusic: false, resumeMusic: false)
+          self.sequencePlaylistStore = store
+          self.startActiveSequence()
+        } catch {
+          GameScreen.shared.message(L10n.text("Easy puzzles unavailable"), detail: error.localizedDescription)
+        }
+      }
+    }
+  }
+
+  private func journeyBreakExclusions(for entries: [LevelPlaylistEntry], current: LevelCatalogueIdentity,
+                                      store: LevelPlaylistStore) -> Set<LevelCatalogueIdentity> {
+    let arcade = ArcadeStore.shared
+    let owner = arcade.records.activeProfileID, seat = arcade.hotSeatID
+    let players = Set(arcade.sessionProfiles.map(\.id)).union([owner])
+    let recent = players.flatMap { (try? LevelCollections.store(profileID: $0).recentlyPlayed) ?? [] }
+    return EasyPuzzleCatalogue.journeyBreakExclusions(from: entries, current: current, profileID: owner,
+      sessionID: seat, players: players, records: arcade.records, recentlyPlayed: recent)
+      .union(store.learningProgress(hotSeatID: seat).completed)
+  }
+
+  private func easyPuzzleExclusions(for run: LevelSequenceRun, store: LevelPlaylistStore) -> Set<LevelCatalogueIdentity> {
+    guard EasyPuzzleCatalogue.isJourneyBreak(run) else { return [] }
+    return journeyBreakExclusions(for: run.entries, current: run.currentEntry.identity, store: store)
+  }
+
   private func presentEasyPuzzlePause() {
     let page = GamePauseMenu.page(title: sequencePlaylistStore?.activeRun?.currentEntry.levelNameSnapshot ?? "",
       resume: { [weak self] in self?.togglePause() },
@@ -5479,7 +5575,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     do {
       try EasyPuzzleCatalogue.rememberSwap(run.currentEntry, profileID: ArcadeStore.shared.records.activeProfileID,
         sessionID: store.activeRunHotSeatID)
-      if try store.advanceActiveRun() { startActiveSequence() }
+      if try store.advanceActiveRun(excluding: easyPuzzleExclusions(for: run, store: store)) { startActiveSequence() }
       else { try finishEasyPuzzles(store) }
     } catch {
       GameScreen.shared.message(L10n.text("Run not saved"), detail: error.localizedDescription)
@@ -5731,7 +5827,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
     }, later: { [weak self] in self?.deferLearningLevel(runID: runID, level: level) },
        hints: { [weak self] in self?.showLearningHints() },
-       takeBreak: EasyPuzzleCatalogue.puzzles.isEmpty ? nil : { [weak self] in self?.startEasyPuzzles() })
+       takeBreak: { [weak self] in self?.startJourneyBreak(runID: runID, level: level) })
   }
 
   private func deferLearningLevel(runID: UUID, level: LevelCatalogueIdentity) {
@@ -6600,15 +6696,17 @@ let achievementProgressKey = "ClassicAchievementProgress"
             run.id == runID,
             run.currentEntry.identity == identity else { return false }
       let learning = run.source == .playlist(LearningJourney.playlistID)
+      let excluded = easyPuzzleExclusions(for: run, store: store)
       if run.source == .easyPuzzles {
         try store.recordLearningWin(runID: runID, level: identity)
         try saveCloudLearning(store)
-        if !EasyPuzzleCatalogue.canContinue(run, wins: store.learningProgress(hotSeatID: store.activeRunHotSeatID).completed) {
+        if !EasyPuzzleCatalogue.canContinue(run, wins: store.learningProgress(hotSeatID: store.activeRunHotSeatID).completed,
+          excluding: excluded) {
           try finishEasyPuzzles(store)
           return true
         }
       }
-      let advanced = try (learning ? store.advanceLearningJourney(runID: runID, won: true) : store.advanceActiveRun())
+      let advanced = try (learning ? store.advanceLearningJourney(runID: runID, won: true) : store.advanceActiveRun(excluding: excluded))
       if learning { try saveCloudLearning(store) }
       if advanced, store.activeRun != nil {
         // Keep the completed level visible while the next level prepares.
@@ -9241,6 +9339,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
     updateStatus()
   }
 
+  private func setGameplayRateLimit(maximum: Bool) {
+    guard phase == .playing, let session, !session.isComplete else { return }
+    let oldRate = session.rate
+    session.setRateLimit(maximum: maximum)
+    rateFeedback(from: oldRate, session: session)
+    playfield.needsDisplay = true
+    updateStatus()
+  }
+
   private var pendingRateFeedback = false
   private func rateFeedback(from oldRate: Int, session: any GameSession) {
     if session is NeoLemmixSession { pendingRateFeedback = true }
@@ -10361,7 +10468,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   @objc private func showKeyboardCommands() {
     if let nativeL2Window { nativeL2Window.showKeyboardCommands(); return }
     if let nativeL3Window { nativeL3Window.showKeyboardCommands(); return }
-    gameplayKeyboard?.showHelp()
+    gameplayKeyboard?.showCommandList()
   }
 
   private func installKeyboardShortcuts() {
@@ -10574,13 +10681,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
       self.handle(delta < 0 ? .rateDown : .rateUp)
     }
     keyboard.rateLimit = { [weak self] direction in
-      guard let self, let session = self.session else { return }
-      // The panel shows a spawn interval in NeoLemmix, so its "+" is the slowest rate.
-      let oldRate = session.rate
-      session.setRateLimit(maximum: session.rateLabel == L10n.text("Interval") ? direction < 0 : direction > 0)
-      self.rateFeedback(from: oldRate, session: session)
-      self.playfield.needsDisplay = true; self.panel.needsDisplay = true
-      self.updateStatus()
+      guard let self else { return }
+      self.setGameplayRateLimit(maximum: self.session is NeoLemmixSession ? direction < 0 : direction > 0)
     }
     keyboard.nukeToggle = { [weak self] in
       guard let self, self.phase == .playing, self.session?.isComplete == false else { return }

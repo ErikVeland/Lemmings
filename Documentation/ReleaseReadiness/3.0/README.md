@@ -199,3 +199,25 @@ Keep/Delete submission and owner curation, the remaining playtest and
 bundled route evidence, signed packages and upgrade checks. The reviewed
 TV depth edits are in the original checkout. An isolated merge found
 conflicts in shared HUD and menu source.
+
+### Mac consolidation and App Store comparison
+
+App Store Connect status on 2 December 2026, Australia/Brisbane. Ultimate
+Lemmings is the GitHub Mac release. Ultimate Lemmix is the App Store product.
+
+| App Store surface | Exact build | Work missing from that build |
+| --- | --- | --- |
+| Mac | 2.9 build 122, waiting for review | No 3.0 package uploaded. The first 3.0 submission still needs the Golden Path map and benchmark, Community Playlists, native sequel fan imports, the fresh Journey breaks, and the Mac keyboard and HUD changes. |
+| iPhone, iPad and Duo | 2.9 build 121, waiting for review | No 3.0 package uploaded. The first 3.0 submission still needs the Golden Path map and benchmark, Community Playlists, native sequel fan imports, fresh Journey breaks and the pressed HUD controls. |
+| Apple TV | 3.0 build 122, waiting for review, from `2cb5621f` | This build includes the Golden Path benchmark, Community Playlists and native sequel fan import. It still needs the fresh Journey breaks, pressed HUD artwork and the later TV overhaul. The overhaul covers depth, focus, large-text word breaks and menu flows. |
+
+The TV 3.0 source already includes the Duo HUD redraw change in the shared
+UIKit controls. Physical Duo fold and rotation checks remain open. Complete
+signed upgrades, saved-route recovery, controller and remote use, VoiceOver
+and production cloud checks on each applicable device.
+
+Players can see how they compare with Erik and Uva. The service does not
+accept Keep/Delete ballots yet. The owner review and route publication flow
+also remains open. The authored Golden Path is playable. Generated Fresh
+Journeys still need feature acceptance. The visionOS work remains a local
+prototype.

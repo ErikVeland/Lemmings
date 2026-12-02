@@ -2,22 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>count.commands</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>%ld கட்டளை • காட்டப்பட்ட சூழலில் குறுக்குவிசைகள் பொருந்தும். இந்த வழிகாட்டியை மூட Esc அழுத்தவும்.</string>
-			<key>other</key>
-			<string>%ld கட்டளைகள் • காட்டப்பட்ட சூழலில் குறுக்குவிசைகள் பொருந்தும். இந்த வழிகாட்டியை மூட Esc அழுத்தவும்.</string>
-		</dict>
-	</dict>
 	<key>count.lemmings</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

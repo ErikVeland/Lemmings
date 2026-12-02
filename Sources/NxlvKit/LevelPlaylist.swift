@@ -380,7 +380,14 @@ public struct LevelSequenceRun: Codable, Equatable, Sendable, Identifiable {
                 throw LevelPlaylistError.invalidSequence
             }
         case .easyPuzzles:
-            guard seed == nil, entries.allSatisfy({ $0.identity.engine == .classic }) else {
+            let supported = entries.allSatisfy { entry in
+                let identity = entry.identity
+                if pool.id == "journey-break-v1" {
+                    return identity.engine == .neolemmix || (identity.engine == .classic && identity.packID.hasPrefix("fan:"))
+                }
+                return identity.engine == .classic
+            }
+            guard seed == nil, supported else {
                 throw LevelPlaylistError.invalidSequence
             }
         case .playlist:

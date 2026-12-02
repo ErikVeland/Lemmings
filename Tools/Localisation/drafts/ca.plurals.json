@@ -1,8 +1,4 @@
 {
-  "count.commands": {
-    "one": "%ld ordre • Les dreceres s’apliquen en el context indicat. Prem Esc per tancar aquesta guia.",
-    "other": "%ld ordres • Les dreceres s’apliquen en el context indicat. Prem Esc per tancar aquesta guia."
-  },
   "count.lemmings": {
     "one": "%ld lemming",
     "other": "%ld lemmings"

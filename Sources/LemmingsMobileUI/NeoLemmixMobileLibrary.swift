@@ -103,6 +103,17 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         })
     }
 
+    func journeyBreakPuzzles() -> [EasyPuzzleCatalogue.Puzzle] {
+        entries.compactMap { source in
+            let identity = LevelCatalogueIdentity(engine: .neolemmix, packID: source.pack.id, levelID: source.level.levelID)
+            guard !Task.isCancelled, source.stylesRoot != nil, progress.bestSaved[source.identifier] == nil,
+                  let entry = try? LevelPlaylistEntry(identity: identity, catalogueRevision: "1.2-runtime-v2",
+                    sourceRevision: source.level.sourceRevision, packNameSnapshot: source.pack.title,
+                    levelNameSnapshot: source.summary.title, levelNumberSnapshot: source.summary.number) else { return nil }
+            return EasyPuzzleCatalogue.neoLemmixPuzzle(entry: entry, file: source.level.url)
+        }
+    }
+
     func communityIndex(pack: String, level: String, revision: String?) -> Int? {
         entries.firstIndex { $0.pack.id == pack && $0.level.levelID == level
             && $0.level.sourceRevision == revision && $0.stylesRoot != nil }

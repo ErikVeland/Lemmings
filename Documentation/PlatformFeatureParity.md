@@ -23,6 +23,25 @@ layouts and 720 bitmap renders. The Lemmix iOS and tvOS SDK checks passed.
 Signed device acceptance and the new authored course remain open. See the
 [3.0 evidence register](ReleaseReadiness/3.0/README.md#first-implementation-slice).
 
+## Journey breaks in 3.0
+
+Take a break prepares up to six fresh Classic fan or supported NeoLemmix
+levels around half the current Golden Path level’s difficulty. Mac, iPhone,
+iPad, Duo and Apple TV use the same scoring and exclusion rules. They skip
+recorded attempts and clears for the active players. If no suitable level
+is ready, the current Journey stays open with its checkpoint.
+
+## Keyboard help and gameplay control states
+
+Mac groups the Keyboard Commands guide into Game, Audio, Menus and System.
+Each page scrolls within the dialog, and shortcuts wrap in narrow windows.
+The Help menu opens the guide from Classic, Lemmings 2 and Lemmings 3.
+A double-click on a Classic or supported NeoLemmix release-rate arrow sets
+the nearest allowed limit. A single click changes the rate by one step.
+
+Selected gameplay controls use inset artwork on Mac and in the shared touch
+and TV HUD. Input targets and selection rules stay the same.
+
 ## Community Playlists · 3.0
 
 | Area | Mac | iPhone, iPad, Duo and Apple TV |

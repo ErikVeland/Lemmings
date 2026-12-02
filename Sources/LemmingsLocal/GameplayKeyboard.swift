@@ -778,7 +778,7 @@ import NxlvKit
         if step != nil { rows.append(.init(keys: "⌘Z", action: L10n.text("Rewind one tick"), group: gameplay)) }
         if settings != nil { rows.append(.init(keys: "⌘,", action: L10n.text("Settings"), group: gameplay)) }
         if nextGraphics != nil { rows.append(.init(keys: "F2", action: L10n.text("Next graphics"), group: gameplay)) }
-        if djShuffle != nil { rows.append(.init(keys: "J", action: L10n.text("DJ shuffle"), group: gameplay)) }
+        if djShuffle != nil { rows.append(.init(keys: "J", action: L10n.text("DJ shuffle"), group: L10n.text("Audio"))) }
         if hints != nil { rows.append(.init(keys: "Slash / I / F1", action: L10n.text("Level goals and tiered hints"), group: gameplay)) }
         if rate != nil { rows.append(.init(keys: "− / +", action: L10n.text("Release rate"), group: gameplay)) }
         if rateLimit != nil { rows.append(.init(keys: L10n.text("Double-tap − / +"), action: L10n.text("Minimum / maximum release rate"), group: gameplay)) }
@@ -791,16 +791,7 @@ import NxlvKit
             rows.append(.init(keys: "⌘G", action: L10n.text("Show / hide Hot Seat ghosts"), group: L10n.text("Hot Seat")))
         }
         rows += contextCommands()
-        func menuRows(_ menu: NSMenu) {
-            for item in menu.items {
-                if let child = item.submenu { menuRows(child) }
-                guard !item.keyEquivalent.isEmpty else { continue }
-                let flags = item.keyEquivalentModifierMask
-                let modifiers = (flags.contains(.control) ? "⌃" : "") + (flags.contains(.option) ? "⌥" : "") + (flags.contains(.shift) ? "⇧" : "") + (flags.contains(.command) ? "⌘" : "")
-                rows.append(KeyboardCommand(keys: modifiers + item.keyEquivalent.uppercased(), action: item.title, group: L10n.text("App menus")))
-            }
-        }
-        if let menu = NSApp.mainMenu { menuRows(menu) }
+        if let menu = NSApp.mainMenu { rows += KeyboardCommand.menuCommands(in: menu) }
         return rows
     }
 
@@ -842,25 +833,34 @@ import NxlvKit
         }
     }
 
-    private func showCommandList() {
+    private weak var commandPage: GameMenuPage?
+    func showCommandList() {
         guard let window, window.attachedSheet == nil else { return }
+        if let commandPage, GameScreen.shared.contains(commandPage) { return }
         let resume = pauseForHelp()
-        let alert = NSAlert()
-        alert.messageText = L10n.text("Keyboard commands")
-        alert.informativeText = L10n.text("Find a command by key, action or category.")
-        let guide = KeyboardCommandsView(commands: commandRows, modern: modern())
-        alert.accessoryView = guide
-        alert.addButton(withTitle: L10n.text("Close")).keyEquivalent = "\u{1b}"
-        alert.window.initialFirstResponder = guide.search
-        if hints != nil { alert.addButton(withTitle: L10n.text("Level hints")) }
-        alert.beginSheetModal(for: window) { [weak self] response in
-            resume()
-            if response == .alertSecondButtonReturn {
+        speedControl?.cancelInput()
+        let page = GameMenuPage(title: L10n.text("Keyboard commands"))
+        page.showsGlobalNavigation = false
+        page.scrollableBodyHeight = 360
+        page.controllerBackButton.isHidden = true
+        let guide = KeyboardCommandsView(commands: commandRows)
+        guide.frame = page.body.bounds
+        guide.autoresizingMask = [.width, .height]
+        page.body.addSubview(guide)
+
+        let close = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+        page.onBack = close
+        page.addPrimaryAction(L10n.text("Close"), action: close)
+        if hints != nil {
+            page.addSecondaryAction(L10n.text("Level hints")) { [weak self] in
+                close()
                 DispatchQueue.main.async { [weak self] in
                     self?.hints?()
                 }
             }
         }
+        commandPage = page
+        if !GameScreen.shared.present(page, owner: window, focus: guide.search, onDismiss: resume) { resume() }
     }
     deinit {
         if let monitor { NSEvent.removeMonitor(monitor) }
