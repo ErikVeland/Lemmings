@@ -2,11 +2,6 @@ import CryptoKit
 import Foundation
 import NxlvKit
 
-// The offline loader does not read or update player progress.
-@MainActor final class ArcadeStore {
-    static let shared = ArcadeStore()
-    func progressKey(_ key: String) -> String { "journey-resource-audit." + key }
-}
 struct Input: Decodable { let entry: LevelPlaylistEntry; let official: Bool }
 struct Visibility: Encodable {
     let slot: Int
