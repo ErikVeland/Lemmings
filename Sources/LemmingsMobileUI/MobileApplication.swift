@@ -26,6 +26,17 @@ public enum LemmingsMobileApplication {
     #endif
 
     #if os(iOS)
+    @MainActor public static func openCommunityPlaylist(_ url: URL, in root: UIViewController?) {
+        let types = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
+        let schemes = Set(types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }.map { $0.lowercased() })
+        guard let id = CommunityPlaylist.appLinkID(url, schemes: schemes) else { return }
+        if let startup = root as? MobileStartupViewController { startup.openCommunityPlaylist(id) }
+        else if let library = root as? MobileLibraryViewController {
+            library.loadViewIfNeeded()
+            library.openCommunityPlaylistLink(id)
+        }
+    }
+
     @MainActor public static func openDeskClock(in root: UIViewController?) {
         if let startup = root as? MobileStartupViewController {
             startup.openDeskClock()

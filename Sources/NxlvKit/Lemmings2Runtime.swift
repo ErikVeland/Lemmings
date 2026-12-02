@@ -174,6 +174,7 @@ public struct Lemmings2Runtime: Sendable {
         public let ice: [Rect]
         public let fireHazards: [Rect]
         public let interactiveObjects: [Lemmings2InteractiveObject]
+        public var autoFillers: [Lemmings2InteractiveObject] { interactiveObjects.filter { $0.kind == .autoFiller } }
         public let terrainMasks: Lemmings2TerrainMasks
         public init(width: Int, height: Int, pixels: [UInt8], solid: [Bool], palette: [UInt8],
                     entrance: Rect, exits: [Rect], skills: [Skill], supplies: [Int], total: Int,
@@ -225,11 +226,27 @@ public struct Lemmings2Runtime: Sendable {
     private var fanPoint: (x: Int, y: Int)?
     private var fanTicks = 0
     private var randomSeed: UInt16 = 23247
-    private struct FillStream: Sendable {
+    private static let fillStreamLimit = 4
+    private static let fillParticleLimit = 78
+
+    private struct FillStream: Sendable, CustomReflectable {
+        // A negative owner identifies a placed object. Lemming IDs start at zero.
+        static func owner(forObject id: Int) -> Int { ~id }
+
         let owner: Int
         let kind: Lemmings2FillParticle.Kind
         var particles: [Lemmings2FillParticle] = []
         var finished = false
+        var stagedParticle: Lemmings2FillParticle?
+
+
+        var customMirror: Mirror {
+            // Checkpoints for standard fill skills use these original fields.
+            let fields: [(label: String?, value: Any)] = [
+                ("owner", owner), ("kind", kind), ("particles", particles), ("finished", finished)
+            ]
+            return Mirror(self, children: fields, displayStyle: .struct)
+        }
     }
     public private(set) var timedTraps: [Int:Lemmings2TimedTrap] = [:]
     private var busyValves: Set<Int> = []
@@ -243,7 +260,38 @@ public struct Lemmings2Runtime: Sendable {
     }
     public private(set) var projectiles: [Lemmings2Projectile] = []
     private var fillStreams: [FillStream] = []
-    public var fillParticles: [Lemmings2FillParticle] { fillStreams.flatMap(\.particles).filter { $0.direction != 0 } }
+    public var fillParticles: [Lemmings2FillParticle] {
+        fillStreams.flatMap { stream in
+            var particles = stream.particles.filter { $0.direction != 0 }
+            if let staged = stream.stagedParticle, !stream.particles.isEmpty { particles.append(staged) }
+            return particles
+        }
+    }
+    // A checkpoint can reopen in a new process, where private Swift type names can differ.
+    public var fillCheckpointState: Data? {
+        guard !fillStreams.isEmpty else { return nil }
+        var data = Data()
+        func append(_ value: Int) {
+            var word = Int64(value).littleEndian
+            withUnsafeBytes(of: &word) { data.append(contentsOf: $0) }
+        }
+        func appendParticle(_ particle: Lemmings2FillParticle) {
+            append(particle.x)
+            append(particle.y)
+            append(particle.direction)
+        }
+        append(fillStreams.count)
+        for stream in fillStreams {
+            append(stream.owner)
+            append(stream.kind.rawValue)
+            append(stream.finished ? 1 : 0)
+            append(stream.particles.count)
+            for particle in stream.particles { appendParticle(particle) }
+            append(stream.stagedParticle == nil ? 0 : 1)
+            if let particle = stream.stagedParticle { appendParticle(particle) }
+        }
+        return data
+    }
     public mutating func setFan(x: Int, y: Int, active: Bool) {
         fanPoint = active ? (x, y) : nil
         if !active { fanTicks = 0 }
@@ -282,6 +330,9 @@ public struct Lemmings2Runtime: Sendable {
               c.releaseInterval > 0, c.releaseInterval <= 1000,
               c.firstReleaseTick > 0, c.firstReleaseTick <= 2000,
               c.entrance.x >= 0, c.entrance.x < c.width, c.entrance.y >= 0, c.entrance.y < c.height,
+              c.autoFillers.count <= Self.fillStreamLimit,
+              c.autoFillers.allSatisfy({ (0..<c.width).contains($0.destinationX)
+                  && (1..<c.height).contains($0.destinationY) && $0.id >= 0 && $0.triggers.isEmpty }),
               (!c.exits.isEmpty || c.isPractice) else {
             throw SequelDataError.invalid(L10n.text("Invalid native L2 runtime configuration."))
         }
@@ -309,7 +360,8 @@ public struct Lemmings2Runtime: Sendable {
               !c.skills.contains(.flameThrower) || c.terrainMasks.flame.count == 2 else {
             throw SequelDataError.invalid(L10n.text("Native terrain masks are required for the selected tribe skills."))
         }
-        guard c.entrances.count <= 8, c.entrances.allSatisfy({
+        // Tribes of Steel uses ten hatches in each tribe finale.
+        guard c.entrances.count <= 10, c.entrances.allSatisfy({
             $0.x >= 0 && $0.x < c.width && $0.y >= 0 && $0.y < c.height
         }) else { throw SequelDataError.invalid(L10n.text("Invalid L2 entrance positions.")) }
         guard Set(c.interactiveObjects.map(\.id)).count == c.interactiveObjects.count,
@@ -320,10 +372,14 @@ public struct Lemmings2Runtime: Sendable {
         chains = c.chains
         for object in c.interactiveObjects where object.kind == .timedTrap { timedTraps[object.id] = .init() }
         guard c.interactiveObjects.filter({$0.kind == .teleporter || $0.kind == .valve}).allSatisfy({ object in
-            c.interactiveObjects.contains { $0.id == object.linkedID && $0.kind == (object.kind == .valve ? .launcher : .teleporter) }
+            c.interactiveObjects.contains { target in
+                target.id == object.linkedID && (object.kind == .valve
+                    ? [.launcher, .autoFiller].contains(target.kind) : target.kind == .teleporter)
+            }
         }) else { throw SequelDataError.invalid(L10n.text("An L2 valve or teleporter has no matching object.")) }
         activeObjects = Set(c.interactiveObjects.filter(\.initiallyActive).map(\.id))
         configuration = c; pixels = c.pixels; solid = c.solid; supplies = c.supplies
+        fillStreams = c.autoFillers.map { FillStream(owner: FillStream.owner(forObject: $0.id), kind: .filler) }
     }
 
     /// Native campaign loader for the twelve tribes.
@@ -351,7 +407,7 @@ public struct Lemmings2Runtime: Sendable {
             case 2:
                 let offset = entranceOffsets[level.style]
                 entrances.append(Rect(x: placed.x - 16 + offset.0, y: placed.y - 16 + offset.1, width: 1, height: 1))
-            case 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14: break
+            case 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15: break
             default:
                 throw SequelDataError.invalid(L10n.text("Object type \(object.type) is not yet supported by the native preview."))
             }
@@ -520,7 +576,7 @@ public struct Lemmings2Runtime: Sendable {
         if configuration.skills[slot] == .superlem && lemmings.contains(where:{$0.state == .superFlying}) { return .limitReached }
         if configuration.skills[slot] == .archer && lemmings.contains(where:{$0.state == .arching}) { return .limitReached }
         if configuration.skills[slot] == .roper && (rope != nil || lemmings.contains { $0.state == .roping }) { return .limitReached }
-        if [.filler, .sandPourer, .gluePourer].contains(configuration.skills[slot]), fillStreams.count >= 4 { return .limitReached }
+        if [.filler, .sandPourer, .gluePourer].contains(configuration.skills[slot]), fillStreams.count >= Self.fillStreamLimit { return .limitReached }
         return nil
     }
     private func canAssign(skill: Skill, to lem: Lemming) -> Bool {
@@ -960,26 +1016,67 @@ public struct Lemmings2Runtime: Sendable {
         projectiles = remaining
     }
 
+    private mutating func emitAutoFills() {
+        for filler in configuration.autoFillers where activeObjects.contains(filler.id) {
+            let owner = FillStream.owner(forObject: filler.id)
+            let x = filler.destinationX
+            let y = filler.destinationY
+            var stream = fillStreams.lastIndex { $0.owner == owner && !$0.finished }
+            if let current = stream, fillStreams[current].particles.count == Self.fillParticleLimit {
+                fillStreams[current].finished = true
+                stream = nil
+            }
+            if stream == nil && fillStreams.count < Self.fillStreamLimit {
+                stream = fillStreams.count
+                fillStreams.append(.init(owner: owner, kind: .filler))
+            }
+            guard let stream, fillStreams[stream].stagedParticle == nil, !isSolid(x, y) else { continue }
+            let lower = Lemmings2FillParticle(x: x, y: y, direction: 1, kind: .filler)
+            // L2.RKO 4097–40e0 stores the lower particle before it checks the upper pixel.
+            if isSolid(x, y - 1) {
+                fillStreams[stream].stagedParticle = lower
+            } else {
+                fillStreams[stream].particles.append(lower)
+                fillStreams[stream].particles.append(.init(x: x, y: y - 1, direction: 1, kind: .filler))
+            }
+        }
+    }
+
+    private mutating func advanceFillParticle(_ initial: Lemmings2FillParticle) -> Lemmings2FillParticle {
+        var particle = initial
+        for _ in 0..<2 where particle.direction != 0 {
+            if !(0..<configuration.width).contains(particle.x) || !(0..<configuration.height).contains(particle.y) {
+                particle.direction = 0
+                break
+            }
+            if particle.step(solid: isSolid) {
+                let offset = particle.y * configuration.width + particle.x
+                if !configuration.steel[offset] {
+                    pixels[offset] = 3
+                    solid[offset] = true
+                    terrainRevision += 1
+                }
+                break
+            }
+        }
+        return particle
+    }
+
     private mutating func advanceFills() {
         for stream in fillStreams.indices {
-            if !lemmings.contains(where: { $0.id == fillStreams[stream].owner && [.filling, .sandPouring, .gluePouring].contains($0.state) }) {
+            let owner = fillStreams[stream].owner
+            if owner >= 0,
+               !lemmings.contains(where: { $0.id == owner && [.filling, .sandPouring, .gluePouring].contains($0.state) }) {
                 fillStreams[stream].finished = true
             }
             for index in fillStreams[stream].particles.indices {
-                var particle = fillStreams[stream].particles[index]
-                for _ in 0..<2 where particle.direction != 0 {
-                    if particle.x < 0 || particle.y < 0 || particle.x >= configuration.width || particle.y >= configuration.height {
-                        particle.direction = 0; break
-                    }
-                    if particle.step(solid:isSolid) {
-                        let offset = particle.y * configuration.width + particle.x
-                        if !configuration.steel[offset] {
-                            pixels[offset] = 3; solid[offset] = true; terrainRevision += 1
-                        }
-                        break
-                    }
-                }
+                let particle = advanceFillParticle(fillStreams[stream].particles[index])
                 fillStreams[stream].particles[index] = particle
+            }
+            // L2.RKO 33bc advances the staged particle only after the stream emits a pair.
+            if let staged = fillStreams[stream].stagedParticle, !fillStreams[stream].particles.isEmpty {
+                let particle = advanceFillParticle(staged)
+                fillStreams[stream].stagedParticle = particle.direction == 0 ? nil : particle
             }
         }
         fillStreams.removeAll { $0.finished && !$0.particles.contains { $0.direction != 0 } }
@@ -1064,6 +1161,12 @@ public struct Lemmings2Runtime: Sendable {
             lemmings.append(Lemming(id: released, x: entrance.x, y: entrance.y))
             released += 1
         }
+        // L2.RKO 0463–047b advances the object streams before lemming movement.
+        let hasAutoFillers = configuration.interactiveObjects.contains { $0.kind == .autoFiller }
+        if hasAutoFillers {
+            emitAutoFills()
+            advanceFills()
+        }
         for index in lemmings.indices where lemmings[index].active {
             var lem = lemmings[index]
             if let countdown = lem.bombTicks {
@@ -1092,7 +1195,7 @@ public struct Lemmings2Runtime: Sendable {
             case .filling, .sandPouring, .gluePouring:
                 if lem.age == 4, let stream = fillStreams.lastIndex(where: { $0.owner == lem.id && !$0.finished }) {
                     let x = lem.x + 4 * lem.direction, y = lem.y - 8
-                    if fillStreams[stream].particles.count >= 78 || isSolid(x,y) || isSolid(x,y-1) {
+                    if fillStreams[stream].particles.count >= Self.fillParticleLimit || isSolid(x,y) || isSolid(x,y-1) {
                         fillStreams[stream].finished = true
                     } else {
                         let kind = fillStreams[stream].kind
@@ -1930,8 +2033,12 @@ public struct Lemmings2Runtime: Sendable {
                     if object.kind == .valve {
                         guard !busyValves.contains(object.id), let target = configuration.interactiveObjects.first(where:{$0.id == object.linkedID}) else { continue }
                         busyValves.insert(object.id)
-                        if activeObjects.contains(target.id) { activeObjects.remove(target.id); objectFrames[target.id] = target.inactiveFrame }
-                        else { activeObjects.insert(target.id); objectFrames[target.id] = target.activeFrame }
+                        if activeObjects.remove(target.id) != nil {
+                            if target.kind == .launcher { objectFrames[target.id] = target.inactiveFrame }
+                        } else {
+                            activeObjects.insert(target.id)
+                            if target.kind == .launcher { objectFrames[target.id] = target.activeFrame }
+                        }
                         sound(.valve, at: lem); change(&lem,.switchingValve); lem.interactionID = object.id; lem.air = nil; break
                     }
                     if object.kind == .teleporter {
@@ -1980,7 +2087,7 @@ public struct Lemmings2Runtime: Sendable {
         busyValves = Set(lemmings.filter{$0.state == .switchingValve}.compactMap(\.interactionID))
         advanceRope()
         advanceProjectiles()
-        advanceFills()
+        if !hasAutoFillers { advanceFills() }
         // PROCESS 03b0 arms one live lemming after each physics tick.
         if isNuking {
             while nextToNuke < lemmings.count {

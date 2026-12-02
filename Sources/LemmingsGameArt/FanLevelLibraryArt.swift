@@ -5,7 +5,7 @@ import NxlvKit
 public enum FanLevelLibraryArt {
     public static func page(root: FanLevelOrganisation.Group, path: [String], query: String = "",
                             editing: Bool = false, status: String = "", updating: Bool = false,
-                            packDetails: [String: String] = [:]) -> GameFrontEnd.Page {
+                            packDetails: [String: String] = [:], supportsSequelImport: Bool = false) -> GameFrontEnd.Page {
         let group = root.group(at: path) ?? root
         let rows = group.children.map { child -> GameFrontEnd.Action in
             if let pack = child.packID { return .init("pack." + pack, child.title + (packDetails[pack] ?? "")) }
@@ -20,6 +20,10 @@ public enum FanLevelLibraryArt {
         ]
         if !query.isEmpty { tools.append(.init("searchClear", L10n.text("Clear"))) }
         if path.isEmpty {
+            if supportsSequelImport {
+                tools.append(.init("sequelFan.import", L10n.text("Import fan pack")))
+                tools.append(.init("sequelFan.sources", L10n.text("Find sequel packs")))
+            }
             tools.append(.init("shuffleAll", L10n.text("Shuffle all"), enabled: !root.packIDs.isEmpty))
             tools.append(.init("fanUpdate", updating ? L10n.text("Checking for new packs...") : L10n.text("Check for new packs"), enabled: !updating))
         }

@@ -182,6 +182,7 @@ extension MobileLibraryViewController {
             hotSeats = previousSeats; _ = saveHotSeats()
             notice = error; rebuild(); return
         }
+        communityPlaylists.profileDeleted(removed)
         hotSeatRoster = nil
         renamingPlayer = false; creatingPlayer = false; nameDraft = nil; editingPlayerID = nil
         searchField.resignFirstResponder(); searchField.text = searchQuery

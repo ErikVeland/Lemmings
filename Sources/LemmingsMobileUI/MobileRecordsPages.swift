@@ -150,7 +150,10 @@ extension MobileLibraryViewController {
         let title = content?.summary.title ?? ""
         let skills = content?.session.snapshot.skills.filter { $0.count != 0 }.map(\.name) ?? []
         Task { [weak self] in
-            let loader = MobileMenuPreviewLoader { try MobileCatalogue(portsRoot: ports, fanFolders: fan).library(for: pack) }
+            let sequels = catalogue.sequelStore
+            let loader = MobileMenuPreviewLoader {
+                try MobileCatalogue(portsRoot: ports, fanFolders: fan, sequelStore: sequels).library(for: pack)
+            }
             let preview = try? await loader.load(index, settings: settings)
             let teaching = content == nil ? nil : await MobileTeachingLoader.shared.load(initial: initial, title: title, skills: skills,
                 chronicles: content?.session is Lemmings3MobileSession)

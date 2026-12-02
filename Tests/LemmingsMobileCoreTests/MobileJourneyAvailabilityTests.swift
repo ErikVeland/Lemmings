@@ -79,6 +79,34 @@ struct MobileJourneyAvailabilityTests {
         #expect(try personal.removingExcludedJourneyLessons(excluded) == personal)
     }
 
+    @MainActor @Test func savedJourneyRetiresItsFormerFinale() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let temporary = try AppStorage.temporary(named: "withdraw-journey-finale")
+        defer { temporary.removeTemporaryFiles() }
+        let storage = AppStorage(applicationSupport: temporary.applicationSupport,
+            resources: root.appendingPathComponent("Resources"), defaults: temporary.defaults)
+        let journey = try #require(LearningJourneyLibrary.journey(storage: storage))
+        let previous = try #require(journey.lessons.last?.entry)
+        let withdrawn = try LevelPlaylistEntry(
+            identity: .init(engine: .classic, packID: "ohNoMoreLemmings-DLVEL-100",
+                            levelID: "32:Crazy:13:0:4"),
+            catalogueRevision: previous.catalogueRevision, sourceRevision: previous.sourceRevision,
+            packNameSnapshot: previous.packNameSnapshot,
+            levelNameSnapshot: "It`s a trade off", levelNumberSnapshot: 33)
+        let oldRun = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
+            pool: .init(id: "learning-32", summary: LearningJourney.title),
+            entries: [previous, withdrawn], currentIndex: 1)
+        let excluded = LearningJourneyLibrary.excludedIdentities(storage: storage)
+        let saved = JourneySessionSnapshot(run: oldRun, l2Progress: ["carry": Data([3])])
+        let migrated = try saved.removingExcludedJourneyLessons(excluded)
+        #expect(previous.levelNameSnapshot == "This Corrosion")
+        #expect(migrated.run?.id == oldRun.id)
+        #expect(migrated.run?.entries == [previous])
+        #expect(migrated.run?.currentEntry == previous)
+        #expect(migrated.l2Progress == saved.l2Progress)
+    }
+
     @Test func metadataWithoutGameDataCannotPrepareABlankLevel() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

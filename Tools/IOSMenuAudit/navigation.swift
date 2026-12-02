@@ -24,11 +24,13 @@ extension MenuAudit {
                 board: ("Most saved", ["Connection unavailable"]))),
             ("result-details-tied", MobileCareerArt.resultDetails(footer: [.init("0", "Back"), .init("1", "Records")],
                 board: ("Most saved", ["#1  AB  10", "#1  CD  10"]))),
-            ("journey-progress", MobileHomeArt.journeyPage(title: "Journey", completed: 812,
-                solved: 12, total: 227, revisit: 2, resume: nil, canContinue: true)),
-            ("journey-resume", MobileHomeArt.journeyPage(title: "Journey", completed: 812,
-                solved: 12, total: 227, revisit: 2, resume: (13, 227), canContinue: true)),
-            ("journey-complete", MobileHomeArt.journeyPage(title: "Journey", completed: 1234,
+            ("journey-progress", MobileHomeArt.journeyPage(title: LearningJourney.title, completed: 812,
+                solved: 12, total: 227, revisit: 2, resume: nil, canContinue: true,
+                comparison: "2 ahead of Erik & Uva")),
+            ("journey-resume", MobileHomeArt.journeyPage(title: LearningJourney.title, completed: 812,
+                solved: 12, total: 227, revisit: 2, resume: (13, 227), canContinue: true,
+                comparison: "2 behind Erik & Uva\n2 Dec 2026")),
+            ("journey-complete", MobileHomeArt.journeyPage(title: LearningJourney.title, completed: 1234,
                 solved: 227, total: 227, revisit: 0, resume: nil, canContinue: false)),
             ("welcome", MobileInformationArt.effectsWelcome()),
             ("whats-new", MobileInformationArt.whatsNew(version: "2.0")),
@@ -62,12 +64,12 @@ extension MenuAudit {
             let page = MobileHomeArt.page(resume: [.init("resume", "Resume level - EKV")],
                 journey: MobileHomeArt.journeyAction(run: saved), families: families, initials: initials)
             guard page.rows.first?.id == "journey", page.rows.first?.primary == true,
-                  page.rows.first?.title == (saved == nil ? "Start journey" : "Resume journey (1/1)"),
+                  page.rows.first?.title == (saved == nil ? "Start Golden Path" : "Resume Golden Path (1/1)"),
                   page.rows.filter({ $0.id == "journey" }).count == 1 else { throw invalidTargets(line: #line) }
             pages.append((name, page))
         }
         let shortGames = ShortGamesArt.page(available: ["classic", "classic-follow-up"], selected: "classic-follow-up")
-        let completedJourney = MobileHomeArt.journeyPage(title: "Journey", completed: 1234,
+        let completedJourney = MobileHomeArt.journeyPage(title: LearningJourney.title, completed: 1234,
             solved: 227, total: 227, revisit: 0, resume: nil, canContinue: false)
         guard completedJourney.footer.filter({ $0.primary && $0.enabled }).map(\.id) == ["home"],
               !completedJourney.footer.contains(where: { $0.id == "learningStart" }) else { throw invalidTargets(line: #line) }

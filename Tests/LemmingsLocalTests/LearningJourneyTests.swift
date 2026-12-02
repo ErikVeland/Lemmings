@@ -214,7 +214,8 @@ final class LearningJourneyDesktopTests: XCTestCase {
         var action = ""
         let pages: [(String, GameMenuPage)] = [
             ("start", LearningJourneyMenu.hub(next: journey.lessons[0], solved: 0, total: 362, later: 0, resume: false, play: { action = "play" }, revisit: {})),
-            ("resume", LearningJourneyMenu.hub(next: journey.lessons[0], solved: 4, total: 362, later: 2, resume: true, play: {}, revisit: {})),
+            ("resume", LearningJourneyMenu.hub(next: journey.lessons[0], solved: 4, total: 362, later: 2,
+                resume: true, allCompleted: 812, comparison: "2 behind Erik & Uva\n2 Dec 2026", play: {}, revisit: {})),
             ("explored", LearningJourneyMenu.hub(next: nil, solved: 360, total: 362, later: 2, resume: false, play: {}, revisit: {})),
             ("complete", LearningJourneyMenu.hub(next: nil, solved: 362, total: 362, later: 0, resume: false, play: {}, revisit: {})),
             ("pause", LearningJourneyMenu.pause(title: "Just dig!", resume: {}, hints: {}, later: { action = "later" }, leave: {}))
@@ -224,6 +225,9 @@ final class LearningJourneyDesktopTests: XCTestCase {
         GameScreen.shared.gameWindow = window
         defer { GameScreen.shared.dismissAll(); GameScreen.shared.gameWindow = nil }
         func controls(_ view: NSView) -> [NSButton] { (view as? NSButton).map { [$0] } ?? view.subviews.flatMap(controls) }
+        func containsComparison(_ view: NSView) -> Bool {
+            view.accessibilityLabel()?.contains("Erik & Uva") == true || view.subviews.contains(where: containsComparison)
+        }
         for (name, page) in pages {
             GameScreen.shared.present(page, owner: window)
             window.contentView?.layoutSubtreeIfNeeded(); page.layoutSubtreeIfNeeded()
@@ -234,8 +238,15 @@ final class LearningJourneyDesktopTests: XCTestCase {
                 XCTAssertTrue(hit === button || hit?.isDescendant(of: button) == true)
                 XCTAssertTrue(window.makeFirstResponder(button))
             }
-            if name == "start" { controls(page).first { $0.title == "Let's play" }?.performClick(nil); XCTAssertEqual(action, "play") }
-            if name == "pause" { controls(page).first { $0.title == "Try later" }?.performClick(nil); XCTAssertEqual(action, "later") }
+            if name == "resume" { XCTAssertTrue(containsComparison(page)) }
+            if name == "start" {
+                controls(page).first { $0.accessibilityLabel() == LearningJourney.startTitle }?.performClick(nil)
+                XCTAssertEqual(action, "play")
+            }
+            if name == "pause" {
+                controls(page).first { $0.accessibilityLabel() == GameLocalisation.text("Try later") }?.performClick(nil)
+                XCTAssertEqual(action, "later")
+            }
             if let folder = ProcessInfo.processInfo.environment["LEMMINGS_LEARNING_SCREENSHOTS"] {
                 try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
                 let bitmap = try XCTUnwrap(page.bitmapImageRepForCachingDisplay(in: page.bounds))

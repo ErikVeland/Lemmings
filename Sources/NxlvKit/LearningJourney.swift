@@ -2,8 +2,9 @@ import Foundation
 
 /// A teaching order, independent of retail ranks. Estimates never certify human insight.
 public struct LearningJourney: Codable, Equatable, Sendable {
-    public static var title: String { L10n.text("Oh My! All Lemmings!") }
-    public static let version = "learning-32"
+    public static let title = "Golden Path"
+    public static var startTitle: String { L10n.text("Start \(title)") }
+    public static let version = "learning-33"
     public static let communityPlacementPolicy = "teaching-curriculum-3"
     public static let playlistID = UUID(uuidString: "80368144-659B-4697-B2D0-76894BF20B18")!
     public static let maximumScoreStep = 65.0
@@ -436,6 +437,13 @@ public struct LearningJourneyProgress: Codable, Equatable, Sendable {
     }
     public func unseen(in journey: LearningJourney) -> [LevelPlaylistEntry] {
         journey.lessons.map(\.entry).filter { !completed.contains($0.identity) && !later.contains($0.identity) }
+    }
+    public func startingEntries(in journey: LearningJourney, unlocksAll: Bool) -> [LevelPlaylistEntry] {
+        if !unlocksAll {
+            let remaining = unseen(in: journey)
+            if !remaining.isEmpty { return remaining }
+        }
+        return journey.lessons.map(\.entry)
     }
     /// Solved lessons in this journey. Wins on levels that a later journey
     /// version removed stay recorded but do not count here.

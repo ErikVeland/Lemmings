@@ -687,8 +687,9 @@ import LemmingsGameArt
     func captureBackdrop(_ view: NSView) {
         if canvas.isMessage && background == nil { background = ArcadeWindow.captureScene(view) }
     }
-    func setDetail(_ detail: String) {
+    func setDetail(_ detail: String, preservesLines: Bool = false) {
         canvas.detail = detail; canvas.isMessage = true; canvas.needsDisplay = true
+        canvas.preservesDetailLines = preservesLines
         canvas.setAccessibilityLabel(GamePresentationText.display(canvas.title + ". " + detail))
     }
     func setStatistics(_ rows: [String]) {
@@ -879,6 +880,7 @@ import LemmingsGameArt
         return max(adaptive ? 100 : 152, (adaptive ? 28 : 48) + headingHeight + 12 + subtitleHeight + 12)
     }
     var detail = ""
+    var preservesDetailLines = false
     var statisticsRows: [String] = []
     var statisticsHeight: CGFloat {
         statisticsRows.reduce(20) { $0 + GameTextLayout.linePitch($1, font: font?.font(.small)) + 4 }
@@ -903,8 +905,9 @@ import LemmingsGameArt
         let headingHeight = max(40, GameTextLayout.height(title, width: headingWidth, face: .large))
         let heading = CGRect(x: adaptive ? 32 : isMessage ? 176 : 96, y: adaptive ? 28 : isMessage ? 206 : 48, width: headingWidth, height: headingHeight)
         let subheading = CGRect(x: heading.minX, y: heading.maxY + 12, width: headingWidth, height: max(24, GameTextLayout.height(subtitle, width: headingWidth)))
-        let explanationY = max(280, heading.maxY + 16)
-        let explanation = CGRect(x: 176, y: explanationY, width: 768, height: max(24, 424 - explanationY))
+        let explanationY = max(280, preservesDetailLines ? subheading.maxY + 12 : heading.maxY + 16)
+        let explanationBottom: CGFloat = preservesDetailLines ? 490 : 424
+        let explanation = CGRect(x: 176, y: explanationY, width: 768, height: max(24, explanationBottom - explanationY))
         if let font {
             font.menuParagraph(title, in: heading, face: .large, palette: .green)
             font.menuParagraph(subtitle, in: subheading)
@@ -912,7 +915,14 @@ import LemmingsGameArt
         } else {
             GamePixelText.draw(title, in: heading)
             GamePixelText.draw(subtitle, in: subheading)
-            GamePixelText.draw(detail, in: explanation)
+            if preservesDetailLines {
+                let lines = GameTextLayout.lines(detail, width: explanation.width)
+                let pitch: CGFloat = 24
+                for (index, line) in lines.prefix(Int(explanation.height / pitch)).enumerated() {
+                    GamePixelText.draw(line, in: CGRect(x: explanation.minX, y: explanation.minY + CGFloat(index) * pitch,
+                                                       width: explanation.width, height: pitch))
+                }
+            } else { GamePixelText.draw(detail, in: explanation) }
         }
         if !statisticsRows.isEmpty { drawStatistics() }
     }

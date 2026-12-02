@@ -370,6 +370,7 @@
 "Bricks cannot build straight down." = "Mit Ziegel chasch nöd grad abe baue.";
 "Bring {0} more home to match your best." = "Bring no {0} hei, zum dis beschte Resultat z erreiche.";
 "Bronze" = "Bronzemedaille";
+"Browse" = "Stöbere";
 "Browse levels" = "Spilstufe dürblättere";
 "Builder" = "Bruggebauer";
 "Built {0}" = "{0} baut";
@@ -381,6 +382,7 @@
 "Buy a coffee · {0}" = "En Kafi zahle · {0}";
 "Buy me a coffee" = "Spendier mer en Kafi";
 "By the power of the reunited Talisman" = "Mit de Chraft vom wider vereinte Talisman";
+"By {0}" = "Vo {0}";
 "C" = "C";
 "CAMERA" = "KAMERA";
 "CAMERA, STEP AND SPEED: PAUSED CONTROLS" = "KAMERA, SCHRITT UND GSCHWINDIGKEIT: STÜÜRIG I DE PAUSE";
@@ -423,6 +425,7 @@
 "Cannot create sequel artwork." = "D Grafik fürs Folgespil laht sich nöd erstelle.";
 "Cannot delete player" = "Spieler laat sich nöd lösche";
 "Cannot discard saved run" = "D gspeichereti Rundi laht sich nöd verwärfe";
+"Cannot import fan pack" = "S Fanpaket laat sich nöd importiere";
 "Cannot open Lemmings 2" = "Lemmings 2 laht sich nöd uufmache";
 "Cannot open Lemmings 3" = "Lemmings 3 laht sich nöd uufmache";
 "Cannot open {0}: {1}" = "{0} laht sich nöd uufmache: {1}";
@@ -464,6 +467,7 @@
 "Check the first long drop. A safe landing is the first part of the route." = "Lueg de erscht tüüf Fall aa. E sicheri Landig isch de erscht Teil vom Wäg.";
 "Checked example route" = "Überprüefte Biispielwäg";
 "Checking for new packs..." = "Suecht neui Sammlige …";
+"Checking game data…" = "Spieldate prüefe …";
 "Checking game files" = "Prüeft d Spildate";
 "Checking solution..." = "Prüeft d Lösig …";
 "Choose" = "Uswähle";
@@ -620,8 +624,11 @@
 "Commander of Co-ordination" = "Kommandant vo de Koordination";
 "Commodore 64 SID Chiptunes" = "Commodore-64-SID-Chipmusig";
 "Community" = "Gmeinschaft";
+"Community Playlists" = "Spillischte vo de Community";
 "Community bridge before the next official level." = "E Fan-Spilstufe als Brügg vor de nächste offizielle Spilstufe.";
 "Community level fills the next curriculum step." = "E Fan-Spilstufe deckt de nächscht Schritt im Lernplan ab.";
+"Community playlist unavailable" = "Spillischte vo de Community nöd verfüegbar";
+"Community playlists unavailable" = "Spillischte vo de Community nöd verfüegbar";
 "Community records" = "Rekord vo de Gmeinschaft";
 "Compatibility" = "Kompatibilität";
 "Complete" = "Abgschlosse";
@@ -633,6 +640,8 @@
 "Confirm delete" = "Löschig bestätige";
 "Confirm end run" = "Endi vo de Rundi bestätige";
 "Confirm new Hot Seat" = "Nöii Hot-Seat-Rundi bestätige";
+"Confirm report" = "Mäldig bestätige";
+"Confirm unpublish" = "Zruggzieh bestätige";
 "Confirm your game licence" = "Bestätig dini Spillizänz";
 "Congratulations are in order." = "Da chame gratuliere.";
 "Congratulations, you have rescued Lemmings from every tribe." = "Gratuliere, du häsch us jedem Stamm Lemmings grettet!";
@@ -662,6 +671,7 @@
 "Controls and assistance" = "Stüürig und Hilf";
 "Controls help" = "Hilf zur Stüürig";
 "Copy" = "Chopiere";
+"Copy link" = "Link kopiere";
 "Could not animate the talisman: {0}" = "De Talisman hät sich nöd animiere lah: {0}";
 "Could not build the Lemmings 3 direction-picker test level: {0}" = "D Lemmings-3-Testspilstufe für d Richtigsuuswahl hät sich nöd baue lah: {0}";
 "Could not clear completed checkpoint: {0}" = "De abgschlossni Zwüschestand laht sich nöd lösche: {0}";
@@ -874,6 +884,7 @@
 "Evacuate all our tribes?" = "All üsi Stämm evakuiere?";
 "Evaluators" = "Prüefer";
 "Even when positions change." = "Au wänn d Plätz tusched.";
+"Even with {0}" = "Gliichuf mit {0}";
 "Every 10 distinct levels · Rare" = "Alli 10 verschiedeni Spilstufe · Selte";
 "Every 3 distinct levels" = "Alli 3 verschiedeni Spilstufe";
 "Every level" = "Jedi Spilstufe";
@@ -966,6 +977,7 @@
 "Find a better way" = "Find en bessere Wäg";
 "Find a command by key, action or category." = "Suech en Befähl nach Taschte, Aktion oder Kategorie.";
 "Find a key or command, e.g. rewind, Shift, builder" = "Suech e Taschte oder en Befähl, zum Biispil zruggspuule, Shift, Bruggebauer";
+"Find sequel packs" = "Fanpaket für d Fortsetzige sueche";
 "Finds the view reliable." = "Findet, uf d Uussiicht chöngi mer zelle.";
 "Finds this knowledge quietly sustaining." = "Das Wüsse git e stilli Chraft.";
 "Finish a level to see each goal and your progress." = "Schlüss es Level ab, zum alli Ziel und din Fortschritt z gseh.";
@@ -982,6 +994,8 @@
 "Floater" = "Schwäber";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "Schweber schützed einzelni Lemming. Wänn en Arbeiter die Fähigkeit hät, isch de nächscht nöd automatisch gschützt.";
 "Focus last assignment" = "Letschti Zuewiisig in Fokus näh";
+"Follow" = "Folge";
+"Following" = "Spillischte, won i folge";
 "For many generations" = "Sit vile Generatione";
 "For the plan is" = "De Plan isch nämli";
 "Forget familiar names?" = "Vertrauti Näme lösche?";
@@ -1174,10 +1188,14 @@
 "Import" = "Importiere";
 "Import Lemmings 2 data" = "Lemmings-2-Date importiere";
 "Import NeoLemmix data" = "NeoLemmix-Date importiere";
+"Import fan pack" = "Fanpaket importiere";
 "Import files" = "Dateie importiere";
+"Import one game's levels at a time." = "Importier d Level vo eim Spiel ufs Mal.";
 "Import owned games" = "Eigeti Spil importiere";
 "Import the resource folder again." = "Importier de Ordner mit de Spildate nomal.";
+"Import this fan pack to resume." = "Importier das Fanpaket zum Wiiterspiele.";
 "Import your own Classic files to use original artwork." = "Importier dini eigete klassischi Spildate, zum d Originalgrafik z bruuche.";
+"Import your {0} game data first." = "Importier zerscht dini Spieldate vo {0}.";
 "Import {0}" = "{0} importiere";
 "Import {0} data" = "Spildate für {0} importiere";
 "Imported" = "Importierti Date";
@@ -1281,7 +1299,9 @@
 "Invalid native L2 chain." = "Ungültigi originali L2-Levelkette.";
 "Invalid native L2 release rate." = "Ungültigi Uuslassrate im originale L2.";
 "Invalid native L2 runtime configuration." = "Ungültigi Iistellige für d originali L2-Simulation.";
+"Invalid or duplicate pack file: {0}" = "Ungültigi oder doppleti Paketdatei: {0}";
 "Invalid or mismatched L2 campaign result." = "S L2-Kampagneresultat isch ungültig oder passt nöd.";
+"Invalid playlist link or code" = "Link oder Code isch ungültig";
 "Invalid quantity '{0}' for {1}." = "«{0}» isch kei gültigi Mängi für {1}.";
 "Invalid sequel artwork frame." = "Ungültigs Grafikbild us em Nachfolgespil.";
 "Invalid shared campaign owner." = "Ungültige Bsitzer vo de teilte Kampagne.";
@@ -1541,6 +1561,7 @@
 "Levels cleared" = "Gschaffti Spilstufe";
 "Levels cleared: {0}" = "Gschaffti Level: {0}";
 "Library" = "Bibliothek";
+"Link copied" = "Link kopiert";
 "Link device" = "Grät verchnüpfe";
 "Lix" = "Lix";
 "Lix artwork" = "Lix-Grafik";
@@ -1556,6 +1577,7 @@
 "Loading replay..." = "Ladt d Widerholig …";
 "Loading shared counts…" = "Ladt teilti Aazahle …";
 "Loading..." = "Am Lade ...";
+"Loading…" = "Am Lade …";
 "Local best" = "Lokale Rekord";
 "Local best: {0}. Aim for {1}." = "Lokale Rekord: {0}. Zil uf {1}.";
 "Local records are not writable." = "Lokali Rekord lönd sich nöd speichere.";
@@ -1666,6 +1688,7 @@
 "Missing native L2 Twister mask." = "D originali L2-Drillermaske fehlt.";
 "Missing native L2 thrown-object graphics." = "D Originalgrafik für gworfeni L2-Objekt fehlt.";
 "Missing or ambiguous Chronicles construction tile." = "Chronicles-Baukachle fehlt oder isch nöd eindeutig.";
+"Missing or invalid object files: {0}" = "Fählendi oder ungültigi Objektdateie: {0}";
 "Missing style data: {0}" = "Schtil-Date fähled: {0}";
 "Missing {0} dependency '{1}'." = "D Abhängigkeit «{1}» vom Typ {0} fählt.";
 "Mobile data is unavailable. Check cellular access for this app or try Wi-Fi." = "Mobili Date sind nöd verfüegbar. Prüef, ob die App mobili Date bruuche darf, oder probier WLAN.";
@@ -1791,6 +1814,7 @@
 "No Exit? Watch Me" = "Kei Uusgang? Wart nur";
 "No L2 lemming animations found." = "Kei L2-Lemming-Animatione gfunde.";
 "No Lemming left behind" = "Kei Lemming bliibt zrugg";
+"No Lemmings 2 or Lemmings 3 levels found." = "Kei Level für Lemmings 2 oder Lemmings 3 gfunde.";
 "No Lemmings data found. {0}" = "Kei Lemmings-Date gfunde. {0}";
 "No NeoLemmix packs were found in that folder." = "I däm Ordner hät s kei NeoLemmix-Sammlige.";
 "No Superzoom uses. Earn one for every 3 no-Rewind three-star levels." = "Kei Maximalzoom-Iisätz. Verdiin eine pro 3 Spilstufe mit drüü Stärne, ohni Zruggspuule.";
@@ -1818,6 +1842,7 @@
 "No names for new levels" = "Kei Näme für neui Spilstufe";
 "No new easy puzzles" = "Kei nöie eifache Rätsel";
 "No packs" = "Kei Päckli";
+"No playlists" = "Kei Spillischte";
 "No recorded assignments" = "Kei Zuewiisige uufzeichnet";
 "No records" = "Kei Rekord";
 "No records yet." = "No kei Rekord.";
@@ -1897,7 +1922,6 @@
 "Offline. Local records are saved." = "Offline. Lokali Rekord sind gspeicheret.";
 "Oh Dear. You seem to have made this tribe extinct!" = "Oje. Du häsch dä Stamm wohl uusgrottet!";
 "Oh My! ALL Lemmings!" = "Oje! ALLI Lemming!";
-"Oh My! All Lemmings!" = "Oje! Alli Lemming!";
 "Oh No! More Lemmings" = "Oh No! More Lemmings";
 "Oh No! No More" = "O nei! Kei wiiteri";
 "Oh Yes! More Lemmings" = "Oh Yes! More Lemmings";
@@ -1929,6 +1953,7 @@
 "Open Replay Movie…" = "Widerholigsfilm uufmache …";
 "Open Starter" = "Iistigssammlig ufmache";
 "Open in Stacked pose when idle" = "Im Stapelmodus uufmache, wänn s Grät nöd bruucht wird";
+"Open link" = "Link ufmache";
 "Open this address on another device:" = "Mach die Adrässä uf emene andere Grät uuf:";
 "Open this level with its original game data to watch the action replay." = "Mach die Spilstufe mit de Original-Spildate uuf, zum d Widerholig aluege.";
 "Open when closed and charging" = "Uufmache, wänn s Grät zue isch und ladt";
@@ -2003,6 +2028,7 @@
 "PROGRAMMERS" = "PROGRAMMIERER";
 "PROJECT SUPERVISOR" = "PROJEKTLEITER";
 "PSYGNOSIS  PRESENTS" = "PSYGNOSIS PRÄSENTIERT";
+"Pack source" = "Quälle vom Paket";
 "Packs" = "Sammlige";
 "Pan" = "Verschiebe";
 "Pan the level" = "Spilstufe verschiebe";
@@ -2086,6 +2112,7 @@
 "Players: {0} / 2 minimum" = "Spiler: {0} / mindestens 2";
 "Playing" = "Spilt";
 "Playlist" = "Spillischte";
+"Playlist link or code" = "Link oder Code vo de Spillischte";
 "Playlist name" = "Name vo de Spillischte";
 "Playlist not changed" = "Spillischte nöd gänderet";
 "Playlist not created" = "Spillischte nöd erschtellt";
@@ -2094,7 +2121,10 @@
 "Playlist not renamed" = "Spillischte nöd umbnennt";
 "Playlist not saved" = "Spillischte nöd gspeicheret";
 "Playlist not started" = "Spillischte nöd gschtartet";
+"Playlist published" = "Spillischte veröffentlichet";
+"Playlist saved" = "Spillischte gspeicheret";
 "Playlist unavailable" = "Spillischte nöd verfüegbar";
+"Playlist unpublished" = "Spillischte zruggzoge";
 "Playlist {0}" = "Spillischte {0}";
 "Playlists" = "Spillischte";
 "Playlists changed in another app. Close and reopen this app." = "D Spillischte sind i nere andere App gänderet worde. Mach die App zue und öffne si nomal.";
@@ -2133,6 +2163,7 @@
 "Press Rewind again to go further back." = "Druck «Zruggspuule» nomal, zum wiiter zruggzgaa.";
 "Press again to switch off" = "Nomal drucke zum Uusschalte";
 "Preview" = "Vorschau";
+"Preview only on this device" = "Uf däm Grät nume als Vorschau";
 "Previous" = "Vorhär";
 "Previous best {0}. This run {1}." = "Bisherige Rekord {0}. Dä Versuech {1}.";
 "Previous eligible lemming" = "Vorige passende Lemming";
@@ -2159,6 +2190,9 @@
 "Progression playlists" = "Spillischtene für de Fortschritt";
 "Project supervisor" = "Projektleiter";
 "Psygnosis  presents" = "Psygnosis präsentiert";
+"Publish" = "Veröffentliche";
+"Publish the level list and your initials ({0})." = "Veröffentlich d Level-Lischte und dini Initiale ({0}).";
+"Publish update" = "Änderige veröffentliche";
 "Pull up a chair. We've got a level to finish." = "Nimm en Stuel. Mir müend no e Spilstufe fertig spile.";
 "Purchasing..." = "Chauf lauft...";
 "Q / Escape" = "Q / Esc";
@@ -2275,6 +2309,7 @@
 "Remove all familiar names, including saved-run assignments. Lemmings will use fictional names again." = "Lösch alli vertraute Näme, au d Zuewiisige i gspeicherete Rundene. D Lemming bruuched wieder erfundeni Näme.";
 "Remove favourite" = "Us de Favoriite näh";
 "Remove level" = "Spilstufe entferne";
+"Remove the playlist from Community." = "Nimm d Spillischte us de Community.";
 "Remove {0}" = "{0} entferne";
 "Remove {0} from this playlist?" = "{0} us dere Spillischte entferne?";
 "Rename" = "Umbnenne";
@@ -2296,6 +2331,9 @@
 "Replay unavailable" = "Widerholig nöd verfüegbar";
 "Replay unavailable. Retry when connected." = "Widerholig nöd verfüegbar. Probier s wieder mit Verbindig.";
 "Replay, {0}, {1}" = "Widerholig, {0}, {1}";
+"Report" = "Mälde";
+"Report playlist" = "Spillischte mälde";
+"Report playlist?" = "Spillischte mälde?";
 "Required" = "Erforderlich";
 "Required  {0}" = "Brucht  {0}";
 "Required classic asset file is missing: {0}." = "Benötigti Classic-Datei fehlt: {0}.";
@@ -2334,7 +2372,6 @@
 "Resume Hot Seat run" = "Hot-Seat-Rundi wiitermache";
 "Resume Saved Run…" = "Gspeichereti Rundi wiitermache …";
 "Resume journey" = "Reis wiitermache";
-"Resume journey ({0}/{1})" = "Reis wiitermache ({0}/{1})";
 "Resume journey - {0}" = "Reis wiitermache - {0}";
 "Resume level" = "Level wiiterspile";
 "Resume level - {0}" = "Spilstufe wiitermache - {0}";
@@ -2485,6 +2522,7 @@
 "Save Current Position" = "Aktuelli Position spiichere";
 "Save Game" = "Spil speichere";
 "Save Lemmings run" = "Lemmings-Rundi speichere";
+"Save a copy" = "Kopie speichere";
 "Save and return to library" = "Speichere und zrugg zur Bibliothek";
 "Save at least 20 more than required in one successful clear." = "Rett i eim erfolgriiche Abschluss mindestens 20 Lemming meh als verlangt.";
 "Save at least 5 extra and 20% of the starting population beyond the requirement." = "Rett mindestens 5 Lemming extra und 20% vo de Startzahl meh als verlangt.";
@@ -2530,6 +2568,7 @@
 "Search" = "Sueche";
 "Search keyboard commands" = "Taschtaturbefähl sueche";
 "Search levels" = "Spilstufe sueche";
+"Search playlists" = "Spillischte sueche";
 "Section ${0} has no matching $END." = "Im Abschnitt ${0} fählt s passende $END.";
 "Sega Genesis / Mega Drive FM" = "FM für Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM vom Sega Genesis";
@@ -2548,8 +2587,10 @@
 "Selected Lix artwork and music use the CC0 dedication." = "Uusgwählti Lix-Grafik und -Musig sind unter CC0 freigäh.";
 "Selection" = "Uuswahl";
 "Selection effect" = "Uuswahl-Effäkt";
+"Send a report and hide this playlist." = "Mäld und versteck die Spillischte.";
 "Sequel artwork" = "Grafik us de Folgespil";
 "Sequel artwork requires binary transparency." = "D Grafike vom Nachfolgespil bruuchid binäri Transparänz.";
+"Sequel fan packs" = "Fanpaket für d Fortsetzige";
 "Sequel reconstruction exceeds the image limit." = "D Rekonstruktion vom Nachfolgespil überschriitet d Bildlimite.";
 "Sequence not started" = "Reih nöd gschtartet";
 "Session not changed" = "Sitzig nöd gänderet";
@@ -2564,7 +2605,9 @@
 "Shadow" = "Schatte";
 "Shadow tribe movie" = "Film vom Schatte-Stamm";
 "Share counts and records" = "Aazahle und Rekord teile";
+"Share link" = "Link teile";
 "Share my records" = "Mini Rekord teile";
+"Share playlist" = "Spillischte teile";
 "Shared campaign" = "Gmeinsami Kampagne";
 "Shared campaign revisions conflict." = "D Versionsständ vo de teilte Kampagne widerspräche sich.";
 "Shared play counts" = "Teilti Spilzahle";
@@ -2683,7 +2726,6 @@
 "Start a new Hot Seat?" = "En nöie Hot Seat starte?";
 "Start a new session?" = "E neui Sitzig starte?";
 "Start fast-forward at " = "Vorspuule starte bi ";
-"Start journey" = "Reis aafange";
 "Start new Hot Seat" = "Nöie Hot Seat starte";
 "Start new records" = "Neui Rekord aafange";
 "Start nuke" = "Sprängig starte";
@@ -3184,10 +3226,13 @@
 "This level does not support this skill." = "Die Spilstufe underschtützt die Fähigkeit nöd.";
 "This level has an exit outside the decoded terrain. Its lower map boundary is not resolved yet." = "Dä Level hät en Uusgang usserhalb vom dekodierte Gelände. D underi Chartegränze isch no nöd bestimmt.";
 "This level needs NeoLemmix features that are not yet supported: {0}." = "Das Level bruucht NeoLemmix-Funktione, wo no nöd unterstützt sind: {0}.";
+"This level pack exceeds the import limit." = "Das Levelpaket isch z gross zum Importiere.";
 "This level uses community styles. Choose Add NeoLemmix Packs and select a NeoLemmix folder with its styles." = "Die Spilstufe bruucht Schtil us de Gmeinschaft. Wähl «NeoLemmix-Sammlige hinzuefüege» und denn en NeoLemmix-Ordner mit sine Schtil.";
 "This library needs a newer app or exceeds its limits." = "Die Bibliothek bruucht e neui App-Version oder isch z gross.";
 "This pack has no playable levels." = "I dere Sammlig hät s kei spilbari Spilstufe.";
 "This player's progress is linked to another Game Center account." = "De Fortschritt vo däm Spiler isch mit eme andere Game-Center-Konto verchnüpft.";
+"This playlist cannot be published" = "Die Spillischte cha nöd veröffentlichet werde";
+"This playlist has a newer revision. Refresh and try again." = "Vo dere Spillischte git’s e neui Version. Lad si neu und probier’s nomal.";
 "This reader handles 8 bits per pixel. The file declares {0}." = "D Läsfunktion verstaht 8 Bit pro Pixel. D Datei git {0} aa.";
 "This reflects favourably overall." = "Das macht im Ganze en guete Iidruck.";
 "This removes {0}'s progress, saved runs, scores and achievements. You cannot undo this." = "Das löscht de Fortschritt, gspeichereti Versüech, Punkt und Uuszeichnige vo {0}. Du chasch das nöd rückgängig mache.";
@@ -3228,6 +3273,7 @@
 "Tip again {0}" = "Nomal {0} Trinkgeld";
 "Tip {0}" = "Trinkgeld: {0}";
 "Tips are unavailable right now." = "Trinkgelder sind im Momänt nöd verfügbar.";
+"Title or creator" = "Titel oder Ersteller";
 "To download these assets, you must hold a valid licence for the original game “Lemmings” on at least one platform. By selecting “{0}”, you confirm that you hold that licence." = "Zum die Spildate abelade, bruuchsch e gültigi «Lemmings»-Lizänz uf mindeschtens einere Plattform. Wänn du «{0}» wählsch, bestätigsch dini Lizänz.";
 "Toggle enhanced artwork" = "Verbesserti Grafik ii- oder uusschalte";
 "Toggle fast-forward" = "Vorspuule ii- oder uusschalte";
@@ -3305,6 +3351,7 @@
 "Unexpected style in the Chronicles {0} sequence." = "Unerwartete Schtil i de Chronicles-Reih {0}.";
 "Unexpected tribe in the Classic sequence." = "Unerwartete Stamm i de klassische Reih.";
 "Unfinished" = "Nöd fertig";
+"Unfollow" = "Nümme folge";
 "Unknown" = "Unbekannt";
 "Unknown Chronicles frame encoding {0}." = "Unbekannti Chronicles-Bildcodierig {0}.";
 "Unknown Chronicles tribe palette." = "Unbekannti Chronicles-Stammespalette.";
@@ -3323,6 +3370,9 @@
 "Unlock buttons" = "Entsperrchnöpf";
 "Unlock this device to access cloud saves." = "Entsperr das Grät, zum uf d Cloud-Spilständ zuezgriife.";
 "Unlocked" = "Freigschaltet";
+"Unpublish" = "Zruggzieh";
+"Unpublish playlist?" = "Spillischte zruggzieh?";
+"Unpublish this playlist before deleting it." = "Zieh die Spillischte zrugg, bevor du si löschisch.";
 "Unrecognised L2 explosion animation layout." = "Unbekannte Uufbau vo de L2-Explosiunsanimation.";
 "Unsupported Chronicles object {0} (flags {1})." = "Chronicles-Objekt {0} (Flags {1}) wird nöd unterstützt.";
 "Unsupported Chronicles trap animation cycle." = "D Animationsschlaufe vo dere Chronicles-Falle wird nöd unterstützt.";
@@ -3457,6 +3507,7 @@
 "Yamaha YM2149 3-Voice SSG" = "Yamaha YM2149 SSG mit 3 Stimme";
 "Yamaha YM2151 FM + OKI ADPCM Voice" = "Yamaha YM2151 FM und OKI-ADPCM-Stimm";
 "Yamaha YM2612 6-Channel FM" = "Yamaha YM2612 FM mit 6 Chanal";
+"You cannot change this publication" = "Du chasch die Veröffentlichig nöd ändere";
 "You got a grade \"A\" for merit." = "Du häsch für dini Leischtig d Note «A» übercho.";
 "You have indeed proved to be the one predicted in the prophecy.  But if you were to do it all over again, could you do any better?" = "Du häsch würkli zeigt, dass du die Person us de Prophezeiig bisch. Aber würdisch's bim nöchschte Mal no besser mache?";
 "You obviously had few problems there." = "Das hät dir offebar chum Problem gmacht.";
@@ -3512,6 +3563,7 @@
 "engine refused to queue {0} for lemming {1} at tick {2}" = "d Spillogik verweigeret {0} für Lemming {1} bi Schritt {2}";
 "expected one compressed section, found {0}" = "Ein komprimierte Abschnit erwartet, {0} gfunde";
 "explosion mask" = "Explosionsmaske";
+"fan pack" = "Fanpaket";
 "figure number." = "Mal «NOT!» us Wayne's World gseit.";
 "final state differs {0}" = "De Ändzuestand wiicht ab: {0}";
 "for many seasons on an ark to" = "vili Jahresziite lang a Bord von ere Arche, zum";
@@ -3607,9 +3659,11 @@
 "{0} Ranked catalogue only, without rewinds." = "{0} Nume Ranglischte-Spilstufe, ohni Zruggspuule.";
 "{0} Start new records to save again. The unreadable files stay in the records folder." = "{0} Fang neui Rekord aa, zum wieder z speichere. D unlesbare Dateie bliibed im Rekordordner.";
 "{0} achievements across all levels. Left and right change pages. Up and down or 1 to 4 change collections, and the collection names at the bottom of the page select them directly. {1}{2}" = "{0} Uuszeichnige über alli Level. Links und rächts wächsled d Siite. Uuf und ab oder 1 bis 4 wächsled d Sammlige. Du chasch d Sammlig au unde uf de Siite bim Name direkt wähle. {1}{2}";
+"{0} ahead of {1}" = "{0} vor {1}";
 "{0} artwork unavailable for this level: {1}" = "D Grafik {0} isch für die Spilstufe nöd verfüegbar: {1}";
 "{0} assigned to lemming {1}." = "{0} em Lemming {1} zuegwiese.";
 "{0} at {1}" = "{0} bi {1}";
+"{0} behind {1}" = "{0} hinder {1}";
 "{0} complete" = "{0} abgschlosse";
 "{0} eligible" = "{0} passend";
 "{0} eligible lemmings. Skill: {1}." = "{0} passendi Lemming. Fähigkeit: {1}.";

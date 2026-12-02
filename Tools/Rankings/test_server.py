@@ -1,3 +1,4 @@
+from contextlib import closing
 import io
 import hashlib
 import sqlite3
@@ -24,6 +25,22 @@ class RankingsTests(unittest.TestCase):
         self.key = checked_conditions(canonical(CONDITIONS))[1]
     def tearDown(self):
         self.temp.cleanup()
+    def test_transactions_commit_or_roll_back_and_close_the_connection(self):
+        with self.store.db() as db:
+            db.execute("UPDATE players SET name='NEW' WHERE id=?", (self.a,))
+        with self.assertRaises(sqlite3.ProgrammingError):
+            db.execute("SELECT 1")
+
+        with self.assertRaisesRegex(RuntimeError, "interrupt write"):
+            with self.store.db() as failed:
+                failed.execute("UPDATE players SET name='BAD' WHERE id=?", (self.a,))
+                raise RuntimeError("interrupt write")
+        with self.assertRaises(sqlite3.ProgrammingError):
+            failed.execute("SELECT 1")
+
+        with self.store.db() as reopened:
+            self.assertEqual(reopened.execute("SELECT name FROM players WHERE id=?", (self.a,)).fetchone()[0], "NEW")
+
     def run_payload(self, **kw):
         return dict(dict(id=str(uuid.uuid4()), conditionsJSON=canonical(CONDITIONS), assisted=False, saved=8, population=10, skills=2, milliseconds=10000, won=True), **kw)
     def add(self, player=None, **kw):
@@ -125,7 +142,7 @@ class RankingsTests(unittest.TestCase):
             player, run_id = str(uuid.uuid4()), str(uuid.uuid4())
             (root / 'replays').mkdir()
             (root / 'replays' / (run_id + '.mp4')).write_bytes(MOVIE)
-            with sqlite3.connect(root / 'rankings.sqlite3') as db:
+            with closing(sqlite3.connect(root / 'rankings.sqlite3')) as db, db:
                 db.executescript("""
                     CREATE TABLE players (id TEXT PRIMARY KEY, token TEXT UNIQUE NOT NULL, name TEXT NOT NULL);
                     CREATE TABLE runs (id TEXT PRIMARY KEY, player TEXT NOT NULL, conditions TEXT NOT NULL,

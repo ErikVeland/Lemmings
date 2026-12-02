@@ -31,11 +31,28 @@ struct LearningJourneyTests {
         }
     }
 
+    @Test func goldenPathRebuildsAMissingQueueFromTheFirstUnseenLesson() throws {
+        let journey = try bundledJourney()
+        let entries = journey.lessons.map(\.entry)
+        var progress = LearningJourneyProgress()
+        progress.record(entries[0].identity, won: true)
+        progress.record(entries[1].identity, won: false)
+
+        #expect(progress.startingEntries(in: journey, unlocksAll: false) == Array(entries.dropFirst(2)))
+        #expect(progress.revisit(in: journey) == [entries[1]])
+        #expect(progress.solvedCount(in: journey) == 1)
+        #expect(progress.startingEntries(in: journey, unlocksAll: true) == entries)
+
+        for entry in entries.dropFirst(2) { progress.record(entry.identity, won: true) }
+        #expect(progress.startingEntries(in: journey, unlocksAll: false) == entries)
+        #expect(progress.revisit(in: journey) == [entries[1]])
+    }
+
     @Test func seasonalExpansionKeepsTheTestedOpeningAndResumesTheExistingRun() throws {
         let journey = try bundledJourney()
         let oldEntries = journey.lessons.filter { !LearningJourney.isOfficialSeasonal($0.entry) }.map(\.entry)
         let openingCount = 78
-        #expect(oldEntries.count == 226)
+        #expect(oldEntries.count == 225)
         #expect(Array(journey.lessons.prefix(openingCount).map(\.entry)) == Array(oldEntries.prefix(openingCount)))
         let run = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
             pool: .init(id: "learning-29", summary: "Existing journey"), entries: oldEntries, currentIndex: openingCount)

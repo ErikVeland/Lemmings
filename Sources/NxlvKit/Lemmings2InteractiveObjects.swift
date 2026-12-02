@@ -1,6 +1,6 @@
 /// Stateful triggers resolved from the original L2 object records.
 public struct Lemmings2InteractiveObject: Sendable {
-    public enum Kind: Sendable { case trap, launcher, trampoline, timedTrap, valve, teleporter }
+    public enum Kind: Sendable { case trap, launcher, trampoline, timedTrap, valve, teleporter, autoFiller }
     public let linkedID: Int?
     public let destinationX: Int
     public let destinationY: Int
@@ -37,19 +37,32 @@ public struct Lemmings2InteractiveObject: Sendable {
             $0.element.identifier != 65535 && style.objects.indices.contains($0.element.identifier)
         }
         let valves = placedObjects.filter { style.objects[$0.element.identifier].type == 13 }.map(\.offset)
-        let launchers = placedObjects.filter {
-            let o = style.objects[$0.element.identifier]; return o.type == 12 && o.parameters[3] & 2 == 0
+        // L2.RKO 3d9b–3e0b registers valve targets in placement order.
+        let fillers = placedObjects.filter {
+            style.objects[$0.element.identifier].type == 15
+        }.prefix(4).map(\.offset)
+        let valveTargets = placedObjects.filter {
+            let object = style.objects[$0.element.identifier]
+            return (object.type == 12 && object.parameters[3] & 2 == 0) || fillers.contains($0.offset)
         }.map(\.offset)
         let portals = placedObjects.filter { style.objects[$0.element.identifier].type == 14 }.map(\.offset)
         return placedObjects.compactMap { index, placed in
             guard placed.identifier != 65535, style.objects.indices.contains(placed.identifier) else { return nil }
             let object = style.objects[placed.identifier]
-            guard [4, 9, 10, 12, 13, 14].contains(object.type) else { return nil }
+            guard [4, 9, 10, 12, 13, 14, 15].contains(object.type) else { return nil }
             let resolved = parts.parts.filter { $0.objectIndex == index }
+            if object.type == 15 {
+                guard fillers.contains(index), let origin = resolved.first,
+                      origin.component.interaction == 13 else { return nil }
+                return .init(id: index, kind: .autoFiller, triggers: [], frameCount: 1,
+                             initiallyActive: object.parameters[0] != 0,
+                             destinationX: origin.x + Int(Int16(truncatingIfNeeded: object.parameters[1])),
+                             destinationY: origin.y + Int(Int16(truncatingIfNeeded: object.parameters[2])))
+            }
             let interaction = [4:11,9:6,10:7,12:9,13:10,14:12][object.type]!
             let kind: Kind = [4:.trampoline,9:.trap,10:.timedTrap,12:.launcher,13:.valve,14:.teleporter][object.type]!
             var link: Int?
-            if kind == .valve, let position = valves.firstIndex(of:index), launchers.indices.contains(position) { link = launchers[position] }
+            if kind == .valve, let position = valves.firstIndex(of:index), valveTargets.indices.contains(position) { link = valveTargets[position] }
             if kind == .teleporter, let position = portals.firstIndex(of:index), portals.indices.contains(position ^ 1) { link = portals[position ^ 1] }
             let origin = resolved.first
             let triggers = resolved.filter { $0.component.interaction == interaction }.compactMap(\.trigger)

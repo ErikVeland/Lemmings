@@ -78,8 +78,7 @@ extension MobileLibraryViewController {
     }
     var canStartJourney: Bool {
         guard let journey = bundledJourney else { return false }
-        let entry = MobileSettings.current(from: .standard).classic.unlockAllClassicLevels
-            ? journey.lessons.first?.entry : learning.progress.unseen(in: journey).first ?? journey.lessons.first?.entry
+        let entry = learning.progress.startingEntries(in: journey, unlocksAll: mobileSettings.classic.unlockAllClassicLevels).first
         return entry.map(hasJourneySource) ?? false
     }
     func hasJourneySource(_ entry: LevelPlaylistEntry) -> Bool {
@@ -138,7 +137,8 @@ extension MobileLibraryViewController {
             completed: completedJourneyLevelCount, solved: saved.progress.solvedCount(in: journey),
             total: journey.lessons.count, revisit: revisit.count,
             resume: resume.map { ($0.currentIndex + 1, $0.entries.count) },
-            canContinue: !unseen.isEmpty || MobileSettings.current(from: .standard).classic.unlockAllClassicLevels)
+            canContinue: !unseen.isEmpty || MobileSettings.current(from: .standard).classic.unlockAllClassicLevels,
+            comparison: GoldenPathComparisonText.line(journey: journey, progress: saved.progress, snapshot: goldenPathMarker))
     }
     func progressionPage(subtitle: String) -> GameFrontEnd.Page {
         .init(title: L10n.text("Progression"), subtitle: subtitle,
@@ -162,10 +162,9 @@ extension MobileLibraryViewController {
         case "learningStart", "learningRevisit":
             if id == "learningStart", resumableLearningJourney != nil { resumeLearningJourney(browse: true); return true }
             guard let journey = bundledJourney else { return true }
-            var entries = id == "learningStart"
-                ? (MobileSettings.current(from: .standard).classic.unlockAllClassicLevels ? journey.lessons.map(\.entry) : learning.progress.unseen(in: journey))
+            let entries = id == "learningStart"
+                ? learning.progress.startingEntries(in: journey, unlocksAll: mobileSettings.classic.unlockAllClassicLevels)
                 : learning.progress.revisit(in: journey)
-            if id == "learningStart", entries.isEmpty { entries = journey.lessons.map(\.entry) }
             guard let first = entries.first, requireJourneySource(first, action: id) else { return true }
             do {
                 var saved = learning

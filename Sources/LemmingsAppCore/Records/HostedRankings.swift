@@ -101,6 +101,7 @@ public enum HostedLeaderboardText {
     private let recordsStoreProvider: @MainActor () -> ArcadeStore
     public let endpoint: URL?
     public let transport: any HostedRankingsTransport
+    public lazy var playlists = CommunityPlaylists(service: self)
     private let credentials: ((String) throws -> String)?
     private let countSharing: @MainActor () -> Bool
     public let defaults: UserDefaults
@@ -202,10 +203,10 @@ public enum HostedLeaderboardText {
         if a.date != b.date { return a.date < b.date }
         return a.id.uuidString < b.id.uuidString
     }
-    private func credential(_ profile: String) throws -> String {
+    func credential(_ profile: String, namespace: String = "academy.glasscode.lemmings.rankings") throws -> String {
         if let credentials { return try credentials(profile) }
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "academy.glasscode.lemmings.rankings", kSecAttrAccount as String: profile]
+            kSecAttrService as String: namespace, kSecAttrAccount as String: profile]
         var lookup = query; lookup[kSecReturnData as String] = true
         var result: CFTypeRef?
         let code = BackgroundKeychain.perform { SecItemCopyMatching(lookup as CFDictionary, &result) }
@@ -233,6 +234,7 @@ public enum HostedLeaderboardText {
               (200..<300).contains(response.statusCode) || (allowingConflict && response.statusCode == 409) else { throw URLError(.badServerResponse) }
     }
     public func refresh(conditions: TrolleyConditions?, category: HostedCategory, assisted: Bool, page: Int = 0) {
+        playlists.retryProfileRemovals()
         requestID = UUID(); let ticket = requestID
         board = nil; busy = true; status = L10n.text("Loading..."); onChange?()
         retryRemovals()
@@ -327,6 +329,7 @@ public enum HostedLeaderboardText {
         }
     }
     public func profileDeleted(_ profile: String) {
+        playlists.profileDeleted(profile)
         if sharing(profile) || hasShared(profile) { remove(profile: profile) }
     }
     public func remove(profile: String) {

@@ -40,6 +40,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>ultimatelemmings</string>
+				<string>ultimatelemmings-playlists</string>
 			</array>
 		</dict>
 	</array>

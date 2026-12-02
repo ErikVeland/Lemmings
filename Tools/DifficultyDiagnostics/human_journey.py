@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import collections
 import hashlib
+from itertools import zip_longest
 import json
 import math
 import pathlib
@@ -20,7 +21,7 @@ SOURCE = 'https://www.lemmingsforums.net/index.php?topic=4374.0'
 RANKS = ['Gentle', 'Quirky', 'Zany', 'Manic', 'Lunatic']
 BASIC = {'climber', 'floater', 'bomber', 'blocker', 'builder', 'basher', 'miner', 'digger'}
 POLICY = 'teaching-curriculum-3'
-VERSION = 'learning-30'
+VERSION = 'learning-33'
 MAINLINE_PACKS = {'lemmings-LEVEL-120', 'ohNoMoreLemmings-DLVEL-100',
                   'ohYesMoreLemmings-OHYES-60'}
 # An explicit counterpart with a changed title, not a fuzzy fan-level match.
@@ -432,7 +433,9 @@ def apply_course_plan(selected):
         assert item['context']['quotaTimingVerified'], f'Missing native quota timing: {lesson["title"]}'
         chapter = chapters[lesson['chapter']]
         assert set(chapter['requires']) <= visited_chapters
-        assert chapter['start'] <= lesson['position'] <= chapter['end']
+        assert chapter['start'] <= lesson['position'] <= chapter['end'], (
+            f"{lesson['title']} at {lesson['position']} falls outside chapter {chapter['id']} "
+            f"({chapter['start']} to {chapter['end']})")
         assert lesson['role'] in {'introduction', 'practice', 'recovery', 'challenge'}
         assert lesson['reason'].strip()
         assert lesson['position'] >= teaching_floor(item['row']['entry'])
@@ -457,7 +460,9 @@ def apply_seasonal_plan(selected, candidates, contexts):
     course = read(OUT / 'seasonal-plan.json')
     original = selected[:]
     prefix = course['preservedOpening']
-    assert [item['row']['entry']['identity'] for item in original[:len(prefix)]] == prefix
+    opening = [item['row']['entry']['identity'] for item in original[:len(prefix)]]
+    for slot, (expected, found) in enumerate(zip_longest(prefix, opening), 1):
+        assert expected == found, f'Protected opening differs at slot {slot}. Expected {expected}, found {found}.'
     chapters = {chapter['id']: chapter for chapter in read(OUT / 'course-plan.json')['chapters']}
     by_id = {key(item['row']): item for item in original}
     for lesson in course['lessons']:
@@ -931,19 +936,21 @@ def report(manifest, plan, pending, transitions):
         'Scarce tools, high rescue targets, fast minimum rates and demanding execution require earlier practice',
         'At least 80% official levels; no fixed-size padding',
         'Unreviewed fan estimates never enter the golden path',
-        'All unique official seasonal puzzles are included after the preserved 80-lesson opening, with human difficulty review explicitly pending',
+        'All unique official seasonal puzzles follow the preserved opening and await human difficulty review',
         'Hail and Blizzard remain in advanced practice or capstones; exact-state aliases avoid duplicate puzzles',
         'Reviewed fan bridges stay inside a real gap without introducing unpractised skills',
         'Original measured replay scores remain unchanged; teaching placements are explicit editorial decisions',
         'Adjacent teaching position gaps are checked; passing does not establish human difficulty'],
         'limits': plan['limits']})
-    lines = ['# Oh My! All Lemmings! progression', '',
+    opening_count = len(read(OUT / 'seasonal-plan.json')['preservedOpening'])
+    lines = ['# Golden Path progression', '',
         f"{len(lessons)} Classic-mechanics lessons: {summary['official']} official levels and {summary['fan']} entries from fan archives.", '',
-        f'All {len(lessons)} lessons have an authored place in 13 teaching chapters. `course-plan.json` and `seasonal-plan.json` pin each source, winning route, chapter, learning role and placement reason. `course-review.json` records every transition, measured pressures and earlier practice examples. The opening has 30 beginner lessons, followed by 15 lessons that combine familiar skills before tighter budgets. The first 80 lessons retain their complete learning-29 data after the owner reported a good curve through approximately 80 lessons with Uva.', '',
+        f'All {len(lessons)} lessons have an authored place in 13 teaching chapters. `course-plan.json` and `seasonal-plan.json` pin each source, winning route, chapter, learning role and placement reason. `course-review.json` records each transition, measured pressures and earlier practice examples. The seasonal plan preserves the first {opening_count} lessons of this course.', '',
+        'Learning-33 removes It’s a trade off from the Golden Path after the owner reported pixel-perfect timing. It remains in Oh No! More Lemmings with That’s a good level, which Learning-32 withdrew. Time waits for no Lemming and This Corrosion close the route. The finale still needs human difficulty review.', '',
         'The simple practice routes use at most two skill types, no worker job changes or measured narrow actions, and retain spare used skills and a rescue margin. Every Tame level supplies 20 of all eight skills, starts at release rate 1 and requires 25 of 50 lemmings. Their elaborate stored replays no longer push these practice levels behind hard puzzles.', '',
         f"[Redux's community order]({SOURCE}) remains comparison evidence. Its edited NeoLemmix counterparts do not certify beginner suitability in Classic. A retail rank alone must not hide useful easier practice. The course brings generous construction routes forward, introduces small budgets before complex combinations, and reserves clocks and the hardest combinations for later chapters. Original measured replay scores remain unchanged. Course positions are editorial ordinals, not measurements of human difficulty.", '',
         'The path has no level-count quota. Unreviewed fan and NeoLemmix levels remain in the review queue, even when their artwork or winning replay looks easy. A short solution cannot establish how hard the trick is to discover. Reviewed fan bridges must fit between nearby official lessons, stay within their human-reviewed difficulty bounds and use previously practised skills. They fill real gaps rather than add variety.', '',
-        'The owner requested every unique Xmas/Holiday puzzle on 26 October 2026. Seventy seasonal sources enter after the tested opening. The other two Xmas 1991 sources have exact initial-state matches in the existing closing pair, so they do not repeat. `seasonal-coverage.json` accounts for all 72 sources, each with a current native winning replay. Hail and Blizzard remain in advanced practice or capstones. Seasonal placements are editorial and explicitly await human difficulty review. Seasonal rank names, visual simplicity and short replays cannot establish easy discovery.', '',
+        'The owner requested every unique Xmas/Holiday puzzle on 26 October 2026. Seventy seasonal sources enter after the protected opening. Two late challenges cover the other two Xmas 1991 sources through exact initial-state matches. `seasonal-coverage.json` accounts for all 72 sources and records their native winning replays. Hail and Blizzard remain in advanced practice or capstones. Seasonal placement still needs human difficulty review.', '',
         'Cellbash remains lesson 2 from the owner’s single-basher playtest. Going their separate ways is the official Macintosh exclusive delivered through a Classic fan archive. Its Redux counterpart and conversion differences are recorded. Neither exception authorises unrelated fan estimates.', '',
         'Every owner-reported wall is explicitly marked too hard for early teaching in `route-safety.json` and `difficulty-walls.json`. Patience, Let’s be careful out there and Careless clicking costs lives follow the full teaching section in Difficult. Going their separate ways, Rainbow Island, The Crankshaft, PoP YoR ToP!!!, It’s Lemmingentry Watson and Just A Quicky are in Expert. Time waits for no Lemming and This Corrosion retain their late-Expert floors. All retained levels and winning routes remain available.', '',
         'The course uses introductions, repeated practice, recovery lessons and chapter challenges. We all fall down introduces slow, single-skill full rescue at lesson 33. This should be a doddle! and A ladder would be handy supply generous route-planning practice at 46 and 47. Watson follows small-budget practice, PoP YoR ToP!!! follows group coordination, and Just A Quicky follows strict-budget combinations. The current table includes the added seasonal practice.', '',
@@ -959,7 +966,7 @@ def report(manifest, plan, pending, transitions):
         'Every lesson requires exact source resources and a matching winning replay. A native win proves one route, not novice discovery or the easiest solution. Official estimates remain uncertain. The curriculum records leave-one-reference-out calibration error and variant differences. These diagnostics do not certify a smooth human difficulty curve.', '',
         'For fan or seasonal review, record the exact source and replay revisions, an ordinary human completion, discovery notes, hints, retries and recovery resources. Compare nearby reference levels played by the same person. Do not infer a human review from machine analysis.', '',
         '## Saved journeys', '',
-        'Older built-in queues restore the teaching order of every unvisited lesson, including an unreported current wall. Past visits, completed records, ownership and run identity remain intact. The learning-30 expansion preserves the first 80 lessons and inserts seasonal practice into the unvisited tail. Custom playlists and newer saved versions remain unchanged.', '',
+        'Older built-in queues restore the teaching order of unvisited lessons. Past visits, completed records, ownership and run identity stay intact. The two timing changes apply to upcoming lessons. Custom playlists and newer saved versions keep their order.', '',
         'The bundled path uses Classic mechanics. Lemmings 2 and Lemmings 3 keep their existing campaigns and saved queues. Direct NeoLemmix playlist routing remains unsupported. No untested bridge is substituted for that gap.', '',
         'Regenerate with `zsh Scripts/generate-learning-journey.sh BUNDLED_RESOURCES`. Check with `python3 Tools/DifficultyDiagnostics/human_journey.py --check`.', '',
         '## Current order', '', '| Step | Comparison reference | Level | Chapter | Role | Stage | Evidence |', '| ---: | --- | --- | --- | --- | --- | --- |']

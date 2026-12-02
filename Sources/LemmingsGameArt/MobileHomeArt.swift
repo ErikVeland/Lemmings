@@ -3,8 +3,8 @@ import NxlvKit
 /// The Mac home order and action groups, shared with the mobile render audit.
 public enum MobileHomeArt {
     public static func journeyAction(run: LevelSequenceRun?, enabled: Bool = true) -> GameFrontEnd.Action {
-        .init("journey", run.map { L10n.text("Resume journey (\($0.currentIndex + 1)/\($0.entries.count))") }
-            ?? L10n.text("Start journey"), enabled: enabled)
+        .init("journey", run.map { L10n.text("Resume \(LearningJourney.title) (\($0.currentIndex + 1)/\($0.entries.count))") }
+            ?? LearningJourney.startTitle, enabled: enabled)
     }
     public static func journeyMap(completed: Int, enabled: Bool = true) -> GameFrontEnd.Action {
         .init("journey", L10n.text("JOURNEY MAP  \(completed) SOLVED"), enabled: enabled)
@@ -12,13 +12,13 @@ public enum MobileHomeArt {
 
     public static func journeyPage(title: String, subtitle: String = "", completed: Int,
         solved: Int, total: Int, revisit: Int, resume: (position: Int, count: Int)?,
-        canContinue: Bool) -> GameFrontEnd.Page {
+        canContinue: Bool, comparison: String? = nil) -> GameFrontEnd.Page {
         var footer = [GameFrontEnd.Action("home", L10n.text("Back"))]
         if let resume {
             footer.append(.init("learningResume", L10n.text("Resume  \(resume.position)/\(resume.count)"), primary: true))
         }
         if canContinue && resume == nil {
-            footer.append(.init("learningStart", solved == 0 && resume == nil ? L10n.text("Start journey") : L10n.text("Continue journey"), primary: true))
+            footer.append(.init("learningStart", solved == 0 ? LearningJourney.startTitle : L10n.text("Continue journey"), primary: true))
         } else if resume == nil {
             footer[0].primary = true
         }
@@ -26,7 +26,8 @@ public enum MobileHomeArt {
             .init("learningBrowse", L10n.text("Choose level"), enabled: resume != nil),
             .init("learningRevisit", L10n.text("Revisit  \(revisit)"), enabled: revisit > 0),
             .init("progression", L10n.text("Progression playlists"))],
-            details: [L10n.text("Completed levels \(completed)"), L10n.text("Current route \(solved)/\(total)")],
+            details: [L10n.text("Completed levels \(completed)"), L10n.text("Current route \(solved)/\(total)")]
+                + (comparison.map { [$0] } ?? []),
             footer: footer)
     }
 

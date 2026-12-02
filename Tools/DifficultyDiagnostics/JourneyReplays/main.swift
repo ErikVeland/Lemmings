@@ -2,10 +2,6 @@ import Foundation
 import CryptoKit
 import NxlvKit
 
-@MainActor final class ArcadeStore {
-    static let shared = ArcadeStore()
-    func progressKey(_ key: String) -> String { "journey-proof." + key }
-}
 struct Manifest: Decodable {
     struct Placement: Decodable { let replayRevision: String }
     struct Lesson: Decodable { let entry: LevelPlaylistEntry; let placement: Placement }

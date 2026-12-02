@@ -93,6 +93,21 @@ completion catalogue, or the finite population ceiling. A catalogue update
 reassesses stored stars when the service starts. This service does not modify
 anonymous rescue telemetry or use that telemetry to rank players.
 
+## Golden Path marker in 3.0
+
+`GET /v1/golden-path/marker` reads the public marker without a ranking
+credential. The response contains the snapshot UUID, the UTC publication
+date, the manifest and rules revisions, the route length and the contiguous
+clear count. The Journey map shows the Erik & Uva comparison. It dates a
+cached copy when a refresh fails. Status 410 clears a withdrawn copy.
+
+Publish only a marker derived from the designated Hot Seat's verified clears.
+Use a new UUID and a later UTC timestamp for each update. Pass the existing
+service data directory and the reviewed marker file to
+`golden_path.py --data DIR --publish MARKER.json`. Use `--withdraw` to remove
+the current public marker. The command keeps earlier snapshot IDs in the
+service database. The marker file contains no roster, checkpoint or save data.
+
 ## Limits and operation
 
 `lemmings-rankings.service` runs Python's standard-library HTTP server and SQLite
@@ -124,8 +139,12 @@ API and copy the replay directory when adding the service to host backups.
 
 ## Deploy and check
 
-Stage `Tools/Rankings/server.py`, `Resources/Trolley/verified-maxima.json` and
-`Tools/Rankings/deployment/` together, then run `deployment/install.py` as root.
+Stage `server.py`, `playlists.py`, `moderate_playlists.py`, `golden_path.py`
+and `deployment/` from `Tools/Rankings`. Place the approved
+`verified-maxima.json` alongside the Python files. Back up the live SQLite
+database before running `deployment/install.py` as root. Use the live
+completion catalogue for a service-only deploy that keeps the current
+ranking thresholds.
 The installer saves the previous route, unit, code and catalogue under
 `/var/backups/lemmings-rankings/<timestamp>`. It checks Nginx and the loopback health
 endpoint before reloading the proxy. Activation failure restores the prior files.

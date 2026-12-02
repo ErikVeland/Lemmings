@@ -138,7 +138,8 @@ import UIKit
             MobileWidgetResources.publish()
             let support = try? FileManager.default.url(for: MobileStorage.localDirectory, in: .userDomainMask,
                                                        appropriateFor: nil, create: false)
-            let catalogue = await MobileCatalogueLoader().load(resources: GameResources.resourceURL, support: support)
+            let catalogue = await MobileCatalogueLoader().load(resources: GameResources.resourceURL, support: support,
+                sequelStore: .standard())
             guard !Task.isCancelled else { return }
             #if os(iOS)
             startupBackdropTask?.cancel()
@@ -170,11 +171,24 @@ import UIKit
             updateFocusIfNeeded()
             #if os(iOS)
             if pendingDeskClock { openDeskClock() }
+            if let id = pendingCommunityPlaylist { openCommunityPlaylist(id) }
             #endif
         }
     }
 
     #if os(iOS)
+    private var pendingCommunityPlaylist: UUID?
+
+    func openCommunityPlaylist(_ id: UUID) {
+        guard let library = content as? MobileLibraryViewController else {
+            pendingCommunityPlaylist = id
+            return
+        }
+        pendingCommunityPlaylist = nil
+        library.loadViewIfNeeded()
+        library.openCommunityPlaylistLink(id)
+    }
+
     func openDeskClock() {
         guard let library = content as? MobileLibraryViewController else {
             pendingDeskClock = true

@@ -20,6 +20,9 @@ application = Path('/opt/lemmings-rankings')
 application.mkdir(mode=0o755, exist_ok=True)
 files = {
     source.parent / 'server.py': application / 'server.py',
+    source.parent / 'golden_path.py': application / 'golden_path.py',
+    source.parent / 'playlists.py': application / 'playlists.py',
+    source.parent / 'moderate_playlists.py': application / 'moderate_playlists.py',
     source.parent / 'verified-maxima.json': application / 'verified-maxima.json',
     source / 'lemmings-rankings.service': Path('/etc/systemd/system/lemmings-rankings.service'),
     source / 'nginx-location.conf': Path('/etc/nginx/snippets/lemmings-rankings.conf'),

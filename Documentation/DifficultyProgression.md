@@ -1,18 +1,132 @@
 # Difficulty and progression
 
+## Golden Path in 3.0
+
+Golden Path is the main authored Journey. Preserve the good opening from the
+existing course and review the rest through **Easy → Fun → Challenging → Crazy**.
+Each chapter gives players something new to work out and enough practice to
+use it. Put a demanding puzzle where the player has the tools and knowledge
+to solve it. Keep recovery puzzles between the peaks. Pick the best length for
+the curve. The optional [Fresh Journeys](FreshJourneys.md) have their own
+length choices.
+
+| Stage | What earns a place |
+| --- | --- |
+| Easy | A visible objective, an early payoff and spare time or tools to recover. Vary the decision even when the same skill returns. |
+| Fun | Varied ideas, clear feedback and satisfying discoveries. Revisit familiar skills from a different angle. |
+| Challenging | Tighter budgets, longer plans and combinations the path has prepared the player to use. |
+| Crazy | Demanding deductions and coordination with readable clues and an ordinary, reproducible solution. Give the finale a payoff that uses skills from earlier chapters. |
+
+A winning replay qualifies a puzzle for review. Human play decides whether the
+solution feels fair at that point in the route. Reject puzzles whose only
+demonstrated win depends on a bug, an exploit, hidden information or an
+unreasonable input trick. Require a repeatable, discoverable route using
+supported controls. Other human reviewers can provide evidence for puzzles
+that Erik and Uva have yet to reach. Revisit the placement of fair puzzles
+later in the curve. **Mind Your Step** is the removal example. The owner
+excluded Classic `fan:lldb-317` / `joem1.dat#6` from Journey because the
+playtested solution required pixel-perfect input. It remains in its fan pack.
+Learning-33 applies the same rule to *It’s a trade off*. It remains playable in
+Oh No! More Lemmings.
+See the [Journey exclusions](../Resources/Progression/exclusions.json).
+
+### Playtest progress
+
+Publish a small progress marker from Erik and Uva's designated Golden Path
+Hot Seat save. Include the authored route revision, last consecutive cleared
+slot, first uncleared slot and update time. The designated session can be
+archived. Use its identity and completion records. Keep the rest of its save
+and player data private.
+
+On the map, show the selected solo player or Hot Seat session and
+**Erik & Uva** on the same route. Show ahead, even or behind by cleared levels
+in compact layouts. Use labelled markers on wider maps. Give VoiceOver the
+same comparison. Keep the next level or Continue as the main action.
+Compare the contiguous cleared prefix in the same route revision. Skipped,
+deferred and previewed levels never move the marker. Align only the
+shared prefix when a route update changes later slots. If the two positions
+cannot be matched, show the player's progress and the comparison as
+unavailable. Cache the last verified marker for offline use and show its
+date when stale. A comparison outage leaves local play and resume available.
+
+### Vote on a level ahead of the playtesters
+
+Offer **Keep** and **Delete** in level review after the selected player or
+Hot Seat session plays a Golden Path level beyond the playtesters' first
+uncleared slot. If Erik and Uva are on level 80, a recorded attempt on level
+81 can qualify. A win, a loss or a deferral after play can open the vote.
+This lets players flag an unfair puzzle even if they get stuck. Simply
+previewing or skipping a level does not qualify. Eligibility follows the
+exact attempt, route slot and benchmark snapshot. A vote remains valid if
+the playtesters reach the level later.
+
+Keep **Next**, **Retry** or the normal Hot Seat action primary. Let players
+return to review an eligible attempt from the map. Back returns to the
+caller without advancing the route, restarting the attempt or passing the turn.
+
+- **Keep** recommends the level for the Golden Path.
+- **Delete** asks the curators to consider removing it from the Golden Path.
+  Explain that scope in the review panel. Offer short optional reasons such
+  as unfair trick, exploit, tedious play or poor placement. Keep the vote usable
+  with a Siri Remote without a keyboard.
+
+Submit only on an explicit vote action. Keep one editable ballot per solo
+profile or saved Hot Seat session for the exact level and rules revision.
+Keep the route slot and revision with the vote so reviewers can see its
+placement. Reconcile duplicate submissions on reconnect. Hold an offline vote
+with its attempt and benchmark snapshot, then show whether it was sent.
+If there is no comparable cached marker, make the vote available when the
+service can establish eligibility. Keep vote sharing independent of public
+scores and replay sharing. Use shared vote and eligibility rules on Mac,
+iPhone, iPad, Duo and Apple TV wherever each product ships.
+
+### Review and publish route changes
+
+Bring the player votes into the owners' review alongside Erik and Uva's
+playtest notes. Reuse the exact identities, replay evidence and decisions in
+`Artifacts/LearningJourney`. Give authorised reviewers a queue with Keep and
+Delete totals, reasons, chapter and placement, and clear or deferral evidence
+where available. Keep separate counts for revised rules or level data.
+Let reviewers open the exact level and any available replay, then record one
+decision and its reason.
+
+| Decision | Effect on the next Golden Path revision |
+| --- | --- |
+| Keep | Keep the level in place. Record what works so nearby candidates can be judged against it. |
+| Move | Change its position and verify the new neighbours. Use this for a fair puzzle that arrived too soon or too late. |
+| Replace | Admit a verified puzzle that serves the same teaching or pacing purpose. Review both adjacent transitions. |
+| Retire | Remove the exact level revision from future Golden Path slots. Retain its source pack, prior wins and replay records. |
+
+The curators publish a versioned manifest after review. Use the existing
+built-in Journey migration for unvisited slots. Preserve the run ID, roster,
+next player, clears, past visits and any compatible checkpoint. If a retired
+level has a compatible active attempt, offer to finish it or leave it
+explicitly. An explicit Journey exclusion, such as Mind Your Step, advances
+past that entry in existing Journey queues. Preserve completed history and
+the active owner. If an entry's assets are missing, show recovery or deferral.
+Keep these outcomes distinct from a clear. Reposition the published benchmark
+from actual completion evidence before making the new route comparable.
+
+For acceptance, vote after a win and after a loss beyond the playtest marker.
+Follow a vote through owner decision, publication and reopen. Include a
+duplicate retry, offline submission, a stale or mismatched marker, and an
+archived Hot Seat with a checkpoint on the retired level. Check the map,
+result, review and Back targets on each layout. Verify production marker and
+vote delivery separately from local and simulator checks. Use the
+[3.0 release bar](Roadmap.md#release-bar) for package acceptance.
+
 ## Meaning and scope
 
-The golden path has 297 unique puzzles in 13 authored teaching chapters. The full order
-is pinned in `Artifacts/LearningJourney/course-plan.json` and `seasonal-plan.json`, with exact sources,
-winning replays, chapter goals, learning roles and placement reasons. Course
-positions are editorial ordinals. They are not measured human difficulty scores.
-Original measured replay scores remain unchanged.
+The Learning-33 candidate has 295 unique puzzles in 13 teaching chapters.
+`Artifacts/LearningJourney/course-plan.json` and `seasonal-plan.json` pin the
+order, sources, winning replays, chapter goals, learning roles and placement
+reasons. Course positions give the authored order. Replay scores retain their
+original measurements.
 
-Learning-30 preserves the complete first 80 learning-29 lesson records after
-Erik and Uva reported a good curve through approximately 80 completed lessons.
-It adds 70 seasonal sources to the later course. All 72 official 1991–1994
-Xmas/Holiday entries are represented. Two exact-state equivalents already form
-the closing pair. See the [later-curve review](JourneyCurveReview-2026-10-26.md).
+Learning-33 preserves the 78-lesson opening of Learning-32. The route still
+represents all 72 official 1991–1994 Xmas/Holiday sources. Two exact-state
+equivalents form the closing pair. The earlier playtest review records how
+the seasonal expansion began. See the [later-curve review](JourneyCurveReview-2026-10-26.md).
 
 The opening has 30 beginner lessons: the original skill tutorials, Cellbash,
 simple native practice and all 20 Tame levels. Fifteen lessons then combine
@@ -39,13 +153,14 @@ hatches increase coordination demand without multiplying spawn frequency.
 Same-tick assignments can use Pause. They do not establish physically simultaneous
 clicks or prove that the recorded execution is necessary.
 
-All 297 native replay records include the first tick that reaches the rescue quota
-and the tools remaining at that tick. Successful tool consumption must match the
-recorded commands before quota. Later commands do not inflate useful workload.
+The retained native replay records include the first tick that reaches the
+rescue quota and the tools remaining at that tick. Successful tool consumption
+must match the recorded commands before quota. The workload counts only
+commands before quota.
 Deadline pressure uses the quota tick rather than replay shutdown. This corrects
 false deadline pressure in routes that had already won before running to timeout.
 
-`course-review.json` records all 297 transitions across eight pressure axes:
+`course-review.json` records all 295 lessons across eight pressure axes:
 rescue, available tool scarcity, minimum release rate, hatches, command density,
 worker skill chains, precision and deadline. After the foundations, a transition
 cannot raise more than two axes by over 30 points. A lesson cannot introduce more

@@ -40,6 +40,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>ultimatelemmix</string>
+				<string>ultimatelemmix-playlists</string>
 			</array>
 		</dict>
 	</array>

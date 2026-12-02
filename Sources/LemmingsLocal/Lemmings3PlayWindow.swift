@@ -63,6 +63,9 @@ import NxlvKit
     private var initial: Lemmings3Runtime { didSet { arcadeLevelSnapshot = nil } }
     private var freshInitial: Lemmings3Runtime
     private let dataRoot: URL
+    private let sequelFan: SequelFanSelection?
+    var onFanContinue: (() -> Void)?
+    private var savesAttempt: Bool { recordsCampaignProgress || sequenceRecovery != nil || sequelFan != nil }
     private var style: Lemmings3Style
     private var sprites: Lemmings3Sprites
     private var campaign: Lemmings3ClassicCampaign
@@ -88,15 +91,15 @@ import NxlvKit
         if let arcadeLevelSnapshot { return ExtraSkillMac.level(arcadeLevelSnapshot, attemptID: arcadeRunID, profileID: arcadeProfileID) }
         let number = campaign.tribe.firstLevel + campaign.index
         let path = dataRoot.appendingPathComponent(String(format: "LEVELS/LEVEL%03d.DAT", number))
-        let hash = (try? Data(contentsOf: path)).map(ArcadeStore.fingerprint) ?? "\(number)"
+        let hash = sequelFan?.entry.fingerprint ?? (try? Data(contentsOf: path)).map(ArcadeStore.fingerprint) ?? "\(number)"
         let c = game.configuration
-        let conditions = TrolleyConditions(gameID: "lemmings3", packID: "chronicles", levelID: String(number),
+        let conditions = TrolleyConditions(gameID: "lemmings3", packID: sequelFan?.pack.id ?? "chronicles", levelID: sequelFan?.entry.path ?? String(number),
             levelFingerprint: hash + ":" + TrolleyCapture.contentFingerprint(root: dataRoot),
             rulesetVersion: "l3-native-preview-v2", physicsMode: "l3-native-preview-v2",
             population: c.total + c.extras.count, rescueRequirement: 1, startingSkills: [:], timeLimitSeconds: Double(c.timeLimit),
             modifiers: ["releaseInterval": String(c.releaseInterval), "releaseDelay": String(c.releaseDelay),
                         "reserves": String(c.total), "extras": String(c.extras.count)])
-        return ArcadeLevel(id: "l3:" + hash, title: "\(campaign.tribe.title) \(campaign.index + 1)",
+        return ArcadeLevel(id: sequelFan?.recordID ?? "l3:" + hash, title: sequelFan?.entry.title ?? "\(campaign.tribe.title) \(campaign.index + 1)",
             game: Lemmings3Brand.current.displayName, rules: L10n.text("L3 native beta v1"),
             total: c.total + c.extras.count, required: 1, conditions: conditions)
     }
@@ -217,6 +220,7 @@ import NxlvKit
          expectedLevelID: String? = nil,
          expectedSourceRevision: String? = nil,
          recordsCampaignProgress: Bool = true,
+         sequelFan: SequelFanSelection? = nil,
          expectedRecoveryEngine: String = RunRecovery.bundledEngine) throws {
         if let recovery {
             _ = try recovery.validated()
@@ -237,16 +241,29 @@ import NxlvKit
             }
         }
         dataRoot = root
-        self.recordsCampaignProgress = recordsCampaignProgress
+        self.sequelFan = sequelFan
+        self.recordsCampaignProgress = recordsCampaignProgress && sequelFan == nil
         playsOpeningStory = Lemmings3StoryFlow(
             restoring: recovery != nil, selectedLevel: selection != nil,
-            recordsCampaignProgress: recordsCampaignProgress,
+            recordsCampaignProgress: self.recordsCampaignProgress,
             hotSeat: ArcadeStore.shared.hotSeatIsActive).playsOpeningIntroduction
         let selectedTribe = recovery?.l3?.progress.tribe ?? selection?.tribe
             ?? Lemmings3ClassicCampaign.Tribe(rawValue: UserDefaults.standard.integer(
                 forKey: ArcadeStore.shared.progressKey("nativeL3SelectedTribe.v1." + Self.storageIdentity(root))))
             ?? .classic
-        let session = try Self.session(root: root, tribe: selectedTribe, restoresCampaignProgress: recordsCampaignProgress)
+        let session: Session
+        if let sequelFan {
+            let level = try Lemmings3Level(data: sequelFan.entry.data)
+            guard let tribe = Lemmings3ClassicCampaign.Tribe(rawValue: level.style) else { throw RunRecoveryError.differentGame }
+            let style = try Lemmings3Style(directory: root.appendingPathComponent("STYLES"), number: level.style)
+            let prefix = String(format: "GRAPHICS/TRIBE%03d", level.lemmingStyle)
+            let sprites = try Lemmings3Sprites(index: Data(contentsOf: root.appendingPathComponent(prefix + ".IND")),
+                commands: Data(contentsOf: root.appendingPathComponent(prefix + ".CMP")))
+            session = Session(campaign: .init(fanLevel: level, tribe: tribe), style: style, sprites: sprites,
+                              availability: [nil], progressKey: "")
+        } else {
+            session = try Self.session(root: root, tribe: selectedTribe, restoresCampaignProgress: recordsCampaignProgress)
+        }
         var sequence = session.campaign
         if let saved = recovery?.l3 { try sequence.restore(saved.progress) }
         if recovery == nil, let selection {
@@ -265,17 +282,20 @@ import NxlvKit
         style = session.style; sprites = session.sprites; availability = session.availability; progressKey = session.progressKey
         campaign = sequence
         let level = sequence.levels[sequence.index]
-        let permanent = try Lemmings3Objects(data: Data(contentsOf: root.appendingPathComponent(String(format: "LEVELS/PERM%03d.OBS", level.permanentObjectsReference))))
-        let temporary = try Lemmings3Objects(data: Data(contentsOf: root.appendingPathComponent(String(format: "LEVELS/TEMP%03d.OBS", level.temporaryObjectsReference))))
-        game = try Lemmings3Runtime(level: level, style: style, permanent: permanent, temporary: temporary, total: sequence.population)
+        let (permanent, temporary) = try Self.objects(for: level, root: root, fan: sequelFan?.entry)
+        game = try Lemmings3Runtime(level: level, style: style, permanent: permanent, temporary: temporary,
+                                   total: sequelFan?.population ?? sequence.population)
         initial = game
         freshInitial = game
         if let recovery, let saved = recovery.l3 {
             let levelPath = root.appendingPathComponent(String(format: "LEVELS/LEVEL%03d.DAT", sequence.tribe.firstLevel + sequence.index))
-            let fingerprint = ArcadeStore.fingerprint(try Data(contentsOf: levelPath)) + ":" + TrolleyCapture.contentFingerprint(root: root)
+            let fingerprint: String
+            if let sequelFan { fingerprint = sequelFan.fingerprint(root: root) }
+            else { fingerprint = ArcadeStore.fingerprint(try Data(contentsOf: levelPath)) + ":" + TrolleyCapture.contentFingerprint(root: root) }
             // Compare the level only. Other data files may change between builds;
             // the replay still requires the exact saved state.
-            guard fingerprint.split(separator: ":").first == recovery.levelFingerprint.split(separator: ":").first
+            guard (sequelFan != nil ? fingerprint == recovery.levelFingerprint
+                : fingerprint.split(separator: ":").first == recovery.levelFingerprint.split(separator: ":").first)
             else { throw RunRecoveryError.differentGame }
             let restored = try saved.restore(initial: initial, checkpoint: recovery)
             initial = restored.initial
@@ -339,7 +359,8 @@ import NxlvKit
             self.pendingTool = nil; self.canvas.directionPoint = nil
             self.applyAction(to: id, direction: direction)
         }
-        try canvas.load(scene: scene, style: style, permanent: permanent, temporary: temporary, sprites: sprites, root: dataRoot, terrainStyle: level.style)
+        try canvas.load(scene: scene, style: style, permanent: permanent, temporary: temporary, sprites: sprites, root: dataRoot,
+                        terrainStyle: level.style, spriteStyle: level.lemmingStyle)
         canvas.resetCamera(level)
         canvas.onClick = { [weak self] x, y in self?.assign(x: x, y: y) }
         canvas.onCarrierClick = { [weak self] x, y in self?.selectCarrier(x: x, y: y) }
@@ -1415,6 +1436,19 @@ import NxlvKit
         guard proposed.advance(after: game), availability[proposed.index] == nil else { return }
         do { try load(proposed) } catch { message = String(describing: error); refresh() }
     }
+    nonisolated private static func objects(for level: Lemmings3Level, root: URL, fan: SequelFanPack.Level?)
+      throws -> (Lemmings3Objects, Lemmings3Objects) {
+        if let fan {
+            guard let permanent = fan.permanentObjects, let temporary = fan.temporaryObjects else {
+                throw SequelFanPack.Failure.missingObjects(fan.missingObjects)
+            }
+            return try (Lemmings3Objects(data: permanent), Lemmings3Objects(data: temporary))
+        }
+        return try (
+            Lemmings3Objects(data: Data(contentsOf: root.appendingPathComponent(String(format: "LEVELS/PERM%03d.OBS", level.permanentObjectsReference)))),
+            Lemmings3Objects(data: Data(contentsOf: root.appendingPathComponent(String(format: "LEVELS/TEMP%03d.OBS", level.temporaryObjectsReference)))))
+    }
+
     private func load(_ proposed: Lemmings3ClassicCampaign) throws {
         let level = proposed.levels[proposed.index]
         let perm = try Lemmings3Objects(data: Data(contentsOf: dataRoot.appendingPathComponent(String(format: "LEVELS/PERM%03d.OBS", level.permanentObjectsReference))))
@@ -1631,6 +1665,7 @@ import NxlvKit
         refresh()
     }
     private func recordCollectionVisit() {
+        guard sequelFan == nil else { return }
         do {
             let selection = LevelSelection(tribe: campaign.tribe, level: campaign.index)
             let levelID = SHA256.hash(data: campaign.levels[campaign.index].rawData).map { String(format: "%02x", $0) }.joined()
@@ -1666,7 +1701,7 @@ import NxlvKit
         arcadeLevelSnapshot = arcadeLevel
         recordCollectionVisit()
         AnonymousTelemetry.shared.start(arcadeLevel, hotSeat: arcadeHotSeatID != nil, attemptID: arcadeRunID)
-        if recordsCampaignProgress {
+        if recordsCampaignProgress || sequelFan != nil {
             ArcadeStore.shared.beginAttempt(id: arcadeRunID, profileID: arcadeProfileID,
                 level: arcadeLevel, previousID: previousAttemptID)
         }
@@ -1772,6 +1807,7 @@ import NxlvKit
     }
     func reviewReplay() { if game.isComplete { runMovie.review() } }
     private func recordLevelChoices() -> [ArcadeLevel] {
+        if sequelFan != nil { return RecordLevelNavigation.savedLevels(current: arcadeLevel) }
         let entries = campaign.levels.indices.map { (id: String(campaign.tribe.firstLevel + $0), title: "\(campaign.tribe.title) \($0 + 1)") }
         return RecordLevelNavigation.levels(current: arcadeLevel, entries: entries)
     }
@@ -1782,13 +1818,14 @@ import NxlvKit
     var arcadeBackdrop: CGImage? { ArcadeWindow.captureScene(canvas) }
     func leaderboardReplayContext() -> LeaderboardReplayContext {
         let level = campaign.levels[campaign.index], root = dataRoot, style = style, sprites = sprites
+        let fan = sequelFan?.entry
         return LeaderboardReplayContext(conditions: arcadeLevel.conditions!.fingerprint, initial: .lemmings3(initial), makeField: {
-            let permanent = try Lemmings3Objects(data: Data(contentsOf: root.appendingPathComponent(String(format: "LEVELS/PERM%03d.OBS", level.permanentObjectsReference))))
-            let temporary = try Lemmings3Objects(data: Data(contentsOf: root.appendingPathComponent(String(format: "LEVELS/TEMP%03d.OBS", level.temporaryObjectsReference))))
+            let (permanent, temporary) = try Self.objects(for: level, root: root, fan: fan)
             let scene = try Lemmings3Scene(level: level, style: style, permanent: permanent, temporary: temporary)
             let field = Lemmings3Canvas()
             field.readOnlyReplay = true; field.hdEffectsEnabled = false; field.variableSpeedEnabled = false
-            try field.load(scene: scene, style: style, permanent: permanent, temporary: temporary, sprites: sprites, root: root, terrainStyle: level.style)
+            try field.load(scene: scene, style: style, permanent: permanent, temporary: temporary, sprites: sprites, root: root,
+                           terrainStyle: level.style, spriteStyle: level.lemmingStyle)
             return (field, { state in guard case .lemmings3(let game) = state else { return }; field.game = game })
         }, suspend: { [weak self] in self?.suspendForReplay() ?? {} })
     }
@@ -1807,12 +1844,12 @@ import NxlvKit
         ArcadeStore.shared.preserveHotSeatGhost(run: run, sessionID: arcadeHotSeatID,
             initial: .lemmings3(initial), final: .lemmings3(game),
             commands: recoveryInputs.map(LeaderboardActionReplay.Command.l3))
-        arcadeReport = (recordsCampaignProgress || onSequenceContinue != nil)
+        arcadeReport = (recordsCampaignProgress || onSequenceContinue != nil || sequelFan != nil)
             ? ArcadeStore.shared.record(run)
             : ArcadeStore.shared.previewReport(for: run)
         syncPrecisionZoom()
         guard let arcadeReport else { return }
-        if recordsCampaignProgress {
+        if recordsCampaignProgress || sequelFan != nil {
             runMovie.preserveRecord(arcadeReport)
             ArcadeStore.shared.preserveActions(run: run, initial: .lemmings3(initial), final: .lemmings3(game),
                 commands: recoveryInputs.map(LeaderboardActionReplay.Command.l3))
@@ -1874,7 +1911,9 @@ import NxlvKit
             && game.survivors < Lemmings3ClassicCampaign.requiredTribeSurvivors
     }
     private var resultContinueTitle: String {
-        if onSequenceContinue != nil { return game.saved == 0 ? L10n.text("Retry level") : sequenceContinueTitle }
+        if onSequenceContinue != nil || sequelFan != nil {
+            return game.saved == 0 ? L10n.text("Retry level") : sequenceContinueTitle
+        }
         if needsTribeSurvivors { return L10n.text("Choose level") }
         if canAdvance { return playsEndingAfterThisResult ? L10n.text("Continue") : L10n.text("Next level") }
         return usesSharedWindow ? L10n.text("Back to library") : L10n.text("Choose level")
@@ -1885,6 +1924,10 @@ import NxlvKit
             return
         }
         if onSequenceContinue?(game.saved > 0) == true { return }
+        if let onFanContinue {
+            if game.saved > 0 { onFanContinue() } else { retryLevel() }
+            return
+        }
         if needsTribeSurvivors {
             showGameMenu()
             return
@@ -1894,7 +1937,7 @@ import NxlvKit
         else { showGameMenu() }
     }
     func saveCheckpoint(immediately: Bool = false, waitForDisk: Bool = true) {
-        guard recordsCampaignProgress || sequenceRecovery != nil else { return }
+        guard savesAttempt else { return }
         let engine = RunRecovery.bundledEngine
         let now = ProcessInfo.processInfo.systemUptime
         guard !engine.isEmpty, game.tick >= 0, !game.isComplete,
@@ -1910,6 +1953,7 @@ import NxlvKit
           nukeCount: 0, rewindCount: 0, undoCount: 0, selectedSkill: selected,
           scrollX: Double(canvas.cameraX), scrollY: Double(canvas.cameraY))
         checkpoint.sourcePath = dataRoot.path
+        checkpoint.sequelFan = sequelFan?.checkpoint
         checkpoint.l3 = L3RunRecovery(progress: progress, inputs: recoveryInputs,
           skillAssignments: skillAssignments, toolUses: toolUses)
         checkpoint.hotSeatID = arcadeHotSeatID
@@ -1973,12 +2017,16 @@ import NxlvKit
 
         if justCompleted {
             onSequenceResult?(game.saved > 0)
-            if recordsCampaignProgress || sequenceRecovery != nil {
+            if savesAttempt {
                 do { try recoveryStore.clear(arcadeRunID) } catch { message = error.localizedDescription }
             }
             manualDJHandoff.cancel()
             resultMusic.begin(attempt: arcadeRunID)
             runMovie.finish(); recorded = true
+            if let sequelFan, game.saved > 0 {
+                do { try sequelFan.progress.record(survivors: game.survivors, at: sequelFan.index) }
+                catch { message = error.localizedDescription }
+            }
             let wasFinished = campaignFinished
             let wasTribeCompleted = campaign.hasCompletedTribe
             if recordsCampaignProgress, campaign.record(game) {
@@ -2485,7 +2533,8 @@ import NxlvKit
         }
     }
 
-    func load(scene: Lemmings3Scene, style: Lemmings3Style, permanent: Lemmings3Objects, temporary: Lemmings3Objects, sprites bank: Lemmings3Sprites, root: URL, terrainStyle: Int, resetPresentation: Bool = true) throws {
+    func load(scene: Lemmings3Scene, style: Lemmings3Style, permanent: Lemmings3Objects, temporary: Lemmings3Objects, sprites bank: Lemmings3Sprites, root: URL, terrainStyle: Int,
+              spriteStyle: Int? = nil, resetPresentation: Bool = true) throws {
         hotSeatGhostSprites.clear()
         if resetPresentation {
             hdrOverlay?.clear()
@@ -2493,7 +2542,8 @@ import NxlvKit
             lastBlastTick = -1
             speedTrails.reset()
         }
-        panelArt = try Lemmings3Panel(root: root, tribe: [1: 4, 2: 10, 3: 5][terrainStyle] ?? 4, renderer: artworkRenderer)
+        panelArt = try Lemmings3Panel(root: root, tribe: spriteStyle ?? [1: 4, 2: 10, 3: 5][terrainStyle] ?? 4,
+                                     renderer: artworkRenderer)
         terrainCategory = .lemmings3Terrain(style: terrainStyle)
         reloadArtwork = { [weak self] in
             try self?.load(scene: scene, style: style, permanent: permanent, temporary: temporary,

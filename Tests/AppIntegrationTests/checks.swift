@@ -2623,8 +2623,8 @@ extension AppDelegate {
     let sharedRun = arcadeRunID, sharedID = store.hotSeatID
     returnToLibrary()
     try check(menuRecovery?.runID == sharedRun && menuRecovery?.tick == 0
-      && playfield.overlayLines.first == L10n.text("Start journey").uppercased(),
-      "Fresh Hot Seat attempt was lost or replaced Start Journey")
+      && playfield.overlayLines.first == LearningJourney.startTitle.uppercased(),
+      "Fresh Hot Seat attempt was lost or replaced the Golden Path action")
     guard let sharedResume = homeMenuItems().firstIndex(where: { $0.action == .resume }) else {
       throw IntegrationFailure(message: "Fresh Hot Seat omitted Resume level")
     }

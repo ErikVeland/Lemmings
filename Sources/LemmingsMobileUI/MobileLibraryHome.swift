@@ -68,9 +68,10 @@ extension MobileLibraryViewController {
             }
             let total = packs.reduce(0) { $0 + ($1.levelCount ?? 0) }
             let passed = packs.reduce(0) { $0 + solvedLevels(for: $1.id).count }
-            let title = family.title + (packs.isEmpty ? L10n.text(" - No data") : "  \(passed)/\(total)")
+            let title = family.title + (packs.isEmpty
+                ? (family == .fan ? "" : L10n.text(" - No data")) : "  \(passed)/\(total)")
             return .init("family." + family.rawValue, title,
-                         enabled: !packs.isEmpty || (MobileResourceAccess.isStore && catalogue != nil && !loading))
+                         enabled: family == .fan || !packs.isEmpty || (MobileResourceAccess.isStore && catalogue != nil && !loading))
         } + [.init("neolemmix", hasNeoLemmixData ? L10n.text("NeoLemmix Preview") : L10n.text("Import NeoLemmix data")),
              .init("l2", hasLemmings2Data ? L10n.text("Lemmings 2") : L10n.text("Import Lemmings 2 data"), gameLogo: .lemmings2),
              .init("l3", hasLemmings3Data ? Lemmings3Brand.current.displayName : L10n.text("Import \(Lemmings3Brand.current.displayName) data"), enabled: true, gameLogo: .lemmings3)]

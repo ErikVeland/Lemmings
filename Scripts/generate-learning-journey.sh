@@ -7,6 +7,7 @@ swift build --target LemmingsAppCore
 product_dir="$(swift build --show-bin-path)"
 build_dir="$project_dir/.build/learning-journey"
 mkdir -p "$build_dir"
+ln -sfn "$product_dir/LemmingsNativePort_NxlvKit.bundle" "$build_dir/LemmingsNativePort_NxlvKit.bundle"
 if [[ -f "$product_dir/NxlvKit.o" ]]; then
   module_dir="$product_dir"
   objects=("$product_dir/NxlvKit.o")
@@ -27,6 +28,7 @@ LEARNING_EXPORT_POOL=1 "$build_dir/LearningJourneyTool" "$project_dir/Artifacts/
 resources="${1:-$project_dir/.build/local/Ultimate Lemmings.app/Contents/Resources}"
 swiftc -O -swift-version 6 -I "$module_dir" "${objects[@]}" "${revision_objects[@]}" \
   "$project_dir/Sources/NxlvKit/InterfaceLocalisation.swift" \
+  "$project_dir/Tools/DifficultyDiagnostics/OfflineJourneyStore.swift" \
   "$project_dir/Tools/DifficultyDiagnostics/JourneyResources/main.swift" \
   "$project_dir/Sources/LemmingsLocal/GameAssetCache.swift" \
   "$project_dir/Sources/LemmingsLocal/GameResources.swift" \
@@ -40,6 +42,7 @@ python3 "$project_dir/Tools/DifficultyDiagnostics/human_journey.py" \
 # A level count or stored win flag is not a proof. Re-run every selected route.
 swiftc -O -swift-version 6 -I "$module_dir" "${objects[@]}" "${revision_objects[@]}" \
   "$project_dir/Sources/NxlvKit/InterfaceLocalisation.swift" \
+  "$project_dir/Tools/DifficultyDiagnostics/OfflineJourneyStore.swift" \
   "$project_dir/Tools/DifficultyDiagnostics/JourneyReplays/main.swift" \
   "$project_dir/Sources/LemmingsLocal/GameAssetCache.swift" \
   "$project_dir/Sources/LemmingsLocal/GameResources.swift" \

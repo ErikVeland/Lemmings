@@ -20,7 +20,10 @@ final class DestinationLocalisationTests: XCTestCase {
             GameLocalisation.setLanguage(language)
             XCTAssertEqual(GameLocalisation.interface.language, language.rawValue)
             let journey = MobileHomeArt.journeyAction(run: nil)
-            XCTAssertNotEqual(journey.title, "Start journey")
+            XCTAssertTrue(journey.title.contains(LearningJourney.title))
+            if !["nl", "nb"].contains(language.rawValue) {
+                XCTAssertNotEqual(journey.title, "Start Golden Path")
+            }
             let home = MobileHomeArt.page(continueAction: journey, initials: "UVA")
             let play = MobileHomeArt.playPage(journey: journey, families: [])
             let profile = MobileCareerArt.progressPage(records: ArcadeRecords(), profileID: host, profileName: "UVA", subtitle: "")

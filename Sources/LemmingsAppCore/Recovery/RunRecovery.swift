@@ -38,6 +38,7 @@ public struct RunRecovery: Codable, Sendable {
     public var neoLevelID: String? = nil
     public var neoPackName: String? = nil
     public var fan: FanRunRecovery? = nil
+    public var sequelFan: SequelFanRunRecovery? = nil
     /// The Classic engine state at `tick`. A later build restores from it
     /// when its engine no longer replays `events` to the same state, so an
     /// update never strands a saved run.
@@ -110,6 +111,12 @@ public struct RunRecovery: Codable, Sendable {
             guard l2 == nil, l3 == nil, neo == nil, dataSetID == "fan-classic",
                 sourcePath?.hasPrefix("/") == true, levelIndex == fan.index else { throw RunRecoveryError.invalid }
             try fan.validate()
+        }
+        if let sequelFan {
+            guard sequelFan.packID.hasPrefix("fan:sequel-"), sequelFan.packID.utf8.count <= 128,
+                  (0..<SequelFanPack.maximumMembers).contains(sequelFan.levelIndex),
+                  (1...65_535).contains(sequelFan.population),
+                  l2 != nil || l3 != nil, l2?.practice == nil else { throw RunRecoveryError.invalid }
         }
         if let l2 {
             guard neo == nil, l3 == nil, events.isEmpty, sourcePath?.hasPrefix("/") == true,
@@ -888,12 +895,20 @@ public struct L2RunRecovery: Codable, Sendable {
         self.progress = progress; self.inputs = inputs; self.practice = practice
     }
     public static func stateHash(_ game: Lemmings2Runtime, includeConfiguration: Bool = false) throws -> String {
+        try stateHash(game, includeConfiguration: includeConfiguration, encodeFillStreams: true)
+    }
+    private static func stateHash(_ game: Lemmings2Runtime, includeConfiguration: Bool = false,
+                                  encodeFillStreams: Bool) throws -> String {
         var digest = SHA256()
         for child in Mirror(reflecting: game).children {
             guard child.label != "soundEvents", includeConfiguration || child.label != "configuration" else { continue }
             if child.label == "bonusSkillSlot", game.bonusSkillSlot == nil { continue }
             digest.update(data: Data((child.label ?? "").utf8))
-            digest.update(data: try RecoveryValueEncoding.data(child.value))
+            if encodeFillStreams, child.label == "fillStreams", let state = game.fillCheckpointState {
+                digest.update(data: state)
+            } else {
+                digest.update(data: try RecoveryValueEncoding.data(child.value))
+            }
         }
         return digest.finalize().map { String(format: "%02x", $0) }.joined()
     }
@@ -938,8 +953,13 @@ public struct L2RunRecovery: Codable, Sendable {
                 beforeNukeCount = index
             }
         }
-        guard game.tick == checkpoint.tick, !game.isComplete,
-            try Self.stateHash(game) == checkpoint.stateHash else { throw RunRecoveryError.invalid }
+        guard game.tick == checkpoint.tick, !game.isComplete else { throw RunRecoveryError.invalid }
+        if try Self.stateHash(game) != checkpoint.stateHash {
+            guard game.fillCheckpointState != nil,
+                  try Self.stateHash(game, encodeFillStreams: false) == checkpoint.stateHash else {
+                throw RunRecoveryError.invalid
+            }
+        }
         _ = game.drainSoundEvents()
         return (game, beforeNuke, beforeNukeCount)
     }
@@ -964,5 +984,17 @@ public struct L2RunRecovery: Codable, Sendable {
         guard game.tick == tick, !game.isComplete else { throw RunRecoveryError.invalid }
         _ = game.drainSoundEvents()
         return game
+    }
+}
+
+public struct SequelFanRunRecovery: Codable, Sendable {
+    public let packID: String
+    public let levelIndex: Int
+    public let population: Int
+
+    public init(packID: String, levelIndex: Int, population: Int) {
+        self.packID = packID
+        self.levelIndex = levelIndex
+        self.population = population
     }
 }

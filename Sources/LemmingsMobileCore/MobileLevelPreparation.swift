@@ -98,7 +98,15 @@ public actor MobileMenuPreviewLoader {
         library = opened
         try cancellation.check()
         let content: MobileLevelContent
-        if let cached = prepared.removeValue(forKey: index) {
+        if let fan = opened as? SequelFanMobileLibrary, let checkpoint,
+           try fan.checkpointLevelIdentifier(at: index) == checkpoint.levelIdentifier,
+           let population = checkpoint.sequelFanPopulation {
+            content = try fan.loadLevel(at: index, population: population)
+        } else if let list = opened as? MobileListLibrary, let checkpoint, let population = checkpoint.sequelFanPopulation,
+                  try list.checkpointLevelIdentifier(at: index) == checkpoint.levelIdentifier,
+                  let resumed = try list.loadSequelLevel(at: index, population: population) {
+            content = resumed
+        } else if let cached = prepared.removeValue(forKey: index) {
             content = cached
         } else if forPreview, let campaign = opened as? any MobileCampaignPreviewLibrary {
             content = try campaign.loadPreviewLevel(at: index)
