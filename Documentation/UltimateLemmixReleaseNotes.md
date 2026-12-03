@@ -3,9 +3,9 @@
 The current source version is **3.0** (Mac build 122, iOS build 122, tvOS build 122).
 Read the [3.0 release notes](ReleaseNotes-UltimateLemmix-3.0-build122.md).
 
-This source prepares the iOS 3.0 candidate. See the
-[Apple TV delivery record](ReleaseReadiness/ultimate-lemmix-3.0/TVDelivery.json)
-for the separate 3.0 Apple TV package.
+iOS build 122 is waiting for App Review. See the
+[iOS delivery record](ReleaseReadiness/ultimate-lemmix-3.0/IOSDelivery.json)
+and the [Apple TV delivery record](ReleaseReadiness/ultimate-lemmix-3.0/TVDelivery.json).
 
 ## Earlier release records
 

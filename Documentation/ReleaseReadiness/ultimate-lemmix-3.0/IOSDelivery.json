@@ -1,0 +1,55 @@
+{
+  "product": "Ultimate Lemmix",
+  "platform": "IOS",
+  "version": "3.0",
+  "build": 122,
+  "sourceCommit": "906ac4fd58400d2d0d5e2f3ffb89bcfc1a8c3cc4",
+  "consolidatedCandidate": "5194ac9d",
+  "upload": "Accepted",
+  "processing": "VALID",
+  "appStoreConnect": {
+    "appID": "6836347807",
+    "versionID": "daa10809-bdfd-48cd-b510-5ce43bd78991",
+    "buildID": "b5a6f90b-c465-4ac8-af37-617c76f17c82",
+    "deliveryID": "b5a6f90b-c465-4ac8-af37-617c76f17c82",
+    "reviewSubmissionID": "5f34f674-a024-4968-a10d-135bf1a1450f",
+    "reviewState": "WAITING_FOR_REVIEW",
+    "versionState": "WAITING_FOR_REVIEW",
+    "releaseType": "AFTER_APPROVAL",
+    "submittedUTC": "2026-12-03T06:31:28.698Z",
+    "itemStates": {
+      "appStoreVersion": "READY_FOR_REVIEW",
+      "inAppPurchaseVersion": "READY_FOR_REVIEW",
+      "subscriptionGroupVersion": "READY_FOR_REVIEW",
+      "subscriptionVersion": "READY_FOR_REVIEW"
+    },
+    "verifiedUTC": "2026-12-03T06:31:34.560040+00:00"
+  },
+  "termsOfUse": {
+    "url": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+    "descriptionLocales": [
+      "en-AU"
+    ]
+  },
+  "package": {
+    "bytes": 74636104,
+    "sha256": "457ee7a9e3706f79752554cde83dc7877d30637dcc09a90763cbf2d4f5192645",
+    "allChecksPassed": true
+  },
+  "checks": {
+    "engineFingerprint": "f0279b701e0a3a43143203ea9b5f5322eb95fa43855c268f0cb50908a6b8394c",
+    "engineProofs": 294,
+    "rescueRecords": 315,
+    "replayAudit": "562 level identities and 615 configurations. Six configurations produced no winning witness.",
+    "physicalDevice": "Signed upgrade and physical-device checks remain open."
+  },
+  "fanLevels": {
+    "engines": [
+      "Lemmings 2",
+      "Lemmings 3"
+    ],
+    "distribution": "Author source links and local fan pack import. Play uses installed sequel game data.",
+    "signedExecutableSHA256": "5217fee575072cc785423cb1198d42a1bb7cc332a917cb30d628221643f38761",
+    "sourceIntegration": "bc2477b48"
+  }
+}
