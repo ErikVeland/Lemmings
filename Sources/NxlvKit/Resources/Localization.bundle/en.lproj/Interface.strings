@@ -372,7 +372,7 @@
 /* Sources/Ports/Lemm2/INTRODAT/GFXIFFS/TALIS2.IFF:1 */
 "AND EACH TRIBE GIVEN A SEGMENT" = "AND EACH TRIBE GIVEN A SEGMENT";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2791 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2790 */
 "ARCHER" = "ARCHER";
 
 /* Sources/LemmingsLocal/SettingsWindow.swift:786 */
@@ -381,7 +381,7 @@
 /* Sources/NxlvKit/ArchivalCatalog.swift:126 */
 "ARM VIDC 256-Color 50 Hz" = "ARM VIDC 256-Color 50 Hz";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3617 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3622 */
 "ARROW" = "ARROW";
 
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
@@ -396,7 +396,7 @@
 /* Sources/LemmingsLocal/KeyboardOverlayView.swift:48 */
 "ASSIGN & FOCUS" = "ASSIGN & FOCUS";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2822 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2821 */
 "ATTRACTOR" = "ATTRACTOR";
 
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2449 */
@@ -861,16 +861,16 @@
 /* Sources/NxlvKit/NxlvStyleResolver.swift:764 */
 "BACKGROUND must use the form STYLE:PIECE." = "BACKGROUND must use the form STYLE:PIECE.";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2818 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2817 */
 "BALLOONER" = "BALLOONER";
 
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:231; Sources/LemmingsLocal/PanelView.swift:884 */
 "BASH" = "BASH";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2836 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2835 */
 "BASHER" = "BASHER";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2813 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2812 */
 "BAZOOKA" = "BAZOOKA";
 
 /* Sources/LemmingsLocal/main.swift:8881 */
@@ -885,7 +885,7 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:230; Sources/LemmingsLocal/PanelView.swift:882 */
 "BLOCK" = "BLOCK";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2845 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2844 */
 "BLOCKER" = "BLOCKER";
 
 /* Sources/NxlvKit/Lemmings3Runtime.swift:40 */
@@ -894,7 +894,7 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:229; Sources/LemmingsLocal/PanelView.swift:882 */
 "BOMB" = "BOMB";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2826; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2848 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2825; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2847 */
 "BOMBER" = "BOMBER";
 
 /* Sources/LemmingsGameArt/MobileExtraSkillArt.swift:7; Sources/LemmingsLocal/ExtraSkillMac.swift:16; Sources/LemmingsLocal/ResultPerkAwards.swift:34; Sources/LemmingsMobileUI/MobileGameViewController.swift:1714 */
@@ -915,7 +915,7 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:230; Sources/LemmingsLocal/PanelView.swift:883 */
 "BUILD" = "BUILD";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2835 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2834 */
 "BUILDER" = "BUILDER";
 
 /* Sources/Ports/Lemm2/INTRODAT/GFXIFFS/TALIS2.IFF:1 */
@@ -1164,19 +1164,19 @@
 /* Sources/LemmingsGameArt/GameFrontEnd.swift:68; Sources/LemmingsMobileUI/MobileGameHints.swift:75; Sources/LemmingsMobileUI/MobileGameViewController.swift:1797; Sources/LemmingsMobileUI/MobileGameViewController.swift:2086; Sources/LemmingsMobileUI/MobileMenuCanvas.swift:581; Sources/LemmingsMobileUI/MobileReplayExport.swift:17; Sources/LemmingsMobileUI/MobileTVGameControls.swift:121 */
 "CANCEL" = "CANCEL";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2787 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2786 */
 "CANNON" = "CANNON";
 
 /* Sources/LemmingsLocal/ResultCelebrationView.swift:181 */
 "CAREER" = "CAREER";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2788 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2787 */
 "CATAPULT" = "CATAPULT";
 
 /* Sources/NxlvKit/ClassicSettings.swift:54 */
 "CD Audio Stream" = "CD Audio Stream";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2789; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2788; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021 */
 "CHAIN" = "CHAIN";
 
 /* Sources/LemmingsLocal/main.swift:284 */
@@ -1200,7 +1200,7 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:228; Sources/LemmingsLocal/PanelView.swift:881 */
 "CLIMB" = "CLIMB";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2834 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2833 */
 "CLIMBER" = "CLIMBER";
 
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:231; Sources/LemmingsLocal/PanelView.swift:884 */
@@ -1209,7 +1209,7 @@
 /* Sources/LemmingsGameArt/GameFrontEnd.swift:68 */
 "CLOSE" = "CLOSE";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2842 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2841 */
 "CLUB BASHER" = "CLUB BASHER";
 
 /* Sources/LemmingsAppCore/Hints/LevelHints.swift:112 */
@@ -1230,7 +1230,7 @@
 /* Sources/LemmingsMobileUI/MobileGameViewController.swift:1585; Sources/LemmingsMobileUI/MobileGameViewController.swift:1780; Sources/LemmingsMobileUI/MobileTVGameControls.swift:50 */
 "CONTROLS HELP" = "CONTROLS HELP";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021 */
 "COUNTDOWN" = "COUNTDOWN";
 
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:89 */
@@ -2157,7 +2157,7 @@
 /* Sources/LemmingsLocal/ControllerDevicePresentation.swift:40 */
 "D-pad up" = "D-pad up";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2823 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2822 */
 "DANCER" = "DANCER";
 
 /* Sources/NxlvKit/ClassicDATArchive.swift:30 */
@@ -2190,13 +2190,13 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:231; Sources/LemmingsLocal/PanelView.swift:884 */
 "DIG" = "DIG";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2838 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2837 */
 "DIGGER" = "DIGGER";
 
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:229; Sources/LemmingsLocal/PanelView.swift:882 */
 "DISARM" = "DISARM";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2807 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2806 */
 "DIVER" = "DIVER";
 
 /* Sources/LemmingsLocal/SettingsWindow.swift:737 */
@@ -2229,7 +2229,7 @@
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
 "DOUGLAS SMITH" = "DOUGLAS SMITH";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2808 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2807 */
 "DROWNING" = "DROWNING";
 
 /* Sources/LemmingsLocal/TelemetryDashboard.swift:163; Sources/LemmingsMobileUI/MobileInsightsPages.swift:70 */
@@ -2472,7 +2472,7 @@
 /* Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1520; Sources/LemmingsLocal/Lemmings3PlayWindow.swift:2290 */
 "EXPERIMENTAL GAMEPLAY" = "EXPERIMENTAL GAMEPLAY";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021 */
 "EXPLOSION" = "EXPLOSION";
 
 /* Sources/NxlvKit/NeoLemmixSimulation.swift:692 */
@@ -2757,7 +2757,7 @@
 /* Sources/LemmingsLocal/main.swift:9290 */
 "FAILED — press R" = "FAILED — press R";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2829; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2832 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2828; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2831 */
 "FALLER" = "FALLER";
 
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1616; Sources/LemmingsMobileUI/MobileGameViewController.swift:1783; Sources/LemmingsMobileUI/MobileTVGameControls.swift:58 */
@@ -2778,28 +2778,28 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:231; Sources/LemmingsLocal/PanelView.swift:884 */
 "FENCE" = "FENCE";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2841 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2840 */
 "FENCER" = "FENCER";
 
 /* Sources/NxlvKit/ArcadeRecords.swift:42 */
 "FEWEST SKILLS" = "FEWEST SKILLS";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2819 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2818 */
 "FILLER" = "FILLER";
 
 /* Sources/NxlvKit/TrolleyCelebration.swift:154 */
 "FIRST CLEAR! Record set." = "FIRST CLEAR! Record set.";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021 */
 "FLAME" = "FLAME";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2844 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2843 */
 "FLAME THROWER" = "FLAME THROWER";
 
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:229; Sources/LemmingsLocal/PanelView.swift:881 */
 "FLOAT" = "FLOAT";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2833 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2832 */
 "FLOATER" = "FLOATER";
 
 /* Sources/Ports/Lemm2/INTRODAT/GFXIFFS/TALIS2.IFF:1 */
@@ -3048,7 +3048,7 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:229; Sources/LemmingsLocal/PanelView.swift:881 */
 "GLIDE" = "GLIDE";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2821 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2820 */
 "GLUE POURER" = "GLUE POURER";
 
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
@@ -3231,10 +3231,10 @@
 /* Sources/NxlvKit/ArcadeRecords.swift:56 */
 "HANDS OFF" = "HANDS OFF";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2811 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2810 */
 "HANG GLIDER" = "HANG GLIDER";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2800 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2799 */
 "HANGING" = "HANGING";
 
 /* Sources/Ports/Lemm2/INTRODAT/GFXIFFS/TALIS2.IFF:1 */
@@ -3249,16 +3249,16 @@
 /* Sources/LemmingsAppCore/Hints/LevelHints.swift:112 */
 "HINT {0} OF {1}" = "HINT {0} OF {1}";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2816 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2815 */
 "HOISTER" = "HOISTER";
 
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:1003; Sources/LemmingsGameArt/MobileHUDRenderer.swift:1125 */
 "HOME {0}/{1}" = "HOME {0}/{1}";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021 */
 "HOOK" = "HOOK";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2828 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2827 */
 "HOPPER" = "HOPPER";
 
 /* Sources/LemmingsLocal/main.swift:7465 */
@@ -3501,7 +3501,7 @@
 /* Sources/NxlvKit/ArchivalCatalog.swift:174 */
 "Hudson Soft / Sunsoft" = "Hudson Soft / Sunsoft";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2810 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2809 */
 "ICARUS WINGS" = "ICARUS WINGS";
 
 /* Sources/LemmingsMobileCore/DeskClockFace.swift:88 */
@@ -3969,10 +3969,10 @@
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
 "JAMIE GRANT" = "JAMIE GRANT";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021 */
 "JET" = "JET";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2804 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2803 */
 "JET PACK" = "JET PACK";
 
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
@@ -3987,7 +3987,7 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:228; Sources/LemmingsLocal/PanelView.swift:880 */
 "JUMP" = "JUMP";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2827 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2826 */
 "JUMPER" = "JUMPER";
 
 /* Sources/NxlvKit/TrolleyAffinity.swift:13 */
@@ -4029,7 +4029,7 @@
 /* Sources/LemmingsAppCore/Records/LemmingInspection.swift:119; Sources/LemmingsLocal/Lemmings3Panel.swift:10; Sources/NxlvKit/SkillVocabulary.swift:38; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
 "Jumper" = "Jumper";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2809 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2808 */
 "KAYAKER" = "KAYAKER";
 
 /* Sources/LemmingsLocal/KeyboardOverlayView.swift:39 */
@@ -4266,10 +4266,10 @@
 /* Sources/NxlvKit/Lemmings3Sprites.swift:32 */
 "L3 sprite index contains a partial record." = "L3 sprite index contains a partial record.";
 
-/* Sources/LemmingsGameArt/MobileHUDRenderer.swift:231; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022; Sources/LemmingsLocal/PanelView.swift:883 */
+/* Sources/LemmingsGameArt/MobileHUDRenderer.swift:231; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021; Sources/LemmingsLocal/PanelView.swift:883 */
 "LASER" = "LASER";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2843 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2842 */
 "LASER BLASTER" = "LASER BLASTER";
 
 /* Sources/LemmingsMobileUI/MobileTVGameControls.swift:54 */
@@ -4296,7 +4296,7 @@
 /* Sources/LemmingsGameArt/MobileCareerArt.swift:306; Sources/LemmingsLocal/ArcadeWindow.swift:117; Sources/LemmingsLocal/ArcadeWindow.swift:313; Sources/LemmingsLocal/ArcadeWindow.swift:692; Sources/LemmingsLocal/ArcadeWindow.swift:702; Sources/LemmingsLocal/ArcadeWindow.swift:814; Sources/LemmingsLocal/ResultCelebrationView.swift:356; Sources/LemmingsLocal/ResultCelebrationView.swift:361; Sources/LemmingsLocal/TrolleyResultView.swift:55; Sources/LemmingsLocal/main.swift:7424 */
 "LEM" = "LEM";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2849 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2848 */
 "LEMMING" = "LEMMING";
 
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
@@ -4764,10 +4764,10 @@
 /* Sources/NxlvKit/ProgressionPlaylist.swift:9 */
 "Low Precision" = "Low Precision";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2797 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2796 */
 "MAGIC CARPET" = "MAGIC CARPET";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2794 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2793 */
 "MAGNO BOOTER" = "MAGNO BOOTER";
 
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
@@ -4791,10 +4791,10 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:231; Sources/LemmingsLocal/PanelView.swift:884 */
 "MINE" = "MINE";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2837 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2836 */
 "MINER" = "MINER";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2814 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2813 */
 "MORTAR" = "MORTAR";
 
 /* Sources/NxlvKit/ArchivalCatalog.swift:155 */
@@ -5250,7 +5250,7 @@
 /* Sources/LemmingsMobileUI/MobileLibraryCollections.swift:71 */
 "Name: {0}_" = "Name: {0}_";
 
-/* Sources/NxlvKit/Lemmings2Objects.swift:60 */
+/* Sources/NxlvKit/Lemmings2Objects.swift:83 */
 "Native L2 object extension exceeds the safety limit." = "Native L2 object extension exceeds the safety limit.";
 
 /* Sources/NxlvKit/Lemmings2Runtime.swift:361 */
@@ -5967,7 +5967,7 @@
 /* Sources/LemmingsLocal/FanLevelUpdates.swift:20; Sources/NxlvKit/FanPackUpdater.swift:22 */
 "PACKS" = "PACKS";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2824 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2823 */
 "PARACHUTER" = "PARACHUTER";
 
 /* Sources/LemmingsLocal/ArcadeWindow.swift:257 */
@@ -5994,13 +5994,13 @@
 /* Sources/LemmingsLocal/LevelPreviewStore.swift:467 */
 "PERM%03d.OBJ" = "PERM%03d.OBJ";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2817 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2816 */
 "PLANTER" = "PLANTER";
 
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:230; Sources/LemmingsLocal/PanelView.swift:883 */
 "PLAT" = "PLAT";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2847 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2846 */
 "PLATFORMER" = "PLATFORMER";
 
 /* Sources/LemmingsLocal/main.swift:7466; Sources/LemmingsMobileUI/MobileGameViewController.swift:1573; Sources/LemmingsMobileUI/MobileGameViewController.swift:1583; Sources/LemmingsMobileUI/MobileGameViewController.swift:359; Sources/LemmingsMobileUI/MobileLevelBrowserView.swift:70 */
@@ -6030,7 +6030,7 @@
 /* Sources/LemmingsLocal/PlayfieldView.swift:1568 */
 "PLAYLISTS" = "PLAYLISTS";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2793 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2792 */
 "POLE VAULTER" = "POLE VAULTER";
 
 /* Sources/LemmingsMobileUI/MobileTVGameControls.swift:111 */
@@ -6690,16 +6690,16 @@
 /* Sources/LemmingsLocal/ResultChimes.swift:34 */
 "RIFF" = "RIFF";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2815 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2814 */
 "ROCK CLIMBER" = "ROCK CLIMBER";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3617 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3622 */
 "ROCKET" = "ROCKET";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2805 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2804 */
 "ROLLER" = "ROLLER";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2812 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2811 */
 "ROPER" = "ROPER";
 
 /* Sources/LemmingsLocal/ControllerDevicePresentation.swift:35 */
@@ -6708,7 +6708,7 @@
 /* Sources/LemmingsMobileUI/MobileGameViewController.swift:2043 */
 "RUN WAS NOT CLOSED" = "RUN WAS NOT CLOSED";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2783 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2782 */
 "RUNNER" = "RUNNER";
 
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
@@ -7344,7 +7344,7 @@
 /* Sources/NxlvKit/Lemmings3Runtime.swift:40 */
 "S" = "S";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2820 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2819 */
 "SAND POURER" = "SAND POURER";
 
 /* Sources/LemmingsLocal/ReplayWindow.swift:284 */
@@ -7368,7 +7368,7 @@
 /* Sources/LemmingsMobileUI/MobileGameViewController.swift:2086 */
 "SAVING..." = "SAVING...";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2840 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2839 */
 "SCOOPER" = "SCOOPER";
 
 /* Sources/LemmingsLocal/KeyboardOverlayView.swift:46 */
@@ -7398,7 +7398,7 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:228; Sources/LemmingsLocal/PanelView.swift:880 */
 "SHIM" = "SHIM";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2806 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2805 */
 "SHIMMIER" = "SHIMMIER";
 
 /* Sources/LemmingsTVUI/TVLibraryViewController.swift:250 */
@@ -7413,10 +7413,10 @@
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
 "SIMON LITTLE" = "SIMON LITTLE";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2801 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2800 */
 "SKATER" = "SKATER";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2792 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2791 */
 "SKIER" = "SKIER";
 
 /* Sources/LemmingsTVUI/TVLibraryViewController.swift:250 */
@@ -7434,13 +7434,13 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:228; Sources/LemmingsLocal/PanelView.swift:880 */
 "SLIDE" = "SLIDE";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2799 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2798 */
 "SLIDER" = "SLIDER";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2802 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2801 */
 "SLIPPING" = "SLIPPING";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021 */
 "SMOKE" = "SMOKE";
 
 /* Sources/NxlvKit/SNESAudioPlayer.swift:33 */
@@ -7467,10 +7467,10 @@
 /* Sources/LemmingsLocal/ReplayWindow.swift:187; Sources/LemmingsLocal/ReplayWindow.swift:351 */
 "SPACE PLAY / PAUSE   - + SPEED   S SAVE MOVIE   ESC CLOSE" = "SPACE PLAY / PAUSE   - + SPEED   S SAVE MOVIE   ESC CLOSE";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3388; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3617 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3387; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3622 */
 "SPEAR" = "SPEAR";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2796 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2795 */
 "SPEARER" = "SPEARER";
 
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:1032; Sources/LemmingsGameArt/MobileHUDRenderer.swift:1131; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1616; Sources/LemmingsLocal/main.swift:9287 */
@@ -7488,7 +7488,7 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:230; Sources/LemmingsLocal/PanelView.swift:883 */
 "STACK" = "STACK";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2846 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2845 */
 "STACKER" = "STACKER";
 
 /* Sources/LemmingsMobileUI/MobileGameViewController.swift:361 */
@@ -7506,28 +7506,28 @@
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INTRO.IFF:1 */
 "STEVEN REID" = "STEVEN REID";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2839 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2838 */
 "STOMPER" = "STOMPER";
 
-/* Sources/LemmingsGameArt/MobileHUDRenderer.swift:230; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3388; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3617; Sources/LemmingsLocal/PanelView.swift:882 */
+/* Sources/LemmingsGameArt/MobileHUDRenderer.swift:230; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3387; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3622; Sources/LemmingsLocal/PanelView.swift:882 */
 "STONE" = "STONE";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2830 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2829 */
 "STUNNED" = "STUNNED";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2790 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2789 */
 "SUPERLEM" = "SUPERLEM";
 
 /* Sources/LemmingsLocal/ResultPerkAwards.swift:26 */
 "SUPERZOOM" = "SUPERZOOM";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2798 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2797 */
 "SURFER" = "SURFER";
 
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:229; Sources/LemmingsLocal/PanelView.swift:881 */
 "SWIM" = "SWIM";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2825 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2824 */
 "SWIMMER" = "SWIMMER";
 
 /* Sources/LemmingsGameArt/CloudSyncArt.swift:33 */
@@ -7644,7 +7644,7 @@
 /* Sources/LemmingsMobileCore/MobilePauseSummary.swift:29 */
 "Saved {0} / {1} required" = "Saved {0} / {1} required";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3490 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3489 */
 "Saved {0}%" = "Saved {0}%";
 
 /* Sources/LemmingsMobileUI/MobileGameViewController.swift:3099 */
@@ -8412,7 +8412,7 @@
 /* Sources/NxlvKit/ArcadeRecords.swift:54 */
 "TARGET MET" = "TARGET MET";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2784 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2783 */
 "TELEPORTER" = "TELEPORTER";
 
 /* Sources/LemmingsLocal/LevelPreviewStore.swift:477 */
@@ -8436,7 +8436,7 @@
 /* Sources/LemmingsLocal/ResultCelebrationView.swift:166 */
 "THIS LEVEL" = "THIS LEVEL";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2795 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2794 */
 "THROWER" = "THROWER";
 
 /* Sources/LemmingsLocal/ArcadeWindow.swift:963; Sources/LemmingsLocal/TrolleyResultView.swift:47; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/MEDALS.IFF:1 */
@@ -8463,7 +8463,7 @@
 /* Sources/LemmingsGameArt/GameRecoveryArt.swift:8; Sources/LemmingsLocal/ResultCelebrationView.swift:74; Sources/LemmingsMobileUI/MobileGameViewController.swift:1968; Sources/LemmingsMobileUI/MobileReplayExport.swift:71; Sources/LemmingsMobileUI/MobileReplayExport.swift:81 */
 "TRY AGAIN" = "TRY AGAIN";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2803 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2802 */
 "TWISTER" = "TWISTER";
 
 /* Sources/LemmingsAppCore/Input/GameplayCommands.swift:53 */
@@ -10083,7 +10083,7 @@
 /* Sources/NxlvKit/NxlvLevel.swift:102 */
 "Unknown gadget skill '{0}'." = "Unknown gadget skill '{0}'.";
 
-/* Sources/NxlvKit/Lemmings2Objects.swift:42; Sources/NxlvKit/Lemmings2Runtime.swift:403 */
+/* Sources/NxlvKit/Lemmings2Objects.swift:65; Sources/NxlvKit/Lemmings2Runtime.swift:403 */
 "Unknown native L2 object." = "Unknown native L2 object.";
 
 /* Sources/NxlvKit/NxlvStyleResolver.swift:423 */
@@ -10236,7 +10236,7 @@
 /* Sources/LemmingsLocal/main.swift:7911; Sources/LemmingsLocal/main.swift:8528 */
 "V WATCH REPLAY  *  S SAVE MOVIE" = "V WATCH REPLAY  *  S SAVE MOVIE";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2785 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2784 */
 "VALVE" = "VALVE";
 
 /* Sources/NxlvKit/ArchivalCatalog.swift:136 */
@@ -10326,7 +10326,7 @@
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:228; Sources/LemmingsLocal/PanelView.swift:880 */
 "WALK" = "WALK";
 
-/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2782; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3136 */
+/* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2781; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3135 */
 "WALKER" = "WALKER";
 
 /* Sources/LemmingsMobileUI/MobileGameHints.swift:52 */

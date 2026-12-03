@@ -758,7 +758,7 @@
   "ARCHER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2791"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2790"
     ]
   },
   "ARE YOU SURE?": {
@@ -776,8 +776,8 @@
   "ARROW": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3617"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3622"
     ]
   },
   "ARTISTS": {
@@ -809,7 +809,7 @@
   "ATTRACTOR": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2822"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2821"
     ]
   },
   "AWARD": {
@@ -1838,7 +1838,7 @@
   "BALLOONER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2818"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2817"
     ]
   },
   "BASH": {
@@ -1851,13 +1851,13 @@
   "BASHER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2836"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2835"
     ]
   },
   "BAZOOKA": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2813"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2812"
     ]
   },
   "BEST": {
@@ -1888,7 +1888,7 @@
   "BLOCKER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2845"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2844"
     ]
   },
   "BO": {
@@ -1907,8 +1907,8 @@
   "BOMBER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2826",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2848"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2825",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2847"
     ]
   },
   "BONUS SKILL": {
@@ -1954,7 +1954,7 @@
   "BUILDER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2835"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2834"
     ]
   },
   "BUT THE TALISMAN TELLS OF A PROPHECY": {
@@ -2616,7 +2616,7 @@
   "CANNON": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2787"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2786"
     ]
   },
   "CAREER": {
@@ -2628,7 +2628,7 @@
   "CATAPULT": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2788"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2787"
     ]
   },
   "CD Audio Stream": {
@@ -2640,8 +2640,8 @@
   "CHAIN": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2789",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2788",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021"
     ]
   },
   "CHECKING FOR NEW PACKS": {
@@ -2692,7 +2692,7 @@
   "CLIMBER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2834"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2833"
     ]
   },
   "CLONE": {
@@ -2711,7 +2711,7 @@
   "CLUB BASHER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2842"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2841"
     ]
   },
   "COACHING {0} OF {1}": {
@@ -2758,7 +2758,7 @@
   "COUNTDOWN": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021"
     ]
   },
   "Calls this shared ambition.": {
@@ -4771,7 +4771,7 @@
   "DANCER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2823"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2822"
     ]
   },
   "DAT section at byte {0} ends at {1}, beyond file size {2}.": {
@@ -4838,7 +4838,7 @@
   "DIGGER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2838"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2837"
     ]
   },
   "DISARM": {
@@ -4851,7 +4851,7 @@
   "DIVER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2807"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2806"
     ]
   },
   "DJ Mix": {
@@ -4923,7 +4923,7 @@
   "DROWNING": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2808"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2807"
     ]
   },
   "Dashboard access token": {
@@ -5462,7 +5462,7 @@
   "EXPLOSION": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021"
     ]
   },
   "Each portal needs a paired portal.": {
@@ -6066,8 +6066,8 @@
   "FALLER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2829",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2832"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2828",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2831"
     ]
   },
   "FAN": {
@@ -6112,7 +6112,7 @@
   "FENCER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2841"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2840"
     ]
   },
   "FEWEST SKILLS": {
@@ -6124,7 +6124,7 @@
   "FILLER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2819"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2818"
     ]
   },
   "FIRST CLEAR! Record set.": {
@@ -6136,13 +6136,13 @@
   "FLAME": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021"
     ]
   },
   "FLAME THROWER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2844"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2843"
     ]
   },
   "FLOAT": {
@@ -6155,7 +6155,7 @@
   "FLOATER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2833"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2832"
     ]
   },
   "FOR MANY GENERATION WE HAVE LIVED HERE": {
@@ -6703,7 +6703,7 @@
   "GLUE POURER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2821"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2820"
     ]
   },
   "GRAEME ANDERSON": {
@@ -7106,13 +7106,13 @@
   "HANG GLIDER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2811"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2810"
     ]
   },
   "HANGING": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2800"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2799"
     ]
   },
   "HAPPY AND CONTENT,": {
@@ -7143,7 +7143,7 @@
   "HOISTER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2816"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2815"
     ]
   },
   "HOME {0}/{1}": {
@@ -7156,13 +7156,13 @@
   "HOOK": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021"
     ]
   },
   "HOPPER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2828"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2827"
     ]
   },
   "HOT SEAT": {
@@ -7678,7 +7678,7 @@
   "ICARUS WINGS": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2810"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2809"
     ]
   },
   "IN 1 MINUTE": {
@@ -8641,13 +8641,13 @@
   "JET": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021"
     ]
   },
   "JET PACK": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2804"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2803"
     ]
   },
   "JOHN WHYTE": {
@@ -8678,7 +8678,7 @@
   "JUMPER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2827"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2826"
     ]
   },
   "Jean-Paul Sartre emphasised freedom and responsibility. Our choices help define who we become.": {
@@ -8771,7 +8771,7 @@
   "KAYAKER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2809"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2808"
     ]
   },
   "KEYBOARD": {
@@ -9253,14 +9253,14 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:231",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021",
       "Sources/LemmingsLocal/PanelView.swift:883"
     ]
   },
   "LASER BLASTER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2843"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2842"
     ]
   },
   "LAST ASSIGNMENT": {
@@ -9328,7 +9328,7 @@
   "LEMMING": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2849"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2848"
     ]
   },
   "LEMMING MYTHOS": {
@@ -10409,13 +10409,13 @@
   "MAGIC CARPET": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2797"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2796"
     ]
   },
   "MAGNO BOOTER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2794"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2793"
     ]
   },
   "MARK IRELAND": {
@@ -10465,13 +10465,13 @@
   "MINER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2837"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2836"
     ]
   },
   "MORTAR": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2814"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2813"
     ]
   },
   "MOS 6581 / 8580 SID 3-Voice Synth": {
@@ -11459,7 +11459,7 @@
   "Native L2 object extension exceeds the safety limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Objects.swift:60"
+      "Sources/NxlvKit/Lemmings2Objects.swift:83"
     ]
   },
   "Native terrain masks are required for the selected tribe skills.": {
@@ -13026,7 +13026,7 @@
   "PARACHUTER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2824"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2823"
     ]
   },
   "PASS THE CONTROLS": {
@@ -13084,7 +13084,7 @@
   "PLANTER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2817"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2816"
     ]
   },
   "PLAT": {
@@ -13097,7 +13097,7 @@
   "PLATFORMER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2847"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2846"
     ]
   },
   "PLAY": {
@@ -13164,7 +13164,7 @@
   "POLE VAULTER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2793"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2792"
     ]
   },
   "PRECISION": {
@@ -14665,26 +14665,26 @@
   "ROCK CLIMBER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2815"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2814"
     ]
   },
   "ROCKET": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3617"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3622"
     ]
   },
   "ROLLER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2805"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2804"
     ]
   },
   "ROPER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2812"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2811"
     ]
   },
   "RT / right trigger": {
@@ -14702,7 +14702,7 @@
   "RUNNER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2783"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2782"
     ]
   },
   "RUSSELL KAY": {
@@ -16119,7 +16119,7 @@
   "SAND POURER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2820"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2819"
     ]
   },
   "SAVE CANCELLED": {
@@ -16168,7 +16168,7 @@
   "SCOOPER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2840"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2839"
     ]
   },
   "SELECT A SKILL → CLICK A LEMMING": {
@@ -16230,7 +16230,7 @@
   "SHIMMIER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2806"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2805"
     ]
   },
   "SHOULDERS: SKILLS  /  D-PAD: TARGETS": {
@@ -16260,13 +16260,13 @@
   "SKATER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2801"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2800"
     ]
   },
   "SKIER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2792"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2791"
     ]
   },
   "SKILL CHANGES CAN PAUSE FOR PLANNING": {
@@ -16306,19 +16306,19 @@
   "SLIDER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2799"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2798"
     ]
   },
   "SLIPPING": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2802"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2801"
     ]
   },
   "SMOKE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021"
     ]
   },
   "SNES Ending Theme": {
@@ -16373,15 +16373,15 @@
   "SPEAR": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3388",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3617"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3387",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3622"
     ]
   },
   "SPEARER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2796"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2795"
     ]
   },
   "SPEED {0}": {
@@ -16421,7 +16421,7 @@
   "STACKER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2846"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2845"
     ]
   },
   "START": {
@@ -16457,29 +16457,29 @@
   "STOMPER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2839"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2838"
     ]
   },
   "STONE": {
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:230",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3022",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3388",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3617",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3021",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3387",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3622",
       "Sources/LemmingsLocal/PanelView.swift:882"
     ]
   },
   "STUNNED": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2830"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2829"
     ]
   },
   "SUPERLEM": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2790"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2789"
     ]
   },
   "SUPERZOOM": {
@@ -16491,7 +16491,7 @@
   "SURFER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2798"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2797"
     ]
   },
   "SWIM": {
@@ -16504,7 +16504,7 @@
   "SWIMMER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2825"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2824"
     ]
   },
   "Same iCloud account: automatic": {
@@ -16753,7 +16753,7 @@
   "Saved {0}%": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3490"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3489"
     ]
   },
   "Saved {0}/{1}   Goal {2}": {
@@ -18457,7 +18457,7 @@
   "TELEPORTER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2784"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2783"
     ]
   },
   "TEMP%03d.BLK": {
@@ -18505,7 +18505,7 @@
   "THROWER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2795"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2794"
     ]
   },
   "TIME": {
@@ -18568,7 +18568,7 @@
   "TWISTER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2803"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2802"
     ]
   },
   "Tab: Next skill": {
@@ -21911,7 +21911,7 @@
   "Unknown native L2 object.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/Lemmings2Objects.swift:42",
+      "Sources/NxlvKit/Lemmings2Objects.swift:65",
       "Sources/NxlvKit/Lemmings2Runtime.swift:403"
     ]
   },
@@ -22230,7 +22230,7 @@
   "VALVE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2785"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2784"
     ]
   },
   "VDP 32-Color 256x192 / 160x144": {
@@ -22416,8 +22416,8 @@
   "WALKER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2782",
-      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3136"
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2781",
+      "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:3135"
     ]
   },
   "WATCH": {
