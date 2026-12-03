@@ -21,6 +21,10 @@ import UIKit
     private var lastTime: Double?
     private var paused = false
     private var failure: String?
+    #if os(tvOS)
+    private var selectedMovie: String?
+    override var preferredFocusEnvironments: [any UIFocusEnvironment] { [canvas] }
+    #endif
     var onClose: (() -> Void)?
     override var canBecomeFirstResponder: Bool { true }
 
@@ -106,7 +110,15 @@ import UIKit
         guard action == "back" || !GamePresentationText.usesLemmixNames else { return }
         if action == "back" {
             soundtrack?.stop(); soundtrack = nil; effects.stop()
-            if media != nil { media = nil; failure = nil; rebuild() }
+            if media != nil {
+                media = nil; failure = nil; rebuild()
+                #if os(tvOS)
+                view.layoutIfNeeded()
+                if let selectedMovie { canvas.focusAction(selectedMovie) }
+                setNeedsFocusUpdate()
+                updateFocusIfNeeded()
+                #endif
+            }
             else { dismiss(animated: false) { [weak self] in self?.onClose?() } }
         } else if action == "pause", media != nil {
             paused.toggle(); lastTime = nil; media?.discardElapsedTime()
@@ -115,6 +127,9 @@ import UIKit
             rebuild()
         } else if action == "continue" { media?.requestContinue() }
         else if action.hasPrefix("movie."), let index = Int(action.dropFirst(6)), items.indices.contains(index) {
+            #if os(tvOS)
+            selectedMovie = action
+            #endif
             do {
                 media = try MobileOriginalMedia(item: items[index], directory: directory)
                 failure = nil; paused = false; lastTime = nil

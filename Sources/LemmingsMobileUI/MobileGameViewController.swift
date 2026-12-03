@@ -25,6 +25,7 @@ struct MobileGameTurn {
     let owner: String
     let ownerName: String
     let ownerPortrait: Int
+    var playerName: ((String) -> String)? = nil
     /// The result buttons for a win or a loss, each naming the player who acts next.
     let choices: (Bool) -> [(label: String, choice: MobileHotSeat.Choice)]
 }
@@ -54,7 +55,11 @@ typealias MobileGameControllerBase = UIViewController
     var soloOwnerID: String?
     var journeyContext = MobileCheckpointEnvelope.JourneyContext()
     var canDefer = false
-    var offersJourneyBreak = false
+    var onJourneyBreak: (() -> Void)?
+    var journeyBreakSourcePage: GameFrontEnd.Page? {
+        guard !transitionInFlight, !overlay.isHidden else { return nil }
+        return overlayCanvas.page
+    }
     var isEasyPuzzle = false
     var canContinueEasyPuzzles: (() -> Bool)?
     var onSkipLevel: (() -> Bool)?
@@ -126,12 +131,14 @@ typealias MobileGameControllerBase = UIViewController
     }
 
     private func showResultDetails() {
-        var actions: [(String, () -> Void)] = [(L10n.text("Back"), { [weak self] in self?.returnToResult() })]
+        var actions: [(String, () -> Void)] = [(L10n.text("Back"), overlayReturnAction())]
         if let record = onResultRecord?() {
             actions.append((L10n.text("Records"), { [weak self] in
-                self?.showCustomOverlay(title: record.title, details: [record.subtitle] + record.details,
+                guard let self else { return }
+                let back = overlayReturnAction()
+                showCustomOverlay(title: record.title, details: [record.subtitle] + record.details,
                     headings: Set(record.detailHeadings.map { $0 + 1 }),
-                    actions: [(L10n.text("Back"), { [weak self] in self?.showResultDetails() })])
+                    actions: [(L10n.text("Back"), back)])
             }))
         }
         if let data = try? session.replayDocument() {
@@ -306,7 +313,7 @@ typealias MobileGameControllerBase = UIViewController
     private var endRunArmedUntil = 0.0
     var isChoosingToolDirection: Bool { pendingL3Use != nil }
     #if os(tvOS)
-    private var tvControllerBackPress = false
+    private var tvBackPressHandled = false
     var tvPointerPoint: CGPoint?
     let tvPointerView = MobileTVPointerView()
     var tvCameraMode = false
@@ -538,7 +545,7 @@ typealias MobileGameControllerBase = UIViewController
             title: summary.title,
             actions: [
                 (readyActionTitle, { [weak self] in self?.resumePlay() }),
-                (session.isReadOnly ? L10n.text("BACK") : L10n.text("LIBRARY"), { [weak self] in self?.leaveToLibrary() }),
+                (L10n.text("Back"), { [weak self] in self?.leaveReady() }),
             ]
         )
 
@@ -555,29 +562,28 @@ typealias MobileGameControllerBase = UIViewController
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         #if os(tvOS)
         if presses.contains(where: { $0.type == .playPause }) {
-            if !controllerUserInteractionEnabled { return }
             if GCController.controllers().contains(where: { $0.microGamepad?.buttonX.isPressed == true }) { return }
             if overlay.isHidden { handle(.pause) }
             else if overlayCanvas.page.pause != nil { resumeSelectedView() }
             return
         }
         if presses.contains(where: { $0.type == .menu }) {
-            if !controllerUserInteractionEnabled {
-                tvControllerBackPress = true
+            tvBackPressHandled = true
+            let controllers = GCController.controllers()
+            if !controllerUserInteractionEnabled,
+               controllers.contains(where: { $0.microGamepad?.buttonMenu.isPressed == true }) {
                 return
             }
-            // tvOS also delivers Circle as a native Back press. Gameplay polling owns it.
-            if overlay.isHidden, GCController.controllers().contains(where: { $0.extendedGamepad?.buttonB.isPressed == true }) {
-                tvControllerBackPress = true
+            // Defer to polling when a controller button generated the native event.
+            if overlay.isHidden, controllers.contains(where: { $0.extendedGamepad?.buttonB.isPressed == true }) {
                 return
             }
-            if GCController.controllers().contains(where: { $0.extendedGamepad?.buttonMenu.isPressed == true || $0.microGamepad?.buttonMenu.isPressed == true }) {
-                tvControllerBackPress = true
+            if controllers.contains(where: { $0.extendedGamepad?.buttonMenu.isPressed == true }) {
                 return
             }
             if solutionGame != nil { returnToSolutionGame(); return }
             if isChoosingToolDirection { completeL3ToolDirection(nil) }
-            else if !overlay.isHidden { overlayCanvas.goBack() }
+            else if !overlay.isHidden { tvBack() }
             else { pausePlay(showControls: true) }
             return
         }
@@ -589,8 +595,8 @@ typealias MobileGameControllerBase = UIViewController
 
     override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         #if os(tvOS)
-        if tvControllerBackPress, presses.contains(where: { $0.type == .menu }) {
-            tvControllerBackPress = false
+        if tvBackPressHandled, presses.contains(where: { $0.type == .menu }) {
+            tvBackPressHandled = false
             let remaining = presses.filter { $0.type != .menu }
             if !remaining.isEmpty { super.pressesEnded(remaining, with: event) }
             return
@@ -602,7 +608,7 @@ typealias MobileGameControllerBase = UIViewController
 
     override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         #if os(tvOS)
-        tvControllerBackPress = false
+        tvBackPressHandled = false
         // Game Controller owns gameplay buttons and their release events.
         if overlay.isHidden && !isChoosingToolDirection && presses.allSatisfy({ $0.key == nil }) { return }
         #endif
@@ -636,13 +642,14 @@ typealias MobileGameControllerBase = UIViewController
         synchronizeSceneActivity()
         let insets = MobileSystemRegions.contentInsets(in: view)
         let layout = hudLayout(insets: insets)
+        let layoutChanged = lastHUDLayout != layout
 #if DEBUG
-        if lastHUDLayout != layout {
+        if layoutChanged {
             let mode = layout.portrait != nil ? "portrait-two-rows" : layout.panel != nil ? "desktop-panel" : "compact-grid"
             print(L10n.text("[MobileHUD] mode=\(mode) bounds=\(view.bounds) safeInsets=\(insets) controls=\(layout.interface.controlsFrame) reserved=\(layout.reservedRegions)"))
         }
 #endif
-        if let previous = lastHUDLayout, previous != layout {
+        if lastHUDLayout != nil, layoutChanged {
             cancelPendingL3ToolDirection()
             hud.cancelHeldControls()
             playfieldView.cancelInteraction(clearHover: true)
@@ -685,8 +692,18 @@ typealias MobileGameControllerBase = UIViewController
             musicArea.size.width = max(0, replaySkillInfo.frame.minX - musicArea.minX - 8)
         }
         nowPlaying.position(in: musicArea)
-        hud.frame = view.bounds
-        updateHUD(layout: layout)
+        let placeHUD = {
+            self.hud.frame = self.view.bounds
+            self.updateHUD(layout: layout)
+        }
+        if (layoutChanged || hud.frame != view.bounds), MobileSystemRegions.isFoldable(in: view) {
+            UIView.performWithoutAnimation {
+                placeHUD()
+                hud.layoutIfNeeded()
+            }
+        } else {
+            placeHUD()
+        }
         layoutAssignmentNotice()
         layoutOverlay()
         if previewPoint != nil { renderCurrentFrame(force: true) }
@@ -815,6 +832,9 @@ typealias MobileGameControllerBase = UIViewController
             countdownLabel.isHidden = !countdown.isActive
             clock.suspend()
             if countdown.isActive { return }
+            #if os(tvOS)
+            if !session.snapshot.skills.isEmpty { showControlTip(.chooseSkill) }
+            #endif
         }
         MobileMusic.shared.setGameplayState(paused: paused, speed: speed, rewinding: rewindHeld, attemptID: runID)
         if rewindHeld {
@@ -876,7 +896,7 @@ typealias MobileGameControllerBase = UIViewController
         let showsMenuButton = true
         let television = false
         #endif
-        return MobileHUDLayout.make(
+        let layout = MobileHUDLayout.make(
             container: MobileSize(width: view.bounds.width, height: view.bounds.height),
             safeArea: MobileInsets(top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right),
             hasRate: session.snapshot.releaseRate != nil,
@@ -891,7 +911,9 @@ typealias MobileGameControllerBase = UIViewController
             fillsDisplayWidth: MobileSystemRegions.usesFullDisplay(in: view),
             menuLeading: MobileSystemRegions.isFoldable(in: view),
             variableSpeed: gameSettings.classic.variableSpeedEnabled
-        ).addingSpeedTiers(inputSpeed.variableEnabled && !session.isReadOnly ? inputSpeed.availableSteps : [])
+        ).addingSpeedTiers(inputSpeed.variableEnabled && !session.isReadOnly ? inputSpeed.availableSteps : [],
+                           atDisplayEdge: MobileSystemRegions.usesFullDisplay(in: view))
+        return session.isReadOnly ? layout : layout.addingHintButton()
     }
 
     func handle(_ action: MobileHUDAction) {
@@ -944,6 +966,20 @@ typealias MobileGameControllerBase = UIViewController
             return
         case .menu:
             pausePlay(showControls: true)
+        case .hints:
+            guard !session.isReadOnly else { return }
+            showHints { [weak self] in
+                guard let self, playState.phase == .planning, lifecycle.isForeground,
+                      !lifecycle.isInterrupted, !lifecycle.requiresPlayerResume else { return }
+                hintRequestID = UUID()
+                revealGameplayHUD()
+                updateHUD()
+                view.setNeedsLayout()
+                #if os(tvOS)
+                updateTVPointer()
+                #endif
+                UIAccessibility.post(notification: .screenChanged, argument: hud.hintButton)
+            }
         case .endRun:
             if session.snapshot.isEndingRun {
                 _ = session.undoEndRun()
@@ -1191,11 +1227,19 @@ typealias MobileGameControllerBase = UIViewController
         guard !session.isReadOnly, overlay.isHidden, playState.canEdit, lifecycle.isForeground,
               !lifecycle.isInterrupted, controlTips.needs(topic) else { return }
         #if os(tvOS)
-        let input = GameplayControlTip.Input.remote
+        let text: String
+        if topic == .assignment, inputAdapter.usesTVGamepad {
+            let mapping = gameSettings.classic.controllerMappings
+            let physical = ControllerBindings.Button.allCases.first { (mapping[$0.rawValue] ?? $0.rawValue) == "a" } ?? .a
+            let button = MobileSettingsArt.buttonTitle(physical, television: true)
+            text = L10n.text("Aim at a lemming and press \(button) to assign.")
+        } else {
+            text = topic.text(for: .remote)
+        }
         #else
-        let input = GameplayControlTip.Input.touch
+        let text = topic.text(for: .touch)
         #endif
-        displayNotice(topic.text(for: input), tip: true)
+        displayNotice(text, tip: true)
         if !assignmentNotice.isHidden { controlTips.didShow(topic) }
     }
 
@@ -1502,6 +1546,9 @@ typealias MobileGameControllerBase = UIViewController
     }
 
     func pausePlay(showControls: Bool) {
+        #if os(tvOS)
+        let opensPause = overlay.isHidden
+        #endif
         cancelSeek()
         updateFan(at: nil, active: false)
         hud.cancelHeldControls()
@@ -1525,7 +1572,7 @@ typealias MobileGameControllerBase = UIViewController
         if playState.phase == .ready {
             showOverlay(title: summary.title, actions: [
                 (readyActionTitle, { [weak self] in self?.resumePlay() }),
-                (L10n.text("BACK"), { [weak self] in self?.leaveToLibrary() }),
+                (L10n.text("Back"), { [weak self] in self?.leaveReady() }),
             ])
             appendExtraSkillAction()
             return
@@ -1534,11 +1581,12 @@ typealias MobileGameControllerBase = UIViewController
         tvCameraMode = false
         showOverlay(title: L10n.text("PAUSED"), actions: [
             (session.isReadOnly ? (session.snapshot.isComplete ? L10n.text("REPLAY") : L10n.text("PLAY")) : L10n.text("RESUME"), { [weak self] in self?.resumeSelectedView() }),
-            (session.isReadOnly ? L10n.text("BACK") : L10n.text("Back to library"), { [weak self] in self?.leaveToLibrary() }),
+            (session.isReadOnly ? L10n.text("BACK") : L10n.text("Save and leave"), { [weak self] in self?.leaveToLibrary() }),
         ] + (session.isReadOnly ? [] : [
             (L10n.text("HINT"), { [weak self] in self?.onHints?() }),
+        ]) + [(L10n.text("GAME CONTROLS"), { [weak self] in self?.showTVControls() })] + (session.isReadOnly ? [] : [
             (L10n.text("RESTART LEVEL"), { [weak self] in self?.showRestartLevel() }),
-        ]) + [(L10n.text("GAME CONTROLS"), { [weak self] in self?.showTVControls() })], pauseOverview: true)
+        ]) + [(L10n.text("CONTROLS HELP"), { [weak self] in self?.onControlsHelp?() })], pauseOverview: true)
         #else
         showOverlay(
             title: L10n.text("PAUSED"),
@@ -1561,7 +1609,11 @@ typealias MobileGameControllerBase = UIViewController
         speedAction.group = .playback
         overlayCanvas.page.footer.append(speedAction)
         #endif
+        #if os(tvOS)
+        let help = session.isReadOnly ? 3 : 5
+        #else
         let help = session.isReadOnly ? 2 : 4
+        #endif
         if overlayCanvas.page.footer.indices.contains(help) { overlayCanvas.page.footer[help].group = .preferences }
         appendExtraSkillAction()
         appendLevelSkipAction()
@@ -1610,18 +1662,38 @@ typealias MobileGameControllerBase = UIViewController
             ]
             for index in overlayCanvas.page.footer.indices.suffix(2) { overlayCanvas.page.footer[index].group = .playback }
         }
-        if offersJourneyBreak || isEasyPuzzle {
+        if onJourneyBreak != nil || isEasyPuzzle {
             let action = String(overlayActions.count)
             overlayActions.append { [weak self] in
                 guard let self else { return }
                 if isEasyPuzzle { finish(.anotherPuzzle) }
-                else { leaveToLibrary(destination: .easyPuzzles) }
+                else { onJourneyBreak?() }
             }
             overlayCanvas.page.footer.append(.init(action, isEasyPuzzle ? L10n.text("Another puzzle") : L10n.text("Take a break")))
         }
+        #if os(tvOS)
+        let nextActions: Set<String> = session.isReadOnly ? [] : ["1", "2"]
+        overlayCanvas.page = MobilePauseArt.organizingActions(overlayCanvas.page, keeping: nextActions)
+        #else
         overlayCanvas.page = MobilePauseArt.organizingActions(overlayCanvas.page)
+        #endif
         layoutOverlay()
+        #if os(tvOS)
+        if opensPause { restoreTVPauseFocus() }
+        #endif
     }
+
+    #if os(tvOS)
+    private func restoreTVPauseFocus() {
+        guard !overlay.isHidden, overlayCanvas.page.pause != nil,
+              let focus = UIFocusSystem.focusSystem(for: overlayCanvas) else { return }
+        if let current = focus.focusedItem as? UIView, current.isDescendant(of: overlayCanvas) { return }
+        overlayCanvas.focusAction("0")
+        view.layoutIfNeeded()
+        focus.requestFocusUpdate(to: overlayCanvas)
+        focus.updateFocusIfNeeded()
+    }
+    #endif
 
     var levelSkipTitle: String {
         let balance = onSkipBalance?() ?? 0
@@ -1714,6 +1786,10 @@ typealias MobileGameControllerBase = UIViewController
         showOverlay(title: page.title, actions: page.footer.enumerated().map { ($0.element.title, callbacks[$0.offset]) })
         overlayCanvas.page = page
         layoutOverlay()
+        #if os(tvOS)
+        setNeedsFocusUpdate()
+        updateFocusIfNeeded()
+        #endif
     }
 
     /// Pause tools sit on the pinned shelf beside Resume, one tap from gameplay.
@@ -1840,6 +1916,21 @@ typealias MobileGameControllerBase = UIViewController
         hud.accessibilityElementsHidden = false
     }
 
+    #if os(tvOS)
+    func showPausedTVPlayfield() {
+        guard lifecycle.isForeground, !lifecycle.isInterrupted, !lifecycle.requiresPlayerResume,
+              playState.returnToPlanning() else { return }
+        revealGameplayHUD()
+        inputAdapter.reset()
+        updateTVInputRouting()
+        updateHUD()
+        updateTVPointer()
+        view.setNeedsLayout()
+        setNeedsFocusUpdate()
+        UIAccessibility.post(notification: .screenChanged, argument: hud)
+    }
+    #endif
+
     private func chooseSkillSelectionPause(_ enabled: Bool) {
         gameSettings.chooseSkillSelectionPause(enabled)
         gameSettings.save(to: .standard, profileID: settingsProfileID)
@@ -1874,15 +1965,22 @@ typealias MobileGameControllerBase = UIViewController
             ? L10n.text("LEVEL COMPLETE\n\(snapshot.saved) SAVED")
             : L10n.text("LEVEL ENDED\n\(snapshot.saved) SAVED")
         var actions: [(String, () -> Void)]
+        let following = turn?.choices(snapshot.didWin).first(where: { $0.choice.primary })?.choice.player
+        let leaveTitle: String
+        #if os(tvOS)
+        if let turn, let following, following != turn.owner {
+            leaveTitle = L10n.text("Leave (next: \(turn.playerName?(following) ?? L10n.text("Next player")))")
+        } else { leaveTitle = L10n.text("BACK") }
+        #else
+        leaveTitle = L10n.text("BACK")
+        #endif
         if let turn {
             actions = turn.choices(snapshot.didWin).map { entry in
                 (entry.label, { [weak self] in
                     self?.finish(entry.choice.kind == .next ? .next : .retry, handingTo: entry.choice.player)
                 })
             }
-            // The level is over, so the turn passes by the house rule even when the player leaves.
-            let following = turn.choices(snapshot.didWin).first(where: { $0.choice.primary })?.choice.player
-            actions.append((L10n.text("BACK"), { [weak self] in self?.finish(.library, handingTo: following) }))
+            actions.append((leaveTitle, { [weak self] in self?.finish(.library, handingTo: following) }))
         } else if snapshot.didWin {
             actions = [
                 (L10n.text("NEXT LEVEL"), { [weak self] in self?.finish(.next) }),
@@ -1905,8 +2003,8 @@ typealias MobileGameControllerBase = UIViewController
             } else {
                 actions.append((L10n.text("Another puzzle"), { [weak self] in self?.finish(.anotherPuzzle) }))
             }
-        } else if !snapshot.didWin, offersJourneyBreak {
-            actions.append((L10n.text("Take a break"), { [weak self] in self?.finish(.easyPuzzles) }))
+        } else if !snapshot.didWin, onJourneyBreak != nil {
+            actions.append((L10n.text("Take a break"), { [weak self] in self?.onJourneyBreak?() }))
         }
         if !snapshot.didWin, canDefer {
             actions.append((L10n.text("LATER"), { [weak self] in
@@ -1917,8 +2015,10 @@ typealias MobileGameControllerBase = UIViewController
         if !snapshot.didWin, onSkipLevel != nil {
             actions.append((levelSkipTitle, { [weak self] in self?.performLevelSkip() }))
         }
+        #if os(tvOS)
+        if !snapshot.didWin { actions.append((L10n.text("Hint"), { [weak self] in self?.onHints?() })) }
+        #endif
         actions.append((L10n.text("Details"), { [weak self] in self?.showResultDetails() }))
-        let following = turn?.choices(snapshot.didWin).first(where: { $0.choice.primary })?.choice.player
         completionTitle = result
         completionActions = actions
         if let recordSaveError {
@@ -1929,7 +2029,7 @@ typealias MobileGameControllerBase = UIViewController
                     self.completionPresented = false
                     self.presentCompletion()
                 }),
-                (L10n.text("BACK"), { [weak self] in self?.finish(.library, handingTo: following) }),
+                (leaveTitle, { [weak self] in self?.finish(.library, handingTo: following) }),
             ]
             returnToResult()
             return
@@ -2062,6 +2162,20 @@ typealias MobileGameControllerBase = UIViewController
         }
     }
 
+    private func leaveReady() {
+        if session.isReadOnly { leaveToLibrary() }
+        else { leaveKeepingCheckpoint(.library) }
+    }
+
+    func leaveForJourneyBreak() {
+        if session.snapshot.isComplete { finish(.easyPuzzles) }
+        else { leaveToLibrary(destination: .easyPuzzles) }
+    }
+
+    func showJourneyBreakMessage(_ message: String) {
+        showOverlay(title: message, actions: [(L10n.text("BACK"), overlayReturnAction())])
+    }
+
     private func saveCheckpoint(reason: MobileCheckpointReason) {
         guard !session.isReadOnly, !session.snapshot.isComplete else { return }
         #if os(tvOS)
@@ -2118,7 +2232,7 @@ typealias MobileGameControllerBase = UIViewController
             payload: Data(),
             scope: turn?.scope,
             owner: turn?.owner ?? soloOwnerID,
-            extraSkillUse: onExtraSkillUse?(), journeyContext: journeyContext
+            extraSkillUse: onExtraSkillUse?(), journeyContext: journeyContext, levelTitle: summary.title
         )
         return Task.detached(priority: .utility) {
             MobileCheckpointEnvelope(runID: metadata.runID, engine: metadata.engine,
@@ -2126,7 +2240,7 @@ typealias MobileGameControllerBase = UIViewController
                 levelIndex: metadata.levelIndex, levelFingerprint: metadata.levelFingerprint,
                 tick: metadata.tick, selectedControl: metadata.selectedControl, camera: metadata.camera,
                 payload: try payload.encode(), savedAt: metadata.savedAt, scope: metadata.scope, owner: metadata.owner,
-                extraSkillUse: metadata.extraSkillUse, journeyContext: metadata.journeyContext)
+                extraSkillUse: metadata.extraSkillUse, journeyContext: metadata.journeyContext, levelTitle: metadata.levelTitle)
         }
     }
 
@@ -2325,6 +2439,10 @@ typealias MobileGameControllerBase = UIViewController
         let resolved = layout ?? lastHUDLayout ?? hudLayout(insets: view.safeAreaInsets)
         if hudArtworkSource != gameSettings.classic.graphics {
             hud.skillIcons = snapshot.skills.indices.map { session.skillCursorFrame(control: $0).flatMap(MobileBitmapRenderer.image) }
+            hud.authoredSkillIcons = session.authoredSkillIcons.flatMap { frames in
+                let images = frames.compactMap(MobileBitmapRenderer.image)
+                return images.count == frames.count ? images : nil
+            }
             hudArtworkSource = gameSettings.classic.graphics
         }
         hud.replayLevel = session.isReadOnly ? summary : nil
@@ -2345,6 +2463,9 @@ typealias MobileGameControllerBase = UIViewController
             pressedPanel: (session as? Lemmings3MobileSession)?.pressedPanelFrame,
             readOnly: session.isReadOnly
         )
+        #if os(tvOS)
+        updateTVPointer()
+        #endif
         updatePlayfieldAccessibility(snapshot: snapshot, candidates: candidates)
     }
 
@@ -2510,6 +2631,7 @@ typealias MobileGameControllerBase = UIViewController
 
     /// `ghostOnly` reveals the solution as a ghost over the live attempt and stays in the game.
     func showReplay(document: Data, solution: Bool = false, ghostOnly: Bool = false) {
+        let back = overlayReturnAction()
         do {
             if solution, ghostOnly, retainedSolution != nil { showGhostSolution(); return }
             if solution, retainedSolution != nil { selectSolutionMode(.solution); return }
@@ -2533,8 +2655,7 @@ typealias MobileGameControllerBase = UIViewController
             player.modalPresentationStyle = .fullScreen
             present(player, animated: false)
         } catch {
-            showOverlay(title: error.localizedDescription,
-                actions: [(L10n.text("BACK"), { [weak self] in self?.pausePlay(showControls: true) })])
+            showOverlay(title: error.localizedDescription, actions: [(L10n.text("BACK"), back)])
         }
     }
 
@@ -2591,7 +2712,7 @@ typealias MobileGameControllerBase = UIViewController
                 game.playState = MobilePlayState()
                 game.showOverlay(title: game.summary.title, actions: [
                     (game.readyActionTitle, { [weak game] in game?.resumePlay() }),
-                    (L10n.text("LIBRARY"), { [weak game] in game?.leaveToLibrary() }),
+                    (L10n.text("Back"), { [weak game] in game?.leaveReady() }),
                 ])
             } else { game.pausePlay(showControls: true) }
             game.view.setNeedsLayout()
@@ -2984,7 +3105,8 @@ typealias MobileGameControllerBase = UIViewController
             usedBonusSkill: session.bonusSkillID != nil)
     }
 
-    func showOverlay(title: String, actions: [(String, () -> Void)], results: Bool = false, pauseOverview: Bool = false) {
+    func showOverlay(title: String, actions: [(String, () -> Void)], results: Bool = false, pauseOverview: Bool = false,
+                     customPage: GameFrontEnd.Page? = nil) {
         hintRequestID = UUID()
         replayExportRequestID = UUID()
         inspectionHover.isHidden = true
@@ -3030,28 +3152,21 @@ typealias MobileGameControllerBase = UIViewController
         let heading = completed ? (snapshot.didWin ? L10n.text("Level complete") : L10n.text("Try again")) : (ready ? (turn?.ownerName ?? title) : title)
         let subtitle = summary.caption
         let wasHidden = overlay.isHidden
-        overlayCanvas.page = .init(title: heading, subtitle: subtitle,
+        var page = GameFrontEnd.Page(title: heading, subtitle: subtitle,
                                    details: (ready && turn == nil ? [] : [summary.title]) + details,
                                    footer: actions.enumerated().map { .init(String($0.offset), $0.element.0, enabled: $0.element.0 != levelSkipTitle || canSpendLevelSkip,
                                        primary: $0.offset == 0) },
                                    preview: ready || completed)
-        if !(ready && turn == nil) && !completed { overlayCanvas.page.detailTitles = [0] }
-        overlayCanvas.page.result = completed
-        if completed {
-            overlayCanvas.page.detailHeadings = [0]
-            updateResultAchievements()
-        }
+        if !(ready && turn == nil) && !completed { page.detailTitles = [0] }
+        page.result = completed
+        if completed { page.detailHeadings = [0] }
         let isPause = pauseOverview && !ready && !completed
         if isPause {
-            overlayCanvas.page = MobilePauseArt.page(pauseSummary(), actions: overlayCanvas.page.footer)
+            page = MobilePauseArt.page(pauseSummary(), actions: page.footer)
         }
+        overlayCanvas.page = customPage ?? page
+        if completed { updateResultAchievements() }
         overlay.bounces = !isPause
-        #if os(tvOS)
-        // The overview has one Back target, so arrows scroll its noninteractive
-        // statistics directly. Action menus retain normal directional focus.
-        overlay.panGestureRecognizer.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirect.rawValue)]
-        overlay.panGestureRecognizer.isEnabled = isPause && actions.count == 1
-        #endif
         overlay.setContentOffset(.zero, animated: false)
         if let frame = latestFrame {
             overlayCanvas.preview = MobileBitmapRenderer.image(frame)
@@ -3072,9 +3187,13 @@ typealias MobileGameControllerBase = UIViewController
             && !gameSettings.classic.reduceMotion && !gameSettings.classic.reduceFlashes {
             overlay.layer.removeAllAnimations()
             overlay.alpha = 0
-            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut, .beginFromCurrentState], animations: {
                 self.overlay.alpha = 1
-            }
+            }, completion: { [weak self] finished in
+                #if os(tvOS)
+                if finished { self?.restoreTVPauseFocus() }
+                #endif
+            })
         } else {
             overlay.layer.removeAllAnimations()
             overlay.alpha = 1
@@ -3125,9 +3244,6 @@ typealias MobileGameControllerBase = UIViewController
             self.overlayCanvas.preview = preview
             self.overlayCanvas.previewSource = previewSource
             self.overlay.bounces = page.pause == nil
-            #if os(tvOS)
-            self.overlay.panGestureRecognizer.isEnabled = page.pause != nil && page.footer.count == 1
-            #endif
             self.layoutOverlay()
             let maximum = max(0, self.overlay.contentSize.height - self.overlay.bounds.height)
             self.overlay.setContentOffset(CGPoint(x: offset.x, y: min(offset.y, maximum)), animated: false)
@@ -3141,12 +3257,10 @@ typealias MobileGameControllerBase = UIViewController
 
     func showCustomOverlay(title: String, details: [String], reading: Bool = false, list: Bool = false,
                            headings: Set<Int> = [], actions: [(String, () -> Void)]) {
-        showOverlay(title: title, actions: actions)
         var page = GameFrontEnd.Page(title: title, details: details,
             footer: actions.enumerated().map { .init(String($0.offset), $0.element.0, primary: $0.offset == 0) })
         page.reading = reading; page.listDetails = list; page.detailHeadings = headings
-        overlayCanvas.page = page
-        layoutOverlay()
+        showOverlay(title: title, actions: actions, customPage: page)
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -3232,8 +3346,16 @@ typealias MobileGameControllerBase = UIViewController
         if let content = solutionPanelContentFrame { region = content }
         globalNavigation.isHidden = false
         globalNavigation.isUserInteractionEnabled = !displayUpdatesSuspended
+        #if os(tvOS)
+        globalNavigation.secondaryTitle = nil
+        let hasNextPlayer = !session.isReadOnly && session.snapshot.isComplete && turn.map { turn in
+            turn.choices(session.snapshot.didWin).contains { $0.choice.primary && $0.choice.player != turn.owner }
+        } == true
+        globalNavigation.showsHome = !hasNextPlayer
+        #else
         globalNavigation.secondaryTitle = horizontalSettings || playState.phase == .ready || session.snapshot.isComplete
             || overlayCanvas.page.pause != nil ? nil : L10n.text("Pause menu")
+        #endif
         #if os(iOS)
         let staticHeading = MobileSystemRegions.isFoldable(in: view)
             && view.bounds.height > view.bounds.width && !horizontalSettings
@@ -3261,6 +3383,8 @@ typealias MobileGameControllerBase = UIViewController
             }
         }
         globalNavigation.frame = navigationFrame
+        globalNavigation.screenEdge = solutionPanelContentFrame == nil && MobileSystemRegions.usesFullDisplay(in: view)
+            ? (horizontalSettings ? .bottom : .top) : []
         view.bringSubviewToFront(globalNavigation)
         if horizontalSettings { region.size.height = max(0, min(previousBottom, navigationFrame.minY) - region.minY) }
         else {
@@ -3301,8 +3425,8 @@ typealias MobileGameControllerBase = UIViewController
         overlayCanvas.frame = CGRect(x: 0, y: contentTop, width: size.width, height: size.height)
         overlay.contentSize = CGSize(width: size.width, height: contentTop + size.height + contentBottom)
         #if os(tvOS)
-        overlay.isScrollEnabled = !overlayCanvas.page.televisionGrid
-        if !overlay.isScrollEnabled { overlay.contentOffset = .zero }
+        overlay.isScrollEnabled = overlay.contentSize.height > overlay.bounds.height + 0.5
+        overlayCanvas.layoutIfNeeded()
         #endif
         overlay.accessibilityViewIsModal = false
         view.accessibilityElements = horizontalSettings

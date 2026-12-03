@@ -9,15 +9,26 @@ import UIKit
 extension MobileLibraryViewController {
     // MARK: - Pages
 
+    private var personalPlaylists: [MobilePlaylist] {
+        playlists.playlists.filter { starterRoute($0.id) == nil }
+    }
+
+    private func starterRoute(_ id: UUID) -> StarterPlaylistRoute? {
+        StarterPlaylistCatalogue.routes.first { $0.id == id }
+    }
+
     func collectionsPage(subtitle: String) -> GameFrontEnd.Page {
-        let rows: [GameFrontEnd.Action] = [
+        var rows: [GameFrontEnd.Action] = [
+            .init("playlists", L10n.text("Playlists")),
             .init("favourites", L10n.text("Favourites  \(favourites.entries.count)"), enabled: !favourites.entries.isEmpty),
             .init("recents", L10n.text("Recently played  \(recents.entries.count)"), enabled: !recents.entries.isEmpty),
-            .init("playlists", L10n.text("Playlists  \(playlists.playlists.count)")),
             .init("shortGames", L10n.text("Short games")),
             .init("progression", L10n.text("Progression playlists")),
             .init("shuffleAll", L10n.text("Shuffle all"), enabled: catalogue?.packs(in: .fan).isEmpty == false),
         ]
+        if !MobileResourceAccess.isStore, !CreatorSpotlight.published().isEmpty {
+            rows.insert(.init("creatorSpotlights", L10n.text("Creator Spotlight")), at: 1)
+        }
         var footer = [GameFrontEnd.Action("home", L10n.text("Back"))]
         if let run = playlists.run {
             footer.append(.init("runResume", L10n.text("Resume \(run.name)  \(run.position + 1)/\(run.entries.count)"), primary: true))
@@ -25,15 +36,35 @@ extension MobileLibraryViewController {
         return .init(title: L10n.text("Collections"), subtitle: subtitle, rows: rows, footer: footer)
     }
 
+    func creatorSpotlightsPage(subtitle: String) -> GameFrontEnd.Page {
+        .init(title: L10n.text("Creator Spotlight"), subtitle: subtitle,
+              rows: CreatorSpotlight.published().map { .init("spotlight.\($0.month)", $0.title, enabled: !loading) },
+              footer: [.init("collections", L10n.text("Back"))])
+    }
+
     func playlistsPage(subtitle: String) -> GameFrontEnd.Page {
-        var rows = playlists.playlists.map { list in
+        let starters = catalogue.map { catalogue in
+            StarterPlaylistCatalogue.routes.filter { MobileStarterPlaylists.hasSources(for: $0, in: catalogue) }
+        } ?? []
+        let collections = starters.filter { $0.kind == .collection }
+        let journeys = starters.filter { $0.kind == .tinyJourney }
+        let curated = (journeys + collections).map {
+            GameFrontEnd.Action("list." + $0.id.uuidString, $0.title + "  \($0.identities.count)")
+        }
+        let personal = personalPlaylists.map { list in
             GameFrontEnd.Action("list." + list.id.uuidString, list.name + "  \(list.entries.count)")
         }
-        rows.append(.init("listNew", L10n.text("New playlist"), primary: rows.isEmpty))
-        return .init(title: L10n.text("Playlists"), subtitle: subtitle, rows: rows, footer: [.init("collections", L10n.text("Back"))])
+        let rows = curated + personal + [.init("listNew", L10n.text("New playlist"), primary: curated.isEmpty && personal.isEmpty)]
+        var page = GameFrontEnd.Page(title: L10n.text("Playlists"), subtitle: subtitle, rows: rows,
+                                     footer: [.init("collections", L10n.text("Back"))])
+        if let first = collections.first { page.rowHeadings["list." + first.id.uuidString] = L10n.text("Starter collections") }
+        if let first = journeys.first { page.rowHeadings["list." + first.id.uuidString] = L10n.text("Tiny journeys") }
+        if !curated.isEmpty { page.rowHeadings[personal.first?.id ?? "listNew"] = L10n.text("Your playlists") }
+        return page
     }
 
     func playlistPage(_ id: UUID, subtitle: String) -> GameFrontEnd.Page {
+        if let starter = starterRoute(id) { return starterPlaylistPage(starter, subtitle: subtitle) }
         guard let list = playlists.playlist(id) else { return playlistsPage(subtitle: subtitle) }
         if let draft = nameDraft {
             return .init(title: L10n.text("Rename"), subtitle: subtitle,
@@ -73,8 +104,19 @@ extension MobileLibraryViewController {
                      rows: rows, footer: footer)
     }
 
+    private func starterPlaylistPage(_ route: StarterPlaylistRoute, subtitle: String) -> GameFrontEnd.Page {
+        let entries = starterPlaylist.flatMap { $0.id == route.id ? $0.entries : nil }
+        var page = GameFrontEnd.Page(title: route.title, subtitle: subtitle,
+            details: entries?.compactMap(\.title) ?? [],
+            footer: [.init("playlists", L10n.text("Back")),
+                     .init("starterPlay", L10n.text("Play"), enabled: entries != nil && collectionsBridge != nil, primary: true)])
+        page.reading = true
+        page.listDetails = true
+        return page
+    }
+
     func addToPlaylistPage(subtitle: String) -> GameFrontEnd.Page {
-        var rows = playlists.playlists.map { GameFrontEnd.Action("add." + $0.id.uuidString, $0.name + "  \($0.entries.count)") }
+        var rows = personalPlaylists.map { GameFrontEnd.Action("add." + $0.id.uuidString, $0.name + "  \($0.entries.count)") }
         rows.append(.init("addNew", L10n.text("New playlist")))
         return .init(title: L10n.text("Add to playlist"), subtitle: subtitle, rows: rows, footer: [.init("addPlaylistBack", L10n.text("Back"))])
     }
@@ -85,6 +127,16 @@ extension MobileLibraryViewController {
     func handleCollections(_ id: String) -> Bool {
         switch id {
         case "collections": navigate(.collections)
+        case "creatorSpotlights":
+            if !MobileResourceAccess.isStore { navigate(.creatorSpotlights) }
+        case _ where id.hasPrefix("spotlight."):
+            guard route == .creatorSpotlights, !MobileResourceAccess.isStore, !loading,
+                  let month = Int(id.dropFirst("spotlight.".count)),
+                  let issue = CreatorSpotlight.published().first(where: { $0.month == month }) else { return true }
+            let entries = issue.levels.map {
+                MobileFavourites.Entry(pack: $0.packID, level: $0.key, sourceFingerprint: $0.archiveSHA256)
+            }
+            openList(entries, name: issue.title, back: .creatorSpotlights, singleRank: L10n.text("Level"))
         case "shortGames": openShortGames()
         case "shortPlay": playShortGame()
         case "players": navigate(.players)
@@ -99,11 +151,12 @@ extension MobileLibraryViewController {
         case "favourites": openList(favourites.entries, name: "Favourites", back: .collections)
         case "recents": openList(recents.entries, name: "Recently played", back: .collections)
         case "playlists": navigate(.playlists)
-        case "listNew": if let created = playlists.create(name: L10n.text("Playlist \(playlists.playlists.count + 1)")) { savePlaylists(); openPlaylist(created) }
+        case "listNew": if let created = playlists.create(name: L10n.text("Playlist \(personalPlaylists.count + 1)")) { savePlaylists(); openPlaylist(created) }
         case "addPlaylist": navigate(.addToPlaylist)
-        case "addNew": addCurrentLevel(to: playlists.create(name: L10n.text("Playlist \(playlists.playlists.count + 1)")))
+        case "addNew": addCurrentLevel(to: playlists.create(name: L10n.text("Playlist \(personalPlaylists.count + 1)")))
         case "random": makeRandomPlaylist()
         case "runResume": resumeRun()
+        case "starterPlay": playStarterPlaylist()
         case "listPlay": playPlaylist(shuffle: false)
         case "listShuffle": playPlaylist(shuffle: true)
         case "entryUp", "entryDown": moveSelectedEntry(id == "entryUp" ? -1 : 1)
@@ -134,7 +187,24 @@ extension MobileLibraryViewController {
     private func openPlaylist(_ id: UUID) {
         playlistSelection = nil
         confirmingDelete = false
+        starterPlaylist = nil
         navigate(.playlist(id))
+        guard let starter = starterRoute(id), let ports = catalogue?.portsRoot else { return }
+        let owner = profiles.activeID, scope = hotSeat?.scope
+        loading = true
+        rebuild()
+        learningTask = Task { [weak self] in
+            let worker = Task.detached(priority: .utility) { try MobileStarterPlaylists.playlist(for: starter, portsRoot: ports) }
+            let playlist = await withTaskCancellationHandler {
+                try? await worker.value
+            } onCancel: { worker.cancel() }
+            guard let self, !Task.isCancelled, route == .playlist(id),
+                  profiles.activeID == owner, hotSeat?.scope == scope else { return }
+            learningTask = nil; loading = false
+            starterPlaylist = playlist
+            if playlist == nil { notice = L10n.text("Matching game data unavailable") }
+            rebuild()
+        }
     }
 
     private var openPlaylistID: UUID? {
@@ -142,8 +212,12 @@ extension MobileLibraryViewController {
         return nil
     }
 
+    private var editablePlaylistID: UUID? {
+        openPlaylistID.flatMap { starterRoute($0) == nil ? $0 : nil }
+    }
+
     private func moveSelectedEntry(_ offset: Int) {
-        guard let id = openPlaylistID, let selected = playlistSelection else { return }
+        guard let id = editablePlaylistID, let selected = playlistSelection else { return }
         playlists.move(at: selected, by: offset, in: id)
         playlistSelection = selected + offset
         savePlaylists()
@@ -151,7 +225,7 @@ extension MobileLibraryViewController {
     }
 
     private func removeSelectedEntry() {
-        guard let id = openPlaylistID, let selected = playlistSelection else { return }
+        guard let id = editablePlaylistID, let selected = playlistSelection else { return }
         playlists.remove(at: selected, from: id)
         playlistSelection = nil
         savePlaylists()
@@ -160,7 +234,7 @@ extension MobileLibraryViewController {
 
     /// The first tap asks for confirmation. A second tap deletes the playlist and its saved run.
     private func deleteSelectedPlaylist() {
-        guard let id = openPlaylistID else { return }
+        guard let id = editablePlaylistID else { return }
         if !confirmingDelete { confirmingDelete = true; rebuild(); return }
         playlists.delete(id)
         savePlaylists()
@@ -169,7 +243,7 @@ extension MobileLibraryViewController {
     }
 
     private func beginNaming() {
-        guard let id = openPlaylistID, let list = playlists.playlist(id) else { return }
+        guard let id = editablePlaylistID, let list = playlists.playlist(id) else { return }
         nameDraft = list.name
         searchField.text = list.name
         searchField.becomeFirstResponder()
@@ -182,7 +256,7 @@ extension MobileLibraryViewController {
             finishProfileNaming(commit: commit)
             return
         }
-        if commit, let id = openPlaylistID, let draft = nameDraft { playlists.rename(id, to: draft); savePlaylists() }
+        if commit, let id = editablePlaylistID, let draft = nameDraft { playlists.rename(id, to: draft); savePlaylists() }
         nameDraft = nil
         searchField.text = searchQuery
         rebuild()
@@ -191,7 +265,7 @@ extension MobileLibraryViewController {
     // MARK: - Adding levels
 
     private func addCurrentLevel(to id: UUID?) {
-        guard let id, let identity = favouriteIdentity(selectedIndex) else { return }
+        guard let id, starterRoute(id) == nil, let identity = favouriteIdentity(selectedIndex) else { return }
         let entry = MobileFavourites.Entry(pack: identity.pack, level: identity.level, title: library?.levels[selectedIndex].title)
         let added = playlists.add(entry, to: id)
         savePlaylists()
@@ -219,7 +293,7 @@ extension MobileLibraryViewController {
     /// Opens a list of levels from any packs as the current library.
     func openList(_ entries: [MobileFavourites.Entry], name: String, back: Route, run: MobilePlaylistRun? = nil, position: Int = 0,
                   checkpoint: MobileCheckpointEnvelope? = nil, startImmediately: Bool = false,
-                  restoringMatchingCheckpoint: Bool = false) {
+                  restoringMatchingCheckpoint: Bool = false, singleRank: String? = nil) {
         if let run, Lemmings2ShortPlayMobileLibrary.matches(entries) {
             openTribesShortRun(run, back: back, position: position, checkpoint: checkpoint, startImmediately: startImmediately)
             return
@@ -227,16 +301,20 @@ extension MobileLibraryViewController {
         guard let catalogue else { return }
         // A long list shows its titles without opening every pack.
         let lazy = run != nil || (entries.count > 100 && entries.allSatisfy { $0.title != nil })
-        let ports = catalogue.portsRoot, fan = catalogue.fanFolders
+        let ports = catalogue.portsRoot, fan = listFanFolders(for: run, catalogue: catalogue)
         openLibrary({
-            MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy)
+            MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy, singleRank: singleRank)
         }) { [self] opened in
-            guard let list = opened as? MobileListLibrary, !list.levels.isEmpty else { rebuild(); return }
+            guard let list = opened as? MobileListLibrary, !list.levels.isEmpty else {
+                if back == .creatorSpotlights { notice = L10n.text("Matching game data unavailable") }
+                rebuild()
+                return
+            }
             library = list
             currentPack = nil
             activeRun = run
             previewLoader = MobileMenuPreviewLoader {
-                MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy)
+                MobileListLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), lazy: lazy, singleRank: singleRank)
             }
             selectedIndex = min(position, list.levels.count - 1)
             selectedPreview = nil
@@ -250,9 +328,26 @@ extension MobileLibraryViewController {
     }
 
     private func playPlaylist(shuffle: Bool) {
-        guard let id = openPlaylistID, let run = playlists.startRun(id, shuffle: shuffle) else { return }
+        guard let id = editablePlaylistID, let run = playlists.startRun(id, shuffle: shuffle) else { return }
         savePlaylists()
         openList(run.entries, name: run.name, back: .playlist(id), run: run)
+    }
+
+    private func playStarterPlaylist() {
+        guard !loading, collectionsBridge != nil, let id = openPlaylistID,
+              let starterPlaylist, starterPlaylist.id == id,
+              let run = playlists.startStarterRun(starterPlaylist) else { return }
+        savePlaylists()
+        guard playlists.run?.id == run.id else { rebuild(); return }
+        openList(run.entries, name: run.name, back: .playlist(id), run: run, startImmediately: true)
+    }
+
+    func isStarterPlaylistRun(_ run: MobilePlaylistRun?) -> Bool {
+        run?.playlist.flatMap(starterRoute) != nil
+    }
+
+    private func listFanFolders(for run: MobilePlaylistRun?, catalogue: MobileCatalogue) -> [URL] {
+        isStarterPlaylistRun(run) ? [] : catalogue.fanFolders
     }
 
     func resumeRun() {
@@ -268,7 +363,8 @@ extension MobileLibraryViewController {
             do {
                 let checkpoint = try await checkpointStore.load(owner: owner, scope: scope)
                 guard !Task.isCancelled, profiles.activeID == owner, hotSeat?.scope == scope else { return }
-                let queue = MobileListLibrary(entries: run.entries, name: run.name, catalogue: catalogue, lazy: true)
+                let sources = MobileCatalogue(portsRoot: catalogue.portsRoot, fanFolders: listFanFolders(for: run, catalogue: catalogue))
+                let queue = MobileListLibrary(entries: run.entries, name: run.name, catalogue: sources, lazy: true)
                 let identifier = try queue.checkpointLevelIdentifier(at: run.position)
                 let matching = checkpoint.flatMap {
                     checkpointMatchesSession($0) && $0.matchesJourney(runID: run.id, position: run.position,
@@ -281,7 +377,8 @@ extension MobileLibraryViewController {
     }
 
     /// Records a level start in Recently played and moves a running playlist forward.
-    func levelStarted(_ index: Int) {
+    func levelStarted(_ index: Int) -> Bool {
+        let startingRun = activeRun
         if let identity = favouriteIdentity(index) {
             recents.record(.init(pack: identity.pack, level: identity.level))
             saveSharedCollections()
@@ -291,6 +388,13 @@ extension MobileLibraryViewController {
             savePlaylists()
             activeRun = playlists.run
         }
+        if let startingRun, isStarterPlaylistRun(startingRun),
+           activeRun?.id != startingRun.id || activeRun?.position != index {
+            selectedIndex = startingRun.position
+            if notice.isEmpty { notice = L10n.text("Playlist not saved") }
+            return false
+        }
+        return true
     }
 
     /// The run finished or the player left it. Nothing remains to resume.

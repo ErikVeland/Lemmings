@@ -35,6 +35,13 @@ extension MobileLibraryViewController {
         }
         adapter.onMenuActivate = { [weak self] in
             guard let self else { return }
+            #if os(tvOS)
+            if self.browserShown, let focused = UIFocusSystem(for: self)?.focusedItem as? UIView,
+               focused.isDescendant(of: self.browser) || focused.isDescendant(of: self.globalNavigation) {
+                _ = focused.accessibilityActivate()
+                return
+            }
+            #endif
             #if os(iOS)
             self.deskClockEntry.noteInput()
             #endif

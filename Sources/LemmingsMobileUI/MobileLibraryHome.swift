@@ -26,7 +26,14 @@ extension MobileLibraryViewController {
             let owner = saved.owner ?? profiles.activeID
             // Name the owner only when it is not obvious: Hot Seat, or another profile's save.
             let showsOwner = hotSeat != nil || owner != profiles.activeID
-            resume.append(.init("resume", showsOwner ? L10n.text("Resume level - \(playerName(owner))") : L10n.text("Resume")))
+            let generic = showsOwner ? L10n.text("Resume level - \(playerName(owner))") : L10n.text("Resume")
+            #if os(tvOS)
+            let title = saved.levelTitle.flatMap { $0.isEmpty ? nil : $0 }
+            let label = title.map { showsOwner ? L10n.text("Resume \($0) - \(playerName(owner))") : L10n.text("Resume \($0)") } ?? generic
+            #else
+            let label = generic
+            #endif
+            resume.append(.init("resume", label))
             candidates.append(.savedLevel(savedAt: saved.savedAt, owner: owner))
         }
         if catalogue != nil, let saved = resumableLearningRun, let run = saved.state.run,
@@ -71,8 +78,16 @@ extension MobileLibraryViewController {
             return .init("family." + family.rawValue, title,
                          enabled: !packs.isEmpty || (MobileResourceAccess.isStore && catalogue != nil && !loading))
         } + [.init("neolemmix", hasNeoLemmixData ? L10n.text("NeoLemmix Preview") : L10n.text("Import NeoLemmix data")),
-             .init("l2", hasLemmings2Data ? L10n.text("Lemmings 2") : L10n.text("Import Lemmings 2 data"), gameLogo: .lemmings2),
-             .init("l3", hasLemmings3Data ? Lemmings3Brand.current.displayName : L10n.text("Import \(Lemmings3Brand.current.displayName) data"), enabled: true, gameLogo: .lemmings3)]
+             .init("l2", hasLemmings2Data ? L10n.text("Lemmings 2") : L10n.text("Import Lemmings 2 data"), gameLogo: gameLogo(.lemmings2, available: hasLemmings2Data)),
+             .init("l3", hasLemmings3Data ? Lemmings3Brand.current.displayName : L10n.text("Import \(Lemmings3Brand.current.displayName) data"), gameLogo: gameLogo(.lemmings3, available: hasLemmings3Data))]
+    }
+
+    private func gameLogo(_ logo: GameFrontEnd.GameLogo, available: Bool) -> GameFrontEnd.GameLogo? {
+        #if os(tvOS)
+        return available ? logo : nil
+        #else
+        return logo
+        #endif
     }
 
     /// Back from a page under Play returns to Play. Main menu still goes straight Home.
@@ -83,7 +98,13 @@ extension MobileLibraryViewController {
     func handleHome(_ id: String) -> Bool {
         switch id {
         case "play" where route == .home: navigate(.play)
-        case "playBack": navigate(.home)
+        case "quickPlayBack" where route == .shortGames && previousRoute == .home: navigate(.home)
+        case "playBack":
+            #if os(tvOS)
+            navigate(previousRoute ?? .home)
+            #else
+            navigate(.home)
+            #endif
         case "profile": navigate(.progress)
         default: return false
         }

@@ -4,6 +4,24 @@ import LemmingsAppCore
 import NxlvKit
 import LemmingsMobileCore
 
+public struct GameButtonProgress: Equatable, Sendable {
+    public let fraction: Double
+    public let title: String
+    public let value: String
+
+    public init(_ fraction: Double, label: String) {
+        self.fraction = min(1, max(0, fraction))
+        value = "\(Int(self.fraction * 100))%"
+        title = "\(label) \(value)"
+    }
+
+    public init(_ phase: GameAssetPack.Progress) {
+        fraction = phase.fraction
+        title = phase.title
+        value = phase.title
+    }
+}
+
 /// Shared bitmap pages. UIKit supplies input over these exact drawing rectangles.
 public struct GameFrontEnd {
     private static let macPlayCaptionInset: CGFloat = 6
@@ -15,7 +33,7 @@ public struct GameFrontEnd {
         public init(_ text: String, _ palette: GameMenuTypography.Palette) { self.text = text; self.palette = palette }
     }
     public struct Action: Equatable, Sendable {
-        public enum Icon: Equatable, Sendable { case favourite }
+        public enum Icon: Equatable, Sendable { case favourite, coffee(earned: Bool), postcard }
         public enum Group: Int, CaseIterable, Sendable { case level, playback, inspection, preferences }
         /// Related tools share a section across pause and replay pages.
         public var group: Group = .level
@@ -28,6 +46,7 @@ public struct GameFrontEnd {
         public var selected: Bool
         public var toggleValue: Bool?
         public var busy = false
+        public var downloadProgress: GameButtonProgress?
         public var portrait: Int?
         public var backNavigation: Bool?
         public var gameLogo: GameLogo?
@@ -127,7 +146,6 @@ public struct GameFrontEnd {
         }
         public var pause: MobilePauseSummary? = nil
         public var televisionGrid = false
-        public var televisionPageIndex = 0
         public var result = false
         public var achievementItems: [MobileResultAchievementsArt.Item]?
         /// Earned rescue stars, 0 to 3, drawn as filled or outlined stars below the subtitle.
@@ -422,7 +440,8 @@ public struct GameFrontEnd {
         let columns = portraitPhone ? 1 : 2
         let gap: CGFloat = portraitPhone || compact || mac ? 8 : 12
         let groupGap: CGFloat = compact || mac ? 12 : 24
-        let headerIDs: Set<String> = ["settings", "whatsNew"]
+        var headerIDs: Set<String> = ["settings", "whatsNew"]
+        if !page.footer.contains(where: { $0.id == "whatsNew" }) { headerIDs.insert("support.open") }
         let footer = page.orderedFooter.filter { !headerIDs.contains($0.id) }
         let requestedFooterColumns = portraitPhone ? 1 : mac ? 2 : 3
         let minimumCaptionWidth = footer.map { action in
@@ -626,7 +645,9 @@ public struct GameFrontEnd {
 
     public static func draw(_ page: Page, layout: Layout, typography: GameMenuTypography,
                             preview: CGImage? = nil, previewSource: CGRect? = nil,
-                            highlighted: String? = nil, portraits: GamePortraitArt? = nil, fillsCanvas: Bool = true, shape: GameControlShape = .square, drawsBackdrop: Bool = true, in context: CGContext) {
+                            highlighted: String? = nil, portraits: GamePortraitArt? = nil, fillsCanvas: Bool = true,
+                            shape: GameControlShape = .square, drawsBackdrop: Bool = true, fullButtonFocus: Bool = false,
+                            previewFocused: Bool = false, reduceFlashes: Bool = false, in context: CGContext) {
         context.saveGState()
         defer { context.restoreGState() }
         context.setFillColor(CGColor(gray: 0, alpha: 1))
@@ -641,6 +662,7 @@ public struct GameFrontEnd {
             // so the display edge frames full-screen boards and the home menu.
             if shape == .rounded && (fillsCanvas || page.home) { continue }
             GameMenuFrameArt.draw(in: context, board: board, shape: shape)
+            if fullButtonFocus && !page.home { GameDisplayArt.drawTVRecess(in: context, frame: board, shape: shape) }
         }
         if let heading = layout.libraryHeading {
             GameTextLayout.draw(L10n.text("Levels"), in: heading, typography: typography, face: .large,
@@ -654,33 +676,45 @@ public struct GameFrontEnd {
             GameStoneArt.drawImage(image, in: frame, context: context)
         } else if !page.titleRuns.isEmpty {
             GameSemanticText.draw(page.titleRuns, in: layout.heading, typography: typography, face: .large,
-                scale: layout.heading.width >= 580 && layout.heading.height >= 52 ? 2 : 1, context: context)
+                scale: layout.heading.width >= 580 && layout.heading.height >= 52 ? 2 : 1,
+                preservesWords: fullButtonFocus, context: context)
         } else {
-            heading(page.title, box: layout.heading, typography: typography, context: context)
+            heading(page.title, box: layout.heading, typography: typography, preservesWords: fullButtonFocus, context: context)
         }
         if page.pause == nil {
             if !page.subtitleRuns.isEmpty {
-                GameSemanticText.draw(page.subtitleRuns, in: layout.subtitle, typography: typography, context: context)
-            } else { GameTextLayout.draw(page.subtitle, in: layout.subtitle, typography: typography, context: context) }
+                GameSemanticText.draw(page.subtitleRuns, in: layout.subtitle, typography: typography,
+                                      preservesWords: fullButtonFocus, context: context)
+            } else {
+                GameTextLayout.draw(page.subtitle, in: layout.subtitle, typography: typography,
+                                    preservesWords: fullButtonFocus, context: context)
+            }
         }
         if page.home, !page.homeInitials.isEmpty {
             GameSemanticText.draw(GameSemanticText.players(page.homeInitials, nextPlayerIndex: page.homeNextPlayerIndex),
                 in: layout.initials, typography: typography, context: context)
         }
         if page.pause != nil {
-            MobilePauseArt.draw(page, layout: layout, typography: typography, preview: preview, previewSource: previewSource, shape: shape, in: context)
+            MobilePauseArt.draw(page, layout: layout, typography: typography, preview: preview,
+                                previewSource: previewSource, shape: shape, preservesWords: fullButtonFocus,
+                                television: fullButtonFocus, in: context)
         } else if page.preview {
             let image = preview.flatMap { preview in previewSource.flatMap { preview.cropping(to: $0.integral) } ?? preview }
             if page.previewFitsImage {
-                GameDisplayArt.draw(in: context, frame: layout.preview, pixel: 2, shape: shape)
+                GameDisplayArt.draw(in: context, frame: layout.preview, pixel: 2, shape: shape, television: fullButtonFocus)
                 if let image {
                     drawImage(image, fittedIn: GameStoneArt.well(layout.preview, pixel: 2).insetBy(dx: 4, dy: 4), context: context)
                 }
             } else {
-                GameDisplayArt.drawPreview(in: context, frame: layout.preview, image: image, shape: shape)
+                GameDisplayArt.drawPreview(in: context, frame: layout.preview, image: image, shape: shape, television: fullButtonFocus)
                 if let action = page.previewAction, action.id == "play", action.enabled {
                     LevelCoverArt.drawAction(action.title, in: GameStoneArt.well(layout.preview, pixel: 2),
-                        typography: typography, context: context)
+                        typography: typography, focused: previewFocused, television: fullButtonFocus,
+                        reduceFlashes: reduceFlashes, context: context)
+                }
+                if previewFocused && fullButtonFocus && page.previewAction?.enabled == true {
+                    GameStoneArt.drawFocus(in: context, frame: layout.preview, pixel: 1, shape: shape,
+                                           reduceFlashes: reduceFlashes)
                 }
             }
         }
@@ -722,7 +756,15 @@ public struct GameFrontEnd {
             let action = target.action
             let chosen = action.enabled && (action.primary || action.selected)
             let focused = action.enabled && highlighted == action.id
-            GameStoneArt.draw(in: context, frame: target.frame, selected: chosen, pixel: 1, shape: shape)
+            GameStoneArt.draw(in: context, frame: target.frame, selected: chosen, pixel: 1, shape: shape,
+                              focused: focused && fullButtonFocus, television: fullButtonFocus, reduceFlashes: reduceFlashes)
+            if let progress = action.downloadProgress {
+                GameStoneArt.drawProgress(progress.fraction, in: context, frame: target.frame, pixel: 1, shape: shape)
+                actionLabel(progress.title, box: target.frame.insetBy(dx: 12, dy: 4), typography: typography,
+                    palette: .blue, alpha: 1, preservesWords: fullButtonFocus, context: context)
+                if focused && !fullButtonFocus { drawFocus(target.frame, shape: shape, in: context) }
+                continue
+            }
             if page.home || page.macTitleMenu, !rowIDs.contains(action.id), ["settings", "whatsNew"].contains(action.id) {
                 let glyph: PanelGlyphArt = action.id == "settings" ? .settings : action.busy ? .hourglass : .download
                 let well = GameStoneArt.well(target.frame, pixel: 1)
@@ -730,7 +772,7 @@ public struct GameFrontEnd {
                 if let image = glyph.cgImage(scale: scale) {
                     drawImage(image, fittedIn: well, context: context)
                 }
-                if focused { drawFocus(target.frame, shape: shape, in: context) }
+                if focused && !fullButtonFocus { drawFocus(target.frame, shape: shape, in: context) }
                 continue
             }
             if action.selected {
@@ -738,7 +780,17 @@ public struct GameFrontEnd {
                 context.fill(CGRect(x: target.frame.minX + 8, y: target.frame.maxY - 6,
                                     width: target.frame.width - 16, height: 3))
             }
-            if focused { drawFocus(target.frame, shape: shape, in: context) }
+            if focused && !fullButtonFocus { drawFocus(target.frame, shape: shape, in: context) }
+            if action.icon == .postcard, let card = SupportPostcard().image() {
+                let well = GameStoneArt.well(target.frame, pixel: 1)
+                drawImage(card, fittedIn: CGRect(x: well.midX - min(27, well.width / 2),
+                    y: well.minY, width: min(54, well.width), height: well.height), context: context)
+                continue
+            }
+            if case let .coffee(earned)? = action.icon {
+                drawCoffeeMug(in: target.frame, earned: earned, context: context)
+                continue
+            }
             if action.icon == .favourite {
                 context.saveGState()
                 context.setAlpha(action.enabled ? 1 : 0.45)
@@ -774,7 +826,7 @@ public struct GameFrontEnd {
             if action.portrait != nil { caption.origin.x += 36; caption.size.width -= 36 }
             if let checked = action.toggleValue {
                 let box = CGRect(x: target.frame.minX + 12, y: target.frame.midY - 10, width: 20, height: 20)
-                GameStoneArt.draw(in: context, frame: box, selected: checked, pixel: 1)
+                GameStoneArt.draw(in: context, frame: box, selected: checked, pixel: 1, television: fullButtonFocus)
                 if checked {
                     GamePixelTypography.draw("X", in: box.insetBy(dx: 4, dy: 4), context: context,
                         typography: nil, maximumScale: 1, bitmapOnly: true)
@@ -801,13 +853,47 @@ public struct GameFrontEnd {
                     alpha: action.enabled ? 1 : 0.45, singleLine: true, context: context)
             } else if page.home {
                 let runs = action.titleRuns.isEmpty ? [TextRun(action.title, rowIDs.contains(action.id) ? .green : .blue)] : action.titleRuns
-                GameSemanticText.draw(runs, in: caption, typography: typography, alpha: action.enabled ? 1 : 0.45, context: context)
+                GameSemanticText.draw(runs, in: caption, typography: typography, alpha: action.enabled ? 1 : 0.45,
+                    preservesWords: fullButtonFocus, context: context)
             } else if !action.titleRuns.isEmpty {
                 GameSemanticText.draw(action.titleRuns, in: caption, typography: typography,
-                    alpha: action.enabled ? 1 : 0.45, context: context)
+                    alpha: action.enabled ? 1 : 0.45, preservesWords: fullButtonFocus, context: context)
             } else {
                 actionLabel(action.title, box: caption, typography: typography,
-                    palette: chosen || action.portrait != nil ? .green : .blue, alpha: action.enabled ? 1 : 0.45, context: context)
+                    palette: chosen || action.portrait != nil ? .green : .blue, alpha: action.enabled ? 1 : 0.45,
+                    preservesWords: fullButtonFocus, context: context)
+            }
+        }
+    }
+
+    private static func drawCoffeeMug(in frame: CGRect, earned: Bool, context: CGContext) {
+        let rows = [
+            "....s...s....",
+            "...s...s.....",
+            "....s...s....",
+            ".............",
+            ".oooooooooo..",
+            ".offffffo..o.",
+            ".offffffo..o.",
+            ".offhfffooo..",
+            "..offffo.....",
+            "...oooo......",
+            ".oooooooooo.."
+        ]
+        let scale = max(1, floor(min(frame.width / 17, frame.height / 15)))
+        let origin = CGPoint(x: floor(frame.midX - 6.5 * scale), y: floor(frame.midY - 5.5 * scale))
+        let outline = earned ? CGColor(srgbRed: 0.99, green: 0.78, blue: 0.32, alpha: 1) : CGColor(gray: 0.78, alpha: 1)
+        let fill = CGColor(srgbRed: 0.67, green: 0.37, blue: 0.16, alpha: 1)
+        for (y, row) in rows.enumerated() {
+            for (x, pixel) in row.enumerated() {
+                switch pixel {
+                case "o", "s": context.setFillColor(outline)
+                case "h" where earned: context.setFillColor(outline)
+                case "f" where earned: context.setFillColor(fill)
+                default: continue
+                }
+                context.fill(CGRect(x: origin.x + CGFloat(x) * scale, y: origin.y + CGFloat(y) * scale,
+                                    width: scale, height: scale))
             }
         }
     }
@@ -819,8 +905,9 @@ public struct GameFrontEnd {
     }
 
     private static func actionLabel(_ text: String, box: CGRect, typography: GameMenuTypography,
-                                    palette: GameMenuTypography.Palette, alpha: CGFloat, context: CGContext) {
-        let lines = wrapped(GameMenuTypography.menuText(text), face: .small, width: box.width, typography: typography)
+                                    palette: GameMenuTypography.Palette, alpha: CGFloat, preservesWords: Bool,
+                                    context: CGContext) {
+        let lines = GameTextLayout.lines(text, width: box.width, font: typography.font(.small), preservesWords: preservesWords)
         let height = max(1, typography.height(of: text, face: .small, scale: 1))
         let count = min(lines.count, Int(box.height / height))
         let top = box.midY - CGFloat(count) * height / 2
@@ -830,9 +917,11 @@ public struct GameFrontEnd {
         }
     }
 
-    private static func heading(_ text: String, box: CGRect, typography: GameMenuTypography, context: CGContext) {
+    private static func heading(_ text: String, box: CGRect, typography: GameMenuTypography, preservesWords: Bool = false,
+                                context: CGContext) {
         GameTextLayout.draw(text, in: box, typography: typography, face: .large,
-                            scale: box.width >= 580 && box.height >= 52 ? 2 : 1, palette: .green, context: context)
+                            scale: box.width >= 580 && box.height >= 52 ? 2 : 1, palette: .green,
+                            preservesWords: preservesWords, context: context)
     }
 
     private static func wrapped(_ text: String, face: GameMenuTypography.Face, width: CGFloat,

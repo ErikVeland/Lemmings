@@ -371,12 +371,15 @@ final class ClassicSession: GameSession {
 
   func assign(skillIndex: Int, to lemmingID: Int) -> String? {
     guard ClassicSkill.allCases.indices.contains(skillIndex) else { return L10n.text("no such skill") }
-    let result = history.assign(ClassicSkill.allCases[skillIndex], to: lemmingID)
+    let skill = ClassicSkill.allCases[skillIndex]
+    let result = history.assign(skill, to: lemmingID)
     // An assignment happens between ticks and produces its own events. Publish
     // them here, or the click that starts a digger would make no sound: the
     // next tick overwrites `lastTickEvents` before anything reads it.
     lastCues = ClassicSoundCue.cues(for: simulation.lastTickEvents)
-    return result == .assigned ? nil : result.rawValue
+    guard result != .assigned else { return nil }
+    let action = simulation.lemmings.first { $0.id == lemmingID }?.action.rawValue
+    return SkillRejectionFeedback.classic(result, skill: skill.rawValue, action: action)
   }
 
   func adjustRate(by delta: Int) { history.setReleaseRate(simulation.releaseRate + delta) }
@@ -497,7 +500,7 @@ final class NeoLemmixSession: GameSession {
       saved.initialState.terrain == initialSimulation.terrain else {
       throw RunRecoveryError.differentGame
     }
-    if saved.initialState == initialSimulation, (try? replay(checkpoint, saved)) != nil { return }
+    if saved.initialState.matchesReplayState(initialSimulation), (try? replay(checkpoint, saved)) != nil { return }
     guard saved.state.tickCount == checkpoint.tick else { throw RunRecoveryError.differentGame }
     simulation = saved.state; recoveryInputs = saved.inputs
     beforeNuke = nil; beforeNukeSkills = [:]; beforeNukeInputCount = 0
@@ -528,7 +531,7 @@ final class NeoLemmixSession: GameSession {
       }
     }
     try advance(to: checkpoint.tick)
-    guard !restored.isComplete, restored.simulation == saved.state else { throw RunRecoveryError.invalid }
+    guard !restored.isComplete, restored.simulation.matchesReplayState(saved.state) else { throw RunRecoveryError.invalid }
     simulation = restored.simulation; recoveryInputs = restored.recoveryInputs
     beforeNuke = restored.beforeNuke; beforeNukeSkills = restored.beforeNukeSkills
     beforeNukeInputCount = restored.beforeNukeInputCount
@@ -642,9 +645,14 @@ final class NeoLemmixSession: GameSession {
   func assign(skillIndex: Int, to lemmingID: Int) -> String? {
     lastPositionedCues = []
     guard skillOrder.indices.contains(skillIndex) else { return L10n.text("no such skill") }
-    let result = simulation.assign(skill: skillOrder[skillIndex], to: lemmingID)
+    let skill = skillOrder[skillIndex]
+    let result = simulation.assign(skill: skill, to: lemmingID)
     updateSoundCues()
-    if case let .rejected(_, _, reason) = result { return "\(reason)" }
+    if case let .rejected(_, _, reason) = result {
+      let lemming = simulation.lemmings.first { $0.id == lemmingID }
+      let action = lemming?.portalWarpFrame == nil ? lemming?.action.rawValue : "teleporting"
+      return SkillRejectionFeedback.neoLemmix(reason, skill: skill.rawValue, action: action)
+    }
     recoveryInputs.append(.init(tick: currentTick, action: .assign(skill: skillIndex, lemming: lemmingID)))
     skillAssignments[skillOrder[skillIndex].rawValue, default: 0] += 1
     return nil

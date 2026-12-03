@@ -18,7 +18,9 @@ extension MobileGameViewController {
     /// Gameplay owns controller buttons. Menus and the L3 picker use native focus.
     func updateTVInputRouting() {
         let usesUIKit = !overlay.isHidden || isChoosingToolDirection || !lifecycle.isForeground
-            || lifecycle.isInterrupted || !gameSettings.classic.controllerEnabled || GCController.controllers().isEmpty
+            || lifecycle.isInterrupted || !GCController.controllers().contains {
+                $0.microGamepad != nil || ($0.extendedGamepad != nil && gameSettings.classic.controllerEnabled)
+            }
         if controllerUserInteractionEnabled != usesUIKit {
             if usesUIKit { inputAdapter.reset() }
             controllerUserInteractionEnabled = usesUIKit
@@ -32,112 +34,163 @@ extension MobileGameViewController {
                 visible: playfieldView.gameViewport.visibleLevelRect)
         } else { highlightedTarget = previewPoint.flatMap { target(at: $0, control: control) } }
     }
-    /// Every touch HUD action also has a focused remote action.
-    func showTVControls(focusSpeed: Bool = false) {
+
+    func tvBack() {
+        if overlayCanvas.page.pause != nil { showPausedTVPlayfield() }
+        else { overlayCanvas.goBack() }
+    }
+    private struct TVMenuCommand {
+        let action: GameFrontEnd.Action
+        let perform: () -> Void
+
+        init(_ action: GameFrontEnd.Action, _ perform: @escaping () -> Void) {
+            self.action = action
+            self.perform = perform
+        }
+    }
+
+    func showTVControls(returningTo caller: (() -> Void)? = nil, focus: String? = nil) {
+        let back = caller ?? overlayReturnAction()
         pausePlay(showControls: false)
         let snapshot = session.snapshot
-        var commands: [(String, () -> Void)] = [
-            (L10n.text("BACK"), { [weak self] in self?.pausePlay(showControls: true) }),
-            (L10n.text("OVERVIEW"), { [weak self] in
-                self?.showOverlay(title: L10n.text("PAUSED"), actions: [
-                    (L10n.text("BACK"), { [weak self] in self?.showTVControls() }),
-                ])
-            }),
-            (L10n.text("SETTINGS"), { [weak self] in self?.showInGameSettings() }),
-            (L10n.text("CONTROLS HELP"), { [weak self] in self?.onControlsHelp?() }),
-            (L10n.text("SKILLS"), { [weak self] in self?.showTVSkills() }),
-            (L10n.text("CAMERA"), { [weak self] in self?.showTVCamera() }),
-            (L10n.text("NEXT LEMMING"), { [weak self] in self?.tvCommand(.focusUnassigned(1), stayInPlay: true) }),
-            (L10n.text("PREVIOUS LEMMING"), { [weak self] in self?.tvCommand(.focusUnassigned(-1), stayInPlay: true) }),
-            (L10n.text("LAST ASSIGNMENT"), { [weak self] in self?.tvCommand(.focusLast, stayInPlay: true) }),
-            (L10n.text("STEP FORWARD"), { [weak self] in self?.tvTimelineCommand(.step(1)) }),
-        ]
-        if session is Lemmings2MobileSession, !session.isReadOnly {
-            commands.insert((fanMode ? L10n.text("SKILL MODE") : L10n.text("FAN"), { [weak self] in
-                guard let self else { return }
-                self.fanMode.toggle()
-                self.resumePlay()
-            }), at: 3)
-        }
-        if session.supportsRewind {
-            commands += [
-                (L10n.text("STEP BACK"), { [weak self] in self?.tvTimelineCommand(.step(-1)) }),
-                (L10n.text("REWIND"), { [weak self] in self?.tvTimelineCommand(.rewind) }),
-            ]
-        }
-        let speedID = String(commands.count)
-        commands.append((L10n.text("Speed \(Int(inputSpeed.target))X"), { [weak self] in self?.showSpeedSelection { [weak self] in self?.showTVControls(focusSpeed: true) } }))
-        commands.append((L10n.text("RESUME"), { [weak self] in self?.resumeSelectedView() }))
-        if snapshot.releaseRate != nil && !session.isReadOnly {
-            commands += [
-                (L10n.text("RATE -"), { [weak self] in self?.tvCommand(.rate(-1)) }),
-                (L10n.text("RATE +"), { [weak self] in self?.tvCommand(.rate(1)) }),
-                (L10n.text("MIN / MAX RATE"), { [weak self] in
-                    guard let self else { return }
-                    self.tvCommand(.rate(self.session.snapshot.releaseRate == 99 ? -99 : 99))
-                }),
-            ]
-        }
+        let live = !snapshot.isComplete
+        var level: [TVMenuCommand] = []
         if !session.isReadOnly {
-            commands += [
-                (L10n.text("RESTART LEVEL"), { [weak self] in self?.showRestartLevel() }),
-                (snapshot.isEndingRun ? L10n.text("UNDO END RUN") : L10n.text("END RUN"), { [weak self] in self?.showTVEndRun() }),
+            level.append(.init(.init("skills", L10n.text("Skills"), enabled: live && !snapshot.skills.isEmpty)) { [weak self] in
+                self?.showTVSkills()
+            })
+            if session is Lemmings2MobileSession {
+                level.append(.init(.init("fan", fanMode ? L10n.text("SKILL MODE") : L10n.text("FAN"), enabled: live)) { [weak self] in
+                    guard let self else { return }
+                    self.fanMode.toggle()
+                    self.resumePlay()
+                })
+            }
+        }
+        level.append(.init(.init("camera", L10n.text("Camera"), enabled: live)) { [weak self] in self?.showTVCamera() })
+
+        var playback: [TVMenuCommand] = [
+            .init(.init("speed", L10n.text("Speed \(Int(inputSpeed.target))X"))) { [weak self] in
+                self?.showSpeedSelection { [weak self] in self?.showTVControls(returningTo: back, focus: "speed") }
+            },
+            .init(.init("stepForward", L10n.text("STEP FORWARD"), enabled: live)) { [weak self] in
+                self?.tvTimelineCommand(.step(1))
+            },
+        ]
+        if session.supportsRewind {
+            playback += [
+                .init(.init("stepBack", L10n.text("STEP BACK"), enabled: live)) { [weak self] in
+                    self?.tvTimelineCommand(.step(-1))
+                },
+                .init(.init("rewind", L10n.text("REWIND"), enabled: live)) { [weak self] in
+                    self?.tvTimelineCommand(.rewind)
+                },
             ]
         }
-        tvPage(title: L10n.text("Game controls"), actions: commands, focusedAction: focusSpeed ? speedID : nil)
+        let inspect: [TVMenuCommand] = [
+            .init(.init("nextActor", L10n.text("NEXT LEMMING"), enabled: live)) { [weak self] in
+                self?.tvCommand(.focusUnassigned(1), stayInPlay: true)
+            },
+            .init(.init("previousActor", L10n.text("PREVIOUS LEMMING"), enabled: live)) { [weak self] in
+                self?.tvCommand(.focusUnassigned(-1), stayInPlay: true)
+            },
+            .init(.init("lastAssignment", L10n.text("LAST ASSIGNMENT"), enabled: live)) { [weak self] in
+                self?.tvCommand(.focusLast, stayInPlay: true)
+            },
+        ]
+
+        var rate: [TVMenuCommand] = []
+        if let releaseRate = snapshot.releaseRate, !session.isReadOnly {
+            let slow: Int
+            let fast: Int
+            if let neo = session as? NeoLemmixMobileSession {
+                let interval = neo.adjustableSpawnInterval
+                slow = interval.map { $0.current - $0.limits.upperBound } ?? 0
+                fast = interval.map { $0.current - $0.limits.lowerBound } ?? 0
+            } else {
+                let initial = (session as? ClassicMobileSession)?.initialSimulation.configuration.initialReleaseRate ?? 0
+                slow = live ? min(99, max(0, initial)) - releaseRate : 0
+                fast = live ? 99 - releaseRate : 0
+            }
+            let refresh: (String, Int) -> Void = { [weak self] id, delta in
+                guard let self, self.tvPlanning() else { return }
+                self.performCommand(.rate(delta))
+                self.showTVControls(returningTo: back, focus: id)
+            }
+            rate = [
+                .init(.init("rateDown", L10n.text("RATE -"), enabled: slow < 0)) { refresh("rateDown", -1) },
+                .init(.init("rateUp", L10n.text("RATE +"), enabled: fast > 0)) { refresh("rateUp", 1) },
+                .init(.init("rateLimit", L10n.text("MIN / MAX RATE"), enabled: slow < 0 || fast > 0)) {
+                    refresh("rateLimit", fast > 0 ? fast : slow)
+                },
+            ]
+        }
+        var footer: [TVMenuCommand] = [
+            .init(.init("back", L10n.text("Back")), back),
+            .init(.init("resume", session.isReadOnly ? (live ? L10n.text("PLAY") : L10n.text("REPLAY")) : L10n.text("RESUME"), primary: true)) { [weak self] in
+                self?.resumeSelectedView()
+            },
+        ]
+        if !session.isReadOnly, session.engineIdentifier != "lemmings3" {
+            footer.insert(.init(.init("endRun", snapshot.isEndingRun ? L10n.text("UNDO END RUN") : L10n.text("END RUN"), enabled: live)) { [weak self] in
+                self?.showTVEndRun()
+            }, at: 1)
+        }
+        let target = [level, playback, inspect, rate].joined().first { $0.action.id == focus && $0.action.enabled }?.action.id
+            ?? (focus?.hasPrefix("rate") == true ? "rateLimit" : nil)
+        tvPage(title: L10n.text("Game controls"), sections: [(L10n.text("Level"), level),
+            (L10n.text("Playback"), playback), (L10n.text("Inspect"), inspect), (L10n.text("Release rate"), rate)],
+            footer: footer, focus: target ?? level.first(where: { $0.action.enabled })?.action.id ?? "speed")
     }
 
     private func showTVSkills() {
-        let skills = session.snapshot.skills
-        let actions: [(String, () -> Void)] = [(L10n.text("BACK"), { [weak self] in self?.showTVControls() })]
-            + skills.enumerated().map { index, skill in
-                ("\(skill.name)  \(skill.isUnlimited ? "*" : String(skill.count))", { [weak self] in
-                    self?.tvCommand(.skill(index), stayInPlay: true)
-                })
+        let back = overlayReturnAction()
+        let skills = session.snapshot.skills.enumerated().map { index, skill in
+            TVMenuCommand(.init("skill.\(index)", "\(skill.name)  \(skill.isUnlimited ? "*" : String(skill.count))",
+                enabled: skill.hasSupply, selected: index == selectedControl)) { [weak self] in
+                self?.tvCommand(.skill(index), stayInPlay: true)
             }
-        tvPage(title: L10n.text("Skills"), actions: actions)
-        for index in skills.indices {
-            overlayCanvas.page.rows[index].enabled = !session.isReadOnly && skills[index].hasSupply
-            overlayCanvas.page.rows[index].selected = index == selectedControl
         }
+        tvPage(title: L10n.text("Skills"), sections: [("", skills)], footer: [.init(.init("back", L10n.text("Back")), back)],
+            focus: skills.first(where: { $0.action.selected && $0.action.enabled })?.action.id)
     }
 
     private func showTVCamera() {
-        tvPage(title: L10n.text("Camera"), actions: [
-            (L10n.text("BACK"), { [weak self] in self?.showTVControls() }),
-            (L10n.text("ZOOM"), { [weak self] in self?.tvCommand(.zoom(false), stayInPlay: true) }),
-            (L10n.text("PRECISION"), { [weak self] in self?.tvCommand(.zoom(true), stayInPlay: true) }),
-            (L10n.text("ENTRANCE"), { [weak self] in self?.tvCommand(.centre(true), stayInPlay: true) }),
-            (L10n.text("EXIT"), { [weak self] in self?.tvCommand(.centre(false), stayInPlay: true) }),
-            (L10n.text("MOVE CAMERA"), { [weak self] in self?.tvPlanning(); self?.tvCameraMode = true }),
-        ])
+        let back = overlayReturnAction()
+        let actions: [TVMenuCommand] = [
+            .init(.init("entrance", L10n.text("ENTRANCE"))) { [weak self] in self?.tvCommand(.centre(true), stayInPlay: true) },
+            .init(.init("exit", L10n.text("EXIT"))) { [weak self] in self?.tvCommand(.centre(false), stayInPlay: true) },
+            .init(.init("zoom", L10n.text("ZOOM"))) { [weak self] in self?.tvCommand(.zoom(false), stayInPlay: true) },
+            .init(.init("precision", L10n.text("PRECISION"))) { [weak self] in self?.tvCommand(.zoom(true), stayInPlay: true) },
+            .init(.init("moveCamera", L10n.text("MOVE CAMERA"))) { [weak self] in self?.tvPlanning(); self?.tvCameraMode = true },
+        ]
+        tvPage(title: L10n.text("Camera"), sections: [("", actions)], footer: [.init(.init("back", L10n.text("Back")), back)])
     }
 
     private func showTVEndRun() {
         if session.snapshot.isEndingRun { tvCommand(.endRun); return }
-        tvPage(title: L10n.text("End run?"), actions: [
-            (L10n.text("CANCEL"), { [weak self] in self?.showTVControls() }),
-            (L10n.text("END RUN"), { [weak self] in
+        let back = overlayReturnAction()
+        tvPage(title: L10n.text("End run?"), footer: [
+            .init(.init("cancel", L10n.text("CANCEL")), back),
+            .init(.init("endRun", L10n.text("END RUN"), primary: true)) { [weak self] in
                 guard let self, self.tvPlanning() else { return }
                 _ = self.session.beginEndRun()
                 self.renderCurrentFrame(force: true)
                 self.pausePlay(showControls: true)
-            }),
-        ])
+            },
+        ], focus: "cancel")
     }
 
-    private func tvPage(title: String, actions: [(String, () -> Void)], focusedAction: String? = nil) {
-        showCustomOverlay(title: title, details: [], actions: actions)
-        // Shared pages scroll their rows; the primary forward action remains in the footer.
-        let resume = overlayCanvas.page.footer.first { $0.title == L10n.text("RESUME") }
-        overlayCanvas.page.rows = Array(overlayCanvas.page.footer.dropFirst()).filter { $0.id != resume?.id }.map {
-            .init($0.id, $0.title, enabled: $0.enabled, primary: false)
+    private func tvPage(title: String, sections: [(String, [TVMenuCommand])] = [], footer: [TVMenuCommand], focus: String? = nil) {
+        let rows = sections.flatMap { $0.1 }
+        var page = GameFrontEnd.Page(title: title, rows: rows.map(\.action), footer: footer.map(\.action))
+        for (title, commands) in sections {
+            if !title.isEmpty, let first = commands.first { page.rowHeadings[first.action.id] = title }
         }
-        overlayCanvas.page.footer = Array(overlayCanvas.page.footer.prefix(1))
-        if var resume { resume.primary = true; overlayCanvas.page.footer.append(resume) }
-        view.setNeedsLayout()
-        view.layoutIfNeeded()
-        if let focusedAction { overlayCanvas.focusAction(focusedAction) }
+        let commands = rows + footer
+        showOverlay(title: title, actions: [], customPage: page)
+        overlayCanvas.onAction = { id in commands.first { $0.action.id == id && $0.action.enabled }?.perform() }
+        if let focus { overlayCanvas.focusAction(focus) }
         setNeedsFocusUpdate()
         updateFocusIfNeeded()
     }
@@ -160,7 +213,7 @@ extension MobileGameViewController {
     private func tvCommand(_ command: GameplayCommand, stayInPlay: Bool = false) {
         guard tvPlanning() else { return }
         performCommand(command)
-        if !stayInPlay && !session.snapshot.isComplete { showTVControls() }
+        if !stayInPlay && !session.snapshot.isComplete { pausePlay(showControls: true) }
     }
 
     private func tvTimelineCommand(_ command: GameplayCommand) {

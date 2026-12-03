@@ -2,6 +2,7 @@ import Foundation
 
 /// Native chain wave, link geometry and fan amplitude (PROCESS 914d–93a3).
 public struct Lemmings2Chain: Sendable {
+    public static let maximumAmplitude = 67
     public struct Link: Sendable {
         public fileprivate(set) var x = 0
         public fileprivate(set) var y = 0
@@ -26,15 +27,15 @@ public struct Lemmings2Chain: Sendable {
         self.id = id; self.x = x; self.y = y; self.controls = controls
         links = Array(repeating:Link(),count:max(1,min(9,count)))
     }
-    public mutating func step(fanX:Int,fanY:Int,power:Int) {
+    @discardableResult public mutating func step(fanX:Int,fanY:Int,power:Int) -> Lemmings2FanPhysics.Gust? {
         let dx = x-fanX, dy = y-38-fanY
         let distance = max(1,Int(Double(dx*dx+dy*dy).squareRoot()))
-        let strength = power > 0 ? min(67,((abs(dx)*256/distance)*(power/(dx*dx+dy*dy+1))) >> 9) : 0
+        let strength = power > 0 ? min(Self.maximumAmplitude,((abs(dx)*256/distance)*(power/(dx*dx+dy*dy+1))) >> 9) : 0
         let target = strength+4
         if amplitude != target {
             countdown -= 1
             if countdown == 0 {
-                amplitude = max(4,min(67,amplitude+(amplitude < target ? 8 : -2)))
+                amplitude = max(4,min(Self.maximumAmplitude,amplitude+(amplitude < target ? 8 : -2)))
                 countdown = 8
             }
         }
@@ -61,6 +62,7 @@ public struct Lemmings2Chain: Sendable {
             link.x = x+(fixedX>>7); link.y = y+(fixedY>>7)
             links[index] = link
         }
+        return strength > 0 ? .init(x: x, y: y - 38, forceX: dx < 0 ? -strength : strength, forceY: 0) : nil
     }
     public func catchingLink(x:Int,y:Int) -> Int? {
         let radius = links.count*12

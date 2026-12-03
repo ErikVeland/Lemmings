@@ -1,4 +1,5 @@
 import CryptoKit
+import Darwin
 import Foundation
 import NxlvKit
 
@@ -116,10 +117,17 @@ public struct OwnedResourceLibrary: Sendable {
       return nil
     }
     let manifest = try readManifest(previous.bundleURL.deletingLastPathComponent())
-    try verify(previous.resourcesDirectory, files: manifest.files)
-    let base = try trustedBaseFiles()
+    let record = verificationRecord(for: previous.bundleURL)
+    let snapshot = try? fileSnapshot(previous.resourcesDirectory, contentID: previous.contentID)
+    if snapshot == nil || (try? smallData(record)) != snapshot {
+      try verify(previous.resourcesDirectory, files: manifest.files)
+      saveVerification(snapshot, for: previous)
+    }
+    let signedAppResources = Self.usesFlatBundle && Bundle.main.bundleURL.pathExtension == "app"
+      && bundledResources.path == Bundle.main.resourceURL?.standardizedFileURL.path && bundledResourceInventory == nil
+    let base = try trustedBaseFiles(validatePayloads: !signedAppResources)
     guard base.files != manifest.baseFiles else { return previous }
-    return try publish(incoming: [:], omissions: [], base: base)
+    return try publish(incoming: [:], omissions: [], base: signedAppResources ? nil : base)
   }
 
   /**
@@ -194,6 +202,7 @@ public struct OwnedResourceLibrary: Sendable {
     }
     try PropertyListSerialization.data(fromPropertyList: Self.bundleInfo, format: .xml, options: 0)
       .write(to: Self.infoURL(in: bundle), options: .atomic)
+    let snapshot = try? fileSnapshot(resources, contentID: identity)
     try verify(resources, files: files)
     try validator(resources)
     let manifestData = try encode(manifest)
@@ -237,7 +246,9 @@ public struct OwnedResourceLibrary: Sendable {
       throw error
     }
     if let backup = replacedVersion { try? fileManager.removeItem(at: backup) }
-    return receipt(destination, id: identity, manifest: manifest)
+    let installed = receipt(destination, id: identity, manifest: manifest)
+    saveVerification(snapshot, for: installed)
+    return installed
   }
 
   /**
@@ -447,6 +458,61 @@ public struct OwnedResourceLibrary: Sendable {
     }
   }
 
+  private func verificationRecord(for bundle: URL) -> URL {
+    bundle.deletingLastPathComponent().appendingPathComponent(".verified-files-v1")
+  }
+
+  private func saveVerification(_ snapshot: Data?, for installation: Installation) {
+    guard let snapshot,
+      (try? fileSnapshot(installation.resourcesDirectory, contentID: installation.contentID)) == snapshot else { return }
+    try? snapshot.write(to: verificationRecord(for: installation.bundleURL), options: .atomic)
+  }
+
+  private func fileSnapshot(_ directory: URL, contentID: String) throws -> Data {
+    try requireDirectory(directory)
+    guard let resolved = directory.path.withCString({ realpath($0, nil) }) else {
+      throw BYOIntegrationError.notDirectory
+    }
+    defer { free(resolved) }
+    let directory = URL(fileURLWithPath: String(cString: resolved), isDirectory: true)
+    var failure: Error?
+    guard let walker = fileManager.enumerator(at: directory, includingPropertiesForKeys: nil, options: [],
+      errorHandler: { _, error in failure = error; return false }) else { throw BYOIntegrationError.notDirectory }
+    let prefix = directory.path + "/"
+    var stamps: [String] = []
+    var count = 0
+    for case let file as URL in walker {
+      let path = file.path
+      guard path.hasPrefix(prefix) else { throw BYOIntegrationError.unsafePath }
+      let name = path.dropFirst(prefix.count)
+      if Self.usesFlatBundle && name == "Info.plist" { continue }
+      count += 1
+      guard count <= limits.maximumFiles else { throw BYOIntegrationError.exceedsLimits }
+      var info = stat()
+      guard path.withCString({ lstat($0, &info) }) == 0 else { throw BYOIntegrationError.invalidManifest }
+      switch info.st_mode & S_IFMT {
+      case S_IFDIR:
+        stamps.append(String(name))
+        continue
+      case S_IFREG: break
+      case S_IFLNK: throw BYOIntegrationError.symbolicLink
+      default: throw BYOIntegrationError.unsupportedEntry
+      }
+      let modified = info.st_mtimespec
+      let changed = info.st_ctimespec
+      stamps.append("\(name)\u{0}\(info.st_dev):\(info.st_ino):\(info.st_size):"
+        + "\(modified.tv_sec):\(modified.tv_nsec):\(changed.tv_sec):\(changed.tv_nsec)")
+    }
+    if let failure { throw failure }
+    var hasher = SHA256()
+    hasher.update(data: Data(contentID.utf8))
+    for stamp in stamps.sorted() {
+      hasher.update(data: Data(stamp.utf8))
+      hasher.update(data: Data([0]))
+    }
+    return Data(hasher.finalize())
+  }
+
   private func checkLimits(_ files: [Entry]) throws {
     var total: Int64 = 0
     guard files.count <= limits.maximumFiles else { throw BYOIntegrationError.exceedsLimits }
@@ -461,7 +527,7 @@ public struct OwnedResourceLibrary: Sendable {
   /**
    * Uses a signed app-owned data inventory on mobile; code and app identity stay outside the overlay.
    */
-  private func trustedBaseFiles() throws -> Inventory {
+  private func trustedBaseFiles(validatePayloads: Bool = true) throws -> Inventory {
     guard Self.usesFlatBundle else { return try inventory(bundledResources, assetsOnly: false) }
     let inventoryURL = bundledResourceInventory
       ?? bundledResources.appendingPathComponent(Self.trustedBaseInventoryName)
@@ -483,6 +549,7 @@ public struct OwnedResourceLibrary: Sendable {
         guard try Self.isTrustedBaseData(entry.path), seen.insert(entry.path.lowercased()).inserted else {
           throw BYOIntegrationError.invalidManifest
         }
+        guard validatePayloads else { continue }
         let url = bundledResources.appendingPathComponent(entry.path)
         try requireRegularContainedFile(url, within: bundledResources)
         try Self.checkAssetFile(url, relative: entry.path.split(separator: "/").map(String.init))

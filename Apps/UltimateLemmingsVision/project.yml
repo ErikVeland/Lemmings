@@ -11,10 +11,18 @@ targets:
     deploymentTarget: "2.0"
     sources:
       - path: Sources
+      - path: Assets.xcassets
+      - path: PrivacyInfo.xcprivacy
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: academy.glasscode.ultimatelemmings.vision
         PRODUCT_NAME: Ultimate Lemmings Vision
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        DEVELOPMENT_TEAM: 54WU29TRTY
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         SWIFT_VERSION: "6.0"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Info.plist

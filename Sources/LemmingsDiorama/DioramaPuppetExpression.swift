@@ -1,5 +1,27 @@
 import Foundation
 
+public struct DioramaPuppetPersonality: Equatable, Sendable {
+    public let bounce: Float
+    public let yarnResponse: Float
+    public let coatSwing: Float
+    let attention: Float
+    let browLift: Float
+    let browTilt: Float
+    let warmth: Float
+
+    public init(id: Int) {
+        let seed = (UInt64(truncatingIfNeeded: id) &+ 1) &* 0x9E37_79B9_7F4A_7C15
+        func variation(_ shift: Int) -> Float { Float((seed >> shift) & 255) / 255 }
+        bounce = 0.79 + 0.44 * variation(9)
+        yarnResponse = 0.83 + 0.35 * variation(25)
+        coatSwing = 0.86 + 0.29 * variation(41)
+        attention = variation(17) - 0.5
+        browLift = variation(33) - 0.5
+        browTilt = variation(49) - 0.5
+        warmth = variation(56)
+    }
+}
+
 public struct DioramaPuppetExpression: Equatable, Sendable {
     public enum Mood: Sendable { case curious, watchful, working, delighted, worried, zombie }
     public enum Mouth: Hashable, Sendable { case smile, concentrate, grin, gasp }
@@ -21,6 +43,7 @@ public struct DioramaPuppetExpression: Equatable, Sendable {
                               animated: Bool, social: DioramaPuppetCompany.Look = .rest) -> DioramaPuppetExpression {
         let seed = UInt64(truncatingIfNeeded: id) &* 0x9E37_79B9_7F4A_7C15
         let temperament = Float((seed >> 16) & 255) / 255
+        let personality = DioramaPuppetPersonality(id: id)
         let blinkPeriod = 2.85 + temperament * 1.6
         let blinkClock = time + temperament * blinkPeriod
         let blinkPhase = blinkClock - floor(blinkClock / blinkPeriod) * blinkPeriod
@@ -31,7 +54,8 @@ public struct DioramaPuppetExpression: Equatable, Sendable {
         let brow: SIMD3<Float>
         switch mood {
         case .curious:
-            base = (0.98 + 0.07 * temperament, 0.50, [0.12 + glance * 0.47, 0.16 * glance], .smile)
+            base = (0.98 + 0.07 * temperament, 0.50, [0.12 + glance * 0.47, 0.16 * glance],
+                    personality.warmth > 0.73 ? .grin : .smile)
             brow = [0.803, 0.008, 0.019]
         case .watchful:
             base = (1.13, 0.43, [0.20 + 0.16 * glance, 0.15], .concentrate)
@@ -52,13 +76,17 @@ public struct DioramaPuppetExpression: Equatable, Sendable {
 
         let alarm = min(1, max(0, fear))
         let dilation = min(1, alarm / 0.90)
-        let openness = (base.openness + (1.25 - base.openness) * alarm)
+        let restingOpenness = base.openness + personality.attention * 0.21
+        let openness = (restingOpenness + (1.25 - restingOpenness) * alarm)
             * (1 - 0.98 * blink * (1 - alarm))
-        let company = base.gaze + (social.gaze - base.gaze) * (animated ? social.amount : 0)
+        let restingGaze = base.gaze + [personality.attention * 0.20, personality.browLift * 0.14]
+        let company = restingGaze + (social.gaze - restingGaze) * (animated ? social.amount : 0)
         let look = company + (SIMD2<Float>(0, -0.40) - company) * alarm
-        let browPose = brow + (SIMD3<Float>(0.855, 0.048, 0.026) - brow) * alarm
+        let restingBrow = brow + [personality.browLift * 0.032, personality.browTilt * 0.019, personality.warmth * 0.015]
+        let browPose = restingBrow + (SIMD3<Float>(0.855, 0.048, 0.026) - restingBrow) * alarm
         let tilt: Float = mood == .zombie ? 0.024 : 0
-        let asymmetry = (tilt + glance * 0.009 + social.amount * social.gaze.x * 0.028) * (1 - alarm)
+        let asymmetry = (tilt + personality.browTilt * 0.027 + glance * 0.009
+                         + social.amount * social.gaze.x * 0.028) * (1 - alarm)
         return .init(openness: openness,
                      pupil: base.pupil + (1 - base.pupil) * dilation,
                      gaze: look * (1 - dilation),

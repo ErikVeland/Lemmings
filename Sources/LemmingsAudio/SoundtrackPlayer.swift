@@ -28,6 +28,11 @@ import LemmingsAppCore
   public private(set) var volume: Float = 0.8
   public private(set) var muted = false
   public private(set) var playbackRate: Float = 1
+
+  public func setTransitionTempo(_ ratio: Double, baseRate: Double) {
+    player?.setDJPlaybackRate(Float(baseRate * ratio))
+    player?.setMixTempoRatio(ratio)
+  }
   private var speedPitch: Double = 0
   public private(set) var originalMix = false
 
@@ -131,12 +136,23 @@ import LemmingsAppCore
     return found.mapValues { $0.sorted { $0.path < $1.path } }
   }
 
-  static public func cataloguePath(_ url: URL, root: URL) -> String? {
-    if let path = relativePath(url, under: root) { return path }
-    guard let relative = relativePath(url, under: MusicLibrary.directory) else { return nil }
+  static public func cataloguePath(_ url: URL, root: URL?) -> String? {
+    if let root, let path = relativePath(url, under: root) { return path }
+    return installedLocation(for: url)?.path
+  }
+
+  static public func installedCatalogueEntry(for url: URL) -> (track: SoundtrackCatalogue.Track, variant: SoundtrackCatalogue.Variant)? {
+    guard let location = installedLocation(for: url) else { return nil }
+    return SoundtrackCatalogue.load(at: location.root)?.entry(path: location.path)
+  }
+
+  static func installedLocation(for url: URL) -> (root: URL, path: String)? {
+    let directory = MusicLibrary.directory
+    guard let relative = relativePath(url, under: directory) else { return nil }
     let pieces = relative.split(separator: "/")
-    if pieces.count >= 3, !pieces[0].hasPrefix("."), pieces[1] == "Music" { return pieces.dropFirst(2).joined(separator: "/") }
-    return nil
+    guard pieces.count >= 3, !pieces[0].hasPrefix("."), pieces[1] == "Music" else { return nil }
+    return (directory.appendingPathComponent(String(pieces[0])).appendingPathComponent("Music"),
+            pieces.dropFirst(2).joined(separator: "/"))
   }
 
   /// Installed libraries carry their own playback hashes after AAC encoding.
@@ -261,7 +277,10 @@ import LemmingsAppCore
   }
 
   public func resumeOutput() {
-    guard outputSuspended else { return }
+    guard outputSuspended else {
+      player?.recoverOutput()
+      return
+    }
     outputSuspended = false
     if resumeAfterSleep { player?.resumeOutput() }
     resumeAfterSleep = false

@@ -20,7 +20,7 @@ public enum GameLemmingsTypography {
         interface: ClassicMacUserInterface? = nil, face: GameMenuTypography.Face? = nil,
         palette: Ink = .blue, alignment: GameMenuTypography.Alignment = .center,
         alpha: CGFloat? = nil, color: CGColor? = nil, highlighted: Character? = nil,
-        numberPalette: Ink? = nil, preservesCase: Bool = false, context: CGContext) -> Bool {
+        numberPalette: Ink? = nil, preservesCase: Bool = false, halo: Bool = false, context: CGContext) -> Bool {
         guard !text.isEmpty, !text.contains("∞"), rect.width.isFinite, rect.height.isFinite,
               rect.width > 0, rect.height >= 6, height >= 6,
               let source = interface ?? bundledInterface else { return false }
@@ -48,7 +48,8 @@ public enum GameLemmingsTypography {
         context.saveGState()
         defer { context.restoreGState() }
         let device = context.convertToDeviceSpace(CGSize(width: 1, height: 1))
-        context.clip(to: rect.insetBy(dx: -1 / max(1, abs(device.width)), dy: -1 / max(1, abs(device.height))))
+        let border: CGFloat = halo ? 2 : 1
+        context.clip(to: rect.insetBy(dx: -border / max(1, abs(device.width)), dy: -border / max(1, abs(device.height))))
         context.setShouldAntialias(false)
         context.interpolationQuality = .none
         if let alpha { context.setAlpha(alpha) }
@@ -60,7 +61,7 @@ public enum GameLemmingsTypography {
                 cellHeight: font.cellHeight, pixels: pixels, ink: ink, color: color) else { continue }
             let frame = CGRect(x: origin.x + (CGFloat(item.x) * scale).rounded() + CGFloat(raster.x),
                 y: origin.y + CGFloat(raster.y), width: CGFloat(raster.image.width), height: CGFloat(raster.image.height))
-            GameStoneArt.drawTextOutline(raster.image, in: frame, context: context)
+            GameStoneArt.drawTextOutline(raster.image, in: frame, halo: halo, context: context)
             GameStoneArt.drawImage(raster.image, in: frame, context: context)
         }
         if palette == .monochrome, let selected {
@@ -105,8 +106,8 @@ public enum GameLemmingsTypography {
             let body = stride(from: 0, to: source.count, by: 4).map { i in
                 source[i + 3] > 0 && (source[i] != 0 || source[i + 1] != 0 || source[i + 2] > 64)
             }
-            let doubled = enlarge(body, width: glyph.width, height: glyph.height)
-            let enlarged = enlarge(doubled, width: glyph.width * 2, height: glyph.height * 2)
+            let doubled = GameStoneArt.doubleSilhouette(body, width: glyph.width, height: glyph.height)
+            let enlarged = GameStoneArt.doubleSilhouette(doubled, width: glyph.width * 2, height: glyph.height * 2)
             let sourceWidth = glyph.width * 4, sourceHeight = glyph.height * 4
             var mask = [Bool](repeating: false, count: width * height)
             for y in 0..<height { for x in 0..<width {
@@ -151,21 +152,6 @@ public enum GameLemmingsTypography {
             y: Int((Double(glyph.y) * factor).rounded()))
         rasters.insert(raster, for: key)
         return raster
-    }
-
-    /// Scale2x smooths pixel-art corners without inventing a different letter skeleton.
-    private static func enlarge(_ pixels: [Bool], width: Int, height: Int) -> [Bool] {
-        var result = [Bool](repeating: false, count: width * height * 4)
-        func at(_ x: Int, _ y: Int) -> Bool { pixels[min(height - 1, max(0, y)) * width + min(width - 1, max(0, x))] }
-        for y in 0..<height { for x in 0..<width {
-            let b = at(x, y - 1), d = at(x - 1, y), e = at(x, y), f = at(x + 1, y), h = at(x, y + 1)
-            let edge = b != h && d != f
-            result[(y * 2) * width * 2 + x * 2] = edge && d == b ? d : e
-            result[(y * 2) * width * 2 + x * 2 + 1] = edge && b == f ? f : e
-            result[(y * 2 + 1) * width * 2 + x * 2] = edge && d == h ? d : e
-            result[(y * 2 + 1) * width * 2 + x * 2 + 1] = edge && h == f ? f : e
-        } }
-        return result
     }
 
     private static func coloured(_ rgb: [UInt8], ink: Ink, tint: [CGFloat]?) -> [UInt8] {

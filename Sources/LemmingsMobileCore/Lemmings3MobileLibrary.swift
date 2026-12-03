@@ -192,6 +192,7 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
             soundBank: soundBank) { [weak self] completed in
                 if !preview, override == nil { self?.record(completed, at: localIndex, tribe: tribe) }
             }
+        session.dioramaImage = scene.image
         session.spriteProvider = renderer.spriteHighlight
         session.artworkRenderer = { runtime, highlight, ghosts, mac in
             try renderer.render(runtime, highlight: highlight, ghosts: ghosts, macintosh: mac)

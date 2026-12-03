@@ -10,6 +10,7 @@ import UIKit
     override init(frame: CGRect) {
         super.init(frame: frame)
         isOpaque = false
+        contentMode = .redraw
         for (index, title) in [L10n.text("Previous move"), L10n.text("Next move")].enumerated() {
             let button = MobileFocusButton(type: .custom)
             button.accessibilityLabel = GamePresentationText.display(title)
@@ -39,8 +40,13 @@ import UIKit
     }
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
+        #if os(tvOS)
+        let television = true
+        #else
+        let television = false
+        #endif
         ReplayMoveArt.draw(previous: buttons[0].isEnabled, next: buttons[1].isEnabled, in: bounds,
-            typography: MobileGameArt.typography, context: context)
+            typography: MobileGameArt.typography, television: television, context: context)
     }
 }
 #endif

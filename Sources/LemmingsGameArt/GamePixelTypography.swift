@@ -107,11 +107,12 @@ public enum GamePixelTypography {
         return (left, max(ink, advance))
     }
 
-    public static func lines(_ text: String, width: CGFloat) -> [String] {
+    public static func lines(_ text: String, width: CGFloat, preservesWords: Bool = false) -> [String] {
         guard !text.isEmpty else { return [] }
         let plain = GameMenuTypography.menuText(text)
         return GameTextLayout.wrapped(BitmapTamilGlyphs.sequences(in: plain), width: width, space: " ",
-            text: { $0 }, measure: { CGFloat(self.width(of: $0)) }).map { $0.joined() }
+            overflowMarker: preservesWords ? "..." : nil, text: { $0 },
+            measure: { CGFloat(self.width(of: $0)) }).map { $0.joined() }
     }
 
     public static func verticalBounds(of text: String) -> (top: Int, bottom: Int) {
@@ -144,7 +145,7 @@ public enum GamePixelTypography {
         alignment: GameMenuTypography.Alignment = .center,
         face: GameMenuTypography.Face = .small,
         alpha: CGFloat = 1,
-        bitmapOnly: Bool = false, color: CGColor? = nil
+        bitmapOnly: Bool = false, color: CGColor? = nil, halo: Bool = false
     ) {
         guard rect.width > 0, rect.height > 0 else { return }
         if !bitmapOnly, let typography {
@@ -164,7 +165,7 @@ public enum GamePixelTypography {
                     scale: scale,
                     alignment: alignment == .left ? .left : alignment == .right ? .right : .center,
                     alpha: alpha,
-                    palette: palette.menu
+                    palette: palette.menu, halo: halo
                 )
                 return
             }
@@ -172,7 +173,7 @@ public enum GamePixelTypography {
         if GameLemmingsTypography.draw(text, in: rect, height: min(rect.height, 7 * maximumScale),
             interface: typography?.interface, face: face,
             palette: palette == .green ? .green : palette == .warning ? .warning : .blue,
-            alignment: alignment, alpha: alpha, color: color, context: context) { return }
+            alignment: alignment, alpha: alpha, color: color, halo: halo, context: context) { return }
         let plain = BitmapLatinGlyphs.uppercase(text, locale: L10n.interface.locale).replacingOccurrences(of: "×", with: "X")
         var normalized = plain
         if CGFloat(width(of: plain)) > rect.width {
@@ -203,20 +204,25 @@ public enum GamePixelTypography {
         context.saveGState()
         let device = context.convertToDeviceSpace(CGSize(width: 1, height: 1))
         let borderX = 1 / max(1, abs(device.width)), borderY = 1 / max(1, abs(device.height))
-        context.clip(to: rect.insetBy(dx: -borderX, dy: -borderY))
+        let radius: CGFloat = halo ? 2 : 1
+        context.clip(to: rect.insetBy(dx: -radius * borderX, dy: -radius * borderY))
         context.setShouldAntialias(false)
         context.saveGState()
-        context.setBlendMode(.overlay)
-        context.setFillColor(CGColor(gray: 0, alpha: 0.8 * alpha))
-        context.beginPath()
-        for item in items {
-            guard let glyph = item.glyph, let mask = monochromeMask(forSequence: item.sequence) else { continue }
-            for x in 0..<glyph.width { for y in 0..<glyph.height where mask[y * glyph.width + x] != 0 {
-                context.addRect(CGRect(x: start + CGFloat(item.x - bearing + glyph.x + x) * scale,
-                    y: top + CGFloat(glyph.y + y) * scale, width: scale, height: scale).insetBy(dx: -borderX, dy: -borderY))
-            } }
+        context.setBlendMode(halo ? .normal : .overlay)
+        let rings: [(CGFloat, CGFloat)] = halo ? [(2, 0.34), (1, 0.75)] : [(1, 0.8)]
+        for (spread, opacity) in rings {
+            context.setFillColor(CGColor(gray: 0, alpha: opacity * alpha))
+            context.beginPath()
+            for item in items {
+                guard let glyph = item.glyph, let mask = monochromeMask(forSequence: item.sequence) else { continue }
+                for x in 0..<glyph.width { for y in 0..<glyph.height where mask[y * glyph.width + x] != 0 {
+                    context.addRect(CGRect(x: start + CGFloat(item.x - bearing + glyph.x + x) * scale,
+                        y: top + CGFloat(glyph.y + y) * scale, width: scale, height: scale)
+                        .insetBy(dx: -spread * borderX, dy: -spread * borderY))
+                } }
+            }
+            context.fillPath()
         }
-        context.fillPath()
         context.restoreGState()
         context.setFillColor(color ?? palette.colour)
         context.setAlpha(alpha)

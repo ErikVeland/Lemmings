@@ -88,8 +88,14 @@ extension MobileGameViewController {
             guard let self else { return }
             if self.session.isReadOnly, self.hasSolutionPair { self.selectSolutionMode(.game); return }
             if self.overlay.isHidden { self.handle(.menu) }
-            else if self.overlayCanvas.page.pause != nil { self.resumeSelectedView() }
-            else { self.overlayCanvas.goBack() }
+            else {
+                #if os(tvOS)
+                self.tvBack()
+                #else
+                if self.overlayCanvas.page.pause != nil { self.resumeSelectedView() }
+                else { self.overlayCanvas.goBack() }
+                #endif
+            }
         }
         #if os(tvOS)
         overlayCanvas.requiresNeutralActivation = true
@@ -109,8 +115,12 @@ extension MobileGameViewController {
         }
         adapter.onMenuBack = { [weak self] in
             guard let self else { return }
-            if self.session.isReadOnly, self.hasSolutionPair { self.selectSolutionMode(.game) }
-            else { self.overlayCanvas.goBack() }
+            if self.session.isReadOnly, self.hasSolutionPair { self.selectSolutionMode(.game); return }
+            #if os(tvOS)
+            self.tvBack()
+            #else
+            self.overlayCanvas.goBack()
+            #endif
         }
         adapter.onAim = { [weak self] dx, dy in
             guard let self else { return }
@@ -390,6 +400,22 @@ extension MobileGameViewController {
         if overlayCanvas.page.settingsTabs == nil { overlayCanvas.page.settingsTabs = [] }
         overlayCanvas.onAction = { [weak self, weak library] id in
             guard let self, let library else { return }
+            #if os(tvOS)
+            if let page = library.tvPresetPreview(id) {
+                let returnToSettings = self.overlayReturnAction()
+                self.showOverlay(title: page.title, actions: [], customPage: page)
+                self.overlayCanvas.onAction = { [weak self, weak library] choice in
+                    guard choice == "presetApply" || choice == "presetCancel", let self, let library else { return }
+                    returnToSettings()
+                    if choice == "presetApply" {
+                        _ = library.handleSettings(id, applyingTVPreset: true)
+                        self.applyGameSettings(library.mobileSettings)
+                        self.showInGameSettings(group, returningTo: back, preservingPosition: true)
+                    }
+                }
+                return
+            }
+            #endif
             if id == "home" || id == "settings" { back() }
             else if id.hasPrefix("settingsTab."), let next = MobileSettingsGroup(rawValue: String(id.dropFirst(12))) {
                 library.selectedSettingsGroup = next
@@ -459,6 +485,7 @@ extension MobileGameViewController {
         #endif
         let topics = GameplayControlTip.allCases.filter { topic in
             switch topic {
+            case .chooseSkill: false
             case .assignment: !session.isReadOnly && !session.snapshot.skills.isEmpty
             case .rewind: session.supportsRewind
             default: true

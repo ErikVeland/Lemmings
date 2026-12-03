@@ -49,13 +49,14 @@ private final class MusicPCMStream: @unchecked Sendable {
     joinFrames = max(1, Int(file.processingFormat.sampleRate * 0.003))
   }
 
-  func start(offline: Bool, completion: @escaping @Sendable (Result<Void, Error>) -> Void) throws {
+  func start(at frame: AVAudioFramePosition = 0, offline: Bool,
+             completion: @escaping @Sendable (Result<Void, Error>) -> Void) throws {
     try queue.sync {
       generation += 1
       statistics.starts += 1
       statistics.lastError = nil
       let token = generation
-      file.framePosition = firstSegment.start
+      file.framePosition = firstSegment.start + frame
       segmentEnd = firstSegment.start + firstSegment.count
       ended = false; joining = false; joinFrame = joinFrames
       lastSamples = .init(repeating: 0, count: lastSamples.count)
@@ -202,6 +203,7 @@ public final class MusicFileDeck {
   private var restingWet: Float { originalMix ? 0 : Turntable.restingWet }
   private let profile: MusicPlaybackCatalogue.Entry?
   private var playbackGeneration = 0
+  private var sourceStartFrame: AVAudioFramePosition = 0
   private var finishedLoops = 0
   public var completedLoops: Int {
     guard started, let renderTime = player.lastRenderTime,
@@ -211,8 +213,9 @@ public final class MusicFileDeck {
       fileRate: file.processingFormat.sampleRate) ?? (0, file.length)
     let loop: (start: Int64, count: Int64) = profile?.segment(first: false, repeats: repeats, fileFrames: file.length,
       fileRate: file.processingFormat.sampleRate) ?? (0, file.length)
-    guard time.sampleTime >= first.count else { return 0 }
-    return 1 + (repeats ? Int((time.sampleTime - first.count) / max(1, loop.count)) : 0)
+    let elapsed = sourceStartFrame + time.sampleTime
+    guard elapsed >= first.count else { return 0 }
+    return 1 + (repeats ? Int((elapsed - first.count) / max(1, loop.count)) : 0)
   }
   private var fadeTask: Task<Void, Never>?
   private var outputSuspended = false
@@ -254,12 +257,18 @@ public final class MusicFileDeck {
     set { requestedRate = min(1.08, max(0.5, newValue)); applyRate() }
   }
 
+  func setDJPlaybackRate(_ rate: Float) {
+    requestedRate = rate
+    applyRate()
+  }
+
   /// The player's timeline excludes pauses and advances in source samples.
   public var sourceSeconds: Double {
+    let origin = Double(sourceStartFrame) / file.processingFormat.sampleRate
     guard let renderTime = player.lastRenderTime,
       renderTime.isSampleTimeValid || renderTime.isHostTimeValid,
-      let time = player.playerTime(forNodeTime: renderTime), time.sampleRate > 0 else { return 0 }
-    let elapsed = Double(time.sampleTime) / time.sampleRate
+      let time = player.playerTime(forNodeTime: renderTime), time.sampleRate > 0 else { return origin }
+    let elapsed = origin + max(0, Double(time.sampleTime) / time.sampleRate)
     let sourceLoopApplies = profile?.sampleRate == file.processingFormat.sampleRate
       && (profile?.loop?.endFrame ?? 0) <= file.length
     return profile?.position(at: elapsed, repeats: repeats && sourceLoopApplies) ?? elapsed
@@ -381,7 +390,8 @@ public final class MusicFileDeck {
   }
 
   public func setMixTempoRatio(_ ratio: Double) {
-    mixPitch = -1200 * log2(min(1.08, max(0.92, ratio)))
+    let limits = MusicAlignmentCatalogue.tempoRatios
+    mixPitch = -1200 * log2(min(limits.upperBound, max(limits.lowerBound, ratio)))
     applyPitch()
   }
 
@@ -390,6 +400,26 @@ public final class MusicFileDeck {
     guard appliedPitch.map({ abs(value - $0) >= 0.1 }) ?? true else { return }
     speedPitch.pitch = value
     appliedPitch = value
+  }
+
+  func start(atSourceSeconds seconds: Double, positionAtLaunch: (() -> Double?)? = nil) -> Bool {
+    guard !started else { return false }
+    var target = seconds
+    if let positionAtLaunch {
+      do { if !engine.isRunning { try engine.start() } }
+      catch { return false }
+      guard let position = positionAtLaunch() else { engine.stop(); return false }
+      target = position
+    }
+    let rate = file.processingFormat.sampleRate
+    let first = profile?.segment(first: true, repeats: repeats, fileFrames: file.length, fileRate: rate)
+    let frame = (target * rate).rounded()
+    guard frame.isFinite, frame >= 0, frame < Double(first?.count ?? file.length)
+    else { engine.stop(); return false }
+    sourceStartFrame = AVAudioFramePosition(frame)
+    play()
+    if !isPlaying { sourceStartFrame = 0; engine.stop() }
+    return isPlaying
   }
 
   public func play() {
@@ -417,7 +447,7 @@ public final class MusicFileDeck {
         finishedLoops = 0
         playbackGeneration += 1
         let generation = playbackGeneration
-        try stream.start(offline: engine.isInManualRenderingMode) { [weak self] result in
+        try stream.start(at: sourceStartFrame, offline: engine.isInManualRenderingMode) { [weak self] result in
           Task { @MainActor [weak self] in
             guard let self, self.started, self.playbackGeneration == generation else { return }
             self.started = false
@@ -522,12 +552,17 @@ public final class MusicFileDeck {
     }
   }
 
+  func recoverOutput() {
+    guard started, !outputSuspended, !engine.isRunning else { return }
+    play()
+  }
+
   public func resumeOutput() {
     cancelRewind()
     rewindAudio.setRecording(true)
     setRhythmMode(false)
     guard outputSuspended else {
-      if started && !engine.isRunning { play() }
+      recoverOutput()
       return
     }
     fadeTask?.cancel()
@@ -580,6 +615,7 @@ public final class MusicFileDeck {
     outputSuspended = false
     resumeAfterSuspend = false
     playbackGeneration += 1
+    sourceStartFrame = 0
     finishedLoops = 0
     stream.stop()
     player.stop()

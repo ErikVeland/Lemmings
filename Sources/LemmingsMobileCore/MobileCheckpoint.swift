@@ -40,6 +40,7 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
     public var extraSkillUse: ExtraSkillUse?
     /// Nil only in older saves. An empty context identifies new standalone attempts.
     public var journeyContext: JourneyContext?
+    public var levelTitle: String?
 
     public init(
         runID: UUID,
@@ -56,7 +57,8 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
         scope: String? = nil,
         owner: String? = nil,
         extraSkillUse: ExtraSkillUse? = nil,
-        journeyContext: JourneyContext? = .init()
+        journeyContext: JourneyContext? = .init(),
+        levelTitle: String? = nil
     ) {
         self.runID = runID
         self.engine = engine
@@ -73,6 +75,7 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
         self.owner = owner
         self.extraSkillUse = extraSkillUse
         self.journeyContext = journeyContext
+        self.levelTitle = levelTitle
     }
 
     public func matchesJourney(runID: UUID, position: Int, levelIdentifier: String?) -> Bool {
@@ -92,6 +95,7 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
         let strings = [engine, engineFingerprint, levelIdentifier, levelFingerprint]
         guard schemaVersion == 1,
               strings.allSatisfy({ !$0.isEmpty && $0.utf8.count <= 4_096 }),
+              levelTitle.map({ $0.utf8.count <= 4_096 }) ?? true,
               (0..<100_000).contains(levelIndex),
               (0...10_000_000).contains(tick),
               (0..<1_000).contains(selectedControl),

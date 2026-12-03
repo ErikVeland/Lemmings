@@ -20,9 +20,16 @@ public actor GameAssetPack {
         public static var accept: String { L10n.text("Agree and download") }
     }
 
-    public enum Progress: Sendable {
+    public enum Progress: Equatable, Sendable {
         case downloading(Int)
         case installing
+
+        public var fraction: Double {
+            switch self {
+            case .downloading(let percent): Double(percent) / 100
+            case .installing: 1
+            }
+        }
 
         public var title: String {
             switch self {

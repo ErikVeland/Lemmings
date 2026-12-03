@@ -97,7 +97,8 @@ extension MobileLibraryViewController {
         guard checkpointMatchesSession(checkpoint),
               let saved = journeyOnly ? resumableLearningJourney : resumableLearningRun, let run = saved.state.run,
               let catalogue else { return false }
-        let queue = MobileJourneyLibrary(entries: run.entries, name: run.pool.summary, catalogue: catalogue)
+        let queue = MobileJourneyLibrary(entries: run.entries, name: run.pool.summary, catalogue: catalogue,
+            openNeoLemmix: journeyNeoLemmixLoader())
         guard let identifier = try? queue.checkpointLevelIdentifier(at: run.currentIndex) else { return false }
         return checkpoint.matchesJourney(runID: run.id, position: run.currentIndex, levelIdentifier: identifier)
     }
@@ -196,19 +197,105 @@ extension MobileLibraryViewController {
     func openLearningRun(checkpoint: MobileCheckpointEnvelope? = nil, startImmediately: Bool = false) {
         guard let catalogue, let run = learning.run else { return }
         let ports = catalogue.portsRoot, fan = catalogue.fanFolders, entries = run.entries, name = run.pool.summary
-        library = MobileJourneyLibrary(entries: entries, name: name, catalogue: catalogue)
+        let openNeoLemmix = journeyNeoLemmixLoader()
+        library = MobileJourneyLibrary(entries: entries, name: name, catalogue: catalogue, openNeoLemmix: openNeoLemmix)
         currentPack = nil; activeRun = nil
         previewLoader = MobileMenuPreviewLoader {
-            MobileJourneyLibrary(entries: entries, name: name, catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan))
+            MobileJourneyLibrary(entries: entries, name: name,
+                catalogue: MobileCatalogue(portsRoot: ports, fanFolders: fan), openNeoLemmix: openNeoLemmix)
         }
         selectedIndex = run.currentIndex; selectedPreview = nil; browserShown = false
-        levelsBackRoute = run.source == .easyPuzzles ? .shortGames : .journey
+        levelsBackRoute = run.source == .easyPuzzles && !EasyPuzzleCatalogue.isJourneyBreak(run) ? .shortGames : .journey
         if checkpoint != nil || startImmediately {
             navigate(.levels)
             startLevel(run.currentIndex, checkpoint: checkpoint, restoringMatchingCheckpoint: checkpoint != nil)
         }
         else { navigate(.levels); selectLevel(run.currentIndex) }
     }
+
+    private func journeyNeoLemmixLoader() -> (@Sendable () throws -> NeoLemmixMobileLibrary)? {
+        guard let directory = store?.resolvedDataDirectory(for: .neoLemmix) else { return nil }
+        let progressStorage = storage
+        return { try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage) }
+    }
+
+    func prepareJourneyBreak(from game: MobileGameViewController, runID: UUID,
+                             onReady: @escaping ([LevelPlaylistEntry]) -> Void) {
+        guard !learningPreparing, let sourcePage = game.journeyBreakSourcePage, let catalogue, let run = learning.run,
+              run.id == runID, run.source == .playlist(LearningJourney.playlistID) else { return }
+        let profile = profiles.activeID, seat = hotSeat?.id
+        let ports = catalogue.portsRoot, folders = catalogue.fanFolders
+        let installedFan = Set(catalogue.packs(in: .fan).map { "fan:" + $0.id })
+        let fan = EasyPuzzleCatalogue.journeyBreakPuzzles.filter { installedFan.contains($0.entry.identity.packID) }
+        let excluded = journeyBreakExclusions(for: fan.map(\.entry), current: run.currentEntry.identity)
+        let lessons = bundledJourney
+        let openNeoLemmix = journeyNeoLemmixLoader()
+        let seed = UInt64.random(in: UInt64.min...UInt64.max)
+        learningTask?.cancel()
+        learningPreparing = true
+        learningTask = Task { [weak self, weak game] in
+            let worker = Task.detached(priority: .utility) {
+                guard let score = EasyPuzzleCatalogue.journeyBreakScore(for: run.currentEntry, in: lessons)
+                else { return [LevelPlaylistEntry]() }
+                let neo = try? openNeoLemmix?()
+                let puzzles = fan + (neo?.journeyBreakPuzzles() ?? [])
+                let order = EasyPuzzleCatalogue.journeyBreakQueue(from: puzzles, currentScore: score,
+                    excluding: excluded, seed: seed, limit: puzzles.count)
+                let queue = MobileJourneyLibrary(entries: order, name: EasyPuzzleCatalogue.title,
+                    catalogue: MobileCatalogue(portsRoot: ports, fanFolders: folders),
+                    openNeoLemmix: neo.map { opened in { opened } })
+                var ready: [LevelPlaylistEntry] = []
+                for index in order.indices {
+                    guard !Task.isCancelled else { return [] }
+                    guard let origin = try? queue.origin(of: index) else { continue }
+                    if let source = origin.library as? NeoLemmixMobileLibrary,
+                       (try? source.loadPreviewLevel(at: origin.index)) == nil { continue }
+                    ready.append(order[index])
+                    if ready.count == EasyPuzzleCatalogue.queueSize { break }
+                }
+                return ready
+            }
+            let entries = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
+            guard let self, !Task.isCancelled else { return }
+            learningTask = nil
+            learningPreparing = false
+            guard let game, self.game === game, game.journeyBreakSourcePage == sourcePage,
+                  profiles.activeID == profile, hotSeat?.id == seat,
+                  learning.run?.id == runID, learning.run?.currentIndex == run.currentIndex else { return }
+            let latest = journeyBreakExclusions(for: entries, current: run.currentEntry.identity)
+            let available = entries.filter { !latest.contains($0.identity) }
+            guard !available.isEmpty else {
+                game.showJourneyBreakMessage(L10n.text("No new easy puzzles"))
+                return
+            }
+            onReady(available)
+        }
+    }
+
+    private func journeyBreakExclusions(for entries: [LevelPlaylistEntry],
+                                        current: LevelCatalogueIdentity) -> Set<LevelCatalogueIdentity> {
+        let profile = profiles.activeID
+        let players = Set(hotSeat?.players ?? [profile])
+        let recent = (collectionsBridge?.store.recentlyPlayed ?? []) + players.filter { $0 != profile }.flatMap {
+            (try? LevelPlaylistStore(profileID: $0).recentlyPlayed) ?? []
+        }
+        return EasyPuzzleCatalogue.journeyBreakExclusions(from: entries, current: current, profileID: profile,
+            sessionID: hotSeat?.id, players: players, records: arcadeStore.records, recentlyPlayed: recent)
+            .union(learning.progress.completed)
+    }
+
+    func easyPuzzleExclusions(for run: LevelSequenceRun) -> Set<LevelCatalogueIdentity> {
+        guard EasyPuzzleCatalogue.isJourneyBreak(run) else { return [] }
+        return journeyBreakExclusions(for: run.entries, current: run.currentEntry.identity)
+    }
+
+    func startJourneyBreak(_ entries: [LevelPlaylistEntry]) throws {
+        var saved = learning
+        try saved.startEasyPuzzles(entries, journeyBreak: true)
+        try saveLearningState(saved)
+        openLearningRun(startImmediately: true)
+    }
+
     func startEasyPuzzles() {
         guard !learningPreparing, let catalogue else { return }
         let profile = profiles.activeID, scope = hotSeat?.scope, seat = hotSeat?.id
@@ -269,7 +356,8 @@ extension MobileLibraryViewController {
     }
     func advanceLearningRun() throws -> Bool {
         var saved = learning
-        let moved = saved.advance()
+        let excluded = saved.run.map { easyPuzzleExclusions(for: $0) } ?? []
+        let moved = saved.advance(excluding: excluded)
         try saveLearningState(saved)
         return moved
     }

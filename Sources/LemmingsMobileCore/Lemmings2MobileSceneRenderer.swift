@@ -254,6 +254,11 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
                             levelFingerprint: String,
                             soundBank: Lemmings2SoundBank? = nil,
                             onCompletion: ((Lemmings2Runtime) -> Void)? = nil) -> Lemmings2MobileSession {
+        let tribe = runtime.configuration.tribe
+        let original = MobileDioramaDance.Timing.original(for: tribe)
+        let timing = MobileDioramaDance.Timing(
+            leader: animations[Self.danceAnimation(tribe: tribe, leader: true)]?.count ?? original.leader,
+            follower: animations[Self.danceAnimation(tribe: tribe, leader: false)]?.count ?? original.follower)
         let session = Lemmings2MobileSession(runtime: runtime, engineFingerprint: engineFingerprint,
                               levelIdentifier: levelIdentifier, levelIndex: levelIndex,
                               levelFingerprint: levelFingerprint,
@@ -261,7 +266,7 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
             try render(runtime, highlight: highlight)
         }, ghostRenderer: { [self] runtime, highlight, ghosts in
             try render(runtime, highlight: highlight, ghosts: ghosts)
-        }, soundBank: soundBank, onCompletion: onCompletion)
+        }, soundBank: soundBank, danceTiming: timing, onCompletion: onCompletion)
         session.spriteProvider = spriteHighlight
         session.artworkRenderer = { [self] runtime, highlight, ghosts, mac in
             try render(runtime, highlight: highlight, ghosts: ghosts, macintosh: mac)
@@ -306,6 +311,30 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
     }
 
     private func sprite(for lemming: Lemmings2Runtime.Lemming, tribe: Int) -> Pose? {
+        let recipe = Self.spriteRecipe(for: lemming, tribe: tribe)
+        guard let frames = animations[recipe.name], !frames.isEmpty else { return nil }
+        let frameCount = frames.count
+        let sidedPhase = recipe.directional && frameCount >= 2
+            ? (recipe.phase % max(1, frameCount / 2)) + (lemming.direction < 0 ? frameCount / 2 : 0)
+            : recipe.phase % frameCount
+        return Pose(name: recipe.name, phase: sidedPhase, offsetX: recipe.offsetX, offsetY: recipe.offsetY,
+                    mirrored: lemming.state == .walking && lemming.direction < 0)
+    }
+
+    static func dioramaMotionFrame(for lemming: Lemmings2Runtime.Lemming, tribe: Int) -> Int {
+        if lemming.state == .walking {
+            return Lemmings2Walker.phase(x: lemming.x, direction: lemming.direction)
+        }
+        if lemming.state == .platforming { return lemming.age }
+        return max(0, spriteRecipe(for: lemming, tribe: tribe).phase)
+    }
+
+    private static func danceAnimation(tribe: Int, leader: Bool) -> String {
+        String(format: "LM%02X", (leader ? 95 : 66) + tribe)
+    }
+
+    private static func spriteRecipe(for lemming: Lemmings2Runtime.Lemming, tribe: Int)
+        -> (name: String, phase: Int, offsetX: Int, offsetY: Int, directional: Bool) {
         let name: String
         let phase: Int
         let offsetX: Int
@@ -396,10 +425,10 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
         case .gluePouring:
             name = "LM30"; phase = lemming.age; offsetX = -8; offsetY = -15; directional = false
         case .attracting:
-            name = String(format: "LM%02X", 95 + tribe)
+            name = danceAnimation(tribe: tribe, leader: true)
             phase = lemming.age; offsetX = -7; offsetY = -10; directional = false
         case .dancing:
-            name = String(format: "LM%02X", 66 + tribe)
+            name = danceAnimation(tribe: tribe, leader: false)
             phase = lemming.age; offsetX = -7; offsetY = -10; directional = false
         case .trapDying:
             name = String(format: "LM%02X", lemming.deathSprite)
@@ -429,7 +458,8 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
             name = String(format: "LM%02X", 0x50 + (tribe == 9 ? 8 : tribe))
             phase = lemming.age; offsetX = -7; offsetY = -13; directional = false
         case .teleporting:
-            name = "LM81"; phase = min(26, lemming.pose); offsetX = -8; offsetY = -12; directional = false
+            name = "LM81"; phase = min(Lemmings2Runtime.teleportTransferPose - 1, lemming.pose)
+            offsetX = -8; offsetY = -12; directional = false
         case .switchingValve:
             name = "LM82"; phase = lemming.age; offsetX = -8; offsetY = -9; directional = false
         case .running:
@@ -466,13 +496,7 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
             name = "LM5C"; phase = 6 + lemming.age % 8; offsetX = -9; offsetY = -10; directional = false
         }
 
-        guard let frames = animations[name], !frames.isEmpty else { return nil }
-        let frameCount = frames.count
-        let sidedPhase = directional && frameCount >= 2
-            ? (phase % max(1, frameCount / 2)) + (lemming.direction < 0 ? frameCount / 2 : 0)
-            : phase % frameCount
-        return Pose(name: name, phase: sidedPhase, offsetX: offsetX, offsetY: offsetY,
-                    mirrored: lemming.state == .walking && lemming.direction < 0)
+        return (name, phase, offsetX, offsetY, directional)
     }
 
     static func expand(_ indexed: [UInt8], palette: [UInt8]) -> [UInt8] {

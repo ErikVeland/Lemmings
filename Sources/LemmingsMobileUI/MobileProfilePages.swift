@@ -23,15 +23,13 @@ extension MobileLibraryViewController {
     }
 
     func playersPage(subtitle: String) -> GameFrontEnd.Page {
-        #if os(tvOS)
-        let holdToEdit = true
-        #else
-        let holdToEdit = false
-        #endif
-        let page = MobileCareerArt.players(profiles, subtitle: subtitle, draft: renamingPlayer ? nameDraft : nil,
+        var page = MobileCareerArt.players(profiles, subtitle: subtitle, draft: renamingPlayer ? nameDraft : nil,
             creating: creatingPlayer, portrait: draftPortrait, canDelete: canDeleteActivePlayer,
-            confirmingDelete: confirmingDelete, hotSeatTurn: hotSeat.map { playerName($0.turn) }, holdToEdit: holdToEdit,
+            confirmingDelete: confirmingDelete, hotSeatTurn: hotSeat.map { playerName($0.turn) },
             editingPlayerID: editingPlayerID, hasSavedHotSeats: !hotSeats.savedSessions.isEmpty)
+        #if os(tvOS)
+        page.rowGroupStarts.formUnion(["playerRename", "hotSeat"])
+        #endif
         return page
     }
 

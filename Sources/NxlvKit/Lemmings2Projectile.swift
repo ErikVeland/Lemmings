@@ -2,6 +2,7 @@
 public struct Lemmings2Projectile: Sendable {
     public enum Kind: Sendable { case bazooka, mortar, stone, spear, arrow }
     public let kind: Kind
+    public internal(set) var launchID = 0
     public private(set) var fixedX: Int16
     public private(set) var fixedY: Int16
     public private(set) var velocityX: Int16

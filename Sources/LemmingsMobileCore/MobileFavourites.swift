@@ -67,7 +67,7 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
     private let catalogue: MobileCatalogue
     private let lazy: Bool
 
-    public init(entries: [MobileFavourites.Entry], name: String, catalogue: MobileCatalogue, lazy: Bool = false) {
+    public init(entries: [MobileFavourites.Entry], name: String, catalogue: MobileCatalogue, lazy: Bool = false, singleRank: String? = nil) {
         displayName = name
         self.entries = entries
         self.catalogue = catalogue
@@ -81,7 +81,7 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
         var fanScanned = false
         func pack(_ id: String) -> MobileContentPack? {
             if let known = packs[id] { return known }
-            if !id.hasPrefix("release/") {
+            if !id.hasPrefix("release/") && !id.hasPrefix("authored/") {
                 // One folder scan covers every fan pack in the list.
                 if !fanScanned {
                     fanScanned = true
@@ -114,7 +114,7 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
                   let title = pack(entry.pack)?.title else { continue }
             found.append((entry.pack, index))
             sources.append(entryIndex)
-            summaries.append(MobileLevelSummary(index: summaries.count, rank: title,
+            summaries.append(MobileLevelSummary(index: summaries.count, rank: singleRank ?? title,
                                                 number: summaries.count + 1, title: library.levels[index].title,
                                                 origin: library.levels[index].origin, packName: title))
         }
@@ -150,7 +150,8 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
     }
 
     private static func matchesSource(_ entry: MobileFavourites.Entry, library: any MobileGameLibrary) -> Bool {
-        guard entry.sourceFingerprint != nil else { return true }
+        guard let fingerprint = entry.sourceFingerprint else { return true }
+        if let fan = library as? ClassicFanMobileLibrary { return fan.pack.fingerprint == fingerprint }
         guard let classic = library as? ClassicMobileLibrary else { return false }
         return matchesSourceFingerprint(entry.sourceFingerprint, directory: classic.directory)
     }

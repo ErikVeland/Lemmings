@@ -64,6 +64,11 @@ import UIKit
     required init?(coder: NSCoder) { nil }
 
     override func draw(_ rect: CGRect) {
+        #if os(tvOS)
+        let preservesWords = true
+        #else
+        let preservesWords = false
+        #endif
         let displayedText = GamePresentationText.display(text)
         accessibilityLabel = displayedText
         let typography = MobileGameArt.typography
@@ -77,14 +82,15 @@ import UIKit
             GameTextLayout.draw(displayedText, in: bounds, typography: typography, face: face,
                 palette: palette == .blue ? .blue : .green,
                 alignment: alignment == .left ? .left : alignment == .right ? .right : .center,
-                preservesCase: preservesCase, context: context)
+                preservesCase: preservesCase, preservesWords: preservesWords, context: context)
         } else if numberOfLines <= 1 {
             MobilePixelText.draw(displayedText, in: bounds, palette: palette,
                                  maximumScale: maximumScale, alignment: alignment, face: face)
         } else {
             if let context = UIGraphicsGetCurrentContext(), let typography,
                drawCompactParagraph(displayedText, typography: typography, context: context) { return }
-            let lines = GamePixelTypography.lines(displayedText, width: bounds.width / max(1, maximumScale))
+            let lines = GamePixelTypography.lines(displayedText, width: bounds.width / max(1, maximumScale),
+                                                  preservesWords: preservesWords)
             let shown = lines.prefix(numberOfLines)
             let rowHeight = bounds.height / CGFloat(max(1, shown.count))
             for (index, line) in shown.enumerated() {
@@ -103,14 +109,24 @@ import UIKit
         let heightCap = max(CGFloat(minimumHeight), 12 * maximumScale)
         let maximumHeight = Int(min(CGFloat(font.cellHeight), bounds.height, heightCap))
         let nativePitch = GameTextLayout.linePitch(text, face: face, font: font)
+        #if os(tvOS)
+        let preservesWords = true
+        let longestWord = text.split(whereSeparator: \.isWhitespace).map {
+            GameTextLayout.width(of: String($0), face: face, font: font, preservesCase: preservesCase)
+        }.max() ?? 0
+        #else
+        let preservesWords = false
+        let longestWord: CGFloat = 0
+        #endif
         for height in stride(from: maximumHeight, through: minimumHeight, by: -1) {
             let scale = CGFloat(height) / CGFloat(font.cellHeight)
             let width = bounds.width / scale
             let pitch = nativePitch * scale
             let rowLimit = min(numberOfLines, Int(bounds.height / pitch))
             guard rowLimit > 0 else { continue }
+            if longestWord > width, height > minimumHeight { continue }
             let wrapped = GameTextLayout.lines(text, width: width, face: face, font: font,
-                                               preservesCase: preservesCase)
+                                               preservesCase: preservesCase, preservesWords: preservesWords)
             if wrapped.count > rowLimit, height > minimumHeight { continue }
 
             var lines = Array(wrapped.prefix(rowLimit))
@@ -149,6 +165,7 @@ import UIKit
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        contentMode = .redraw
         isAccessibilityElement = true
         accessibilityTraits = .button
         addTarget(self, action: #selector(pressed), for: .touchUpInside)
@@ -161,7 +178,14 @@ import UIKit
 
     override var canBecomeFocused: Bool { isEnabled && !isHidden && alpha > 0 }
 
-    override var isEnabled: Bool { didSet { setNeedsDisplay() } }
+    override var isEnabled: Bool {
+        didSet {
+            #if os(tvOS)
+            if !isEnabled { MobileTVFocusReflection.clear(on: self) }
+            #endif
+            updateAccessibility(); setNeedsDisplay()
+        }
+    }
 
     override func accessibilityActivate() -> Bool {
         guard isEnabled else { return false }
@@ -172,6 +196,11 @@ import UIKit
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
         hasFocusRing = context.nextFocusedView === self
+        #if os(tvOS)
+        if !hasFocusRing { isHighlighted = false }
+        MobileTVFocusReflection.update(in: self, target: hasFocusRing && isEnabled ? self : nil,
+                                       context: context, coordinator: coordinator)
+        #endif
         setNeedsDisplay()
     }
 
@@ -182,8 +211,14 @@ import UIKit
 
     override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         if presses.contains(where: { $0.type == .select }), isEnabled {
+            #if os(tvOS)
+            let shouldActivate = isHighlighted && isFocused
+            isHighlighted = false
+            if shouldActivate { pressed() }
+            #else
             isHighlighted = false
             pressed()
+            #endif
         } else { super.pressesEnded(presses, with: event) }
     }
 
@@ -194,6 +229,7 @@ import UIKit
 
     private func updateAccessibility() {
         accessibilityTraits = isSelectedState ? [.button, .selected] : .button
+        if !isEnabled { accessibilityTraits.insert(.notEnabled) }
         accessibilityValue = isToggle ? (isSelectedState ? "On" : "Off") : nil
     }
 
@@ -217,20 +253,31 @@ import UIKit
         context.setShouldAntialias(false)
         let usesLix = MobileLixInterface.enabled && MobileLixInterface.button(in: bounds,
             selected: isSelectedState, pressed: isHighlighted, enabled: isEnabled)
+        let pixel = max(1, floor(min(bounds.width, bounds.height) / 24))
         if !usesLix {
-        context.setFillColor(UIColor(red: 0.12, green: 0.13, blue: 0.15, alpha: 1).cgColor)
-        context.fill(bounds)
-        let pixel = max(1, floor(min(bounds.width, bounds.height) / 24))
-        let top = selected ? UIColor(white: 0.22, alpha: 1) : UIColor(white: 0.42, alpha: 1)
-        let bottom = selected ? UIColor(white: 0.52, alpha: 1) : UIColor(white: 0.18, alpha: 1)
-        context.setFillColor(top.cgColor)
-        context.fill(CGRect(x: 0, y: 0, width: bounds.width, height: pixel * 2))
-        context.fill(CGRect(x: 0, y: 0, width: pixel * 2, height: bounds.height))
-        context.setFillColor(bottom.cgColor)
-        context.fill(CGRect(x: 0, y: bounds.height - pixel * 2, width: bounds.width, height: pixel * 2))
-        context.fill(CGRect(x: bounds.width - pixel * 2, y: 0, width: pixel * 2, height: bounds.height))
+            #if os(tvOS)
+            GameStoneArt.draw(in: context, frame: bounds, selected: selected, pixel: pixel)
+            #else
+            context.setFillColor(UIColor(red: 0.12, green: 0.13, blue: 0.15, alpha: 1).cgColor)
+            context.fill(bounds)
+            let top = selected ? UIColor(white: 0.22, alpha: 1) : UIColor(white: 0.42, alpha: 1)
+            let bottom = selected ? UIColor(white: 0.52, alpha: 1) : UIColor(white: 0.18, alpha: 1)
+            context.setFillColor(top.cgColor)
+            context.fill(CGRect(x: 0, y: 0, width: bounds.width, height: pixel * 2))
+            context.fill(CGRect(x: 0, y: 0, width: pixel * 2, height: bounds.height))
+            context.setFillColor(bottom.cgColor)
+            context.fill(CGRect(x: 0, y: bounds.height - pixel * 2, width: bounds.width, height: pixel * 2))
+            context.fill(CGRect(x: bounds.width - pixel * 2, y: 0, width: pixel * 2, height: bounds.height))
+            #endif
         }
-        let pixel = max(1, floor(min(bounds.width, bounds.height) / 24))
+        #if os(tvOS)
+        GameStoneArt.drawTVDepth(in: context, frame: bounds, pixel: pixel,
+                                raised: hasFocusRing && isEnabled && !isHighlighted)
+        if hasFocusRing && isEnabled {
+            GameStoneArt.drawFocus(in: context, frame: bounds, pixel: pixel,
+                                   reduceFlashes: MobileTVFocusReflection.reduceFlashes)
+        }
+        #endif
         if isPrimary || isSelectedState {
             context.setStrokeColor(MobilePixelText.Palette.green.colour.cgColor)
             context.setLineWidth(pixel)
@@ -254,15 +301,26 @@ import UIKit
             caption.origin.x = checkbox.maxX + 12
             caption.size.width = max(0, bounds.width - caption.minX - 12)
         }
+        #if os(tvOS)
+        if caption.height >= 44,
+           GameLemmingsTypography.draw(GamePresentationText.display(title), in: caption, height: 28,
+               interface: MobileGameArt.typography?.interface, face: .small,
+               palette: isPrimary || isSelectedState ? .green : .blue,
+               alignment: isToggle ? .left : .center, context: context) {
+            return
+        }
+        #endif
         MobilePixelText.draw(title, in: caption,
                              palette: isPrimary || isSelectedState ? .green : .blue,
                              alignment: isToggle ? .left : .center)
+        #if !os(tvOS)
         if hasFocusRing {
             context.setStrokeColor(UIColor.white.cgColor)
             context.setLineWidth(2)
             context.setLineDash(phase: 0, lengths: [4, 3])
             context.stroke(bounds.insetBy(dx: 4, dy: 4))
         }
+        #endif
     }
 }
 /// The black page with the stone edging and moss cap the Mac menu pages use.

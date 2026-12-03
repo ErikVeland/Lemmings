@@ -1,5 +1,6 @@
 /* Draft localisation. For in-app testing only. */
 
+"Creator Spotlight" = "Levelmakers in de schijnwerpers";
 "\n\nKeep {0} available for later." = "\n\nBewaar {0} voor later.";
 "\n\nRelease rate in this example:\n" = "\n\nUitstroomtempo in dit voorbeeld:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nDeze wijzigingen beïnvloeden de afstand in de groep. Timing telt ook. Pauzeer bij elke markering om de werker en richting te controleren.";
@@ -7,7 +8,7 @@
 "\n{0}  {1}/{2}" = "\n{0}  {1}/{2}";
 "  Turn {0}" = "  Draai {0}";
 " ({0} cycles matching skills)" = " ({0} cycli met overeenkomende vaardigheden)";
-" - Bonus skill used" = " - Bonus skill used";
+" - Bonus skill used" = " - Bonusvaardigheid gebruikt";
 " - No data" = " - Geen gegevens";
 " - Rewinds used" = " - Terugspoelingen gebruikt";
 " - new best" = " - nieuw record";
@@ -20,8 +21,8 @@
 "+ New player" = "+ Nieuwe speler";
 "+1 LEVEL SKIP" = "+1 level overslaan";
 "+1 {0}" = "+1 {0}";
-"+1 {0}. Bonus skill used." = "+1 {0}. Bonus skill used.";
-"+{0} SUPERZOOM" = "+{0} Superzoom";
+"+1 {0}. Bonus skill used." = "+1 {0}. Bonusvaardigheid gebruikt.";
+"+{0} SUPERZOOM" = "+{0} MAXIMALE ZOOM";
 "+{0} extra" = "+{0} extra";
 ", / .: Step back / forward" = ", / .: stap terug / vooruit";
 ", selected" = ", geselecteerd";
@@ -31,7 +32,7 @@
 "12-character code" = "Code van 12 tekens";
 "2× Superzoom at cursor, 0.5× time" = "2× superzoom bij cursor, tijd op 0,5×";
 "2× Zoom at cursor" = "2× zoom bij cursor";
-"5 levels" = "5 levels";
+"5 levels" = "5 spelstadia";
 "< Level" = "< Level";
 "< Previous level" = "< Vorig level";
 "< RANK" = "< RANG";
@@ -81,7 +82,7 @@
 "A library can contain up to eight players." = "Een bibliotheek kan maximaal acht spelers bevatten.";
 "A little practice might be what you need." = "Misschien heb je wat oefening nodig.";
 "A matching asset resolves outside the selected styles root." = "Een overeenkomend bestand valt buiten de geselecteerde hoofdmap met stijlen.";
-"A neighbour remembers their favourite biscuit." = "A neighbour remembers their favourite biscuit.";
+"A neighbour remembers their favourite biscuit." = "Een buur weet nog wat hun lievelingskoekje is.";
 "A neutral play style for a run that does not strongly match another style. It is not a score or an achievement requirement." = "Een neutrale speelstijl voor een poging die niet sterk bij een andere stijl past. Dit is geen score of prestatievereiste.";
 "A non-assigned result must contain a rejection reason." = "Bij een niet-toegewezen resultaat moet een afwijsreden staan.";
 "A piece in terrain group '{0}' cannot be normalized safely." = "Een onderdeel in terreingroep '{0}' kan niet veilig worden genormaliseerd.";
@@ -90,12 +91,12 @@
 "A player keeps going until they lose a level." = "Een speler speelt door tot die een level verliest.";
 "A playlist with this identity already exists." = "Er bestaat al een afspeellijst met deze identiteit.";
 "A preplaced lemming is outside the simulation terrain." = "Een vooraf geplaatste lemming staat buiten het simulatieterrein.";
-"A promising beginning." = "A promising beginning.";
+"A promising beginning." = "Een veelbelovend begin.";
 "A recorded attempt, with room for a different solution." = "Een vastgelegde poging, met ruimte voor een andere oplossing.";
 "A recorded sacrifice enabled other rescues." = "Een vastgelegd offer maakte andere reddingen mogelijk.";
 "A replay frame could not be encoded." = "Een replayframe kon niet worden gecodeerd.";
 "A rescue that disproved the previous estimate." = "Een redding die de eerdere schatting weerlegde.";
-"A rescue worth another try." = "A rescue worth another try.";
+"A rescue worth another try." = "Deze redding is nog een poging waard.";
 "A saved journey needs its players restored." = "De spelers van een opgeslagen traject moeten worden hersteld.";
 "A saved player is unavailable" = "Een opgeslagen speler is niet beschikbaar";
 "A section marker has no keyword." = "Een sectiemarkering heeft geen trefwoord.";
@@ -103,7 +104,7 @@
 "A skill pickup has no known skill." = "Een vaardigheidspakje bevat geen bekende vaardigheid.";
 "A skill-adder object has no known permanent skill." = "Een vaardigheidstoevoegend object bevat geen bekende permanente vaardigheid.";
 "A small opening can change the route. Check how much ground needs to be removed." = "Een kleine opening kan de route veranderen. Controleer hoeveel grond er weg moet.";
-"A stranger once waved at them." = "A stranger once waved at them.";
+"A stranger once waved at them." = "Een onbekende heeft ooit naar hen gezwaaid.";
 "A strong result with little disturbance." = "Een sterk resultaat met weinig verstoring.";
 "A styles directory is needed to draw NeoLemmix levels." = "Er is een styles-map nodig om NeoLemmix-levels te tekenen.";
 "A successful rescue through a documented unusual route." = "Een geslaagde redding via een vastgelegde, ongebruikelijke route.";
@@ -134,8 +135,8 @@
 "ASSIGN & FOCUS" = "TOEWIJZEN & FOCUSSEN";
 "ATTRACTOR" = "ENTERTAINER";
 "AWARD" = "PRIJS";
-"About" = "About";
-"About sections" = "About sections";
+"About" = "Over het spel";
+"About sections" = "Informatierubrieken";
 "About {0}" = "Over {0}";
 "Above and beyond" = "Meer dan vereist";
 "Absolute maximum" = "Absoluut maximum";
@@ -203,6 +204,7 @@
 "All hints revealed" = "Alle hints getoond";
 "All levels" = "Alle levels";
 "All music chosen" = "Alle muziek gekozen";
+"All players" = "Alle spelers";
 "All players · Solo · Hot Seat" = "Alle spelers · Solo · Hot Seat";
 "All soundtracks installed" = "Alle soundtracks geïnstalleerd";
 "All that remains is" = "Het enige wat nog rest is";
@@ -238,6 +240,7 @@
 "Another app is saving playlists. Try again after it finishes." = "Een andere app slaat afspeellijsten op. Probeer het opnieuw zodra dat is gebeurd.";
 "Another app is saving records. Try again after it finishes." = "Een andere app slaat records op. Probeer het opnieuw zodra dat is gebeurd.";
 "Another app is saving this run. Try again." = "Een andere app slaat deze poging op. Probeer het opnieuw.";
+"Another puzzle" = "Nog een puzzel";
 "App menus" = "Appmenyer";
 "Apply" = "Toepassen";
 "Apply a machine's artwork, music and sound choices together. Further changes select Custom." = "Pas de illustraties, muziek en geluidskeuzes van een machine samen toe. Verdere wijzigingen kiezen Aangepast.";
@@ -312,7 +315,6 @@
 "Back to journey" = "Terug naar het traject";
 "Back to library" = "Terug naar bibliotheek";
 "Back to result" = "Terug naar resultaat";
-"Back to your paused game. Escape." = "Terug naar je gepauzeerde spel. Escape.";
 "Background graphic '{0}:{1}' is ambiguous." = "De achtergrondafbeelding '{0}:{1}' is niet eenduidig.";
 "Background graphic '{0}:{1}' is missing." = "De achtergrondafbeelding '{0}:{1}' ontbreekt.";
 "Background metadata '{0}:{1}' is ambiguous." = "De achtergrondmetadata '{0}:{1}' is niet eenduidig.";
@@ -330,6 +332,7 @@
 "Before move {0}: {1}." = "Vóór zet {0}: {1}.";
 "Begin level" = "Level starten";
 "Beginner" = "Beginner";
+"Below Street Level" = "Onder straatniveau";
 "Best known" = "Beste bekende resultaat";
 "Best known is {0}. Can you improve it?" = "Het beste bekende resultaat is {0}. Kun jij dat verbeteren?";
 "Best possible" = "Best mogelijk";
@@ -405,6 +408,7 @@
 "COUNTDOWN" = "AFTELLEN";
 "Calls this shared ambition." = "Calls this shared ambition.";
 "Camera" = "Camera";
+"Camera and replay controls" = "Camera- en herhalingsbediening";
 "Campaign achievements · {0}" = "Campagneprestaties · {0}";
 "Can distinguish three kinds of silence." = "Can distinguish three kinds of silence.";
 "Can explain the difference if asked." = "Can explain the difference if asked.";
@@ -437,8 +441,6 @@
 "Career stars: {0}" = "Carrièresterren: {0}";
 "Cavelems" = "Grotlemmings";
 "Centre entrance" = "Ingang centreren";
-"Centre entrance. H or Home." = "Ingang centreren. H of Home.";
-"Centre exit. G or End." = "Uitgang centreren. G of End.";
 "Centre goal" = "Doel centreren";
 "Centre on entrance" = "Op ingang centreren";
 "Centre on exit" = "Op uitgang centreren";
@@ -482,11 +484,12 @@
 "Choose a rating" = "Kies een categorie";
 "Choose a second player" = "Kies een tweede speler";
 "Choose a soundtrack or Adaptive DJ Mix." = "Kies een soundtrack of Adaptieve dj-mix.";
-"Choose a speed directly. Rewind counts back in game seconds." = "Kies direct een snelheid. Terugspoelen telt terug in spelseconden.";
+"Choose a speed directly and use replay controls to revisit moves." = "Kies direct een snelheid en bekijk zetten terug met de herhalingsbediening.";
 "Choose a technique" = "Kies een techniek";
 "Choose an action, then click a lemming. Walker turns or releases a blocker." = "Kies een actie en klik op een lemming. De loper keert deze om of bevrijdt een blokkeerder.";
 "Choose an action. Bricks and spades ask for a direction. Arrow keys move the camera." = "Kies een actie. Voor stenen en schoppen moet je een richting kiezen. Met de pijltjestoetsen beweeg je de camera.";
 "Choose and order levels" = "Kies levels en bepaal de volgorde";
+"Choose another game or resume your journey." = "Kies een ander spel of hervat je reis.";
 "Choose another level or open Playlists to change the order." = "Kies een ander level of open Afspeellijsten om de volgorde te wijzigen.";
 "Choose at least two players for Hot Seat." = "Kies minstens twee spelers voor Hot Seat.";
 "Choose at least two players, then try again." = "Kies minstens twee spelers en probeer het opnieuw.";
@@ -538,11 +541,8 @@
 "Classic C64 SID chiptune music and VIC-II sprite graphics." = "Chiptunemuziek met C64 SID en VIC-II-spriteafbeeldingen uit Classic.";
 "Classic Lemmings" = "Classic Lemmings";
 "Classic Lemmings  {0}/{1}" = "Classic Lemmings  {0}/{1}";
-"Classic and The Tribes" = "Classic and The Tribes";
-"Classic and The Tribes are Complete. Chronicles and NeoLemmix remain Beta. The mobile Journey is Classic-only." = "Classic and The Tribes are Complete. Chronicles and NeoLemmix remain Beta. The mobile Journey is Classic-only.";
 "Classic artwork" = "Classic-illustraties";
 "Classic follow-up" = "Vervolg op Classic";
-"Classic keeps recent rewind states close. Repeated rewind presses on Apple TV move further back, and scenes use less work while you play." = "Classic houdt recente spelstanden klaar voor terugspoelen. Druk op Apple TV meermaals om verder terug te gaan. Scènes vragen tijdens het spelen minder rekenwerk.";
 "Classic opening" = "Begin van Classic";
 "Classic skill counters" = "Classic-vaardigheidstellers";
 "Classic tribe 1–5" = "Classic-stam 1–5";
@@ -585,7 +585,6 @@
 "Cleared the level using one skill type." = "Het level voltooid met slechts één type vaardigheid.";
 "Cleared the level without assigning a skill." = "Het level voltooid zonder een vaardigheid toe te wijzen.";
 "Cleared without assigning a skill." = "Voltooid zonder vaardigheden toe te wijzen.";
-"Clearer controls" = "Duidelijkere bediening";
 "Clears" = "Voltooide levels";
 "Click a lemming to assign the selected skill." = "Klik op een lemming om de gekozen vaardigheid toe te wijzen.";
 "Click or Return to practise" = "Klik of druk op Enter om te oefenen";
@@ -613,7 +612,6 @@
 "Colour depth" = "Kleurdiepte";
 "Combine: {0}" = "Combineren: {0}";
 "Come back to these" = "Bewaar deze voor later";
-"Command" = "Opdracht";
 "Command category" = "Opdrachtcategorie";
 "Command+Z: Step back" = "Command+Z: stap terug";
 "Commander of Co-ordination" = "Coördinatiecommandant";
@@ -684,6 +682,7 @@
 "Could not show the talisman: {0}" = "De talisman kon niet worden weergegeven: {0}";
 "Could not sync journey: {0}" = "Traject kon niet worden gesynchroniseerd: {0}";
 "Counters" = "Tellers";
+"Counting levels" = "Levels tellen";
 "Counting levels..." = "Levels tellen…";
 "Counts" = "Aantallen";
 "Create" = "Aanmaken";
@@ -770,11 +769,13 @@
 "Donate" = "Doneren";
 "Donate…" = "Doneren…";
 "Done" = "Gereed";
+"Done for tonight" = "Klaar voor vanavond";
 "Double-tap − / +" = "Tik tweemaal op − / +";
 "Down" = "Omlaag";
 "Down-left" = "Linksonder";
 "Down-right" = "Rechtsonder";
 "Download" = "Downloaden";
+"Download All" = "Alles downloaden";
 "Download game assets" = "Spelgegevens downloaden";
 "Download or remove optional soundtrack libraries." = "Download of verwijder optionele soundtrackbibliotheken.";
 "Download soundtracks" = "Soundtracks downloaden";
@@ -818,6 +819,8 @@
 "Earn the same play style on 5 distinct cleared levels." = "Verdien dezelfde speelstijl op 5 verschillende voltooide levels.";
 "Earned" = "Behaald";
 "Easy" = "Makkelijk";
+"Easy puzzles" = "Makkelijke puzzels";
+"Easy puzzles unavailable" = "Makkelijke puzzels niet beschikbaar";
 "Edit" = "Bewerken";
 "Edit player" = "Speler bewerken";
 "Edit: {0}" = "Bewerken: {0}";
@@ -853,7 +856,6 @@
 "Entrance IDs must be unique." = "Ingangs-ID's moeten uniek zijn.";
 "Entrance {0} is outside the simulation terrain." = "Ingang {0} ligt buiten het simulatieterrein.";
 "Epicurus valued freedom from pain and anxiety. Simple pleasures, friendship and moderation support a good life." = "Epicurus hechtte waarde aan vrijheid van pijn en onrust. Eenvoudige genoegens, vriendschap en gematigdheid dragen bij aan een goed leven.";
-"Esc  •  Save and return to the main menu     Space  •  Pause     F  •  Fast-forward\n{0}" = "Esc  •  Opslaan en terug naar het hoofdmenu     Spatie  •  Pauzeren     F  •  Doorspoelen\n{0}";
 "Escape / Q: Library" = "Escape / Q: bibliotheek";
 "Estimate" = "Schatting";
 "Estimate from resources and object structure; no validated solution." = "Schatting op basis van middelen en objectstructuur; geen gevalideerde oplossing.";
@@ -899,9 +901,6 @@
 "FAILED — press R" = "MISLUKT — druk op R";
 "FALLER" = "VALLER";
 "FAN" = "FAN";
-"FAN LEMMINGS  {0}/{1}" = "FANLEMMINGS  {0}/{1}";
-"FAN LEMMINGS  {0}/{1}  — COUNTING" = "FANLEMMINGS  {0}/{1}  — TELLEN";
-"FAN LEMMINGS  — NO PACKS" = "FANLEMMINGS  — GEEN PAKKETTEN";
 "FAN LEVELS" = "FANLEVELS";
 "FASTEST 100%" = "SNELSTE 100%";
 "FASTEST CLEAR" = "SNELSTE VOLTOOIING";
@@ -933,12 +932,11 @@
 "Fast speed" = "Hoge snelheid";
 "Fast-forward" = "Doorspoelen";
 "Faster" = "Sneller";
-"Faster. Shift+]." = "Sneller. Shift+].";
 "Fastest 100%" = "Snelste 100%";
 "Fastest clear" = "Snelste voltooiing";
-"Favour blockers for bombs" = "Geef blokkeerders voorrang bij bommen";
-"Favour lemmings still approaching" = "Lemmings die nog naderen voorrang geven";
 "Favour active skilled lemmings" = "Geef werkende lemmings voorrang";
+"Favour blockers for bombs" = "Blokkeerders voorrang geven voor bommen";
+"Favour lemmings still approaching" = "Naderende lemmingen voorrang geven";
 "Favourite" = "Favoriet";
 "Favourite not saved" = "Favoriet niet opgeslagen";
 "Favourites" = "Favorieten";
@@ -955,18 +953,16 @@
 "File" = "Bestand";
 "Filler" = "Vuller";
 "Find a better way" = "Vind een betere manier";
-"Find a command by key, action or category." = "Zoek een opdracht op toets, actie of categorie.";
-"Find a key or command, e.g. rewind, Shift, builder" = "Zoek een toets of opdracht, zoals terugspoelen, Shift of bouwer";
-"Find your way back" = "Vind je weg terug";
+"Find related controls together and return from a settings page without losing your place." = "Bij elkaar horende instellingen staan samen. Als je teruggaat, blijft je positie behouden.";
 "Finds the view reliable." = "Finds the view reliable.";
 "Finds this knowledge quietly sustaining." = "Finds this knowledge quietly sustaining.";
 "Finish a level to see each goal and your progress." = "Voltooi een level om alle doelen en je voortgang te zien.";
 "Finish one below a verified maximum." = "Voltooi het level met één lemming minder dan het geverifieerde maximum.";
 "Finish run" = "Poging afronden";
 "Finished {0} from {1}." = "{0} van {1} voltooid.";
+"First Shift" = "Eerste dienst";
 "First clear of this level. Rescued {0}; target {1}." = "Eerste voltooiing van dit level. Gered: {0}; doel: {1}.";
 "First names, separated by commas" = "Voornamen, gescheiden door komma’s";
-"Five-level openings" = "Five-level openings";
 "Fix records" = "Records herstellen";
 "Flame Thrower" = "Vlammenwerper";
 "Flashes" = "Lichtflitsen";
@@ -974,8 +970,6 @@
 "Floater" = "Parachutist";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival.";
 "Focus last assignment" = "Focus op laatste toewijzing";
-"Follow skill assignments automatically. Drag or scroll to use a free camera." = "Volg vaardigheidstoewijzingen automatisch. Sleep of scroll om de camera vrij te bewegen.";
-"Follow: on" = "Volgen: aan";
 "For many generations" = "Vele generaties lang";
 "For the plan is" = "Want het plan is";
 "Forget familiar names?" = "Bekende namen wissen?";
@@ -984,7 +978,6 @@
 "Frame {0} at byte {1} declares a size of zero." = "Frame {0} op byte {1} geeft een grootte van nul op.";
 "Frame {0} at byte {1} declares {2} bytes, but only {3} remain." = "Frame {0} op byte {1} geeft {2} bytes op, maar er zijn er nog maar {3}.";
 "Frame {0} holds chunk type {1}, which this reader does not handle." = "Frame {0} bevat chunktype {1}, dat deze lezer niet ondersteunt.";
-"Free view" = "Vrije weergave";
 "Friends remain broadly supportive." = "Friends remain broadly supportive.";
 "From L2 menu: practice / tribe map / introduction" = "Vanuit het L2-menu: oefenen / stammenkaart / introductie";
 "Full" = "Volledig";
@@ -1131,11 +1124,11 @@
 "Hold: ramp up; release: previous speed" = "Vasthouden: geleidelijk versnellen; loslaten: vorige snelheid";
 "Holiday 1993" = "Kerst 1993";
 "Holiday 1994" = "Kerst 1994";
+"Holiday Fun" = "Feestpret";
 "Holiday Lemmings" = "Holiday Lemmings";
 "Holiday Lemmings 1993" = "Holiday Lemmings 1993";
 "Holiday Lemmings 1994" = "Holiday Lemmings 1994";
 "Home and Play" = "Start en Spelen";
-"Home offers one next step. Play holds every game and collection." = "Start biedt één volgende stap. Spelen bevat alle spellen en collecties.";
 "Home {0}/{1}" = "Thuis {0}/{1}";
 "Hopper" = "Hopper";
 "Host" = "Host";
@@ -1167,7 +1160,6 @@
 "Import" = "Importeren";
 "Import Lemmings 2 data" = "Lemmings 2-gegevens importeren";
 "Import NeoLemmix data" = "NeoLemmix-gegevens importeren";
-"Import compatible levels or restore assets from your own collection." = "Importeer geschikte levels of herstel spelbestanden uit je eigen verzameling.";
 "Import files" = "Bestanden importeren";
 "Import owned games" = "Eigen spellen importeren";
 "Import the resource folder again." = "Importeer de map met spelbestanden opnieuw.";
@@ -1313,7 +1305,6 @@
 "John Stuart Mill was a utilitarian. He valued everyone's well-being and distinguished higher and lower pleasures." = "John Stuart Mill was een utilitarist. Hij hechtte waarde aan ieders welzijn en maakte onderscheid tussen hogere en lagere genoegens.";
 "Join" = "Meedoen";
 "Join the count?" = "Meedoen aan de telling?";
-"Joined stone controls bring skills, speed and transport together. A pulsing marker shows a selected lemming's walking direction." = "De aaneengesloten stenen knoppen groeperen vaardigheden, snelheid en afspeelbediening. Een pulserende markering toont de looprichting van de gekozen lemming.";
 "Journey" = "Traject";
 "Journey explored" = "Traject verkend";
 "Journey is unavailable" = "Traject niet beschikbaar";
@@ -1334,7 +1325,6 @@
 "Keep the pointer inside the game window, including paused screens and menus. Hold Option or switch apps to release it." = "Houd de aanwijzer in het spelvenster, ook op gepauzeerde schermen en in menu's. Houd Option ingedrukt of wissel van app om de aanwijzer vrij te geven.";
 "Keep the rhythm" = "Houd het ritme vast";
 "Keep trying" = "Blijf proberen";
-"Keep your journeys, Hot Seat games, hints, replays and HD effects." = "Behoud je trajecten, Hot Seat-spellen, hints, herhalingen en HD-effecten.";
 "Keeps a birthday candle ready." = "Keeps a birthday candle ready.";
 "Keeps a shopping list from happier times." = "Keeps a shopping list from happier times.";
 "Keeps a spare chair ready." = "Keeps a spare chair ready.";
@@ -1350,7 +1340,6 @@
 "Keyboard commands" = "Toetsenbordopdrachten";
 "Keyboard commands…" = "Toetsenbordopdrachten…";
 "Keyboard overlay. The level is paused. Escape closes the overlay." = "Toetsenbordoverlay. Het level is gepauzeerd. Escape sluit de overlay.";
-"Keys" = "Toetsen";
 "Knitted a scarf for someone taller." = "Knitted a scarf for someone taller.";
 "Knows when the bakery opens." = "Knows when the bakery opens.";
 "Knows whose it was." = "Knows whose it was.";
@@ -1666,7 +1655,6 @@
 "Modern Sound" = "Modern geluid";
 "Modern keyboard controls" = "Moderne toetsenbordbediening";
 "Modern open level format (.nxlv) and custom style pack support." = "Ondersteuning voor het open levelbestandstype (.nxlv) en aangepaste stijlmodellen.";
-"Modern shortcuts are off. Use number keys for skills; enable modern controls in Settings." = "Moderne sneltoetsen zijn uitgeschakeld. Gebruik cijfertoetsen voor vaardigheden of schakel moderne bediening in bij Instellingen.";
 "Modifier for extra actions" = "Hulptoets voor extra acties";
 "Monitor" = "Monitor";
 "Monochrome" = "Monochroom";
@@ -1698,13 +1686,10 @@
 "Music output interrupted. Previous track continues." = "Muziekuitvoer onderbroken. Het vorige nummer wordt voortgezet.";
 "Music paused" = "Muziek gepauzeerd";
 "Music style" = "Muziekstijl";
-"Music transitions and sound effects have been updated for busy play and moving between screens." = "Muziekovergangen en geluidseffecten zijn bijgewerkt voor drukke scènes en schermwisselingen.";
 "Music volume" = "Muziekvolume";
 "Music: beat only" = "Muziek: alleen beat";
 "Mute" = "Dempen";
 "N: End run / undo" = "N: poging beëindigen / ongedaan maken";
-"NEOLEMMIX  {0}/{1}" = "NEOLEMMIX  {0}/{1}";
-"NEOLEMMIX  — NO PACKS" = "NEOLEMMIX  — GEEN PAKKETTEN";
 "NES / Famicom NSF" = "NES / Famicom NSF";
 "NEW - {0}" = "NIEUW - {0}";
 "NEW AWARD" = "NIEUWE PRIJS";
@@ -1769,6 +1754,7 @@
 "Next new moves to the next new award. " = "Volgende nieuwe zetten tot de volgende nieuwe prijs. ";
 "Next new {0}/{1} >" = "Volgende nieuw {0}/{1} >";
 "Next page" = "Volgende pagina";
+"Next puzzle" = "Volgende puzzel";
 "Next rewards" = "Volgende beloningen";
 "Next skill" = "Volgende vaardigheid";
 "Next successful skill use. Control-Right." = "Volgende geslaagde vaardigheidstoewijzing. Control-Rechts.";
@@ -1806,6 +1792,8 @@
 "No matching levels" = "Geen overeenkomende levels";
 "No matching packs" = "Geen overeenkomende pakketten";
 "No names for new levels" = "Geen namen voor nieuwe levels";
+"No new easy puzzles" = "Geen nieuwe makkelijke puzzels";
+"No packs" = "Geen pakketten";
 "No recorded assignments" = "No recorded assignments";
 "No records" = "Geen records";
 "No records yet." = "Nog geen records.";
@@ -1846,7 +1834,6 @@
 "Nuke active." = "Nuke actief.";
 "Nuke; press again to undo" = "Alles opblazen; druk opnieuw om ongedaan te maken";
 "Nukes" = "Nukes";
-"Number keys select skills by position. Letter bindings follow the current level." = "Cijfertoetsen kiezen vaardigheden op positie. Lettertoetsen zijn afhankelijk van het huidige niveau.";
 "Number keys select skills.\nModern letter and focus shortcuts are off." = "Cijfertoetsen kiezen vaardigheden.\nModerne sneltoetsen voor letters en focus zijn uitgeschakeld.";
 "OCS / ECS 32-Color 3-Plane / 4-Plane" = "OCS / ECS 32 kleuren, 3 vlakken / 4 vlakken";
 "OF A GREAT DARKNESS SOON TO ENGULF US" = "VAN EEN GROTE DUISTERNIS DIE ONS BINNENKORT ZAL OVERSPOELEN";
@@ -1914,6 +1901,7 @@
 "Open Game Center from the game window to sign in." = "Open Game Center vanuit het spelvenster om in te loggen.";
 "Open Level File…" = "Niveaubestand openen…";
 "Open Replay Movie…" = "Replayfilm openen…";
+"Open Starter" = "Open de startcollectie";
 "Open in Stacked pose when idle" = "Bij inactiviteit openen in gestapelde stand";
 "Open this address on another device:" = "Open dit adres op een ander apparaat:";
 "Open this level with its original game data to watch the action replay." = "Open dit level met de oorspronkelijke gamegegevens om de actiereplay te bekijken.";
@@ -2024,6 +2012,7 @@
 "Paused." = "Gepauzeerd.";
 "Paused: {0}" = "Gepauzeerd: {0}";
 "Perfectly adequate" = "Volkomen toereikend";
+"Permit to Build" = "Bouwvergunning";
 "Personal best" = "Persoonlijk record";
 "Peter Singer argues for reducing suffering and using evidence to find where our resources can do the most good." = "Peter Singer pleit voor het verminderen van leed en het gebruiken van bewijs om te bepalen waar onze middelen het meeste goed doen.";
 "Phil Snape" = "Phil Snape";
@@ -2050,6 +2039,8 @@
 "Playable" = "Speelbaar";
 "Playback" = "Afspelen";
 "Playback behaviour" = "Afspeelgedrag";
+"Playback speed" = "Afspeelsnelheid";
+"Playback speed. Hold F to ramp speed. Hold Shift for a temporary boost." = "Afspeelsnelheid. Houd F ingedrukt om te versnellen. Houd Shift ingedrukt voor een tijdelijke versnelling.";
 "Played: {0}" = "Gespeeld: {0}";
 "Player" = "Speler";
 "Player Unlocked" = "Speler ontgrendeld";
@@ -2078,7 +2069,6 @@
 "Playlist unavailable" = "Afspeellijst niet beschikbaar";
 "Playlist {0}" = "Afspeellijst {0}";
 "Playlists" = "Afspeellijsten";
-"Playlists  {0}" = "Afspeellijsten  {0}";
 "Playlists changed in another app. Close and reopen this app." = "Afspeellijsten zijn gewijzigd in een andere app. Sluit deze app en open haar opnieuw.";
 "Playlists need a different app version. Existing files were preserved." = "Voor afspeellijsten is een andere appversie nodig. Bestaande bestanden zijn behouden.";
 "Playlists unavailable" = "Afspeellijsten niet beschikbaar";
@@ -2298,6 +2288,7 @@
 "Respect Mute Setting" = "Stille modus volgen";
 "Restart" = "Opnieuw starten";
 "Restart level?" = "Level opnieuw starten?";
+"Restart replay" = "Herhaling opnieuw starten";
 "Restore" = "Herstellen";
 "Restore TV saves?" = "Tv-opslagbestanden herstellen?";
 "Restore assets" = "Spelbestanden herstellen";
@@ -2312,7 +2303,9 @@
 "Resume journey" = "Traject hervatten";
 "Resume journey ({0}/{1})" = "Traject hervatten ({0}/{1})";
 "Resume journey - {0}" = "Resume journey - {0}";
+"Resume level" = "Level hervatten";
 "Resume level - {0}" = "Level hervatten - {0}";
+"Resume route" = "Route hervatten";
 "Resume run" = "Spel hervatten";
 "Resume saved run?" = "Opgeslagen spel hervatten?";
 "Resume session" = "Sessie hervatten";
@@ -2358,8 +2351,6 @@
 "Rewards earned ({0}) >" = "Verdiende beloningen ({0}) >";
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "Beloningen verdiend door {0}. {1} {2}. Pagina {3} van {4}. Escape keert terug naar het resultaat.";
 "Rewind" = "Terugspoelen";
-"Rewind and busy scenes" = "Terugspoelen en drukke scènes";
-"Rewind one second." = "Eén seconde terugspoelen.";
 "Rewind one tick" = "Eén tick terugspoelen";
 "Rewind the current run" = "Huidige poging terugspoelen";
 "Rewinds" = "Terugspoelingen";
@@ -2380,6 +2371,7 @@
 "Run details" = "Rundetails";
 "Run in progress" = "Poging bezig";
 "Run not discarded" = "Poging niet verworpen";
+"Run not saved" = "Poging niet opgeslagen";
 "Run not started" = "Poging niet gestart";
 "Run paused" = "Poging gepauzeerd";
 "Run recovery save failed: {0}" = "Herstelopslag van de poging mislukt: {0}";
@@ -2438,7 +2430,6 @@
 "STACK" = "STAPELEN";
 "STACKER" = "STAPELAAR";
 "START" = "STARTEN";
-"STEP" = "STAP";
 "STEP BACK" = "STAP TERUG";
 "STEP FORWARD" = "STAP VOORUIT";
 "STEVE HAMMOND" = "STEVE HAMMOND";
@@ -2452,7 +2443,6 @@
 "SWIM" = "ZWEMMEN";
 "SWIMMER" = "ZWEMMER";
 "Same iCloud account: automatic" = "Zelfde iCloud-account: automatisch";
-"Same track" = "Zelfde nummer";
 "Sample Bank" = "Samplebank";
 "Sand Pourer" = "Zandgieter";
 "Save" = "Opslaan";
@@ -2481,7 +2471,6 @@
 "Saved attempt identities conflict." = "De identiteiten van opgeslagen pogingen conflicteren.";
 "Saved data could not be opened" = "Opgeslagen gegevens konden niet worden geopend";
 "Saved extra-skill uses conflict." = "Saved extra-skill uses conflict.";
-"Saved level sequences" = "Opgeslagen levelreeksen";
 "Saved list · Offline" = "Saved list · Offline";
 "Saved on this device" = "Op dit apparaat opgeslagen";
 "Saved result identities conflict." = "De identiteiten van opgeslagen resultaten conflicteren.";
@@ -2499,6 +2488,7 @@
 "Scores shared. Some replays remain local." = "Scores gedeeld. Sommige replays blijven lokaal.";
 "Screen" = "Scherm";
 "Scroll up / down" = "Omhoog / omlaag scrollen";
+"Scroll wheel zoom" = "Zoomen met het muiswiel";
 "Scrub backward" = "Terugspoelen";
 "Scrub forward after rewind" = "Vooruitspoelen na terugspoelen";
 "Search" = "Zoeken";
@@ -2605,7 +2595,6 @@
 "Slider" = "Glijder";
 "Slot {0}" = "Opslag {0}";
 "Slower" = "Langzamer";
-"Slower. Shift+[." = "Langzamer. Shift+[.";
 "Small Budget, Big Heart" = "Klein budget, groot hart";
 "Smooth Progression" = "Vloeiende voortgang";
 "Solo starts" = "Solostarts";
@@ -2628,6 +2617,7 @@
 "Soundtrack download progress" = "Voortgang soundtrackdownload";
 "Soundtrack folder" = "Map met soundtracks";
 "Soundtrack libraries" = "Soundtrackbibliotheken";
+"Soundtrack variants follow the route as you play." = "De soundtrackvarianten volgen je route tijdens het spelen.";
 "Soundtrack: {0}" = "Soundtrack: {0}";
 "Soundtracks" = "Soundtracks";
 "Source" = "Bron";
@@ -2643,10 +2633,9 @@
 "Spearer" = "Speerwerper";
 "Spectrum 8-Color / CPC Mode 0 16-Color" = "Spectrum 8 kleuren / CPC Mode 0 16 kleuren";
 "Speed" = "Snelheid";
-"Speed +" = "Snelheid +";
-"Speed -" = "Snelheid -";
 "Speed 1x" = "Snelheid 1×";
 "Speed and rewind" = "Snelheid en terugspoelen";
+"Speed {0}" = "Snelheid {0}";
 "Speed {0}X" = "Snelheid {0}×";
 "Speed {0}x" = "Snelheid {0}×";
 "Spend one Level Skip in the journey menu to move past a level." = "Spend one Level Skip in the journey menu to move past a level.";
@@ -2664,7 +2653,7 @@
 "Start new Hot Seat" = "Nieuwe Hot Seat starten";
 "Start new records" = "Nieuwe records starten";
 "Start nuke" = "Nuke starten";
-"Start or resume your Journey from Home. Earlier saved Hot Seats remain available, and level previews open the selected level." = "Start of hervat je traject vanaf het beginscherm. Eerder opgeslagen Hot Seat-spellen blijven beschikbaar en het voorbeeld opent het gekozen level.";
+"Start or resume from Home. Play groups games, saved routes and collections." = "Begin of ga verder vanaf het startscherm. Spelen bundelt spellen, opgeslagen routes en collecties.";
 "Start practice" = "Oefening starten";
 "Start session" = "Sessie starten";
 "Start shuffle" = "Willekeurig afspelen starten";
@@ -2672,6 +2661,8 @@
 "Start with these players. Your current Hot Seat will stay saved." = "Start met deze spelers. Je huidige Hot Seat blijft opgeslagen.";
 "Start {0}" = "Start {0}";
 "Started: {0}" = "Gestart: {0}";
+"Starter collection" = "Startcollectie";
+"Starter collections" = "Startcollecties";
 "Starting" = "Bezig met starten";
 "Starting transfer" = "Overdracht starten";
 "Static home screen" = "Statisch startscherm";
@@ -2758,6 +2749,7 @@
 "Tailored compact handheld level maps and chiptune audio." = "Aangepaste compacte levelkaarten voor handhelds en chiptune-audio.";
 "Take Most Saved from another local player by rescuing more." = "Behaal Meest gered van een andere lokale speler door meer lemmings te redden.";
 "Take Most Saved, Least Skills and Clean Rescue from rivals in one clear." = "Behaal Meest gered, Minste vaardigheden en Schone redding van rivalen in één voltooiing.";
+"Take a break" = "Even pauzeren";
 "Take a breather" = "Neem even pauze";
 "Take your time" = "Neem de tijd";
 "Takes this seriously." = "Takes this seriously.";
@@ -2850,6 +2842,7 @@
 "The Prophesied PC Games Programmers" = "De voorspelde pc-gameprogrammeurs";
 "The Pyrrhic Victor" = "De Pyrrusoverwinnaar";
 "The Stomper terrain mask is required." = "Het terreinmasker voor Stamper is vereist.";
+"The Tame Shift" = "De rustige dienst";
 "The Tribes" = "The Tribes";
 "The Tribes - {0}" = "The Tribes - {0}";
 "The Tribes opening" = "Begin van The Tribes";
@@ -3145,7 +3138,6 @@
 "This tool has no uses left." = "Dit gereedschap kan niet meer worden gebruikt.";
 "This worldwide board is not available yet." = "Deze wereldwijde ranglijst is nog niet beschikbaar.";
 "Thomas Hobbes saw peace and security as essential. Shared rules and authority protect people from conflict." = "Thomas Hobbes zag vrede en veiligheid als essentieel. Gedeelde regels en gezag beschermen mensen tegen conflicten.";
-"Three starter puzzles, pixel lettering and Lix characters." = "Drie startpuzzels, pixelletters en Lix-figuren.";
 "Three-finger tap on the playfield: change graphics" = "Three-finger tap on the playfield: change graphics";
 "Three-star levels" = "Levels met drie sterren";
 "Three-star levels {0} > {1}" = "Levels met drie sterren {0} > {1}";
@@ -3160,9 +3152,10 @@
 "Time remaining" = "Resterende tijd";
 "Time {0}:{1}" = "Tijd {0}:{1}";
 "Timing probes: {0}. Untested alternatives remain unknown." = "Timingmetingen: {0}. Niet-geteste alternatieven blijven onbekend.";
+"Tiny journey" = "Kleine reis";
+"Tiny journeys" = "Kleine reizen";
 "To download these assets, you must hold a valid licence for the original game “Lemmings” on at least one platform. By selecting “{0}”, you confirm that you hold that licence." = "Om deze bestanden te downloaden moet je een geldige licentie hebben voor het oorspronkelijke spel “Lemmings” op ten minste één platform. Door “{0}” te kiezen bevestig je dat je die licentie hebt.";
 "Toggle enhanced artwork" = "Uitgebreide illustraties wisselen";
-"Toggle fast forward. Hold F to ramp speed. Hold Shift for a temporary boost." = "Doorspoelen in- of uitschakelen. Houd F ingedrukt om geleidelijk te versnellen. Houd Shift ingedrukt voor een tijdelijke boost.";
 "Toggle fast-forward" = "Doorspoelen in-/uitschakelen";
 "Toggle minimum or maximum release rate" = "Minimale of maximale uitstroomsnelheid in-/uitschakelen";
 "Toggle music" = "Muziek wisselen";
@@ -3176,10 +3169,6 @@
 "Too many linked libraries." = "Te veel gekoppelde bibliotheken.";
 "Took the scenic route home." = "Took the scenic route home.";
 "Trace a path from the entrance to the exit. Check the landing places before changing the terrain." = "Volg een route van ingang naar uitgang. Controleer de landingsplekken voordat je het terrein aanpast.";
-"Track last assignment. Backslash." = "Laatste toewijzing volgen. Backslash.";
-"Track next unassigned lemming. ]." = "Volgende lemming zonder opdracht volgen. ].";
-"Track previous unassigned lemming. [." = "Vorige lemming zonder opdracht volgen. [.";
-"Tracking" = "Volgen";
 "Trailing L3 font data." = "Overige gegevens achter het L3-lettertype.";
 "Trailing L3 sprite commands." = "Overige L3-spriteopdrachten.";
 "Transfer address QR code" = "QR-code voor het overdrachtsadres";
@@ -3202,6 +3191,8 @@
 "Try these skills!" = "Probeer deze vaardigheden!";
 "Tube strength" = "Buiseffectsterkte";
 "Turn off" = "Uitschakelen";
+"Turn off auto-follow" = "Automatisch volgen uitzetten";
+"Turn on auto-follow" = "Automatisch volgen aanzetten";
 "Turn: {0}" = "Beurt: {0}";
 "Turning while swimming needs two uses of Swimmer." = "Om tijdens het zwemmen om te keren, heb je Zwemmer nog twee keer nodig.";
 "Turns: {0}" = "Beurten: {0}";
@@ -3221,7 +3212,6 @@
 "Uh oh. That was a feeble effort." = "O jee. Dat was een magere poging.";
 "Ultimate Lemmings" = "Ultimate Lemmings";
 "Ultimate Lemmings — {0}" = "Ultimate Lemmings — {0}";
-"Ultimate Lemmix" = "Ultimate Lemmix";
 "UltimateLemmings/0.1 (fan-pack updates; sequential requests)" = "UltimateLemmings/0.1 (fanpakketupdates; opeenvolgende verzoeken)";
 "Umbrella" = "Paraplu";
 "Unable to continue" = "Kan niet doorgaan";
@@ -3314,6 +3304,7 @@
 "Version history unavailable." = "Version history unavailable.";
 "Version {0} - Build {1}" = "Versie {0} - Build {1}";
 "Version {0} {1}" = "Versie {0} {1}";
+"Versions of Level Music" = "Versies van de levelmuziek";
 "Very Hard" = "Zeer moeilijk";
 "View" = "Weergave";
 "View / Options" = "View / Options";
@@ -3361,7 +3352,6 @@
 "What's new in {0}" = "Wat is er nieuw in {0}";
 "When lemmings overlap, favour an eligible lemming still approaching rather than one that has turned away." = "Als lemmings elkaar overlappen, geef dan voorrang aan een geschikte lemming die nog nadert in plaats van een die is omgekeerd.";
 "When the Tribes settled in these lands" = "Toen de stammen zich in deze landen vestigden";
-"Where" = "Waar";
 "While holding, drag a second finger to pan. Lift the first finger to assign." = "Sleep tijdens het vasthouden met een tweede vinger om het beeld te verplaatsen. Til de eerste vinger op om toe te wijzen.";
 "Who did some graphic stuff." = "Die wat grafisch werk deed.";
 "Who saved us once before" = "Die ons eerder heeft gered";
@@ -3399,6 +3389,7 @@
 "Your first rescue starts the story." = "Je eerste redding begint het verhaal.";
 "Your game" = "Jouw spel";
 "Your initials, scores and replays can appear on public leaderboards." = "Je initialen, scores en herhalingen kunnen in openbare ranglijsten verschijnen.";
+"Your playlists" = "Je speellijsten";
 "Your rank: #{0} of {1} - {2}" = "Je rang: #{0} van {1} - {2}";
 "Your rescue story" = "Jouw reddingsverhaal";
 "Your rescues add to the worldwide total." = "Je reddingen tellen mee voor het wereldtotaal.";
@@ -3408,14 +3399,12 @@
 "Zero avoidable losses" = "Geen vermijdbare verliezen";
 "Zone IDs must be unique." = "Zone-ID's moeten uniek zijn.";
 "Zoom" = "Zoomen";
-"Zoom 1×" = "Zoom 1×";
 "Zoom In" = "Inzoomen";
 "Zoom Out" = "Uitzoomen";
 "Zoom active" = "Zoom actief";
 "Zoom off" = "Zoom uit";
 "Zoom on / off at cursor" = "Zoom op cursor in-/uitschakelen";
 "Zoom {0}×" = "Zoom {0}×";
-"Zoom. Z: 2×. Shift+Z: 4×. Click to cycle." = "Zoom. Z: 2×. Shift+Z: 4×. Klik om te wisselen.";
 "[ / ]  Focus unassigned lemmings\n\\      Focus last assignment\nReturn Repeat last skill" = "[ / ]  Focus op lemmings zonder opdracht\n\\      Focus op laatste toewijzing\nReturn Laatste vaardigheid herhalen";
 "[ / ]: Unassigned lemming" = "[ / ]: lemming zonder opdracht";
 "[MobileHUD] mode={0} bounds={1} safeInsets={2} controls={3} reserved={4}" = "[MobileHUD] mode={0} bounds={1} safeInsets={2} controls={3} reserved={4}";
@@ -3457,7 +3446,7 @@
 "literal PackBits run exceeds the section" = "letterlijke PackBits-reeks overschrijdt de sectie";
 "little one" = "kleintje";
 "local header of {0}" = "lokale header van {0}";
-"macOS 12.3 or later, on Apple silicon and Intel. Classic and The Tribes are Complete. Chronicles and NeoLemmix remain Beta." = "macOS 12.3 of hoger, op Apple silicon en Intel. Classic en The Tribes zijn compleet. Chronicles en NeoLemmix zijn nog in bèta.";
+"macOS 12.3 or later on Apple silicon and Intel." = "macOS 12.3 of nieuwer op Apple silicon en Intel.";
 "missing completion frame" = "voltooiingsframe ontbreekt";
 "missing level ID or version" = "level-ID of -versie ontbreekt";
 "missing strip end marker" = "eindmarkering van de strook ontbreekt";
@@ -3593,6 +3582,7 @@
 "{0}. Select the play style for an explanation. Escape returns." = "{0}. Kies de speelstijl voor een uitleg. Escape gaat terug.";
 "{0}. Show update and release notes" = "{0}. Toon update en uitgaveopmerkingen";
 "{0}. {1} level {2}. {3} saved, {4} in reserve, {5} seconds. {6}. Selected {7}. {8} {9}. Space pauses. F changes speed. Z or scroll up zooms. Scroll down switches Zoom off. Shift-Z superzooms. {10} Escape returns to the main menu. Double-click End Run to finish." = "{0}. {1} level {2}. {3} gered, {4} in reserve, {5} seconden. {6}. Geselecteerd: {7}. {8} {9}. Spatie pauzeert. F wijzigt de snelheid. Z of omhoog scrollen zoomt in. Omlaag scrollen schakelt Zoom uit. Shift-Z zoomt extra in. {10} Escape gaat terug naar het hoofdmenu. Dubbelklik op Poging beëindigen om af te sluiten.";
+"{0}. {1} level {2}. {3} saved, {4} in reserve, {5} seconds. {6}. Selected {7}. {8} {9}. Space pauses. F changes speed. Z switches Zoom on or off. Shift-Z superzooms. {10} Escape returns to the main menu. Double-click End Run to finish." = "{0}. {1}, level {2}. {3} gered, {4} in reserve, {5} seconden. {6}. Geselecteerd: {7}. {8} {9}. Spatie pauzeert. F wijzigt de snelheid. Z schakelt zoom in of uit. Shift-Z schakelt superzoom in. {10} Esc gaat terug naar het hoofdmenu. Dubbelklik op Poging beëindigen om af te sluiten.";
 "{0}. {1}. Rewinds: {2}. W switches the rewind filter. {3} local records. Escape returns. A opens achievements. D opens run details." = "{0}. {1}. Terugspoelingen: {2}. W wisselt het terugspoelfilter. {3} lokale records. Escape gaat terug. A opent prestaties. D opent pogingdetails.";
 "{0}. {1}. {2}. {3} rescued, {4} required. {5}." = "{0}. {1}. {2}. {3} gered, {4} vereist. {5}.";
 "{0}/3 this run   -   {1}/3 personal best" = "{0}/3 deze poging   -   {1}/3 persoonlijk record";
@@ -3605,3 +3595,66 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0}H {1}M";
 "{0}{1} more to rescue for three stars." = "Nog {0}{1} redden voor drie sterren.";
+
+"Buy a coffee · {0}" = "Koop een koffie · {0}";
+"Contacting the App Store…" = "Verbinden met de App Store…";
+"Get a new menu postcard each month. The subscription renews until you cancel." = "Ontvang elke maand een nieuwe ansichtkaart in het menu. Het abonnement wordt verlengd tot je het opzegt.";
+"Manage subscription" = "Abonnement beheren";
+"Monthly postcard" = "Ansichtkaart van de maand";
+"Neutral and zombie lemmings cannot take skills." = "Neutrale lemmings en zombielemmings kunnen geen vaardigheden krijgen.";
+"Postcard · {0}" = "Ansichtkaart · {0}";
+"Restore purchases" = "Aankopen herstellen";
+"Select a skill first." = "Kies eerst een vaardigheid.";
+"Subscribe · {0} per month" = "Abonneren · {0} per maand";
+"Support" = "Steunen";
+"Support purchases are available on iPhone and iPad." = "Steunaankopen zijn beschikbaar op iPhone en iPad.";
+"Support purchases are unavailable in the App Store." = "Steunaankopen zijn niet beschikbaar in de App Store.";
+"Supporter mug" = "Steunmok";
+"Terms of Use" = "Gebruiksvoorwaarden";
+"Thank you for the coffee." = "Bedankt voor de koffie.";
+"The App Store could not open your subscriptions." = "De App Store kon je abonnementen niet openen.";
+"The App Store could not restore purchases." = "De App Store kon de aankopen niet herstellen.";
+"The App Store could not verify this purchase." = "De App Store kon deze aankoop niet verifiëren.";
+"The level has ended." = "Het level is afgelopen.";
+"The nuke is active." = "De ontploffing is begonnen.";
+"The purchase could not be completed." = "De aankoop kon niet worden voltooid.";
+"The purchase is waiting for approval." = "De aankoop wacht op goedkeuring.";
+"There are no support purchases to restore." = "Er zijn geen steunaankopen om te herstellen.";
+"There is not enough room above this lemming." = "Er is te weinig ruimte boven deze lemming.";
+"This lemming is already using a climbing tool." = "Deze lemming gebruikt al een klimhulpmiddel.";
+"This lemming is bashing." = "Deze lemming graaft horizontaal.";
+"This lemming is blocking." = "Deze lemming blokkeert de weg.";
+"This lemming is building." = "Deze lemming is aan het bouwen.";
+"This lemming is caught in a trap." = "Deze lemming zit in een val.";
+"This lemming is climbing." = "Deze lemming is aan het klimmen.";
+"This lemming is digging." = "Deze lemming graaft omlaag.";
+"This lemming is drowning." = "Deze lemming verdrinkt.";
+"This lemming is exiting." = "Deze lemming gaat door de uitgang.";
+"This lemming is mining." = "Deze lemming graaft schuin omlaag.";
+"This lemming is swimming." = "Deze lemming is aan het zwemmen.";
+"This lemming is teleporting." = "Deze lemming teleporteert.";
+"This skill cannot start while the lemming is walking." = "Deze vaardigheid kan niet starten terwijl de lemming loopt.";
+"This skill needs water." = "Deze vaardigheid heeft water nodig.";
+"This tool works automatically." = "Dit hulpmiddel werkt automatisch.";
+"Wait for the current skill effects to finish." = "Wacht tot de actieve effecten zijn afgelopen.";
+"Wait for this lemming to finish its current action." = "Wacht tot deze lemming klaar is met zijn actie.";
+"Browse games" = "Spellen bekijken";
+"Quick play" = "Snel spelen";
+"Restore a save" = "Herstel een opslag";
+"Welcome" = "Welkom";
+"Save and leave" = "Opslaan en verlaten";
+"Back up TV saves" = "Maak een back-up van TV-opslag";
+"Restore TV backup" = "TV-back-up herstellen";
+"TV backup" = "Back-up voor TV";
+"TV saves" = "TV-opslag";
+"A TV backup includes compatible mid-level saves." = "Een TV-back-up bevat compatibele opslagpunten midden in een level.";
+"Restores the saves in this backup and keeps a copy of the current saves." = "Herstelt de opgeslagen spellen uit deze back-up en bewaart een kopie van de huidige opslag.";
+"Leave (next: {0})" = "Verlaten (hierna: {0})";
+"Next player" = "Volgende speler";
+"Menu text size" = "Menutekstgrootte";
+"Select a skill from the skill panel." = "Kies een vaardigheid op het paneel.";
+"Aim at a lemming and press {0} to assign." = "Richt op een lemming en druk op {0} om de vaardigheid toe te wijzen.";
+"Resume {0}" = "Hervat {0}";
+"Resume {0} - {1}" = "Hervat {0} - {1}";
+"Hint" = "Aanwijzing";
+"Routes" = "Routes spelen";

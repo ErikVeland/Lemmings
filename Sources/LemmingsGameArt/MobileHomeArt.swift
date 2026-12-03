@@ -37,16 +37,22 @@ public enum MobileHomeArt {
     /// Games, saved routes and collections live on Play.
     public static func page(continueAction: GameFrontEnd.Action?, hotSeatTurn: String? = nil,
                             initials: String, nextPlayerIndex: Int? = nil,
-                            subtitle: String = "") -> GameFrontEnd.Page {
+                            subtitle: String = "", television: Bool = false,
+                            quickPlayAvailable: Bool = true) -> GameFrontEnd.Page {
         var rows: [GameFrontEnd.Action] = []
         if var action = continueAction {
             action.title = lineBreakProgress(action.title)
             action.titleRuns = GameSemanticText.resume(action.title)
             rows.append(action)
         }
-        rows += [.init("hotSeat", hotSeatTurn.map { L10n.text("Hot Seat: \($0)") } ?? L10n.text("Hot Seat")),
-                 .init("play", L10n.text("Play")),
-                 .init("profile", L10n.text("Profile")),
+        let hotSeat = GameFrontEnd.Action("hotSeat", hotSeatTurn.map { L10n.text("Hot Seat: \($0)") } ?? L10n.text("Hot Seat"))
+        if television {
+            rows += [.init("play", L10n.text("Browse games")),
+                     .init("shortGames", L10n.text("Quick play"), enabled: quickPlayAvailable), hotSeat]
+        } else {
+            rows += [hotSeat, .init("play", L10n.text("Play"))]
+        }
+        rows += [.init("profile", L10n.text("Profile")),
                  .init("worldwide", L10n.text("Community"))]
         let primaryID = continueAction.flatMap { $0.enabled ? $0.id : nil } ?? "play"
         if let primary = rows.firstIndex(where: { $0.id == primaryID && $0.enabled }) {
@@ -75,7 +81,7 @@ public enum MobileHomeArt {
     /// Play holds every way into a level: the Journey, other saved routes, the games and collections.
     public static func playPage(journey: GameFrontEnd.Action?, resume: [GameFrontEnd.Action] = [],
                                 families: [GameFrontEnd.Action], collectionsAvailable: Bool = true,
-                                subtitle: String = "") -> GameFrontEnd.Page {
+                                subtitle: String = "", television: Bool = false) -> GameFrontEnd.Page {
         let continuations = [journey].compactMap { $0 } + resume
         var rows = continuations + families
         for index in rows.indices {
@@ -84,8 +90,10 @@ public enum MobileHomeArt {
                 : rows[index].gameLogo == nil ? GameSemanticText.title(rows[index].title) : [.init(rows[index].title, .blue)]
             rows[index].primary = false
         }
-        if let primary = rows.firstIndex(where: \.enabled) { rows[primary].primary = true }
-        var page = GameFrontEnd.Page(title: L10n.text("Play"), subtitle: subtitle, rows: rows,
+        let primary = (television ? rows.indices.dropFirst(continuations.count).first { rows[$0].enabled } : nil)
+            ?? rows.firstIndex(where: \.enabled)
+        if let primary { rows[primary].primary = true }
+        var page = GameFrontEnd.Page(title: television ? L10n.text("Browse games") : L10n.text("Play"), subtitle: subtitle, rows: rows,
             footer: [.init("playBack", L10n.text("Back"), backNavigation: true),
                      .init("collections", L10n.text("Collections"), enabled: collectionsAvailable)])
         page.gameLibrary = true

@@ -443,8 +443,8 @@ public struct DioramaYarnMotion: Sendable {
         napeLock.velocity += velocity * [-0.76, 0.61]
     }
 
-    public mutating func advance(_ elapsed: Float, pitch: Float, side: Float = 0) {
-        var remaining = min(0.1, max(0, elapsed))
+    public mutating func advance(_ elapsed: Float, pitch: Float, side: Float = 0, response: Float = 1) {
+        var remaining = min(0.1, max(0, elapsed * response))
         while remaining > 0 {
             let step = min(1 / 120, remaining)
             crestLock.advance(step, goal: [pitch, side], stiffness: 229, damping: 8.2)

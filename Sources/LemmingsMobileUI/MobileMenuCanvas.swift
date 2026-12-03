@@ -14,13 +14,39 @@ import LemmingsAppCore
     }
 }
 
+#if os(tvOS)
+@MainActor private final class MobileMenuReadingStop: UIView {
+    private let marker = CALayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        marker.backgroundColor = GameStoneArt.focusEdge
+        marker.isHidden = true
+        layer.addSublayer(marker)
+    }
+
+    required init?(coder: NSCoder) { nil }
+    override var canBecomeFocused: Bool { !isHidden && !bounds.isEmpty }
+
+    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        marker.isHidden = !isFocused
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        marker.frame = CGRect(x: 0, y: 2, width: 3, height: max(0, bounds.height - 4))
+    }
+}
+#endif
+
 /// The artwork and UIKit targets share one layout, including disabled controls.
 @MainActor final class MobileMenuCanvas: UIView {
     var page = GameFrontEnd.Page(title: L10n.text("Lemmings")) {
         didSet {
             guard oldValue != page else { return }
             pendingReflowAnchor = nil
-            if oldValue.title != page.title { focusedID = nil; televisionPageIndex = 0 }
+            if oldValue.title != page.title { focusedID = nil }
             globalNavigation?.showsBack = page.backAction != nil
             globalNavigation?.backTitle = page.backAction?.title ?? L10n.text("Back")
             rebuild()
@@ -29,11 +55,13 @@ import LemmingsAppCore
     var playerName: String? { didSet { if oldValue != playerName { rebuild() } } }
     var playerRole = MobileTurnArt.Role.current { didSet { if oldValue != playerRole { rebuild() } } }
     var sessionName: String? { didSet { if oldValue != sessionName { rebuild() } } }
-    private var televisionPageIndex = 0
     private var measuredViewport = CGSize.zero
     private var pendingReflowAnchor: (id: String, offset: CGFloat)?
-    private var televisionViewport = CGSize.zero
+    #if os(tvOS)
+    private var readingStops: [MobileMenuReadingStop] = []
+    private var readingFrames: [CGRect] = []
     private var televisionScaleCache: (page: GameFrontEnd.Page, width: CGFloat, height: CGFloat, preferred: CGFloat, scale: CGFloat)?
+    #endif
     private var displayedPage: GameFrontEnd.Page {
         var result = page.home && boxesHome ? page
             : MobileTurnArt.page(page, playerName: playerName, role: playerRole, sessionName: sessionName)
@@ -49,11 +77,6 @@ import LemmingsAppCore
         }
         #if os(tvOS)
         if result.home { result = TVMenuPresentation.homePage(result) }
-        if result.televisionGrid, televisionViewport.width > 0 {
-            let scale = interfaceScale(width: televisionViewport.width, viewportHeight: televisionViewport.height)
-            result = TVMenuPresentation.settingsPage(result, index: televisionPageIndex,
-                width: televisionViewport.width / scale, height: televisionViewport.height / scale)
-        }
         #endif
         return result
     }
@@ -158,6 +181,7 @@ import LemmingsAppCore
         button.accessibilityIdentifier = "menu.preview.play"
         button.onAccessibilityFocus = { [weak self] in self?.focusMenuButton($0) }
         #if os(tvOS)
+        button.drawsFocus = false
         button.onSelectBegan = { [weak self] in self?.tvActivation.observeSelectBegan() }
         #endif
         button.addAction(UIAction { [weak self] _ in
@@ -258,12 +282,61 @@ import LemmingsAppCore
         if settingsTabs?.actions.contains(where: { $0.id == focusedID }) == true, let settingsTabs { return [settingsTabs] }
         if listTools?.isHidden == false, listTools?.actions.contains(where: { $0.id == focusedID }) == true, let listTools { return [listTools] }
         let preferred = targets.first { $0.isEnabled && $0.accessibilityIdentifier == "menu." + (focusedID ?? "") }
-        return preferred.map { [$0] } ?? Array(targets.filter(\.isEnabled).prefix(1))
+        if let stop = readingStops.first(where: { $0.accessibilityIdentifier == focusedID }) { return [stop] }
+        if let preferred, !shouldStartWithReading(preferred) { return [preferred] }
+        if let first = readingStops.first, preferred != nil || targets.first(where: \.isEnabled) == nil { return [first] }
+        if let first = targets.first(where: \.isEnabled) { return [first] }
+        if !previewButton.isHidden && previewButton.isEnabled { return [previewButton] }
+        if let globalNavigation, !globalNavigation.actions.isEmpty { return [globalNavigation] }
+        return []
     }
 
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
-        if let button = context.nextFocusedView as? UIButton { focusMenuButton(button) }
+        let command = (context.nextFocusedView as? UIButton).flatMap {
+            targets.contains($0) || $0 === previewButton ? $0 : nil
+        }
+        MobileTVFocusReflection.update(in: self, target: command, context: context, coordinator: coordinator)
+        if let button = command {
+            focusMenuButton(button)
+        } else if let stop = context.nextFocusedView as? MobileMenuReadingStop, readingStops.contains(stop) {
+            focusedID = stop.accessibilityIdentifier
+            highlighted = nil
+            // Keep the adjacent passage visible so a directional step can find it.
+            coordinator.addCoordinatedAnimations({ [weak self, weak stop] in
+                guard let self, let stop else { return }
+                self.revealContent(stop.frame.insetBy(dx: 0, dy: -self.measuredViewport.height / 9))
+            }, completion: nil)
+            setNeedsDisplay()
+        } else {
+            highlighted = nil
+            setNeedsDisplay()
+        }
+    }
+
+    private func shouldStartWithReading(_ button: UIButton) -> Bool {
+        guard let first = readingStops.first, let scroll = superview as? UIScrollView else { return false }
+        return scroll.contentOffset.y <= 1 && first.frame.minY < button.frame.minY
+            && button.frame.maxY > scroll.bounds.height
+    }
+
+    private func layoutReadingStops(_ layout: GameFrontEnd.Layout, viewport: CGSize, scale: CGFloat) {
+        let footer = page.pause == nil ? [] : layout.targets.filter { target in page.footer.contains { $0.id == target.action.id } }
+        let pinnedHeight = (footer.last?.frame.maxY ?? 0) - (footer.first?.frame.minY ?? 0) + (footer.isEmpty ? 0 : 16)
+        let frames = TVMenuPresentation.readingStops(in: layout, viewportHeight: viewport.height / scale, pinnedHeight: pinnedHeight)
+            .map { $0.applying(CGAffineTransform(scaleX: scale, y: scale)).insetBy(dx: -8, dy: 0) }
+        guard frames != readingFrames else { return }
+        readingFrames = frames
+        while readingStops.count > frames.count { readingStops.removeLast().removeFromSuperview() }
+        for (index, frame) in frames.enumerated() {
+            if index == readingStops.count {
+                let stop = MobileMenuReadingStop()
+                stop.accessibilityIdentifier = "reading.\(index)"
+                addSubview(stop)
+                readingStops.append(stop)
+            }
+            readingStops[index].frame = frame
+        }
     }
     #endif
 
@@ -271,24 +344,17 @@ import LemmingsAppCore
         let setting = MobileSettings.current(from: .standard).classic.interfaceSize
         let height = viewportHeight ?? (measuredViewport.height > 0 ? measuredViewport.height
             : (superview as? UIScrollView)?.bounds.height ?? bounds.height)
+        #if os(iOS)
         if fitsSupportPage {
-            #if os(tvOS)
-            let preferred = MobileSettingsArt.interfaceScale(setting, width: width, television: true)
-            #else
             let preferred = MobileSettingsArt.interfaceScale(setting, width: width)
-            #endif
             let source = MobileTurnArt.page(page, playerName: playerName, role: playerRole, sessionName: sessionName)
             return GameSupport.fittedScale(preferred, page: source, width: width, height: height)
         }
+        #endif
         #if os(tvOS)
         if page.home || page.gameLibrary {
             return televisionScale(MobileSettingsArt.interfaceScale(setting, width: width, television: true),
                 page: TVMenuPresentation.homePage(page), width: width, height: height)
-        }
-        if page.televisionGrid {
-            let preferred = MobileSettingsArt.interfaceScale(setting, width: width, television: true)
-            let source = MobileTurnArt.page(page, playerName: playerName, role: playerRole, sessionName: sessionName)
-            return televisionScale(preferred, page: source, width: width, height: height)
         }
         return page.pause != nil ? MobilePauseArt.interfaceScale(setting, width: width, height: height, television: true)
             : MobileSettingsArt.interfaceScale(setting, width: width, television: true)
@@ -305,8 +371,7 @@ import LemmingsAppCore
     private func televisionScale(_ preferred: CGFloat, page: GameFrontEnd.Page, width: CGFloat, height: CGFloat) -> CGFloat {
         if let cached = televisionScaleCache, cached.page == page, cached.width == width,
            cached.height == height, cached.preferred == preferred { return cached.scale }
-        let scale = page.home ? TVMenuPresentation.homeScale(preferred, page: page, width: width, height: height)
-            : TVMenuPresentation.settingsScale(preferred, page: page, width: width, height: height)
+        let scale = TVMenuPresentation.homeScale(preferred, page: page, width: width, height: height)
         televisionScaleCache = (page, width, height, preferred, scale)
         return scale
     }
@@ -331,13 +396,6 @@ import LemmingsAppCore
             setNeedsLayout()
             setNeedsDisplay()
         }
-        #if os(tvOS)
-        let viewport = CGSize(width: width, height: minimumHeight)
-        if televisionViewport != viewport {
-            televisionViewport = viewport
-            if page.televisionGrid { rebuild() }
-        }
-        #endif
         let scale = interfaceScale(width: width, viewportHeight: minimumHeight)
         let size = measuredLayout(page: displayedPage, viewport: measured, scale: scale).size
         return CGSize(width: size.width * scale, height: size.height * scale)
@@ -364,6 +422,9 @@ import LemmingsAppCore
             staticHeading: showsStaticHeading, footerViewport: footerViewport)
         guard presentationKey != key || pageLayout == nil else { return }
         var layout = measuredLayout(page: page, viewport: viewport, scale: scale)
+        #if os(tvOS)
+        layoutReadingStops(layout, viewport: viewport, scale: scale)
+        #endif
         if let footerViewport {
             layout = MobilePauseArt.pinningFooter(layout, viewport: footerViewport, actionIDs: Set(page.footer.map(\.id)))
         }
@@ -388,7 +449,11 @@ import LemmingsAppCore
             button.isHidden = false
             return button
         }
+        #if os(tvOS)
+        let playAction = page.pause == nil ? page.previewAction : nil
+        #else
         let playAction = page.previewAction
+        #endif
         previewButton.frame = layout.preview.applying(transform)
         previewButton.isHidden = layout.preview.isEmpty || playAction == nil
         previewButton.isEnabled = playAction?.enabled == true
@@ -460,7 +525,7 @@ import LemmingsAppCore
                 let b = $1.frame.midX >= rightEdge ? 1 : 0
                 return a == b ? $0.frame.minY < $1.frame.minY : a < b
             }.map(\.element)
-        } else if page.pause != nil {
+        } else if page.pause != nil || usesTelevisionReadingOrder {
             let positioned = elements.compactMap { element -> (element: Any, frame: CGRect)? in
                 guard let item = element as? UIAccessibilityElement else { return nil }
                 return (item, item.accessibilityFrameInContainerSpace)
@@ -475,20 +540,37 @@ import LemmingsAppCore
         }
         setNeedsDisplay()
     }
+    private var usesTelevisionReadingOrder: Bool {
+        #if os(tvOS)
+        true
+        #else
+        false
+        #endif
+    }
     private func rebuild() {
         pageLayout = nil
         tvActivation.reset()
         onPageChanged?()
         let page = displayedPage
-        if page.televisionGrid { televisionPageIndex = page.televisionPageIndex }
         let actions = page.rows + page.orderedFooter
         let available = actions + page.listTools + (globalNavigation?.actions ?? []) + (settingsTabs?.actions ?? [])
-        if !available.contains(where: { $0.id == focusedID && $0.enabled }) {
+        #if os(tvOS)
+        let keepsReading = focusedID?.hasPrefix("reading.") == true && !page.details.isEmpty
+        #else
+        let keepsReading = false
+        #endif
+        if !keepsReading && !available.contains(where: { $0.id == focusedID && $0.enabled }) {
             focusedID = actions.first(where: { $0.enabled && $0.title.uppercased() == L10n.text("CANCEL").uppercased() })?.id
                 ?? actions.first(where: { $0.primary && $0.enabled })?.id
                 ?? actions.first(where: \.enabled)?.id
         }
+        #if os(tvOS)
+        let visibleFocus = UIFocusSystem(for: self)?.focusedItem as? UIButton
+        highlighted = visibleFocus.flatMap { targets.contains($0) ? $0.accessibilityIdentifier : nil }
+            .map { String($0.dropFirst("menu.".count)) }
+        #else
         highlighted = focusedID
+        #endif
         let existing = Dictionary(uniqueKeysWithValues: targets.compactMap { button in
             button.accessibilityIdentifier.map { ($0, button) }
         })
@@ -499,13 +581,17 @@ import LemmingsAppCore
             let button = existing[identifier] ?? MobileFocusButton(type: .custom)
             button.accessibilityLabel = action.title
             button.accessibilityHint = actionHelp[action.id]
+                ?? (action.enabled && action.downloadProgress != nil ? L10n.text("Cancel download") : nil)
             button.accessibilityIdentifier = identifier
-            button.accessibilityValue = action.toggleValue.map { $0 ? L10n.text("On") : L10n.text("Off") }
+            button.accessibilityValue = action.downloadProgress?.value
+                ?? action.toggleValue.map { $0 ? L10n.text("On") : L10n.text("Off") }
             button.accessibilityTraits = action.selected ? [.button, .selected] : .button
+            if !action.enabled { button.accessibilityTraits.insert(.notEnabled) }
             button.isEnabled = action.enabled
             (button as? MobileAccessibleFocusButton)?.onAccessibilityFocus = { [weak self] in self?.focusMenuButton($0) }
             #if os(tvOS)
             if let focusButton = button as? MobileFocusButton {
+                focusButton.drawsFocus = false
                 focusButton.onSelectBegan = { [weak self] in self?.tvActivation.observeSelectBegan() }
                 focusButton.onHold = action.id.hasPrefix("player.") || action.id == Self.ownerToolsHoldID ? { [weak self] in
                     guard let self, !self.requiresNeutralActivation || self.tvActivation.consume() else { return }
@@ -602,6 +688,14 @@ import LemmingsAppCore
         setNeedsDisplay()
     }
     func focusAction(_ id: String) {
+        #if os(tvOS)
+        if let stop = readingStops.first(where: { $0.accessibilityIdentifier == id }) {
+            focusedID = id
+            revealContent(stop.frame)
+            setNeedsFocusUpdate()
+            return
+        }
+        #endif
         guard focusableActions.contains(where: { $0.id == id }) else { return }
         focusedID = id; highlighted = id
         if let target = targets.first(where: { $0.accessibilityIdentifier == "menu." + id }) {
@@ -614,6 +708,17 @@ import LemmingsAppCore
         setNeedsDisplay()
     }
     func activateFocused() {
+        #if os(tvOS)
+        if let focused = UIFocusSystem(for: self)?.focusedItem as? UIView {
+            if focused is MobileMenuReadingStop { return }
+            if let control = focused as? UIControl, let id = control.accessibilityIdentifier,
+               (focusableActions.contains { $0.id == id || "menu." + $0.id == id } || control === previewButton) {
+                _ = control.accessibilityActivate()
+                return
+            }
+        }
+        if focusedID?.hasPrefix("reading.") == true { return }
+        #endif
         if let focusedID, settingsTabs?.actions.contains(where: { $0.id == focusedID }) == true {
             settingsTabs?.activate(focusedID)
             return
@@ -633,15 +738,6 @@ import LemmingsAppCore
         dispatch(action.id)
     }
     private func dispatch(_ id: String) {
-        #if os(tvOS)
-        if id == TVMenuPresentation.previousID || id == TVMenuPresentation.nextID {
-            televisionPageIndex = max(0, televisionPageIndex + (id == TVMenuPresentation.nextID ? 1 : -1))
-            focusedID = id
-            rebuild()
-            setNeedsFocusUpdate()
-            return
-        }
-        #endif
         focusedID = id
         onAction?(id)
     }
@@ -667,6 +763,17 @@ import LemmingsAppCore
         context.saveGState()
         defer { context.restoreGState() }
         context.scaleBy(x: scale, y: scale)
+        #if os(tvOS)
+        let fullButtonFocus = true
+        let reduceFlashes = MobileTVFocusReflection.reduceFlashes
+        let previewFocused = previewButton.isFocused
+        let highlighted = previewFocused ? nil : self.highlighted
+        #else
+        let fullButtonFocus = false
+        let reduceFlashes = false
+        let previewFocused = false
+        let highlighted = self.highlighted
+        #endif
         guard let typography = MobileGameArt.typography else {
             if !showsStaticHeading { MobilePixelText.draw(page.title, in: layout.heading, palette: .green) }
             MobilePixelText.draw(page.subtitle, in: layout.subtitle)
@@ -688,8 +795,15 @@ import LemmingsAppCore
                     guard target.frame.minY < shelfTop else { continue }
                     context.clip(to: CGRect(x: 0, y: 0, width: layout.size.width, height: max(0, shelfTop)))
                 }
-                GameStoneArt.draw(in: context, frame: target.frame, selected: target.action.primary, pixel: 1, shape: MobileSystemRegions.controlShape(in: self))
-                MobilePixelText.draw(target.action.title, in: target.frame.insetBy(dx: 24, dy: 2))
+                let shape = MobileSystemRegions.controlShape(in: self)
+                GameStoneArt.draw(in: context, frame: target.frame,
+                    selected: target.action.primary && target.action.downloadProgress == nil, pixel: 1, shape: shape,
+                    focused: fullButtonFocus && target.action.enabled && target.action.id == highlighted,
+                    television: fullButtonFocus, reduceFlashes: reduceFlashes)
+                if let progress = target.action.downloadProgress {
+                    GameStoneArt.drawProgress(progress.fraction, in: context, frame: target.frame, pixel: 1, shape: shape)
+                }
+                MobilePixelText.draw(target.action.downloadProgress?.title ?? target.action.title, in: target.frame.insetBy(dx: 24, dy: 2))
                 if target.action.selected {
                     context.setFillColor(CGColor(srgbRed: 0.45, green: 1, blue: 0.10, alpha: 1))
                     context.fill(CGRect(x: target.frame.minX + 16, y: target.frame.maxY - 5,
@@ -701,7 +815,10 @@ import LemmingsAppCore
         var renderedPage = page
         if showsStaticHeading { renderedPage.title = ""; renderedPage.titleRuns = [] }
         GameFrontEnd.draw(renderedPage, layout: layout, typography: typography, preview: preview,
-                         previewSource: previewSource, highlighted: highlighted, portraits: Self.portraits, fillsCanvas: !(page.home && boxesHome), shape: MobileSystemRegions.controlShape(in: self), drawsBackdrop: !usesMenuBackdrop, in: context)
+                         previewSource: previewSource, highlighted: highlighted, portraits: Self.portraits,
+                         fillsCanvas: !(page.home && boxesHome), shape: MobileSystemRegions.controlShape(in: self),
+                         drawsBackdrop: !usesMenuBackdrop, fullButtonFocus: fullButtonFocus, previewFocused: previewFocused,
+                         reduceFlashes: reduceFlashes, in: context)
         if let resultStars, !layout.preview.isEmpty {
             let preview = layout.preview
             let pixel: CGFloat = preview.width >= 400 ? 3 : 2

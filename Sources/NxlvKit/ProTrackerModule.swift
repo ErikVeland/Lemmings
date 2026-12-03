@@ -444,6 +444,49 @@ public struct ProTrackerPlayer: Sendable {
         return first + (Double(sample.data[nextIndex]) - first) * fraction
     }
 
+    /// Advance tracker effects and sample cursors without mixing frames for output.
+    public mutating func advance(frames: Int) {
+        var remaining = frames
+        while remaining > 0 && !hasFinished {
+            if samplesUntilTick <= 0 {
+                processTick()
+                samplesUntilTick += samplesPerTick
+            }
+            let span = min(remaining, max(1, Int(ceil(samplesUntilTick))))
+            for index in voices.indices {
+                var voice = voices[index]
+                guard voice.isActive, voice.sampleIndex < module.samples.count else { continue }
+                let sample = module.samples[voice.sampleIndex]
+                guard !sample.data.isEmpty else { continue }
+                var frames = span
+                while frames > 0 {
+                    guard Self.positionVoice(&voice, in: sample) else { break }
+                    guard voice.increment > 0 else { break }
+                    let untilEnd = (Double(sample.data.count) - voice.position) / voice.increment
+                    let count = Int(min(Double(frames), max(1, ceil(untilEnd))))
+                    voice.position += Double(count) * voice.increment
+                    frames -= count
+                }
+                voices[index] = voice
+            }
+            samplesUntilTick -= Double(span)
+            remaining -= span
+        }
+    }
+
+    private static func positionVoice(_ voice: inout Voice, in sample: ProTrackerSample) -> Bool {
+        let position = Int(voice.position)
+        guard position >= sample.data.count else { return true }
+        guard sample.loops else {
+            voice.isActive = false
+            return false
+        }
+        let loopEnd = min(sample.data.count, sample.repeatStart + sample.repeatLength)
+        let span = max(1, loopEnd - sample.repeatStart)
+        voice.position = Double(sample.repeatStart + (position - sample.repeatStart) % span)
+        return true
+    }
+
     /// Advances one frame and writes each voice's output separately.
     ///
     /// Keeping the voices apart lets a caller pan, filter or send them
@@ -468,19 +511,10 @@ public struct ProTrackerPlayer: Sendable {
                 continue
             }
 
-            var position = Int(voice.position)
-            if position >= sample.data.count {
-                if sample.loops {
-                    let loopEnd = min(sample.data.count, sample.repeatStart + sample.repeatLength)
-                    let span = max(1, loopEnd - sample.repeatStart)
-                    position = sample.repeatStart + (position - sample.repeatStart) % span
-                    voice.position = Double(position)
-                } else {
-                    voice.isActive = false
-                    voices[index] = voice
-                    if index < outputs.count { outputs[index] = .silent }
-                    continue
-                }
+            guard Self.positionVoice(&voice, in: sample) else {
+                voices[index] = voice
+                if index < outputs.count { outputs[index] = .silent }
+                continue
             }
 
             let value = read(voice, sample) / 128.0 * Double(voice.volume) / 64.0

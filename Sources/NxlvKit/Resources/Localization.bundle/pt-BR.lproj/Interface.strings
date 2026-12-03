@@ -1,5 +1,6 @@
 /* Draft localisation. For in-app testing only. */
 
+"Creator Spotlight" = "Criadores em destaque";
 "\n\nKeep {0} available for later." = "\n\nMantenha {0} disponível para usar depois.";
 "\n\nRelease rate in this example:\n" = "\n\nFrequência de saída neste exemplo:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nEstas mudanças afetam o espaçamento do grupo. O momento também importa. Pause em cada marca para verificar o trabalhador e a direção.";
@@ -7,7 +8,7 @@
 "\n{0}  {1}/{2}" = "\n{0}  {1}/{2}";
 "  Turn {0}" = "  Turno {0}";
 " ({0} cycles matching skills)" = " ({0} ciclos com habilidades correspondentes)";
-" - Bonus skill used" = " - Bonus skill used";
+" - Bonus skill used" = " - Habilidade extra usada";
 " - No data" = " - Sem dados";
 " - Rewinds used" = " - retrocessos usados";
 " - new best" = " - novo recorde";
@@ -20,8 +21,8 @@
 "+ New player" = "+ Novo jogador";
 "+1 LEVEL SKIP" = "+1 pulo de fase";
 "+1 {0}" = "+1 {0}";
-"+1 {0}. Bonus skill used." = "+1 {0}. Bonus skill used.";
-"+{0} SUPERZOOM" = "+{0} Superzoom";
+"+1 {0}. Bonus skill used." = "+1 {0}. Habilidade extra usada.";
+"+{0} SUPERZOOM" = "+{0} ZOOM MÁXIMO";
 "+{0} extra" = "+{0} a mais";
 ", / .: Step back / forward" = ", / .: Voltar / avançar um passo";
 ", selected" = ", selecionado";
@@ -31,7 +32,7 @@
 "12-character code" = "Código de 12 caracteres";
 "2× Superzoom at cursor, 0.5× time" = "Superzoom 2× no cursor, tempo a 0,5×";
 "2× Zoom at cursor" = "Zoom 2× no cursor";
-"5 levels" = "5 levels";
+"5 levels" = "5 fases";
 "< Level" = "< Fase";
 "< Previous level" = "< Fase anterior";
 "< RANK" = "< CLASSIFICAÇÃO";
@@ -81,7 +82,7 @@
 "A library can contain up to eight players." = "Uma biblioteca pode conter até oito jogadores.";
 "A little practice might be what you need." = "Talvez você precise praticar um pouco.";
 "A matching asset resolves outside the selected styles root." = "O recurso correspondente aponta para fora da pasta raiz dos estilos selecionados.";
-"A neighbour remembers their favourite biscuit." = "A neighbour remembers their favourite biscuit.";
+"A neighbour remembers their favourite biscuit." = "Um vizinho lembra do biscoito favorito desse lemming.";
 "A neutral play style for a run that does not strongly match another style. It is not a score or an achievement requirement." = "Um estilo de jogo neutro para uma partida que não corresponde claramente a outro estilo. Não é uma pontuação nem um requisito de conquista.";
 "A non-assigned result must contain a rejection reason." = "Um resultado não atribuído deve incluir o motivo da rejeição.";
 "A piece in terrain group '{0}' cannot be normalized safely." = "Não é possível normalizar com segurança uma peça do grupo de terreno '{0}'.";
@@ -90,12 +91,12 @@
 "A player keeps going until they lose a level." = "Um jogador continua até perder um nível.";
 "A playlist with this identity already exists." = "Já existe uma playlist com esta identidade.";
 "A preplaced lemming is outside the simulation terrain." = "Um lemming posicionado previamente está fora do terreno da simulação.";
-"A promising beginning." = "A promising beginning.";
+"A promising beginning." = "Um começo promissor.";
 "A recorded attempt, with room for a different solution." = "Uma tentativa registrada, aberta a outra solução.";
 "A recorded sacrifice enabled other rescues." = "Um sacrifício registrado permitiu outros resgates.";
 "A replay frame could not be encoded." = "Não foi possível codificar um quadro do replay.";
 "A rescue that disproved the previous estimate." = "Um resgate que refutou a estimativa anterior.";
-"A rescue worth another try." = "A rescue worth another try.";
+"A rescue worth another try." = "Vale a pena tentar esse resgate de novo.";
 "A saved journey needs its players restored." = "É preciso restaurar os jogadores de uma jornada salva.";
 "A saved player is unavailable" = "O jogador salvo não está disponível";
 "A section marker has no keyword." = "O marcador de seção não tem uma palavra-chave.";
@@ -103,7 +104,7 @@
 "A skill pickup has no known skill." = "O item de habilidade não corresponde a uma habilidade conhecida.";
 "A skill-adder object has no known permanent skill." = "O objeto que concede habilidades não tem uma habilidade permanente conhecida.";
 "A small opening can change the route. Check how much ground needs to be removed." = "Uma pequena abertura pode alterar o percurso. Verifique quanto terreno é preciso remover.";
-"A stranger once waved at them." = "A stranger once waved at them.";
+"A stranger once waved at them." = "Uma vez, um desconhecido acenou para esse lemming.";
 "A strong result with little disturbance." = "Um ótimo resultado com pouca intervenção.";
 "A styles directory is needed to draw NeoLemmix levels." = "É necessária uma pasta de estilos para desenhar níveis NeoLemmix.";
 "A successful rescue through a documented unusual route." = "Um resgate bem-sucedido por um caminho incomum documentado.";
@@ -134,8 +135,8 @@
 "ASSIGN & FOCUS" = "ATRIBUIR E FOCAR";
 "ATTRACTOR" = "ANIMADOR";
 "AWARD" = "PRÊMIO";
-"About" = "About";
-"About sections" = "About sections";
+"About" = "Sobre o jogo";
+"About sections" = "Seções de informações";
 "About {0}" = "Sobre {0}";
 "Above and beyond" = "Além do esperado";
 "Absolute maximum" = "Máximo absoluto";
@@ -203,6 +204,7 @@
 "All hints revealed" = "Todas as dicas reveladas";
 "All levels" = "Todas as fases";
 "All music chosen" = "Todas as músicas escolhidas";
+"All players" = "Todos os jogadores";
 "All players · Solo · Hot Seat" = "Todos os jogadores · Solo · Hot Seat";
 "All soundtracks installed" = "Todas as trilhas sonoras instaladas";
 "All that remains is" = "Tudo o que resta é";
@@ -238,6 +240,7 @@
 "Another app is saving playlists. Try again after it finishes." = "Outro app está salvando playlists. Tente de novo quando terminar.";
 "Another app is saving records. Try again after it finishes." = "Outro app está salvando os recordes. Tente de novo quando terminar.";
 "Another app is saving this run. Try again." = "Outro app está salvando esta tentativa. Tente de novo.";
+"Another puzzle" = "Outro quebra-cabeça";
 "App menus" = "Menus do app";
 "Apply" = "Aplicar";
 "Apply a machine's artwork, music and sound choices together. Further changes select Custom." = "Aplique em conjunto as escolhas de arte, música e som de uma máquina. Se você fizer outras alterações, a opção Personalizado será selecionada.";
@@ -312,7 +315,6 @@
 "Back to journey" = "Voltar à jornada";
 "Back to library" = "Voltar à biblioteca";
 "Back to result" = "Voltar ao resultado";
-"Back to your paused game. Escape." = "Voltar ao jogo pausado. Escape.";
 "Background graphic '{0}:{1}' is ambiguous." = "A imagem de fundo '{0}:{1}' é ambígua.";
 "Background graphic '{0}:{1}' is missing." = "A imagem de fundo '{0}:{1}' está ausente.";
 "Background metadata '{0}:{1}' is ambiguous." = "Os metadados de fundo '{0}:{1}' são ambíguos.";
@@ -330,6 +332,7 @@
 "Before move {0}: {1}." = "Antes do movimento {0}: {1}.";
 "Begin level" = "Iniciar nível";
 "Beginner" = "Iniciante";
+"Below Street Level" = "Debaixo da rua";
 "Best known" = "Melhor resultado conhecido";
 "Best known is {0}. Can you improve it?" = "O melhor resultado conhecido é {0}. Você consegue superá-lo?";
 "Best possible" = "Melhor possível";
@@ -405,6 +408,7 @@
 "COUNTDOWN" = "CONTAGEM REGRESSIVA";
 "Calls this shared ambition." = "Calls this shared ambition.";
 "Camera" = "Câmera";
+"Camera and replay controls" = "Controles de câmera e repetição";
 "Campaign achievements · {0}" = "Conquistas da campanha · {0}";
 "Can distinguish three kinds of silence." = "Can distinguish three kinds of silence.";
 "Can explain the difference if asked." = "Can explain the difference if asked.";
@@ -437,8 +441,6 @@
 "Career stars: {0}" = "Estrelas da carreira: {0}";
 "Cavelems" = "Cavernícolas";
 "Centre entrance" = "Centralizar na entrada";
-"Centre entrance. H or Home." = "Centralizar na entrada. H ou Home.";
-"Centre exit. G or End." = "Centralizar na saída. G ou End.";
 "Centre goal" = "Centralizar no objetivo";
 "Centre on entrance" = "Centralizar na entrada";
 "Centre on exit" = "Centralizar na saída";
@@ -482,11 +484,12 @@
 "Choose a rating" = "Escolher uma classificação";
 "Choose a second player" = "Escolher um segundo jogador";
 "Choose a soundtrack or Adaptive DJ Mix." = "Escolha uma trilha sonora ou o Mix de DJ adaptativo.";
-"Choose a speed directly. Rewind counts back in game seconds." = "Escolha a velocidade diretamente. Rebobinar conta para trás em segundos de jogo.";
+"Choose a speed directly and use replay controls to revisit moves." = "Escolha uma velocidade e use os controles de repetição para rever suas jogadas.";
 "Choose a technique" = "Escolher uma técnica";
 "Choose an action, then click a lemming. Walker turns or releases a blocker." = "Escolha uma ação e clique num lemming. Walker fá-lo voltar ou liberta um bloqueador.";
 "Choose an action. Bricks and spades ask for a direction. Arrow keys move the camera." = "Escolha uma ação. Os tijolos e as pás pedem uma direção. As setas movem a câmara.";
 "Choose and order levels" = "Escolher e ordenar fases";
+"Choose another game or resume your journey." = "Escolha outro jogo ou continue sua viagem.";
 "Choose another level or open Playlists to change the order." = "Escolha outra fase ou abra Playlists para alterar a ordem.";
 "Choose at least two players for Hot Seat." = "Escolha pelo menos dois jogadores para o Hot Seat.";
 "Choose at least two players, then try again." = "Escolha pelo menos dois jogadores e tente novamente.";
@@ -538,11 +541,8 @@
 "Classic C64 SID chiptune music and VIC-II sprite graphics." = "Música chiptune SID do Classic C64 e gráficos de sprites VIC-II.";
 "Classic Lemmings" = "Classic Lemmings";
 "Classic Lemmings  {0}/{1}" = "Classic Lemmings  {0}/{1}";
-"Classic and The Tribes" = "Classic and The Tribes";
-"Classic and The Tribes are Complete. Chronicles and NeoLemmix remain Beta. The mobile Journey is Classic-only." = "Classic and The Tribes are Complete. Chronicles and NeoLemmix remain Beta. The mobile Journey is Classic-only.";
 "Classic artwork" = "Arte do Classic";
 "Classic follow-up" = "Continuação de Classic";
-"Classic keeps recent rewind states close. Repeated rewind presses on Apple TV move further back, and scenes use less work while you play." = "Classic mantém os estados recentes prontos para rebobinar. No Apple TV, pressione várias vezes para voltar mais. As cenas exigem menos processamento durante o jogo.";
 "Classic opening" = "Início de Classic";
 "Classic skill counters" = "Contadores de habilidades do Classic";
 "Classic tribe 1–5" = "Tribo Classic 1–5";
@@ -585,7 +585,6 @@
 "Cleared the level using one skill type." = "Concluiu a fase usando um único tipo de habilidade.";
 "Cleared the level without assigning a skill." = "Concluiu a fase sem atribuir habilidades.";
 "Cleared without assigning a skill." = "Concluído sem atribuir habilidades.";
-"Clearer controls" = "Controles mais claros";
 "Clears" = "Conclusões";
 "Click a lemming to assign the selected skill." = "Clique em um lemming para atribuir a habilidade selecionada.";
 "Click or Return to practise" = "Clique ou pressione Enter para praticar";
@@ -613,7 +612,6 @@
 "Colour depth" = "Profundidade de cor";
 "Combine: {0}" = "Combinar: {0}";
 "Come back to these" = "Voltar a estas";
-"Command" = "Comando";
 "Command category" = "Categoria de comandos";
 "Command+Z: Step back" = "Command+Z: Voltar um passo";
 "Commander of Co-ordination" = "Comandante da coordenação";
@@ -684,6 +682,7 @@
 "Could not show the talisman: {0}" = "Não foi possível exibir o talismã: {0}";
 "Could not sync journey: {0}" = "Não foi possível sincronizar a jornada: {0}";
 "Counters" = "Contadores";
+"Counting levels" = "Contando fases";
 "Counting levels..." = "Contando as fases...";
 "Counts" = "Contagens";
 "Create" = "Criar";
@@ -770,11 +769,13 @@
 "Donate" = "Doar";
 "Donate…" = "Doar…";
 "Done" = "Concluído";
+"Done for tonight" = "Encerrar por hoje";
 "Double-tap − / +" = "Toque duas vezes em − / +";
 "Down" = "Baixo";
 "Down-left" = "Baixo à esquerda";
 "Down-right" = "Baixo à direita";
 "Download" = "Baixar";
+"Download All" = "Baixar tudo";
 "Download game assets" = "Baixar dados do jogo";
 "Download or remove optional soundtrack libraries." = "Baixe ou remova bibliotecas opcionais de trilhas sonoras.";
 "Download soundtracks" = "Baixar trilhas sonoras";
@@ -818,6 +819,8 @@
 "Earn the same play style on 5 distinct cleared levels." = "Obtenha o mesmo estilo de jogo em 5 fases diferentes concluídas.";
 "Earned" = "Conquistado";
 "Easy" = "Fácil";
+"Easy puzzles" = "Quebra-cabeças fáceis";
+"Easy puzzles unavailable" = "Quebra-cabeças fáceis indisponíveis";
 "Edit" = "Editar";
 "Edit player" = "Editar jogador";
 "Edit: {0}" = "Editar: {0}";
@@ -853,7 +856,6 @@
 "Entrance IDs must be unique." = "Os IDs das entradas devem ser exclusivos.";
 "Entrance {0} is outside the simulation terrain." = "A entrada {0} está fora do terreno da simulação.";
 "Epicurus valued freedom from pain and anxiety. Simple pleasures, friendship and moderation support a good life." = "Epicuro valorizava a liberdade da dor e da ansiedade. Prazeres simples, amizade e moderação contribuem para uma vida boa.";
-"Esc  •  Save and return to the main menu     Space  •  Pause     F  •  Fast-forward\n{0}" = "Esc  •  Salvar e voltar ao menu principal     Espaço  •  Pausar     F  •  Avanço rápido\n{0}";
 "Escape / Q: Library" = "Escape / Q: Biblioteca";
 "Estimate" = "Estimativa";
 "Estimate from resources and object structure; no validated solution." = "Estimativa baseada nos recursos e na estrutura dos objetos; nenhuma solução foi validada.";
@@ -899,9 +901,6 @@
 "FAILED — press R" = "FALHOU — pressione R";
 "FALLER" = "CAIDOR";
 "FAN" = "FÃ";
-"FAN LEMMINGS  {0}/{1}" = "LEMMINGS DE FÃ  {0}/{1}";
-"FAN LEMMINGS  {0}/{1}  — COUNTING" = "LEMMINGS DE FÃ  {0}/{1}  — CONTANDO";
-"FAN LEMMINGS  — NO PACKS" = "LEMMINGS DE FÃ  — SEM PACOTES";
 "FAN LEVELS" = "NÍVEIS DE FÃS";
 "FASTEST 100%" = "100% MAIS RÁPIDO";
 "FASTEST CLEAR" = "CONCLUSÃO MAIS RÁPIDA";
@@ -933,12 +932,11 @@
 "Fast speed" = "Velocidade rápida";
 "Fast-forward" = "Avanço rápido";
 "Faster" = "Mais rápido";
-"Faster. Shift+]." = "Mais rápido. Shift+].";
 "Fastest 100%" = "100% mais rápido";
 "Fastest clear" = "Conclusão mais rápida";
-"Favour blockers for bombs" = "Priorizar Bloqueadores para bombas";
-"Favour lemmings still approaching" = "Dar prioridade aos lemmings que ainda se aproximam";
 "Favour active skilled lemmings" = "Priorizar lemmings usando habilidades";
+"Favour blockers for bombs" = "Priorizar bloqueadores para bombas";
+"Favour lemmings still approaching" = "Priorizar lemmings que ainda se aproximam";
 "Favourite" = "Favorito";
 "Favourite not saved" = "Favorito não salvo";
 "Favourites" = "Favoritos";
@@ -955,18 +953,16 @@
 "File" = "Arquivo";
 "Filler" = "Preenchedor";
 "Find a better way" = "Encontre um caminho melhor";
-"Find a command by key, action or category." = "Procure um comando por tecla, ação ou categoria.";
-"Find a key or command, e.g. rewind, Shift, builder" = "Procure uma tecla ou comando, por exemplo, retroceder, Shift ou construtor";
-"Find your way back" = "Retome sua jornada";
+"Find related controls together and return from a settings page without losing your place." = "Os controles relacionados ficam juntos. Ao voltar de uma página de configurações, você mantém sua posição.";
 "Finds the view reliable." = "Finds the view reliable.";
 "Finds this knowledge quietly sustaining." = "Finds this knowledge quietly sustaining.";
 "Finish a level to see each goal and your progress." = "Conclua um nível para ver cada objetivo e o seu progresso.";
 "Finish one below a verified maximum." = "Conclua com um a menos que o máximo comprovado.";
 "Finish run" = "Encerrar partida";
 "Finished {0} from {1}." = "Concluídas: {0} de {1}.";
+"First Shift" = "Primeiro turno";
 "First clear of this level. Rescued {0}; target {1}." = "Primeira conclusão desta fase. Resgatados: {0}; meta: {1}.";
 "First names, separated by commas" = "Primeiros nomes separados por vírgulas";
-"Five-level openings" = "Five-level openings";
 "Fix records" = "Corrigir recordes";
 "Flame Thrower" = "Lança-chamas";
 "Flashes" = "Clarões";
@@ -974,8 +970,6 @@
 "Floater" = "Paraquedista";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival.";
 "Focus last assignment" = "Focar na última atribuição";
-"Follow skill assignments automatically. Drag or scroll to use a free camera." = "Acompanhe automaticamente as atribuições de habilidades. Arraste ou role para mover a câmera livremente.";
-"Follow: on" = "Acompanhamento: ativado";
 "For many generations" = "Por muitas gerações";
 "For the plan is" = "Pois o plano é";
 "Forget familiar names?" = "Apagar os nomes conhecidos?";
@@ -984,7 +978,6 @@
 "Frame {0} at byte {1} declares a size of zero." = "O quadro {0}, no byte {1}, declara tamanho zero.";
 "Frame {0} at byte {1} declares {2} bytes, but only {3} remain." = "O quadro {0}, no byte {1}, declara {2} bytes, mas restam apenas {3}.";
 "Frame {0} holds chunk type {1}, which this reader does not handle." = "O quadro {0} contém um bloco do tipo {1}, que este leitor não processa.";
-"Free view" = "Visualização livre";
 "Friends remain broadly supportive." = "Friends remain broadly supportive.";
 "From L2 menu: practice / tribe map / introduction" = "No menu de L2: treino / mapa das tribos / introdução";
 "Full" = "Completo";
@@ -1131,11 +1124,11 @@
 "Hold: ramp up; release: previous speed" = "Mantenha pressionado: acelerar; solte: velocidade anterior";
 "Holiday 1993" = "Festas de 1993";
 "Holiday 1994" = "Festas de 1994";
+"Holiday Fun" = "Diversão de feriado";
 "Holiday Lemmings" = "Holiday Lemmings";
 "Holiday Lemmings 1993" = "Holiday Lemmings 1993";
 "Holiday Lemmings 1994" = "Holiday Lemmings 1994";
 "Home and Play" = "Início e Jogar";
-"Home offers one next step. Play holds every game and collection." = "O Início oferece um único próximo passo. Jogar reúne todos os jogos e coleções.";
 "Home {0}/{1}" = "Casa {0}/{1}";
 "Hopper" = "Saltitante";
 "Host" = "Anfitrião";
@@ -1167,7 +1160,6 @@
 "Import" = "Importar";
 "Import Lemmings 2 data" = "Importar dados de Lemmings 2";
 "Import NeoLemmix data" = "Importar dados do NeoLemmix";
-"Import compatible levels or restore assets from your own collection." = "Importe fases compatíveis ou restaure recursos da sua coleção.";
 "Import files" = "Importar arquivos";
 "Import owned games" = "Importar jogos próprios";
 "Import the resource folder again." = "Importe a pasta de recursos novamente.";
@@ -1313,7 +1305,6 @@
 "John Stuart Mill was a utilitarian. He valued everyone's well-being and distinguished higher and lower pleasures." = "John Stuart Mill era utilitarista. Ele valorizava o bem-estar de todos e distinguia prazeres superiores e inferiores.";
 "Join" = "Participar";
 "Join the count?" = "Participar da contagem?";
-"Joined stone controls bring skills, speed and transport together. A pulsing marker shows a selected lemming's walking direction." = "Os controles de pedra agrupam habilidades, velocidade e reprodução. Um marcador pulsante mostra o sentido em que o lemming selecionado caminha.";
 "Journey" = "Jornada";
 "Journey explored" = "Jornada explorada";
 "Journey is unavailable" = "A jornada está indisponível";
@@ -1334,7 +1325,6 @@
 "Keep the pointer inside the game window, including paused screens and menus. Hold Option or switch apps to release it." = "Mantenha o cursor dentro da janela do jogo, inclusive nas telas pausadas e nos menus. Mantenha Option pressionado ou troque de app para liberá-lo.";
 "Keep the rhythm" = "Mantenha o ritmo";
 "Keep trying" = "Continue a tentar";
-"Keep your journeys, Hot Seat games, hints, replays and HD effects." = "Mantenha suas jornadas, partidas de Hot Seat, dicas, replays e efeitos HD.";
 "Keeps a birthday candle ready." = "Keeps a birthday candle ready.";
 "Keeps a shopping list from happier times." = "Keeps a shopping list from happier times.";
 "Keeps a spare chair ready." = "Keeps a spare chair ready.";
@@ -1350,7 +1340,6 @@
 "Keyboard commands" = "Comandos de teclado";
 "Keyboard commands…" = "Comandos do teclado…";
 "Keyboard overlay. The level is paused. Escape closes the overlay." = "Sobreposição do teclado. O nível está em pausa. Escape fecha a sobreposição.";
-"Keys" = "Teclas";
 "Knitted a scarf for someone taller." = "Knitted a scarf for someone taller.";
 "Knows when the bakery opens." = "Knows when the bakery opens.";
 "Knows whose it was." = "Knows whose it was.";
@@ -1666,7 +1655,6 @@
 "Modern Sound" = "Som moderno";
 "Modern keyboard controls" = "Controlos de teclado modernos";
 "Modern open level format (.nxlv) and custom style pack support." = "Formato aberto moderno de fase (.nxlv) e suporte a pacotes de estilos personalizados.";
-"Modern shortcuts are off. Use number keys for skills; enable modern controls in Settings." = "Os atalhos modernos estão desativados. Use as teclas numéricas para habilidades ou ative os controlos modernos nos Ajustes.";
 "Modifier for extra actions" = "Modificador para ações extras";
 "Monitor" = "Monitor";
 "Monochrome" = "Monocromático";
@@ -1698,13 +1686,10 @@
 "Music output interrupted. Previous track continues." = "A saída de música foi interrompida. A faixa anterior continuará.";
 "Music paused" = "Música pausada";
 "Music style" = "Estilo musical";
-"Music transitions and sound effects have been updated for busy play and moving between screens." = "As transições musicais e os efeitos sonoros foram atualizados para cenas intensas e trocas de tela.";
 "Music volume" = "Volume da música";
 "Music: beat only" = "Música: somente batida";
 "Mute" = "Silenciar";
 "N: End run / undo" = "N: Encerrar partida / desfazer";
-"NEOLEMMIX  {0}/{1}" = "NEOLEMMIX  {0}/{1}";
-"NEOLEMMIX  — NO PACKS" = "NEOLEMMIX  — SEM PACOTES";
 "NES / Famicom NSF" = "NES / Famicom NSF";
 "NEW - {0}" = "NOVO - {0}";
 "NEW AWARD" = "NOVO PRÊMIO";
@@ -1769,6 +1754,7 @@
 "Next new moves to the next new award. " = "Próximo novo leva ao próximo prêmio novo. ";
 "Next new {0}/{1} >" = "Próximo novo {0}/{1} >";
 "Next page" = "Próxima página";
+"Next puzzle" = "Próximo quebra-cabeça";
 "Next rewards" = "Próximas recompensas";
 "Next skill" = "Próxima habilidade";
 "Next successful skill use. Control-Right." = "Próximo uso bem-sucedido de habilidade. Control-Right.";
@@ -1806,6 +1792,8 @@
 "No matching levels" = "Nenhuma fase corresponde";
 "No matching packs" = "Nenhum pacote corresponde";
 "No names for new levels" = "Sem nomes para novos níveis";
+"No new easy puzzles" = "Nenhum quebra-cabeça fácil novo";
+"No packs" = "Nenhum pacote";
 "No recorded assignments" = "No recorded assignments";
 "No records" = "Sem recordes";
 "No records yet." = "Ainda não há recordes.";
@@ -1846,7 +1834,6 @@
 "Nuke active." = "Bomba nuclear ativa.";
 "Nuke; press again to undo" = "Detonar bomba nuclear; pressione novamente para desfazer";
 "Nukes" = "Bombas nucleares";
-"Number keys select skills by position. Letter bindings follow the current level." = "As teclas numéricas selecionam habilidades pela posição. As letras dependem do nível atual.";
 "Number keys select skills.\nModern letter and focus shortcuts are off." = "As teclas numéricas selecionam habilidades.\nOs atalhos modernos de letras e foco estão desativados.";
 "OCS / ECS 32-Color 3-Plane / 4-Plane" = "OCS / ECS de 32 cores, 3 / 4 planos";
 "OF A GREAT DARKNESS SOON TO ENGULF US" = "DE UMA GRANDE ESCURIDÃO QUE LOGO NOS ENGOLIRÁ";
@@ -1914,6 +1901,7 @@
 "Open Game Center from the game window to sign in." = "Abra o Game Center na janela do jogo para iniciar sessão.";
 "Open Level File…" = "Abrir arquivo de nível…";
 "Open Replay Movie…" = "Abrir vídeo da repetição…";
+"Open Starter" = "Abrir coleção inicial";
 "Open in Stacked pose when idle" = "Abrir na posição empilhada quando ocioso";
 "Open this address on another device:" = "Abra este endereço em outro dispositivo:";
 "Open this level with its original game data to watch the action replay." = "Abra esta fase com os dados originais do jogo para assistir ao replay da ação.";
@@ -2024,6 +2012,7 @@
 "Paused." = "Pausado.";
 "Paused: {0}" = "Pausado: {0}";
 "Perfectly adequate" = "Perfeitamente adequado";
+"Permit to Build" = "Licença para construir";
 "Personal best" = "Recorde pessoal";
 "Peter Singer argues for reducing suffering and using evidence to find where our resources can do the most good." = "Peter Singer defende reduzir o sofrimento e usar evidências para descobrir onde nossos recursos podem fazer mais diferença.";
 "Phil Snape" = "Phil Snape";
@@ -2050,6 +2039,8 @@
 "Playable" = "Jogável";
 "Playback" = "Reprodução";
 "Playback behaviour" = "Comportamento da reprodução";
+"Playback speed" = "Velocidade de reprodução";
+"Playback speed. Hold F to ramp speed. Hold Shift for a temporary boost." = "Velocidade de reprodução. Segure F para acelerar. Segure Shift para acelerar temporariamente.";
 "Played: {0}" = "Jogado: {0}";
 "Player" = "Jogador";
 "Player Unlocked" = "Jogador desbloqueado";
@@ -2078,7 +2069,6 @@
 "Playlist unavailable" = "Playlist indisponível";
 "Playlist {0}" = "Lista de reprodução {0}";
 "Playlists" = "Playlists";
-"Playlists  {0}" = "Playlists  {0}";
 "Playlists changed in another app. Close and reopen this app." = "As playlists foram alteradas em outro app. Feche e abra este app novamente.";
 "Playlists need a different app version. Existing files were preserved." = "As playlists precisam de outra versão do app. Os arquivos existentes foram preservados.";
 "Playlists unavailable" = "Playlists indisponíveis";
@@ -2298,6 +2288,7 @@
 "Respect Mute Setting" = "Respeitar o modo silencioso";
 "Restart" = "Reiniciar";
 "Restart level?" = "Reiniciar fase?";
+"Restart replay" = "Reiniciar repetição";
 "Restore" = "Restaurar";
 "Restore TV saves?" = "Restaurar jogos salvos da TV?";
 "Restore assets" = "Restaurar recursos";
@@ -2312,7 +2303,9 @@
 "Resume journey" = "Retomar jornada";
 "Resume journey ({0}/{1})" = "Retomar jornada ({0}/{1})";
 "Resume journey - {0}" = "Resume journey - {0}";
+"Resume level" = "Continuar fase";
 "Resume level - {0}" = "Retomar fase - {0}";
+"Resume route" = "Continuar rota";
 "Resume run" = "Retomar jogo";
 "Resume saved run?" = "Retomar o jogo guardado?";
 "Resume session" = "Retomar sessão";
@@ -2358,8 +2351,6 @@
 "Rewards earned ({0}) >" = "Recompensas obtidas ({0}) >";
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "Recompensas obtidas por {0}. {1} {2}. Página {3} de {4}. Escape volta ao resultado.";
 "Rewind" = "Rebobinar";
-"Rewind and busy scenes" = "Retrocesso e cenas intensas";
-"Rewind one second." = "Retroceder um segundo.";
 "Rewind one tick" = "Retroceder um ciclo";
 "Rewind the current run" = "Retroceder a partida atual";
 "Rewinds" = "Retrocessos";
@@ -2380,6 +2371,7 @@
 "Run details" = "Detalhes da tentativa";
 "Run in progress" = "Partida em andamento";
 "Run not discarded" = "A partida não foi descartada";
+"Run not saved" = "Tentativa não salva";
 "Run not started" = "A partida não foi iniciada";
 "Run paused" = "Partida pausada";
 "Run recovery save failed: {0}" = "Falha ao guardar a recuperação da tentativa: {0}";
@@ -2438,7 +2430,6 @@
 "STACK" = "EMPILHAR";
 "STACKER" = "EMPILHADOR";
 "START" = "INICIAR";
-"STEP" = "PASSO";
 "STEP BACK" = "VOLTAR UM PASSO";
 "STEP FORWARD" = "AVANÇAR UM PASSO";
 "STEVE HAMMOND" = "STEVE HAMMOND";
@@ -2452,7 +2443,6 @@
 "SWIM" = "NADAR";
 "SWIMMER" = "NADADOR";
 "Same iCloud account: automatic" = "Mesma conta do iCloud: automático";
-"Same track" = "Mesma faixa";
 "Sample Bank" = "Banco de amostras";
 "Sand Pourer" = "Despejador de areia";
 "Save" = "Salvar";
@@ -2481,7 +2471,6 @@
 "Saved attempt identities conflict." = "As identidades das tentativas salvas estão em conflito.";
 "Saved data could not be opened" = "Não foi possível abrir os dados salvos";
 "Saved extra-skill uses conflict." = "Saved extra-skill uses conflict.";
-"Saved level sequences" = "Sequências de fases salvas";
 "Saved list · Offline" = "Saved list · Offline";
 "Saved on this device" = "Salvo neste dispositivo";
 "Saved result identities conflict." = "As identidades dos resultados salvos estão em conflito.";
@@ -2499,6 +2488,7 @@
 "Scores shared. Some replays remain local." = "As pontuações são compartilhadas. Alguns replays permanecem locais.";
 "Screen" = "Tela";
 "Scroll up / down" = "Rolar para cima / baixo";
+"Scroll wheel zoom" = "Zoom pela roda do mouse";
 "Scrub backward" = "Avançar na linha do tempo para trás";
 "Scrub forward after rewind" = "Avançar na linha do tempo após retroceder";
 "Search" = "Buscar";
@@ -2605,7 +2595,6 @@
 "Slider" = "Deslizador";
 "Slot {0}" = "Posição {0}";
 "Slower" = "Mais devagar";
-"Slower. Shift+[." = "Mais devagar. Shift+[.";
 "Small Budget, Big Heart" = "Orçamento pequeno, coração grande";
 "Smooth Progression" = "Progressão fluida";
 "Solo starts" = "Inícios solo";
@@ -2628,6 +2617,7 @@
 "Soundtrack download progress" = "Progresso do download da trilha sonora";
 "Soundtrack folder" = "Pasta de bandas sonoras";
 "Soundtrack libraries" = "Bibliotecas de trilhas sonoras";
+"Soundtrack variants follow the route as you play." = "As variações da trilha sonora acompanham sua rota conforme você joga.";
 "Soundtrack: {0}" = "Trilha sonora: {0}";
 "Soundtracks" = "Trilhas sonoras";
 "Source" = "Fonte";
@@ -2643,10 +2633,9 @@
 "Spearer" = "Lanceiro";
 "Spectrum 8-Color / CPC Mode 0 16-Color" = "Spectrum de 8 cores / CPC Mode 0 de 16 cores";
 "Speed" = "Velocidade";
-"Speed +" = "Velocidade +";
-"Speed -" = "Velocidade -";
 "Speed 1x" = "Velocidade 1×";
 "Speed and rewind" = "Velocidade e rebobinar";
+"Speed {0}" = "Velocidade {0}";
 "Speed {0}X" = "Velocidade {0}×";
 "Speed {0}x" = "Velocidade {0}×";
 "Spend one Level Skip in the journey menu to move past a level." = "Spend one Level Skip in the journey menu to move past a level.";
@@ -2664,7 +2653,7 @@
 "Start new Hot Seat" = "Iniciar novo Hot Seat";
 "Start new records" = "Iniciar novos recordes";
 "Start nuke" = "Iniciar explosão";
-"Start or resume your Journey from Home. Earlier saved Hot Seats remain available, and level previews open the selected level." = "Inicie ou retome sua jornada na tela inicial. As partidas de Hot Seat salvas anteriormente continuam disponíveis e a prévia abre a fase selecionada.";
+"Start or resume from Home. Play groups games, saved routes and collections." = "Inicie ou continue na tela inicial. Jogar reúne jogos, rotas salvas e coleções.";
 "Start practice" = "Iniciar treino";
 "Start session" = "Iniciar sessão";
 "Start shuffle" = "Iniciar embaralhamento";
@@ -2672,6 +2661,8 @@
 "Start with these players. Your current Hot Seat will stay saved." = "Comece com estes jogadores. A partida atual de Hot Seat continuará salva.";
 "Start {0}" = "Iniciar {0}";
 "Started: {0}" = "Iniciado: {0}";
+"Starter collection" = "Coleção inicial";
+"Starter collections" = "Coleções iniciais";
 "Starting" = "Iniciando";
 "Starting transfer" = "Iniciando transferência";
 "Static home screen" = "Tela inicial estática";
@@ -2758,6 +2749,7 @@
 "Tailored compact handheld level maps and chiptune audio." = "Mapas de fase compactos adaptados para portáteis e áudio chiptune.";
 "Take Most Saved from another local player by rescuing more." = "Supere outro jogador local em Mais resgatados salvando mais lemmings.";
 "Take Most Saved, Least Skills and Clean Rescue from rivals in one clear." = "Supere os rivais em Mais resgatados, Menos habilidades e Resgate sem perdas em uma única conclusão.";
+"Take a break" = "Fazer uma pausa";
 "Take a breather" = "Faça uma pausa";
 "Take your time" = "Sem pressa";
 "Takes this seriously." = "Takes this seriously.";
@@ -2850,6 +2842,7 @@
 "The Prophesied PC Games Programmers" = "Os programadores de jogos para PC previstos";
 "The Pyrrhic Victor" = "O Vencedor Pírrico";
 "The Stomper terrain mask is required." = "A máscara de terreno do Pisoteador é obrigatória.";
+"The Tame Shift" = "O turno tranquilo";
 "The Tribes" = "The Tribes";
 "The Tribes - {0}" = "As Tribos - {0}";
 "The Tribes opening" = "Início de The Tribes";
@@ -3145,7 +3138,6 @@
 "This tool has no uses left." = "Esta ferramenta não tem usos restantes.";
 "This worldwide board is not available yet." = "Esta classificação mundial ainda não está disponível.";
 "Thomas Hobbes saw peace and security as essential. Shared rules and authority protect people from conflict." = "Thomas Hobbes considerava a paz e a segurança essenciais. Regras e autoridades compartilhadas protegem as pessoas contra conflitos.";
-"Three starter puzzles, pixel lettering and Lix characters." = "Três desafios iniciais, letras em pixels e personagens de Lix.";
 "Three-finger tap on the playfield: change graphics" = "Three-finger tap on the playfield: change graphics";
 "Three-star levels" = "Fases com três estrelas";
 "Three-star levels {0} > {1}" = "Níveis de três estrelas {0} > {1}";
@@ -3160,9 +3152,10 @@
 "Time remaining" = "Tempo restante";
 "Time {0}:{1}" = "Tempo {0}:{1}";
 "Timing probes: {0}. Untested alternatives remain unknown." = "Testes de tempo: {0}. Alternativas não testadas continuam desconhecidas.";
+"Tiny journey" = "Viagem curta";
+"Tiny journeys" = "Viagens curtas";
 "To download these assets, you must hold a valid licence for the original game “Lemmings” on at least one platform. By selecting “{0}”, you confirm that you hold that licence." = "Para baixar estes recursos, você deve ter uma licença válida do jogo original “Lemmings” para pelo menos uma plataforma. Ao selecionar “{0}”, você confirma que tem essa licença.";
 "Toggle enhanced artwork" = "Alternar arte melhorada";
-"Toggle fast forward. Hold F to ramp speed. Hold Shift for a temporary boost." = "Alternar avanço rápido. Mantenha F pressionado para aumentar a velocidade. Mantenha Shift pressionado para um impulso temporário.";
 "Toggle fast-forward" = "Alternar avanço rápido";
 "Toggle minimum or maximum release rate" = "Alternar frequência de saída mínima ou máxima";
 "Toggle music" = "Alternar música";
@@ -3176,10 +3169,6 @@
 "Too many linked libraries." = "Bibliotecas vinculadas demais.";
 "Took the scenic route home." = "Took the scenic route home.";
 "Trace a path from the entrance to the exit. Check the landing places before changing the terrain." = "Trace um percurso da entrada à saída. Verifique os locais de aterragem antes de alterar o terreno.";
-"Track last assignment. Backslash." = "Acompanhar última atribuição. Barra invertida.";
-"Track next unassigned lemming. ]." = "Acompanhar próximo lemming sem habilidade atribuída. ].";
-"Track previous unassigned lemming. [." = "Acompanhar lemming sem habilidade atribuída anterior. [.";
-"Tracking" = "Acompanhamento";
 "Trailing L3 font data." = "Dados extras de fonte L3.";
 "Trailing L3 sprite commands." = "Comandos extras de sprite L3.";
 "Transfer address QR code" = "Código QR do endereço de transferência";
@@ -3202,6 +3191,8 @@
 "Try these skills!" = "Experimente estas habilidades!";
 "Tube strength" = "Intensidade do efeito de tubo";
 "Turn off" = "Desativar";
+"Turn off auto-follow" = "Desativar acompanhamento automático";
+"Turn on auto-follow" = "Ativar acompanhamento automático";
 "Turn: {0}" = "Vez: {0}";
 "Turning while swimming needs two uses of Swimmer." = "Para virar enquanto nada, são necessários dois usos de Nadador.";
 "Turns: {0}" = "Vezes: {0}";
@@ -3221,7 +3212,6 @@
 "Uh oh. That was a feeble effort." = "Ah, não. Esse foi um esforço fraco.";
 "Ultimate Lemmings" = "Ultimate Lemmings";
 "Ultimate Lemmings — {0}" = "Ultimate Lemmings — {0}";
-"Ultimate Lemmix" = "Ultimate Lemmix";
 "UltimateLemmings/0.1 (fan-pack updates; sequential requests)" = "UltimateLemmings/0.1 (atualizações de pacotes de fãs; solicitações sequenciais)";
 "Umbrella" = "Guarda-chuva";
 "Unable to continue" = "Não foi possível continuar";
@@ -3314,6 +3304,7 @@
 "Version history unavailable." = "Version history unavailable.";
 "Version {0} - Build {1}" = "Versão {0} - Compilação {1}";
 "Version {0} {1}" = "Versão {0} {1}";
+"Versions of Level Music" = "Versões da música da fase";
 "Very Hard" = "Muito difícil";
 "View" = "Visualizar";
 "View / Options" = "View / Options";
@@ -3361,7 +3352,6 @@
 "What's new in {0}" = "Novidades em {0}";
 "When lemmings overlap, favour an eligible lemming still approaching rather than one that has turned away." = "Quando lemmings se sobrepõem, priorize um lemming disponível que ainda esteja se aproximando em vez de um que já tenha mudado de direção.";
 "When the Tribes settled in these lands" = "Quando as Tribos se estabeleceram nestas terras";
-"Where" = "Onde";
 "While holding, drag a second finger to pan. Lift the first finger to assign." = "Sem soltar, arraste com um segundo dedo para mover a visão. Levante o primeiro dedo para atribuir.";
 "Who did some graphic stuff." = "Quem fez alguns trabalhos gráficos.";
 "Who saved us once before" = "Quem nos salvou uma vez";
@@ -3399,6 +3389,7 @@
 "Your first rescue starts the story." = "O seu primeiro resgate dá início à história.";
 "Your game" = "Seu jogo";
 "Your initials, scores and replays can appear on public leaderboards." = "Suas iniciais, pontuações e replays podem aparecer nos placares públicos.";
+"Your playlists" = "Suas listas de jogo";
 "Your rank: #{0} of {1} - {2}" = "Sua classificação: nº {0} de {1} - {2}";
 "Your rescue story" = "A sua história de resgates";
 "Your rescues add to the worldwide total." = "Seus resgates entram no total mundial.";
@@ -3408,14 +3399,12 @@
 "Zero avoidable losses" = "Nenhuma perda evitável";
 "Zone IDs must be unique." = "Os IDs das zonas devem ser exclusivos.";
 "Zoom" = "Zoom";
-"Zoom 1×" = "Zoom 1×";
 "Zoom In" = "Ampliar";
 "Zoom Out" = "Reduzir";
 "Zoom active" = "Zoom ativo";
 "Zoom off" = "Zoom desativado";
 "Zoom on / off at cursor" = "Ativar / desativar Zoom no cursor";
 "Zoom {0}×" = "Zoom {0}×";
-"Zoom. Z: 2×. Shift+Z: 4×. Click to cycle." = "Zoom. Z: 2×. Shift+Z: 4×. Clique para alternar.";
 "[ / ]  Focus unassigned lemmings\n\\      Focus last assignment\nReturn Repeat last skill" = "[ / ]  Focar em lemmings sem habilidade atribuída\n\\      Focar na última atribuição\nReturn Repetir última habilidade";
 "[ / ]: Unassigned lemming" = "[ / ]: Lemming sem habilidade atribuída";
 "[MobileHUD] mode={0} bounds={1} safeInsets={2} controls={3} reserved={4}" = "[MobileHUD] modo={0} limites={1} margensSeguras={2} controles={3} reservados={4}";
@@ -3457,7 +3446,7 @@
 "literal PackBits run exceeds the section" = "a sequência literal PackBits excede a seção";
 "little one" = "pequenino";
 "local header of {0}" = "cabeçalho local de {0}";
-"macOS 12.3 or later, on Apple silicon and Intel. Classic and The Tribes are Complete. Chronicles and NeoLemmix remain Beta." = "macOS 12.3 ou posterior, em chips Apple e Intel. Classic e The Tribes estão completos. Chronicles e NeoLemmix continuam em beta.";
+"macOS 12.3 or later on Apple silicon and Intel." = "macOS 12.3 ou posterior em Macs com chip da Apple ou Intel.";
 "missing completion frame" = "quadro de conclusão ausente";
 "missing level ID or version" = "ID ou versão de fase ausente";
 "missing strip end marker" = "marcador de fim da faixa ausente";
@@ -3593,6 +3582,7 @@
 "{0}. Select the play style for an explanation. Escape returns." = "{0}. Selecione o estilo de jogo para ver uma explicação. Escape volta.";
 "{0}. Show update and release notes" = "{0}. Mostrar atualização e notas da versão";
 "{0}. {1} level {2}. {3} saved, {4} in reserve, {5} seconds. {6}. Selected {7}. {8} {9}. Space pauses. F changes speed. Z or scroll up zooms. Scroll down switches Zoom off. Shift-Z superzooms. {10} Escape returns to the main menu. Double-click End Run to finish." = "{0}. {1} fase {2}. {3} salvos, {4} na reserva, {5} segundos. {6}. Selecionado {7}. {8} {9}. Espaço pausa. F altera a velocidade. Z ou rolar para cima aumenta o zoom. Rolar para baixo desativa o Zoom. Shift-Z ativa o Superzoom. {10} Escape volta ao menu principal. Clique duas vezes em Encerrar partida para finalizar.";
+"{0}. {1} level {2}. {3} saved, {4} in reserve, {5} seconds. {6}. Selected {7}. {8} {9}. Space pauses. F changes speed. Z switches Zoom on or off. Shift-Z superzooms. {10} Escape returns to the main menu. Double-click End Run to finish." = "{0}. {1}, fase {2}. {3} resgatados, {4} na reserva, {5} segundos. {6}. Seleção: {7}. {8} {9}. Espaço pausa. F muda a velocidade. Z alterna o zoom. Shift-Z ativa o superzoom. {10} Esc volta ao menu principal. Clique duas vezes em Encerrar tentativa para terminar.";
 "{0}. {1}. Rewinds: {2}. W switches the rewind filter. {3} local records. Escape returns. A opens achievements. D opens run details." = "{0}. {1}. Retrocessos: {2}. W troca o filtro de retrocesso. {3} recordes locais. Escape volta. A abre as conquistas. D abre os detalhes da partida.";
 "{0}. {1}. {2}. {3} rescued, {4} required. {5}." = "{0}. {1}. {2}. {3} resgatados, {4} necessários. {5}.";
 "{0}/3 this run   -   {1}/3 personal best" = "{0}/3 nesta partida   -   {1}/3 melhor resultado";
@@ -3605,3 +3595,66 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0}H {1}M";
 "{0}{1} more to rescue for three stars." = "Resgate mais {0}{1} para ganhar três estrelas.";
+
+"Buy a coffee · {0}" = "Ofereça um café · {0}";
+"Contacting the App Store…" = "Conectando à App Store…";
+"Get a new menu postcard each month. The subscription renews until you cancel." = "Receba um cartão-postal novo no menu a cada mês. A assinatura se renova até você cancelar.";
+"Manage subscription" = "Gerenciar assinatura";
+"Monthly postcard" = "Cartão-postal do mês";
+"Neutral and zombie lemmings cannot take skills." = "Lemmings neutros e zumbis não podem receber habilidades.";
+"Postcard · {0}" = "Cartão-postal · {0}";
+"Restore purchases" = "Restaurar compras";
+"Select a skill first." = "Escolha uma habilidade primeiro.";
+"Subscribe · {0} per month" = "Assinar · {0} por mês";
+"Support" = "Apoiar";
+"Support purchases are available on iPhone and iPad." = "As compras de apoio estão disponíveis no iPhone e no iPad.";
+"Support purchases are unavailable in the App Store." = "As compras de apoio não estão disponíveis na App Store.";
+"Supporter mug" = "Caneca de apoio";
+"Terms of Use" = "Termos de uso";
+"Thank you for the coffee." = "Valeu pelo café.";
+"The App Store could not open your subscriptions." = "A App Store não conseguiu abrir suas assinaturas.";
+"The App Store could not restore purchases." = "A App Store não conseguiu restaurar as compras.";
+"The App Store could not verify this purchase." = "A App Store não conseguiu verificar esta compra.";
+"The level has ended." = "A fase terminou.";
+"The nuke is active." = "A detonação está em andamento.";
+"The purchase could not be completed." = "Não foi possível concluir a compra.";
+"The purchase is waiting for approval." = "A compra aguarda aprovação.";
+"There are no support purchases to restore." = "Não há compras de apoio para restaurar.";
+"There is not enough room above this lemming." = "Não há espaço suficiente acima deste lemming.";
+"This lemming is already using a climbing tool." = "Este lemming já usa uma ferramenta de escalada.";
+"This lemming is bashing." = "Este lemming cava na horizontal.";
+"This lemming is blocking." = "Este lemming bloqueia a passagem.";
+"This lemming is building." = "Este lemming está construindo.";
+"This lemming is caught in a trap." = "Este lemming caiu numa armadilha.";
+"This lemming is climbing." = "Este lemming está escalando.";
+"This lemming is digging." = "Este lemming cava para baixo.";
+"This lemming is drowning." = "Este lemming está se afogando.";
+"This lemming is exiting." = "Este lemming está saindo.";
+"This lemming is mining." = "Este lemming cava na diagonal.";
+"This lemming is swimming." = "Este lemming está nadando.";
+"This lemming is teleporting." = "Este lemming está se teleportando.";
+"This skill cannot start while the lemming is walking." = "Esta habilidade não pode começar enquanto o lemming caminha.";
+"This skill needs water." = "Esta habilidade precisa de água.";
+"This tool works automatically." = "Esta ferramenta funciona automaticamente.";
+"Wait for the current skill effects to finish." = "Espere os efeitos ativos terminarem.";
+"Wait for this lemming to finish its current action." = "Espere este lemming terminar a ação atual.";
+"Browse games" = "Explorar jogos";
+"Quick play" = "Partida rápida";
+"Restore a save" = "Restaurar partida";
+"Welcome" = "Boas-vindas";
+"Save and leave" = "Salvar e sair";
+"Back up TV saves" = "Fazer cópia dos dados da TV";
+"Restore TV backup" = "Restaurar cópia da TV";
+"TV backup" = "Cópia da TV";
+"TV saves" = "Dados salvos da TV";
+"A TV backup includes compatible mid-level saves." = "Uma cópia da TV inclui partidas compatíveis salvas durante uma fase.";
+"Restores the saves in this backup and keeps a copy of the current saves." = "Restaura os jogos desta cópia e mantém uma cópia dos dados atuais.";
+"Leave (next: {0})" = "Sair (a seguir: {0})";
+"Next player" = "Próximo jogador";
+"Menu text size" = "Tamanho do texto do menu";
+"Select a skill from the skill panel." = "Escolha uma habilidade no painel.";
+"Aim at a lemming and press {0} to assign." = "Mire em um lemming e pressione {0} para atribuir a habilidade.";
+"Resume {0}" = "Retomar {0}";
+"Resume {0} - {1}" = "Retomar {0} - {1}";
+"Hint" = "Dica";
+"Routes" = "Rotas";

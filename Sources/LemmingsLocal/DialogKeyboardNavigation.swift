@@ -109,6 +109,10 @@ import NxlvKit
             button.performClick(nil)
             return true
         }
+        if [36, 76].contains(event.keyCode), let confirm = (current as? GameSearchField)?.onConfirm {
+            if !event.isARepeat { confirm() }
+            return true
+        }
         let defaultButton = (root as? GameMenuPage)?.controllerInitialControl as? NSButton
             ?? window.defaultButtonCell?.controlView as? NSButton
             ?? choices.compactMap { $0 as? NSButton }.first(where: { [L10n.text("Close"), L10n.text("Close (Esc)"), L10n.text("Back"), L10n.text("Resume"), L10n.text("Cancel")].contains($0.title) })

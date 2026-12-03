@@ -16,6 +16,24 @@ public final class GameMenuTypography {
     public let menuLogo: CGImage?
     public let homeLogos: GameHomeLogoArt
     private var glyphs: [String: CGImage] = [:]
+    private struct CounterSocket {
+        let image: CGImage
+        let face: CGRect
+    }
+    private lazy var counterSocket: CounterSocket? = interface.counterPanel.flatMap(bitmap).flatMap { panel in
+        let crop: CGRect, face: CGRect
+        switch panel.width {
+        case 640:
+            crop = CGRect(x: 38, y: 2, width: 23, height: 18)
+            face = CGRect(x: 2, y: 1, width: 19, height: 16)
+        case 312:
+            crop = CGRect(x: 3, y: 2, width: 22, height: 15)
+            face = CGRect(x: 2, y: 1, width: 19, height: 13)
+        default: return nil
+        }
+        return panel.cropping(to: crop).map { CounterSocket(image: $0, face: face) }
+    }
+    private lazy var counterDigits = interface.counterGlyphs.prefix(10).map { $0.flatMap(bitmap) }
 
     public init(interface: ClassicMacUserInterface, homeLogos: GameHomeLogoArt = .bundled) {
         self.interface = interface
@@ -32,25 +50,37 @@ public final class GameMenuTypography {
 
     /// The Macintosh panel's authored black digits and pink counter socket.
     public func drawCounter(_ text: String, in box: CGRect, panelScale: CGFloat, context: CGContext) -> Bool {
-        guard interface.counterGlyphs.count == 11, interface.counterGlyphs.prefix(10).allSatisfy({ $0 != nil }),
-            CGFloat(text.count * 6) <= box.width else { return false }
-        let scale = max(1, floor(min(panelScale / 2, box.width / CGFloat(max(1, text.count * 6 + 4)), box.height / 9)))
-        let width = min(box.width, max(24 * scale, CGFloat(text.count * 6 + 4) * scale))
-        let socket = CGRect(x: floor(box.midX - width / 2), y: floor(box.minY), width: width, height: box.height)
-        if let panel = interface.counterPanel, let image = bitmap(panel), image.width == 640,
-            let crop = image.cropping(to: CGRect(x: 38, y: 2, width: 24, height: 18)) {
-            GameStoneArt.drawImage(crop, in: socket, context: context)
-        } else { context.setFillColor(CGColor(srgbRed: 1, green: 221.0 / 255, blue: 221.0 / 255, alpha: 1)); context.fill(socket) }
+        guard let counterSocket, !box.isEmpty, !text.isEmpty else { return false }
+        let digits = text.compactMap { character in
+            character.wholeNumberValue.flatMap { index in counterDigits.indices.contains(index) ? counterDigits[index] : nil }
+        }
+        guard text == "∞" || digits.count == text.count else { return false }
+        let device = max(1, abs(context.convertToDeviceSpace(CGSize(width: 1, height: 0)).width))
+        func snap(_ position: CGFloat) -> CGFloat { floor(position * device) / device }
+        let width = CGFloat(counterSocket.image.width), height = CGFloat(counterSocket.image.height)
+        let fit = min(max(1, panelScale / 2), box.width / width, box.height / height)
+        let scale = fit * device >= 1 ? snap(fit) : fit
+        let socket = CGRect(x: snap(box.midX - width * scale / 2), y: snap(box.midY - height * scale / 2),
+            width: width * scale, height: height * scale)
+        let face = CGRect(x: socket.minX + counterSocket.face.minX * scale,
+            y: socket.minY + counterSocket.face.minY * scale,
+            width: counterSocket.face.width * scale, height: counterSocket.face.height * scale)
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.interpolationQuality = .none
+        GameStoneArt.drawImage(counterSocket.image, in: socket, context: context)
         if text == "∞" {
-            GamePixelTypography.draw(text, in: socket, context: context, typography: nil, maximumScale: scale, bitmapOnly: true, color: CGColor(gray: 0, alpha: 1))
+            GamePixelTypography.draw(text, in: face, context: context, typography: nil, maximumScale: scale,
+                bitmapOnly: true, color: CGColor(gray: 0, alpha: 1))
             return true
         }
-        let left = floor(box.midX - CGFloat(text.count * 6) * scale / 2)
-        for (offset, character) in text.enumerated() {
-            guard let digit = character.wholeNumberValue, (0..<10).contains(digit),
-                let glyph = interface.counterGlyphs[digit], let image = bitmap(glyph) else { return false }
-            GameStoneArt.drawImage(image, in: CGRect(x: left + CGFloat(offset * 6) * scale,
-                y: floor(box.midY - 4.5 * scale), width: 6 * scale, height: 9 * scale), context: context)
+        let digitWidth = min(6 * scale, face.width / CGFloat(digits.count))
+        let digitHeight = digitWidth * 1.5
+        let left = max(face.minX, snap(face.midX - CGFloat(digits.count) * digitWidth / 2))
+        let top = max(face.minY, snap(face.midY - digitHeight / 2))
+        for (index, image) in digits.enumerated() {
+            GameStoneArt.drawImage(image, in: CGRect(x: left + CGFloat(index) * digitWidth,
+                y: top, width: digitWidth, height: digitHeight), context: context)
         }
         return true
     }
@@ -85,7 +115,7 @@ public final class GameMenuTypography {
 
     /// Draws a line with its top-left corner at `origin`.
     public func draw(_ text: String, face: Face, at origin: CGPoint, scale: Int, in context: CGContext,
-                     alpha: CGFloat = 1, palette: Palette = .blue) {
+                     alpha: CGFloat = 1, palette: Palette = .blue, halo: Bool = false) {
         guard let font = font(face) else { return }
         context.saveGState()
         defer { context.restoreGState() }
@@ -104,7 +134,7 @@ public final class GameMenuTypography {
                 palette: BitmapLatinGlyphs.flag(inSequence: item.sequence) == nil ? palette : .blue) else { continue }
             let rect = CGRect(x: origin.x + CGFloat(item.x * scale + glyph.x * pixels), y: origin.y + CGFloat(glyph.y * pixels),
                               width: CGFloat(glyph.width * pixels), height: CGFloat(glyph.height * pixels))
-            GameStoneArt.drawTextOutline(image, in: rect, context: context)
+            GameStoneArt.drawTextOutline(image, in: rect, halo: halo, context: context)
             Self.draw(image, in: rect, context: context)
         }
     }
@@ -112,7 +142,7 @@ public final class GameMenuTypography {
     /// Uses the original glyphs at a fixed size, with the same cell spacing on every page.
     public func menuLine(_ value: String, in rect: CGRect, context: CGContext, face: Face = .small, scale: Int = 1,
                          alignment: Alignment = .center, alpha: CGFloat = 1, palette: Palette = .blue,
-                         preservesCase: Bool = false) {
+                         preservesCase: Bool = false, halo: Bool = false) {
         guard let font = font(face) else { return }
         let line = GameTextLayout.truncated(value, width: rect.width, face: face, scale: scale, font: font,
                                             preservesCase: preservesCase)
@@ -127,7 +157,7 @@ public final class GameMenuTypography {
         let top = CGFloat(font.verticalBounds(of: line).top * scale)
         let left = CGFloat(font.horizontalBounds(of: line).left * scale)
         draw(line, face: face, at: CGPoint(x: (x - left).rounded(), y: (rect.minY - top).rounded()), scale: scale,
-             in: context, alpha: alpha, palette: palette)
+             in: context, alpha: alpha, palette: palette, halo: halo)
     }
 
     /// The largest whole-number scale whose cell fits the height.

@@ -83,4 +83,24 @@ public struct Lemmings2TerrainMasks: Sendable {
         self.scooper = scooper; self.fencer = fencer; self.clubBasher = clubBasher
         self.laser = laser; self.flame = flame; self.blast = blast; self.plant = plant; self.twister = twister; self.stone = stone; self.spear = spear; self.arrow = arrow; self.ropeHook = ropeHook
     }
+
+    public var laserFootprint: Lemmings2Runtime.Rect? { laser.first.flatMap(Self.footprint) }
+
+    public func flameFootprint(facing: Int) -> Lemmings2Runtime.Rect? {
+        let side = facing > 0 ? 0 : 1
+        return flame.indices.contains(side) ? Self.footprint(flame[side]) : nil
+    }
+
+    private static func footprint(_ frame: Lemmings2SpriteFrame) -> Lemmings2Runtime.Rect? {
+        var left = frame.width, top = frame.height, right = 0, bottom = 0
+        for (index, opaque) in frame.opaque.enumerated() where opaque {
+            let x = index % frame.width, y = index / frame.width
+            left = min(left, x)
+            right = max(right, x + 1)
+            top = min(top, y)
+            bottom = max(bottom, y + 1)
+        }
+        guard left < right, top < bottom else { return nil }
+        return .init(x: frame.x + left, y: frame.y + top, width: right - left, height: bottom - top)
+    }
 }

@@ -23,7 +23,8 @@ public enum MobileBookHomeArt {
         var turnInitials = CGRect(x: left.minX + padding, y: subtitle.maxY + 4,
             width: leftWidth, height: showsTurnAtTop ? 22 : 0)
         var leftStart = (showsTurnAtTop ? turnInitials.maxY : subtitle.maxY) + 12
-        let headerIDs: Set<String> = ["settings", "whatsNew"]
+        var headerIDs: Set<String> = ["settings", "whatsNew"]
+        if !page.footer.contains(where: { $0.id == "whatsNew" }) { headerIDs.insert("support.open") }
         let footer = page.orderedFooter.filter { !headerIDs.contains($0.id) }
         let footerHeight = max(44, footer.map { GameTextLayout.height($0.title, width: leftWidth - 24) + 8 }.max() ?? 44)
         func isLibrary(_ action: GameFrontEnd.Action) -> Bool {

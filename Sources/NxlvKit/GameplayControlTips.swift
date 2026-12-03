@@ -1,12 +1,13 @@
 import Foundation
 
 public enum GameplayControlTip: Int, CaseIterable {
-    case assignment, speed, rewind, map
+    case assignment, speed, rewind, map, chooseSkill
 
     public enum Input { case mouse, touch, remote }
 
     public func text(for input: Input) -> String {
         switch (self, input) {
+        case (.chooseSkill, _): L10n.text("Select a skill from the skill panel.")
         case (.assignment, .mouse): L10n.text("Click a lemming to assign the selected skill.")
         case (.assignment, .touch): L10n.text("Tap a lemming to assign the selected skill.")
         case (.assignment, .remote): L10n.text("Aim at a lemming and press Select to assign.")

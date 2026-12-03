@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import LemmingsAppCore
+import LemmingsAudio
 import NxlvKit
 import LemmingsGameArt
 
@@ -27,6 +28,48 @@ import LemmingsGameArt
         GameStyle.fill(bounds, .black)
         GameControlText.draw(message, in: bounds.insetBy(dx: Self.horizontalPadding, dy: 2),
             alignment: .center, role: .heading)
+    }
+}
+
+@MainActor private final class GameLoadingIntroView: NSView {
+    private let reducesMotion: Bool
+    private let startedAt = ProcessInfo.processInfo.systemUptime
+    private var timer: Timer?
+
+    override var isFlipped: Bool { true }
+    override var isOpaque: Bool { true }
+
+    init(frame: CGRect, reducesMotion: Bool) {
+        self.reducesMotion = reducesMotion
+        super.init(frame: frame)
+        autoresizingMask = [.width, .height]
+        setAccessibilityElement(false)
+    }
+
+    required init?(coder: NSCoder) { nil }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        timer?.invalidate()
+        timer = nil
+        guard window != nil, !reducesMotion, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 24, repeats: true) { [weak self] timer in
+            guard let self else {
+                timer.invalidate()
+                return
+            }
+            MainActor.assumeIsolated {
+                if self.window?.isVisible == true { self.needsDisplay = true }
+            }
+        }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        let reduced = reducesMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        GameLoadingIntroArt.draw(in: bounds, title: "", message: "",
+            elapsed: ProcessInfo.processInfo.systemUptime - startedAt, context: context, reducesMotion: reduced)
     }
 }
 
@@ -89,10 +132,24 @@ import LemmingsGameArt
     private var loadingID: UUID?
     private var loadingView: GameLoadingIndicator?
     private weak var loadingPage: GameMenuPage?
-    @discardableResult func beginLoading(owner: NSWindow, message: String = L10n.text("Loading...")) -> UUID {
+    private var loadingIntroTask: Task<Void, Never>?
+    private var loadingIntroView: GameLoadingIntroView?
+    private weak var loadingIntroPage: GameMenuPage?
+    private let loadingIntroMusic = GameLoadingIntroMusic()
+    private var isLoadingIntroMusicPlaying = false
+    var loadingIntroReducesMotion: (() -> Bool)?
+    var loadingIntroMusicVolume: (() -> Double)?
+    var loadingIntroMusicChanged: ((Bool) -> Void)?
+
+    @discardableResult func beginLoading(owner: NSWindow, message: String = L10n.text("Loading..."),
+                                        introBehind page: GameMenuPage? = nil) -> UUID {
         clearLoading()
         let id = UUID()
         loadingID = id
+        if let page {
+            startLoadingIntro(id: id, owner: owner, behind: page)
+            return id
+        }
         let indicator = GameLoadingIndicator(frame: .zero, message: message)
         if let page = pages.last?.view as? GameMenuPage {
             page.setLoadingIndicator(indicator)
@@ -115,11 +172,43 @@ import LemmingsGameArt
         NSAccessibility.post(element: indicator, notification: .valueChanged)
         return id
     }
+    private func startLoadingIntro(id: UUID, owner: NSWindow, behind page: GameMenuPage) {
+        let startedAt = DispatchTime.now()
+        loadingIntroTask = Task { [weak self, weak owner, weak page] in
+            do { try await GameLoadingIntroArt.waitForPresentation(since: startedAt) }
+            catch { return }
+            guard let self, self.loadingID == id, let owner, let page,
+                  owner.isVisible, owner.attachedSheet == nil, self.controllerPage(in: owner) === page else { return }
+            let intro = GameLoadingIntroView(frame: page.bounds,
+                reducesMotion: self.loadingIntroReducesMotion?() == true
+                    || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            self.loadingIntroPage = page
+            page.setLoadingIntroBackground(intro)
+            self.loadingIntroView = intro
+            guard owner.isKeyWindow, NSApp.isActive, intro.window === owner,
+                  let volume = self.loadingIntroMusicVolume?(), self.loadingIntroMusic.play(volume: volume) else { return }
+            self.isLoadingIntroMusicPlaying = true
+            self.loadingIntroMusicChanged?(true)
+        }
+    }
     func endLoading(_ id: UUID) {
         guard loadingID == id else { return }
         clearLoading()
     }
+    func stopLoadingIntroMusic() {
+        guard isLoadingIntroMusicPlaying else { return }
+        loadingIntroMusic.stop()
+        isLoadingIntroMusicPlaying = false
+        loadingIntroMusicChanged?(false)
+    }
     func clearLoading() {
+        loadingIntroTask?.cancel()
+        loadingIntroTask = nil
+        loadingIntroView?.removeFromSuperview()
+        loadingIntroView = nil
+        loadingIntroPage?.setLoadingIntroBackground(nil)
+        loadingIntroPage = nil
+        stopLoadingIntroMusic()
         if let loadingPage { loadingPage.setLoadingIndicator(nil) }
         else { loadingView?.removeFromSuperview() }
         loadingPage = nil
@@ -290,6 +379,7 @@ import LemmingsGameArt
         onNavigate?()
         while pages.count > index {
             let page = pages.removeLast()
+            if loadingIntroPage === page.view { clearLoading() }
             page.view.removeFromSuperview()
             page.container.removeFromSuperview()
             page.dismiss?()
@@ -377,7 +467,7 @@ import LemmingsGameArt
         back.wrapsTitle = true
         back.onPress = { [weak page] in if let page { GameScreen.shared.goBack(from: page) } }
         addSubview(back)
-        if GameScreen.shared.onMainMenu != nil, let menu = page as? GameMenuPage {
+        if GameScreen.shared.onMainMenu != nil, let menu = page as? GameMenuPage, menu.showsGlobalNavigation {
             menu.installNavigationFooter(home: home, back: back)
         }
         setAccessibilityElement(true)
@@ -394,7 +484,8 @@ import LemmingsGameArt
     }
     override func layout() {
         super.layout()
-        let visible = !pageHasNavigation && GameScreen.shared.onMainMenu != nil && (page as? ArcadeView)?.onFirstPlay == nil
+        let visible = !pageHasNavigation && GameScreen.shared.onMainMenu != nil
+            && (page as? ArcadeView)?.onFirstPlay == nil && (page as? GameMenuPage)?.showsGlobalNavigation != false
         home.isHidden = !visible
         let showsBack = (page as? GameMenuPage)?.controllerBackButton.isHidden != true
         back.title = (page as? GameMenuPage)?.backTitle ?? (page as? SolutionReplayPage)?.navigationBackButton?.title ?? L10n.text("Back")
@@ -483,11 +574,13 @@ import LemmingsGameArt
     var onBack: (() -> Void)?
     var onHorizontalNavigation: ((Int) -> Void)?
     let body = NSView()
+    var showsGlobalNavigation = true
+    var scrollableBodyHeight: CGFloat?
     var listTopInset: CGFloat = 0
     var listMinimumHeight: CGFloat = 56
     var listColumnsEnabled = true
     private var listActions: [(index: Int, button: NSButton)] = []
-    var adaptsToViewport: Bool { !listActions.isEmpty || !canvas.statisticsRows.isEmpty }
+    var adaptsToViewport: Bool { scrollableBodyHeight != nil || !listActions.isEmpty || !canvas.statisticsRows.isEmpty }
     private var listHeadings: [Int: String] = [:]
     private var footerActions: [NSView] = []
     weak var sidebarTabs: GameTabs?
@@ -524,8 +617,8 @@ import LemmingsGameArt
             canvas.adaptive = true
             let loadingHeight = loadingIndicator == nil ? 0 : GameLoadingIndicator.height
             func preferredContentHeight(at width: CGFloat) -> CGFloat {
-                canvas.statisticsRows.isEmpty ? listGrid(width: width - 88).height + 24 + listTopInset
-                    : canvas.statisticsHeight
+                scrollableBodyHeight ?? (canvas.statisticsRows.isEmpty ? listGrid(width: width - 88).height + 24 + listTopInset
+                    : canvas.statisticsHeight)
             }
             var scale = max(1, min(GameAccessibility.scale, bounds.width / 320, bounds.height / 400))
             if scale < 2, bounds.width >= 1760 {
@@ -546,7 +639,7 @@ import LemmingsGameArt
             layoutFooterActions()
             let contentHeight = preferredContentHeight(at: width)
             let excess = max(0, body.frame.height - contentHeight)
-            if excess > 0 {
+            if scrollableBodyHeight == nil, excess > 0 {
                 canvas.frame.origin.y = floor(excess * scale / 2)
                 canvas.frame.size.height = (height - excess) * scale
                 canvas.bounds.size.height = height - excess
@@ -611,7 +704,15 @@ import LemmingsGameArt
         get { back.title }
         set { back.title = newValue; back.needsDisplay = true }
     }
-    @discardableResult func addPrimaryAction(_ title: String, action: @escaping () -> Void) -> NSButton {
+    func setLoadingIntroBackground(_ intro: NSView?) {
+        canvas.hasLoadingIntroBackground = intro != nil
+        canvas.needsDisplay = true
+        if let intro {
+            intro.frame = bounds
+            addSubview(intro, positioned: .below, relativeTo: canvas)
+        }
+    }
+    @discardableResult func addPrimaryAction(_ title: String, action: @escaping () -> Void) -> GameActionButton {
         let button = GameActionButton(title: title, onPress: action)
         button.frame = CGRect(x: 688, y: 634, width: 368, height: 48)
         canvas.addSubview(button)
@@ -771,6 +872,7 @@ import LemmingsGameArt
     let subtitle: String
     var adaptive = false
     var compactHeading = false
+    var hasLoadingIntroBackground = false
     var headerBottom: CGFloat { headerBottom(at: bounds.width) }
     func headerBottom(at canvasWidth: CGFloat) -> CGFloat {
         let width = adaptive ? max(1, canvasWidth - 64) : 928
@@ -795,7 +897,7 @@ import LemmingsGameArt
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
     override func draw(_ dirtyRect: NSRect) {
-        if !compactHeading {
+        if !compactHeading && !hasLoadingIntroBackground {
             let panel = adaptive ? bounds.insetBy(dx: 14, dy: 12) : CGRect(x: 44, y: 20, width: 1032, height: 676)
             GameStyle.fill(panel, NSColor.black.withAlphaComponent(0.94))
             GameMenuFrame.draw(panel)
@@ -850,6 +952,13 @@ import LemmingsGameArt
 @MainActor class GameActionButton: NSButton {
     var wrapsTitle = false
     var onPress: (() -> Void)?
+    var downloadProgress: GameButtonProgress? {
+        didSet {
+            guard oldValue != downloadProgress else { return }
+            needsDisplay = true
+            NSAccessibility.post(element: self, notification: .valueChanged)
+        }
+    }
     private let primary: Bool
     private var renderer: MacInterfaceRenderer? { GameMenuArtwork.renderer() }
     init(title: String, primary: Bool = true, onPress: (() -> Void)? = nil) {
@@ -861,6 +970,7 @@ import LemmingsGameArt
         focusRingType = .none
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+    override func accessibilityValue() -> Any? { downloadProgress?.value ?? super.accessibilityValue() }
     override func accessibilityPerformPress() -> Bool {
         guard isEnabled else { return false }
         performClick(nil)
@@ -878,6 +988,9 @@ import LemmingsGameArt
     override func draw(_ dirtyRect: NSRect) {
         let chosen = isEnabled && (primary || isHighlighted)
         GameStoneButton.draw(bounds, selected: chosen, pixel: 1)
+        if let downloadProgress, let context = NSGraphicsContext.current?.cgContext {
+            GameStoneArt.drawProgress(downloadProgress.fraction, in: context, frame: bounds, pixel: 1)
+        }
         GameControlText.focus(self)
         if wrapsTitle, let renderer {
             let height = min(bounds.height - 12,
@@ -887,11 +1000,12 @@ import LemmingsGameArt
                 face: .small, palette: .blue, alpha: isEnabled ? 1 : 0.45)
             return
         }
-        let height = max(20, renderer?.height(of: title, face: .small, scale: 1) ?? 20)
+        let text = downloadProgress?.title ?? title
+        let height = max(20, renderer?.height(of: text, face: .small, scale: 1) ?? 20)
         let caption = CGRect(x: 12, y: bounds.midY - height / 2, width: bounds.width - 24, height: height)
         if let renderer {
-            renderer.menuLine(title, in: caption, face: .small, alpha: isEnabled ? 1 : 0.45, palette: .blue)
-        } else { GamePixelText.draw(title, in: caption) }
+            renderer.menuLine(text, in: caption, face: .small, alpha: isEnabled || downloadProgress != nil ? 1 : 0.45, palette: .blue)
+        } else { GamePixelText.draw(text, in: caption) }
     }
     @objc private func invoke() { onPress?() }
 }
