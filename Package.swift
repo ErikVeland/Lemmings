@@ -6,7 +6,8 @@ let package = Package(
     platforms: [
         .macOS("12.3"),
         .iOS(.v16),
-        .tvOS(.v16)
+        .tvOS(.v16),
+        .visionOS(.v2)
     ],
     products: [
         // Shared format, rendering, and simulation code.
@@ -14,6 +15,7 @@ let package = Package(
         .library(name: "LemmingsAudio", targets: ["LemmingsAudio"]),
         .library(name: "LemmingsGameArt", targets: ["LemmingsGameArt"]),
         .library(name: "LemmingsMobileCore", targets: ["LemmingsMobileCore"]),
+        .library(name: "LemmingsDiorama", targets: ["LemmingsDiorama"]),
         // Stores and records that the Mac and iPad apps share.
         .library(name: "LemmingsAppCore", targets: ["LemmingsAppCore"]),
         .library(name: "LemmingsMobileUI", targets: ["LemmingsMobileUI"]),
@@ -28,6 +30,8 @@ let package = Package(
         .package(url: "https://github.com/sparkle-project/Sparkle.git", exact: "2.7.3")
     ],
     targets: [
+        .target(name: "LemmingsDiorama"),
+        .testTarget(name: "LemmingsDioramaTests", dependencies: ["LemmingsDiorama", "NxlvKit"]),
         .executableTarget(name: "LemmingsMobileMenuAudit", dependencies: ["LemmingsGameArt", "LemmingsMobileCore"],
                           path: "Tools/IOSMenuAudit",
                           swiftSettings: [.unsafeFlags(["-parse-as-library"])]),

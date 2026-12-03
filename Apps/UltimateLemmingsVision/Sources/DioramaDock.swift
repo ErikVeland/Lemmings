@@ -1,0 +1,580 @@
+import LemmingsGameArt
+import LemmingsMobileCore
+import NxlvKit
+import SwiftUI
+
+struct DioramaDock: View {
+    private static let readoutScale: CGFloat = 1.35
+
+    let play: DioramaPlay
+    var detailsOnly = false
+    @Binding var showControls: Bool
+    @Binding var showRoute: Bool
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    var body: some View {
+        if let state = play.snapshot, let session = play.session {
+            Group {
+                if detailsOnly {
+                    details(session)
+                } else {
+                    console(state, session: session)
+                        .onChange(of: play.rejection) { _, reason in
+                            if let reason, voiceOver { AccessibilityNotification.Announcement(reason).post() }
+                        }
+                        .onChange(of: play.lastAssignmentTick) { _, tick in
+                            if tick != nil, let id = play.lastAssignment, voiceOver {
+                                AccessibilityNotification.Announcement(L10n.text("Assigned to lemming \(id + 1).")).post()
+                            }
+                        }
+                }
+            }
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    private func console(_ state: MobileGameSnapshot, session: any MobileGameSession) -> some View {
+        let tiers = play.gameSpeed.availableSteps
+        let hud = DioramaHUDLayout(skillCount: state.skills.count, tierCount: tiers.count)
+        let layout = hud.desktop
+        let presets = Array(zip(tiers, hud.tiers))
+        let levelSize = CGSize(width: session.levelSize.width, height: session.levelSize.height)
+        let area = DioramaSection(width: Int(levelSize.width), height: Int(levelSize.height), index: play.section)
+        let buttons = controls(layout, state: state, session: session, presets: presets)
+        let status = Self.statusFrame(layout)
+        let map = CGRect(x: layout.minimap.minX + 264, y: layout.minimap.minY,
+                         width: layout.minimap.width - 264, height: layout.minimap.height)
+        let fields = Self.statusFields(play, layout: layout, state: state, session: session)
+        let readouts = fields.filter { $0.id != "state" }.sorted { Self.statusOrder($0.id) < Self.statusOrder($1.id) }
+        let cellWidth = status.width / max(1, CGFloat(readouts.count) + 0.5)
+        return ZStack(alignment: .topLeading) {
+            Color.clear.contentShape(Rectangle()).onTapGesture {}.accessibilityHidden(true)
+            Canvas { canvas, _ in
+                canvas.withCGContext { cg in
+                    let toolbar = play.macHUDArtwork?.typography
+                    drawMap(map, levelSize: levelSize, area: area, session: session, in: cg)
+                    drawSkills(layout.skills, banks: hud.skillBanks, state: state, session: session, typography: toolbar, in: cg)
+                    drawTransport(layout, state: state, presets: presets, typography: toolbar, in: cg)
+                    if let field = fields.first(where: { $0.id == "state" }) {
+                        let frame = CGRect(x: 84, y: map.minY, width: 176, height: map.height)
+                        drawLabel(field.text, in: frame, typography: toolbar, scale: Self.readoutScale,
+                                  alignment: .left, face: field.face, in: cg)
+                    }
+                    for (index, field) in readouts.enumerated() {
+                        let width = field.id == "score" ? cellWidth * 1.5 : cellWidth
+                        let frame = CGRect(x: status.minX + CGFloat(index) * cellWidth, y: status.minY,
+                                           width: width, height: status.height).insetBy(dx: 14, dy: 0)
+                        drawLabel(field.text, in: frame, typography: toolbar, scale: Self.readoutScale,
+                                  face: field.face, in: cg)
+                    }
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            mapInput(in: map, size: levelSize, area: area)
+            Color.clear.frame(width: status.width, height: status.height)
+                .offset(x: status.minX, y: status.minY)
+                .allowsHitTesting(false)
+                .accessibilityElement()
+                .accessibilityLabel("Released \(state.released) of \(state.total). Saved \(state.saved). Goal \(state.required).")
+                .accessibilityValue(state.remainingSeconds.map { "\($0) seconds remaining" } ?? "")
+            ForEach(buttons) { control in
+                Button(action: control.perform) {
+                    Color.clear.contentShape(Rectangle())
+                        .frame(width: control.rect.width, height: control.rect.height)
+                }
+                .buttonStyle(DesktopTouchStyle())
+                .disabled(!control.enabled)
+                .offset(x: control.rect.minX, y: control.rect.minY)
+                .accessibilityLabel(control.label)
+                .accessibilityValue(control.value)
+                .accessibilityAddTraits(control.selected ? .isSelected : [])
+                .keyboardShortcut(control.shortcut)
+            }
+            glyph(.settings, "Options", selected: showControls) { showControls.toggle() }
+                .frame(width: hud.options.width, height: hud.options.height)
+                .offset(x: hud.options.minX, y: hud.options.minY)
+        }
+        .frame(width: DioramaHUDLayout.width, height: hud.height)
+        .accessibilityLabel("Game controls")
+        .accessibilityAction(named: Text("Choose a target")) { play.inspectTargets() }
+    }
+
+    private static func statusFrame(_ layout: GameDesktopHUDLayout) -> CGRect {
+        CGRect(x: layout.panel.minX + 80, y: layout.panel.maxY + 12, width: layout.panel.width - 160, height: 34)
+    }
+
+    private static func statusOrder(_ id: String) -> Int {
+        ["out", "reserve", "rate", "speed", "time", "score"].firstIndex(of: id) ?? Int.max
+    }
+
+    static func statusFields(_ play: DioramaPlay, layout: GameDesktopHUDLayout, state: MobileGameSnapshot,
+                             session: any MobileGameSession) -> [MobileHUDRenderer.StatusField] {
+        MobileHUDRenderer.statusFields(in: statusFrame(layout), snapshot: state, details: nil,
+            engineIdentifier: session.engineIdentifier, paused: play.paused, speed: play.gameSpeed.target,
+            typography: play.macHUDArtwork?.typography, enlargesText: true)
+    }
+
+    private struct Control: Identifiable {
+        let id: String
+        let rect: CGRect
+        let label: String
+        var value = ""
+        var enabled = true
+        var selected = false
+        var shortcut: KeyboardShortcut?
+        let perform: () -> Void
+    }
+
+    private func controls(_ layout: GameDesktopHUDLayout, state: MobileGameSnapshot,
+                          session: any MobileGameSession, presets: [(Double, CGRect)]) -> [Control] {
+        let playing = !state.isComplete
+        var keys = layout.skills.enumerated().map { index, rect in
+            let skill = state.skills[index]
+            return Control(id: "skill-\(index)", rect: rect, label: skill.name,
+                value: skill.isUnlimited ? "Unlimited" : "\(skill.count) remaining",
+                enabled: playing && skill.hasSupply, selected: play.selectedSkill == index,
+                shortcut: index < 8 ? KeyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: []) : nil,
+                perform: { play.chooseSkill(index) })
+        }
+        keys += [
+            Control(id: "end", rect: layout.endRun, label: state.isEndingRun ? "Undo end run" : "End run",
+                    enabled: playing || state.isEndingRun, perform: play.endRun),
+            Control(id: "down", rect: layout.rateDown, label: "Decrease release rate",
+                    enabled: playing && state.releaseRate != nil, perform: { play.changeReleaseRate(by: -1) }),
+            Control(id: "up", rect: layout.rateUp, label: "Increase release rate",
+                    enabled: playing && state.releaseRate != nil, perform: { play.changeReleaseRate(by: 1) }),
+            Control(id: "pause", rect: layout.pause, label: state.isComplete ? "Retry" : play.paused ? "Play" : "Pause",
+                    shortcut: KeyboardShortcut(.space, modifiers: []), perform: {
+                        if state.isComplete { play.retry() } else { play.togglePlay() }
+                    }),
+            Control(id: "rewind", rect: layout.timelineCell(0), label: "Rewind",
+                    enabled: session.supportsRewind && state.tick > 0, perform: play.rewind),
+            Control(id: "back", rect: layout.timelineCell(1), label: "Step back",
+                    enabled: session.supportsRewind && state.tick > 0, shortcut: KeyboardShortcut(.leftArrow, modifiers: []),
+                    perform: { play.step(forward: false) }),
+            Control(id: "forward", rect: layout.timelineCell(2), label: "Step forward", enabled: playing,
+                    shortcut: KeyboardShortcut(.rightArrow, modifiers: []), perform: { play.step(forward: true) }),
+            Control(id: "route", rect: layout.timelineCell(3), label: "Route", shortcut: KeyboardShortcut("t", modifiers: []),
+                    perform: {
+                        if play.selectedSkill != nil { play.inspectTargets() }
+                        else { play.pause(); showRoute.toggle() }
+                    })
+        ]
+        for (index, preset) in presets.enumerated() {
+            let (tier, rect) = preset
+            keys.append(Control(id: "tier-\(index)", rect: rect, label: "Speed \(Int(tier)) times",
+                enabled: playing, selected: tier == play.gameSpeed.target, perform: { play.setSpeed(tier) }))
+        }
+        let speedBoxes = SpeedPanelArt.boxes(in: layout.speed)
+        keys.append(Control(id: "speed-toggle", rect: speedBoxes[1], label: "Game speed", value: play.gameSpeed.label,
+                            enabled: playing, selected: play.gameSpeed.isFast, perform: play.toggleSpeed))
+        for (index, delta) in [(0, -1), (2, 1)] {
+            let frame = speedBoxes[index]
+            keys.append(Control(id: "speed-\(index)", rect: frame, label: delta < 0 ? "Decrease speed" : "Increase speed",
+                                enabled: playing, perform: { play.changeSpeed(by: delta) }))
+        }
+        return keys
+    }
+
+    private func drawSkills(_ frames: [CGRect], banks: [CGRect], state: MobileGameSnapshot, session: any MobileGameSession,
+                            typography: GameMenuTypography?, in cg: CGContext) {
+        guard let first = frames.first, let last = frames.last else { return }
+        let classicIcons = session is ClassicMobileSession ? play.macHUDArtwork?.skills : nil
+        let icons = state.skills.indices.map { index in classicIcons?[index] ?? session.skillCursorFrame(control: index)?.dioramaCGImage }
+        let largestWidth = CGFloat(icons.compactMap { $0?.width }.max() ?? 1)
+        let largestHeight = CGFloat(icons.compactMap { $0?.height }.max() ?? 1)
+        let availableWidth = min(first.width, last.width) - 8
+        let commonScale = min(availableWidth / largestWidth, 52 / largestHeight)
+        let captions = state.skills.map { Self.caption($0.name) }
+        let captionInset: CGFloat = 12
+        let captionScale: CGFloat
+        if classicIcons != nil, let typography {
+            let widths = captions.map { typography.width(of: GameMenuTypography.menuText($0), face: .small, scale: 1) }
+            captionScale = min(1.05, (min(first.width, last.width) - captionInset * 2) / max(1, widths.max() ?? 1))
+        } else {
+            captionScale = 1
+        }
+        for (index, frame) in frames.enumerated() {
+            let skill = state.skills[index]
+            let selected = play.selectedSkill == index
+            GameControlGroupArt.draw(in: cg, frame: frame, group: banks[index], selected: selected, face: .skill(index),
+                                     bottomLeft: true, bottomRight: true, screenEdges: true,
+                                     topLeft: true, topRight: true, screenRadius: DioramaHUDLayout.skillCornerRadius)
+            let count = skill.isUnlimited ? session.skillCursorRemaining(control: index, target: play.selectedActor).map(String.init) ?? "∞"
+                : String(skill.count)
+            drawLabel(count, in: CGRect(x: frame.minX + 4, y: frame.minY + 4, width: frame.width - 8, height: 18),
+                      typography: typography, scale: 1.5, in: cg)
+            if let image = icons[index] {
+                let box = GameDesktopHUDLayout.skillArtworkFrame(frame, wide: true, panelScale: 2)
+                let scale = classicIcons != nil ? commonScale : min(commonScale, box.width / CGFloat(image.width), box.height / CGFloat(image.height))
+                let device = max(1, abs(cg.convertToDeviceSpace(CGSize(width: 1, height: 0)).width))
+                let snapped = scale * device >= 1 ? floor(scale * device) / device : scale
+                let size = CGSize(width: image.width, height: image.height)
+                GameSkillSelectionArt.drawSprite(image, in: GameDesktopHUDLayout.spriteFrame(size: size, in: box, scale: snapped),
+                    selected: selected, hardShadow: classicIcons == nil, halo: true, context: cg)
+            }
+            let caption = CGRect(x: frame.minX, y: frame.maxY - 26, width: frame.width, height: 20)
+                .insetBy(dx: captionInset, dy: 0)
+            cg.saveGState()
+            cg.clip(to: caption.insetBy(dx: -2, dy: -2))
+            drawLabel(captions[index], in: caption,
+                      typography: typography, scale: captionScale, in: cg)
+            cg.restoreGState()
+        }
+    }
+
+    private func drawTransport(_ layout: GameDesktopHUDLayout, state: MobileGameSnapshot,
+                               presets: [(Double, CGRect)], typography: GameMenuTypography?, in cg: CGContext) {
+        let rate = layout.rateDown.union(layout.rateUp)
+        let transport = rate.union(layout.speed)
+        GameControlGroupArt.draw(in: cg, frame: layout.endRun, group: layout.endRun, selected: state.isEndingRun, face: .endRun)
+        if !state.isEndingRun, let nuke = play.macHUDArtwork?.nuke {
+            let size = CGSize(width: nuke.width, height: nuke.height)
+            let rect = GameDesktopHUDLayout.spriteFrame(size: size, in: layout.endRun, scale: 1)
+            GameStoneArt.drawTextOutline(nuke, in: rect, halo: true, context: cg)
+            GameStoneArt.drawImage(nuke, in: rect, context: cg)
+        } else {
+            drawIcon(state.isEndingRun ? .undo : .nuke, in: layout.endRun, limit: 76, context: cg)
+        }
+        GameControlGroupArt.draw(in: cg, frame: rate, group: transport, selected: false, face: .rateDown)
+        drawLabel("-", in: layout.rateDown.insetBy(dx: 4, dy: 0), typography: typography, scale: 1.5, in: cg)
+        drawLabel(state.releaseRate.map(String.init) ?? "--", in: layout.rateValue.insetBy(dx: 4, dy: 0),
+                  typography: typography, scale: 1.5, in: cg)
+        drawLabel("+", in: layout.rateUp.insetBy(dx: 4, dy: 0), typography: typography, scale: 1.5, in: cg)
+        GameControlGroupArt.draw(in: cg, frame: layout.speed, group: transport, selected: play.gameSpeed.isFast, face: .speed)
+        SpeedPanelArt.drawDesktopControls(play.gameSpeed.label, in: layout.speed, inset: 2, arrows: true,
+                                           interface: typography?.interface, context: cg)
+        GameControlGroupArt.draw(in: cg, frame: layout.timeline, group: layout.timelineGroup ?? layout.timeline,
+                                 selected: false, face: .rewind, continuous: true)
+        for (index, glyph) in [PanelGlyphArt.rewind, .stepBackward, .stepForward, .hints].enumerated() {
+            drawIcon(glyph, in: layout.timelineCell(index), limit: 25, context: cg)
+        }
+        GameControlGroupArt.draw(in: cg, frame: layout.pause, group: layout.timelineGroup ?? layout.pause,
+                                 selected: play.paused, face: .rewind, continuous: true)
+        drawIcon(state.isComplete ? .undo : play.paused ? .play : .pause, in: layout.pause, limit: 26, context: cg)
+        for (tier, frame) in presets {
+            SpeedPanelArt.drawDesktopTier(tier, in: frame, group: layout.tiers, selected: tier == play.gameSpeed.target,
+                enabled: !state.isComplete, interface: typography?.interface, context: cg)
+        }
+    }
+
+    private func drawLabel(_ label: String, in rect: CGRect, typography: GameMenuTypography?, scale: CGFloat,
+                           alignment: GameMenuTypography.Alignment = .center, face: GameMenuTypography.Face = .small,
+                           in cg: CGContext) {
+        guard rect.width > 0, rect.height > 0 else { return }
+        let text = GameMenuTypography.menuText(label)
+        guard !text.isEmpty else { return }
+        if let typography, let font = typography.font(face), font.covers(text) {
+            let rows = font.width(of: text) <= Int(rect.width * 1.35)
+                ? [text] : GameTextLayout.lines(text, width: rect.width, face: face, font: font)
+            let rowHeight = rect.height / CGFloat(max(1, rows.count))
+            for (index, row) in rows.enumerated() {
+                let width = CGFloat(max(1, font.width(of: row)))
+                let height = CGFloat(max(1, font.height(of: row)))
+                let top = CGFloat(font.verticalBounds(of: row).top)
+                let left = CGFloat(font.horizontalBounds(of: row).left)
+                let fit = min(scale, rect.width / width, rowHeight / height)
+                let nativeScale = fit >= 2 ? 2 : 1
+                let transformScale = fit / CGFloat(nativeScale)
+                let x: CGFloat
+                switch alignment {
+                case .left: x = rect.minX
+                case .center: x = rect.midX - width * fit / 2
+                case .right: x = rect.maxX - width * fit
+                }
+                let y = rect.minY + CGFloat(index) * rowHeight + (rowHeight - height * fit) / 2
+                cg.saveGState()
+                cg.translateBy(x: x, y: y)
+                cg.scaleBy(x: transformScale, y: transformScale)
+                typography.draw(row, face: face,
+                    at: CGPoint(x: -left * CGFloat(nativeScale), y: -top * CGFloat(nativeScale)),
+                    scale: nativeScale, in: cg, palette: .blue, halo: true)
+                cg.restoreGState()
+            }
+        } else {
+            let rows = GamePixelTypography.lines(text, width: rect.width)
+            let rowHeight = rect.height / CGFloat(max(1, rows.count))
+            for (index, row) in rows.enumerated() {
+                let width = CGFloat(max(1, GamePixelTypography.width(of: row)))
+                let bounds = GamePixelTypography.verticalBounds(of: row)
+                let height = CGFloat(max(1, bounds.bottom - bounds.top))
+                let fit = min(1, rect.width / width, rowHeight / height)
+                cg.saveGState()
+                cg.translateBy(x: rect.minX, y: rect.minY + CGFloat(index) * rowHeight)
+                cg.scaleBy(x: fit, y: fit)
+                GamePixelTypography.draw(row,
+                    in: CGRect(x: 0, y: 0, width: max(width, rect.width / fit), height: rowHeight / fit),
+                    context: cg, typography: nil, maximumScale: scale, alignment: alignment)
+                cg.restoreGState()
+            }
+        }
+    }
+
+    private func drawIcon(_ glyph: PanelGlyphArt, in frame: CGRect, limit: CGFloat, context: CGContext) {
+        guard let image = glyph.cgImage(scale: 1, transparentRock: true) else { return }
+        let size = CGSize(width: CGFloat(image.width) / (glyph.isOriginalTile ? 2 : 1), height: CGFloat(image.height))
+        let side = min(limit, frame.width - 6, frame.height - 6)
+        let scale = min(side / max(size.width, size.height), 4)
+        guard scale > 0 else { return }
+        let rect = GameDesktopHUDLayout.spriteFrame(size: size, in: frame, scale: max(0.5, floor(scale * 2) / 2))
+        GameStoneArt.drawTextOutline(image, in: rect, halo: true, context: context)
+        GameStoneArt.drawImage(image, in: rect, context: context)
+    }
+
+    private func drawMap(_ bounds: CGRect, levelSize: CGSize, area: DioramaSection, session: any MobileGameSession, in cg: CGContext) {
+        let region = CGRect(x: area.x, y: area.y, width: area.width, height: area.height)
+        GameMinimapArt.draw(in: cg, bounds: bounds, image: play.hudMap, visible: region, levelSize: levelSize)
+        let map = GameMinimapArt.content(in: bounds, levelSize: levelSize)
+        let scale = map.width / max(1, levelSize.width)
+        cg.setFillColor(CGColor(srgbRed: 0.35, green: 1, blue: 0.31, alpha: 1))
+        for point in session.minimapActorPoints {
+            cg.fill(CGRect(x: map.minX + point.x * scale, y: map.minY + point.y * scale, width: 2, height: 2))
+        }
+    }
+
+    private func mapInput(in frame: CGRect, size: CGSize, area: DioramaSection) -> some View {
+        let map = GameMinimapArt.content(in: CGRect(origin: .zero, size: frame.size), levelSize: size)
+        return Color.clear.contentShape(Rectangle())
+            .frame(width: frame.width, height: frame.height)
+            .gesture(SpatialTapGesture().onEnded { value in
+                if let point = GameMinimapArt.levelPoint(at: value.location, content: map, levelSize: size) {
+                    play.showSection(at: point)
+                }
+            })
+            .offset(x: frame.minX, y: frame.minY)
+            .accessibilityLabel("Level map")
+            .accessibilityAdjustableAction { direction in
+                let region = CGRect(x: area.x, y: area.y, width: area.width, height: area.height)
+                switch direction {
+                case .increment: play.showSection(at: GameMinimapArt.adjustedCentre(in: region, levelSize: size, direction: 1))
+                case .decrement: play.showSection(at: GameMinimapArt.adjustedCentre(in: region, levelSize: size, direction: -1))
+                @unknown default: break
+                }
+            }
+    }
+
+    private static func caption(_ skill: String) -> String {
+        let classic = ["climber": L10n.text("CLIMB"), "floater": L10n.text("FLOAT"), "bomber": L10n.text("BOMB"),
+                       "blocker": L10n.text("BLOCK"), "builder": L10n.text("BUILD"), "basher": L10n.text("BASH"),
+                       "miner": L10n.text("MINE"), "digger": L10n.text("DIG")]
+        return classic[skill.lowercased()] ?? skill
+    }
+
+    @ViewBuilder private func details(_ session: any MobileGameSession) -> some View {
+        if showControls || showRoute || !play.directionChoices.isEmpty || !play.choices.isEmpty
+            || play.pointerTool != nil || play.rejection != nil {
+            VStack(spacing: 5) {
+                if !play.directionChoices.isEmpty { directions }
+                else if !play.choices.isEmpty { candidates }
+                if let rejection = play.rejection { Text(rejection).font(.callout) }
+                if showRoute { Text(play.describeRoute()).frame(maxWidth: 380) }
+                if let tool = play.pointerTool { pointerControls(tool) }
+                if showControls {
+                    navigation(session)
+                    settings
+                }
+            }
+            .padding(12)
+            .foregroundStyle(Color(red: 0.94, green: 0.87, blue: 0.74))
+            .background(Color(red: 0.16, green: 0.106, blue: 0.079), in: RoundedRectangle(cornerRadius: 10))
+            .fixedSize(horizontal: true, vertical: true)
+        }
+    }
+
+    private func navigation(_ session: any MobileGameSession) -> some View {
+        HStack(spacing: 6) {
+            glyph(.rewind, "Rewind", action: play.rewind)
+                .disabled(!session.supportsRewind)
+            glyph(.stepBackward, "Step Back") { play.step(forward: false) }
+                .disabled(!session.supportsRewind)
+                .keyboardShortcut(.leftArrow, modifiers: [])
+            glyph(.stepForward, "Step Forward") { play.step(forward: true) }
+                .keyboardShortcut(.rightArrow, modifiers: [])
+            let size = session.levelSize
+            let columns = DioramaSection.columns(width: Int(size.width))
+            let count = columns * DioramaSection.rows(height: Int(size.height))
+            if count > 1 {
+                    Menu("Section \(play.section + 1) / \(count)") {
+                        ForEach(0..<count, id: \.self) { index in
+                            Button("Section \(index + 1)") { play.section = index }
+                        }
+                    }
+            }
+            if session is Lemmings2MobileSession {
+                Menu("Tools") {
+                    Button("Fan") { play.selectPointer(.fan) }
+                    Button("Aim") { play.selectPointer(.aim) }
+                    Button("Machine") { play.selectPointer(.machine) }
+                }
+            }
+            Button("Route") {
+                play.pause()
+                showRoute.toggle()
+            }
+            .buttonStyle(DioramaStoneStyle(selected: showRoute))
+        }
+    }
+
+    private var candidates: some View {
+        VStack(spacing: 4) {
+            if let id = play.selectedActor,
+               let candidate = play.candidates.first(where: { $0.id == id }) {
+                HStack(spacing: 7) {
+                    Button("Previous") { cycle(-1) }
+                    VStack(spacing: 3) {
+                        if let source = play.session?.spriteHighlight(for: id)?.frame.dioramaCGImage {
+                            Image(decorative: source, scale: 1).resizable().interpolation(.none)
+                                .scaledToFit().frame(width: 36, height: 36)
+                        }
+                        Text("Lemming \(id + 1)")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityValue(candidateDescription(candidate))
+                    Button("Next") { cycle(1) }
+                    Button("Assign") { play.assign(id) }
+                        .disabled(candidate.assignment != .eligible)
+                }
+                .buttonStyle(DioramaStoneStyle(selected: false))
+            } else {
+                Text("No lemmings in view.")
+            }
+        }
+    }
+
+    private func pointerControls(_ tool: DioramaPlay.PointerTool) -> some View {
+        HStack(spacing: 5) {
+            Button("Left") { play.nudgePointer(x: -3, y: 0) }
+            Button("Right") { play.nudgePointer(x: 3, y: 0) }
+            Button("Up") { play.nudgePointer(x: 0, y: -3) }
+            Button("Down") { play.nudgePointer(x: 0, y: 3) }
+            Button(tool == .machine ? "Activate" : play.pointerHeld ? "Release" : "Hold") {
+                if tool == .machine {
+                    play.movePointer(to: play.pointer, held: true)
+                    play.movePointer(to: play.pointer, held: false)
+                } else { play.movePointer(to: play.pointer, held: !play.pointerHeld) }
+            }
+            Button("Done") { play.selectPointer(nil) }
+        }
+        .buttonStyle(DioramaStoneStyle(selected: false))
+        .accessibilityLabel(tool.rawValue.capitalized)
+        .accessibilityValue("Column \(Int(play.pointer.x)), row \(Int(play.pointer.y))")
+    }
+
+    private var directions: some View {
+        HStack {
+            ForEach(play.directionChoices, id: \.self) { direction in
+                Button(direction.rawValue) { play.use(direction) }
+                    .buttonStyle(DioramaStoneStyle(selected: false))
+            }
+        }
+    }
+
+    private var settings: some View {
+        HStack(spacing: 12) {
+            Button("Smaller") { play.scale = max(0.55, play.scale - 0.1) }
+            Button("Larger") { play.scale = min(play.tabletop ? 1.5 : 1.12, play.scale + 0.1) }
+            Menu("Angle") {
+                Button("Turn Left") { play.yaw += .pi / 12 }
+                Button("Turn Right") { play.yaw -= .pi / 12 }
+                Button("Face Front") { play.yaw = 0 }
+            }
+            Button(play.sound ? "Mute" : "Sound On") { play.sound.toggle() }
+            Button("Save", action: play.save)
+            Button("Retry", action: play.retry)
+        }
+    }
+
+    private func glyph(_ glyph: PanelGlyphArt, _ title: String, selected: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            if let image = glyph.cgImage(scale: 2) {
+                Image(decorative: image, scale: 2).interpolation(.none)
+                    .resizable().scaledToFit().frame(width: 32, height: 27)
+            } else { Text(title) }
+        }
+        .buttonStyle(DioramaStoneStyle(selected: selected))
+        .accessibilityLabel(title)
+    }
+
+    private func cycle(_ delta: Int) {
+        guard !play.choices.isEmpty else { return }
+        let current = play.selectedActor.flatMap { play.choices.firstIndex(of: $0) } ?? 0
+        play.focus(play.choices[(current + delta + play.choices.count) % play.choices.count])
+    }
+
+    private func candidateDescription(_ candidate: MobileTargetCandidate) -> String {
+        let position = L10n.text("Column \(Int(candidate.point.x)), height \(Int(candidate.point.y)).")
+        let state: String
+        switch candidate.assignment {
+        case .eligible: state = L10n.text("Skill available.")
+        case .alreadyAssigned: state = L10n.text("Already assigned.")
+        case .unavailable: state = L10n.text("Skill unavailable.")
+        }
+        let direction = candidate.direction < 0 ? L10n.text("Facing left.") : L10n.text("Facing right.")
+        let detail = voiceOver ? position : ""
+        return [direction, detail, state].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+}
+
+private struct DioramaStoneStyle: ButtonStyle {
+    let selected: Bool
+    var compact = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 3)
+            .frame(minWidth: compact ? 43 : 52, minHeight: compact ? 41 : 55)
+            .background {
+                Canvas { context, size in
+                    context.withCGContext { cg in
+                        let rect = CGRect(origin: .zero, size: size)
+                        GameStoneArt.drawSocket(in: cg, frame: rect, selected: selected || configuration.isPressed, pixel: 2)
+                        if selected {
+                            cg.setFillColor(CGColor(red: 0.45, green: 0.94, blue: 0.31, alpha: 1))
+                            cg.fill(.init(x: 9, y: rect.maxY - 5, width: rect.width - 18, height: 2))
+                        }
+                    }
+                }
+            }
+            .contentShape(.hoverEffect, Rectangle())
+            .hoverEffect(.highlight)
+    }
+}
+
+private struct DesktopTouchStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? Color.white.opacity(0.16) : .clear)
+            .contentShape(Rectangle())
+            .hoverEffect(.highlight)
+    }
+}
+
+@MainActor
+final class DioramaHUDArtwork {
+    let typography: GameMenuTypography?
+    let skills: [CGImage?]
+    let nuke: CGImage?
+
+    init?(_ artwork: ClassicMacArtwork?) {
+        guard let artwork else { return nil }
+        nuke = GameMacNukeArtwork.image(from: artwork)
+        typography = ClassicMacUserInterface(artwork: artwork).map { GameMenuTypography(interface: $0) }
+        skills = (0..<8).map { index in
+            guard let frame = artwork.skillPanelIcon(index),
+                  let pixels = try? MobilePixelFrame(width: frame.width, height: frame.height, rgba: frame.rgba)
+            else { return nil }
+            return pixels.dioramaCGImage
+        }
+    }
+}
+
+extension MobilePixelFrame {
+    var dioramaCGImage: CGImage? {
+        guard let provider = CGDataProvider(data: rgba as CFData) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32,
+            bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: .init(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider,
+            decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+    }
+}

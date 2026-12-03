@@ -257,6 +257,10 @@ public struct NeoLemmixZone: Codable, Equatable, Sendable, Identifiable {
     public let visualGadgetID: Int?
     public let secondaryAnimations: [NeoLemmixSecondaryAnimationDefinition]?
 
+    public var portalLanding: NeoLemmixPoint {
+        .init(x: bounds.x + (bounds.width + 1) / 2 - 1, y: bounds.y + bounds.height - 1)
+    }
+
     public init(
         id: Int,
         effect: NeoLemmixZoneEffect,
@@ -1046,6 +1050,45 @@ public enum NeoLemmixRules {
     public static let firstSpawnDelay = 20
     public static let maximumSafeFallDistance = 62
     public static let bomberCountdownTicks = 84
+    public static let bombPreparationFrames = 16
+    public static let disarmTicks = 42
+    public static let portalTransferFrame = 4
+    public static let portalReleaseFrame = 7
+    public static let floaterLoop = 9...17
+    public static let gliderLoop = 9...17
+    public static let laserProbeLimit = 112
+
+    fileprivate static let gliderStepsY = [3, 3, 3, 3, -1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    fileprivate static let jumperPatterns: [[NeoLemmixPoint]] = [
+        [.init(x: 0, y: -1), .init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 0, y: -1), .init(x: 1, y: 0)],
+        [.init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 1, y: 0)],
+        [.init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 1, y: 0)],
+        [.init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 1, y: 0)],
+        [.init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 1, y: 0)],
+        [.init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 0, y: 1)],
+        [.init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 0, y: 1)],
+        [.init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 0, y: 1)],
+        [.init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 0, y: 1)],
+    ]
+
+    fileprivate static func jumperSteps(at progress: Int) -> [NeoLemmixPoint]? {
+        let index: Int
+        switch progress {
+        case 0...1: index = 0
+        case 2...3: index = 1
+        case 4...8: index = progress - 2
+        case 9...10: index = 7
+        case 11...12: index = 8
+        default: return nil
+        }
+        return jumperPatterns[index]
+    }
+
+    /// The Jumper completes the whole pattern when it stays in the jump.
+    public static func jumperLift(afterFrame frame: Int) -> Int {
+        guard (1...13).contains(frame), let steps = jumperSteps(at: frame - 1) else { return 0 }
+        return steps.reduce(0) { $0 - $1.y }
+    }
 
     public static let implementedSkills: Set<NeoLemmixSkill> = [
         .walker, .jumper, .shimmier, .slider, .climber, .swimmer, .floater,
@@ -1255,6 +1298,17 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
             + (terrain.stonerOwnerMask?.count ?? 0) * MemoryLayout<Int32>.stride
             + (terrain.stonerSourceMask?.count ?? 0) * MemoryLayout<UInt16>.stride
         return masks + construction + lemmings.count * MemoryLayout<NeoLemmixLemming>.stride + 32_768
+            + (hazardContacts?.count ?? 0) * MemoryLayout<LemmingHazardContact>.stride
+            + (terrainContacts?.count ?? 0) * MemoryLayout<LemmingTerrainContact>.stride
+            + (blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
+            + (warpCues?.count ?? 0) * MemoryLayout<LemmingWarpCue>.stride
+            + (gadgetCues?.count ?? 0) * MemoryLayout<LemmingGadgetCue>.stride
+            + (burstCues?.count ?? 0) * MemoryLayout<LemmingBurstCue>.stride
+            + (laserCues?.count ?? 0) * MemoryLayout<NeoLemmixLaserCue>.stride
+            + (utilityCues?.count ?? 0) * MemoryLayout<NeoLemmixUtilityCue>.stride
+            + (identityCues?.count ?? 0) * MemoryLayout<NeoLemmixIdentityCue>.stride
+            + (canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
+            + (disarmedTrapIDs?.count ?? 0) * MemoryLayout<Int>.stride
     }
 
     public let configuration: NeoLemmixConfiguration
@@ -1283,6 +1337,17 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
     public private(set) var secondaryAnimationStates: [Int: [NeoLemmixSecondaryAnimationState]]?
     public private(set) var queuedCommands: [NeoLemmixReplayCommand]
     public private(set) var lastTickEvents: [NeoLemmixEvent]
+    public private(set) var hazardContacts: [LemmingHazardContact]?
+    public private(set) var terrainContacts: [LemmingTerrainContact]?
+    public private(set) var blockerContacts: [LemmingBlockerContact]?
+    public private(set) var warpCues: [LemmingWarpCue]?
+    public private(set) var gadgetCues: [LemmingGadgetCue]?
+    public private(set) var burstCues: [LemmingBurstCue]?
+    public private(set) var laserCues: [NeoLemmixLaserCue]?
+    public private(set) var utilityCues: [NeoLemmixUtilityCue]?
+    public private(set) var identityCues: [NeoLemmixIdentityCue]?
+    public private(set) var canopyCues: [LemmingCanopyCue]?
+    public private(set) var disarmedTrapIDs: Set<Int>?
 
     private var nextCommandSequence: UInt64
     private var nextLemmingID: Int
@@ -1301,6 +1366,52 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
     /// Remaining capacity for finite entrances to exits. Optional so states
     /// written before exit limits were implemented still decode.
     private var remainingZoneLemmingCounts: [Int: Int]?
+
+    /// Older checkpoints can omit the presentation history.
+    public func matchesReplayState(_ other: Self) -> Bool {
+        var current = self
+        var expected = other
+        current.hazardContacts = nil
+        expected.hazardContacts = nil
+        current.terrainContacts = nil
+        expected.terrainContacts = nil
+        current.blockerContacts = nil
+        expected.blockerContacts = nil
+        current.warpCues = nil
+        expected.warpCues = nil
+        current.gadgetCues = nil
+        expected.gadgetCues = nil
+        current.burstCues = nil
+        expected.burstCues = nil
+        current.laserCues = nil
+        expected.laserCues = nil
+        current.utilityCues = nil
+        expected.utilityCues = nil
+        current.identityCues = nil
+        expected.identityCues = nil
+        current.canopyCues = nil
+        expected.canopyCues = nil
+        current.disarmedTrapIDs = nil
+        expected.disarmedTrapIDs = nil
+        return current == expected
+    }
+
+    public func gadgetAnimation(id: Int) -> (frame: Int, active: Bool, busy: Bool) {
+        (gadgetAnimationFrames?[id] ?? 0, gadgetAnimatingZoneIDs?.contains(id) == true,
+         (gadgetBusyUntil?[id] ?? 0) > tickCount)
+    }
+
+    public func gliderStepY(at point: NeoLemmixPoint, frame: Int) -> Int {
+        gliderStepY(frame: frame, inUpdraft: updraft(at: point) != nil)
+    }
+
+    private func gliderStepY(frame: Int, inUpdraft: Bool) -> Int {
+        let frame = min(max(1, frame), NeoLemmixRules.gliderLoop.upperBound)
+        let descent = NeoLemmixRules.gliderStepsY[frame - 1]
+        guard inUpdraft else { return descent }
+        let rises = NeoLemmixRules.gliderLoop.contains(frame) && !frame.isMultiple(of: 2)
+        return descent - (rises ? 2 : 1)
+    }
 
     public func canGrantBonusSkill(_ skill: NeoLemmixSkill) -> Bool {
         guard !isComplete, !isNuking, !bonusSkillUsed,
@@ -1473,7 +1584,7 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
         to lemmingID: Int
     ) -> NeoLemmixAssignmentResult {
         lastTickEvents = []
-        let result = performAssignment(skill: skill, lemmingID: lemmingID)
+        let result = performAssignment(skill: skill, lemmingID: lemmingID, at: tickCount)
         lastTickEvents.append(.assignment(result))
         return result
     }
@@ -1512,9 +1623,19 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
             return lastTickEvents
         }
         lastTickEvents = []
+        laserCues = nil
+        canopyCues = nil
         let nextTick = tickCount + 1
         processCommands(for: nextTick)
         tickCount = nextTick
+        LemmingHazardContact.prune(&hazardContacts, at: tickCount)
+        LemmingTerrainContact.prune(&terrainContacts, at: tickCount)
+        LemmingBlockerContact.prune(&blockerContacts, at: tickCount)
+        LemmingWarpCue.prune(&warpCues, at: tickCount)
+        LemmingGadgetCue.prune(&gadgetCues, at: tickCount)
+        LemmingBurstCue.prune(&burstCues, at: tickCount)
+        NeoLemmixUtilityCue.prune(&utilityCues, at: tickCount)
+        NeoLemmixIdentityCue.prune(&identityCues, at: tickCount)
 
         if let time = remainingTimeTicks {
             remainingTimeTicks = max(0, time - 1)
@@ -1784,6 +1905,7 @@ private extension NeoLemmixSimulation {
                     lemmings[lemmingIndex].position = NeoLemmixPoint(
                         x: receiver.bounds.x, y: receiver.bounds.y
                     )
+                    recordWarp(.transfer, kind: .teleporter, actor: lemmings[lemmingIndex], gadgetID: receiver.id)
                     gadgetAnimationFrames?[receiver.id] = 0
                     gadgetAnimatingZoneIDs?.insert(receiver.id)
                 }
@@ -1815,7 +1937,7 @@ private extension NeoLemmixSimulation {
         for replay in due {
             switch replay.command {
             case let .assign(lemmingID, skill):
-                let result = performAssignment(skill: skill, lemmingID: lemmingID)
+                let result = performAssignment(skill: skill, lemmingID: lemmingID, at: tick)
                 lastTickEvents.append(.assignment(result))
             case let .setSpawnInterval(interval):
                 guard !configuration.spawnIntervalLocked else {
@@ -1843,7 +1965,8 @@ private extension NeoLemmixSimulation {
 
     mutating func performAssignment(
         skill: NeoLemmixSkill,
-        lemmingID: Int
+        lemmingID: Int,
+        at tick: Int
     ) -> NeoLemmixAssignmentResult {
         guard NeoLemmixRules.implementedSkills.contains(skill) else {
             return .rejected(lemmingID: lemmingID, skill: skill, reason: .unsupportedSkill)
@@ -1920,7 +2043,7 @@ private extension NeoLemmixSimulation {
         case .digger:
             transition(&lemming, to: .digging)
         case .cloner:
-            clone(lemming)
+            clone(lemming, at: tick)
         }
         consume(skill: skill)
         lemmings[index] = lemming
@@ -2052,7 +2175,7 @@ private extension NeoLemmixSimulation {
         skills[skill] = .finite(max(0, count - 1))
     }
 
-    mutating func clone(_ source: NeoLemmixLemming) {
+    mutating func clone(_ source: NeoLemmixLemming, at tick: Int) {
         var clone = source
         clone = NeoLemmixLemming(
             id: nextLemmingID,
@@ -2089,6 +2212,7 @@ private extension NeoLemmixSimulation {
         clonedCount += 1
         lemmings.append(clone)
         lastTickEvents.append(.cloned(sourceID: source.id, cloneID: clone.id))
+        recordIdentity(.clone, source: source, actor: clone, at: tick)
     }
 
     mutating func releaseLemmingIfDue() {
@@ -2146,15 +2270,27 @@ private extension NeoLemmixSimulation {
             && lemmings[index].action != .exiting
             && !lemmings[index].traits.contains(.zombie) {
             let candidate = lemmings[index].position
-            let infected = zombies.contains { zombie in
+            let source = zombies.first { zombie in
                 guard (zombie.position.y - 6...zombie.position.y + 4).contains(candidate.y) else {
                     return false
                 }
                 return (zombie.position.x - 5...zombie.position.x + 5).contains(candidate.x)
                     || candidate.x == zombie.position.x + 6 * zombie.direction.rawValue
             }
-            if infected { lemmings[index].traits.insert(.zombie) }
+            if let source {
+                lemmings[index].traits.insert(.zombie)
+                recordIdentity(.infection, source: source, actor: lemmings[index], at: tickCount)
+            }
         }
+    }
+
+    mutating func recordIdentity(_ kind: NeoLemmixIdentityCue.Kind, source: NeoLemmixLemming,
+                                 actor: NeoLemmixLemming, at tick: Int) {
+        let visible = source.action != .teleporting && source.portalWarpFrame == nil
+            && actor.action != .teleporting && actor.portalWarpFrame == nil
+        if identityCues == nil { identityCues = [] }
+        identityCues?.append(.init(kind: kind, tick: tick, sourceID: source.id, actorID: actor.id,
+            source: source.position, point: actor.position, direction: actor.direction, isVisible: visible))
     }
 
     mutating func transition(
@@ -2422,7 +2558,7 @@ private extension NeoLemmixSimulation {
 
     @discardableResult
     mutating func digRow(for lemming: NeoLemmixLemming, y: Int) -> Int {
-        var removed = 0
+        var removed = TerrainChangedCells(nearX: lemming.position.x, y: y)
         var centralRemoved = 0
         for offset in -4...4 {
             if eraseDestructible(
@@ -2431,11 +2567,11 @@ private extension NeoLemmixSimulation {
                 skill: .digger,
                 direction: lemming.direction
             ) {
-                removed += 1
+                removed.include(x: lemming.position.x + offset, y: y)
                 if offset > -4 && offset < 4 { centralRemoved += 1 }
             }
         }
-        emitTerrainRemoved(lemmingID: lemming.id, count: removed)
+        emitTerrain(removed, actor: lemming, outcome: .cut)
         return centralRemoved
     }
 
@@ -2446,31 +2582,40 @@ private extension NeoLemmixSimulation {
         direction: NeoLemmixDirection,
         length: Int,
         shade: Int
-    ) -> Int {
-        guard length > 0 else { return 0 }
-        var added = 0
+    ) -> TerrainChangedCells {
+        var added = TerrainChangedCells(nearX: x + 2 * direction.rawValue, y: y)
+        guard length > 0 else { return added }
         for offset in 0..<length {
-            if terrain.setConstructiveSolid(
-                x: x + offset * direction.rawValue,
-                y: y,
-                shade: shade
-            ) {
-                added += 1
+            let column = x + offset * direction.rawValue
+            if terrain.setConstructiveSolid(x: column, y: y, shade: shade) {
+                added.include(x: column, y: y)
             }
         }
         return added
     }
 
-    mutating func emitTerrainAdded(lemmingID: Int, count: Int) {
-        guard count > 0 else { return }
+    mutating func emitTerrain(_ cells: TerrainChangedCells, actor: NeoLemmixLemming,
+                              outcome: LemmingTerrainContact.Outcome) {
+        guard let contact = cells.contact(at: tickCount, actor: actor.id, action: actor.action.rawValue,
+                                          frame: actor.animationFrame, facing: actor.direction.rawValue,
+                                          outcome: outcome) else { return }
         terrainRevision += 1
-        lastTickEvents.append(.terrainAdded(lemmingID: lemmingID, pixelCount: count))
+        lastTickEvents.append(outcome == .place ? .terrainAdded(lemmingID: actor.id, pixelCount: cells.count)
+                              : .terrainRemoved(lemmingID: actor.id, pixelCount: cells.count))
+        LemmingTerrainContact.record(contact, in: &terrainContacts)
     }
 
-    mutating func emitTerrainRemoved(lemmingID: Int, count: Int) {
-        guard count > 0 else { return }
-        terrainRevision += 1
-        lastTickEvents.append(.terrainRemoved(lemmingID: lemmingID, pixelCount: count))
+    func steelPoint(x: Int, fromY y: Int, height: Int = 1) -> NeoLemmixPoint? {
+        guard let row = (y..<(y + height)).first(where: { terrain.isSteel(x: x, y: $0) }) else { return nil }
+        return .init(x: x, y: row)
+    }
+
+    mutating func emitSteel(_ point: NeoLemmixPoint?, actor: NeoLemmixLemming) {
+        guard let point else { return }
+        lastTickEvents.append(.hitSteel(lemmingID: actor.id))
+        LemmingTerrainContact.record(.init(tick: tickCount, lemmingID: actor.id, action: actor.action.rawValue,
+            frame: actor.animationFrame, facing: actor.direction.rawValue, x: point.x, y: point.y, pixelCount: 0,
+            outcome: .steel), in: &terrainContacts)
     }
 
     func blockerFieldOverlaps(_ candidate: NeoLemmixLemming) -> Bool {
@@ -2500,8 +2645,8 @@ private extension NeoLemmixSimulation {
     func blockerForcedDirection(
         id: Int, position: NeoLemmixPoint, action: NeoLemmixAction,
         direction: NeoLemmixDirection
-    ) -> NeoLemmixDirection? {
-        var result: NeoLemmixDirection?
+    ) -> (direction: NeoLemmixDirection, owner: Int)? {
+        var result: (direction: NeoLemmixDirection, owner: Int)?
         for index in lemmings.indices {
             guard lemmings[index].traits.contains(.blocker), lemmings[index].id != id,
                   lemmings[index].isActive,
@@ -2519,24 +2664,46 @@ private extension NeoLemmixSimulation {
             let fieldStart = lemmings[index].position.x - 6
                 + (lemmings[index].direction == .right ? 1 : 0)
             if (fieldStart...fieldStart + 3).contains(position.x) {
-                result = .left
+                result = (.left, lemmings[index].id)
             } else if (fieldStart + 8...fieldStart + 11).contains(position.x) {
-                result = .right
+                result = (.right, lemmings[index].id)
             }
         }
         return result
     }
 
     func isInWater(_ point: NeoLemmixPoint) -> Bool {
-        configuration.zones.contains {
+        waterZone(at: point) != nil
+    }
+
+    func waterZone(at point: NeoLemmixPoint) -> NeoLemmixZone? {
+        configuration.zones.last {
             !disabledZoneIDs.contains($0.id) && $0.effect == .water && $0.bounds.contains(point)
         }
     }
 
-    func isInUpdraft(_ point: NeoLemmixPoint) -> Bool {
-        configuration.zones.contains {
+    mutating func recordHazard(_ kind: LemmingHazardContact.Kind, _ lemming: NeoLemmixLemming,
+                              point: NeoLemmixPoint, surface: Int) {
+        LemmingHazardContact.record(.init(kind: kind, lemmingID: lemming.id, tick: tickCount,
+            x: point.x, y: point.y, surfaceY: surface, facing: lemming.direction.rawValue,
+            fallDistance: lemming.trueFallDistance), in: &hazardContacts)
+    }
+
+    func updraft(at point: NeoLemmixPoint) -> NeoLemmixZone? {
+        configuration.zones.first {
             !disabledZoneIDs.contains($0.id) && $0.effect == .updraft && $0.bounds.contains(point)
         }
+    }
+
+    mutating func recordUtility(_ zone: NeoLemmixZone, _ actor: NeoLemmixLemming, at point: NeoLemmixPoint,
+                                direction: NeoLemmixDirection? = nil) {
+        if zone.effect == .updraft,
+           utilityCues?.reversed().prefix(while: { $0.tick == tickCount }).contains(where: { $0.zoneID == zone.id }) == true {
+            return
+        }
+        if utilityCues == nil { utilityCues = [] }
+        utilityCues?.append(.init(effect: zone.effect, tick: tickCount, zoneID: zone.id, lemmingID: actor.id,
+                                  position: point, direction: direction))
     }
 
     func movementPath(
@@ -2612,17 +2779,25 @@ private extension NeoLemmixSimulation {
             lemming.trueFallDistance = -1
             transition(&lemming, to: .falling)
         case .swimming:
+            if let water = waterZone(at: lemming.position) {
+                recordHazard(.waterDistress, lemming, point: lemming.position, surface: water.bounds.y)
+            }
             transition(&lemming, to: .drowning)
         default:
             break
         }
     }
 
+    struct Landing {
+        let action: NeoLemmixAction
+        let pad: NeoLemmixZone?
+    }
+
     mutating func checkZones(
         _ lemming: inout NeoLemmixLemming,
         from oldPosition: NeoLemmixPoint,
         oldAction: NeoLemmixAction,
-        deferredLandingAction: NeoLemmixAction? = nil
+        landing: Landing? = nil
     ) {
         guard ![
             .exiting, .drowning, .vaporizing, .splatting, .ohNo, .stoning,
@@ -2645,10 +2820,11 @@ private extension NeoLemmixSimulation {
             }
             if point == lemming.position,
                lemming.action == .falling,
-               let deferredLandingAction,
-               !(deferredLandingAction == .splatting
+               let landing,
+               !(landing.action == .splatting
                     && matchingZones.contains(where: { $0.effect == .water })) {
-                transition(&lemming, to: deferredLandingAction)
+                transition(&lemming, to: landing.action)
+                if let pad = landing.pad { recordUtility(pad, lemming, at: point) }
             }
             if !lemming.traits.contains(.zombie) {
                 if let zone = matchingZones.last(where: { $0.effect == .pickupSkill }),
@@ -2660,9 +2836,11 @@ private extension NeoLemmixSimulation {
                     lastTickEvents.append(.skillPickedUp(
                         lemmingID: lemming.id, zoneID: zone.id, skill: skill, count: count
                     ))
+                    recordUtility(zone, lemming, at: point)
                 }
                 if let zone = matchingZones.last(where: { $0.effect == .unlockButton }) {
                     disabledZoneIDs.insert(zone.id)
+                    recordGadget(.button, lemming, zone: zone, at: point)
                     if gadgetAnimatingZoneIDs == nil { gadgetAnimatingZoneIDs = [] }
                     gadgetAnimatingZoneIDs?.insert(zone.id)
                     if !configuration.zones.contains(where: {
@@ -2709,6 +2887,7 @@ private extension NeoLemmixSimulation {
                 }
                 switch zone.effect {
                 case .fire:
+                    recordHazard(.fire, lemming, point: point, surface: zone.bounds.y)
                     lemming.position = point
                     lemming.pendingRemovalReason = .burned
                     lastTickEvents.append(.hazardTriggered(
@@ -2722,6 +2901,7 @@ private extension NeoLemmixSimulation {
                     if lemming.traits.contains(.swimmer) {
                         continue
                     } else {
+                        recordHazard(.waterEntry, lemming, point: point, surface: zone.bounds.y)
                         lemming.position = point
                         lastTickEvents.append(.hazardTriggered(
                             lemmingID: lemming.id,
@@ -2742,6 +2922,9 @@ private extension NeoLemmixSimulation {
                         // CE disables the trap when fixing starts, so following lemmings
                         // can pass while the Disarmer finishes the animation.
                         disabledZoneIDs.insert(zone.id)
+                        if disarmedTrapIDs == nil { disarmedTrapIDs = [] }
+                        disarmedTrapIDs?.insert(zone.id)
+                        recordGadget(.disarm, lemming, zone: zone, at: point)
                         lastTickEvents.append(.zoneDisarmed(lemmingID: lemming.id, zoneID: zone.id))
                         lemming.targetZoneID = zone.id
                         transition(&lemming, to: .disarming)
@@ -2756,6 +2939,7 @@ private extension NeoLemmixSimulation {
                         if gadgetAnimatingZoneIDs == nil { gadgetAnimatingZoneIDs = [] }
                         gadgetAnimatingZoneIDs?.insert(zone.id)
                         if zone.effect == .oneShotTrap { disabledZoneIDs.insert(zone.id) }
+                        recordGadget(.trapHit, lemming, zone: zone, at: point)
                         remove(&lemming, reason: .trapped)
                     }
                     return
@@ -2769,6 +2953,7 @@ private extension NeoLemmixSimulation {
                     }) { continue }
                     if let remaining = remainingZoneLemmingCounts?[zone.id] {
                         remainingZoneLemmingCounts?[zone.id] = remaining - 1
+                        if remaining == 1 { recordGadget(.exitFull, lemming, zone: zone, at: point) }
                     }
                     lemming.position = point
                     lastTickEvents.append(.hazardTriggered(
@@ -2784,6 +2969,7 @@ private extension NeoLemmixSimulation {
                               $0.effect == .receiver && $0.pairing == pairing
                           }) else { continue }
                     lemming.position = point
+                    recordWarp(.capture, kind: .teleporter, actor: lemming, gadgetID: zone.id)
                     let returnAction = lemming.action
                     let returnAnimationFrame = lemming.animationFrame
                     let returnActionProgress = lemming.actionProgress
@@ -2825,13 +3011,23 @@ private extension NeoLemmixSimulation {
                     }
                     return
                 case .neutralizer:
-                    if !lemming.traits.contains(.zombie) { lemming.traits.insert(.neutral) }
+                    if !lemming.traits.contains(.zombie), lemming.traits.insert(.neutral).inserted {
+                        recordUtility(zone, lemming, at: point)
+                    }
                 case .deneutralizer:
-                    if !lemming.traits.contains(.zombie) { lemming.traits.remove(.neutral) }
+                    if !lemming.traits.contains(.zombie), lemming.traits.remove(.neutral) != nil {
+                        recordUtility(zone, lemming, at: point)
+                    }
                 case .addSkill:
-                    if let skill = zone.skill { addPermanentSkill(skill, to: &lemming) }
+                    if let skill = zone.skill {
+                        let prior = lemming.traits
+                        addPermanentSkill(skill, to: &lemming)
+                        if lemming.traits != prior { recordUtility(zone, lemming, at: point) }
+                    }
                 case .removeSkills:
+                    let prior = lemming.traits
                     removePermanentSkills(from: &lemming)
+                    if lemming.traits != prior { recordUtility(zone, lemming, at: point) }
                 case .portal:
                     guard lemming.lastPortalZoneID != zone.id,
                           let pairing = zone.pairing,
@@ -2839,12 +3035,14 @@ private extension NeoLemmixSimulation {
                               $0.id != zone.id && $0.effect == .portal && $0.pairing == pairing
                           }) else { continue }
                     lemming.position = point
+                    recordWarp(.capture, kind: .portal, actor: lemming, gadgetID: zone.id)
                     lemming.portalTargetZoneID = destination.id
                     lemming.portalWarpFrame = 1
                     lemming.lastPortalZoneID = zone.id
                     return
                 case .animation, .animationOnce:
                     lastTickEvents.append(.hazardTriggered(lemmingID: lemming.id, zoneID: zone.id, effect: zone.effect))
+                    recordUtility(zone, lemming, at: point)
                     if gadgetAnimatingZoneIDs == nil { gadgetAnimatingZoneIDs = [] }
                     gadgetAnimatingZoneIDs?.insert(zone.id)
                     if zone.effect == .animationOnce { disabledZoneIDs.insert(zone.id) }
@@ -2860,6 +3058,7 @@ private extension NeoLemmixSimulation {
                     if splitterDirections == nil { splitterDirections = [:] }
                     splitterDirections?[zone.id] = output.opposite
                     lemming.lastSplitterZoneID = zone.id
+                    recordUtility(zone, lemming, at: point, direction: output)
                 case .forceLeft, .forceRight, .receiver, .updraft:
                     continue
                 }
@@ -2879,9 +3078,9 @@ private extension NeoLemmixSimulation {
             direction: lemming.direction
         )
         let forcedDirection: NeoLemmixDirection?
-        if blockerForce == .left || finalZones.contains(where: { $0.effect == .forceLeft }) {
+        if blockerForce?.direction == .left || finalZones.contains(where: { $0.effect == .forceLeft }) {
             forcedDirection = .left
-        } else if blockerForce == .right || finalZones.contains(where: { $0.effect == .forceRight }) {
+        } else if blockerForce?.direction == .right || finalZones.contains(where: { $0.effect == .forceRight }) {
             forcedDirection = .right
         } else {
             forcedDirection = nil
@@ -2892,6 +3091,15 @@ private extension NeoLemmixSimulation {
             if lemming.direction != forcedDirection
                 && ![.hoisting, .dehoisting].contains(lemming.action) {
                 lemming.direction = forcedDirection
+                if let blockerForce, blockerForce.direction == forcedDirection {
+                    LemmingBlockerContact.record(.init(tick: tickCount, lemmingID: lemming.id, blockerID: blockerForce.owner,
+                        x: finalPosition.x, y: finalPosition.y, facing: forcedDirection.rawValue), in: &blockerContacts)
+                } else {
+                    let effect: NeoLemmixZoneEffect = forcedDirection == .left ? .forceLeft : .forceRight
+                    if let zone = finalZones.last(where: { $0.effect == effect }) {
+                        recordUtility(zone, lemming, at: finalPosition, direction: forcedDirection)
+                    }
+                }
                 if [.climbing, .sliding].contains(lemming.action) {
                     lemming.position.x += forcedDirection.rawValue
                     if !lemming.isStartingAction { lemming.position.y += 1 }
@@ -2900,9 +3108,12 @@ private extension NeoLemmixSimulation {
             }
         }
         if lemming.traits.contains(.swimmer),
-           finalZones.contains(where: { $0.effect == .water }),
+           let water = finalZones.last(where: { $0.effect == .water }),
            ![.climbing, .hoisting, .ohNo, .exploding, .stoning, .stoneFinish,
              .vaporizing, .exiting, .splatting].contains(lemming.action) {
+            if lemming.action != .swimming && oldAction != .swimming {
+                recordHazard(.waterEntry, lemming, point: lemming.position, surface: water.bounds.y)
+            }
             transition(&lemming, to: .swimming)
         }
     }
@@ -2926,16 +3137,18 @@ private extension NeoLemmixSimulation {
         ]
         let maskLeft = lemming.position.x + (lemming.direction == .right ? 1 : 0) - 8
         let maskTop = lemming.position.y - 14
-        var removedPixels = 0
+        var removed = TerrainChangedCells(nearX: lemming.position.x, y: lemming.position.y - 3)
         for (row, span) in spans.enumerated() {
             for column in span.first...span.last {
                 let x = maskLeft + column
                 let y = maskTop + row
                 guard terrain.isSolid(x: x, y: y), !terrain.isSteel(x: x, y: y) else { continue }
-                if terrain.setSolid(false, x: x, y: y) { removedPixels += 1 }
+                if terrain.setSolid(false, x: x, y: y) { removed.include(x: x, y: y) }
             }
         }
-        emitTerrainRemoved(lemmingID: lemming.id, count: removedPixels)
+        emitTerrain(removed, actor: lemming, outcome: .cut)
+        LemmingBurstCue.record(.init(kind: .blast, tick: tickCount, x: lemming.position.x, y: lemming.position.y),
+                               in: &burstCues)
         remove(&lemming, reason: .exploded)
     }
 
@@ -2946,7 +3159,7 @@ private extension NeoLemmixSimulation {
         ]
         let maskLeft = lemming.position.x + (lemming.direction == .right ? 1 : 0) - 8
         let maskTop = lemming.position.y - 10
-        var addedPixels = 0
+        var added = TerrainChangedCells(nearX: lemming.position.x, y: lemming.position.y - 3)
         for (row, span) in spans.enumerated() {
             for column in span.first...span.last {
                 if terrain.setStonerSolid(
@@ -2955,11 +3168,13 @@ private extension NeoLemmixSimulation {
                     ownerID: lemming.id,
                     sourceIndex: row * 16 + column
                 ) {
-                    addedPixels += 1
+                    added.include(x: maskLeft + column, y: maskTop + row)
                 }
             }
         }
-        emitTerrainAdded(lemmingID: lemming.id, count: addedPixels)
+        emitTerrain(added, actor: lemming, outcome: .place)
+        LemmingBurstCue.record(.init(kind: .petrify, tick: tickCount, x: lemming.position.x, y: lemming.position.y),
+                               in: &burstCues)
         remove(&lemming, reason: .stoned)
     }
 }
@@ -2972,7 +3187,7 @@ private extension NeoLemmixSimulation {
         var lemming = lemmings[index]
         let oldPosition = lemming.position
         let oldAction = lemming.action
-        var deferredLandingAction: NeoLemmixAction?
+        var landing: Landing?
         if lemming.portalWarpFrame != nil {
             updatePortalWarp(&lemming)
             if lemming.isActive {
@@ -2998,7 +3213,7 @@ private extension NeoLemmixSimulation {
             case .ascending:
                 updateAscending(&lemming)
             case .falling:
-                deferredLandingAction = updateFalling(&lemming)
+                landing = updateFalling(&lemming)
             case .climbing:
                 updateClimbing(&lemming)
             case .hoisting:
@@ -3079,9 +3294,18 @@ private extension NeoLemmixSimulation {
                 &lemming,
                 from: teleportArrivalPosition ?? (wasTeleporting ? lemming.position : oldPosition),
                 oldAction: oldAction,
-                deferredLandingAction: deferredLandingAction
+                landing: landing
             )
             checkBounds(&lemming)
+        }
+        if oldAction == .swimming, [.walking, .falling, .ascending, .climbing].contains(lemming.action),
+           let water = waterZone(at: oldPosition) {
+            recordHazard(.waterExit, lemming, point: oldPosition, surface: water.bounds.y)
+        }
+        if lemming.isActive, lemming.action == .floating, lemming.portalWarpFrame == nil {
+            let descent = lemming.position.y - (teleportArrivalPosition ?? oldPosition).y
+            LemmingCanopyCue.record(.init(lemmingID: lemming.id, x: lemming.position.x, y: lemming.position.y,
+                frame: lemming.animationFrame, descent: descent, landed: false), in: &canopyCues)
         }
         lemmings[index] = lemming
     }
@@ -3114,13 +3338,15 @@ private extension NeoLemmixSimulation {
         _ lemming: inout NeoLemmixLemming,
         completion: NeoLemmixAction
     ) {
-        if lemming.animationFrame >= 16 {
+        if lemming.animationFrame >= NeoLemmixRules.bombPreparationFrames {
             transition(&lemming, to: completion)
             return
         }
         guard !terrain.isSolid(x: lemming.position.x, y: lemming.position.y) else { return }
         lemming.traits.remove(.blocker)
-        let maximum = isInUpdraft(lemming.position) ? 2 : 3
+        let draft = updraft(at: lemming.position)
+        if let draft { recordUtility(draft, lemming, at: lemming.position) }
+        let maximum = draft == nil ? 3 : 2
         lemming.position.y += min(findGroundPixel(
             x: lemming.position.x,
             y: lemming.position.y
@@ -3136,6 +3362,7 @@ private extension NeoLemmixSimulation {
             return
         }
         lemming.position = NeoLemmixPoint(x: receiver.bounds.x, y: receiver.bounds.y)
+        recordWarp(.release, kind: .teleporter, actor: lemming, gadgetID: receiver.id)
         let returnAction = lemming.teleportReturnAction ?? .walking
         let returnAnimationFrame = lemming.teleportReturnAnimationFrame
         let returnActionProgress = lemming.teleportReturnActionProgress
@@ -3160,18 +3387,31 @@ private extension NeoLemmixSimulation {
     mutating func updatePortalWarp(_ lemming: inout NeoLemmixLemming) {
         let nextFrame = (lemming.portalWarpFrame ?? 0) + 1
         lemming.portalWarpFrame = nextFrame
-        if nextFrame == 4,
+        if nextFrame == NeoLemmixRules.portalTransferFrame,
            let targetID = lemming.portalTargetZoneID,
            let destination = configuration.zones.first(where: { $0.id == targetID }) {
-            lemming.position = NeoLemmixPoint(
-                x: destination.bounds.x + (destination.bounds.width + 1) / 2 - 1,
-                y: destination.bounds.y + destination.bounds.height - 1
-            )
+            lemming.position = destination.portalLanding
             lemming.lastPortalZoneID = destination.id
-        } else if nextFrame >= 7 {
+            recordWarp(.transfer, kind: .portal, actor: lemming, gadgetID: destination.id)
+        } else if nextFrame >= NeoLemmixRules.portalReleaseFrame {
+            if let target = lemming.portalTargetZoneID {
+                recordWarp(.release, kind: .portal, actor: lemming, gadgetID: target)
+            }
             lemming.portalWarpFrame = nil
             lemming.portalTargetZoneID = nil
         }
+    }
+
+    mutating func recordGadget(_ kind: LemmingGadgetCue.Kind, _ actor: NeoLemmixLemming,
+                               zone: NeoLemmixZone, at point: NeoLemmixPoint) {
+        LemmingGadgetCue.record(.init(kind: kind, tick: tickCount, lemmingID: actor.id,
+            gadgetID: zone.id, x: point.x, y: point.y), in: &gadgetCues)
+    }
+
+    mutating func recordWarp(_ phase: LemmingWarpCue.Phase, kind: LemmingWarpCue.Kind,
+                             actor: NeoLemmixLemming, gadgetID: Int) {
+        LemmingWarpCue.record(.init(kind: kind, phase: phase, tick: tickCount, lemmingID: actor.id,
+            gadgetID: gadgetID, x: actor.position.x, y: actor.position.y), in: &warpCues)
     }
 
     mutating func updateWalking(_ lemming: inout NeoLemmixLemming) {
@@ -3249,7 +3489,7 @@ private extension NeoLemmixSimulation {
         }
     }
 
-    mutating func updateFalling(_ lemming: inout NeoLemmixLemming) -> NeoLemmixAction? {
+    mutating func updateFalling(_ lemming: inout NeoLemmixLemming) -> Landing? {
         lemming.animationFrame %= 4
         if lemming.traits.contains(.floater), lemming.trueFallDistance > 16 {
             transition(&lemming, to: .floating)
@@ -3261,7 +3501,11 @@ private extension NeoLemmixSimulation {
         }
 
         var moved = 0
-        let maximumMovement = isInUpdraft(lemming.position) ? 2 : 3
+        var activeDraft = updraft(at: lemming.position)
+        if let activeDraft, !terrain.isSolid(x: lemming.position.x, y: lemming.position.y) {
+            recordUtility(activeDraft, lemming, at: lemming.position)
+        }
+        let maximumMovement = activeDraft == nil ? 3 : 2
         while moved < maximumMovement && !terrain.isSolid(x: lemming.position.x, y: lemming.position.y) {
             if moved > 0,
                lemming.traits.contains(.glider),
@@ -3279,22 +3523,23 @@ private extension NeoLemmixSimulation {
                 NeoLemmixRules.maximumSafeFallDistance + 1,
                 lemming.trueFallDistance + 1
             )
-            if isInUpdraft(lemming.position) { lemming.fallDistance = 0 }
+            if let draft = updraft(at: lemming.position) {
+                lemming.fallDistance = 0
+                if activeDraft?.id != draft.id { recordUtility(draft, lemming, at: lemming.position) }
+                activeDraft = draft
+            }
         }
         if moved < maximumMovement {
+            let soft = configuration.zones.last { $0.effect == .antiSplatPad && $0.bounds.contains(lemming.position) }
+            let hard = configuration.zones.last { $0.effect == .splatPad && $0.bounds.contains(lemming.position) }
             let protected = lemming.traits.contains(.floater)
                 || lemming.traits.contains(.glider)
-                || configuration.zones.contains {
-                    $0.effect == .antiSplatPad && $0.bounds.contains(lemming.position)
-                }
-            let forcedSplat = configuration.zones.contains {
-                $0.effect == .splatPad && $0.bounds.contains(lemming.position)
-            }
+                || soft != nil
             if !protected && (lemming.fallDistance > NeoLemmixRules.maximumSafeFallDistance
-                || forcedSplat) {
-                return .splatting
+                || hard != nil) {
+                return .init(action: .splatting, pad: hard)
             } else {
-                return .walking
+                return .init(action: .walking, pad: soft)
             }
         }
         return nil
@@ -3302,12 +3547,18 @@ private extension NeoLemmixSimulation {
 
     mutating func updateFloating(_ lemming: inout NeoLemmixLemming) {
         let table = [3, 3, 3, 3, -1, 0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2]
-        if lemming.animationFrame > 17 { lemming.animationFrame = 9 }
+        let loop = NeoLemmixRules.floaterLoop
+        if lemming.animationFrame > loop.upperBound { lemming.animationFrame = loop.lowerBound }
         var maximum = table[max(1, lemming.animationFrame) - 1]
-        if isInUpdraft(lemming.position) { maximum -= 1 }
+        if let draft = updraft(at: lemming.position) {
+            maximum -= 1
+            recordUtility(draft, lemming, at: lemming.position)
+        }
         let ground = max(0, findGroundPixel(x: lemming.position.x, y: lemming.position.y))
         if maximum > ground {
             lemming.position.y += ground
+            LemmingCanopyCue.record(.init(lemmingID: lemming.id, x: lemming.position.x, y: lemming.position.y,
+                frame: lemming.animationFrame, descent: 0, landed: true), in: &canopyCues)
             transition(&lemming, to: .walking)
         } else {
             lemming.position.y += maximum
@@ -3315,15 +3566,13 @@ private extension NeoLemmixSimulation {
     }
 
     mutating func updateGliding(_ lemming: inout NeoLemmixLemming) {
-        let table = [3, 3, 3, 3, -1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-        if lemming.animationFrame > 17 { lemming.animationFrame = 9 }
-        var maximum = table[max(1, lemming.animationFrame) - 1]
-        if isInUpdraft(lemming.position) {
-            maximum -= 1
-            if lemming.animationFrame >= 9 && lemming.animationFrame.isMultiple(of: 2) == false {
-                maximum -= 1
-            }
+        let loop = NeoLemmixRules.gliderLoop
+        if lemming.animationFrame > loop.upperBound {
+            lemming.animationFrame = loop.lowerBound
         }
+        let draft = updraft(at: lemming.position)
+        if let draft { recordUtility(draft, lemming, at: lemming.position) }
+        let maximum = gliderStepY(frame: lemming.animationFrame, inUpdraft: draft != nil)
         lemming.position.x += lemming.direction.rawValue
         if maximum < 0 { lemming.position.y += maximum }
         let ground = findGroundPixel(x: lemming.position.x, y: lemming.position.y)
@@ -3525,14 +3774,14 @@ private extension NeoLemmixSimulation {
     mutating func updateBuilding(_ lemming: inout NeoLemmixLemming) {
         if lemming.animationFrame > 15 { lemming.animationFrame = 0 }
         if lemming.animationFrame == 9 {
-            let count = addBrick(
+            let added = addBrick(
                 x: lemming.position.x,
                 y: lemming.position.y - 1,
                 direction: lemming.direction,
                 length: 6,
                 shade: 12 - lemming.bricksRemaining
             )
-            emitTerrainAdded(lemmingID: lemming.id, count: count)
+            emitTerrain(added, actor: lemming, outcome: .place)
         } else if lemming.animationFrame == 10 && lemming.bricksRemaining <= 3 {
             lastTickEvents.append(.builderWarning(lemmingID: lemming.id))
         } else if lemming.animationFrame == 0 {
@@ -3590,14 +3839,14 @@ private extension NeoLemmixSimulation {
         if lemming.animationFrame > 15 { lemming.animationFrame = 0 }
         if lemming.animationFrame == 9 {
             lemming.placedBrick = canPlaceBrick()
-            let count = addBrick(
+            let added = addBrick(
                 x: lemming.position.x,
                 y: lemming.position.y,
                 direction: lemming.direction,
                 length: 6,
                 shade: 12 - lemming.bricksRemaining
             )
-            emitTerrainAdded(lemmingID: lemming.id, count: count)
+            emitTerrain(added, actor: lemming, outcome: .place)
         } else if lemming.animationFrame == 10 && lemming.bricksRemaining <= 3 {
             lastTickEvents.append(.builderWarning(lemmingID: lemming.id))
         } else if lemming.animationFrame == 15 {
@@ -3640,17 +3889,17 @@ private extension NeoLemmixSimulation {
         if lemming.animationFrame == 7 {
             let rowY = lemming.position.y - 9 + lemming.bricksRemaining
                 + (lemming.stackLow == true ? 1 : 0)
-            var count = 0
+            var added = TerrainChangedCells(nearX: lemming.position.x + 2 * lemming.direction.rawValue, y: rowY)
             for offset in 1...3 {
                 let x = lemming.position.x + offset * lemming.direction.rawValue
                 if !terrain.isSolid(x: x, y: rowY), terrain.setConstructiveSolid(
                     x: x,
                     y: rowY,
                     shade: 12 - lemming.bricksRemaining
-                ) { count += 1 }
+                ) { added.include(x: x, y: rowY) }
             }
-            lemming.placedBrick = count > 0
-            emitTerrainAdded(lemmingID: lemming.id, count: count)
+            lemming.placedBrick = added.count > 0
+            emitTerrain(added, actor: lemming, outcome: .place)
         } else if lemming.animationFrame == 0 {
             lemming.bricksRemaining -= 1
             if lemming.bricksRemaining < 3 {
@@ -3695,9 +3944,7 @@ private extension NeoLemmixSimulation {
                 direction: lemming.direction
             )
             if blocked {
-                if terrain.isSteel(x: lemming.position.x, y: lemming.position.y) {
-                    lastTickEvents.append(.hitSteel(lemmingID: lemming.id))
-                }
+                emitSteel(steelPoint(x: lemming.position.x, fromY: lemming.position.y), actor: lemming)
                 transition(&lemming, to: .walking)
             } else if removed == 0 {
                 transition(&lemming, to: .falling)
@@ -3751,8 +3998,8 @@ private extension NeoLemmixSimulation {
             }
             return true
         }
-        func turnBasher(_ lemming: inout NeoLemmixLemming, steelSound: Bool) {
-            if steelSound { lastTickEvents.append(.hitSteel(lemmingID: lemming.id)) }
+        func turnBasher(_ lemming: inout NeoLemmixLemming, steel: NeoLemmixPoint?) {
+            emitSteel(steel, actor: lemming)
             lemming.position.x -= lemming.direction.rawValue
             transition(&lemming, to: .walking, turn: true)
         }
@@ -3802,13 +4049,13 @@ private extension NeoLemmixSimulation {
                 transition(&lemming, to: .walking)
             } else if (0...2).contains(delta) {
                 if basherIsIndestructible(lemming.position.x, lemming.position.y + delta) {
-                    turnBasher(&lemming, steelSound: terrain.isSteel(x: lemming.position.x, y: lemming.position.y + delta - 4))
+                    turnBasher(&lemming, steel: steelPoint(x: lemming.position.x, fromY: lemming.position.y + delta - 4))
                 } else {
                     lemming.position.y += delta
                 }
             } else if delta == -1 || delta == -2 {
                 if basherIsIndestructible(lemming.position.x, lemming.position.y + delta) {
-                    turnBasher(&lemming, steelSound: terrain.isSteel(x: lemming.position.x, y: lemming.position.y + delta - 4))
+                    turnBasher(&lemming, steel: steelPoint(x: lemming.position.x, fromY: lemming.position.y + delta - 4))
                 } else if !canStepUp(
                     lemming.position.x,
                     lemming.position.y,
@@ -3819,7 +4066,8 @@ private extension NeoLemmixSimulation {
                         lemming.position.x + lemming.direction.rawValue,
                         lemming.position.y + 2
                     ) {
-                        turnBasher(&lemming, steelSound: terrain.isSteel(x: lemming.position.x + lemming.direction.rawValue, y: lemming.position.y + delta) || terrain.isSteel(x: lemming.position.x + lemming.direction.rawValue, y: lemming.position.y + delta + 1))
+                        turnBasher(&lemming, steel: steelPoint(x: lemming.position.x + lemming.direction.rawValue,
+                                                            fromY: lemming.position.y + delta, height: 2))
                     } else {
                         lemming.position.x -= lemming.direction.rawValue
                     }
@@ -3828,7 +4076,7 @@ private extension NeoLemmixSimulation {
                 }
             } else if delta < -2 {
                 if basherIsIndestructible(lemming.position.x, lemming.position.y) {
-                    turnBasher(&lemming, steelSound: (-5 ... -3).contains { terrain.isSteel(x: lemming.position.x, y: lemming.position.y + $0) })
+                    turnBasher(&lemming, steel: steelPoint(x: lemming.position.x, fromY: lemming.position.y - 5, height: 3))
                 } else {
                     lemming.position.x -= lemming.direction.rawValue
                 }
@@ -3875,16 +4123,18 @@ private extension NeoLemmixSimulation {
              (4, 3, 7), (3, 3, 7), (2, 3, 7), (1, 2, 6)],
         ]
         guard spans.indices.contains(frame) else { return }
-        var removed = 0
+        var removed = TerrainChangedCells(nearX: lemming.position.x + 4 * lemming.direction.rawValue,
+                                          y: lemming.position.y - 5)
         for span in spans[frame] {
-            for forward in span.first...span.last where eraseDestructible(
-                x: lemming.position.x + forward * lemming.direction.rawValue,
-                y: lemming.position.y - span.rise,
-                skill: .basher,
-                direction: lemming.direction
-            ) { removed += 1 }
+            let y = lemming.position.y - span.rise
+            for forward in span.first...span.last {
+                let x = lemming.position.x + forward * lemming.direction.rawValue
+                if eraseDestructible(x: x, y: y, skill: .basher, direction: lemming.direction) {
+                    removed.include(x: x, y: y)
+                }
+            }
         }
-        emitTerrainRemoved(lemmingID: lemming.id, count: removed)
+        emitTerrain(removed, actor: lemming, outcome: .cut)
     }
 
     /// Applies the four 16-by-10 Fencer cuts from the CE mask as row spans.
@@ -3899,18 +4149,18 @@ private extension NeoLemmixSimulation {
              (5, 0, 6), (4, 0, 6), (3, 0, 4), (2, 0, 2)],
         ]
         guard spans.indices.contains(frame) else { return }
-        var removed = 0
+        var removed = TerrainChangedCells(nearX: lemming.position.x + 4 * lemming.direction.rawValue,
+                                          y: lemming.position.y - 5)
         for span in spans[frame] {
+            let y = lemming.position.y - span.rise
             for forward in span.first...span.last {
-                if eraseDestructible(
-                    x: lemming.position.x + forward * lemming.direction.rawValue,
-                    y: lemming.position.y - span.rise,
-                    skill: .fencer,
-                    direction: lemming.direction
-                ) { removed += 1 }
+                let x = lemming.position.x + forward * lemming.direction.rawValue
+                if eraseDestructible(x: x, y: y, skill: .fencer, direction: lemming.direction) {
+                    removed.include(x: x, y: y)
+                }
             }
         }
-        emitTerrainRemoved(lemmingID: lemming.id, count: removed)
+        emitTerrain(removed, actor: lemming, outcome: .cut)
     }
 
     func fencerStepUpIsClear(
@@ -3950,10 +4200,10 @@ private extension NeoLemmixSimulation {
         return true
     }
 
-    mutating func turnFencer(_ lemming: inout NeoLemmixLemming, undoRise: Bool, steelSound: Bool) {
+    mutating func turnFencer(_ lemming: inout NeoLemmixLemming, undoRise: Bool, steel: NeoLemmixPoint?) {
         lemming.position.x -= lemming.direction.rawValue
         if undoRise { lemming.position.y += 1 }
-        if steelSound { lastTickEvents.append(.hitSteel(lemmingID: lemming.id)) }
+        emitSteel(steel, actor: lemming)
         transition(&lemming, to: .walking, turn: true)
     }
 
@@ -4043,7 +4293,10 @@ private extension NeoLemmixSimulation {
                 y: lemming.position.y - 3,
                 skill: .fencer,
                 direction: lemming.direction
-            ) { turnFencer(&lemming, undoRise: undoRise, steelSound: terrain.isSteel(x: lemming.position.x, y: lemming.position.y - 4)) }
+            ) {
+                turnFencer(&lemming, undoRise: undoRise,
+                           steel: steelPoint(x: lemming.position.x, fromY: lemming.position.y - 4))
+            }
         } else if ground == -1 || ground == -2 {
             if isIndestructible(
                 x: lemming.position.x,
@@ -4051,7 +4304,8 @@ private extension NeoLemmixSimulation {
                 skill: .fencer,
                 direction: lemming.direction
             ) {
-                turnFencer(&lemming, undoRise: undoRise, steelSound: terrain.isSteel(x: lemming.position.x, y: lemming.position.y + ground - 4))
+                turnFencer(&lemming, undoRise: undoRise,
+                           steel: steelPoint(x: lemming.position.x, fromY: lemming.position.y + ground - 4))
             } else if !fencerStepUpIsClear(
                 x: lemming.position.x,
                 y: lemming.position.y,
@@ -4065,7 +4319,8 @@ private extension NeoLemmixSimulation {
                     skill: .fencer,
                     direction: lemming.direction
                 ) {
-                    turnFencer(&lemming, undoRise: undoRise, steelSound: terrain.isSteel(x: nextX, y: lemming.position.y + ground) || terrain.isSteel(x: nextX, y: lemming.position.y + ground + 1))
+                    turnFencer(&lemming, undoRise: undoRise,
+                               steel: steelPoint(x: nextX, fromY: lemming.position.y + ground, height: 2))
                 } else {
                     lemming.position.x -= lemming.direction.rawValue
                     if undoRise { lemming.position.y += 1 }
@@ -4080,7 +4335,8 @@ private extension NeoLemmixSimulation {
                 skill: .fencer,
                 direction: lemming.direction
             ) {
-                turnFencer(&lemming, undoRise: undoRise, steelSound: (-5 ... -3).contains { terrain.isSteel(x: lemming.position.x, y: lemming.position.y + $0) })
+                turnFencer(&lemming, undoRise: undoRise,
+                           steel: steelPoint(x: lemming.position.x, fromY: lemming.position.y - 5, height: 3))
             } else {
                 lemming.position.x -= lemming.direction.rawValue
             }
@@ -4118,9 +4374,9 @@ private extension NeoLemmixSimulation {
         return foundIndestructible ? .indestructible : .none
     }
 
-    mutating func applyLaserMask(_ lemming: NeoLemmixLemming, at target: NeoLemmixPoint) {
+    mutating func applyLaserMask(_ lemming: NeoLemmixLemming, at target: NeoLemmixPoint) -> Bool {
         let halfWidths = [1, 2, 3, 4, 4, 4, 3, 2, 1]
-        var removed = 0
+        var removed = TerrainChangedCells(nearX: target.x, y: target.y)
         for row in 0..<9 {
             let y = target.y + row - 4
             let halfWidth = halfWidths[row]
@@ -4134,10 +4390,11 @@ private extension NeoLemmixSimulation {
                     y: y,
                     skill: .laserer,
                     direction: lemming.direction
-                ) { removed += 1 }
+                ) { removed.include(x: x, y: y) }
             }
         }
-        emitTerrainRemoved(lemmingID: lemming.id, count: removed)
+        emitTerrain(removed, actor: lemming, outcome: .cut)
+        return removed.count > 0
     }
 
     mutating func updateLasering(_ lemming: inout NeoLemmixLemming) {
@@ -4146,12 +4403,9 @@ private extension NeoLemmixSimulation {
             return
         }
 
-        var target = NeoLemmixPoint(
-            x: lemming.position.x + 2 * lemming.direction.rawValue,
-            y: lemming.position.y - 5
-        )
+        var target = NeoLemmixLaserCue.origin(at: lemming.position, facing: lemming.direction)
         var hit: LaserHit = .none
-        for _ in 0..<112 {
+        for _ in 0..<NeoLemmixRules.laserProbeLimit {
             hit = laserHit(at: target, direction: lemming.direction)
             guard hit == .none else { break }
             target.x += lemming.direction.rawValue
@@ -4161,10 +4415,12 @@ private extension NeoLemmixSimulation {
         switch hit {
         case .destructible:
             lemming.laserHitPoint = target
-            applyLaserMask(lemming, at: target)
+            let cut = applyLaserMask(lemming, at: target)
+            recordLaser(lemming, at: target, outcome: cut ? .cut : .touch)
             lemming.actionProgress = 10
         case .indestructible:
             lemming.laserHitPoint = target
+            recordLaser(lemming, at: target, outcome: .blocked)
             lemming.actionProgress -= 1
         case .none, .outOfBounds:
             lemming.laserHitPoint = nil
@@ -4173,14 +4429,19 @@ private extension NeoLemmixSimulation {
         if lemming.actionProgress <= 0 { transition(&lemming, to: .walking) }
     }
 
+    mutating func recordLaser(_ lemming: NeoLemmixLemming, at target: NeoLemmixPoint,
+                              outcome: NeoLemmixLaserCue.Outcome) {
+        if laserCues == nil { laserCues = [] }
+        laserCues?.append(.init(lemmingID: lemming.id, frame: lemming.animationFrame, foot: lemming.position,
+                                facing: lemming.direction, target: target, outcome: outcome))
+    }
+
     mutating func updateMining(_ lemming: inout NeoLemmixLemming) {
         func minerIsIndestructible(_ x: Int, _ y: Int) -> Bool {
             isIndestructible(x: x, y: y, skill: .miner, direction: lemming.direction)
         }
         func turnMiner(_ lemming: inout NeoLemmixLemming, steelX: Int, steelY: Int) {
-            if terrain.isSteel(x: steelX, y: steelY) {
-                lastTickEvents.append(.hitSteel(lemmingID: lemming.id))
-            }
+            emitSteel(steelPoint(x: steelX, fromY: steelY), actor: lemming)
             if terrain.isSolid(x: lemming.position.x, y: lemming.position.y - 1) {
                 lemming.position.y -= 1
             }
@@ -4258,45 +4519,29 @@ private extension NeoLemmixSimulation {
              (-1, 3, 6)],
         ]
         guard spans.indices.contains(frame) else { return }
-        var removed = 0
+        var removed = TerrainChangedCells(nearX: lemming.position.x + 4 * lemming.direction.rawValue,
+                                          y: lemming.position.y - 2)
         for span in spans[frame] {
-            for forward in span.first...span.last where eraseDestructible(
-                x: lemming.position.x + forward * lemming.direction.rawValue,
-                y: lemming.position.y - span.rise,
-                skill: .miner,
-                direction: lemming.direction
-            ) { removed += 1 }
+            let y = lemming.position.y - span.rise
+            for forward in span.first...span.last {
+                let x = lemming.position.x + forward * lemming.direction.rawValue
+                if eraseDestructible(x: x, y: y, skill: .miner, direction: lemming.direction) {
+                    removed.include(x: x, y: y)
+                }
+            }
         }
-        emitTerrainRemoved(lemmingID: lemming.id, count: removed)
+        emitTerrain(removed, actor: lemming, outcome: .cut)
     }
 
     mutating func updateJumping(_ lemming: inout NeoLemmixLemming) {
-        let patterns: [[NeoLemmixPoint]] = [
-            [.init(x: 0, y: -1), .init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 0, y: -1), .init(x: 1, y: 0)],
-            [.init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 1, y: 0)],
-            [.init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 1, y: 0)],
-            [.init(x: 0, y: -1), .init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 0, y: -1), .init(x: 1, y: 0)],
-            [.init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 1, y: 0)],
-            [.init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 0, y: 1)],
-            [.init(x: 1, y: 0), .init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 0, y: 1)],
-            [.init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 0, y: 1)],
-            [.init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 0, y: 1), .init(x: 1, y: 0), .init(x: 0, y: 1), .init(x: 0, y: 1)],
-        ]
         let progress = lemming.actionProgress
-        let patternIndex: Int
-        switch progress {
-        case 0...1: patternIndex = 0
-        case 2...3: patternIndex = 1
-        case 4...8: patternIndex = progress - 2
-        case 9...10: patternIndex = 7
-        case 11...12: patternIndex = 8
-        default:
+        guard let steps = NeoLemmixRules.jumperSteps(at: progress) else {
             transition(&lemming, to: .walking)
             return
         }
 
         var firstStep = progress == 0
-        for step in patterns[patternIndex] {
+        for step in steps {
             if step.x != 0 {
                 let checkX = lemming.position.x + lemming.direction.rawValue
                 if terrain.isSolid(x: checkX, y: lemming.position.y) {
@@ -4439,7 +4684,7 @@ private extension NeoLemmixSimulation {
 
     mutating func updateDisarming(_ lemming: inout NeoLemmixLemming) {
         lemming.actionProgress += 1
-        if lemming.actionProgress < 42 { return }
+        if lemming.actionProgress < NeoLemmixRules.disarmTicks { return }
         lemming.targetZoneID = nil
         transition(&lemming, to: .walking)
     }

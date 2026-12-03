@@ -1,0 +1,1007 @@
+import CoreGraphics
+import LemmingsDiorama
+import LemmingsMobileCore
+import NxlvKit
+import RealityKit
+import simd
+import SwiftUI
+import UIKit
+
+@MainActor
+final class DioramaScene {
+    static let toolPlaneDepth: Float = 5
+    let root = Entity()
+    private let stage = Entity()
+    let field = Entity()
+    let toolSurface = Entity()
+    let console = DioramaConsole()
+    private let clayCutStudyActorID: Int?
+    private let pointer = Entity()
+    private let tableBounce = DirectionalLight()
+    private let fanRig = DioramaFanRig()
+    private var visibleSection: DioramaSection?
+    private var terrain = DioramaTerrain()
+    private var chunks: [DioramaChunkID: Entity] = [:]
+    private var actors: [Int: DioramaFigure] = [:]
+    private var vaultPoles: [Int: DioramaVaultPoleRig] = [:]
+    private let movingObjects = DioramaMovingObjects()
+    private var props: [Entity] = []
+    private var lastProps: [MobileDioramaProp] = []
+    private var passageMarkers: [MobileDioramaProp] = []
+    private var passages: [Passage] = []
+    private var hatches: [DioramaLandmarks.Hatch] = []
+    private var hazards: [DioramaHazardRig] = []
+    private let hazardImpacts = DioramaHazardImpacts()
+    private let warpEffects = DioramaWarpEffects()
+    private var warpRigs: [Int: DioramaWarpRig] = [:]
+    private let gadgetEffects = DioramaGadgetEffects()
+    private var trapRigs: [Int: DioramaTrapRig] = [:]
+    private var buttonRigs: [Int: DioramaButtonRig] = [:]
+    private var gateRigs: [Int: DioramaExitGateRig] = [:]
+    private var mechanismRigs: [MechanismPlacement] = []
+    private var utilityRigs: [Int: DioramaUtilityRig] = [:]
+    private var pickups: [Int: Entity] = [:]
+    private var tickStartedAt: TimeInterval = 0
+    private var tickSpeed = 1.0
+    private var ticksPerSecond = 17.0
+    private var base: ModelEntity?
+    private var tabletopLift: Float = 0
+    private var run: UUID?
+    private var previousSection = -1
+    private var previousSolid: [UInt8] = []
+    private var authoredGround: [UInt8] = []
+    private var previousSteel: [UInt8] = []
+    private var previousStonerOwners: [Int32]?
+    private var terrainMaterials: [DioramaMaterial: PhysicallyBasedMaterial] = [:]
+    private var previousRevision = -1
+    private var previousTick = 0
+    private var playing = false
+    private var reducedEffects = false
+    private var footing: DioramaFooting?
+    private var debris: [TerrainChip] = []
+    private var dirtThrows: [ThrownClod] = []
+    private let debrisMesh = MeshResource.generateSphere(radius: 0.57)
+    private let debrisMaterial = SimpleMaterial(color: UIColor(red: 0.56, green: 0.26, blue: 0.14, alpha: 1),
+                                                roughness: 0.98, isMetallic: false)
+    private let steelChipMaterial = SimpleMaterial(color: UIColor(red: 0.93, green: 0.72, blue: 0.36, alpha: 1),
+                                                   roughness: 0.58, isMetallic: false)
+    private let basaltChipMaterial = SimpleMaterial(color: UIColor(red: 0.68, green: 0.57, blue: 0.48, alpha: 1),
+                                                    roughness: 0.94, isMetallic: false)
+    private var sound = DioramaSound()
+
+    private struct TerrainChip {
+        let entity: ModelEntity
+        let home: SIMD3<Float>
+        let tick: Int
+        let outcome: LemmingTerrainContact.Outcome
+    }
+
+    private struct ThrownClod {
+        let entity: ModelEntity
+        let trajectory: DioramaDirtThrow
+        let duration: Float
+        let angle: Float
+        let tick: Int
+    }
+
+    private struct MechanismPlacement {
+        let rig: DioramaMechanismRig
+        let indices: [Int]
+
+        func current(in markers: [MobileDioramaProp]) -> MobileDioramaMechanism? {
+            guard let first = indices.first, var result = markers[first].mechanism else { return nil }
+            for index in indices.dropFirst() {
+                guard let candidate = markers[index].mechanism, candidate.phase == .cycling else { continue }
+                if result.phase != .cycling || (candidate.contact?.tick ?? -1) >= (result.contact?.tick ?? -1) {
+                    result = candidate
+                }
+            }
+            return result
+        }
+    }
+
+    private struct Passage {
+        let marker: MobileDioramaProp
+        let centre: SIMD2<Float>
+        let halfWidth: Float
+        let height: Float
+        let bend: Float
+        let supports: [SIMD2<Float>]
+
+        var clearance: DioramaPassageClearance {
+            if marker.kind == .hatch {
+                return .init(columns: (centre.x - halfWidth - 1)...(centre.x + halfWidth + 1),
+                             rows: (centre.y - height - 1)...(centre.y + 8), back: -10)
+            }
+            return .init(columns: (centre.x - halfWidth - max(0, -bend) - 2)...(centre.x + halfWidth + max(0, bend) + 2),
+                         rows: (centre.y - height - 2)...(centre.y - 1.2), back: -24)
+        }
+    }
+
+    init(clayCutStudyActorID: Int? = nil) {
+        self.clayCutStudyActorID = clayCutStudyActorID
+        root.addChild(stage)
+        root.addChild(console.root)
+        stage.addChild(field)
+        let window = DirectionalLight()
+        window.name = DioramaRoomRig.keyLightName
+        window.light.color = UIColor(red: 1, green: 0.87, blue: 0.70, alpha: 1)
+        window.light.intensity = 4100
+        window.shadow = .init(maximumDistance: 1.3, depthBias: 2.5)
+        window.look(at: [0, 0.11, 0], from: [-0.82, 0.98, 0.60], relativeTo: nil)
+        root.addChild(window)
+        tableBounce.light.color = UIColor(red: 0.98, green: 0.89, blue: 0.79, alpha: 1)
+        tableBounce.light.intensity = 680
+        tableBounce.look(at: [0, 0.16, 0], from: [0.32, 0.11, 0.60], relativeTo: nil)
+        tableBounce.isEnabled = false
+        root.addChild(tableBounce)
+        toolSurface.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+        pointer.addChild(Self.box([5, 0.6, 0.75], color: .systemYellow))
+        pointer.addChild(Self.box([0.6, 5, 0.75], color: .systemYellow))
+        stage.position.y = -0.13
+        for material in DioramaMaterial.allCases {
+            terrainMaterials[material] = Self.makeTerrainMaterial(material)
+        }
+    }
+
+    func update(_ play: DioramaPlay, onTable: Bool, reducedEffects: Bool) {
+        console.root.isEnabled = play.session != nil
+        if !console.isViewAnchored { console.root.position = [0, -0.235, 0.24] }
+        stage.scale = .init(repeating: 0.00225 * play.scale)
+        stage.orientation = .init(angle: play.yaw, axis: [0, 1, 0])
+        stage.position.y = onTable ? tabletopLift * stage.scale.y : -0.13
+        guard let session = play.session else { return }
+        let isPlaying = !play.paused
+        guard run != play.runID || previousSection != play.section || previousRevision != play.revision
+                || playing != isPlaying || self.reducedEffects != reducedEffects else { return }
+        guard let map = session.dioramaTerrain else { return }
+        tableBounce.isEnabled = map.style == 1
+        playing = isPlaying
+        self.reducedEffects = reducedEffects
+        tickStartedAt = play.tickStartedAt
+        tickSpeed = play.tickSpeed
+        ticksPerSecond = session.ticksPerSecond
+        let fraction = tickFraction
+        let pageChanged = run != play.runID || previousSection != play.section
+        let section = DioramaSection(width: map.width, height: map.height, index: play.section)
+        visibleSection = section
+        let left = section.x, top = section.y
+        let tick = play.snapshot?.tick ?? 0
+        let width = section.width, height = section.height
+        let world = session.dioramaDynamics
+        if pageChanged {
+            terrain = DioramaTerrain()
+            previousSolid = []
+            authoredGround = (top..<(top + height)).flatMap { row in
+                let start = row * map.width + left
+                return map.initialSolid[start..<(start + width)]
+            }
+            previousSteel = []
+            previousStonerOwners = nil
+            if !map.artwork.isEmpty {
+                terrainMaterials[.artwork] = Self.makeSourceMaterial(map, section: section)
+            }
+            field.children.removeAll()
+            chunks = [:]
+            actors = [:]
+            vaultPoles = [:]
+            debris = []
+            dirtThrows = []
+            props = []
+            lastProps = []
+            hatches = []
+            hazards = []
+            hazardImpacts.reset()
+            warpEffects.reset()
+            gadgetEffects.reset()
+            base?.removeFromParent()
+            let lowestTerrain = DioramaTerrain.supportRow(solid: map.initialSolid, width: map.width,
+                columns: left..<(left + width), rows: top..<(top + height))
+            let floor = lowestTerrain + session.dioramaUndersideClearance
+            let toe = Float(height) / 2 - Float(floor - top + 1)
+            let slabHeight: Float = 4.4
+            let embed: Float = 0.32
+            let newBase = DioramaCraft.box([Float(width) + 16, slabHeight, 64], DioramaCraft.slate, radius: 1.10)
+            newBase.name = "diorama-base"
+            newBase.position = [0, toe - slabHeight / 2 + embed, -17]
+            Self.mountLowestShelves(on: newBase, section: section, map: map, floor: floor, slabHeight: slabHeight)
+            Self.mountSuspendedTerrain(on: newBase, section: section, map: map, slabHeight: slabHeight)
+            tabletopLift = slabHeight - toe - embed
+            newBase.components.set(GroundingShadowComponent(castsShadow: true, receivesShadow: true,
+                                                                  fadeBehaviorNearPhysicalObjects: .fade))
+            stage.addChild(newBase)
+            base = newBase
+            toolSurface.position = [Float(width) / 2, -Float(height) / 2, Self.toolPlaneDepth]
+            toolSurface.components.set(CollisionComponent(shapes: [.generateBox(size: [Float(width), Float(height), 0.2])]))
+            field.addChild(toolSurface)
+            field.addChild(pointer)
+            field.addChild(fanRig.root)
+            movingObjects.reset(world, in: section)
+            field.addChild(movingObjects.root)
+            field.addChild(hazardImpacts.root)
+            field.addChild(warpEffects.root)
+            field.addChild(gadgetEffects.root)
+            field.position = [-Float(width) / 2, Float(height) / 2, 0]
+        }
+        if onTable { stage.position.y = tabletopLift * stage.scale.y }
+        toolSurface.isEnabled = play.pointerTool != nil
+        pointer.isEnabled = toolSurface.isEnabled && play.pointerTool != .fan && section.contains(play.pointer)
+        pointer.position = [Float(play.pointer.x) - Float(left), Float(top) - Float(play.pointer.y), 5.3]
+        fanRig.update(world.fan, hover: play.pointerTool == .fan ? play.pointer : nil, in: section)
+        let gusts = (world.fan?.drafts ?? []).reduce(into: [Int: SIMD2<Float>]()) { gusts, draft in
+            if case let .lemming(id, _) = draft.target { gusts[id] = [Float(draft.force.x), -Float(draft.force.y)] }
+        }
+        movingObjects.update(world, in: section, tick: tick, playing: playing,
+                             showControls: play.pointerTool == .machine || play.pointerTool == .aim)
+        let allActors = session.dioramaActors
+        let hazardContacts = session.dioramaHazardContacts
+        hazardImpacts.update(hazardContacts, in: section, tick: tick, rate: Float(ticksPerSecond))
+        let hazardByActor = hazardContacts.reduce(into: [Int: LemmingHazardContact]()) { recent, contact in
+            if contact.tick <= tick && (Float(tick) - Float(contact.tick)) / Float(ticksPerSecond) < 0.22 {
+                recent[contact.lemmingID] = contact
+            }
+        }
+        let isChronicles = session is Lemmings3MobileSession
+        let markers = session.dioramaProps(in: section.bounds).filter { !isChronicles || $0.kind != .pickup }
+        let warpCues = session.dioramaWarpCues
+        warpEffects.update(warpCues, sites: markers.compactMap(\.warp), in: section, tick: tick)
+        gadgetEffects.update(session.dioramaGadgetCues, in: section, tick: tick)
+        let warpReleases = warpCues.reduce(into: [Int: Int]()) { releases, cue in
+            if cue.phase == .release && (0..<2).contains(tick - cue.tick) { releases[cue.lemmingID] = cue.tick }
+        }
+        let newPassageMarkers = markers.filter { $0.kind == .hatch || $0.kind == .exit }
+        let passagesChanged = pageChanged || !Self.placementsMatch(passageMarkers, newPassageMarkers)
+        if passagesChanged {
+            passages = newPassageMarkers.map { Self.passage($0, in: map, left: left, top: top) }
+            passageMarkers = newPassageMarkers
+        }
+        // NeoLemmix advances the Digger artwork one frame ahead of the terrain cut.
+        let diggerFrameOffset = session is NeoLemmixMobileSession ? 1 : 0
+        let terrainEngine: DioramaTerrainWorkMotion.Engine? = switch session {
+        case is ClassicMobileSession: .classic
+        case is Lemmings2MobileSession: .tribes
+        case is NeoLemmixMobileSession: .neoLemmix
+        default: nil
+        }
+        if reducedEffects || !playing || tick < previousTick {
+            for clod in dirtThrows { clod.entity.removeFromParent() }
+            dirtThrows.removeAll()
+            for chip in debris { chip.entity.removeFromParent() }
+            debris.removeAll()
+        }
+        let terrainContacts = session.dioramaTerrainContacts
+        let strokes = terrainContacts.reduce(into: [Int: LemmingTerrainContact]()) { latest, stroke in
+            if stroke.tick == tick && latest[stroke.lemmingID]?.outcome != .steel {
+                latest[stroke.lemmingID] = stroke
+            }
+        }
+        updateTerrainEffects(at: tick, fraction: fraction)
+        let contactEffects = playing && !reducedEffects && !pageChanged ? terrainContacts.filter {
+            $0.tick > previousTick && $0.tick <= tick && $0.x >= left && $0.x < left + width
+                && $0.y >= top && $0.y < top + height
+        } : []
+        var chipCells = Set<Int>()
+        for stroke in contactEffects where stroke.action != "stoneFinish" {
+            guard Float(tick - stroke.tick) + fraction < Self.chipLifetime(stroke.outcome) else { continue }
+            if debris.count >= 14 { debris.removeFirst().entity.removeFromParent() }
+            addDebris(x: stroke.x - left, y: stroke.y - top, tick: stroke.tick, outcome: stroke.outcome,
+                      basalt: map.style == 1 && stroke.action == "bashing" && stroke.outcome == .cut,
+                      name: "terrain-contact-\(stroke.lemmingID)-\(stroke.tick)-\(stroke.outcome.rawValue)")
+            if stroke.outcome != .steel { chipCells.insert(stroke.y * map.width + stroke.x) }
+        }
+        let canEmitTerrainDiff = playing && !reducedEffects && !pageChanged && tick - previousTick == 1
+        if passagesChanged || map.solid != previousSolid || map.steel != previousSteel || map.stonerOwners != previousStonerOwners {
+            var solid: [UInt8] = []
+            var materials: [DioramaMaterial] = []
+            solid.reserveCapacity(width * height)
+            materials.reserveCapacity(width * height)
+            let ice = map.ice.filter { $0.maxX > Double(left) && $0.minX < Double(left + width)
+                && $0.maxY > Double(top) && $0.minY < Double(top + height) }
+            for y in top..<(top + height) {
+                let icyRow = ice.filter { $0.minY <= Double(y) && Double(y) < $0.maxY }
+                for x in left..<(left + width) {
+                    let i = y * map.width + x
+                    let cell = map.solid[i]
+                    if canEmitTerrainDiff, debris.count < 14, previousSolid.indices.contains(i),
+                       (cell == 0) != (previousSolid[i] == 0), !chipCells.contains(i),
+                       (map.stonerOwners?[i] ?? 0) == 0 {
+                        let added = cell != 0
+                        if (x + y * 3) % (added ? 3 : 7) == 0 {
+                            addDebris(x: x - left, y: y - top, tick: tick, outcome: added ? .place : .cut)
+                        }
+                    }
+                    solid.append(cell)
+                    let frozen = icyRow.contains { $0.minX <= Double(x) && Double(x) < $0.maxX }
+                    materials.append(Self.material(at: i, solid: cell, frozen: frozen, in: map))
+                }
+            }
+            footing = DioramaFooting(width: width, height: height, solid: solid)
+            let sectionPassages = passages.map(\.clearance).filter {
+                $0.columns.overlaps(0...Float(width)) && $0.rows.overlaps(-8...Float(height + 8))
+            }
+            let changes = terrain.update(width: width, height: height, solid: solid, material: materials,
+                                         passages: sectionPassages, authoredSolid: authoredGround)
+            for (id, chunk) in changes {
+                chunks.removeValue(forKey: id)?.removeFromParent()
+                guard !chunk.faces.isEmpty else { continue }
+                let entity = Self.makeTerrainMesh(chunk, materials: terrainMaterials, width: width, height: height)
+                DioramaTerrainDetails.add(to: entity, chunk: chunk, section: section, map: map,
+                                          terrain: terrain, visibleSolid: solid)
+                field.addChild(entity)
+                chunks[id] = entity
+            }
+            previousSolid = map.solid
+            previousSteel = map.steel
+            previousStonerOwners = map.stonerOwners
+        }
+        if !isChronicles {
+            var lastThrowTick: [Int: Int] = [:]
+            for stroke in contactEffects where stroke.action == "digging" && stroke.outcome == .cut {
+                guard lastThrowTick[stroke.lemmingID] != stroke.tick,
+                      let side = DioramaDiggerStroke.releaseSide(frame: stroke.frame - diggerFrameOffset) else { continue }
+                lastThrowTick[stroke.lemmingID] = stroke.tick
+                let foot = stroke.tick == tick ? allActors.first { $0.id == stroke.lemmingID }?.foot : nil
+                let x = Float(foot?.x ?? Double(stroke.x)) - Float(left)
+                let y = Float(top) - Float(foot?.y ?? Double(stroke.y))
+                tossDirt(at: [x, y], side: side, tick: stroke.tick)
+            }
+        }
+        if pageChanged || !Self.placementsMatch(lastProps, markers) {
+            for prop in props { prop.removeFromParent() }
+            hatches = []
+            hazards = []
+            pickups = [:]
+            warpRigs = [:]
+            trapRigs = [:]
+            buttonRigs = [:]
+            gateRigs = [:]
+            mechanismRigs = []
+            utilityRigs = [:]
+            props = markers.enumerated().compactMap { index, marker in
+                let rect = marker.bounds
+                if let warp = marker.warp {
+                    guard section.bounds.contains(warp.anchor) else { return nil }
+                    let rig = DioramaWarpRig(warp, bounds: rect, in: section)
+                    warpRigs[index] = rig
+                    field.addChild(rig.root)
+                    return rig.root
+                }
+                if let utility = marker.utility {
+                    guard let rig = DioramaUtilityRig(utility, bounds: marker.contact, in: section) else { return nil }
+                    utilityRigs[index] = rig
+                    field.addChild(rig.root)
+                    return rig.root
+                }
+                let footprint = marker.trap != nil || marker.button != nil ? marker.contact : rect
+                guard footprint.maxX >= Double(left), footprint.minX < Double(left + width),
+                      footprint.maxY >= Double(top), footprint.minY < Double(top + height) else { return nil }
+                let entity: Entity
+                if marker.kind == .water || marker.kind == .fire {
+                    guard let hazard = DioramaHazardRig(marker, section: section) else { return nil }
+                    hazards.append(hazard)
+                    entity = hazard.entity
+                } else if let trap = marker.trap {
+                    let foot = Self.landmarkFoot(in: marker.contact, map: map)
+                    let rig = DioramaTrapRig(trap, marker: marker, foot: foot, in: section)
+                    trapRigs[index] = rig
+                    field.addChild(rig.root)
+                    return rig.root
+                } else if let button = marker.button {
+                    let foot = Self.landmarkFoot(in: marker.contact, map: map)
+                    let rig = DioramaButtonRig(button, contact: marker.contact, foot: foot, in: section)
+                    buttonRigs[index] = rig
+                    field.addChild(rig.root)
+                    return rig.root
+                } else if let mechanism = marker.mechanism {
+                    let members = mechanism.kind == .trampoline ? markers.indices.filter {
+                        markers[$0].mechanism?.kind == .trampoline && markers[$0].contact == marker.contact
+                    } : [index]
+                    guard members.first == index else { return nil }
+                    let rig = DioramaMechanismRig(mechanism, bounds: marker.contact, in: section)
+                    mechanismRigs.append(.init(rig: rig, indices: members))
+                    field.addChild(rig.root)
+                    return rig.root
+                } else if let passage = passages.first(where: { $0.marker.hasSamePlacement(as: marker) }) {
+                    if marker.kind == .hatch {
+                        let hatch = DioramaLandmarks.hatch(halfWidth: passage.halfWidth, height: passage.height,
+                                                         supports: passage.supports, opening: marker.hatchOpening)
+                        hatches.append(hatch)
+                        entity = hatch.entity
+                        entity.position = [passage.centre.x, -passage.centre.y, DioramaExitPassage.walkingDepth]
+                    } else {
+                        entity = DioramaLandmarks.exit(mouth: passage.halfWidth, height: passage.height, bend: passage.bend)
+                        entity.position = [passage.centre.x, -passage.centre.y,
+                                           DioramaExitPassage.walkingDepth - DioramaExitPassage.thresholdDepth]
+                        if let gate = marker.gate {
+                            let rig = DioramaExitGateRig(gate, halfWidth: passage.halfWidth, height: passage.height)
+                            entity.addChild(rig.root)
+                            gateRigs[index] = rig
+                        }
+                    }
+                } else {
+                    let prop = Self.prop(marker, x: left, y: top)
+                    entity = prop.root
+                    pickups[index] = prop.pickup
+                }
+                entity.name = "landmark-\(marker.kind.rawValue)"
+                field.addChild(entity)
+                return entity
+            }
+        }
+        lastProps = markers
+        let visible = allActors.filter {
+            let point = $0.magnoBoots?.contact ?? $0.foot
+            return $0.isVisible && point.x >= Double(left) && point.x < Double(left + width)
+                && point.y >= Double(top - 32) && point.y < Double(top + height + 18)
+        }
+        let visibleIDs = Set(visible.map(\.id))
+        for id in actors.keys.filter({ !visibleIDs.contains($0) }) {
+            actors.removeValue(forKey: id)?.root.removeFromParent()
+        }
+        let assignment = Dictionary(uniqueKeysWithValues: play.candidates.map { ($0.id, $0.assignment) })
+        let exits = passages.filter { $0.marker.kind == .exit }
+        let tunnelWorkers = visible.filter {
+            $0.action.lowercased() == "bashing"
+                && terrain.hasExcavatedRoof(x: Int($0.foot.x) - left, above: Int($0.foot.y) - top)
+        }
+        let poleGrips = updateVaultPoles(allActors, in: section)
+        let valveGrips = mechanismRigs.reduce(into: [Int: DioramaMechanismRig.ValveGrip]()) { grips, placement in
+            if let mechanism = placement.current(in: markers), let grip = placement.rig.grip(for: mechanism) {
+                grips[grip.turn.actorID] = grip
+            }
+        }
+        let contacts = reducedEffects ? [:] : DioramaPuppetCompany.contacts(for: visible.map {
+            let action = $0.action.lowercased()
+            return DioramaPuppetCompany.Member(id: $0.id,
+                point: [Float($0.foot.x) - Float(left), Float(top) - Float($0.foot.y)],
+                available: !$0.isZombie && (DioramaPuppetAction.usesGait(action) || action == "blocking"))
+        }, footing: footing)
+        for (index, actor) in visible.enumerated() {
+            let figure: DioramaFigure
+            if let existing = actors[actor.id] { figure = existing }
+            else {
+                figure = DioramaFigure(id: actor.id, clayCutStudy: actor.id == clayCutStudyActorID)
+                field.addChild(figure.root)
+                actors[actor.id] = figure
+            }
+            let aisleDepth: Float
+            if tunnelWorkers.contains(where: { $0.id == actor.id }) {
+                let shelfFront = terrain.frontDepth(x: Float(actor.foot.x) - Float(left),
+                                                    y: Float(actor.foot.y) - Float(top) + 0.5)
+                aisleDepth = min(2.4, max(0, shelfFront - DioramaExitPassage.walkingDepth - 0.75))
+            } else if DioramaPuppetAction.usesGait(actor.action.lowercased()),
+               tunnelWorkers.contains(where: { worker in
+                   abs(worker.foot.y - actor.foot.y) <= 2
+                       && (-13...4).contains((actor.foot.x - worker.foot.x) * Double(worker.direction))
+               }) {
+                aisleDepth = -6.4
+            } else { aisleDepth = 0 }
+            figure.update(actor, x: left, y: top, tick: tick, interval: Float(1 / session.ticksPerSecond),
+                playing: playing, fraction: fraction, footing: footing, exitRoute: Self.exitRoute(for: actor, within: exits),
+                diggerFrameOffset: Float(diggerFrameOffset), terrainEngine: terrainEngine, terrainContact: strokes[actor.id],
+                hazardContact: hazardByActor[actor.id], warpReleaseTick: warpReleases[actor.id], valve: valveGrips[actor.id],
+                poleGrip: poleGrips[actor.id], gust: gusts[actor.id] ?? .zero,
+                state: actor.isDioramaTargetable ? assignment[actor.id] : nil,
+                focused: actor.isDioramaTargetable && play.selectedActor == actor.id,
+                confirmed: actor.isDioramaTargetable && play.lastAssignment == actor.id
+                    && play.lastAssignmentTick.map { tick >= $0 && tick - $0 < 3 } == true,
+                reducedEffects: reducedEffects, contact: contacts[actor.id], aisleDepth: aisleDepth,
+                detailed: visible.count < 24 || play.selectedActor == actor.id,
+                simulateCloth: !reducedEffects && (index < 16 || play.selectedActor == actor.id))
+        }
+        if previousRevision != play.revision, !pageChanged, play.sound, play.tabletop == onTable {
+            sound.play(play.soundCues(after: previousRevision), in: field, left: left, top: top)
+        }
+        run = play.runID
+        previousSection = play.section
+        previousRevision = play.revision
+        previousTick = tick
+        movingObjects.draw(fraction: fraction, playing: playing, reducedMotion: reducedEffects)
+        fanRig.draw(fraction: playing ? fraction : 0, reducedMotion: reducedEffects)
+        updateLandmarks(fraction: fraction)
+        updateTerrainEffects(at: tick, fraction: fraction)
+    }
+
+    private static func placementsMatch(_ lhs: [MobileDioramaProp], _ rhs: [MobileDioramaProp]) -> Bool {
+        lhs.count == rhs.count && zip(lhs, rhs).allSatisfy { $0.hasSamePlacement(as: $1) }
+    }
+
+    private func updateVaultPoles(_ actors: [MobileDioramaActor], in section: DioramaSection) -> [Int: SIMD3<Float>] {
+        var active: Set<Int> = []
+        var grips: [Int: SIMD3<Float>] = [:]
+        let bounds = section.bounds
+        for actor in actors where actor.isVisible {
+            guard let vault = actor.vault, vault.points.contains(where: { bounds.contains($0) }) else { continue }
+            active.insert(actor.id)
+            let rig: DioramaVaultPoleRig
+            if let existing = vaultPoles[actor.id] { rig = existing }
+            else {
+                rig = .init(actorID: actor.id)
+                vaultPoles[actor.id] = rig
+                field.addChild(rig.root)
+            }
+            grips[actor.id] = rig.draw(vault, in: section, reducedMotion: reducedEffects)
+        }
+        for id in vaultPoles.keys.filter({ !active.contains($0) }) {
+            vaultPoles.removeValue(forKey: id)?.root.removeFromParent()
+        }
+        return grips
+    }
+
+    private static func exitRoute(for actor: MobileDioramaActor, within exits: [Passage]) -> DioramaFigure.ExitRoute? {
+        guard actor.action.lowercased() == "exiting" else { return nil }
+        let x = actor.foot.x, y = actor.foot.y
+        func distance(_ passage: Passage) -> Double {
+            let contact = passage.marker.contact
+            return abs(contact.midX - x) + 2 * abs(contact.midY - y)
+        }
+        let match = exits.filter { passage in
+            let contact = passage.marker.contact
+            return x >= contact.minX - 3 && x <= contact.maxX + 3
+                && y >= contact.minY - 4 && y <= contact.maxY + 4
+        }.min { distance($0) < distance($1) }
+        return match.map { .init(centre: [$0.centre.x, -$0.centre.y], bend: $0.bend) }
+    }
+
+    private static func passage(_ marker: MobileDioramaProp, in map: MobileDioramaTerrain,
+                                left: Int, top: Int) -> Passage {
+        func solid(_ x: Int, _ y: Int) -> Bool {
+            (0..<map.width).contains(x) && (0..<map.height).contains(y) && map.initialSolid[y * map.width + x] != 0
+        }
+        let centre = Float(marker.contact.midX)
+        let column = Int(centre.rounded())
+        if marker.kind == .hatch {
+            let foot = Float(marker.bounds.maxY)
+            let height = max(12, Float(marker.bounds.height))
+            let halfWidth = max(7, min(10, Float(marker.bounds.width) * 0.34))
+            let supports: [SIMD2<Float>] = [Float(-1), 1].map { side in
+                let x = side * (halfWidth + (side < 0 ? 4.7 : 3))
+                let anchorColumn = Int((centre + x).rounded())
+                let topRow = Int(foot - height)
+                if let ceiling = ((topRow - 42)...topRow).reversed().first(where: { solid(anchorColumn, $0) }) {
+                    return [x, foot - Float(ceiling) - 0.4]
+                }
+                let start = Int(foot) + 3
+                let ground = (start..<max(start, map.height)).first { solid(anchorColumn, $0) } ?? (map.height - 1)
+                return [x, foot - Float(ground) + 0.4]
+            }
+            return .init(marker: marker, centre: [centre - Float(left), foot - Float(top)],
+                         halfWidth: halfWidth, height: height, bend: 0, supports: supports)
+        }
+        let contact = marker.contact
+        let foot = landmarkFoot(in: contact, map: map)
+        let halfWidth = max(7.6, min(17, Float(marker.bounds.width) * 0.275), Float(contact.width) * 0.5 + 3.2)
+        let height = max(17, min(24, Float(marker.bounds.height)))
+        let y = Int(foot)
+        func openSide(_ side: Int) -> Int {
+            (1...12).reduce(0) { $0 + (solid(column + side * 12, y - $1) ? 0 : 1) }
+        }
+        let leftClearance = openSide(-1), rightClearance = openSide(1)
+        let bend: Float = (leftClearance > rightClearance ? -1 : 1) * DioramaExitPassage.bendDistance
+        return .init(marker: marker, centre: [centre - Float(left), foot - Float(top)],
+                     halfWidth: halfWidth, height: height, bend: bend, supports: [])
+    }
+
+    private static func landmarkFoot(in contact: MobileRect, map: MobileDioramaTerrain) -> Float {
+        let column = Int(contact.midX.rounded())
+        guard (0..<map.width).contains(column) else { return Float(contact.midY) }
+        let rows = (Int(contact.minY.rounded(.down)) - 2)...(Int(contact.maxY.rounded(.up)) + 3)
+        let surface = rows.filter { y in
+            (0..<map.height).contains(y) && map.initialSolid[y * map.width + column] != 0
+                && (y == 0 || map.initialSolid[(y - 1) * map.width + column] == 0)
+        }.min { abs(Double($0) - contact.midY) < abs(Double($1) - contact.midY) }
+        return Float(surface.map(Double.init) ?? contact.midY)
+    }
+
+    private static func mountLowestShelves(on slab: Entity, section: DioramaSection, map: MobileDioramaTerrain,
+                                          floor: Int, slabHeight: Float) {
+        let rows = section.y..<(section.y + section.height)
+        for fraction: Float in [0.12, 0.50, 0.86] {
+            let localX = Int(Float(section.width) * fraction)
+            let start = section.x + max(0, localX - 3)
+            let end = section.x + min(section.width, localX + 4)
+            let row = DioramaTerrain.supportRow(solid: map.initialSolid, width: map.width, columns: start..<end, rows: rows)
+            let gap = Float(floor - row)
+            guard (2...28).contains(gap) else { continue }
+            let reach = min(17, 7.1 + gap * 0.53)
+            let slant: Float = fraction < 0.5 ? -1 : 1
+            var foot = DioramaCraftMesh()
+            foot.loft([(-0.28, slant * 1.9, reach, 7.2), (gap * 0.23, slant * 1.1, reach * 0.86, 6.2),
+                       (gap * 0.49, slant * 0.3, reach * 0.63, 5.2),
+                       (gap * 0.76, -slant, reach * 0.69, 4.8),
+                       (gap + 0.7, -slant * 1.7, reach * 0.76, 4.6)], sides: 11)
+            if let mesh = foot.resource() {
+                let support = DioramaCraft.form(mesh, DioramaCraft.clay,
+                    at: [Float(localX) - Float(section.width) / 2, slabHeight / 2, 3.2])
+                slab.addChild(support)
+            }
+        }
+    }
+
+    private static func mountSuspendedTerrain(on slab: Entity, section: DioramaSection,
+                                               map: MobileDioramaTerrain, slabHeight: Float) {
+        let anchors = DioramaTerrain.suspendedAnchors(solid: map.initialSolid, width: map.width, height: map.height)
+        for anchor in anchors where (section.x..<(section.x + section.width)).contains(anchor.x)
+            && (section.y..<(section.y + section.height)).contains(anchor.y) {
+            let x = Float(anchor.x - section.x) - Float(section.width) / 2
+            let y = Float(section.height) / 2 - Float(anchor.y - section.y) - slab.position.y
+            guard y > 24 else { continue }
+            let foot: Float = -16
+            let reach = -5 - slab.position.z
+            let lean: Float = x < 0 ? -5 : 5
+            var pipe = DioramaCraftMesh()
+            pipe.tube([[x + lean, slabHeight / 2 - 0.2, foot], [x + lean, y * 0.64, foot],
+                       [x + lean * 0.74, y * 0.88, foot + 2], [x + lean * 0.24, y - 2, foot + 9],
+                       [x, y, reach]], radii: [1.30, 1.20, 1.12, 1.04, 0.92], sides: 9)
+            if let mesh = pipe.resource() { slab.addChild(DioramaCraft.form(mesh, DioramaCraft.iron)) }
+            slab.addChild(DioramaCraft.box([7.5, 0.75, 6.8], DioramaCraft.iron, radius: 0.45,
+                                          at: [x + lean, slabHeight / 2 - 0.08, foot]))
+        }
+    }
+
+    func advance(deltaTime: TimeInterval) {
+        let elapsed = Float(min(0.05, max(0, deltaTime)))
+        let fraction = tickFraction
+        for figure in actors.values {
+            figure.advanceConfirmation(elapsed)
+            if playing { figure.advance(min(0.10, elapsed * Float(tickSpeed)), fraction: fraction) }
+        }
+        guard playing else { return }
+        movingObjects.draw(fraction: fraction, playing: playing, reducedMotion: reducedEffects)
+        fanRig.draw(fraction: fraction, reducedMotion: reducedEffects)
+        updateLandmarks(fraction: fraction)
+        updateTerrainEffects(at: previousTick, fraction: fraction)
+    }
+
+    func advance(deltaTime: TimeInterval, syncing play: DioramaPlay, onTable: Bool) {
+        let isPlaying = !play.paused
+        if previousRevision != play.revision || previousSection != play.section || playing != isPlaying {
+            update(play, onTable: onTable, reducedEffects: reducedEffects)
+        }
+        advance(deltaTime: deltaTime)
+    }
+
+    private var tickFraction: Float {
+        guard tickStartedAt > 0 else { return 0 }
+        return DioramaTickMotion.fraction(seconds: ProcessInfo.processInfo.systemUptime - tickStartedAt,
+                                          ticksPerSecond: ticksPerSecond, speed: tickSpeed)
+    }
+
+    private func updateLandmarks(fraction: Float) {
+        let tick = Float(previousTick)
+        let frame = tick + (playing && !reducedEffects && tickStartedAt > 0 ? fraction : 0)
+        for hatch in hatches {
+            let beforeOpening = hatch.opening.map { previousTick < $0.lowerBound } ?? false
+            hatch.setFrame(beforeOpening ? tick : frame, reducedMotion: reducedEffects)
+        }
+        let time = frame / Float(ticksPerSecond)
+        for hazard in hazards { hazard.draw(time: time, reducedMotion: reducedEffects) }
+        hazardImpacts.draw(frame: frame, rate: Float(ticksPerSecond), reducedMotion: reducedEffects)
+        warpEffects.draw(frame: frame, reducedMotion: reducedEffects)
+        gadgetEffects.draw(frame: frame, reducedMotion: reducedEffects)
+        for (index, rig) in warpRigs {
+            if let warp = lastProps[index].warp { rig.draw(warp, fraction: frame - tick, reducedMotion: reducedEffects) }
+        }
+        for (index, rig) in trapRigs {
+            if let trap = lastProps[index].trap { rig.draw(trap, fraction: frame - tick, reducedMotion: reducedEffects) }
+        }
+        for (index, rig) in buttonRigs {
+            if let button = lastProps[index].button { rig.draw(button, fraction: frame - tick, reducedMotion: reducedEffects) }
+        }
+        for (index, rig) in gateRigs {
+            if let gate = lastProps[index].gate { rig.draw(gate, fraction: frame - tick, reducedMotion: reducedEffects) }
+        }
+        for placement in mechanismRigs {
+            if let mechanism = placement.current(in: lastProps) {
+                placement.rig.draw(mechanism, tick: previousTick, fraction: frame - tick, reducedMotion: reducedEffects)
+            }
+        }
+        for (index, rig) in utilityRigs {
+            if let utility = lastProps[index].utility {
+                rig.draw(utility, tick: previousTick, fraction: frame - tick, reducedMotion: reducedEffects)
+            }
+        }
+        for (index, entity) in pickups {
+            let offset = Float(lastProps[index].bounds.midX).truncatingRemainder(dividingBy: 24) * 0.21
+            let wave = reducedEffects ? 0 : sin(frame * 0.19 + offset)
+            entity.orientation = .init(angle: 0.28 * wave, axis: [0, 1, 0])
+            entity.scale.y = 1 + 0.08 * wave
+        }
+    }
+
+    private static func chipLifetime(_ outcome: LemmingTerrainContact.Outcome) -> Float {
+        switch outcome {
+        case .place: 5
+        case .cut: 9
+        case .steel: 3
+        }
+    }
+
+    private func updateTerrainEffects(at tick: Int, fraction: Float) {
+        let frame = Float(tick) + (playing ? fraction : 0)
+        debris.removeAll { chip in
+            let age = frame - Float(chip.tick)
+            let lifetime = Self.chipLifetime(chip.outcome)
+            guard age >= 0 && age < lifetime else {
+                chip.entity.removeFromParent()
+                return true
+            }
+            let t = age / lifetime
+            let lift = switch chip.outcome {
+            case .place: 2.1 * sin(.pi * t)
+            case .cut: 1.8 * t - 10 * t * t
+            case .steel: 1.35 * sin(.pi * t)
+            }
+            chip.entity.position = chip.home + [0, lift, (chip.outcome == .steel ? 1.4 : 3.4) * t]
+            chip.entity.scale = SIMD3(1, 0.67, 0.81) * (1 - t) * (chip.outcome == .cut ? 1 : 0.7)
+            return false
+        }
+        for index in dirtThrows.indices.reversed() {
+            let clod = dirtThrows[index]
+            let phase = (frame - Float(clod.tick)) / (Float(ticksPerSecond) * clod.duration)
+            if phase < 0 || phase >= 1 {
+                dirtThrows.remove(at: index).entity.removeFromParent()
+            } else {
+                clod.entity.position = clod.trajectory.position(at: phase)
+                clod.entity.orientation = .init(angle: clod.angle * phase, axis: [0, 0, 1])
+            }
+        }
+    }
+
+    private func tossDirt(at foot: SIMD2<Float>, side: Float, tick: Int) {
+        let origin = SIMD3<Float>(foot.x + side * 2.38, foot.y + 5.10, 0.28)
+        for index in 0..<6 where dirtThrows.count < 72 {
+            let spread = Float((index * 37 + tick * 17) % 43) / 43
+            let landingX = origin.x + side * (6.8 + 10 * spread)
+            let lip = footing?.ledgeHeight(x: landingX, from: foot.y) ?? foot.y - 1
+            let trajectory = DioramaDirtThrow(from: origin, side: side, lip: lip, spread: spread)
+            let entity = DioramaPuppetTools.clod()
+            entity.scale *= index == 0 ? 1.07 : 0.32 + 0.55 * spread
+            entity.position = origin
+            field.addChild(entity)
+            dirtThrows.append(.init(entity: entity, trajectory: trajectory, duration: 0.40 + 0.14 * spread,
+                                   angle: side * (3.1 + 6.2 * spread), tick: tick))
+        }
+    }
+
+    private func addDebris(x: Int, y: Int, tick: Int, outcome: LemmingTerrainContact.Outcome, basalt: Bool = false,
+                           name: String = "") {
+        let material = outcome == .steel ? steelChipMaterial : basalt ? basaltChipMaterial : debrisMaterial
+        let piece = ModelEntity(mesh: debrisMesh, materials: [material])
+        let home = SIMD3(Float(x) + 0.5, -Float(y) + 0.5, 3.4)
+        piece.name = name
+        piece.position = home
+        piece.scale = [1, 0.67, 0.81]
+        piece.components.set(DynamicLightShadowComponent(castsShadow: false))
+        field.addChild(piece)
+        debris.append(.init(entity: piece, home: home, tick: tick, outcome: outcome))
+    }
+
+    func levelPoint(_ point: SIMD3<Float>) -> MobilePoint? {
+        guard let section = visibleSection else { return nil }
+        return .init(x: Double(point.x) + Double(section.x), y: Double(section.y) - Double(point.y))
+    }
+
+    private static func material(at index: Int, solid: UInt8, frozen: Bool, in map: MobileDioramaTerrain) -> DioramaMaterial {
+        guard solid != 0 else { return .earth }
+        let isSteel = map.steel.indices.contains(index) && map.steel[index] != 0
+        if frozen, !isSteel { return .ice }
+        if !isSteel, let owners = map.stonerOwners, owners.indices.contains(index), owners[index] != 0 { return .petrified }
+        if map.initialSolid.indices.contains(index), map.initialSolid[index] == 0 { return .construction }
+        let offset = index * 4
+        guard map.artwork.indices.contains(offset + 3), map.artwork[offset + 3] > 0 else { return isSteel ? .steel : .earth }
+        let r = Int(map.artwork[offset]), g = Int(map.artwork[offset + 1]), b = Int(map.artwork[offset + 2])
+        if isSteel, max(r, g, b) - min(r, g, b) < 36 {
+            return .steel
+        }
+        switch map.style {
+        case 0: return g > r + 5 && g > b * 6 / 5 ? .turf : .earth
+        case 1: return r > 125 && r > g * 3 / 2 ? .ember : .charcoal
+        case 2: return .marble
+        case 3: return .plaster
+        case 4: return .crystal
+        default: return .artwork
+        }
+    }
+
+    private static func makeSourceMaterial(_ map: MobileDioramaTerrain,
+                                           section: DioramaSection) -> PhysicallyBasedMaterial {
+        var surface = makeTerrainMaterial(.artwork)
+        guard map.artwork.count == map.width * map.height * 4 else { return surface }
+        var rgba: [UInt8] = []
+        rgba.reserveCapacity(section.width * section.height * 4)
+        for y in section.y..<(section.y + section.height) {
+            let start = (y * map.width + section.x) * 4
+            rgba.append(contentsOf: map.artwork[start..<(start + section.width * 4)])
+        }
+        if let image = makeImage(rgba, width: section.width, height: section.height),
+           let texture = try? TextureResource(image: image, options: .init(semantic: .color)) {
+            surface.baseColor = .init(texture: .init(texture))
+        }
+        return surface
+    }
+
+    private struct TerrainFinish: Hashable {
+        let material: DioramaMaterial
+        let freshBasalt: Bool
+    }
+
+    private static let cutBasalt: PhysicallyBasedMaterial = {
+        var surface = DioramaCraft.stone
+        surface.baseColor.tint = UIColor(red: 0.75, green: 0.64, blue: 0.56, alpha: 1)
+        return surface
+    }()
+
+    private static func makeTerrainMesh(_ chunk: DioramaChunk,
+                                        materials: [DioramaMaterial: PhysicallyBasedMaterial], width: Int, height: Int) -> Entity {
+        let entity = Entity()
+        let parts = Dictionary(grouping: chunk.faces) {
+            TerrainFinish(material: $0.material, freshBasalt: $0.freshCut && ($0.material == .ember || $0.material == .charcoal))
+        }
+        for (finish, faces) in parts {
+            let material = finish.material
+            var positions: [SIMD3<Float>] = [], normals: [SIMD3<Float>] = []
+            var uv: [SIMD2<Float>] = [], triangles: [UInt32] = []
+            positions.reserveCapacity(faces.count * 4)
+            normals.reserveCapacity(faces.count * 4)
+            uv.reserveCapacity(faces.count * 4)
+            triangles.reserveCapacity(faces.count * 6)
+            for face in faces {
+                let source = [face.a, face.b, face.c, face.d]
+                let points = source.map { SIMD3($0.x, -$0.y, $0.z) }
+                let normal = simd_normalize(simd_cross(points[2] - points[0], points[1] - points[0]))
+                let base = UInt32(positions.count)
+                positions += points
+                normals += source.map { point in
+                    guard let smooth = chunk.normals[point] else { return normal }
+                    return SIMD3(smooth.x, -smooth.y, smooth.z)
+                }
+                uv += points.map { point in
+                    if material == .artwork {
+                        return .init(point.x / Float(width), 1 + point.y / Float(height))
+                    }
+                    let tile: Float = material == .turf ? 27 : 39
+                    if face.surface != .rim { return .init((point.x + point.y * 0.10) / tile, point.y / tile) }
+                    if abs(normal.x) > abs(normal.y) { return .init(point.z / tile, point.y / tile) }
+                    return .init(point.x / tile, point.z / tile)
+                }
+                triangles += [base, base + 2, base + 1, base, base + 3, base + 2]
+            }
+            var descriptor = MeshDescriptor()
+            descriptor.positions = .init(positions)
+            descriptor.normals = .init(normals)
+            descriptor.textureCoordinates = .init(uv)
+            descriptor.primitives = .triangles(triangles)
+            guard let mesh = try? MeshResource.generate(from: [descriptor]),
+                  let surface = finish.freshBasalt ? cutBasalt : materials[material] else { continue }
+            entity.addChild(ModelEntity(mesh: mesh, materials: [surface]))
+        }
+        return entity
+    }
+
+    private static func makeTerrainMaterial(_ type: DioramaMaterial) -> PhysicallyBasedMaterial {
+        switch type {
+        case .earth: return DioramaCraft.clay
+        case .turf: return DioramaCraft.turf
+        case .stone: return DioramaCraft.stone
+        case .strata:
+            return DioramaCraft.ochre
+        default: break
+        }
+        let color: (UInt8, UInt8, UInt8)
+        switch type {
+        case .earth: color = (162, 78, 49)
+        case .strata: color = (195, 124, 66)
+        case .turf: color = (104, 118, 46)
+        case .stone: color = (126, 119, 105)
+        case .steel: color = (94, 121, 147)
+        case .construction: color = (211, 139, 63)
+        case .charcoal: color = (61, 35, 45)
+        case .ember: color = (174, 52, 34)
+        case .marble: color = (180, 143, 164)
+        case .plaster: color = (196, 147, 84)
+        case .crystal: color = (70, 128, 184)
+        case .artwork: color = (128, 94, 72)
+        case .ice: color = (127, 192, 208)
+        case .petrified: color = (115, 137, 140)
+        }
+        var material = PhysicallyBasedMaterial()
+        material.roughness = .init(floatLiteral: type == .ice ? 0.27 : type == .steel || type == .crystal ? 0.42 : 0.93)
+        material.metallic = .init(floatLiteral: type == .steel ? 0.55 : 0)
+        material.baseColor = .init(tint: UIColor(red: CGFloat(color.0) / 255,
+                                                green: CGFloat(color.1) / 255, blue: CGFloat(color.2) / 255, alpha: 1))
+        if let texture = try? grain(type, color: color) {
+            material.baseColor = .init(texture: .init(texture))
+        }
+        if type != .artwork, let normal = try? surfaceNormal(type) {
+            material.normal = .init(texture: .init(normal))
+        }
+        return material
+    }
+
+    private static func grain(_ type: DioramaMaterial, color: (UInt8, UInt8, UInt8)) throws -> TextureResource {
+        let size = 128
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(size * size * 4)
+        var state: UInt64 = 8_391 + UInt64(type.rawValue) * 13
+        func channel(_ value: UInt8, delta: Int) -> UInt8 { UInt8(clamping: Int(value) + delta) }
+        for y in 0..<size {
+            for x in 0..<size {
+                state = state &* 2_862_933_555_777_941_757 &+ 3_037_000_493
+                let noise = Int((state >> 33) & 31) - 16
+                let wave = sin(Float(y) * 0.25 + sin(Float(x) * 0.19))
+                let fibres = type == .turf ? Int(9 * sin(Float(x) * 2.2 + wave)) : 0
+                let pattern = Int(8 * wave + 5 * sin(Float(x + y) * 0.12))
+                let delta = noise + pattern + fibres
+                bytes += [channel(color.0, delta: delta), channel(color.1, delta: delta),
+                          channel(color.2, delta: delta), 255]
+            }
+        }
+        guard let image = makeImage(bytes, width: size, height: size) else { throw CocoaError(.coderInvalidValue) }
+        return try TextureResource(image: image, options: .init(semantic: .color))
+    }
+
+    private static func surfaceNormal(_ type: DioramaMaterial) throws -> TextureResource {
+        let size = 64
+        let twoPi = Float.pi * 2
+        let relief: Float = type == .turf || type == .earth || type == .strata ? 0.86 : 0.24
+        func surface(_ x: Int, _ y: Int) -> Float {
+            let u = Float(x) * twoPi / Float(size), v = Float(y) * twoPi / Float(size)
+            let broad = sin(u * 3 + cos(v * 2)) * cos(v * 3 - sin(u))
+            let grit = sin(u * 13 + v * 9) * cos(u * 7 - v * 11)
+            return broad * 0.46 + grit * 0.13 + (type == .turf ? sin(u * 21 + cos(v * 2)) * 0.17 : 0)
+        }
+        func encode(_ value: Float) -> UInt8 { UInt8(clamping: Int((value * 0.5 + 0.5) * 255)) }
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(size * size * 4)
+        for y in 0..<size {
+            for x in 0..<size {
+                let du = (surface(x - 1, y) - surface(x + 1, y)) * relief
+                let dv = (surface(x, y - 1) - surface(x, y + 1)) * relief
+                let normal = simd_normalize(SIMD3(du, dv, 1))
+                bytes += [encode(normal.x), encode(normal.y), encode(normal.z), 255]
+            }
+        }
+        guard let image = makeImage(bytes, width: size, height: size) else { throw CocoaError(.coderInvalidValue) }
+        return try TextureResource(image: image, options: .init(semantic: .normal))
+    }
+
+    private static func makeImage(_ bytes: [UInt8], width: Int, height: Int) -> CGImage? {
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData),
+              let color = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32,
+                       bytesPerRow: width * 4, space: color,
+                       bitmapInfo: .init(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+    }
+
+    static func box(_ size: SIMD3<Float>, color: UIColor, radius: Float = 0) -> ModelEntity {
+        ModelEntity(mesh: .generateBox(size: size, cornerRadius: radius),
+                    materials: [SimpleMaterial(color: color, roughness: 0.9, isMetallic: false)])
+    }
+
+    private static func prop(_ marker: MobileDioramaProp, x: Int, y: Int) -> (root: Entity, pickup: Entity?) {
+        let parent = Entity()
+        var pickup: Entity?
+        let rect = marker.bounds
+        let w = max(2, Float(rect.width)), h = max(2, Float(rect.height))
+        parent.position = [Float(rect.x) + w / 2 - Float(x), -Float(rect.y) - h + Float(y), 0.75]
+        switch marker.kind {
+        case .hatch, .exit, .fire, .water, .teleporter, .trap, .button, .mechanism, .utility: break
+        case .pickup:
+            let block = box([w, h, 7], color: .systemYellow, radius: 0.6)
+            block.position.y = h / 2
+            parent.addChild(block)
+            pickup = block
+        case .oneWayLeft, .oneWayRight:
+            let shaft = box([w * 0.5, 1, 1.4], color: .systemYellow, radius: 0.15)
+            let head = box([2, 2, 1.4], color: .systemYellow, radius: 0.15)
+            head.orientation = .init(angle: .pi / 4, axis: [0, 0, 1])
+            shaft.position.y = h / 2
+            head.position = [marker.kind == .oneWayLeft ? -w / 4 : w / 4, h / 2, 0]
+            parent.addChild(shaft)
+            parent.addChild(head)
+        }
+        return (parent, pickup)
+    }
+}

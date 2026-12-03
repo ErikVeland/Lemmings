@@ -1,5 +1,131 @@
 # Cross-platform feature parity
 
+## Release-rate limits
+
+On Mac, double-click `−` or `+` to move the displayed value to its lower or
+upper limit. This works in flat and CRT controls. Double-click the flat rate
+readout to toggle between the fastest and slowest settings. Classic shows the
+release rate. NeoLemmix shows the spawn interval and disables these actions if
+the level locks it. Lemmings 2 and 3 have no release-rate control.
+
+iPhone, iPad and Duo use a double-tap. Classic can toggle both limits. The
+NeoLemmix touch control checks for `99` at the fastest rate, but the mobile
+snapshot reports `98` there. The touch toggle therefore cannot return to the
+slowest interval. Apple TV uses the **MIN / MAX RATE** command and checks the
+engine limits directly. Physical-device input still needs verification.
+
+## Cloud saves after reinstall
+
+The shared library can restore a returning player during first-player setup
+on Mac, iPhone, iPad, Duo and Apple TV. A fresh install keeps its starter
+profile unassigned while it waits for existing progress. iPhone, iPad, Duo
+and Apple TV can also open Cloud saves from setup to enter a code from
+another device. Mac uses the Cloud Saves command in the app menu.
+
+Isolated tests cover delayed discovery after reopening, offline reconnection,
+an older archive with an empty primary player, and a restore through a second
+library while the first is unavailable. Tests also cover Classic, Lemmings 2
+and Lemmings 3 progress in one saved Hot Seat. Offscreen checks cover the
+first-player controls on phone, iPad, Duo and TV. A signed reinstall with
+production iCloud and physical devices still needs verification. See
+[Cloud saves](CloudProgress.md).
+
+## Apple TV remote controls
+
+Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix levels share the
+Apple TV pointer. Touch movement starts from where the thumb lands. The
+clickpad ring moves the pointer in the pressed direction. Centre selects a
+HUD control or assigns a skill. Skills is the first row in Game controls.
+The Siri Remote stays available when the external gamepad setting is off.
+Menus and the Lemmings 3 tool picker use native focus.
+
+The Apple TV minimap keeps its top and bottom lines and any camera boundary
+inside the level. The skill bank has a rounded end and keeps its full pointer
+targets. Muted, offscreen checks cover the four aim directions, menu actions
+and HUD targets. The HUD audit uses native Classic, Lemmings 2 and Lemmings 3
+artwork and a NeoLemmix layout fixture. Physical Siri Remote input and response
+still need a device check.
+
+## Apple TV navigation and reading
+
+Home features the next session action. Play groups saved routes and games.
+Library Back restores the source focus and scroll position. Settings categories
+and navigation stay visible while the active list scrolls. Long text and
+read-only values participate in native directional focus. Pause keeps Resume
+visible. Game controls groups actions by task and shows the rate limits for
+Classic and supported NeoLemmix levels.
+
+See the [Apple TV screen inventory](AppleTVExperience.md#presentation-and-input)
+for the shared page routes. Offscreen tvOS Simulator checks cover Welcome to
+play, Pause and Back to the paused playfield, Save and leave, Continue after
+relaunch, and focus return from Browse games and Quick play. Muted bitmap
+audits check whole-word captions and phosphor focus across 240 menu states
+and 256 HUD renders. Physical Siri Remote gestures, gamepad input, VoiceOver,
+viewing distance, hosted sync and LAN transfer still need acceptance.
+
+## Loading intro
+
+Mac, iPhone, iPad, Duo and Apple TV share the pixel artwork for longer
+level loads. The intro begins after 550 ms. With menu music enabled, it
+can play a random track through the MOD engine after 1.4 seconds. The game
+takes over as soon as it is ready. Reduce Motion and Reduce Flashes hold
+the artwork still.
+
+The player looks in the installation's `LoadingIntros` folder. Public
+builds need separate permission to bundle the original scene tracks.
+The private Mac collection is installed outside the repository. iOS and
+tvOS can read an installed or bundled collection. They have no picker
+for these files.
+
+Mobile cold launch and Apple TV migration use the visual intro while the
+library prepares. Startup audio waits for the normal profile and audio
+session setup. The Mac intro uses existing background launch screens.
+Loads that run synchronously on the main thread have no animated intro.
+
+## Home background reveal
+
+Mac, iPad, Duo and Apple TV reveal a loaded level backdrop through five
+pixel sizes over about half a second. iPhone uses the same effect where
+the boxed Home layout is available. The effect uses the loaded artwork
+from Classic, Lemmings 2, Lemmings 3 or supported NeoLemmix levels.
+Reduce Motion and Static Home Screen use the sharp image immediately.
+The usual camera pan continues after the reveal. Device acceptance remains open.
+
+## Schwizerdütsch interface draft
+
+Ultimate Lemmings and Ultimate Lemmix register `gsw` in their Mac, iPhone,
+iPad and Apple TV app bundles. The shared interface gives Duo, Classic,
+NeoLemmix, Lemmings 2 and Lemmings 3 the same draft and English fallback.
+Fluent-speaker review and physical-device acceptance remain open.
+
+## Creator Spotlight · 30 November 2026
+
+Ultimate Lemmings exposes the same [monthly archive](LevelCollections.md#creator-spotlight)
+on Mac, iPhone, iPad, Duo and Apple TV. Each issue opens the original Classic
+fan levels through the platform's collection browser. The level preview credits
+its original pack. Normal fan level records and checkpoints apply. A level
+needs its exact source archive. Each older issue remains in the catalogue.
+
+The initial issues use Classic fan packs. The existing Classic, Lemmings 2,
+Lemmings 3 and supported NeoLemmix library routes remain available. Physical
+mobile and Apple TV acceptance remains open.
+
+## Starter playlists · 26 November 2026
+
+Mac, iPhone, iPad, Duo and Apple TV show starter collections and tiny journeys
+under Collections → Playlists when all required levels are installed. The
+[starter catalogue](LevelCollections.md#starter-playlists) uses Classic content,
+including the levels bundled with Ultimate Lemmix. Existing personal collections
+retain their Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix routes.
+
+Starter playlists keep a fixed order and use each platform's saved playlist
+flow. Mac also ignores duplicate cloud Journey snapshots that claim a run
+owned by another session. The existing owner, queue position and Lemmings 2
+reserves remain available. The offscreen Mac check covers menu targets, all 40
+Holiday Fun levels, tiny journey launch and reopening the saved queue. The iOS
+and tvOS SDK checks cover both product configurations. Physical touch and Siri
+Remote acceptance still need device checks.
+
 ## Menu spacing and scope · 26 November 2026
 
 Home places Hot Seat before Play on Mac and the shared iPhone, iPad, Duo
@@ -47,14 +173,14 @@ Classic, supported NeoLemmix levels, Lemmings 2 and Lemmings 3 share
 the category order. Mac keeps the active pane beside the category
 buttons and places Back and Main menu below them. The pane scrolls
 through its last setting. iPhone, iPad and Duo use grouped rows in portrait
-and grouped tabs in landscape. Apple TV uses the same tab order
-and keeps Previous and Next in place on paged lists.
+and grouped tabs in landscape. Apple TV uses the same tab order above a
+continuous settings list, with Back and Main menu below it.
 
 Settings and short shared menus omit the decorative brick trim.
 Short shared menus keep their navigation near the action rows.
 The iPad and Duo backdrop follows the compact panel. Controls continue
 to use the same frames for bitmap rendering and input. The offscreen
-checks cover Mac mouse and keyboard targets, grouped rows, TV paging
+checks cover Mac mouse and keyboard targets, grouped rows, TV list scrolling
 and 720 navigation renders. The iOS and tvOS SDK checks pass. Physical
 touch, Duo pose changes, VoiceOver and Siri Remote acceptance remain open.
 
@@ -78,6 +204,42 @@ touch, Duo pose changes, VoiceOver and Siri Remote acceptance remain open.
 | Navigate a solution replay | Mac places play, move jumps, speed and a marked timeline under the Classic solution playfield. Options provides precise stepping and camera controls. iPhone, iPad, Duo and Apple TV use their existing replay controls for playback, speed, rewind and move jumps. | Offscreen Mac checks cover four window sizes, seek, restart, focus and return to the paused attempt. The continuous timeline is available on Mac. NeoLemmix and the sequels use action or movie replay viewers where available. |
 
 The [UX checklist](UXRedesign.md) lists the repeatable checks and the remaining device observations.
+
+### Gameplay hints and Apple TV button focus · 1 December 2026
+
+The gameplay status bar has a question-mark button on iPhone, iPad, Duo and
+Apple TV. Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix content use
+the same action. On Apple TV, aim at the button and press Select. The Pause
+menu also offers Hint. Closing a hint opened during play returns to
+the paused level. Ready and read-only replays keep their existing controls.
+
+Apple TV lights focused buttons with a bright rim and green phosphor. The
+selection underline still identifies the current choice. The artwork shares
+the existing input targets.
+
+Offscreen checks passed 256 HUD renders, 12 Duo layouts and the TV button focus
+render. The iOS and tvOS SDK checks passed. The UIKit Hint activation test
+type-checked. Physical touch, Siri Remote and VoiceOver checks remain open.
+
+On Apple TV, the HUD uses the enabled pointer target to light one control at a
+time. It uses the same artwork bounds and rounded contour as the button.
+Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix share this path. Reduce
+Motion fixes the reflection in place. Reduce Flashes leaves a softer rim.
+The change uses one control-sized overlay and retains the TV effects budget.
+Bitmap checks cover the moving reflection, rounded edges and Reduce Flashes.
+The tvOS Simulator build and Pause return check passed. Physical Siri Remote
+and gamepad checks still need to confirm the feel of pointer movement.
+
+### Projected Apple TV interface · 2 December 2026
+
+TV projects the fronts and sidewalls of app-owned controls into their existing
+rectangles. Level covers, Settings, catalogue tools, navigation, replay and
+the direction picker share this treatment. Readouts use recessed frames.
+The native focus animation moves a reflection layer. Captions, selection and
+activation still use the same bitmap layout. System sheets use native styling.
+Offscreen checks cover 240 menu renders, 256 HUD renders and native focus return
+from Browse games, Quick play and in-game Settings. The Simulator also verified
+that Pause exposes one Resume action and that Save and leave resumes on relaunch.
 
 ## First profile, Home and gameplay HUD — 24 November 2026
 
@@ -148,6 +310,10 @@ tier in narrow windows and Classic CRT mode. Offscreen checks exercised the
 mouse targets, accessibility actions, Shift release and the 700-point layout
 boundary. Physical keyboard and VoiceOver acceptance remain open.
 
+The live multiplier and speed tier buttons use the same Lemmings lettering and
+size in the Mac and shared mobile HUDs. The renderer fits the lettering to
+narrow controls and uses the compact pixel face when the font is unavailable.
+
 Classic, L2, L3 and supported NeoLemmix use the shared mobile skill supply
 state. A zero count with the unlimited flag retains full icon brightness in
 the adaptive HUD. Read-only playback dims skills. Physical touch, Siri Remote
@@ -182,6 +348,16 @@ The policy check simulates sustained 25 Hz delivery on an Intel-class profile.
 Actual fast-forward speed and click-to-action latency on a 2018 Mac still need
 hardware measurements.
 
+## Ultimate Lemmix restored app icon
+
+After the game asset bundle activates the original artwork, Ultimate Lemmix
+requests its restored Home Screen icon on iOS and tvOS. The app checks again
+when it becomes active, including for players who already installed the bundle.
+The Apple TV icon has separate layers for the lemming, Ultimate badge, logo,
+shadow and background. Its icon catalogue compiles with the restored icon
+registered as an alternate. Physical Apple TV parallax and switching still
+need device acceptance.
+
 ## Lemmix Game Assets download — 21 November 2026
 
 The Lemmix importer on Mac and the Game Data screen on iPhone, iPad, Duo and Apple TV
@@ -192,6 +368,41 @@ fails, the app tries GitHub. Build 111 uses GitHub directly.
 The app checks the size and SHA-256, then installs the resources through the folder importer.
 A player can cancel the transfer or retry a failed download. Audio settings
 list the 18 optional soundtrack libraries once the pack is active.
+
+The download button fills from left to right and shows the transfer percentage.
+During installation, the full button reads **Importing resources**. If installation
+is still running after 1.5 seconds, the cracktro starts behind the menu and stops
+when installation ends.
+
+The cracktro uses the motion and music settings. It plays an available local
+MOD track if the player enables menu music.
+
+Mac, iPhone, iPad, Duo and Apple TV share the Amiga-style copper bars, bitmap
+sprites and scrolling checkerboard. On iOS and tvOS, app startup can also show
+the cracktro after 1.5 seconds. Its loading message cycles through one, two and
+three dots. Reduced motion holds the scene and shows three dots. Level loads
+use the standard loading feedback on all platforms.
+
+Offscreen checks cover the fill, retry reset, Cancel target and import backdrop.
+Live playback and physical-device input still need checks.
+
+On iPhone, iPad, Duo and Apple TV, a successful game-data install opens
+Soundtracks when optional libraries are available. **Download All** shows
+the combined download size and starts all remaining libraries. The button fills
+as bytes arrive across the batch. Each library row shows its own progress and
+can cancel its transfer. The Mac **Download** button shows progress for the
+selected queue. Players can skip the offer or continue while downloads run.
+
+Players can also open Soundtracks from Audio settings.
+
+Offscreen checks cover the batch and library buttons. A local transfer reported progress through 100%.
+A second transfer cancelled before installation. Physical-device acceptance
+and a full hosted batch download remain outstanding.
+
+Mac, iPhone, iPad, Duo and Apple TV refresh the DJ catalogue after each
+verified install. A single-library download queues a track from that library
+for the next level with music on. Apple TV scans the same cache directory
+that the installer uses. See [Soundtrack journey](SoundtrackJourney.md).
 
 On Mac, an offscreen check opened the agreement, cancelled, reopened it and accepted.
 The app installed the pack and displayed all 18 soundtrack libraries. On iPhone,
@@ -264,6 +475,14 @@ frontend. Classic and Oh No! complete the opening theme rotation. Lemmings 2
 and Lemmings 3 use each tribe's opening score. NeoLemmix and Golden Path keep
 their assigned music routing. Track selection uses the level position across
 retries and saved runs. See [Soundtrack journey](SoundtrackJourney.md).
+
+The shared DJ matches melodic passages across versions of the same composition.
+It plays the matching passage on the incoming deck and glides both decks to the
+incoming tempo during the fade. If no matched passage starts within four
+seconds, the current version keeps playing. This applies to the catalogue on
+Mac, iPhone, iPad, Duo and Apple TV. Imported music without a passage map and
+the separate Macintosh song bank have no phrase alignment. Listening on
+devices remains open. See [Music timing](MusicTiming.md).
 
 The arm64 Mac build and strict signature check pass. Silent offscreen captures
 verify the full Home screen and compact footer targets. A focused native check
@@ -582,6 +801,15 @@ passes. These host checks do not establish physical playback. Gen8 acceptance
 is separate. The original Duo long-loading report still needs device verification.
 See [runtime performance](RuntimePerformance.md#resume-blocking-and-23-comparison--31-october-2026).
 
+### Mac output device changes
+
+If a macOS output change stops an audio engine, the Mac app refills the effects
+queue and recovers the current music track. A recording can restart its track.
+Classic, supported NeoLemmix levels, L2 and L3 share the recovery code.
+Muted checks stop the graphs during L3 gameplay and verify assignment samples
+and music recovery. The shared audio sources compile against the iOS and tvOS
+Simulator SDKs. Physical output-device switching remains to verify.
+
 ## Effects startup scheduling — 31 October 2026
 
 The shared-host-time scheduling experiment crashed on the physical Gen8 in build
@@ -773,6 +1001,47 @@ still required; these rows do not describe an installed release.
 | Original sequel media | L2 introduction, ending and gold ending; all five original L3 FLIC movies. Shared bitmap menus provide pause, back and continuation through library and game pause routes. Covered gameplay stays paused. | All eight sources decode and advance. Automatic campaign story triggers remain separate WIP below. |
 | Neo extra-skill rewards | Valid finite charges retain assistance and one-use state across checkpoint/rewind. | Charge and recovery checks pass. Individual naming remains explicitly deferred for clones, preplaced actors and unlimited populations. |
 
+## Flat Mac gameplay controls — 1 December 2026
+
+Classic and NeoLemmix give Play/Pause, Rewind, both step controls and Hints
+equal targets when they share a row. They draw over one stone face. The
+release-rate signs, value and speed multiplier share a centre line. A larger
+forward mark sits below the multiplier with extra clearance. The speed arrows,
+forward mark and transport glyphs use 2× bitmap detail. The Hint question mark
+uses the same height and grid as the step icons. The colour nuke uses the
+original Macintosh toolbar artwork when it is available. The doubled sprite
+dithers selected fire-colour boundaries and retains its solid light and shadow.
+Classic colour Macintosh mode uses all eight icons from its original panel,
+including the original black edges. Mac and the shared iPhone, iPad, Duo and
+Apple TV HUD draw these icons over the current stone cells.
+The colour HUD uses the original Macintosh palette with subtle diagonal grain,
+angular stone facets and short fissures.
+Light from the top right follows the control contours and joins. Selected
+colour buttons reverse the bevel, darken the stone face and keep the green edge
+light. This applies to single and joined buttons in the Mac and shared mobile
+HUDs. Selected monochrome buttons light the lower and left edges. Apple TV
+draws its sidewalls on raised buttons and exposes the recessed bevel on selected
+buttons. On original panels, the renderer uses the authored pressed tile when
+available or draws a recessed rim around the existing icon.
+A dark halo separates symbols and lettering from the stone. The phosphor glow
+starts beyond the selected skill sprite's dark border.
+Macintosh counters keep their original recessed bevel. The digits centre in
+the pink face on the Mac and shared mobile HUDs.
+The wide Mac deck draws a solid black shadow one display pixel wide around
+themed NeoLemmix, Lix and fallback colour skill sprites. Native Mac Lemmings 2
+and the shared mobile HUD use the same shadow around separate skill sprites.
+Original DOS tiles, monochrome Mac sprites and the native Mac Lemmings 3 panel
+keep their own presentation.
+
+Muted offscreen checks cover mouse and accessibility targets, speed selection,
+resizing and rendered states. A 2× Classic capture uses the Macintosh skill
+artwork. The monochrome settings fixture stopped before its HUD checks.
+The stone artwork audit checks the recessed bevel in colour and monochrome.
+It checks 32 shared HUD renders and their input targets across Classic,
+NeoLemmix, Lemmings 2 and Lemmings 3.
+Lemmings 2 and 3 retain their authored panels. Classic CRT and baked DOS skill
+tiles retain their original artwork. Physical-device input remains open.
+
 ## Mac gameplay deck — 30 October 2026
 
 The new full-width deck is implemented in the flat Classic and NeoLemmix
@@ -938,6 +1207,32 @@ acceptance checks. Supported NeoLemmix retains the shared shell; its content
 was not separately replayed. See [loading performance](LoadingPerformance.md)
 for the explicit iOS launch storyboard and full-package build blocker.
 
+### Duo inner-screen fit — 1 December 2026
+
+UIKit supplies continuous corners for the menu overlay and the outside navigation
+buttons on an undivided Duo display. The gameplay HUD uses its resolved corner
+radii to fit the Menu icon and skill captions. Skill and replay transport icons
+have more room around them. Nuke and Pause retain their artwork size.
+
+The speed tiers align with the top and bottom of the minimap and sit six points
+in from the right edge. The minimap and deck omit their borders beside the speed
+tiers. The main speed button centres the multiplier above the chevrons.
+Classic, Lemmings 2, Lemmings 3 and NeoLemmix use the shared HUD. Physical Duo
+corner fit and touch remain device checks.
+
+### Duo control redraw on layout changes
+
+The shared UIKit HUD, skill strip, minimap, replay controls and menu buttons
+redraw when their bounds change. On Duo, the gameplay HUD applies new artwork
+and touch geometry together without a resize animation. This applies to Classic,
+Lemmings 2, Lemmings 3 and supported NeoLemmix content. The same redraw behaviour
+applies to iPhone, iPad and Apple TV. Mac uses its own control views.
+
+Four muted, windowless UIKit tests on the Duo simulator passed. The checks
+cover bitmap redraw, touch targets, selection and cancellation of held
+controls across layout changes. Physical Duo fold and rotation transitions
+remain device checks.
+
 ## Remaining source work
 
 - Automatic sequel campaign story triggers still need mobile/TV integration.
@@ -1024,6 +1319,21 @@ These checks launched no app or Simulator windows.
 
 ## Shared coverage and intentional adaptations
 
+### Journey and playlist recovery
+
+The shared playlist store checks the latest committed backup, then the previous
+backup, when it cannot read the primary file. It validates the replacement
+before it preserves the damaged bytes and restores the file. This applies to
+Mac and shared mobile collections. It preserves queue identity, position and
+ownership across Classic, Lemmings 2, Lemmings 3 and NeoLemmix.
+
+If both local backups fail, Mac can rebuild a Journey from locally available
+sync data. Hot Seat recovery requires a known roster and an unambiguous run
+owner. The sync data can restore the queue, Journey completion history and
+Lemmings 2 carry-over progress. Personal playlists require a local copy.
+Mobile and TV restore synced Journeys through their separate learning store.
+Live service recovery and physical-device checks remain open.
+
 ### Journey resume integrity — 26 October 2026
 
 Home entry updated 30 October: Mac and the shared iPhone/iPad/Duo/TV frontend
@@ -1104,15 +1414,27 @@ also Classic-only across platforms.
 | Manual familiar-name entry on TV | Native contact-picker difference. Do not silently request broader contact access. |
 | Duo hinge-triggered clock versus ordinary clock routes elsewhere | Device-specific hardware trigger. The shared clock remains available through platform-appropriate entry points. |
 
+### Mac keyboard commands
+
+Help → Keyboard commands opens the same guide for Classic, supported
+NeoLemmix levels, Lemmings 2 and Lemmings 3. Search works by key, action
+or category. The Audio category shows DJ shuffle and the current mute shortcut.
+Long commands wrap inside the guide. Closing it returns focus to the prior
+screen and restores the previous pause state.
+
 ### Easy puzzles and Journey breaks
 
-Mac, iPhone, iPad, Duo and Apple TV use the same Classic pool and level identities.
-Start from Short games or take a break from the Journey pause or failure screen.
+Mac, iPhone, iPad, Duo and Apple TV use the same selection rules and source
+identities. Short games offers its fixed Classic pool. Take a break from a Journey
+pause or failure screen builds a fresh queue from installed Classic fan packs
+and supported NeoLemmix packs. It targets half the current lesson's difficulty
+score and excludes previously played levels with saved history.
 Both queues retain independent local checkpoints. Wins enter shared source
 progress and follow the usual sync path. Break queues and set-aside choices are
 local to the device. Native L2 and L3 Journey actions on Mac share the break
-entry point for legacy queues. The Easy puzzles pool uses Classic mechanics
-and needs separate source evidence for L2, L3 and NeoLemmix puzzles.
+entry point for legacy queues and use current level metadata when there is no
+saved score. The mobile Journey still has no native L2 or L3 source route.
+Physical device acceptance remains pending.
 
 ### Progress and Leaderboards — 26 October 2026
 
@@ -1259,6 +1581,14 @@ CoreDeviceService initialization timed out. No app was installed or launched,
 and native rendered/input acceptance remains open. Engine suites and release
 audits were skipped for this presentation-only correction.
 
+The shared iOS and tvOS startup path reuses the verification record for an
+unchanged restored resource bundle. Changes to the file inventory or file
+metadata trigger full verification. A missing record triggers verification
+and recreates the record. The signed app's data inventory determines whether
+the restored bundle needs to adopt a new base. This applies to restored
+Classic, Lemmings 2, Lemmings 3 and NeoLemmix resources. Physical-device
+cold-launch timing remains open.
+
 The 30 October startup change supplies a black iOS system launch surface with
 the shipped logo and black iOS/TV windows. Shared iPhone, iPad, Duo and TV
 startup shows a lightweight pixel logo/hourglass before constructing the
@@ -1306,10 +1636,9 @@ the pause footer remains pinned inside that clearance. This shared presentation
 covers all engines. Split displays retain separate viewports on each side of the
 hinge. Physical Duo scrolling, touch and VoiceOver acceptance remain outstanding.
 
-The mobile source currently has no About route or About screen to validate.
-The Duo static-heading treatment covers the existing shared reading pages; an
-About screen must adopt the same layout if added. Rendered and physical-device
-acceptance for the new header remains outstanding.
+Apple TV Home opens About. About contains What's New and Donate.
+Back from either action returns to About. Settings tabs keep their Back
+action. Physical Apple TV remote and focus acceptance remain outstanding.
 
 ### Duo edge layout validation — 29 October 2026
 
@@ -1565,3 +1894,201 @@ save recovery remain separate from these source and packaging checks.
 See the [Store submission evidence](ReleaseReadiness/ultimate-lemmix-2.4.2-build108/store-submission/README.md)
 for the final package and service state. Public redistribution of the full
 restoration collection remains uncleared.
+
+## Support purchases and assignment rejection
+
+- Ultimate Lemmix offers StoreKit checkout for coffee and Monthly Support on iOS,
+  including iPad and Duo layouts. The Mac and Apple TV Store builds recognise
+  and restore the same verified rewards. The mug records the one-time coffee.
+  Monthly Support shows the current postcard while the subscription is active.
+  App Store Connect product setup, sandbox checkout and physical-device restore
+  require separate acceptance. See [Support purchases](IOSDistribution.md#support-purchases).
+- Classic and NeoLemmix pass the live action into the shared rejection formatter.
+  Lemmings 2 reports supply, concurrent effect limits, water, clearance, duplicate
+  skills and action conflicts from the eligibility checks. Lemmings 3 reports
+  ground, existing tools, automatic tools and direction limits. These messages
+  apply through the Mac and shared iOS and Apple TV gameplay entry points.
+
+## Apple TV information architecture
+
+The TV frontend uses the shared save resolver, catalogue, player store and
+renderers. Welcome can start with a local profile. Home opens Browse games and
+Quick play directly. Back from a gameplay Pause opens paused planning, except
+when an interruption still requires Resume. A result action that passes the
+turn names the incoming player. Ready Back retains the existing checkpoint.
+
+Cloud saves exposes the TV LAN backup and restore path separately from progress
+sync. New checkpoints carry an optional display title. Older saves remain
+readable. The [TV overhaul plan](AppleTVUXRoadmap.md#screen-and-action-contract)
+lists all affected screen families, action roles and return paths. Physical
+remote, gamepad and VoiceOver navigation, live cloud sync and a two-device
+backup transfer remain separate acceptance checks.
+
+## visionOS dioramas
+
+The separate visionOS target reads the shared Classic, Lemmings 2, Lemmings 3
+and NeoLemmix sessions. It builds the live diorama from terrain and actors and
+uses the same skill assignment and checkpoint interfaces. The two original
+Workshop levels cover digging, building and native checkpoint restoration.
+The spatial dock offers sections, skill targeting, pause, stepping and a local
+save. See [Vision Pro dioramas](VisionDioramas.md) for the graphics pipeline,
+current rendering limits and headset acceptance.
+
+The stand and tabletop HUD face the player with the flat HUD artwork and
+original input targets. A recessed 4 mm stone backing gives the controls
+bevelled edges and takes the scene light. Offscreen face-on renders match the
+flat HUD pixel for pixel. Target checks cover all four session adapters.
+Headset room lighting, gaze and direct touch remain open.
+
+The table and stand use the same motion timing. The four session adapters
+retain native foot positions and action timing. The spatial renderer blends
+adjacent ticks at the selected speed and uses the committed pose on pause,
+step, terrain contact and warp. It reconstructs supported gadget poses after
+restore. Bespoke poses for all sequel skills, the whole catalogue and
+physical Vision Pro play remain open.
+
+On the table, the Vision key light follows the room light, and diorama shadows
+fall on the real table. These effects need world-sensing permission. The stand
+view keeps the authored light. This is a deliberate visionOS-only exception,
+because other platforms have no room data. The source builds for the visionOS
+simulator, which has no light estimation or plane detection. Headset acceptance
+is open.
+
+Tribes visualises its rail machines, chain links and projectiles from native
+state. Its Aim and Machine modes mark the native control rectangles. Chronicles
+visualises its four creatures, fireballs, charges and blasts. The movers keep
+their native positions and rebuild from checkpoint replay.
+
+Classic, Tribes and NeoLemmix use engine-driven fuse and burst cues on the
+table and stand. The Tribes Blast Bomber keeps the engine's rebound. A
+NeoLemmix Stoner's stone uses the current simulation cells. Chronicles
+charges share the burst art and keep their native fuse and position.
+
+The Tribes Thrower, Spearer, Archer and Roper use distinct poses and 3D tools.
+The Runner repeats the native wind-up. The Roper's live cord uses the native
+points and becomes solid terrain on the anchor tick. Checkpoints reproduce the
+held and live props. Seated readability and comfort require headset review.
+
+The Magic Carpet, Jet Pack, Icarus Wings, Hang Glider, Parachuter, Ballooner and
+Superlem have distinct rigs. Native phase controls deployment, flight and
+equipment removal. Reduce Motion keeps the required poses and equipment
+visible. Headset performance and comfort remain open.
+
+Tribes exports pressure and force from the Fan for each native receiver.
+Both Vision layouts show the rotor and wind. Grounded lemmings get a smaller
+cloth response. The Fan and figures align with their native input positions.
+The installed Fan routes kept their recorded outcomes. The iOS and tvOS SDK
+checks and both unsigned visionOS builds passed. Headset play remains open.
+
+Classic, the Classic tribe, Chronicles and NeoLemmix export their canopy frame,
+signed descent and solid contact. The Vision table and stand read these cues
+for the opening, drift and fold. The wrist holds the handle and the boots plant
+at contact. The shared sessions keep native collision, timing and inventory.
+Native replay, checkpoint and cross-build recovery checks passed. The iOS and
+tvOS SDK checks and both unsigned visionOS builds passed. Headset play remains
+open.
+
+Classic and NeoLemmix fit leading boots to the live surface on a step-up.
+Tribes, Chronicles and NeoLemmix use separate jump poses. Tribes also uses
+its native wind-up for the Hopper and Diver. NeoLemmix shows the Glider
+from its opening tick and follows the native updraft and frame loop.
+
+Classic, Tribes, Chronicles and NeoLemmix record the native Blocker turn.
+Tribes uses its Classic tribe field. The Vision table and stand use the
+recorded side for each palm and the turn point for the lemming. Rewind and
+restore recover the same cue. The iOS and tvOS SDK checks passed.
+
+Chronicles tools use native pickup positions, ownership, work direction and
+contact timing. The latest committed work pose survives the last charge and
+checkpoint replay. Water and fire use native hazard bounds. Chronicles water
+reflects the current terrain in the selected section. Ripples and flame tips
+follow the engine clock on the table and stand.
+
+Hazard effects use the native contact tick and point. Recent contacts survive
+seek or restore through snapshots or replay. Tribes kayaking
+and surfing follow the native travel and shore states. The rig uses the
+waterline and keeps the hit target at the lemming's current engine point.
+
+Classic, Tribes, Chronicles and NeoLemmix record the worker and native frame
+for terrain contacts. The Vision renderer uses the contacts for poses, clay
+chips, brick release and steel recoil. It keeps the actor's target and live
+terrain on the engine samples. A skipped render can recover a recent cue.
+Mobile and Mac restore and replay checks preserve the game state when an
+older checkpoint omits the animation history.
+
+Tribes gates, NeoLemmix teleporters and NeoLemmix portals export their native
+capture, transfer and release cues. On the Vision table and stand, the gate
+and actor use the current engine endpoint. Portal and Tribes riders stay
+visible during transit. NeoLemmix teleported lemmings reappear on release.
+The render checks cover both sections of a wide level and the current pose
+with Reduce Motion. Physical headset acceptance remains open.
+
+Classic, Tribes, Chronicles and NeoLemmix export trap phases and contact
+points. NeoLemmix also exports button, Disarmer and exit capacity states. The
+Vision renderer keeps its contact marks and device states on the native
+ticks, including after a skipped render, rewind or restore. Native regression
+and recovery checks passed. Physical headset readability remains open.
+
+The Tribes adapter exports trampoline contacts, launcher strips and valve
+work frames. Vision renders pad and rider rebound from the native impulse.
+It updates a linked launcher on the valve's switch tick, including across
+sections. The installed campaign audit covered 95 devices in 20 maps.
+An offscreen fixture checked both valve turns and the linked state after
+restore. Physical headset readability remains open.
+
+Tribes exports the native pole path, release, blocked tip and Magno contact
+orientation. Vision uses those samples for the shaft, grip and selection
+volume. The stage gives ceiling routes space below the lowest terrain. The
+fixtures checked all eight Magno orientations, both travel directions,
+blocked and successful vaults, restore and the Reduce Motion pose. Physical
+Vision Pro comfort and selection remain open.
+
+Classic, Tribes, Chronicles and NeoLemmix supply wall and ceiling poses from
+their current actions, frames and terrain. The table and stand use those poses
+for the glove, sole, Sucker and shimmy hook. The actor keeps the native
+position and input eligibility. The spatial hit volume follows the committed
+body pose. Checkpoint replay rebuilds the same contact from the live terrain.
+Offscreen fixtures checked both layouts, native contact changes, 5× playback,
+rewind and Reduce Motion. The recorded routes checked 12,510 contacts across
+the installed Tribes campaign. Physical headset play remains open.
+
+Tribes exports Skier, Skater, Roller and ordinary ice recovery poses. The
+Vision table and stand fit the runners, blades and rolled figure to the
+live terrain. Landing, rebound and stun cues replay from native contacts.
+The ice finish covers occupied terrain inside the engine's trigger bounds.
+Offscreen checks covered both layouts, restore, rewind and Reduce Motion.
+Physical headset play remains open.
+
+The Vision table and stand render eleven construction and cutting actions
+from the Classic, Tribes and NeoLemmix frames. The Tribes Platformer uses
+its full native cycle in Vision. Carried material clears on placement.
+Cutter tools aim at the recorded cell and the boots fit the live terrain.
+Chronicles uses its directional tools. Offscreen checks covered rewind,
+restore, 5× playback and Reduce Motion. The iOS and tvOS SDK checks passed.
+Physical headset play remains open.
+
+Tribes exports successful Bazooka and Mortar launches, laser and flame spans,
+and live filler, sand and glue grains for Vision. Both layouts use these
+positions for the tool outlets and effects. Offscreen checks covered a beam
+across sections and a blocked pour. All 120 campaign and 70 carry-over routes
+passed. The iOS and tvOS SDK checks passed. Physical headset play remains open.
+
+NeoLemmix exports the diagonal and result of each Laserer shot. Both Vision
+layouts align the tool to the beam and show cut or blocked contacts.
+
+Offscreen checks covered clones, section edges, rewind, restore, 5× playback
+and Reduce Motion. The iOS and tvOS SDK checks passed. Physical headset play
+remains open.
+
+NeoLemmix exports utility contacts and state for both Vision layouts. The
+splitter shows its next output. Force arrows, wind, landing pads, trait gates,
+pickups and vanes follow the native effects. The neutral coat follows the
+actor trait. Offscreen checks covered both sections of a crossing updraft,
+rewind, restore and Reduce Motion. The iOS and tvOS SDK checks passed.
+Physical headset play remains open.
+
+Tribes exports the Attractor and follower roles, their animation periods and
+the matching Attractor in the live field. Both Vision layouts have lead and
+follower dances for all twelve tribes. The boots use the live terrain, and
+the engine sets the return to walking. The iOS and tvOS SDK checks passed.
+Physical headset play remains open.

@@ -121,6 +121,7 @@ public final class ClassicMobileSession: MobileGameSession {
 
     private let initialStateHash: String
     private let renderedLevel: ClassicRenderedLevel?
+    private lazy var dioramaArtwork = renderedLevel.map { [UInt8]($0.rgba) } ?? []
     private let authoredLevel: ClassicLevel?
     private let ground: ClassicGroundSet?
     private let artworkFamily: String?
@@ -357,6 +358,96 @@ public final class ClassicMobileSession: MobileGameSession {
         )
     }
 
+    public var dioramaTerrain: MobileDioramaTerrain? {
+        let builtInStyle: Int? = authoredLevel.flatMap { level in
+            guard level.specialStyle == 0 else { return nil }
+            if let artworkMatch {
+                guard level.terrain.allSatisfy({ artworkMatch.terrain.contains($0.id) }) else { return nil }
+            } else if artworkFamily == nil, !levelIdentifier.hasPrefix("vision/workshop/") {
+                return nil
+            }
+            return level.groundStyle
+        }
+        return .init(width: simulation.terrain.width, height: simulation.terrain.height,
+                     solid: simulation.terrain.renderingSolidMask, initialSolid: levelInitial.terrain.renderingSolidMask,
+                     steel: [UInt8](simulation.terrain.steelMask), style: builtInStyle, artwork: dioramaArtwork)
+    }
+
+    public var dioramaHazardContacts: [LemmingHazardContact] { simulation.hazardContacts ?? [] }
+    public var dioramaTerrainContacts: [LemmingTerrainContact] { simulation.terrainContacts ?? [] }
+    public var dioramaGadgetCues: [LemmingGadgetCue] { simulation.gadgetCues ?? [] }
+    public var dioramaDynamics: MobileDioramaDynamics { .classic(simulation) }
+
+    public var dioramaActors: [MobileDioramaActor] {
+        let blockerContacts = MobileDioramaBlocker.byActor(simulation.blockerContacts, at: simulation.tickCount)
+        let canopies = MobileDioramaCanopy.byActor(simulation.canopyCues)
+        return simulation.lemmings.filter(\.isActive).map { actor in
+            let openingCanopy = actor.action == .floating && actor.animationFrame < 4
+            return .init(id: actor.id, foot: .init(x: Double(actor.foot.x), y: Double(actor.foot.y)),
+                         direction: actor.direction == .left ? -1 : 1,
+                         action: openingCanopy ? ClassicLemmingPose.umbrellaOpening.rawValue : actor.action.rawValue,
+                         animationFrame: actor.animationFrame, fallDistance: actor.fallDistance,
+                         isVisible: actor.action != .exploding || actor.animationFrame < ClassicDOSRules.bombReleaseFrame,
+                         traversal: .classic(actor, in: simulation.terrain), charge: .classic(actor, in: simulation.terrain),
+                         jump: .classic(actor, in: simulation.terrain), blocker: blockerContacts[actor.id],
+                         canopy: .init(kind: .classic, action: actor.action.rawValue, frame: actor.floatProgramFrame,
+                                       x: actor.foot.x, y: actor.foot.y, cue: canopies[actor.id]))
+        }
+    }
+
+    public var dioramaProps: [MobileDioramaProp] {
+        let tick = simulation.tickCount
+        let trapHits = Set(dioramaGadgetCues.lazy.filter { $0.tick == tick }.map(\.gadgetID))
+        let triggers = simulation.configuration.triggers
+        let hazards: [MobileDioramaProp] = triggers.enumerated().compactMap { index, trigger in
+            let kind: MobileDioramaProp.Kind
+            let motion: MobileDioramaProp.Motion
+            switch trigger.effect {
+            case .water: kind = .water; motion = .still
+            case .fire: kind = .fire; motion = .still
+            case .triggeredTrap where renderedLevel == nil:
+                kind = .trap
+                motion = .trap(.classic(trigger, cooldown: simulation.objectCooldown(at: index),
+                                         hitThisTick: trapHits.contains(trigger.id)))
+            default: return nil
+            }
+            let bounds = trigger.bounds
+            return .init(kind, x: bounds.x1, y: bounds.y1, width: bounds.x2 - bounds.x1, height: bounds.y2 - bounds.y1,
+                         motion: motion)
+        }
+        guard let renderedLevel else { return hazards }
+        let interactive = renderedLevel.objects.filter {
+            $0.placement.slot < renderedLevel.interactiveObjectSlotLimit && $0.graphic.triggerEffect != 0
+        }
+        let placements = interactive.enumerated().compactMap { index, object -> MobileDioramaProp? in
+            let kind: MobileDioramaProp.Kind
+            switch ClassicDOSObjectEffect(rawValue: object.graphic.triggerEffect) {
+            case .exit: kind = .exit
+            case .triggeredTrap: kind = .trap
+            case .oneWayLeft: kind = .oneWayLeft
+            case .oneWayRight: kind = .oneWayRight
+            default: return nil
+            }
+            let trigger = triggers.indices.contains(index) ? triggers[index] : nil
+            let contact: MobileRect? = kind == .exit || kind == .trap ? trigger.map {
+                .init(x: Double($0.bounds.x1), y: Double($0.bounds.y1),
+                      width: Double($0.bounds.x2 - $0.bounds.x1), height: Double($0.bounds.y2 - $0.bounds.y1))
+            } : nil
+            let motion: MobileDioramaProp.Motion
+            if kind == .trap, let trigger {
+                motion = .trap(.classic(trigger, cooldown: simulation.objectCooldown(at: index),
+                                         hitThisTick: trapHits.contains(trigger.id)))
+            } else { motion = .still }
+            return .init(kind, x: object.placement.x, y: object.placement.y,
+                         width: object.graphic.width, height: object.graphic.height, contact: contact, motion: motion)
+        }
+        let openTick = ClassicDOSRules.entranceOpenTick
+        return placements + hazards + simulation.configuration.entrances.map {
+            .init(.hatch, x: $0.x - 14, y: $0.y - 13, width: 28, height: 13,
+                  hatchOpening: openTick..<(openTick + min(6, ClassicDOSRules.firstReleaseCountdown - 1)))
+        }
+    }
+
     public var isSimulationComplete: Bool {
         simulation.isComplete || (isReadOnly && playbackEndTick.map { simulation.tickCount >= $0 } == true)
     }
@@ -482,14 +573,8 @@ public final class ClassicMobileSession: MobileGameSession {
         let skill = ClassicSkill.allCases[control]
         let result = simulation.assignmentResult(skill, to: target)
         guard result != .assigned else { return nil }
-        let action = simulation.lemmings.first { $0.id == target }?.action
-        let miningState: SkillRejectionFeedback.MiningState? = switch action {
-        case .mining: .mining
-        case .falling: .falling
-        default: nil
-        }
-        return SkillRejectionFeedback.classic(result, skill: skill.rawValue,
-            miningState: miningState)
+        let action = simulation.lemmings.first { $0.id == target }?.action.rawValue
+        return SkillRejectionFeedback.classic(result, skill: skill.rawValue, action: action)
     }
 
     @discardableResult
@@ -929,6 +1014,16 @@ public final class ClassicMobileSession: MobileGameSession {
         case let .bonusSkill(skill): _ = history.grantBonusSkill(skill)
         case .nuke: history.beginNuke()
         }
+    }
+
+    public var authoredSkillIcons: [MobilePixelFrame]? {
+        guard settings?.graphics == .macintosh, let nativeArtwork, artworkProvider?.isEnabled != true else { return nil }
+        let controls = ClassicSkill.allCases.indices
+        let icons = controls.compactMap { control -> MobilePixelFrame? in
+            guard let frame = nativeArtwork.skillPanelIcon(control) else { return nil }
+            return try? MobilePixelFrame(width: frame.width, height: frame.height, rgba: frame.rgba)
+        }
+        return icons.count == controls.count ? icons : nil
     }
 
     public func skillCursorFrame(control: Int) -> MobilePixelFrame? {

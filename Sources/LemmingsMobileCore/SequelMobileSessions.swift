@@ -58,7 +58,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
     public func makeReplayClone() -> (any MobileGameSession)? {
         let copy = Lemmings2MobileSession(runtime: initial, engineFingerprint: engineFingerprint,
             levelIdentifier: levelIdentifier, levelIndex: levelIndex, levelFingerprint: levelFingerprint,
-            renderer: renderer, ghostRenderer: ghostRenderer, soundBank: soundBank)
+            renderer: renderer, ghostRenderer: ghostRenderer, soundBank: soundBank, danceTiming: danceTiming)
         copy.skillCursorFrames = skillCursorFrames
         copy.spriteProvider = spriteProvider
         copy.artworkRenderer = artworkRenderer
@@ -130,6 +130,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
     }
 
     private let initial: Lemmings2Runtime
+    private let danceTiming: MobileDioramaDance.Timing
     private let renderer: Lemmings2MobileRenderer?
     private let ghostRenderer: Lemmings2MobileGhostRenderer?
     public var hotSeatGhosts: HotSeatGhostPlayback?
@@ -195,11 +196,13 @@ public final class Lemmings2MobileSession: MobileGameSession {
         renderer: Lemmings2MobileRenderer? = nil,
         ghostRenderer: Lemmings2MobileGhostRenderer? = nil,
         soundBank: Lemmings2SoundBank? = nil,
+        danceTiming: MobileDioramaDance.Timing? = nil,
         onCompletion: ((Lemmings2Runtime) -> Void)? = nil
     ) {
         self.ghostRenderer = ghostRenderer
         initial = runtime
         self.runtime = runtime
+        self.danceTiming = danceTiming ?? .original(for: runtime.configuration.tribe)
         self.engineFingerprint = engineFingerprint
         self.levelIdentifier = levelIdentifier
         self.levelIndex = levelIndex
@@ -216,6 +219,107 @@ public final class Lemmings2MobileSession: MobileGameSession {
     public var entrancePoint: MobilePoint {
         let point = initial.configuration.entrance
         return MobilePoint(x: Double(point.x), y: Double(point.y))
+    }
+
+    public var dioramaTerrain: MobileDioramaTerrain? {
+        .init(width: runtime.configuration.width, height: runtime.configuration.height,
+              solid: runtime.solid.map { $0 ? 1 : 0 }, initialSolid: dioramaInitialSolid,
+              steel: dioramaSteel, artwork: dioramaArtwork, ice: dioramaIce)
+    }
+
+    private lazy var dioramaArtwork = MobileIndexedTerrainCache.expand(
+        initial.pixels, palette: initial.configuration.palette)
+    private lazy var dioramaInitialSolid: [UInt8] = initial.solid.map { $0 ? 1 : 0 }
+    private lazy var dioramaSteel: [UInt8] = initial.configuration.steel.map { $0 ? 1 : 0 }
+    private lazy var dioramaIce = initial.configuration.ice.map {
+        MobileRect(x: Double($0.x), y: Double($0.y), width: Double($0.width), height: Double($0.height))
+    }
+
+    public var dioramaDynamics: MobileDioramaDynamics { .tribes(runtime) }
+    public var dioramaHazardContacts: [LemmingHazardContact] { runtime.hazardContacts ?? [] }
+    public var dioramaTerrainContacts: [LemmingTerrainContact] { runtime.terrainContacts ?? [] }
+    public var dioramaWarpCues: [LemmingWarpCue] { runtime.warpCues ?? [] }
+    public var dioramaGadgetCues: [LemmingGadgetCue] { runtime.gadgetCues ?? [] }
+
+    public var dioramaUndersideClearance: Int {
+        initial.configuration.skills.contains { [.magnoBooter, .shimmier, .rockClimber, .slider].contains($0) } ? 12 : 0
+    }
+
+    public var dioramaActors: [MobileDioramaActor] {
+        let launches = dioramaGadgetCues.reduce(into: [Int: LemmingGadgetCue]()) { recent, cue in
+            if cue.impulse != nil { recent[cue.lemmingID] = cue }
+        }
+        let vaultReleases = (runtime.vaultReleases ?? []).reduce(into: [Int: Lemmings2VaultRelease]()) { recent, cue in
+            recent[cue.lemmingID] = cue
+        }
+        let rideContacts = (runtime.rideContacts ?? []).reduce(into: [Int: Lemmings2RideContact]()) { recent, cue in
+            recent[cue.lemmingID] = cue
+        }
+        let blockerContacts = MobileDioramaBlocker.byActor(runtime.blockerContacts, at: runtime.tick)
+        let canopies = MobileDioramaCanopy.byActor(runtime.canopyCues)
+        return runtime.lemmings.filter(\.active).map {
+            .init(id: $0.id, foot: .init(x: Double($0.x), y: Double($0.y)),
+                  direction: $0.direction, action: $0.state.rawValue,
+                  animationFrame: Lemmings2MobileSceneRenderer.dioramaMotionFrame(for: $0, tribe: runtime.configuration.tribe),
+                  fallDistance: $0.fallDistance, exitFrames: runtime.configuration.exitFrameCount,
+                  isVisible: $0.state != .trapped
+                      && ($0.state != .exploding || $0.age < Lemmings2Runtime.classicBombReleaseAge),
+                  skill: .tribes($0, in: runtime), flight: .tribes($0, in: runtime),
+                  watercraft: .tribes($0, in: runtime), warp: .tribes($0),
+                  launch: .tribes($0, cue: launches[$0.id], tick: runtime.tick),
+                  vault: .tribes($0, in: runtime, release: vaultReleases[$0.id]), magnoBoots: .init($0),
+                  traversal: .tribes($0, in: runtime), ride: .tribes($0, in: runtime, contact: rideContacts[$0.id]),
+                  dance: .tribes($0, in: runtime, timing: danceTiming), charge: .tribes($0, in: runtime),
+                  jump: .tribes($0, in: runtime), blocker: blockerContacts[$0.id],
+                  canopy: .init(kind: .tribes, action: $0.state.rawValue, frame: $0.age, x: $0.x, y: $0.y, cue: canopies[$0.id]))
+        }
+    }
+
+    public var dioramaProps: [MobileDioramaProp] {
+        let config = runtime.configuration
+        let release = config.firstReleaseTick
+        let open = max(0, min(21, release - 6))
+        let hatches = config.entrances.map {
+            MobileDioramaProp(.hatch, x: $0.x - 12, y: $0.y - 16, width: 24, height: 16,
+                              hatchOpening: open..<min(open + 6, release))
+        }
+        let water = config.hazards.filter { hazard in
+            !config.fireHazards.contains { $0.x == hazard.x && $0.y == hazard.y
+                && $0.width == hazard.width && $0.height == hazard.height }
+        }
+        let groups: [(MobileDioramaProp.Kind, [Lemmings2Runtime.Rect])] = [
+            (.exit, config.exits), (.water, water), (.fire, config.fireHazards)
+        ]
+        let fixed: [MobileDioramaProp] = groups.flatMap { kind, rects in
+            rects.map { .init(kind, x: $0.x, y: $0.y, width: $0.width, height: $0.height) }
+        }
+        let warpSites = MobileDioramaWarpGadget.tribes(in: runtime)
+        let controlled = Set(config.interactiveObjects.filter { $0.kind == .valve }.compactMap(\.linkedID))
+        let operators = runtime.lemmings.reduce(into: [Int: Lemmings2Runtime.Lemming]()) { operators, actor in
+            if actor.state == .switchingValve, let id = actor.interactionID { operators[id] = actor }
+        }
+        let contacts = Dictionary(grouping: dioramaGadgetCues, by: \.gadgetID)
+        let objects = config.interactiveObjects.compactMap { object -> MobileDioramaProp? in
+            if object.kind == .teleporter {
+                guard let warp = warpSites[object.id] else { return nil }
+                let landing = Lemmings2Runtime.Rect(x: object.destinationX, y: object.destinationY, width: 1, height: 1)
+                let rect = object.triggers.first ?? landing
+                return .init(.teleporter, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+                             motion: .warp(warp))
+            }
+            guard let x = object.triggers.map(\.x).min(), let y = object.triggers.map(\.y).min(),
+                  let right = object.triggers.map({ $0.x + $0.width }).max(),
+                  let bottom = object.triggers.map({ $0.y + $0.height }).max() else { return nil }
+            if object.kind == .trap || object.kind == .timedTrap {
+                return .init(.trap, x: x, y: y, width: right - x, height: bottom - y,
+                             motion: .trap(.tribes(object, in: runtime)))
+            }
+            guard let mechanism = MobileDioramaMechanism(object, in: runtime, controlled: controlled.contains(object.id),
+                                                         contacts: contacts[object.id] ?? [], operator: operators[object.id])
+            else { return nil }
+            return .init(.mechanism, x: x, y: y, width: right - x, height: bottom - y, motion: .mechanism(mechanism))
+        }
+        return hatches + fixed + objects
     }
 
     public var spriteActorIDs: [Int] { runtime.lemmings.compactMap { $0.active ? $0.id : nil } }
@@ -837,6 +941,72 @@ public final class Lemmings3MobileSession: MobileGameSession {
         return MobilePoint(x: Double(point.x), y: Double(point.y))
     }
 
+    public var dioramaTerrain: MobileDioramaTerrain? {
+        .init(width: runtime.configuration.width, height: runtime.configuration.height,
+              solid: runtime.attributes.map { $0 & 0x20 == 0 ? 0 : 1 }, initialSolid: dioramaInitialSolid,
+              steel: dioramaSteel, artwork: dioramaArtwork)
+    }
+
+    var dioramaImage: SequelIndexedImage?
+    private lazy var dioramaArtwork: [UInt8] = dioramaImage.map {
+        MobileIndexedTerrainCache.expand($0.pixels, palette: $0.palette)
+    } ?? []
+    private lazy var dioramaInitialSolid: [UInt8] = initial.attributes.map { $0 & 0x20 == 0 ? 0 : 1 }
+    private lazy var dioramaSteel: [UInt8] = initial.configuration.backgroundAttributes.map { $0 & 0x20 == 0 ? 0 : 1 }
+    private lazy var dioramaHasWater = initial.attributes.contains { $0 & 0x0800 != 0 }
+        || initial.configuration.backgroundAttributes.contains { $0 & 0x0800 != 0 }
+
+    public var dioramaDynamics: MobileDioramaDynamics { .chronicles(runtime) }
+    public var dioramaHazardContacts: [LemmingHazardContact] { runtime.hazardContacts ?? [] }
+    public var dioramaTerrainContacts: [LemmingTerrainContact] { runtime.terrainContacts ?? [] }
+    public var dioramaGadgetCues: [LemmingGadgetCue] { runtime.gadgetCues ?? [] }
+
+    public var dioramaUndersideClearance: Int {
+        let canHang = initial.configuration.pickups.contains { $0.tool == .shimmy }
+            || initial.lemmings.contains { $0.tool == .shimmy || $0.mobilityTool == .shimmy }
+        return canHang ? 12 : 0
+    }
+
+    public var dioramaActors: [MobileDioramaActor] {
+        let blockerContacts = MobileDioramaBlocker.byActor(runtime.blockerContacts, at: runtime.tick)
+        let canopies = MobileDioramaCanopy.byActor(runtime.canopyCues)
+        return runtime.lemmings.filter(\.active).map {
+            .init(id: $0.id, foot: .init(x: Double($0.x), y: Double($0.y)),
+                  direction: $0.direction, action: $0.state.rawValue, animationFrame: $0.age, fallDistance: $0.fall,
+                  isVisible: $0.state != .trapped,
+                  chroniclesTool: .sample($0, tick: runtime.tick, motion: runtime.toolMotions[$0.id]),
+                  traversal: .chronicles($0, in: runtime), jump: .chronicles($0, in: runtime), blocker: blockerContacts[$0.id],
+                  canopy: .init(kind: .chronicles, action: $0.state.rawValue, frame: $0.age, x: $0.x, y: $0.y, cue: canopies[$0.id]))
+        }
+    }
+
+    public var dioramaProps: [MobileDioramaProp] {
+        let config = runtime.configuration
+        let hatches: [MobileDioramaProp] = ([config.entrance] + config.additionalEntrances).map {
+            .init(.hatch, x: $0.x - 12, y: $0.y - 16, width: 24, height: 16,
+                  hatchOpening: max(0, config.releaseDelay - 6)..<max(0, config.releaseDelay))
+        }
+        let exits: [MobileDioramaProp] = config.exits.map {
+            .init(.exit, x: $0.x - 8, y: $0.y - 23, width: 24, height: 24,
+                  contact: .init(x: Double($0.x), y: Double($0.y + 1), width: 8, height: 2))
+        }
+        let traps: [MobileDioramaProp] = config.traps.compactMap { trap in
+            guard let minX = trap.cells.lazy.map(\.x).min(), let maxX = trap.cells.lazy.map(\.x).max(),
+                  let minY = trap.cells.lazy.map(\.y).min(), let maxY = trap.cells.lazy.map(\.y).max() else { return nil }
+            return .init(.trap, x: minX, y: minY, width: maxX - minX + 8, height: maxY - minY + 2,
+                         motion: .trap(.chronicles(trap, in: runtime)))
+        }
+        return hatches + exits + traps + runtime.pickups.filter { $0.quantity > 0 }.map {
+            .init(.pickup, x: $0.x, y: $0.y, width: 8, height: 8)
+        }
+    }
+
+    public func dioramaProps(in area: MobileRect) -> [MobileDioramaProp] {
+        guard dioramaHasWater else { return dioramaProps }
+        return dioramaProps + MobileDioramaWater.chronicles(runtime.attributes,
+            width: runtime.configuration.width, height: runtime.configuration.height, in: area)
+    }
+
     public var spriteActorIDs: [Int] { runtime.lemmings.compactMap { $0.active ? $0.id : nil } }
     public var activeLemmingCount: Int { runtime.lemmings.reduce(0) { $0 + ($1.active ? 1 : 0) } }
     public var minimapActorPoints: [MobilePoint] {
@@ -940,14 +1110,15 @@ public final class Lemmings3MobileSession: MobileGameSession {
         }
         return SkillRejectionFeedback.lemmings3(action, lemming: lemming,
             onSolidGround: runtime.isSolid(lemming.x, lemming.y),
-            direction: lemming.direction > 0 ? .right : .left)
+            direction: lemming.direction > 0 ? .right : .left, levelEnded: runtime.isComplete)
     }
 
     public func toolUseRejection(to target: Int, direction: Lemmings3Runtime.Direction) -> String? {
         guard let lemming = runtime.lemmings.first(where: { $0.id == target && $0.active }),
               !runtime.canUseTool(lemming, direction: direction) else { return nil }
         return SkillRejectionFeedback.lemmings3(.use, lemming: lemming,
-            onSolidGround: runtime.isSolid(lemming.x, lemming.y), direction: direction)
+            onSolidGround: runtime.isSolid(lemming.x, lemming.y), direction: direction,
+            levelEnded: runtime.isComplete)
     }
 
     @discardableResult
@@ -1287,6 +1458,88 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         return .init(x: Double(zone.bounds.x + zone.bounds.width / 2), y: Double(zone.bounds.y + zone.bounds.height / 2))
     }
 
+    public var dioramaArtwork: [UInt8] = []
+    public var dioramaHazardContacts: [LemmingHazardContact] { simulation.hazardContacts ?? [] }
+    public var dioramaTerrainContacts: [LemmingTerrainContact] { simulation.terrainContacts ?? [] }
+    public var dioramaWarpCues: [LemmingWarpCue] { simulation.warpCues ?? [] }
+    public var dioramaGadgetCues: [LemmingGadgetCue] { simulation.gadgetCues ?? [] }
+    public var dioramaDynamics: MobileDioramaDynamics { .neo(simulation) }
+
+    public var dioramaUndersideClearance: Int {
+        controls.contains(.shimmier) ? 12 : 0
+    }
+
+    public var dioramaTerrain: MobileDioramaTerrain? {
+        .init(width: simulation.terrain.width, height: simulation.terrain.height,
+              solid: simulation.terrain.solidMask, initialSolid: initial.terrain.solidMask,
+              steel: simulation.terrain.steelMask, artwork: dioramaArtwork, stonerOwners: simulation.terrain.stonerOwnerMask)
+    }
+
+    public var dioramaActors: [MobileDioramaActor] {
+        let lasers = Dictionary(MobileDioramaLaser.neo(simulation).map { ($0.lemmingID, $0) },
+                                uniquingKeysWith: { _, last in last })
+        let blockerContacts = MobileDioramaBlocker.byActor(simulation.blockerContacts, at: simulation.tickCount)
+        let canopies = MobileDioramaCanopy.byActor(simulation.canopyCues)
+        let tick = simulation.tickCount
+        let identity = Dictionary((simulation.identityCues ?? []).lazy.filter { $0.isVisible(at: tick) }
+            .map { ($0.actorID, $0) }, uniquingKeysWith: { _, latest in latest })
+        return simulation.lemmings.filter(\.isActive).map {
+            let action = $0.portalWarpFrame == nil ? $0.action.rawValue : "teleporting"
+            return .init(id: $0.id, foot: .init(x: Double($0.position.x), y: Double($0.position.y)),
+                  direction: $0.direction.rawValue, action: action,
+                  animationFrame: $0.portalWarpFrame ?? $0.animationFrame, fallDistance: $0.fallDistance,
+                  isVisible: $0.action != .teleporting, skill: .neo($0, laser: lasers[$0.id]),
+                  flight: .neo($0, in: simulation),
+                  warp: .portal($0), disarming: .init($0), traversal: .neo($0, in: simulation.terrain),
+                  charge: .neo($0, in: simulation), jump: .neo($0, in: simulation.terrain), blocker: blockerContacts[$0.id],
+                  isNeutral: $0.traits.contains(.neutral),
+                  canopy: .init(kind: .neo, action: action, frame: $0.animationFrame, x: $0.position.x, y: $0.position.y,
+                                cue: canopies[$0.id]), isZombie: $0.traits.contains(.zombie), identityCue: identity[$0.id])
+        }
+    }
+
+    public var dioramaProps: [MobileDioramaProp] {
+        let config = simulation.configuration
+        let open = config.entranceOpenTick
+        let swing = min(6, config.firstSpawnDelay, Int.max - open)
+        let hatches: [MobileDioramaProp] = config.entrances.map {
+            .init(.hatch, x: $0.position.x - 12, y: $0.position.y - 16, width: 24, height: 16,
+                  hatchOpening: open..<(open + swing))
+        }
+        let exitLocked = config.zones.contains { $0.effect == .unlockButton && !simulation.disabledZoneIDs.contains($0.id) }
+        let remainingAdmissions = simulation.snapshot().remainingZoneLemmingCounts
+        let tick = simulation.tickCount
+        let trapHits = Set(dioramaGadgetCues.lazy.filter {
+            $0.kind == .trapHit && $0.tick == tick
+        }.map(\.gadgetID))
+        let warpSites = MobileDioramaWarpGadget.neo(in: simulation)
+        let utilityContacts = Dictionary(grouping: simulation.utilityCues ?? [], by: \.zoneID)
+        return hatches + config.zones.compactMap { zone in
+            let kind: MobileDioramaProp.Kind
+            let motion: MobileDioramaProp.Motion
+            switch zone.effect {
+            case .exit, .lockedExit:
+                kind = .exit
+                motion = zone.effect == .exit && zone.lemmingLimit == nil ? .still : .exitGate(.init(zone,
+                    in: simulation, locked: zone.effect == .lockedExit && exitLocked, remaining: remainingAdmissions?[zone.id]))
+            case .water: kind = .water; motion = .still
+            case .fire: kind = .fire; motion = .still
+            case .trap, .oneShotTrap:
+                kind = .trap
+                motion = .trap(.neo(zone, in: simulation, hitThisTick: trapHits.contains(zone.id)))
+            case .unlockButton: kind = .button; motion = .button(.init(zone, in: simulation))
+            case .teleporter, .receiver, .portal:
+                guard let warp = warpSites[zone.id] else { return nil }
+                kind = .teleporter; motion = .warp(warp)
+            default:
+                guard let utility = MobileDioramaUtility(zone, in: simulation, contacts: utilityContacts[zone.id] ?? []) else { return nil }
+                kind = .utility; motion = .utility(utility)
+            }
+            return .init(kind, x: zone.bounds.x, y: zone.bounds.y,
+                         width: zone.bounds.width, height: zone.bounds.height, motion: motion)
+        }
+    }
+
     public var spriteActorIDs: [Int] { simulation.lemmings.compactMap { $0.isActive ? $0.id : nil } }
     public var activeLemmingCount: Int { simulation.lemmings.reduce(0) { $0 + ($1.isActive ? 1 : 0) } }
     public var minimapActorPoints: [MobilePoint] {
@@ -1477,14 +1730,9 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         let skill = controls[control]
         var probe = simulation
         guard case let .rejected(_, _, reason) = probe.assign(skill: skill, to: target) else { return nil }
-        let action = simulation.lemmings.first { $0.id == target }?.action
-        let miningState: SkillRejectionFeedback.MiningState? = switch action {
-        case .mining: .mining
-        case .falling: .falling
-        default: nil
-        }
-        return SkillRejectionFeedback.neoLemmix(reason, skill: skill.rawValue,
-            miningState: miningState)
+        let lemming = simulation.lemmings.first { $0.id == target }
+        let action = lemming?.portalWarpFrame == nil ? lemming?.action.rawValue : "teleporting"
+        return SkillRejectionFeedback.neoLemmix(reason, skill: skill.rawValue, action: action)
     }
 
     @discardableResult
@@ -1515,13 +1763,17 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         if soundCues.count > 256 { soundCues.removeFirst(soundCues.count - 256) }
     }
 
+    public var adjustableSpawnInterval: (current: Int, limits: ClosedRange<Int>)? {
+        guard !simulation.isComplete, !simulation.isNuking, simulationBeforeNuke == nil,
+              !simulation.configuration.spawnIntervalLocked else { return nil }
+        return (requestedSpawnInterval ?? simulation.snapshot().spawnInterval,
+                NeoLemmixRules.minimumSpawnInterval...simulation.configuration.spawnInterval)
+    }
+
     @discardableResult
     public func adjustReleaseRate(by delta: Int) -> Bool {
-        guard delta != 0, !simulation.isComplete, !simulation.isNuking,
-              simulationBeforeNuke == nil, !simulation.configuration.spawnIntervalLocked else { return false }
-        let current = requestedSpawnInterval ?? simulation.snapshot().spawnInterval
-        let next = min(simulation.configuration.spawnInterval,
-                       max(NeoLemmixRules.minimumSpawnInterval, current - delta))
+        guard delta != 0, let (current, limits) = adjustableSpawnInterval else { return false }
+        let next = min(limits.upperBound, max(limits.lowerBound, current - delta))
         guard next != current else { return false }
         requestedSpawnInterval = next
         simulation.enqueue(.setSpawnInterval(next))
@@ -1670,8 +1922,9 @@ public final class NeoLemmixMobileSession: MobileGameSession {
                 requestedInterval: checkpoint.historyBaseRequestedInterval,
                 through: checkpoint.simulation.tickCount
             )
-            guard restored == checkpoint.simulation,
-                  restoredBeforeNuke == checkpoint.simulationBeforeNuke else {
+            let matchingPreNuke = checkpoint.simulationBeforeNuke.map { restoredBeforeNuke?.matchesReplayState($0) == true }
+                ?? (restoredBeforeNuke == nil)
+            guard restored.matchesReplayState(checkpoint.simulation), matchingPreNuke else {
                 throw MobileSessionError.invalidCheckpoint
             }
             historyBase = base

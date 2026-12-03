@@ -603,6 +603,29 @@ struct MobileCoreTests {
         #expect(l3.drainSoundCues().isEmpty)
     }
 
+    @Test @MainActor func dioramaUsesNativeExitAndHatchTimingsAcrossEngines() throws {
+        let classic = try MobileDioramaWorkshop.open(index: 0).session
+        let tribes = Lemmings2MobileSession(runtime: try Self.lemmings2Runtime(exitFrameCount: 32),
+            engineFingerprint: "l2", levelIdentifier: "l2/spatial", levelIndex: 0, levelFingerprint: "fixture")
+        let chronicles = Lemmings3MobileSession(runtime: try Self.lemmings3Runtime(),
+            engineFingerprint: "l3", levelIdentifier: "l3/spatial", levelIndex: 0, levelFingerprint: "fixture")
+
+        #expect(classic.dioramaProps.first { $0.kind == .hatch }?.hatchOpening?.lowerBound == 35)
+        #expect(tribes.dioramaProps.first { $0.kind == .hatch }?.hatchOpening?.upperBound == 1)
+        #expect(chronicles.dioramaProps.first { $0.kind == .hatch }?.hatchOpening?.upperBound == 0)
+
+        for _ in 0..<400 where !tribes.dioramaActors.contains(where: { $0.action == "exiting" }) { tribes.tick() }
+        let exiting = try #require(tribes.dioramaActors.first { $0.action == "exiting" })
+        #expect(exiting.exitFrames == 32)
+        for _ in 0..<16 { tribes.tick() }
+        #expect(tribes.dioramaActors.first { $0.id == exiting.id }?.action == "exiting")
+        let beforePause = tribes.dioramaActors
+        let checkpoint = try tribes.checkpointPayload()
+        #expect(tribes.stepBackward())
+        try tribes.restoreCheckpointPayload(checkpoint)
+        #expect(tribes.dioramaActors == beforePause)
+    }
+
     @Test func thermalPolicyNeverChangesSimulationRules() {
         let nominal = MobileThermalPolicy.budget(
             for: .nominal,
@@ -1464,7 +1487,7 @@ struct MobileCoreTests {
         return try ClassicDOSSimulation(terrain: terrain, configuration: configuration)
     }
 
-    private static func lemmings2Runtime() throws -> Lemmings2Runtime {
+    private static func lemmings2Runtime(exitFrameCount: Int = 8) throws -> Lemmings2Runtime {
         let width = 120
         let height = 80
         var pixels = [UInt8](repeating: 0, count: width * height)
@@ -1506,7 +1529,8 @@ struct MobileCoreTests {
             timeLimit: 120,
             releaseInterval: 20,
             terrainMasks: masks,
-            firstReleaseTick: 1
+            firstReleaseTick: 1,
+            exitFrameCount: exitFrameCount
         ))
     }
 
