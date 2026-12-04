@@ -2,6 +2,7 @@
 
 Build: 121
 Release base: v3.0
+Platform builds: Mac 121, iPhone/iPad/Duo 48, Apple TV 23
 
 **Take a break** opens one easier level. After a win, select **Resume journey**
 to return to the Golden Path lesson you left. The game restores a compatible
