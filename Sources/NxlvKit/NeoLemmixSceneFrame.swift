@@ -137,10 +137,9 @@ public enum NeoLemmixSceneFrame {
         let fullTerrain = terrain
         let region = SceneRasterContext.region(width: rendered.width * pixelScale, height: rendered.height * pixelScale)
         terrain = SceneRasterContext.crop(terrain, width: rendered.width * pixelScale, height: rendered.height * pixelScale)
-        let arrowEffects: [NxlvObjectEffect] = [.oneWayLeft, .oneWayRight, .oneWayUp, .oneWayDown]
         var glints: ClassicMacScene.GlintCanvas?
         if useMacArtwork && includeArrowGlints {
-            let arrows = rendered.gadgets.filter { arrowEffects.contains($0.effect) }
+            let arrows = rendered.gadgets.filter { $0.visualLayer == .oneWayArrow }
             let left = max(0, arrows.map(\.x).min() ?? 0) * 2
             let top = max(0, arrows.map(\.y).min() ?? 0) * 2
             let right = min(rendered.width, arrows.map { $0.x + $0.width }.max() ?? 0) * 2
@@ -164,7 +163,7 @@ public enum NeoLemmixSceneFrame {
             && rendered.gadgets.allSatisfy({ !$0.animationRGBA.isEmpty })
         if hasRetainedGadgets {
             for (visualGadgetID, gadget) in rendered.gadgets.enumerated()
-                where gadget.effect == .background {
+                where gadget.visualLayer == .background {
                 let frame = (gadget.initialAnimationFrame + max(0, tickCount))
                     % gadget.animationRGBA.count
                 let movement = backgroundMovement(
@@ -202,7 +201,7 @@ public enum NeoLemmixSceneFrame {
                         height: layer.height,
                         x: layer.x,
                         y: layer.y,
-                        noOverwrite: gadget.noOverwrite,
+                        noOverwrite: false,
                         canvasWidth: rendered.width,
                         canvasHeight: rendered.height,
                         pixelScale: pixelScale,
@@ -219,8 +218,9 @@ public enum NeoLemmixSceneFrame {
                 $0.effect == .unlockButton && !disabledZoneIDs.contains($0.id)
             }
             var claimedZoneIDs: Set<Int> = []
-            for (visualGadgetID, gadget) in rendered.gadgets.enumerated()
-                where gadget.effect != .background {
+            for (visualGadgetID, gadget) in rendered.gadgets.enumerated() {
+                let visualLayer = gadget.visualLayer
+                guard visualLayer != .background else { continue }
                 let zone = matchingZone(
                     for: gadget,
                     in: zones,
@@ -263,12 +263,16 @@ public enum NeoLemmixSceneFrame {
                     }
                 }
                 guard gadget.animationRGBA.indices.contains(frame) else { continue }
+                let movement = gadget.effect == .background
+                    ? backgroundMovement(gadget, tickCount: tickCount,
+                        levelWidth: rendered.width, levelHeight: rendered.height)
+                    : (x: 0, y: 0)
                 var layers: [(
                     zIndex: Int, order: Int, rgba: [UInt8], width: Int,
                     height: Int, x: Int, y: Int
                 )] = [(
                     gadget.primaryZIndex, 0, primaryPixels(gadget, frame: frame),
-                    gadget.width, gadget.height, gadget.x, gadget.y
+                    gadget.width, gadget.height, gadget.x + movement.x, gadget.y + movement.y
                 )]
                 appendSecondaryLayers(
                     gadget,
@@ -276,17 +280,19 @@ public enum NeoLemmixSceneFrame {
                     primaryFrame: frame,
                     secondaryAnimationStates: secondaryAnimationStates,
                     tickCount: tickCount,
-                    deltaX: 0,
-                    deltaY: 0,
+                    deltaX: movement.x,
+                    deltaY: movement.y,
                     useMacArtwork: useMacArtwork,
                     to: &layers
                 )
-                let noOverwritePrior = foreground
+                let noOverwrite = visualLayer == .noOverwrite
+                let noOverwritePrior = noOverwrite ? foreground : nil
+                let terrainDecal = visualLayer == .terrainDecal
                 for layer in layers.sorted(by: {
                     $0.zIndex == $1.zIndex
                         ? $0.order < $1.order : $0.zIndex < $1.zIndex
                 }) {
-                    if useMacArtwork && arrowEffects.contains(gadget.effect) && !gadget.noOverwrite {
+                    if useMacArtwork && visualLayer == .oneWayArrow {
                         let source = layer.rgba.count == layer.width * layer.height * 16
                             ? layer.rgba : NeoLemmixMacArtwork.doubled(layer.rgba, width: layer.width, height: layer.height)
                         ClassicMacScene.wrapArrows(.init(x: 0, y: 0, width: layer.width * 2,
@@ -302,10 +308,11 @@ public enum NeoLemmixSceneFrame {
                         height: layer.height,
                         x: layer.x,
                         y: layer.y,
-                        noOverwrite: gadget.noOverwrite,
+                        noOverwrite: noOverwrite,
                         noOverwriteAgainst: terrain,
                         noOverwritePrior: noOverwritePrior,
-                        clipToTerrain: arrowEffects.contains(gadget.effect) ? terrain : nil,
+                        clipToTerrain: terrainDecal || visualLayer == .oneWayArrow ? terrain : nil,
+                        originalTerrain: terrainDecal ? (rendered.solidMask, current) : nil,
                         canvasWidth: rendered.width,
                         canvasHeight: rendered.height,
                         pixelScale: pixelScale,
@@ -529,6 +536,7 @@ public enum NeoLemmixSceneFrame {
         noOverwriteAgainst: [UInt8]? = nil,
         noOverwritePrior: [UInt8]? = nil,
         clipToTerrain: [UInt8]? = nil,
+        originalTerrain: (initialMask: [UInt8], current: NeoLemmixTerrain)? = nil,
         canvasWidth: Int,
         canvasHeight: Int,
         pixelScale: Int = 1,
@@ -548,6 +556,13 @@ public enum NeoLemmixSceneFrame {
                 guard source[sourceOffset + 3] > 0 else { continue }
                 guard let destinationOffset = region.offset(x: canvasX, y: canvasY) else { continue }
                 if let clipToTerrain, clipToTerrain[destinationOffset + 3] == 0 { continue }
+                if let originalTerrain {
+                    let index = (canvasY / pixelScale) * canvasWidth + canvasX / pixelScale
+                    let current = originalTerrain.current
+                    if originalTerrain.initialMask[index] == 0 || current.solidMask[index] == 0
+                        || (current.constructionShadeMask?[index] ?? 0) != 0
+                        || (current.stonerSourceMask?[index] ?? 0) != 0 { continue }
+                }
                 if noOverwrite {
                     let alphaOffset = destinationOffset + 3
                     let occupied = noOverwritePrior?[safe: alphaOffset]

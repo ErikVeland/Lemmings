@@ -14,12 +14,12 @@ public enum MobileReplayTitleArt {
     }
 
     public static func draw(level: MobileLevelSummary, in rect: CGRect,
-                            typography: GameMenuTypography?, context: CGContext) {
+                            typography: GameMenuTypography?, television: Bool = false, context: CGContext) {
         guard rect.width > 0, rect.height > 0 else { return }
         context.saveGState()
         defer { context.restoreGState() }
         context.clip(to: rect)
-        GameDisplayArt.draw(in: context, frame: rect)
+        GameDisplayArt.draw(in: context, frame: rect, television: television)
         GamePixelTypography.draw(caption(level: level, width: rect.width, typography: typography),
             in: rect.insetBy(dx: 8, dy: 0), context: context, typography: typography,
             palette: .green, maximumScale: 1, alignment: .left)

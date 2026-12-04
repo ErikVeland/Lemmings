@@ -29,8 +29,13 @@ import UIKit
     }
     override func draw(_ rect: CGRect) {
         guard let rate, let context = UIGraphicsGetCurrentContext() else { return }
+        #if os(tvOS)
+        let television = true
+        #else
+        let television = false
+        #endif
         MobileReplaySkillArt.draw(uses: uses, tick: tick, rate: rate, in: bounds,
-            typography: MobileGameArt.typography, context: context)
+            typography: MobileGameArt.typography, television: television, context: context)
     }
 }
 #endif

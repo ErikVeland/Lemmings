@@ -1,5 +1,21 @@
 # Cross-platform feature parity
 
+## Adaptive rescue haze
+
+Classic, supported NeoLemmix, Lemmings 2 and Lemmings 3 share the rescue cue.
+Mac, iPhone, iPad and Duo show a steady gold haze at the playfield edges with
+HD effects enabled and both rendering budgets at full quality at a 60 Hz
+target. The faint rim takes over when the budget drops or reduced flashes is on.
+The haze can return after measured recovery. Levels that require every lemming
+show the cue for up to 1.5 seconds. Apple TV omits rescue lighting under its
+effects budget.
+
+Live playfields composite four cached gradient strips. Mac CRT draws the haze at
+source resolution. Muted offscreen captures verify the haze, rim and reset in
+Classic, Lemmings 2 and Lemmings 3. A 6K Mac bitmap check measured about 0.11 ms
+of scene-side CPU draw time for each cue. The iOS and tvOS SDK checks pass.
+Physical-device frame pacing and appearance checks remain open.
+
 ## Golden Path entry in 3.0
 
 Mac, iPhone, iPad, Duo and Apple TV use **Start Golden Path** for the authored
@@ -74,6 +90,53 @@ artwork captures, 209 rounded-screen layouts and 256 phone, tablet and TV
 HUD renders. The checks exercise the native Classic, Lemmings 2 and Lemmings 3
 HUDs and a supported NeoLemmix fixture. Physical Duo touch and pose changes,
 VoiceOver and Siri Remote input remain device checks.
+
+## Terrain artwork in 3.0.1
+
+Classic applies the full footprint of a dig, bash, mine or blast to native
+artwork. This clears pixels in cells that have no DOS collision. DOS, Amiga,
+colour and monochrome Macintosh artwork and the Custom fallback share the
+same edit history on Mac, iPhone, iPad, Duo and Apple TV. Rebuilt terrain
+keeps its current colour. Changing Mac artwork or colour depth keeps the live
+attempt.
+
+Rewind and new checkpoints retain the erase history. On mobile and Apple TV,
+older checkpoints recover eligible cuts when their recorded moves reproduce
+the saved state. A checkpoint without compatible moves still restores its
+saved terrain. Replaying the skill rebuilds the erase history for that cut.
+
+Offscreen checks reproduce the reported “Just dig!” shaft and confirm that
+all 21 stray pixels clear. The mobile cache refreshes on the last sweep even
+though the DOS collision mask is already empty there.
+
+Lemmings 2 clears cuts from static and animated destructible custom terrain.
+Native 2× artwork keeps its authored background colours around cuts. Cannon
+rails use the same frame position on Mac, mobile and TV. Lemmings 3 draws the
+authored background and traps under edited terrain in PC and Macintosh modes.
+NeoLemmix clips terrain-only decals to surviving terrain after cuts. Lix imports continue to draw their exact mask.
+
+Offscreen checks cover live edits, rewind, checkpoint loading, artwork and
+display settings, and native artwork. Physical-device display acceptance
+remains open. See the [3.0.1 checks](ReleaseReadiness/3.0.1/README.md).
+
+## Apple TV menus and gameplay hints
+
+Apple TV draws projected stone controls and recessed previews within their
+existing targets. Native focus lights the control rim. Long pages include
+focus stops for reading, and captions wrap at spaces. Settings scrolls beneath
+the category tabs. Browse games and Quick play return to their Home actions.
+
+On iPhone, iPad, Duo and Apple TV, the gameplay status bar offers a question-mark
+button for hints where space permits. Closing a hint returns the player to
+paused planning. Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix
+levels share the hint action. The Apple TV pointer lights one enabled HUD
+control at a time. Reduce Motion and Reduce Flashes keep this effect steady.
+
+Muted offscreen checks cover 240 TV menu renders, 256 mobile and TV HUD
+renders, and 12 Duo hint layouts across the four engines. The checks compare
+focus, disabled states, captions and hit targets. The iOS and tvOS SDK checks
+compile the shared source and the focused UIKit tests. Physical remote and
+touch input, VoiceOver and TV frame pacing remain open.
 
 ## NeoLemmix starter pack
 
@@ -1470,13 +1533,20 @@ also Classic-only across platforms.
 
 ### Easy puzzles and Journey breaks
 
-Mac, iPhone, iPad, Duo and Apple TV use the same Classic pool and level identities.
-Start from Short games or take a break from the Journey pause or failure screen.
-Both queues retain independent local checkpoints. Wins enter shared source
-progress and follow the usual sync path. Break queues and set-aside choices are
-local to the device. Native L2 and L3 Journey actions on Mac share the break
-entry point for legacy queues. The Easy puzzles pool uses Classic mechanics
-and needs separate source evidence for L2, L3 and NeoLemmix puzzles.
+Mac, iPhone, iPad, Duo and Apple TV use the same selection rules and source
+identities. Short games offers its fixed Classic pool. **Take a break** on a
+Journey pause or failure screen opens one easier level from an installed Classic
+fan pack or supported NeoLemmix pack. It targets half the lesson's difficulty
+score and excludes previously played levels with saved history. **Resume
+journey** on a win opens the saved lesson. A compatible checkpoint restores the
+same attempt and player. A failed break also offers **Back to journey**.
+
+The break has its own local checkpoint. It keeps the Journey's queue, session
+and turn. Wins enter shared source progress and follow the usual sync path.
+The break and set-aside choices stay on the device. On Mac, legacy native L2
+and L3 Journey queues use the same break action and a metadata estimate when
+there is no saved score. The mobile Journey source library supports Classic
+and NeoLemmix. Physical device acceptance remains pending.
 
 ### Progress and Leaderboards — 26 October 2026
 

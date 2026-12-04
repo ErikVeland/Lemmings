@@ -215,19 +215,21 @@ public enum EasyPuzzleCatalogue {
         return result.map(\.entry)
     }
 
-    public static func run(entries: [LevelPlaylistEntry], journeyBreak: Bool = false) throws -> LevelSequenceRun {
+    public static func run(entries: [LevelPlaylistEntry], journeyBreak: Bool = false,
+                           returningTo originID: UUID? = nil) throws -> LevelSequenceRun {
         try LevelSequenceRun(source: .easyPuzzles,
-                             pool: LevelPool(id: journeyBreak ? "journey-break-v1" : "easy-puzzles-v1", summary: title),
-                             entries: Array(entries.prefix(queueSize)))
+            pool: LevelPool(id: journeyBreak ? LevelSequenceRun.journeyBreakPoolID : "easy-puzzles-v1", summary: title),
+            entries: Array(entries.prefix(journeyBreak ? 1 : queueSize)), journeyBreakOriginID: originID)
     }
 
     public static func isJourneyBreak(_ run: LevelSequenceRun) -> Bool {
-        run.source == .easyPuzzles && run.pool.id == "journey-break-v1"
+        run.source == .easyPuzzles && run.pool.id == LevelSequenceRun.journeyBreakPoolID
     }
 
     public static func canContinue(_ run: LevelSequenceRun, wins: Set<LevelCatalogueIdentity>,
                                   excluding: Set<LevelCatalogueIdentity> = []) -> Bool {
-        run.entries.dropFirst(run.currentIndex + 1).contains { !excluding.contains($0.identity) }
+        !isJourneyBreak(run)
+            && run.entries.dropFirst(run.currentIndex + 1).contains { !excluding.contains($0.identity) }
             && run.entries.prefix(run.currentIndex + 1).filter { wins.contains($0.identity) }.count < maximumWins
     }
 

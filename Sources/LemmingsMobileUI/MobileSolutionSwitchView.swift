@@ -51,6 +51,7 @@ import UIKit
             button.accessibilityLabel = value == .game ? L10n.text("Your game") : L10n.text("Solution")
             button.accessibilityIdentifier = "solutionSwitch." + value.rawValue
             #if os(tvOS)
+            button.drawsFocus = false
             button.onSelectBegan = { [weak self] in self?.activation.observeSelectBegan() }
             #endif
             button.addAction(UIAction { [weak self] _ in self?.activate(value) }, for: .gameActivation)
@@ -58,6 +59,9 @@ import UIKit
         }
         ghostButton.accessibilityLabel = L10n.text("Ghost solution")
         ghostButton.accessibilityIdentifier = "solutionSwitch.ghost"
+        #if os(tvOS)
+        ghostButton.drawsFocus = false
+        #endif
         #if os(tvOS)
         ghostButton.onSelectBegan = { [weak self] in self?.activation.observeSelectBegan() }
         #endif
@@ -102,17 +106,27 @@ import UIKit
         return focusedGhost && showsGhost ? [ghostButton] : [buttons[(focusedMode ?? mode) == .game ? 0 : 1]]
     }
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
         focusedGhost = context.nextFocusedView === ghostButton
-        if let index = buttons.firstIndex(where: { $0 === context.nextFocusedView }) {
-            focusedMode = SolutionReplayMode.allCases[index]
-        } else { focusedMode = nil }
+        let index = buttons.firstIndex { $0 === context.nextFocusedView }
+        focusedMode = index.map { SolutionReplayMode.allCases[$0] }
+        let target = focusedGhost ? ghostButton : index.map { buttons[$0] }
+        MobileTVFocusReflection.update(in: self, target: target, context: context, coordinator: coordinator)
         setNeedsDisplay()
     }
     #endif
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
+        #if os(tvOS)
+        let fullButtonFocus = true
+        let reduceFlashes = MobileTVFocusReflection.reduceFlashes
+        #else
+        let fullButtonFocus = false
+        let reduceFlashes = false
+        #endif
         MobileSolutionSelectorArt.draw(mode: mode, ghostEnabled: ghostEnabled, focusedIndex: focusedIndex,
-            layout: controlLayout, typography: MobileGameArt.typography, context: context)
+            layout: controlLayout, typography: MobileGameArt.typography, fullButtonFocus: fullButtonFocus,
+            reduceFlashes: reduceFlashes, context: context)
     }
 }
 #endif

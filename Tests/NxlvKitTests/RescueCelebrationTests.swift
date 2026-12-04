@@ -86,5 +86,35 @@ struct RescueCelebrationTests {
         #expect(try render(-1) == inactive)
         #expect(try render(2) == earned)
     }
+
+    @Test func goldenHazeFeathersInwardAndClearsOnReset() throws {
+        func render(_ amount: CGFloat, haze: Bool) throws -> [UInt8] {
+            let context = try #require(CGContext(data: nil, width: 400, height: 300, bitsPerComponent: 8,
+                bytesPerRow: 1600, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.setFillColor(CGColor(gray: 0, alpha: 1))
+            context.fill(CGRect(x: 0, y: 0, width: 400, height: 300))
+            RescueCelebration.draw(in: CGRect(x: 10, y: 10, width: 380, height: 280), amount: amount,
+                context: context, haze: haze)
+            return Array(UnsafeBufferPointer(start: context.data!.assumingMemoryBound(to: UInt8.self), count: 480_000))
+        }
+        func rgb(_ pixels: [UInt8], _ x: Int, _ y: Int) -> [UInt8] {
+            let pixel = (y * 400 + x) * 4
+            return Array(pixels[pixel..<pixel + 3])
+        }
+        let inactive = try render(0, haze: true)
+        let fallback = try render(1, haze: false)
+        let earned = try render(1, haze: true)
+        let nearEdge = rgb(earned, 12, 150)
+        #expect(nearEdge[0] > nearEdge[1] && nearEdge[1] > nearEdge[2])
+        for (x, y, insideX, insideY) in [(12, 150, 16, 150), (387, 150, 383, 150),
+                                        (200, 12, 200, 16), (200, 287, 200, 283)] {
+            #expect(rgb(earned, x, y)[0] > rgb(earned, insideX, insideY)[0])
+            #expect(rgb(fallback, x, y) == rgb(inactive, x, y))
+        }
+        #expect(rgb(earned, 200, 150) == rgb(inactive, 200, 150))
+        #expect(rgb(earned, 9, 150) == rgb(inactive, 9, 150))
+        #expect(try render(0, haze: false) == inactive)
+    }
     #endif
 }

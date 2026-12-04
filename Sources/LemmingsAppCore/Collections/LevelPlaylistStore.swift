@@ -622,6 +622,27 @@ import NxlvKit
         try startRun(saved.run, hotSeatID: saved.hotSeatID, l2Progress: saved.l2Progress)
     }
 
+    @discardableResult public func finishJourneyBreak(runID: UUID) throws -> LevelSequenceRun? {
+        guard let run = activeRun, run.id == runID, EasyPuzzleCatalogue.isJourneyBreak(run) else {
+            throw Failure.invalidDocument
+        }
+        let seat = activeRunHotSeatID
+        let snapshot = journeySessions[seat ?? "solo"]
+        let origin = [run.journeyBreakOriginID, snapshot?.run?.id].compactMap { $0 }
+            .compactMap { resumableRun(id: $0) }.first {
+                $0.hotSeatID == seat && $0.run.source == .playlist(LearningJourney.playlistID)
+            }
+        let destination = snapshot != nil && snapshot?.run == nil ? nil
+            : origin ?? resumableLearningJourney(hotSeatID: seat)
+        let previous = document
+        document.activeRun = destination?.run
+        document.activeRunHotSeatID = destination?.hotSeatID
+        document.activeRunL2Progress = destination?.l2Progress
+        document.savedRuns = savedRuns.filter { $0.run.id != destination?.run.id }
+        do { try save() } catch { document = previous; throw error }
+        return destination?.run
+    }
+
     @discardableResult public func advanceActiveRun(excluding: Set<LevelCatalogueIdentity> = []) throws -> Bool {
         guard var run = document.activeRun else { return false }
         guard run.advance() else { return false }

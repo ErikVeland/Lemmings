@@ -4,23 +4,16 @@ import Foundation
 /// Collision triggers are independent from this visual composition.
 public enum ClassicSceneFrame {
     public static func terrainRGBA(_ level: ClassicRenderedLevel, terrain: ClassicDOSTerrain) -> Data {
-        Data(terrainPixels(level, solid: terrain.renderingSolidMask))
-    }
-
-    private static func terrainPixels(_ level: ClassicRenderedLevel, solid: [UInt8]) -> [UInt8] {
-        let original = [UInt8](level.solidMask)
         var pixels = [UInt8](level.rgba)
-        guard solid.count == original.count, pixels.count == solid.count * 4 else { return pixels }
-        for index in solid.indices {
+        guard pixels.count == level.solidMask.count * 4 else { return level.rgba }
+        terrain.forEachVisualEdit(comparedTo: level.solidMask) { index, isSolid in
             let offset = index * 4
-            if solid[index] == 0 && original[index] != 0 {
-                pixels[offset] = 0; pixels[offset + 1] = 0; pixels[offset + 2] = 0; pixels[offset + 3] = 0
-            } else if solid[index] != 0 && original[index] == 0 {
-                // Construction pixels have no source texture.
-                pixels[offset] = 240; pixels[offset + 1] = 208; pixels[offset + 2] = 96; pixels[offset + 3] = 255
-            }
+            pixels[offset] = isSolid ? 240 : 0
+            pixels[offset + 1] = isSolid ? 208 : 0
+            pixels[offset + 2] = isSolid ? 96 : 0
+            pixels[offset + 3] = isSolid ? 255 : 0
         }
-        return pixels
+        return Data(pixels)
     }
 
     public static func rgba(_ level: ClassicRenderedLevel, simulation: ClassicDOSSimulation, terrain: Data? = nil,
@@ -30,7 +23,7 @@ public enum ClassicSceneFrame {
             return lixArtwork.frame(level, simulation: simulation, theme: lixTheme, pixelScale: 1).rgba
         }
         let solid = simulation.terrain.renderingSolidMask
-        let visualTerrain = terrain ?? Data(terrainPixels(level, solid: solid))
+        let visualTerrain = terrain ?? terrainRGBA(level, terrain: simulation.terrain)
         guard solid.count == level.solidMask.count, visualTerrain.count == solid.count * 4 else { return level.rgba }
         let region = SceneRasterContext.region(width: level.width, height: level.height)
         var pixels = [UInt8](SceneRasterContext.crop(visualTerrain, width: level.width, height: level.height))

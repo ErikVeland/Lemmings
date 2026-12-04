@@ -61,7 +61,9 @@ import NxlvKit
             }
             button.isEnabled = skip.enabled
         }
-        if let (title, action) = sideAction { page.addListAction(title, at: skip != nil ? 4 : (later != nil ? 3 : 2)) { close(); action() } }
+        if let (title, action) = sideAction {
+            page.addListAction(title, at: skip != nil ? 4 : (later != nil ? 3 : 2), action: action)
+        }
         page.backTitle = L10n.text("Back to library")
         let resumeAction = { close(); resume() }
         page.addPrimaryAction(L10n.text("Resume"), action: resumeAction)

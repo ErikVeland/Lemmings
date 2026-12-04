@@ -126,6 +126,91 @@ struct MobileArtworkTests {
         for _ in 0..<24 { game.tick(); try checkTerrainCache(game) }
     }
 
+    @Test func finalDigSweepRefreshesCachedMacintoshTerrain() throws {
+        let directory = Self.root.appendingPathComponent(".build/ios-ports/lemmings_dos_1991-07-30")
+        let macRoot = Self.root.appendingPathComponent(".build/mac-artwork/export")
+        let set = try ClassicDataSet.detect(directory: directory)
+        let level = try #require(set.campaign.levels.first).level
+        let ground = try ClassicGroundSet.load(style: level.groundStyle, from: directory)
+        let assets = try ClassicMainDATAssets.load(from: directory)
+        let rendered = try ClassicLevelRenderer.render(level, groundSet: ground)
+        let simulation = try ClassicDOSSimulation(level: level, renderedLevel: rendered, mainDATAssets: assets)
+        let resources = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: resources) }
+        try FileManager.default.createSymbolicLink(at: resources.appendingPathComponent("MacArtwork"), withDestinationURL: macRoot)
+        try FileManager.default.createSymbolicLink(at: resources.appendingPathComponent("AmigaArtwork"),
+            withDestinationURL: Self.root.appendingPathComponent(".build/amiga-artwork/export"))
+        let game = ClassicMobileSession(simulation: simulation, renderedLevel: rendered, assets: assets, palette: [],
+            levelIdentifier: "just-dig", levelIndex: 0, authoredLevel: level, ground: ground,
+            artworkFamily: "lemmings", artworkRoot: resources)
+        var settings = ClassicSettings()
+        settings.graphics = .macintosh
+        settings.colorDepth = .full
+        game.applySettings(settings)
+
+        for _ in 0..<133 { game.tick() }
+        let digger = try #require(game.finalSimulation.lemmings.first)
+        try #require(digger.foot == ClassicDOSPoint(x: 801, y: 79))
+        try #require(game.assign(control: 7, to: digger.id))
+        for _ in 0..<210 where game.finalSimulation.lemmings[0].foot.y < 105 { game.tick() }
+        try #require(game.finalSimulation.lemmings[0].foot.y == 105)
+        let solid = game.finalSimulation.terrain.solidMask
+
+        let viewport = SceneRasterContext.Viewport(levelWidth: rendered.width, levelHeight: rendered.height,
+            x: 797, y: 105, width: 9, height: 1)
+        func render() throws -> MobilePixelFrame {
+            try SceneRasterContext.request.withValue(viewport) {
+                try SceneRasterContext.drawActors.withValue(false) { try game.render(highlight: nil) }
+            }
+        }
+        let before = try render()
+        try #require(before.width == 18 && before.height == 2)
+        try #require(before.rgba[3] == 255)
+        for _ in 0..<8 where game.finalSimulation.lemmings[0].action == .digging { game.tick() }
+        try #require(game.finalSimulation.lemmings[0].action == .falling)
+        #expect(game.finalSimulation.terrain.solidMask == solid)
+        let after = try render()
+        #expect(stride(from: 3, to: after.rgba.count, by: 4).allSatisfy { after.rgba[$0] == 0 })
+        game.releaseTransientResources()
+        #expect(try render() == after)
+
+        let digest = ClassicDOSReplayRecorder.stateHash(of: game.finalSimulation)
+        let checkpoint = try game.checkpointPayload()
+        func preErasureHistory(_ value: Any) -> Any {
+            if var object = value as? [String: Any] {
+                object.removeValue(forKey: "visualErasures")
+                return object.mapValues(preErasureHistory)
+            }
+            if let array = value as? [Any] { return array.map(preErasureHistory) }
+            return value
+        }
+        let legacy = try JSONSerialization.data(withJSONObject:
+            preErasureHistory(JSONSerialization.jsonObject(with: checkpoint)))
+        settings.graphics = .dosVGA
+        game.applySettings(settings)
+        try game.restoreCheckpointPayload(legacy)
+        for source in [ClassicGraphicsSource.dosVGA, .amiga, .macintoshMonochrome, .macintosh,
+                       .custom(name: "Missing artwork")] {
+            for depth in ClassicColorDepth.allCases {
+                for display in ClassicDisplayMode.allCases {
+                    for effects in [false, true] {
+                        settings.graphics = source
+                        settings.colorDepth = depth
+                        settings.display = display
+                        settings.hdEffectsEnabled = effects
+                        game.applySettings(settings)
+                        let frame = try render()
+                        let scale = [.amiga, .macintoshMonochrome, .macintosh].contains(source) ? 2 : 1
+                        #expect(frame.width == 9 * scale && frame.height == scale)
+                        #expect(stride(from: 3, to: frame.rgba.count, by: 4).allSatisfy { frame.rgba[$0] == 0 })
+                        #expect(ClassicDOSReplayRecorder.stateHash(of: game.finalSimulation) == digest)
+                    }
+                }
+            }
+        }
+    }
+
     private func checkTerrainCache(_ game: ClassicMobileSession) throws {
         let cached = try game.render(highlight: nil)
         game.releaseTransientResources()

@@ -417,6 +417,17 @@ func makeObjectFixtures(_ styles: URL) throws {
     """,
     to: objects.appendingPathComponent("moving_background.nxmo")
   )
+  try writePNG(width: 1, height: 1, pixels: [.magenta],
+    to: objects.appendingPathComponent("static_background.png"))
+  try write(
+    """
+    EFFECT BACKGROUND
+    $PRIMARY_ANIMATION
+      FRAMES 1
+    $END
+    """,
+    to: objects.appendingPathComponent("static_background.nxmo")
+  )
   try writePNG(
     width: 1,
     height: 1,
@@ -524,7 +535,7 @@ func makeObjectFixtures(_ styles: URL) throws {
   )
   try write(
     """
-    EFFECT DECORATION
+    EFFECT NO_EFFECT
     $PRIMARY_ANIMATION
       FRAMES 1
       Z_INDEX 1
@@ -600,6 +611,173 @@ func testPaintClipsToTerrain(_ styles: URL) throws {
              "Paint appeared without terrain beneath it.")
   try expect(pixel(output, x: 1, y: 0) == .cyan,
              "Paint did not cover the terrain pixel.")
+}
+
+func testLiveTerrainDecals(_ styles: URL) throws {
+  let fixture = try level(
+    """
+    TITLE Live terrain decals
+    THEME test
+    WIDTH 4
+    HEIGHT 2
+    $TERRAIN
+      STYLE test
+      PIECE red
+      X 1
+      Y 0
+    $END
+    $GADGET
+      STYLE test
+      PIECE paint
+      X 0
+      Y 0
+    $END
+    $GADGET
+      STYLE test
+      PIECE no_overwrite_layers
+      X 1
+      Y 1
+      ONLY_ON_TERRAIN
+    $END
+    """)
+  let result = try render(fixture, styles: styles,
+    renderer: NxlvRenderer(retainsVisualLayers: true, macArtwork: NeoLemmixMacArtwork(resources: styles)))
+  let rendered = try unwrap(result.renderedLevel, "The terrain decal fixture did not render.")
+  let original = try NeoLemmixTerrain(width: rendered.width, height: rendered.height,
+    solidMask: rendered.solidMask, steelMask: rendered.steelMask,
+    oneWayMask: rendered.oneWayMask, visualOpaqueMask: rendered.terrainOpaqueMask)
+  var cut = original
+  cut.setSolid(false, x: 1, y: 0)
+  cut.setSolid(false, x: 2, y: 1)
+  var rebuilt = cut
+  rebuilt.setConstructiveSolid(x: 0, y: 0, shade: 6)
+  rebuilt.setConstructiveSolid(x: 1, y: 0, shade: 6)
+  rebuilt.setStonerSolid(x: 2, y: 1, ownerID: 0, sourceIndex: 0)
+
+  try expect(pixel(rendered, x: 1, y: 0) == .cyan, "The initial paint pixel is missing.")
+  try expect(pixel(rendered, x: 2, y: 1) == .green, "The upper decal layer is missing.")
+  for useMacArtwork in [false, true] {
+    let scale = useMacArtwork ? 2 : 1
+    func frame(_ terrain: NeoLemmixTerrain, prepared: [UInt8]? = nil) -> [UInt8] {
+      NeoLemmixSceneFrame.rgba(rendered, terrain: terrain,
+        stonerRGBA: [0, 0, 255, 255], stonerWidth: 1, stonerHeight: 1,
+        useMacArtwork: useMacArtwork, preparedTerrainRGBA: prepared)
+    }
+    func cell(_ frame: [UInt8], x: Int, y: Int) -> [TestColor] {
+      (0..<scale).flatMap { dy in
+        (0..<scale).map { dx in
+          pixel(frame, width: rendered.width * scale, x: x * scale + dx, y: y * scale + dy)
+        }
+      }
+    }
+    let initialFrame = frame(original)
+    let cutFrame = frame(cut)
+    let rebuiltFrame = frame(rebuilt)
+    try expect(cell(initialFrame, x: 1, y: 0).allSatisfy { $0.blue > $0.red },
+      "Paint is missing from the initial live frame.")
+    try expect(cell(initialFrame, x: 2, y: 1).allSatisfy { $0.green > $0.red },
+      "The upper decal layer is missing from the initial live frame.")
+    try expect(cell(cutFrame, x: 1, y: 0).allSatisfy { $0.alpha == 0 },
+      "Paint remains visible over a cut.")
+    try expect(cell(cutFrame, x: 2, y: 1).allSatisfy { $0.alpha == 0 },
+      "An ONLY_ON_TERRAIN animation remains visible over a cut.")
+    try expect(cell(cutFrame, x: 1, y: 1) == cell(initialFrame, x: 1, y: 1),
+      "A cut changed a decal on intact terrain.")
+    let brick = TestColor(red: 0xA1, green: 0xB2, blue: 0xC3, alpha: 255)
+    try expect(cell(rebuiltFrame, x: 0, y: 0).allSatisfy { $0 == brick }
+      && cell(rebuiltFrame, x: 1, y: 0).allSatisfy { $0 == brick },
+      "A new brick acquired paint.")
+    try expect(cell(rebuiltFrame, x: 2, y: 1).allSatisfy { $0 == .blue },
+      "A new Stoner pixel acquired a decal.")
+    let prepared = NeoLemmixSceneFrame.terrainRGBA(rendered, terrain: rebuilt,
+      stonerRGBA: [0, 0, 255, 255], stonerWidth: 1, stonerHeight: 1)
+    let viewport = SceneRasterContext.Viewport(levelWidth: rendered.width,
+      levelHeight: rendered.height, x: 1, y: 0, width: 2, height: 2)
+    try SceneRasterContext.request.withValue(viewport) {
+      let cropped = SceneRasterContext.crop(rebuiltFrame,
+        width: rendered.width * scale, height: rendered.height * scale)
+      try expect(frame(rebuilt, prepared: prepared) == cropped,
+        "Prepared terrain changed decal clipping in the viewport.")
+    }
+    try expect(frame(original) == initialFrame, "Rewind did not restore the decals.")
+  }
+}
+
+func testTerrainDecalFlags(_ styles: URL) throws {
+  let fixture = try level(
+    """
+    TITLE Terrain decal flags
+    WIDTH 6
+    HEIGHT 3
+    $TERRAIN
+      STYLE test
+      PIECE red
+      X 1
+      Y 0
+    $END
+    $TERRAIN
+      STYLE test
+      PIECE blue
+      X 3
+      Y 2
+    $END
+    $TERRAIN
+      STYLE test
+      PIECE blue
+      X 5
+      Y 2
+    $END
+    $GADGET
+      STYLE test
+      PIECE paint
+      X 0
+      Y 0
+      NO_OVERWRITE
+    $END
+    $GADGET
+      STYLE test
+      PIECE no_overwrite_layers
+      X 3
+      Y 1
+      ONLY_ON_TERRAIN
+      NO_OVERWRITE
+    $END
+    $GADGET
+      STYLE test
+      PIECE moving_background
+      X 1
+      Y 2
+      ONLY_ON_TERRAIN
+      ANGLE 4
+      SPEED 17
+    $END
+    $GADGET
+      STYLE test
+      PIECE static_background
+      X 5
+      Y 2
+      ONLY_ON_TERRAIN
+    $END
+    """)
+  let result = try render(fixture, styles: styles, renderer: NxlvRenderer(retainsVisualLayers: true))
+  let rendered = try unwrap(result.renderedLevel, "The terrain decal flags fixture did not render.")
+  var terrain = try NeoLemmixTerrain(width: rendered.width, height: rendered.height,
+    solidMask: rendered.solidMask, steelMask: rendered.steelMask, oneWayMask: rendered.oneWayMask)
+  let initial = NeoLemmixSceneFrame.rgba(rendered, terrain: terrain)
+  try expect(initial == rendered.rgba, "The first live frame differs from the static render.")
+  try expect(pixel(initial, width: 6, x: 1, y: 0) == .cyan, "PAINT lost its terrain layer.")
+  try expect(pixel(initial, width: 6, x: 3, y: 1) == .green
+    && pixel(initial, width: 6, x: 4, y: 1) == .green, "Both flags must select the foreground layer.")
+  try expect(pixel(initial, width: 6, x: 1, y: 2) == .clear,
+    "A moving terrain decal appears away from terrain.")
+  let moved = NeoLemmixSceneFrame.rgba(rendered, terrain: terrain, tickCount: 1)
+  try expect(pixel(moved, width: 6, x: 3, y: 2) == .green
+    && pixel(moved, width: 6, x: 5, y: 2) == .magenta, "Background decals must draw over original terrain.")
+  terrain.setSolid(false, x: 3, y: 2)
+  terrain.setSolid(false, x: 5, y: 2)
+  let cut = NeoLemmixSceneFrame.rgba(rendered, terrain: terrain, tickCount: 1)
+  try expect(pixel(cut, width: 6, x: 3, y: 2) == .clear
+    && pixel(cut, width: 6, x: 5, y: 2) == .clear, "Background decals remain visible over cuts.")
 }
 
 func testTransforms(_ styles: URL) throws {
@@ -1668,6 +1846,8 @@ struct NxlvRendererTests {
     try testRemainderAnimationStrip(styles)
     try testBackgroundAndPrimaryGadget(styles)
     try testPaintClipsToTerrain(styles)
+    try testLiveTerrainDecals(styles)
+    try testTerrainDecalFlags(styles)
     try testTriggerOutsideGraphic(styles)
     try testPNGAndPathLimits(fixture)
     try testLiveTerrainSceneFrame(styles)

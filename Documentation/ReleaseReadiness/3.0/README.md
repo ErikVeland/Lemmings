@@ -193,12 +193,22 @@ revision updates, stale edit rejection and withdrawal. The approved
 Learning-33 benchmark is live. An anonymous HTTPS read using the
 native client decoded the published snapshot.
 
-GitHub reports [v2.9](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9)
-as the latest Ultimate Lemmings release. The combined app candidate needs
-Keep/Delete submission and owner curation, the remaining playtest and
-bundled route evidence, signed packages and upgrade checks. The reviewed
-TV depth edits are in the original checkout. An isolated merge found
-conflicts in shared HUD and menu source.
+GitHub published [Ultimate Lemmings 3.0 build 120](https://github.com/ErikVeland/Lemmings/releases/tag/v3.0)
+on 2 December. Both universal Mac packages passed Developer ID signature,
+notarisation and Gatekeeper checks. All five direct patches rebuilt the signed
+app and its notarisation ticket. GitHub's asset digests and the live Sparkle
+feed match the local records. See the [Mac delivery receipt](MacDelivery.json).
+
+The headless source gate passed 764 tests. The focused keyboard, release-rate,
+localisation, Journey recovery and bundled render checks passed. The wider
+local sweep reproduced existing carousel, tutorial, release-copy and Tamil
+bitmap test failures on the earlier candidate. Physical-device and signed
+upgrade walkthroughs remain open.
+
+The Mac About page and updater show the 3.0 notes. The first-run What's New
+page still uses the earlier controls copy. The reviewed TV depth edits are
+in the original checkout. An isolated merge found conflicts in shared HUD
+and menu source.
 
 ### Mac consolidation and App Store comparison
 

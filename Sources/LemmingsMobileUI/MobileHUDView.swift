@@ -38,12 +38,14 @@ import LemmingsAppCore
         guard let context = UIGraphicsGetCurrentContext() else { return }
         #if os(tvOS)
         let sideBorders = false
+        let television = true
         #else
         let sideBorders = true
+        let television = false
         #endif
         GameMinimapArt.draw(in: context, bounds: bounds, image: image, visible: visible, levelSize: levelSize, overlay: overlay,
                             thumbnail: thumbnail, displayBounds: displayBounds, sideBorders: sideBorders,
-                            trailingBorder: trailingBorder)
+                            trailingBorder: trailingBorder, television: television)
         guard levelSize.width > 0, levelSize.height > 0 else { return }
         context.setShouldAntialias(false)
         context.setFillColor(CGColor(srgbRed: 0.45, green: 1, blue: 0.1, alpha: 1))
@@ -109,6 +111,13 @@ import LemmingsAppCore
 
     private var items: [Item] = []
     private var buttons: [MobileHUDButton] = []
+    #if os(tvOS)
+    private let controlLight = MobileTVControlLightView()
+    private var litAction: MobileHUDAction?
+    #endif
+    var hintButton: UIButton? {
+        items.firstIndex(where: { $0.action == .hints }).map { buttons[$0] }
+    }
     var speedFocusButton: UIButton? {
         for action in [MobileHUDAction.speedPicker, .speedTier(speed), .speed] {
             if let index = items.firstIndex(where: { $0.action == action }) { return buttons[index] }
@@ -176,6 +185,9 @@ import LemmingsAppCore
         skillScroll.delaysContentTouches = false
         skillScroll.addSubview(skillCanvas)
         addSubview(skillScroll)
+        #if os(tvOS)
+        addSubview(controlLight)
+        #endif
         skillCanvas.drawContent = { [weak self] context in
             guard let self, let skills = self.layout?.portrait?.skills else { return }
             context.translateBy(x: -skills.minX, y: -skills.minY)
@@ -317,6 +329,9 @@ import LemmingsAppCore
         if !presentationChanged { self.snapshot = snapshot; return }
         let layoutChanged = self.layout != layout
         self.layout = layout
+        #if os(tvOS)
+        if layoutChanged { litAction = nil }
+        #endif
         let identityFrame = MobileHUDRenderer.statusFrames(layout: layout, hasPlayer: playerName != nil && replayLevel == nil,
             displayBounds: MobileSystemRegions.isFoldable(in: self) ? bounds : nil).player
         playerIdentity.frame = identityFrame ?? .zero
@@ -373,7 +388,7 @@ import LemmingsAppCore
 
         let previousActions = items.map(\.action)
         items = MobileHUDRenderer.targets(layout: layout, snapshot: snapshot, selectedSkill: selectedSkill,
-                                          paused: paused, speed: speed, endRunArmed: endRunArmed)
+                                          paused: paused, speed: speed, endRunArmed: endRunArmed, readOnly: readOnly)
         let actions = items.map(\.action)
         var restoreSpeedFocus = false
         if previousActions != actions {
@@ -397,6 +412,7 @@ import LemmingsAppCore
                 button.frame = inputFrame
             }
             button.accessibilityLabel = GamePresentationText.display(item.accessibilityLabel)
+            if item.action == .hints { button.accessibilityIdentifier = "game.hints" }
             if item.action == .speedPicker { button.accessibilityValue = "\(Int(speed))×" }
             if item.action == .speed { button.accessibilityHint = speed > 1 ? L10n.text("Return to normal speed") : L10n.text("Fast-forward") }
             button.accessibilityTraits = item.action == .skill(selectedSkill) || item.action == .speedTier(speed)
@@ -456,16 +472,44 @@ import LemmingsAppCore
 
     /// Controller activation uses the visible button bounds, including scrolled skills.
     func pointerAction(at point: CGPoint) -> MobileHUDAction? {
-        guard bounds.contains(point), isUserInteractionEnabled else { return nil }
+        pointerTarget(at: point)?.item.action
+    }
+
+    private func pointerTarget(at point: CGPoint) -> (item: Item, button: MobileHUDButton)? {
+        guard bounds.contains(point), isUserInteractionEnabled, !isHidden else { return nil }
         for (button, item) in zip(buttons, items) where button.isEnabled && !button.isHidden {
             let local = button.convert(point, from: self)
             if button.bounds.contains(local) {
                 if button.superview === skillCanvas && !skillScroll.frame.contains(point) { continue }
-                return item.action
+                return (item, button)
             }
         }
         return nil
     }
+
+    #if os(tvOS)
+    /// The pointer uses the same enabled target for light and activation.
+    func updateTVControlLight(at point: CGPoint?, reduceMotion: Bool, reduceFlashes: Bool) -> Bool {
+        guard let point, let (item, button) = pointerTarget(at: point) else {
+            controlLight.isHidden = true
+            return false
+        }
+        let input = button.convert(button.bounds, to: self)
+        let dx = input.minX - item.inputFrame.minX, dy = input.minY - item.inputFrame.minY
+        let artwork = item.frame.offsetBy(dx: dx, dy: dy)
+        let viewport = button.superview === skillCanvas ? skillScroll.frame : bounds
+        let visible = artwork.intersection(input).intersection(viewport)
+        controlLight.isHidden = visible.isEmpty
+        if !visible.isEmpty {
+            if item.action != litAction || visible != controlLight.frame {
+                litAction = item.action
+                controlLight.updateContour(renderer()?.controlContour(for: item), in: visible.offsetBy(dx: -dx, dy: -dy))
+            }
+            controlLight.show(in: visible, aim: point, reduceMotion: reduceMotion, reduceFlashes: reduceFlashes)
+        }
+        return true
+    }
+    #endif
 
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
@@ -636,6 +680,7 @@ import LemmingsAppCore
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = UIColor.black.withAlphaComponent(0.92)
+        contentMode = .redraw
         layer.borderWidth = 2
         layer.borderColor = UIColor(red: 0.25, green: 0.9, blue: 0.35, alpha: 1).cgColor
         isHidden = true
@@ -644,6 +689,15 @@ import LemmingsAppCore
     }
 
     required init?(coder: NSCoder) { nil }
+
+    #if os(tvOS)
+    override func draw(_ rect: CGRect) {
+        guard let context = UIGraphicsGetCurrentContext() else { return }
+        for button in buttons {
+            GameStoneArt.draw(in: context, frame: button.frame, selected: false, pixel: 1)
+        }
+    }
+    #endif
 
     func present(frames: [MobilePixelFrame], frame: CGRect) {
         guard frames.count == 8 else { return }
@@ -680,6 +734,7 @@ import LemmingsAppCore
         accessibilityLabel = L10n.text("Choose Lemmings 3 tool direction")
         accessibilityViewIsModal = true
         isHidden = false
+        setNeedsDisplay()
         setNeedsFocusUpdate()
         updateFocusIfNeeded()
         UIAccessibility.post(notification: .screenChanged, argument: buttons.first)

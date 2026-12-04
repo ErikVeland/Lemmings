@@ -73,7 +73,8 @@ public enum MusicTitleCard {
                width: size.width, height: size.height)
     }
 
-    public static func draw(_ layout: Layout, elapsed: TimeInterval, typography: GameMenuTypography?, in context: CGContext) {
+    public static func draw(_ layout: Layout, elapsed: TimeInterval, typography: GameMenuTypography?,
+                            television: Bool = false, in context: CGContext) {
         guard !layout.pages.isEmpty else { return }
         let bounds = CGRect(origin: .zero, size: layout.size)
         GameDisplayArt.draw(in: context, frame: bounds)
@@ -82,6 +83,7 @@ public enum MusicTitleCard {
         context.setShouldAntialias(false)
         context.setFillColor(CGColor(gray: 0, alpha: 1))
         context.fill(GameStoneArt.well(bounds, pixel: 1))
+        if television { GameDisplayArt.drawTVRecess(in: context, frame: bounds) }
         context.setFillColor(CGColor(srgbRed: 0.6755, green: 0.8639, blue: 0.2804, alpha: 1))
         context.fill(CGRect(x: 12, y: 14, width: 3, height: layout.size.height - 28))
         for line in layout.pages[layout.pageIndex(at: elapsed)].lines {

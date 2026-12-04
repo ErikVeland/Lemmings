@@ -337,6 +337,8 @@ public enum LevelSequenceSource: Codable, Equatable, Sendable {
 
 /// A fixed run order. Later playlist edits do not change this snapshot.
 public struct LevelSequenceRun: Codable, Equatable, Sendable, Identifiable {
+    public static let journeyBreakPoolID = "journey-break-v1"
+
     public let id: UUID
     public let source: LevelSequenceSource
     public let pool: LevelPool
@@ -345,6 +347,7 @@ public struct LevelSequenceRun: Codable, Equatable, Sendable, Identifiable {
     public let seed: UInt64?
     public let algorithm: LevelShuffleAlgorithm?
     public let createdAt: Date
+    public let journeyBreakOriginID: UUID?
 
     public var currentEntry: LevelPlaylistEntry { entries[currentIndex] }
     public var isAtEnd: Bool { currentIndex == entries.count - 1 }
@@ -357,7 +360,8 @@ public struct LevelSequenceRun: Codable, Equatable, Sendable, Identifiable {
         currentIndex: Int = 0,
         seed: UInt64? = nil,
         algorithm: LevelShuffleAlgorithm? = nil,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        journeyBreakOriginID: UUID? = nil
     ) throws {
         guard !entries.isEmpty else { throw LevelPlaylistError.emptyPool }
         guard entries.count <= LevelPlaylist.maximumEntries else {
@@ -382,7 +386,7 @@ public struct LevelSequenceRun: Codable, Equatable, Sendable, Identifiable {
         case .easyPuzzles:
             let supported = entries.allSatisfy { entry in
                 let identity = entry.identity
-                if pool.id == "journey-break-v1" {
+                if pool.id == Self.journeyBreakPoolID {
                     return identity.engine == .neolemmix || (identity.engine == .classic && identity.packID.hasPrefix("fan:"))
                 }
                 return identity.engine == .classic
@@ -393,6 +397,12 @@ public struct LevelSequenceRun: Codable, Equatable, Sendable, Identifiable {
         case .playlist:
             break
         }
+        if let journeyBreakOriginID {
+            guard source == .easyPuzzles, pool.id == Self.journeyBreakPoolID,
+                  entries.count == 1, journeyBreakOriginID != id else {
+                throw LevelPlaylistError.invalidSequence
+            }
+        }
         self.id = id
         self.source = source
         self.pool = pool
@@ -401,6 +411,7 @@ public struct LevelSequenceRun: Codable, Equatable, Sendable, Identifiable {
         self.seed = seed
         self.algorithm = algorithm
         self.createdAt = createdAt
+        self.journeyBreakOriginID = journeyBreakOriginID
     }
 
     /// Remove competitive puzzles from saved solo queues without changing their owner or records.
@@ -411,11 +422,12 @@ public struct LevelSequenceRun: Codable, Equatable, Sendable, Identifiable {
         let preceding = entries.prefix(currentIndex).filter { LearningJourney.isSinglePlayer($0) }.count
         guard preceding < solo.count else { return nil }
         return try Self(id: id, source: source, pool: pool, entries: solo,
-            currentIndex: min(preceding, solo.count - 1), seed: seed, algorithm: algorithm, createdAt: createdAt)
+            currentIndex: min(preceding, solo.count - 1), seed: seed, algorithm: algorithm, createdAt: createdAt,
+            journeyBreakOriginID: journeyBreakOriginID)
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, source, pool, entries, currentIndex, seed, algorithm, createdAt
+        case id, source, pool, entries, currentIndex, seed, algorithm, createdAt, journeyBreakOriginID
     }
 
     public init(from decoder: Decoder) throws {
@@ -428,7 +440,8 @@ public struct LevelSequenceRun: Codable, Equatable, Sendable, Identifiable {
             currentIndex: values.decode(Int.self, forKey: .currentIndex),
             seed: values.decodeIfPresent(UInt64.self, forKey: .seed),
             algorithm: values.decodeIfPresent(LevelShuffleAlgorithm.self, forKey: .algorithm),
-            createdAt: values.decode(Date.self, forKey: .createdAt))
+            createdAt: values.decode(Date.self, forKey: .createdAt),
+            journeyBreakOriginID: values.decodeIfPresent(UUID.self, forKey: .journeyBreakOriginID))
     }
 
     /// Takes a snapshot of a playlist, with optional deterministic shuffling.

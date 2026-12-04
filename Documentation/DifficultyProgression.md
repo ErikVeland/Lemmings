@@ -262,22 +262,29 @@ No new human calibration is claimed by this plan.
 
 ## Easy puzzles
 
-Short games offers Easy puzzles. Pause or finish an unsuccessful Journey attempt
-and select Take a break to open the same pool. The saved Journey keeps its queue
-and compatible checkpoint. Another puzzle sets the current easy puzzle aside for
-the selected solo player or Hot Seat session. Done for tonight ends the break.
-A break ends after three wins or when its queue runs out.
+In the Journey, **Take a break** opens one easier level from an installed
+Classic fan pack or supported NeoLemmix pack. It looks near half the current
+lesson's estimated difficulty, then checks other easier levels. The search
+skips levels the player or Hot Seat group has started, cleared or set aside.
+If no fresh level is available, the current lesson stays open.
 
-The initial pool contains 38 Classic puzzles across 15 packs, including 19 fan
-levels. The selector favours familiar skills, varies packs and limits increases
-in estimated difficulty. It excludes recorded wins and puzzles set aside by the
-selected session. A break win counts in the original pack and in the Journey if
-it contains the same puzzle. The winning replay evidence still needs first-time
-human playtesting for discovery difficulty.
+After a win, **Resume journey** returns to the saved lesson and its compatible
+checkpoint. A failed break offers **Retry** and **Back to journey**. The break
+keeps the Journey's queue and Hot Seat turn. Wins count towards source progress
+and any matching Journey lesson.
 
-Regenerate the exact-source pool with
+**Easy puzzles** in Short games draws from a fixed pool of 38 Classic levels.
+It offers up to six levels and ends after three wins or when the queue runs out.
+**Another puzzle** sets the current puzzle aside. **Done for tonight** ends the
+run.
+
+The Classic break catalogue uses checked winning replays. NeoLemmix estimates
+use the available level metadata. First-time human playtesting still needs to
+check discovery difficulty.
+
+Regenerate both catalogues with
 `python3 Tools/DifficultyDiagnostics/easy_puzzles.py`. The `--check` option
-compares the bundled manifest with the replay evidence.
+compares the bundled manifests with the replay evidence.
 
 ## Components and evidence
 

@@ -18,6 +18,13 @@ public struct Lemmings2RailMachine: Sendable {
     public var captureX: Int { x + (kind == .cannon ? 8 : 24) }
     public var displacement: Int { x - originX }
 
+    /// Move special sprites with the machine. The rail tiles stay in place.
+    public func artworkPlacement(special: Bool, frameCount: Int) -> (offsetX: Int, frame: Int) {
+        let count = max(1, frameCount)
+        let remainder = (special ? frame : displacement) % count
+        return (special ? displacement : 0, remainder < 0 ? remainder + count : remainder)
+    }
+
     public init(id: Int, kind: Kind, x: Int, y: Int, minimumX: Int, maximumX: Int,
                 leftControls: [Lemmings2Runtime.Rect], rightControls: [Lemmings2Runtime.Rect],
                 triggers: [Lemmings2Runtime.Rect], frameCount: Int) {

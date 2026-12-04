@@ -16,6 +16,7 @@ public struct GameListGrid {
                 maximumColumns: Int = 3, minimumColumnWidth: CGFloat = 260,
                 gap: CGFloat = 12, rowGap: CGFloat = 8, minimumHeight: CGFloat = 52,
                 captionInset: CGFloat = 48, rowHeadings: [String: String] = [:],
+                sectionGap: CGFloat = 12, headingGap: CGFloat = 8,
                 groupStarts: Set<String> = [], alignColumns: Bool = false,
                 font: ClassicMacUserInterface.Font? = nil) {
         var targets: [GameFrontEnd.Target] = [], headings: [(String, CGRect)] = [], rows: [Row] = []
@@ -42,12 +43,12 @@ public struct GameListGrid {
             let columns = min(tracks, sectionEnd - sectionStart)
             maximumUsedColumns = max(maximumUsedColumns, columns)
             if let title = rowHeadings[actions[sectionStart].id] {
-                y += 12
+                y += sectionGap
                 let height = GameTextLayout.height(title, width: width, font: font)
                 headings.append((title, CGRect(x: 0, y: y, width: width, height: height)))
-                y += height + 8
+                y += height + headingGap
             } else if sectionIndex > 0 {
-                y += 12
+                y += sectionGap
             }
             var start = sectionStart
             while start < sectionEnd {

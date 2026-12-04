@@ -45,7 +45,7 @@ public enum TVMenuArt {
 
     public static func draw(_ page: GameFrontEnd.Page, focused: String? = nil,
                             preview: CGImage? = nil, typography: GameMenuTypography? = nil,
-                            portraits: GamePortraitArt? = nil, textScale: CGFloat = 1,
+                            portraits: GamePortraitArt? = nil, textScale: CGFloat = 1, reduceFlashes: Bool = false,
                             in context: CGContext) {
         let layout = layout(page)
         context.saveGState()
@@ -64,10 +64,12 @@ public enum TVMenuArt {
             GameSemanticText.draw(page.subtitleRuns, in: layout.subtitle, typography: typography, context: context)
         } else { text(page.subtitle, box: layout.subtitle, typography: typography, context: context) }
         if page.preview {
-            GameDisplayArt.draw(in: context, frame: layout.preview, pixel: 2)
+            GameDisplayArt.draw(in: context, frame: layout.preview, pixel: 2, television: true)
             if let preview { fitted(preview, in: layout.preview.insetBy(dx: 10, dy: 10), context: context) }
             if let action = page.previewAction, action.enabled, let typography {
-                LevelCoverArt.drawAction(action.title, in: layout.preview.insetBy(dx: 6, dy: 6), typography: typography, context: context)
+                LevelCoverArt.drawAction(action.title, in: layout.preview.insetBy(dx: 6, dy: 6), typography: typography,
+                                         focused: focused == "preview", television: true,
+                                         reduceFlashes: reduceFlashes, context: context)
             }
             if focused == "preview" { GameDisplayArt.outline(in: context, frame: layout.preview, color: CGColor(gray: 1, alpha: 1), pixel: 2) }
         }
@@ -76,15 +78,12 @@ public enum TVMenuArt {
         }
         for target in layout.targets {
             let action = target.action
-            GameStoneArt.draw(in: context, frame: target.frame, selected: action.selected, pixel: 1)
+            GameStoneArt.draw(in: context, frame: target.frame, selected: action.selected, pixel: 1,
+                              focused: focused == action.id && action.enabled, television: true, reduceFlashes: reduceFlashes)
             if action.primary && action.enabled {
                 context.setStrokeColor(CGColor(srgbRed: 0.55, green: 0.85, blue: 0.25, alpha: 1))
                 context.setLineWidth(2); context.stroke(target.frame.insetBy(dx: 1, dy: 1))
                 text(">", box: CGRect(x: target.frame.maxX - 28, y: target.frame.midY - 11, width: 20, height: 22), green: true, typography: typography, context: context)
-            }
-            if focused == action.id && action.enabled {
-                context.setStrokeColor(CGColor(gray: 1, alpha: 1)); context.setLineWidth(2)
-                context.stroke(target.frame.insetBy(dx: -3, dy: -3))
             }
             if action.selected {
                 context.setFillColor(CGColor(srgbRed: 0.55, green: 0.85, blue: 0.25, alpha: 1))
@@ -94,9 +93,9 @@ public enum TVMenuArt {
             let inset: CGFloat = action.portrait == nil ? 32 : 52
             let box = CGRect(x: target.frame.minX + inset, y: target.frame.minY + 5,
                 width: target.frame.width - inset - 32, height: target.frame.height - 10)
-            if action.icon == .favourite {
+            if action.icon == .favourite || action.icon == .spotlight {
                 context.saveGState(); context.setAlpha(action.enabled ? 1 : 0.45)
-                GameStarArt.draw(in: target.frame, earned: action.selected, context: context)
+                GameStarArt.draw(in: target.frame, earned: action.icon == .spotlight || action.selected, context: context)
                 context.restoreGState()
             } else if let game = action.gameLogo, let image = typography?.homeLogos.image(game) {
                 context.saveGState(); context.setAlpha(action.enabled ? 1 : 0.45)

@@ -44,9 +44,14 @@ import UIKit
     }
     override func draw(_ rect: CGRect) {
         guard let level, let context = UIGraphicsGetCurrentContext() else { return }
+        #if os(tvOS)
+        let television = true
+        #else
+        let television = false
+        #endif
         context.scaleBy(x: artworkScale, y: artworkScale)
         MobileReplayTitleArt.draw(level: level, in: CGRect(x: 0, y: 0, width: bounds.width / artworkScale,
-            height: bounds.height / artworkScale), typography: MobileGameArt.typography, context: context)
+            height: bounds.height / artworkScale), typography: MobileGameArt.typography, television: television, context: context)
     }
 }
 #endif
