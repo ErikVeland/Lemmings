@@ -1533,13 +1533,20 @@ also Classic-only across platforms.
 
 ### Easy puzzles and Journey breaks
 
-Mac, iPhone, iPad, Duo and Apple TV use the same Classic pool and level identities.
-Start from Short games or take a break from the Journey pause or failure screen.
-Both queues retain independent local checkpoints. Wins enter shared source
-progress and follow the usual sync path. Break queues and set-aside choices are
-local to the device. Native L2 and L3 Journey actions on Mac share the break
-entry point for legacy queues. The Easy puzzles pool uses Classic mechanics
-and needs separate source evidence for L2, L3 and NeoLemmix puzzles.
+Mac, iPhone, iPad, Duo and Apple TV use the same selection rules and source
+identities. Short games offers its fixed Classic pool. **Take a break** on a
+Journey pause or failure screen opens one easier level from an installed Classic
+fan pack or supported NeoLemmix pack. It targets half the lesson's difficulty
+score and excludes previously played levels with saved history. **Resume
+journey** on a win opens the saved lesson. A compatible checkpoint restores the
+same attempt and player. A failed break also offers **Back to journey**.
+
+The break has its own local checkpoint. It keeps the Journey's queue, session
+and turn. Wins enter shared source progress and follow the usual sync path.
+The break and set-aside choices stay on the device. On Mac, legacy native L2
+and L3 Journey queues use the same break action and a metadata estimate when
+there is no saved score. The mobile Journey source library supports Classic
+and NeoLemmix. Physical device acceptance remains pending.
 
 ### Progress and Leaderboards — 26 October 2026
 

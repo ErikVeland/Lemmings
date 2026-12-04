@@ -33,7 +33,7 @@ public struct GameFrontEnd {
         public init(_ text: String, _ palette: GameMenuTypography.Palette) { self.text = text; self.palette = palette }
     }
     public struct Action: Equatable, Sendable {
-        public enum Icon: Equatable, Sendable { case favourite, coffee(earned: Bool), postcard }
+        public enum Icon: Equatable, Sendable { case favourite, spotlight, coffee(earned: Bool), postcard }
         public enum Group: Int, CaseIterable, Sendable { case level, playback, inspection, preferences }
         /// Related tools share a section across pause and replay pages.
         public var group: Group = .level
@@ -599,7 +599,14 @@ public struct GameFrontEnd {
         let heading = CGRect(x: x + inset, y: 24, width: inner, height: max(32, headingHeight))
         let subtitle = CGRect(x: x + inset, y: heading.maxY + 4, width: inner,
                               height: GameTextLayout.height(page.subtitle, width: inner))
-        let footerGrid = GameFooterGrid(actions: page.orderedFooter, columns: width >= 600 ? 3 : 2, spanSingleAction: true)
+        let defaultColumns = width >= 600 ? 3 : 2
+        let footerColumns = page.footerColumns.map { preferred in
+            let minimumWidth = page.footer.map { action in
+                GameTextLayout.width(of: action.visibleTitle) + (action.primary ? 48 : 24)
+            }.max() ?? 44
+            return min(preferred, max(1, Int((inner + gap) / (minimumWidth + gap))))
+        } ?? defaultColumns
+        let footerGrid = GameFooterGrid(actions: page.orderedFooter, columns: footerColumns, spanSingleAction: true)
         let columns = footerGrid.columns
         let cell = (inner - CGFloat(columns - 1) * gap) / CGFloat(columns)
         let footerHeight = max(44, page.footer.map { GameTextLayout.height($0.visibleTitle, width: cell - 48) + 8 }.max() ?? 44)
@@ -801,10 +808,10 @@ public struct GameFrontEnd {
                 drawCoffeeMug(in: target.frame, earned: earned, context: context)
                 continue
             }
-            if action.icon == .favourite {
+            if action.icon == .favourite || action.icon == .spotlight {
                 context.saveGState()
                 context.setAlpha(action.enabled ? 1 : 0.45)
-                GameStarArt.draw(in: target.frame, earned: action.selected, context: context)
+                GameStarArt.draw(in: target.frame, earned: action.icon == .spotlight || action.selected, context: context)
                 context.restoreGState()
                 continue
             }

@@ -17,7 +17,10 @@ struct MobileLearningTests {
         var state = MobileLearningState()
         try state.start([journey], name: "Journey", poolID: LearningJourney.version)
         let saved = state.run
-        try state.startEasyPuzzles([first, skipped, neo], journeyBreak: true)
+        try state.startEasyPuzzles([first], journeyBreak: true)
+        state.run = try LevelSequenceRun(source: .easyPuzzles,
+            pool: .init(id: LevelSequenceRun.journeyBreakPoolID, summary: "Easy puzzles"),
+            entries: [first, skipped, neo])
         let advanced = state.advance(excluding: [skipped.identity])
         #expect(advanced)
         var reopened = try JSONDecoder().decode(MobileLearningState.self, from: JSONEncoder().encode(state))

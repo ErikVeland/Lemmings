@@ -1148,7 +1148,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             let routes = homeContinuations()
             canvas.page = MobileHomeArt.playPage(journey: routes.journey, resume: routes.resume,
                 families: gameFamilyActions(), collectionsAvailable: catalogue != nil, subtitle: subtitle,
-                television: television)
+                television: television, showsCreatorSpotlight: !CreatorSpotlight.published().isEmpty)
             canvas.preview = nil
         case .support:
             if MobileResourceAccess.isStore && previousRoute != .about {
@@ -2556,6 +2556,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             // Playlist and shuffle results do not advance campaign or pack progress.
             let inLearning = library is MobileJourneyLibrary
             let inRun = activeRun != nil || inLearning
+            let learningRun = inLearning ? learning.run : nil
             let next = MobileGameViewController(summary: content.summary, session: content.session,
                                                checkpointStore: checkpointStore, restoredCheckpoint: checkpoint,
                                                turn: currentTurn(), settingsProfileID: checkpoint?.owner ?? settingsProfileID)
@@ -2575,24 +2576,25 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             } : nil
             next.musicContext = MobileMusicContext(scorePosition: fullPosition, titles: journeyMusic ? (fullJourney?.lessons.map { $0.entry.levelNameSnapshot } ?? sourceTitles) : sourceTitles,
                 isFan: content.session.levelIdentifier.hasPrefix("fan/"), isLearningJourney: journeyMusic)
-            let isEasy = inLearning && learning.run?.source == .easyPuzzles
+            let isEasy = learningRun?.source == .easyPuzzles
+            let isJourneyBreak = learningRun.map(EasyPuzzleCatalogue.isJourneyBreak) ?? false
             next.canDefer = inLearning && !isEasy
-            var preparedBreak: [LevelPlaylistEntry]?
-            if inLearning, let run = learning.run, run.source == .playlist(LearningJourney.playlistID) {
+            var preparedBreak: LevelPlaylistEntry?
+            if let run = learningRun, run.source == .playlist(LearningJourney.playlistID) {
                 next.onJourneyBreak = { [weak self, weak next] in
                     guard let self, let next else { return }
-                    self.prepareJourneyBreak(from: next, runID: run.id) { [weak next] entries in
-                        preparedBreak = entries
+                    self.prepareJourneyBreak(from: next, runID: run.id) { [weak next] entry in
+                        preparedBreak = entry
                         next?.leaveForJourneyBreak()
                     }
                 }
             }
             next.isEasyPuzzle = isEasy
-            if isEasy {
+            next.isJourneyBreak = isJourneyBreak
+            if isEasy && !isJourneyBreak {
                 next.canContinueEasyPuzzles = { [weak self] in
                     guard let self, let run = learning.run else { return false }
-                    return EasyPuzzleCatalogue.canContinue(run, wins: learning.progress.completed,
-                        excluding: easyPuzzleExclusions(for: run))
+                    return EasyPuzzleCatalogue.canContinue(run, wins: learning.progress.completed)
                 }
             }
             next.soloOwnerID = profiles.activeID
@@ -2791,7 +2793,16 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 guard let self, let next, self.game === next else { return }
                 MobileMusic.shared.retireAttempt(next.runID)
                 switch action {
-                case .library, .menu, .easyPuzzles, .doneEasyPuzzles:
+                case .library, .menu, .easyPuzzles, .doneEasyPuzzles, .returnFromJourneyBreak:
+                    if isJourneyBreak, let learningRun,
+                       action == .returnFromJourneyBreak || action == .doneEasyPuzzles {
+                        do { try self.finishJourneyBreak(runID: learningRun.id) }
+                        catch {
+                            next.resetTransition()
+                            next.showRecoveryOverlay(title: error.localizedDescription) { [weak next] in next?.onExit?(action) }
+                            return
+                        }
+                    }
                     #if os(iOS)
                     self.loadingIntro.stop()
                     #endif
@@ -2800,12 +2811,19 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                     self.game?.willMove(toParent: nil); self.game?.view.removeFromSuperview(); self.game?.removeFromParent()
                     self.game = nil
                     if action == .menu { self.navigate(.home) }
-                    if action == .doneEasyPuzzles {
-                        do { try self.finishEasyPuzzles() }
-                        catch { self.notice = error.localizedDescription }
+                    if action == .returnFromJourneyBreak {
+                        if self.learning.run != nil { self.resumeLearningJourney(journeyOnly: false) }
+                        else { self.navigate(.journey) }
                     }
-                    if action == .easyPuzzles, let entries = preparedBreak {
-                        do { try self.startJourneyBreak(entries) }
+                    if action == .doneEasyPuzzles {
+                        if isJourneyBreak { self.navigate(.home) }
+                        else {
+                            do { try self.finishEasyPuzzles() }
+                            catch { self.notice = error.localizedDescription }
+                        }
+                    }
+                    if action == .easyPuzzles, let entry = preparedBreak, let learningRun {
+                        do { try self.startJourneyBreak(entry, from: learningRun) }
                         catch { self.notice = error.localizedDescription }
                         preparedBreak = nil
                     }
@@ -2830,6 +2848,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                         } else { next.onExit?(.doneEasyPuzzles) }
                     } catch { next.showPreparationError(error.localizedDescription) }
                 case .next:
+                    if isJourneyBreak {
+                        next.onExit?(.returnFromJourneyBreak)
+                        return
+                    }
                     if let fan = library as? SequelFanMobileLibrary, !inRun {
                         if let following = fan.nextLevel(after: index) { self.startLevel(following, checkpoint: nil) }
                         else { next.onExit?(.library) }

@@ -5470,15 +5470,16 @@ let achievementProgressKey = "ClassicAchievementProgress"
           journey.id == runID, journey.currentEntry.identity == level else { return }
     guard let sourceWindow = nativeL2Window?.window ?? nativeL3Window?.window ?? window,
           let sourcePage = GameScreen.shared.controllerPage(in: sourceWindow) else { return }
+    let sourceAttempt = nativeL2Window?.currentAttemptID ?? nativeL3Window?.currentAttemptID ?? arcadeRunID
     let seat = ArcadeStore.shared.hotSeatID
     let fanArchives = levelBrowserFanPacks
     let fan = EasyPuzzleCatalogue.journeyBreakPuzzles.filter { fanArchives[$0.entry.identity.packID] != nil }
-    let excluded = journeyBreakExclusions(for: fan.map(\.entry), current: level, store: store)
     let neo = levelBrowserRoutes.compactMap { identity, route -> (LevelPlaylistEntry, URL, URL)? in
       guard case let .neolemmix(source, _, _, _, _, styles?) = route,
             let entry = try? playlistEntry(for: identity) else { return nil }
       return (entry, source.url, styles)
     }
+    let excluded = journeyBreakExclusions(for: fan.map(\.entry) + neo.map { $0.0 }, current: level, store: store)
     let current = journey.currentEntry
     let lessonBook = LearningJourneyLibrary.journey
     let fallback = (nativeL2Window?.journeyBreakMetadata ?? nativeL3Window?.journeyBreakMetadata)
@@ -5487,56 +5488,70 @@ let achievementProgressKey = "ClassicAchievementProgress"
     cancelPlaylistFanLoading()
     let loading = GameScreen.shared.beginLoading(owner: sourceWindow)
     playlistFanLoadTask = Task { [weak self] in
-      let worker = Task.detached(priority: .utility) {
+      let worker = Task.detached(priority: .userInitiated) {
+        () -> (entry: LevelPlaylistEntry, discovery: LevelBrowserFanDiscovery?)? in
         let key = DifficultyCacheKey(identity: current.identity, levelRevision: current.sourceRevision)
         let score = EasyPuzzleCatalogue.journeyBreakScore(for: current, in: lessonBook)
           ?? fallback.map { DifficultyScorer.analyse(key: key, metadata: $0).overallScore }
-        guard let score else { return [LevelPlaylistEntry]() }
+        guard let score else { return nil }
         let puzzles = fan + neo.compactMap { EasyPuzzleCatalogue.neoLemmixPuzzle(entry: $0.0, file: $0.1) }
         let sources = Dictionary(uniqueKeysWithValues: neo.map { ($0.0.identity, ($0.1, $0.2)) })
         let ranked = EasyPuzzleCatalogue.journeyBreakQueue(from: puzzles, currentScore: score,
           excluding: excluded, seed: seed, limit: puzzles.count)
-        var revisions: [String: String] = [:]
-        return Array(ranked.lazy.filter { entry in
-          guard !Task.isCancelled else { return false }
+        var checkedPacks: Set<String> = []
+        var discoveries: [String: LevelBrowserFanDiscovery] = [:]
+        for entry in ranked {
+          guard !Task.isCancelled else { return nil }
           if let (file, styles) = sources[entry.identity] {
-            return EasyPuzzleCatalogue.canOpenNeoLemmixPuzzle(file: file, styles: styles)
+            if EasyPuzzleCatalogue.canOpenNeoLemmixPuzzle(file: file, styles: styles) { return (entry, nil) }
+            continue
           }
           let pack = entry.identity.packID
-          if let known = revisions[pack] { return known == entry.sourceRevision }
-          let revision = fanArchives[pack].flatMap { FanLevelLibrary.archiveFingerprint($0) } ?? ""
-          revisions[pack] = revision
-          return revision == entry.sourceRevision
-        }.prefix(16))
+          if checkedPacks.insert(pack).inserted,
+             let url = fanArchives[pack], let fingerprint = FanLevelLibrary.archiveFingerprint(url),
+             fingerprint == entry.sourceRevision, let entries = try? FanLevelLibrary.validatedPlayableEntries(in: url),
+             FanLevelLibrary.archiveFingerprint(url) == fingerprint {
+            discoveries[pack] = .init(fingerprint: fingerprint, entries: entries)
+          }
+          if let discovery = discoveries[pack], discovery.fingerprint == entry.sourceRevision,
+             discovery.entries.contains(where: { "\($0.file)#\($0.section ?? -1)" == entry.identity.levelID }) {
+            return (entry, discovery)
+          }
+        }
+        return nil
       }
-      let shortlist = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
+      let candidate = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
       GameScreen.shared.endLoading(loading)
       guard let self, !Task.isCancelled else { return }
       self.playlistFanLoadTask = nil
       guard self.sequenceRunMatches(runID, identity: level),
+            (self.nativeL2Window?.currentAttemptID ?? self.nativeL3Window?.currentAttemptID ?? self.arcadeRunID) == sourceAttempt,
             GameScreen.shared.controllerPage(in: sourceWindow) === sourcePage else { return }
-      self.ensureFanPacksResolved(for: shortlist, title: EasyPuzzleCatalogue.title) { [weak self] failures in
-        guard let self, self.sequenceRunMatches(runID, identity: level),
-              GameScreen.shared.controllerPage(in: sourceWindow) === sourcePage else { return }
-        let latest = self.journeyBreakExclusions(for: shortlist, current: level, store: store)
-        let available = shortlist.filter { entry in
-          !latest.contains(entry.identity) && !failures.contains(entry.identity.packID)
-            && self.playlistResolution(for: entry).canStart
-        }
-        guard !available.isEmpty else {
-          GameScreen.shared.message(L10n.text("No new easy puzzles"), detail: L10n.text("Choose another game or resume your journey."))
-          return
-        }
-        do {
-          let run = try EasyPuzzleCatalogue.run(entries: available, journeyBreak: true)
-          try self.saveBeforeSessionChange()
-          try store.startRun(run, hotSeatID: seat)
-          self.prepareLibrary(preservingMusic: false, resumeMusic: false)
-          self.sequencePlaylistStore = store
-          self.startActiveSequence()
-        } catch {
-          GameScreen.shared.message(L10n.text("Easy puzzles unavailable"), detail: error.localizedDescription)
-        }
+      guard let candidate,
+            !self.journeyBreakExclusions(for: [candidate.entry], current: level, store: store)
+              .contains(candidate.entry.identity) else {
+        GameScreen.shared.message(L10n.text("No new easy puzzles"), detail: "")
+        return
+      }
+      if let discovery = candidate.discovery,
+         let pack = self.levelCatalogue.packs.first(where: { $0.id == candidate.entry.identity.packID }),
+         let url = fanArchives[pack.id], self.levelBrowserFanPacks[pack.id] == url {
+        FanLevelLibrary.Progress.setCount(discovery.entries.count, for: url)
+        _ = self.resolveBrowserPack(pack, discovery: discovery)
+      }
+      guard self.playlistResolution(for: candidate.entry).canStart else {
+        GameScreen.shared.message(L10n.text("No new easy puzzles"), detail: "")
+        return
+      }
+      do {
+        let run = try EasyPuzzleCatalogue.run(entries: [candidate.entry], journeyBreak: true, returningTo: runID)
+        try self.saveBeforeSessionChange()
+        try store.startRun(run, hotSeatID: seat)
+        self.prepareLibrary(preservingMusic: false, resumeMusic: false)
+        self.sequencePlaylistStore = store
+        self.startResolvedActiveSequence()
+      } catch {
+        GameScreen.shared.message(L10n.text("Easy puzzles unavailable"), detail: error.localizedDescription)
       }
     }
   }
@@ -5552,28 +5567,27 @@ let achievementProgressKey = "ClassicAchievementProgress"
       .union(store.learningProgress(hotSeatID: seat).completed)
   }
 
-  private func easyPuzzleExclusions(for run: LevelSequenceRun, store: LevelPlaylistStore) -> Set<LevelCatalogueIdentity> {
-    guard EasyPuzzleCatalogue.isJourneyBreak(run) else { return [] }
-    return journeyBreakExclusions(for: run.entries, current: run.currentEntry.identity, store: store)
-  }
-
   private func presentEasyPuzzlePause() {
-    let page = GamePauseMenu.page(title: sequencePlaylistStore?.activeRun?.currentEntry.levelNameSnapshot ?? "",
+    guard let run = sequencePlaylistStore?.activeRun else { return }
+    let swap: () -> Void = { [weak self] in self?.swapEasyPuzzle() }
+    let page = GamePauseMenu.page(title: run.currentEntry.levelNameSnapshot,
       resume: { [weak self] in self?.togglePause() },
       retry: { [weak self] in self?.retry() },
       hints: { [weak self] in self?.showLevelHints() },
-      sideAction: (L10n.text("Another puzzle"), { [weak self] in self?.swapEasyPuzzle() }),
+      sideAction: EasyPuzzleCatalogue.isJourneyBreak(run) ? nil
+        : (L10n.text("Another puzzle"), swap),
       leave: { [weak self] in self?.returnToBrowsing() })
     GameScreen.shared.present(page, owner: window)
   }
 
   private func swapEasyPuzzle() {
     guard let store = sequencePlaylistStore, let run = store.activeRun, run.source == .easyPuzzles,
-      run.currentEntry.identity == sequencePlayingIdentity, session?.didWin != true else { return }
+      !EasyPuzzleCatalogue.isJourneyBreak(run), run.currentEntry.identity == sequencePlayingIdentity,
+      session?.didWin != true else { return }
     do {
       try EasyPuzzleCatalogue.rememberSwap(run.currentEntry, profileID: ArcadeStore.shared.records.activeProfileID,
         sessionID: store.activeRunHotSeatID)
-      if try store.advanceActiveRun(excluding: easyPuzzleExclusions(for: run, store: store)) { startActiveSequence() }
+      if try store.advanceActiveRun() { startActiveSequence() }
       else { try finishEasyPuzzles(store) }
     } catch {
       GameScreen.shared.message(L10n.text("Run not saved"), detail: error.localizedDescription)
@@ -5585,6 +5599,27 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if let player, ArcadeStore.shared.turnPolicy == .everyLevel { _ = ArcadeStore.shared.passSessionTurn(after: player) }
     homeShowsPlay = false
     returnToLibrary()
+  }
+
+  private func finishJourneyBreak(_ run: LevelSequenceRun, in store: LevelPlaylistStore, won: Bool, resume: Bool) throws {
+    guard sequenceRunMatches(run.id, identity: run.currentEntry.identity) else {
+      throw LevelPlaylistStore.Failure.invalidDocument
+    }
+    if won {
+      try store.recordLearningWin(runID: run.id, level: run.currentEntry.identity)
+      try saveCloudLearning(store)
+    }
+    let origin = try store.finishJourneyBreak(runID: run.id)
+    if GameScreen.shared.contains(ArcadeWindow.shared.arcadeView) { ArcadeWindow.shared.close() }
+    if resume, origin != nil {
+      prepareLibrary(preservingMusic: false, resumeMusic: false)
+      sequencePlaylistStore = store
+      startActiveSequence()
+    } else {
+      homeShowsPlay = false
+      returnToLibrary()
+      if resume { presentLearningJourney() }
+    }
   }
 
   private func startShortGame(_ id: String) {
@@ -6694,17 +6729,19 @@ let achievementProgressKey = "ClassicAchievementProgress"
             run.id == runID,
             run.currentEntry.identity == identity else { return false }
       let learning = run.source == .playlist(LearningJourney.playlistID)
-      let excluded = easyPuzzleExclusions(for: run, store: store)
       if run.source == .easyPuzzles {
+        if EasyPuzzleCatalogue.isJourneyBreak(run) {
+          try finishJourneyBreak(run, in: store, won: true, resume: true)
+          return true
+        }
         try store.recordLearningWin(runID: runID, level: identity)
         try saveCloudLearning(store)
-        if !EasyPuzzleCatalogue.canContinue(run, wins: store.learningProgress(hotSeatID: store.activeRunHotSeatID).completed,
-          excluding: excluded) {
+        if !EasyPuzzleCatalogue.canContinue(run, wins: store.learningProgress(hotSeatID: store.activeRunHotSeatID).completed) {
           try finishEasyPuzzles(store)
           return true
         }
       }
-      let advanced = try (learning ? store.advanceLearningJourney(runID: runID, won: true) : store.advanceActiveRun(excluding: excluded))
+      let advanced = try (learning ? store.advanceLearningJourney(runID: runID, won: true) : store.advanceActiveRun())
       if learning { try saveCloudLearning(store) }
       if advanced, store.activeRun != nil {
         // Keep the completed level visible while the next level prepares.
@@ -8458,6 +8495,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
       playfield.overlayTitle = L10n.text("LEMMINGS")
       menuRecovery = try? recoveryStore.latest(profileID: ArcadeStore.shared.playingProfileID, hotSeatID: ArcadeStore.shared.hotSeatID)
       let homeItems = homeMenuItems()
+      if homeShowsPlay, !AppDistribution.isStore, !CreatorSpotlight.published().isEmpty {
+        playfield.onCreatorSpotlight = { [weak self] in self?.presentCreatorSpotlights() }
+      } else {
+        playfield.onCreatorSpotlight = nil
+      }
       playfield.overlayHomePlay = homeShowsPlay
       playfield.overlayHomeLeadingCount = homeItems.firstIndex { if case .browse = $0.action { return true }; return false } ?? homeItems.count
       playfield.overlayLines = homeItems.map(\.title)
@@ -10126,17 +10168,30 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func presentArcadeResult() {
     ArcadeWindow.shared.actionReplayContext = { [weak self] in self?.leaderboardReplayContext() }
     guard arcadeAutoPresent, let arcadeReport else { return }
-    if sequencePlayingIdentity != nil,
-       let run = sequencePlaylistStore?.activeRun {
+    if sequencePlayingIdentity != nil, let store = sequencePlaylistStore, let run = store.activeRun {
       let easy = run.source == .easyPuzzles
+      let journeyBreak = EasyPuzzleCatalogue.isJourneyBreak(run)
       let canContinueEasy = easy && EasyPuzzleCatalogue.canContinue(run,
-        wins: sequencePlaylistStore?.learningProgress(hotSeatID: ArcadeStore.shared.hotSeatID).completed ?? [])
+        wins: store.learningProgress(hotSeatID: ArcadeStore.shared.hotSeatID).completed)
       let title = easy && session?.didWin == true
-        ? (canContinueEasy ? L10n.text("Next puzzle") : L10n.text("Done for tonight"))
+        ? (journeyBreak ? L10n.text("Resume journey")
+          : canContinueEasy ? L10n.text("Next puzzle") : L10n.text("Done for tonight"))
         : session?.didWin == true
         ? (run.currentIndex + 1 < run.entries.count ? L10n.text("Next level") : L10n.text("Finish run"))
         : L10n.text("Retry level")
       let learning = learningResultActions(runID: run.id, level: run.currentEntry.identity)
+      let sideAction: (String, () -> Void)?
+      if journeyBreak {
+        sideAction = (L10n.text("Back to journey"), { [weak self] in
+          guard let self else { return }
+          do { try self.finishJourneyBreak(run, in: store, won: false, resume: true) }
+          catch { GameScreen.shared.message(L10n.text("Run unavailable"), detail: error.localizedDescription) }
+        })
+      } else if easy {
+        sideAction = (L10n.text("Another puzzle"), { [weak self] in self?.swapEasyPuzzle() })
+      } else {
+        sideAction = learning?.takeBreak.map { (L10n.text("Take a break"), $0) }
+      }
       ArcadeWindow.shared.showResult(
         arcadeReport,
         owner: window,
@@ -10148,20 +10203,23 @@ let achievementProgressKey = "ClassicAchievementProgress"
         background: playfield.levelImage,
         rewardVolume: effects.muted ? 0 : effects.volume,
         rewardVolumeProvider: { [weak self] in self?.effects.effectiveVolume ?? 0 },
-        continueHandlesHandover: true,
+        continueHandlesHandover: true, keepsTurn: journeyBreak,
         skip: learning?.skip,
         prepareSkip: learning?.prepareSkip,
         later: learning?.later, hints: learning?.hints,
-        sideAction: easy ? (L10n.text("Another puzzle"), { [weak self] in self?.swapEasyPuzzle() })
-          : learning?.takeBreak.map { (L10n.text("Take a break"), $0) },
-        menuTitle: easy && session?.didWin == true ? L10n.text("Done for tonight") : nil,
+        sideAction: sideAction,
+        menuTitle: easy && !journeyBreak && session?.didWin == true ? L10n.text("Done for tonight") : nil,
         menu: { [weak self] in
           guard let self else { return }
-          if easy, self.session?.didWin == true, let store = self.sequencePlaylistStore {
+          if easy, self.session?.didWin == true {
             do {
-              try store.recordLearningWin(runID: run.id, level: run.currentEntry.identity)
-              try self.saveCloudLearning(store)
-              try self.finishEasyPuzzles(store, passingTurnAfter: self.arcadeProfileID)
+              if journeyBreak {
+                try self.finishJourneyBreak(run, in: store, won: true, resume: false)
+              } else {
+                try store.recordLearningWin(runID: run.id, level: run.currentEntry.identity)
+                try self.saveCloudLearning(store)
+                try self.finishEasyPuzzles(store, passingTurnAfter: self.arcadeProfileID)
+              }
             } catch { GameScreen.shared.message(L10n.text("Run not saved"), detail: error.localizedDescription) }
           } else { self.returnToBrowsing() }
         })
@@ -10170,6 +10228,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if let round = weeklyPlaying {
       let canInvite = AppleWeeklyRescue.canInvite && GameCenterScores.shared.weeklyFriends(for: round) != nil
       let invite: (String, () -> Void)? = canInvite ? (L10n.text("Challenge a Friend"), {
+        ArcadeWindow.shared.close()
         _ = Task { await AppleWeeklyRescue.invite() }
       }) : nil
       ArcadeWindow.shared.showResult(arcadeReport, owner: window,
