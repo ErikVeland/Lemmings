@@ -90,10 +90,15 @@ public enum MobileHomeArt {
                     nextPlayerIndex: nextPlayerIndex, subtitle: subtitle)
     }
 
+    public static var creatorSpotlightAction: GameFrontEnd.Action {
+        .init("creatorSpotlights", L10n.text("Creator Spotlight"), icon: .spotlight)
+    }
+
     /// Play holds every way into a level: the Journey, other saved routes, the games and collections.
     public static func playPage(journey: GameFrontEnd.Action?, resume: [GameFrontEnd.Action] = [],
                                 families: [GameFrontEnd.Action], collectionsAvailable: Bool = true,
-                                subtitle: String = "", television: Bool = false) -> GameFrontEnd.Page {
+                                subtitle: String = "", television: Bool = false,
+                                showsCreatorSpotlight: Bool = false) -> GameFrontEnd.Page {
         let continuations = [journey].compactMap { $0 } + resume
         var rows = continuations + families
         for index in rows.indices {
@@ -108,6 +113,7 @@ public enum MobileHomeArt {
             subtitle: subtitle, rows: rows,
             footer: [.init("playBack", L10n.text("Back"), backNavigation: true),
                      .init("collections", L10n.text("Collections"), enabled: collectionsAvailable)])
+        if showsCreatorSpotlight { page.footer.append(creatorSpotlightAction) }
         page.gameLibrary = true
         return page
     }

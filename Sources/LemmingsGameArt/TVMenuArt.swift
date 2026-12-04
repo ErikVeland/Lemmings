@@ -93,9 +93,9 @@ public enum TVMenuArt {
             let inset: CGFloat = action.portrait == nil ? 32 : 52
             let box = CGRect(x: target.frame.minX + inset, y: target.frame.minY + 5,
                 width: target.frame.width - inset - 32, height: target.frame.height - 10)
-            if action.icon == .favourite {
+            if action.icon == .favourite || action.icon == .spotlight {
                 context.saveGState(); context.setAlpha(action.enabled ? 1 : 0.45)
-                GameStarArt.draw(in: target.frame, earned: action.selected, context: context)
+                GameStarArt.draw(in: target.frame, earned: action.icon == .spotlight || action.selected, context: context)
                 context.restoreGState()
             } else if let game = action.gameLogo, let image = typography?.homeLogos.image(game) {
                 context.saveGState(); context.setAlpha(action.enabled ? 1 : 0.45)

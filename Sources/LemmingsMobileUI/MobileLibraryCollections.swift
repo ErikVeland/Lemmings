@@ -39,7 +39,7 @@ extension MobileLibraryViewController {
     func creatorSpotlightsPage(subtitle: String) -> GameFrontEnd.Page {
         .init(title: L10n.text("Creator Spotlight"), subtitle: subtitle,
               rows: CreatorSpotlight.published().map { .init("spotlight.\($0.month)", $0.title, enabled: !loading) },
-              footer: [.init("collections", L10n.text("Back"))])
+              footer: [.init("creatorSpotlightsBack", L10n.text("Back"), backNavigation: true)])
     }
 
     func playlistsPage(subtitle: String) -> GameFrontEnd.Page {
@@ -146,6 +146,7 @@ extension MobileLibraryViewController {
         case "collections": navigate(.collections)
         case "creatorSpotlights":
             navigate(.creatorSpotlights)
+        case "creatorSpotlightsBack": navigate(previousRoute == .play ? .play : .collections)
         case _ where id.hasPrefix("spotlight."):
             guard route == .creatorSpotlights, !loading,
                   let month = Int(id.dropFirst("spotlight.".count)),
