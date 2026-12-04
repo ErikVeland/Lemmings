@@ -45,13 +45,14 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
         let next = try LevelSequenceRun(source: .playlist(playlistID),
             pool: LevelPool(id: poolID, summary: name), entries: entries.filter { LearningJourney.isSinglePlayer($0) })
         refreshJourneySession()
-        preserveCurrentRun()
+        preserveRun(run)
         run = next
     }
     public mutating func startEasyPuzzles(_ entries: [LevelPlaylistEntry], journeyBreak: Bool = false) throws {
-        let next = try EasyPuzzleCatalogue.run(entries: entries, journeyBreak: journeyBreak)
+        let originID = journeyBreak && run?.source == .playlist(LearningJourney.playlistID) ? run?.id : nil
+        let next = try EasyPuzzleCatalogue.run(entries: entries, journeyBreak: journeyBreak, returningTo: originID)
         refreshJourneySession()
-        preserveCurrentRun()
+        preserveRun(run)
         run = next
     }
 
@@ -60,19 +61,30 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
         guard let saved = savedRuns.first(where: { $0.source == .easyPuzzles && !EasyPuzzleCatalogue.isJourneyBreak($0) })
         else { return false }
         refreshJourneySession()
-        preserveCurrentRun()
+        preserveRun(run)
         savedRuns.removeAll { $0.id == saved.id }
         run = saved
         return true
     }
 
     public mutating func endEasyPuzzles() {
-        guard run?.source == .easyPuzzles else { return }
+        guard let breakRun = run, breakRun.source == .easyPuzzles else { return }
         run = nil
+        if let originID = breakRun.journeyBreakOriginID,
+           journeySession == nil || journeySession?.run != nil,
+           journeySession?.run?.id != originID,
+           let index = savedRuns.firstIndex(where: {
+               $0.id == originID && $0.source == .playlist(LearningJourney.playlistID)
+           }) {
+            run = savedRuns.remove(at: index)
+            preserveRun(journeySession?.run)
+            refreshJourneySession()
+            return
+        }
         resumeJourney()
     }
 
-    private mutating func preserveCurrentRun() {
+    private mutating func preserveRun(_ run: LevelSequenceRun?) {
         guard let run else { return }
         savedRuns.removeAll { $0.id == run.id }
         savedRuns.insert(run, at: 0)
@@ -83,7 +95,7 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
             $0.source == .playlist(LearningJourney.playlistID)
         }
         guard let saved, saved.id != run?.id else { return }
-        preserveCurrentRun()
+        preserveRun(run)
         savedRuns.removeAll { $0.id == saved.id }
         run = saved
     }
@@ -91,7 +103,8 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
         guard let current = run else { return }
         run = try LevelSequenceRun(id: current.id, source: current.source, pool: current.pool,
             entries: current.entries, currentIndex: index, seed: current.seed,
-            algorithm: current.algorithm, createdAt: current.createdAt)
+            algorithm: current.algorithm, createdAt: current.createdAt,
+            journeyBreakOriginID: current.journeyBreakOriginID)
     }
 
     public mutating func record(won: Bool) {

@@ -274,7 +274,7 @@ extension MobileLibraryViewController {
     }
 
     func prepareJourneyBreak(from game: MobileGameViewController, runID: UUID,
-                             onReady: @escaping ([LevelPlaylistEntry]) -> Void) {
+                             onReady: @escaping (LevelPlaylistEntry) -> Void) {
         guard !learningPreparing, let sourcePage = game.journeyBreakSourcePage, let catalogue, let run = learning.run,
               run.id == runID, run.source == .playlist(LearningJourney.playlistID) else { return }
         let profile = profiles.activeID, seat = hotSeat?.id
@@ -288,9 +288,9 @@ extension MobileLibraryViewController {
         learningTask?.cancel()
         learningPreparing = true
         learningTask = Task { [weak self, weak game] in
-            let worker = Task.detached(priority: .utility) {
+            let worker = Task.detached(priority: .userInitiated) { () -> LevelPlaylistEntry? in
                 guard let score = EasyPuzzleCatalogue.journeyBreakScore(for: run.currentEntry, in: lessons)
-                else { return [LevelPlaylistEntry]() }
+                else { return nil }
                 let neo = try? openNeoLemmix?()
                 let puzzles = fan + (neo?.journeyBreakPuzzles() ?? [])
                 let order = EasyPuzzleCatalogue.journeyBreakQueue(from: puzzles, currentScore: score,
@@ -298,31 +298,25 @@ extension MobileLibraryViewController {
                 let queue = MobileJourneyLibrary(entries: order, name: EasyPuzzleCatalogue.title,
                     catalogue: MobileCatalogue(portsRoot: ports, fanFolders: folders),
                     openNeoLemmix: neo.map { opened in { opened } })
-                var ready: [LevelPlaylistEntry] = []
                 for index in order.indices {
-                    guard !Task.isCancelled else { return [] }
-                    guard let origin = try? queue.origin(of: index) else { continue }
-                    if let source = origin.library as? NeoLemmixMobileLibrary,
-                       (try? source.loadPreviewLevel(at: origin.index)) == nil { continue }
-                    ready.append(order[index])
-                    if ready.count == EasyPuzzleCatalogue.queueSize { break }
+                    guard !Task.isCancelled else { return nil }
+                    if (try? queue.loadPreviewLevel(at: index)) != nil { return order[index] }
                 }
-                return ready
+                return nil
             }
-            let entries = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
+            let entry = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
             guard let self, !Task.isCancelled else { return }
             learningTask = nil
             learningPreparing = false
             guard let game, self.game === game, game.journeyBreakSourcePage == sourcePage,
                   profiles.activeID == profile, hotSeat?.id == seat,
                   learning.run?.id == runID, learning.run?.currentIndex == run.currentIndex else { return }
-            let latest = journeyBreakExclusions(for: entries, current: run.currentEntry.identity)
-            let available = entries.filter { !latest.contains($0.identity) }
-            guard !available.isEmpty else {
+            guard let entry,
+                  !journeyBreakExclusions(for: [entry], current: run.currentEntry.identity).contains(entry.identity) else {
                 game.showJourneyBreakMessage(L10n.text("No new easy puzzles"))
                 return
             }
-            onReady(available)
+            onReady(entry)
         }
     }
 
@@ -343,10 +337,22 @@ extension MobileLibraryViewController {
         return journeyBreakExclusions(for: run.entries, current: run.currentEntry.identity)
     }
 
-    func startJourneyBreak(_ entries: [LevelPlaylistEntry]) throws {
+    func startJourneyBreak(_ entry: LevelPlaylistEntry, from origin: LevelSequenceRun) throws {
         var saved = learning
-        try saved.startEasyPuzzles(entries, journeyBreak: true)
+        guard saved.run == origin, origin.source == .playlist(LearningJourney.playlistID) else {
+            throw MobileSessionError.changedLevel
+        }
+        try saved.startEasyPuzzles([entry], journeyBreak: true)
         openLearningRun(pendingState: saved, startImmediately: true)
+    }
+
+    func finishJourneyBreak(runID: UUID) throws {
+        var state = learning
+        guard let run = state.run, run.id == runID, EasyPuzzleCatalogue.isJourneyBreak(run) else {
+            throw MobileSessionError.changedLevel
+        }
+        state.endEasyPuzzles()
+        try saveLearningState(state)
     }
 
     func startEasyPuzzles() {

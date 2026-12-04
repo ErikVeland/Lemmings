@@ -17,6 +17,7 @@ import os
     case easyPuzzles
     case anotherPuzzle
     case doneEasyPuzzles
+    case returnFromJourneyBreak
 }
 
 /// Who is playing a shared Hot Seat attempt, and what each result can lead to.
@@ -61,6 +62,7 @@ typealias MobileGameControllerBase = UIViewController
         return overlayCanvas.page
     }
     var isEasyPuzzle = false
+    var isJourneyBreak = false
     var isWeeklyRescue = false
     var onWeeklyResult: (() -> Void)?
     var onWeeklyInvite: (() -> Void)?
@@ -1647,7 +1649,7 @@ typealias MobileGameControllerBase = UIViewController
             ]
             for index in overlayCanvas.page.footer.indices.suffix(2) { overlayCanvas.page.footer[index].group = .playback }
         }
-        if onJourneyBreak != nil || isEasyPuzzle {
+        if onJourneyBreak != nil || (isEasyPuzzle && !isJourneyBreak) {
             let action = String(overlayActions.count)
             overlayActions.append { [weak self] in
                 guard let self else { return }
@@ -1936,6 +1938,15 @@ typealias MobileGameControllerBase = UIViewController
             actions = [(L10n.text("Retry"), { [weak self] in self?.finish(.retry) }),
                        (L10n.text("Weekly Rescue"), { [weak self] in self?.onWeeklyResult?() })]
             if let onWeeklyInvite { actions.append((L10n.text("Challenge a Friend"), onWeeklyInvite)) }
+        } else if isJourneyBreak {
+            let returnAction: () -> Void = { [weak self] in self?.finish(.returnFromJourneyBreak) }
+            if snapshot.didWin {
+                actions = [(L10n.text("Resume journey"), returnAction),
+                    (L10n.text("Back"), { [weak self] in self?.finish(.doneEasyPuzzles) })]
+            } else {
+                actions = [(L10n.text("Retry"), { [weak self] in self?.finish(.retry) }),
+                    (L10n.text("Back to journey"), returnAction)]
+            }
         } else if isEasyPuzzle {
             if snapshot.didWin {
                 let following = turn?.choices(true).first(where: { $0.choice.primary })?.choice.player
@@ -1959,7 +1970,7 @@ typealias MobileGameControllerBase = UIViewController
             actions.append((levelSkipTitle, { [weak self] in self?.performLevelSkip() }))
         }
         actions.append((L10n.text("Details"), { [weak self] in self?.showResultDetails() }))
-        let following = turn?.choices(snapshot.didWin).first(where: { $0.choice.primary })?.choice.player
+        let following = isJourneyBreak ? nil : turn?.choices(snapshot.didWin).first(where: { $0.choice.primary })?.choice.player
         completionTitle = result
         completionActions = actions
         if let recordSaveError {
@@ -2077,7 +2088,8 @@ typealias MobileGameControllerBase = UIViewController
         updateDisplayLinkState()
         suspendAudio()
         guard !session.snapshot.isComplete else {
-            let following = turn?.choices(session.snapshot.didWin).first(where: { $0.choice.primary })?.choice.player
+            let following = isJourneyBreak ? nil
+                : turn?.choices(session.snapshot.didWin).first(where: { $0.choice.primary })?.choice.player
             finish(destination, handingTo: following)
             return
         }
@@ -3105,8 +3117,9 @@ typealias MobileGameControllerBase = UIViewController
         overlayCanvas.page = .init(title: heading, subtitle: subtitle,
                                    details: (ready && turn == nil ? [] : [summary.title]) + details,
                                    footer: actions.enumerated().map { .init(String($0.offset), $0.element.0, enabled: $0.element.0 != levelSkipTitle || canSpendLevelSkip,
-                                       primary: $0.offset == 0) },
-                                   preview: ready || completed)
+                                       primary: $0.offset == 0,
+                                       backNavigation: completed && isJourneyBreak && $0.offset == 1 ? true : nil) },
+                                   preview: ready || completed, footerColumns: completed && isJourneyBreak ? 3 : nil)
         if !(ready && turn == nil) && !completed { overlayCanvas.page.detailTitles = [0] }
         overlayCanvas.page.result = completed
         if completed {

@@ -326,6 +326,7 @@ struct ReticleFeedback {
       }
     }
   }
+  var onCreatorSpotlight: (() -> Void)?
   var onHomeBack: (() -> Void)?
   var overlayShowsSettingsButton = false
   var onSettings: (() -> Void)?
@@ -337,6 +338,7 @@ struct ReticleFeedback {
         case records
         case leaderboards
         case playlists
+        case creatorSpotlights
         case homeBack
 
         var accessibilityLabel: String {
@@ -345,6 +347,7 @@ struct ReticleFeedback {
             case .records: return L10n.text("Records")
             case .leaderboards: return L10n.text("Leaderboards")
             case .playlists: return L10n.text("Collections")
+            case .creatorSpotlights: return MobileHomeArt.creatorSpotlightAction.title
             case .homeBack: return L10n.text("Back")
             }
         }
@@ -356,6 +359,7 @@ struct ReticleFeedback {
         case .records: onRecords?()
         case .leaderboards: onLeaderboards?()
         case .playlists: onPlaylists?()
+        case .creatorSpotlights: onCreatorSpotlight?()
         case .homeBack: onHomeBack?()
         }
     }
@@ -1215,6 +1219,7 @@ struct ReticleFeedback {
     // Home's destinations are rows. Play keeps Back and Collections. Settings stays in the header.
     var footer: [GameFrontEnd.Action] = overlayHomePlay
       ? [.init("homeBack", L10n.text("Back")), .init("playlists", L10n.text("Collections"))] : []
+    if overlayHomePlay, onCreatorSpotlight != nil { footer.append(MobileHomeArt.creatorSpotlightAction) }
     if overlayShowsSettingsButton { footer.append(.init("settings", L10n.text("Settings"))) }
     if overlayAvailableUpdate != nil, overlayShowsSettingsButton { footer.append(.init("whatsNew", L10n.text("Update"))) }
     for index in footer.indices {
