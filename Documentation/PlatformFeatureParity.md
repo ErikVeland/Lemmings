@@ -245,6 +245,9 @@ archives for the first two issues. Ultimate Lemmings resolves those archives
 from its fan library. The app checks the archive fingerprint before it
 offers a level.
 
+The Ultimate Lemmings 3.0.1 Mac Play menu has a star beside **Collections**.
+It opens the same Creator Spotlight list when a published issue is available.
+
 Clicking or tapping a neighbouring cover changes the selection. The
 selected cover and Play can start the level. The existing keyboard and
 controller routes remain available.

@@ -47,6 +47,27 @@ matrix, legacy replay limits and Apple TV effects policy.
 
 Both publication checks and both directions of the shared source comparison
 pass. The Lemmix iOS and tvOS SDK checks compile the Store app entry points
-and typecheck the UIKit regression sources. The candidates need signed
-packages, installed upgrades and physical-device display and input checks.
-See the [release schedule](../../ReleaseSchedule.md).
+and typecheck the UIKit regression sources. Lemmix package and physical-device checks
+remain open. See the [release schedule](../../ReleaseSchedule.md).
+
+### Ultimate Lemmings Mac delivery
+
+GitHub published build 121 for Apple silicon and Intel. Both downloads passed
+Developer ID signature, Apple notarisation and Gatekeeper checks after
+extraction. The full bundle reused the 3.0 game and soundtrack assets and
+included the new universal binaries, translations, hints and rescue proofs.
+See the [GitHub release](https://github.com/ErikVeland/Lemmings/releases/tag/v3.0.1).
+
+Classic terrain and rewind changes triggered the replay gate. The gate passed
+292 official Classic replays and 60 conversion replays. The Classic Quest
+test checked 1,056 checkpoint restores and 352 progress resumes. Lemmings 2
+rail changes triggered checks of 120 campaign replays and 70 carry-over
+replays. The rescue audit retained every published rescue target. The tests
+ran in the background with audio muted.
+
+The public Sparkle feed offers build 121 and direct patches from builds 120,
+118, 117, 116 and 115. Each patch applied to its original build and rebuilt
+the signed app with its notarisation ticket. The asset sizes and SHA-256
+digests on GitHub match the verified local files. Live in-app installation
+and execution on an Intel Mac remain to be checked. See the
+[Mac delivery receipt](MacDelivery.json).
