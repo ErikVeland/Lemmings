@@ -380,6 +380,7 @@
 "Button" = "Knapp";
 "Button mapping" = "Knapptilordning";
 "Buttons" = "Knapper";
+"Buy a Coffee: one payment for a gold mug on Home." = "Spander en kaffe: engangsbetaling for en gullkopp på hovedmenyen.";
 "Buy a coffee · {0}" = "Kjøp en kaffe · {0}";
 "Buy me a coffee" = "Spander en kaffe på meg";
 "By the power of the reunited Talisman" = "Ved kraften i den gjenforente talismanen";
@@ -1697,6 +1698,7 @@
 "Monitor" = "Skjerm";
 "Monochrome" = "Monokrom";
 "Monochrome 4-Shade LCD 160x144" = "Monokrom LCD med 4 gråtoner, 160 × 144";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Månedlig støtte: et nytt postkort i pikselkunst på hovedmenyen hver måned. Fornyes til du sier opp.";
 "Monthly postcard" = "Månedens postkort";
 "Moral surplus" = "Moralsk overskudd";
 "More" = "Mer";
@@ -3490,6 +3492,7 @@
 "Win a direct retry of your failed attempt." = "Vinn et direkte nytt forsøk etter et mislykket forsøk.";
 "Wins" = "Seiere";
 "Wishes those people reasonably well." = "Ønsker disse menneskene det rimelig godt.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Med begge valgene kan du få navnet ditt i støttelista. Send navnet du vil ha vist til {0} etter kjøpet.";
 "Won: {0}" = "Vunnet: {0}";
 "Wore it buying bread." = "Hadde det på seg da de kjøpte brød.";
 "World" = "Verden";
@@ -3730,6 +3733,3 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} T {1} MIN";
 "{0}{1} more to rescue for three stars." = "{0}{1} flere å redde for tre stjerner.";
-"Buy a Coffee: one payment for a gold mug on Home." = "Spander en kaffe: engangsbetaling for en gullkopp på hovedmenyen.";
-"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Månedlig støtte: et nytt postkort i pikselkunst på hovedmenyen hver måned. Fornyes til du sier opp.";
-"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Med begge valgene kan du få navnet ditt i støttelista. Send navnet du vil ha vist til {0} etter kjøpet.";

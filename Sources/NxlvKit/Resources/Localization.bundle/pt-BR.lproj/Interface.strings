@@ -380,6 +380,7 @@
 "Button" = "Botão";
 "Button mapping" = "Mapeamento de botões";
 "Buttons" = "Botões";
+"Buy a Coffee: one payment for a gold mug on Home." = "Pague um café: pagamento único por uma caneca dourada no menu principal.";
 "Buy a coffee · {0}" = "Ofereça um café · {0}";
 "Buy me a coffee" = "Pague um café para mim";
 "By the power of the reunited Talisman" = "Pelo poder do Talismã reunido";
@@ -1697,6 +1698,7 @@
 "Monitor" = "Monitor";
 "Monochrome" = "Monocromático";
 "Monochrome 4-Shade LCD 160x144" = "LCD monocromático de 4 tons 160x144";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Apoio mensal: um novo cartão-postal em pixel art no menu principal a cada mês. Renova até você cancelar.";
 "Monthly postcard" = "Cartão-postal do mês";
 "Moral surplus" = "Excedente moral";
 "More" = "Mais";
@@ -3490,6 +3492,7 @@
 "Win a direct retry of your failed attempt." = "Vença uma nova tentativa direta da sua tentativa malsucedida.";
 "Wins" = "Vitórias";
 "Wishes those people reasonably well." = "Deseja tudo de razoavelmente bom àquelas pessoas.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Com qualquer opção, você pode pôr seu nome nos créditos de apoio. Após a compra, envie o nome que quer exibir para {0}.";
 "Won: {0}" = "Venceu: {0}";
 "Wore it buying bread." = "Vestiu para comprar pão.";
 "World" = "Mundo";
@@ -3730,6 +3733,3 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} H {1} MIN";
 "{0}{1} more to rescue for three stars." = "Resgate mais {0}{1} para ganhar três estrelas.";
-"Buy a Coffee: one payment for a gold mug on Home." = "Pague um café: pagamento único por uma caneca dourada no menu principal.";
-"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Apoio mensal: um novo cartão-postal em pixel art no menu principal a cada mês. Renova até você cancelar.";
-"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Com qualquer opção, você pode pôr seu nome nos créditos de apoio. Após a compra, envie o nome que quer exibir para {0}.";

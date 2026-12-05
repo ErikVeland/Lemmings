@@ -380,6 +380,7 @@
 "Button" = "Taschte";
 "Button mapping" = "Taschtebelegig";
 "Buttons" = "Taschte";
+"Buy a Coffee: one payment for a gold mug on Home." = "En Kafi spendiere: eimal zahle für e goldigi Tasse im Hauptmenü.";
 "Buy a coffee · {0}" = "En Kafi zahle · {0}";
 "Buy me a coffee" = "Spendier mer en Kafi";
 "By the power of the reunited Talisman" = "Mit de Chraft vom wider vereinte Talisman";
@@ -1697,6 +1698,7 @@
 "Monitor" = "Bildschirm";
 "Monochrome" = "Eifaarbig";
 "Monochrome 4-Shade LCD 160x144" = "Eifaarbige LCD mit 4 Abstufige, 160x144";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Monetlichi Unterstützig: jede Monet e neui Pixel-Poschtcharte im Hauptmenü. S Abo verlängert sich, bis du s chündigsch.";
 "Monthly postcard" = "Monetscharte";
 "Moral surplus" = "Moralische Überschuss";
 "More" = "Mee";
@@ -3490,6 +3492,7 @@
 "Win a direct retry of your failed attempt." = "Gwünn grad de nächscht Versuech nach ere Niederlag.";
 "Wins" = "Sieg";
 "Wishes those people reasonably well." = "Wünscht dene Lüüt zimli vil Guets.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Bi beide Optione chasch din Name i d Unterstützer-Credits la iiträge. Schick nach em Chauf de Name, wo söll drin stah, a {0}.";
 "Won: {0}" = "Gwunne: {0}";
 "Wore it buying bread." = "Hät s bim Brotchaufe aaghaa.";
 "World" = "Wält";
@@ -3730,6 +3733,3 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} STD. {1} MIN.";
 "{0}{1} more to rescue for three stars." = "No {0}{1} rette für drü Stärne.";
-"Buy a Coffee: one payment for a gold mug on Home." = "En Kafi spendiere: eimal zahle für e goldigi Tasse im Hauptmenü.";
-"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Monetlichi Unterstützig: jede Monet e neui Pixel-Poschtcharte im Hauptmenü. S Abo verlängert sich, bis du s chündigsch.";
-"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Bi beide Optione chasch din Name i d Unterstützer-Credits la iiträge. Schick nach em Chauf de Name, wo söll drin stah, a {0}.";
