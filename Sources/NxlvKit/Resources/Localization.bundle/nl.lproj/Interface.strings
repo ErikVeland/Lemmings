@@ -1057,7 +1057,6 @@
 "Genesis Title Screen" = "Genesis-titelscherm";
 "Genesis Tricky Theme" = "Genesis Tricky-thema";
 "Get BYO bundle" = "BYO-pakket ophalen";
-"Get a new menu postcard each month. The subscription renews until you cancel." = "Ontvang elke maand een nieuwe ansichtkaart in het menu. Het abonnement wordt verlengd tot je het opzegt.";
 "Get settled. The game waits until you choose Ready." = "Maak het je gemakkelijk. Het spel wacht totdat je Klaar kiest.";
 "Ghost solution" = "Spookoplossing";
 "Ghosts off" = "Geesten uit";
@@ -3731,3 +3730,6 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} UUR EN {1} MIN";
 "{0}{1} more to rescue for three stars." = "Nog {0}{1} redden voor drie sterren.";
+"Buy a Coffee: one payment for a gold mug on Home." = "Trakteer op koffie: eenmalig betalen voor een gouden mok in het hoofdmenu.";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Maandelijkse steun: elke maand een nieuwe pixelart-ansichtkaart in het hoofdmenu. Wordt verlengd tot je opzegt.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Bij beide opties kun je je naam in de lijst met supporters laten opnemen. Mail na aankoop je gewenste naam naar {0}.";

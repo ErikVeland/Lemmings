@@ -8,7 +8,7 @@
       "internalID": "04EA07A7-4D7B-4ECE-B059-A9606DC7011F",
       "localizations": [
         {
-          "description": "Support Ultimate Lemmix and put a gold mug on your main menu.",
+          "description": "Gold mug and optional supporter name credit",
           "displayName": "Buy a Coffee",
           "locale": "en_US"
         }
@@ -44,7 +44,7 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "Get a new pixel-art postcard in the main menu each month.",
+              "description": "Monthly postcard and optional name credit",
               "displayName": "Monthly Support",
               "locale": "en_US"
             }
