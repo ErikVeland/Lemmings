@@ -380,6 +380,7 @@
 "Button" = "Botón";
 "Button mapping" = "Asignación de botones";
 "Buttons" = "Botones";
+"Buy a Coffee: one payment for a gold mug on Home." = "Invita un café: pago único por una taza dorada en el menú principal.";
 "Buy a coffee · {0}" = "Invita un café · {0}";
 "Buy me a coffee" = "Invítame a un café";
 "By the power of the reunited Talisman" = "Por el poder del talismán reunido";
@@ -1057,7 +1058,6 @@
 "Genesis Title Screen" = "Pantalla de título de Genesis";
 "Genesis Tricky Theme" = "Tema Tricky de Genesis";
 "Get BYO bundle" = "Obtener paquete BYO";
-"Get a new menu postcard each month. The subscription renews until you cancel." = "Recibe una postal nueva en el menú cada mes. La suscripción se renueva hasta que la canceles.";
 "Get settled. The game waits until you choose Ready." = "Ponte a gusto. El juego espera hasta que elijas Listo.";
 "Ghost solution" = "Solución fantasma";
 "Ghosts off" = "Fantasmas desactivados";
@@ -1698,6 +1698,7 @@
 "Monitor" = "Monitor";
 "Monochrome" = "Monocromo";
 "Monochrome 4-Shade LCD 160x144" = "LCD monocroma de 4 tonos, 160×144";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Apoyo mensual: una nueva postal de arte pixelado en el menú principal cada mes. Se renueva hasta que lo canceles.";
 "Monthly postcard" = "Postal del mes";
 "Moral surplus" = "Excedente moral";
 "More" = "Más";
@@ -3491,6 +3492,7 @@
 "Win a direct retry of your failed attempt." = "Gana un reintento directo de tu intento fallido.";
 "Wins" = "Victorias";
 "Wishes those people reasonably well." = "Les desea lo mejor, dentro de lo razonable.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Con ambas opciones puedes aparecer en los créditos de apoyo. Después de comprar, envía el nombre que quieras mostrar a {0}.";
 "Won: {0}" = "Ganado: {0}";
 "Wore it buying bread." = "Se lo puso para ir a comprar pan.";
 "World" = "Mundo";

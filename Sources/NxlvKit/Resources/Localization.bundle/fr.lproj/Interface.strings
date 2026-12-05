@@ -380,6 +380,7 @@
 "Button" = "Bouton";
 "Button mapping" = "Attribution des boutons";
 "Buttons" = "Boutons";
+"Buy a Coffee: one payment for a gold mug on Home." = "Offrir un café : un paiement unique pour une tasse dorée dans le menu principal.";
 "Buy a coffee · {0}" = "Offrir un café · {0}";
 "Buy me a coffee" = "Offrez-moi un café";
 "By the power of the reunited Talisman" = "Par le pouvoir du talisman réunifié";
@@ -1057,7 +1058,6 @@
 "Genesis Title Screen" = "Écran titre de Genesis";
 "Genesis Tricky Theme" = "Thème Tricky de Genesis";
 "Get BYO bundle" = "Obtenir le pack BYO";
-"Get a new menu postcard each month. The subscription renews until you cancel." = "Reçois une nouvelle carte postale dans le menu chaque mois. L’abonnement se renouvelle jusqu’à sa résiliation.";
 "Get settled. The game waits until you choose Ready." = "Installez-vous. Le jeu attend que vous sélectionniez Prêt.";
 "Ghost solution" = "Solution fantôme";
 "Ghosts off" = "Fantômes désactivés";
@@ -1698,6 +1698,7 @@
 "Monitor" = "Moniteur";
 "Monochrome" = "Monochrome";
 "Monochrome 4-Shade LCD 160x144" = "LCD monochrome à 4 nuances 160 × 144";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Soutien mensuel : une nouvelle carte postale en pixel art dans le menu principal chaque mois. Renouvellement jusqu’à résiliation.";
 "Monthly postcard" = "Carte postale du mois";
 "Moral surplus" = "Surplus moral";
 "More" = "Plus";
@@ -3491,6 +3492,7 @@
 "Win a direct retry of your failed attempt." = "Gagne en réessayant directement après une tentative échouée.";
 "Wins" = "Victoires";
 "Wishes those people reasonably well." = "Souhaite à ces gens suffisamment de bien.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Les deux options permettent d’ajouter ton nom aux crédits de soutien. Après l’achat, envoie le nom à afficher à {0}.";
 "Won: {0}" = "Gagné : {0}";
 "Wore it buying bread." = "L’a porté pour aller acheter du pain.";
 "World" = "Monde";

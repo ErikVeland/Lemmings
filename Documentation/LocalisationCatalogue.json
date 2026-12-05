@@ -1991,7 +1991,7 @@
       "Sources/LemmingsGameArt/GameFrontEnd.swift:171",
       "Sources/LemmingsGameArt/GameFrontEnd.swift:68",
       "Sources/LemmingsGameArt/GameNavigationArt.swift:8",
-      "Sources/LemmingsGameArt/GameSupport.swift:23",
+      "Sources/LemmingsGameArt/GameSupport.swift:24",
       "Sources/LemmingsGameArt/MobileAboutArt.swift:29",
       "Sources/LemmingsGameArt/MobileAboutArt.swift:64",
       "Sources/LemmingsGameArt/MobileAboutArt.swift:93",
@@ -2559,16 +2559,22 @@
       "Sources/LemmingsLocal/SettingsWindow.swift:469"
     ]
   },
+  "Buy a Coffee: one payment for a gold mug on Home.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:47"
+    ]
+  },
   "Buy a coffee · {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:48"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:51"
     ]
   },
   "Buy me a coffee": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameSupport.swift:22",
+      "Sources/LemmingsGameArt/GameSupport.swift:23",
       "Sources/LemmingsGameArt/MobileAboutArt.swift:86",
       "Sources/LemmingsLocal/AboutWindow.swift:50"
     ]
@@ -4339,7 +4345,7 @@
   "Contacting the App Store…": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:73"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:75"
     ]
   },
   "Contests & community": {
@@ -6972,12 +6978,6 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/OwnedGameImportWindow.swift:160"
-    ]
-  },
-  "Get a new menu postcard each month. The subscription renews until you cancel.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:54"
     ]
   },
   "Get settled. The game waits until you choose Ready.": {
@@ -10677,7 +10677,7 @@
   "Manage subscription": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:64"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:66"
     ]
   },
   "Manual": {
@@ -11121,10 +11121,16 @@
       "Sources/NxlvKit/ArchivalCatalog.swift:146"
     ]
   },
+  "Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:48"
+    ]
+  },
   "Monthly postcard": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameSupport.swift:15",
+      "Sources/LemmingsGameArt/GameSupport.swift:16",
       "Sources/LemmingsLocal/main.swift:7528"
     ]
   },
@@ -14042,7 +14048,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:7520",
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:75"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:77"
     ]
   },
   "Practice": {
@@ -14287,7 +14293,7 @@
     "references": [
       "Sources/LemmingsLocal/SettingsWindow.swift:770",
       "Sources/LemmingsMobileCore/MobileSettings.swift:165",
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:61"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:63"
     ]
   },
   "Privacy info": {
@@ -18234,7 +18240,7 @@
   "Subscribe · {0} per month": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:52"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:55"
     ]
   },
   "Successful assignment in a winning replay. This proves use, not necessity.": {
@@ -18353,29 +18359,29 @@
   "Support": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameSupport.swift:17",
+      "Sources/LemmingsGameArt/GameSupport.swift:18",
       "Sources/LemmingsLocal/main.swift:7506",
       "Sources/LemmingsLocal/main.swift:7520",
       "Sources/LemmingsLocal/main.swift:7541",
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:72"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:74"
     ]
   },
   "Support purchases are available on iPhone and iPad.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:68"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:70"
     ]
   },
   "Support purchases are unavailable in the App Store.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:98"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:104"
     ]
   },
   "Supporter mug": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameSupport.swift:17"
+      "Sources/LemmingsGameArt/GameSupport.swift:18"
     ]
   },
   "Surfer": {
@@ -18790,7 +18796,7 @@
   "Terms of Use": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:60"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:62"
     ]
   },
   "Terrain and artwork": {
@@ -18869,7 +18875,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:7521",
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:71"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:73"
     ]
   },
   "Thank you for your support!": {
@@ -18953,20 +18959,20 @@
   "The App Store could not open your subscriptions.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:132"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:138"
     ]
   },
   "The App Store could not restore purchases.": {
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:7542",
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:144"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:150"
     ]
   },
   "The App Store could not verify this purchase.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:111"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:117"
     ]
   },
   "The Bomber terrain mask is required.": {
@@ -19891,14 +19897,14 @@
   "The purchase could not be completed.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:118",
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:121"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:124",
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:127"
     ]
   },
   "The purchase is waiting for approval.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:114"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:120"
     ]
   },
   "The recovery key is empty.": {
@@ -20729,7 +20735,7 @@
   "There are no support purchases to restore.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:142"
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:148"
     ]
   },
   "There is an explanation.": {
@@ -21548,7 +21554,7 @@
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:263",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:3114",
-      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:57",
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:59",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:254"
     ]
   },
@@ -22728,6 +22734,12 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:128"
+    ]
+  },
+  "With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:49"
     ]
   },
   "Won: {0}": {
