@@ -927,7 +927,7 @@
 /* Sources/LemmingsLocal/OwnedGameImportWindow.swift:175 */
 "BYO bundle unavailable" = "BYO bundle unavailable";
 
-/* Sources/LemmingsGameArt/CatalogueLevelArt.swift:28; Sources/LemmingsGameArt/CloudSyncArt.swift:12; Sources/LemmingsGameArt/CloudSyncArt.swift:18; Sources/LemmingsGameArt/CloudSyncArt.swift:28; Sources/LemmingsGameArt/CloudSyncArt.swift:34; Sources/LemmingsGameArt/CommunityPlaylistArt.swift:20; Sources/LemmingsGameArt/DeveloperTipArt.swift:14; Sources/LemmingsGameArt/FamiliarNamesArt.swift:18; Sources/LemmingsGameArt/FamiliarNamesArt.swift:33; Sources/LemmingsGameArt/FanLevelLibraryArt.swift:16; Sources/LemmingsGameArt/GameFrontEnd.swift:171; Sources/LemmingsGameArt/GameFrontEnd.swift:68; Sources/LemmingsGameArt/GameNavigationArt.swift:8; Sources/LemmingsGameArt/GameSupport.swift:23; Sources/LemmingsGameArt/MobileAboutArt.swift:29; Sources/LemmingsGameArt/MobileAboutArt.swift:64; Sources/LemmingsGameArt/MobileAboutArt.swift:93; Sources/LemmingsGameArt/MobileCareerArt.swift:113; Sources/LemmingsGameArt/MobileCareerArt.swift:168; Sources/LemmingsGameArt/MobileCareerArt.swift:195; Sources/LemmingsGameArt/MobileCareerArt.swift:209; Sources/LemmingsGameArt/MobileCareerArt.swift:235; Sources/LemmingsGameArt/MobileCareerArt.swift:247; Sources/LemmingsGameArt/MobileCareerArt.swift:275; Sources/LemmingsGameArt/MobileCareerArt.swift:348; Sources/LemmingsGameArt/MobileCareerArt.swift:389; Sources/LemmingsGameArt/MobileCareerArt.swift:402; Sources/LemmingsGameArt/MobileCareerArt.swift:461; Sources/LemmingsGameArt/MobileCareerArt.swift:57; Sources/LemmingsGameArt/MobileCareerArt.swift:72; Sources/LemmingsGameArt/MobileCareerArt.swift:92; Sources/LemmingsGameArt/MobileHomeArt.swift:114; Sources/LemmingsGameArt/MobileHomeArt.swift:16; Sources/LemmingsGameArt/MobileInformationArt.swift:11; Sources/LemmingsGameArt/MobileInformationArt.swift:69; Sources/LemmingsGameArt/MobileInformationArt.swift:77; Sources/LemmingsGameArt/MobileSettingsArt.swift:144; Sources/LemmingsGameArt/MobileSettingsArt.swift:170; Sources/LemmingsGameArt/MobileSettingsArt.swift:180; Sources/LemmingsGameArt/MobileSettingsArt.swift:35; Sources/LemmingsGameArt/ShortGamesArt.swift:19; Sources/LemmingsGameArt/SpeedPanelArt.swift:10; Sources/LemmingsGameArt/WeeklyRescueArt.swift:21; Sources/LemmingsLocal/ArcadeWindow.swift:455; Sources/LemmingsLocal/ArcadeWindow.swift:602; Sources/LemmingsLocal/ArcadeWindow.swift:919; Sources/LemmingsLocal/ControllerMenuNavigator.swift:24; Sources/LemmingsLocal/DialogKeyboardNavigation.swift:118; Sources/LemmingsLocal/GameScreen.swift:245; Sources/LemmingsLocal/GameScreen.swift:407; Sources/LemmingsLocal/GameScreen.swift:457; Sources/LemmingsLocal/GameScreen.swift:458; Sources/LemmingsLocal/GameScreen.swift:491; Sources/LemmingsLocal/GameScreen.swift:590; Sources/LemmingsLocal/LeaderboardReplayWindow.swift:45; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2192; Sources/LemmingsLocal/LevelHintWindow.swift:112; Sources/LemmingsLocal/MusicLibraryWindow.swift:48; Sources/LemmingsLocal/OriginalMoviePlayer.swift:30; Sources/LemmingsLocal/OwnedGameImportWindow.swift:90; Sources/LemmingsLocal/PlayfieldView.swift:1221; Sources/LemmingsLocal/PlayfieldView.swift:351; Sources/LemmingsLocal/ReplayWindow.swift:358; Sources/LemmingsLocal/ResultLayout.swift:58; Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:102; Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:116; Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:93; Sources/LemmingsMobileUI/MobileDeveloperTipPages.swift:36; Sources/LemmingsMobileUI/MobileGameViewController.swift:139; Sources/LemmingsMobileUI/MobileGameViewController.swift:144; Sources/LemmingsMobileUI/MobileGameViewController.swift:1945; Sources/LemmingsMobileUI/MobileLemmixOptions.swift:146; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:119; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:128; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:138; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:32; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:42; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:508; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:59; Sources/LemmingsMobileUI/MobileLibraryLearning.swift:134; Sources/LemmingsMobileUI/MobileLibraryLearning.swift:148; Sources/LemmingsMobileUI/MobileLibraryLearning.swift:153; Sources/LemmingsMobileUI/MobileLibraryShortGames.swift:44; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1178; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1186; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1222; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1351; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:888; Sources/LemmingsMobileUI/MobileMenuCanvas.swift:51; Sources/LemmingsMobileUI/MobileNavigationView.swift:12; Sources/LemmingsMobileUI/MobileOriginalMediaController.swift:95; Sources/LemmingsMobileUI/MobileRecordsPages.swift:107; Sources/LemmingsMobileUI/MobileRecordsPages.swift:113; Sources/LemmingsMobileUI/MobileRecordsPages.swift:29; Sources/LemmingsMobileUI/MobileRecordsPages.swift:86; Sources/LemmingsMobileUI/MobileRecordsPages.swift:92; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:17; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:26; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:29; Sources/LemmingsMobileUI/MobileSettingsPages.swift:104; Sources/LemmingsMobileUI/MobileSettingsPages.swift:140; Sources/LemmingsMobileUI/MobileSettingsPages.swift:164; Sources/LemmingsMobileUI/MobileSettingsPages.swift:53; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:42; Sources/LemmingsMobileUI/MobileTVFileTransfer.swift:147; Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:43; Sources/LemmingsMobileUI/TVGameImportViewController.swift:45; Sources/LemmingsTVUI/TVLibraryViewController.swift:150 */
+/* Sources/LemmingsGameArt/CatalogueLevelArt.swift:28; Sources/LemmingsGameArt/CloudSyncArt.swift:12; Sources/LemmingsGameArt/CloudSyncArt.swift:18; Sources/LemmingsGameArt/CloudSyncArt.swift:28; Sources/LemmingsGameArt/CloudSyncArt.swift:34; Sources/LemmingsGameArt/CommunityPlaylistArt.swift:20; Sources/LemmingsGameArt/DeveloperTipArt.swift:14; Sources/LemmingsGameArt/FamiliarNamesArt.swift:18; Sources/LemmingsGameArt/FamiliarNamesArt.swift:33; Sources/LemmingsGameArt/FanLevelLibraryArt.swift:16; Sources/LemmingsGameArt/GameFrontEnd.swift:171; Sources/LemmingsGameArt/GameFrontEnd.swift:68; Sources/LemmingsGameArt/GameNavigationArt.swift:8; Sources/LemmingsGameArt/GameSupport.swift:24; Sources/LemmingsGameArt/MobileAboutArt.swift:29; Sources/LemmingsGameArt/MobileAboutArt.swift:64; Sources/LemmingsGameArt/MobileAboutArt.swift:93; Sources/LemmingsGameArt/MobileCareerArt.swift:113; Sources/LemmingsGameArt/MobileCareerArt.swift:168; Sources/LemmingsGameArt/MobileCareerArt.swift:195; Sources/LemmingsGameArt/MobileCareerArt.swift:209; Sources/LemmingsGameArt/MobileCareerArt.swift:235; Sources/LemmingsGameArt/MobileCareerArt.swift:247; Sources/LemmingsGameArt/MobileCareerArt.swift:275; Sources/LemmingsGameArt/MobileCareerArt.swift:348; Sources/LemmingsGameArt/MobileCareerArt.swift:389; Sources/LemmingsGameArt/MobileCareerArt.swift:402; Sources/LemmingsGameArt/MobileCareerArt.swift:461; Sources/LemmingsGameArt/MobileCareerArt.swift:57; Sources/LemmingsGameArt/MobileCareerArt.swift:72; Sources/LemmingsGameArt/MobileCareerArt.swift:92; Sources/LemmingsGameArt/MobileHomeArt.swift:114; Sources/LemmingsGameArt/MobileHomeArt.swift:16; Sources/LemmingsGameArt/MobileInformationArt.swift:11; Sources/LemmingsGameArt/MobileInformationArt.swift:69; Sources/LemmingsGameArt/MobileInformationArt.swift:77; Sources/LemmingsGameArt/MobileSettingsArt.swift:144; Sources/LemmingsGameArt/MobileSettingsArt.swift:170; Sources/LemmingsGameArt/MobileSettingsArt.swift:180; Sources/LemmingsGameArt/MobileSettingsArt.swift:35; Sources/LemmingsGameArt/ShortGamesArt.swift:19; Sources/LemmingsGameArt/SpeedPanelArt.swift:10; Sources/LemmingsGameArt/WeeklyRescueArt.swift:21; Sources/LemmingsLocal/ArcadeWindow.swift:455; Sources/LemmingsLocal/ArcadeWindow.swift:602; Sources/LemmingsLocal/ArcadeWindow.swift:919; Sources/LemmingsLocal/ControllerMenuNavigator.swift:24; Sources/LemmingsLocal/DialogKeyboardNavigation.swift:118; Sources/LemmingsLocal/GameScreen.swift:245; Sources/LemmingsLocal/GameScreen.swift:407; Sources/LemmingsLocal/GameScreen.swift:457; Sources/LemmingsLocal/GameScreen.swift:458; Sources/LemmingsLocal/GameScreen.swift:491; Sources/LemmingsLocal/GameScreen.swift:590; Sources/LemmingsLocal/LeaderboardReplayWindow.swift:45; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2192; Sources/LemmingsLocal/LevelHintWindow.swift:112; Sources/LemmingsLocal/MusicLibraryWindow.swift:48; Sources/LemmingsLocal/OriginalMoviePlayer.swift:30; Sources/LemmingsLocal/OwnedGameImportWindow.swift:90; Sources/LemmingsLocal/PlayfieldView.swift:1221; Sources/LemmingsLocal/PlayfieldView.swift:351; Sources/LemmingsLocal/ReplayWindow.swift:358; Sources/LemmingsLocal/ResultLayout.swift:58; Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:102; Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:116; Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:93; Sources/LemmingsMobileUI/MobileDeveloperTipPages.swift:36; Sources/LemmingsMobileUI/MobileGameViewController.swift:139; Sources/LemmingsMobileUI/MobileGameViewController.swift:144; Sources/LemmingsMobileUI/MobileGameViewController.swift:1945; Sources/LemmingsMobileUI/MobileLemmixOptions.swift:146; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:119; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:128; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:138; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:32; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:42; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:508; Sources/LemmingsMobileUI/MobileLibraryCollections.swift:59; Sources/LemmingsMobileUI/MobileLibraryLearning.swift:134; Sources/LemmingsMobileUI/MobileLibraryLearning.swift:148; Sources/LemmingsMobileUI/MobileLibraryLearning.swift:153; Sources/LemmingsMobileUI/MobileLibraryShortGames.swift:44; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1178; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1186; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1222; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1351; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:888; Sources/LemmingsMobileUI/MobileMenuCanvas.swift:51; Sources/LemmingsMobileUI/MobileNavigationView.swift:12; Sources/LemmingsMobileUI/MobileOriginalMediaController.swift:95; Sources/LemmingsMobileUI/MobileRecordsPages.swift:107; Sources/LemmingsMobileUI/MobileRecordsPages.swift:113; Sources/LemmingsMobileUI/MobileRecordsPages.swift:29; Sources/LemmingsMobileUI/MobileRecordsPages.swift:86; Sources/LemmingsMobileUI/MobileRecordsPages.swift:92; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:17; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:26; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:29; Sources/LemmingsMobileUI/MobileSettingsPages.swift:104; Sources/LemmingsMobileUI/MobileSettingsPages.swift:140; Sources/LemmingsMobileUI/MobileSettingsPages.swift:164; Sources/LemmingsMobileUI/MobileSettingsPages.swift:53; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:42; Sources/LemmingsMobileUI/MobileTVFileTransfer.swift:147; Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:43; Sources/LemmingsMobileUI/TVGameImportViewController.swift:45; Sources/LemmingsTVUI/TVLibraryViewController.swift:150 */
 "Back" = "Back";
 
 /* Sources/LemmingsGameArt/GameFrontEnd.swift:68 */
@@ -1140,10 +1140,13 @@
 /* Sources/LemmingsLocal/SettingsWindow.swift:469 */
 "Buttons" = "Buttons";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:48 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:47 */
+"Buy a Coffee: one payment for a gold mug on Home." = "Buy a Coffee: one payment for a gold mug on Home.";
+
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:51 */
 "Buy a coffee · {0}" = "Buy a coffee · {0}";
 
-/* Sources/LemmingsGameArt/GameSupport.swift:22; Sources/LemmingsGameArt/MobileAboutArt.swift:86; Sources/LemmingsLocal/AboutWindow.swift:50 */
+/* Sources/LemmingsGameArt/GameSupport.swift:23; Sources/LemmingsGameArt/MobileAboutArt.swift:86; Sources/LemmingsLocal/AboutWindow.swift:50 */
 "Buy me a coffee" = "Buy me a coffee";
 
 /* Sources/Ports/Lemm2/INTRODAT/GFXIFFS/TALISMAN.IFF:1 */
@@ -1962,7 +1965,7 @@
 /* Sources/NxlvKit/TrolleyPhilosophy.swift:72 */
 "Consequentialist optimisation with a strong rescue outcome." = "Consequentialist optimisation with a strong rescue outcome.";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:73 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:75 */
 "Contacting the App Store…" = "Contacting the App Store…";
 
 /* Sources/NxlvKit/FanLevelOrganisation.swift:33 */
@@ -3170,9 +3173,6 @@
 
 /* Sources/LemmingsLocal/OwnedGameImportWindow.swift:160 */
 "Get BYO bundle" = "Get BYO bundle";
-
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:54 */
-"Get a new menu postcard each month. The subscription renews until you cancel." = "Get a new menu postcard each month. The subscription renews until you cancel.";
 
 /* Sources/LemmingsLocal/ArcadeWindow.swift:269 */
 "Get settled. The game waits until you choose Ready." = "Get settled. The game waits until you choose Ready.";
@@ -4887,7 +4887,7 @@
 /* Sources/LemmingsLocal/MusicLibraryWindow.swift:85 */
 "Manage installed soundtracks" = "Manage installed soundtracks";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:64 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:66 */
 "Manage subscription" = "Manage subscription";
 
 /* Sources/LemmingsLocal/main.swift:4820 */
@@ -5094,7 +5094,10 @@
 /* Sources/NxlvKit/ArchivalCatalog.swift:146 */
 "Monochrome 4-Shade LCD 160x144" = "Monochrome 4-Shade LCD 160x144";
 
-/* Sources/LemmingsGameArt/GameSupport.swift:15; Sources/LemmingsLocal/main.swift:7528 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:48 */
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled.";
+
+/* Sources/LemmingsGameArt/GameSupport.swift:16; Sources/LemmingsLocal/main.swift:7528 */
 "Monthly postcard" = "Monthly postcard";
 
 /* Sources/NxlvKit/TrolleyHistory.swift:18; Sources/NxlvKit/TrolleyLeaderboards.swift:17 */
@@ -6405,7 +6408,7 @@
 /* Sources/NxlvKit/FanLevelOrganisation.swift:34 */
 "Ports & remakes" = "Ports & remakes";
 
-/* Sources/LemmingsLocal/main.swift:7520; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:75 */
+/* Sources/LemmingsLocal/main.swift:7520; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:77 */
 "Postcard · {0}" = "Postcard · {0}";
 
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2175; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2391; Sources/LemmingsMobileCore/Lemmings2MobileLibrary.swift:166; Sources/LemmingsMobileCore/Lemmings2PracticeMobileLibrary.swift:9; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1220; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:16 */
@@ -6516,7 +6519,7 @@
 /* Sources/LemmingsMobileUI/MobileGameInput.swift:38; Sources/NxlvKit/ControllerBindings.swift:40 */
 "Previous unassigned lemming" = "Previous unassigned lemming";
 
-/* Sources/LemmingsLocal/SettingsWindow.swift:770; Sources/LemmingsMobileCore/MobileSettings.swift:165; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:61 */
+/* Sources/LemmingsLocal/SettingsWindow.swift:770; Sources/LemmingsMobileCore/MobileSettings.swift:165; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:63 */
 "Privacy" = "Privacy";
 
 /* Sources/LemmingsLocal/SettingsWindow.swift:752 */
@@ -8304,7 +8307,7 @@
 /* Sources/NxlvKit/NxlvStyleResolver.swift:1028 */
 "Style '{0}' is missing." = "Style '{0}' is missing.";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:52 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:55 */
 "Subscribe · {0} per month" = "Subscribe · {0} per month";
 
 /* Sources/NxlvKit/DifficultyTechniques.swift:53 */
@@ -8361,16 +8364,16 @@
 /* Sources/LemmingsLocal/GameplayPresentation.swift:405 */
 "Superzoom, {0} remaining. {1} Level Skips. {2} Bonus skills. {3}" = "Superzoom, {0} remaining. {1} Level Skips. {2} Bonus skills. {3}";
 
-/* Sources/LemmingsGameArt/GameSupport.swift:17; Sources/LemmingsLocal/main.swift:7506; Sources/LemmingsLocal/main.swift:7520; Sources/LemmingsLocal/main.swift:7541; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:72 */
+/* Sources/LemmingsGameArt/GameSupport.swift:18; Sources/LemmingsLocal/main.swift:7506; Sources/LemmingsLocal/main.swift:7520; Sources/LemmingsLocal/main.swift:7541; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:74 */
 "Support" = "Support";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:68 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:70 */
 "Support purchases are available on iPhone and iPad." = "Support purchases are available on iPhone and iPad.";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:98 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:104 */
 "Support purchases are unavailable in the App Store." = "Support purchases are unavailable in the App Store.";
 
-/* Sources/LemmingsGameArt/GameSupport.swift:17 */
+/* Sources/LemmingsGameArt/GameSupport.swift:18 */
 "Supporter mug" = "Supporter mug";
 
 /* Sources/NxlvKit/SkillVocabulary.swift:68; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
@@ -8565,7 +8568,7 @@
 /* Sources/LemmingsAppCore/Records/ResultAwards.swift:31 */
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Ten distinct three-star levels without rewind, undo or a bonus skill.";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:60 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:62 */
 "Terms of Use" = "Terms of Use";
 
 /* Sources/LemmingsGameArt/GameReleaseCopy.swift:7 */
@@ -8604,7 +8607,7 @@
 /* Sources/NxlvKit/NxlvStyleResolver.swift:1554 */
 "Terrain metadata '{0}:{1}' is ambiguous." = "Terrain metadata '{0}:{1}' is ambiguous.";
 
-/* Sources/LemmingsLocal/main.swift:7521; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:71 */
+/* Sources/LemmingsLocal/main.swift:7521; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:73 */
 "Thank you for the coffee." = "Thank you for the coffee.";
 
 /* Sources/LemmingsGameArt/DeveloperTipArt.swift:28 */
@@ -8646,13 +8649,13 @@
 /* Sources/NxlvKit/TrolleyPhilosophy.swift:11 */
 "The Absolutist" = "The Absolutist";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:132 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:138 */
 "The App Store could not open your subscriptions." = "The App Store could not open your subscriptions.";
 
-/* Sources/LemmingsLocal/main.swift:7542; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:144 */
+/* Sources/LemmingsLocal/main.swift:7542; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:150 */
 "The App Store could not restore purchases." = "The App Store could not restore purchases.";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:111 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:117 */
 "The App Store could not verify this purchase." = "The App Store could not verify this purchase.";
 
 /* Sources/NxlvKit/Lemmings2Runtime.swift:351 */
@@ -9105,10 +9108,10 @@
 /* Sources/Ports/Lemm2/INTRODAT/GFXIFFS/ENDSCENE.IFF:1 */
 "The prophecy tells" = "The prophecy tells";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:118; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:121 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:124; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:127 */
 "The purchase could not be completed." = "The purchase could not be completed.";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:114 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:120 */
 "The purchase is waiting for approval." = "The purchase is waiting for approval.";
 
 /* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:553 */
@@ -9519,7 +9522,7 @@
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:40 */
 "Their window faces another window." = "Their window faces another window.";
 
-/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:142 */
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:148 */
 "There are no support purchases to restore." = "There are no support purchases to restore.";
 
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:130 */
@@ -9912,7 +9915,7 @@
 /* Sources/NxlvKit/SequelBinary.swift:20 */
 "Truncated sequel data at byte {0}." = "Truncated sequel data at byte {0}.";
 
-/* Sources/LemmingsLocal/ArcadeWindow.swift:263; Sources/LemmingsMobileUI/MobileGameViewController.swift:3114; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:57; Sources/LemmingsTVUI/TVLibraryViewController.swift:254 */
+/* Sources/LemmingsLocal/ArcadeWindow.swift:263; Sources/LemmingsMobileUI/MobileGameViewController.swift:3114; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:59; Sources/LemmingsTVUI/TVLibraryViewController.swift:254 */
 "Try again" = "Try again";
 
 /* Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1345 */
@@ -10472,6 +10475,9 @@
 
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:128 */
 "Wishes those people reasonably well." = "Wishes those people reasonably well.";
+
+/* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:49 */
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed.";
 
 /* Sources/LemmingsMobileUI/MobileSettingsPages.swift:163 */
 "Won: {0}" = "Won: {0}";

@@ -1057,7 +1057,6 @@
 "Genesis Title Screen" = "Genesis: Titelbildschirm";
 "Genesis Tricky Theme" = "Genesis: Tricky-Melodie";
 "Get BYO bundle" = "Paket für eigeti Spildate hole";
-"Get a new menu postcard each month. The subscription renews until you cancel." = "Überchum jede Monet e neui Menücharte. S Abo verlängert sich, bis du s chündigsch.";
 "Get settled. The game waits until you choose Ready." = "Mach di parat. S Spiel wartet, bis du «Parat» wählsch.";
 "Ghost solution" = "Geischter-Lösig";
 "Ghosts off" = "Geischter uus";
@@ -3731,3 +3730,6 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} STD. {1} MIN.";
 "{0}{1} more to rescue for three stars." = "No {0}{1} rette für drü Stärne.";
+"Buy a Coffee: one payment for a gold mug on Home." = "En Kafi spendiere: eimal zahle für e goldigi Tasse im Hauptmenü.";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Monetlichi Unterstützig: jede Monet e neui Pixel-Poschtcharte im Hauptmenü. S Abo verlängert sich, bis du s chündigsch.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Bi beide Optione chasch din Name i d Unterstützer-Credits la iiträge. Schick nach em Chauf de Name, wo söll drin stah, a {0}.";

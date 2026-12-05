@@ -8,6 +8,7 @@ public enum GameSupport {
     public static let coffeeURL = URL(string: "https://coff.ee/generik")!
     public static var menuAction: GameFrontEnd.Action { .init("donate", L10n.text("Donate")) }
     public static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    public static let creditsEmail = "erik@veland.au"
     public static let privacyURL = URL(string: "https://lemmings.glasscode.academy/privacy")!
 
     public static func purchaseAction(earned: Bool, subscriber: Bool) -> GameFrontEnd.Action {
