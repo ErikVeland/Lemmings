@@ -380,6 +380,7 @@
 "Button" = "Bouton";
 "Button mapping" = "Attribution des boutons";
 "Buttons" = "Boutons";
+"Buy a Coffee: one payment for a gold mug on Home." = "Offrir un café : un paiement unique pour une tasse dorée dans le menu principal.";
 "Buy a coffee · {0}" = "Offrir un café · {0}";
 "Buy me a coffee" = "Offrez-moi un café";
 "By the power of the reunited Talisman" = "Par le pouvoir du talisman réunifié";
@@ -1697,6 +1698,7 @@
 "Monitor" = "Moniteur";
 "Monochrome" = "Monochrome";
 "Monochrome 4-Shade LCD 160x144" = "LCD monochrome à 4 nuances 160 × 144";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Soutien mensuel : une nouvelle carte postale en pixel art dans le menu principal chaque mois. Renouvellement jusqu’à résiliation.";
 "Monthly postcard" = "Carte postale du mois";
 "Moral surplus" = "Surplus moral";
 "More" = "Plus";
@@ -3490,6 +3492,7 @@
 "Win a direct retry of your failed attempt." = "Gagne en réessayant directement après une tentative échouée.";
 "Wins" = "Victoires";
 "Wishes those people reasonably well." = "Souhaite à ces gens suffisamment de bien.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Les deux options permettent d’ajouter ton nom aux crédits de soutien. Après l’achat, envoie le nom à afficher à {0}.";
 "Won: {0}" = "Gagné : {0}";
 "Wore it buying bread." = "L’a porté pour aller acheter du pain.";
 "World" = "Monde";
@@ -3730,6 +3733,3 @@
 "{0}: {1}." = "{0} : {1}.";
 "{0}H {1}M" = "{0} H {1} MIN";
 "{0}{1} more to rescue for three stars." = "Encore {0}{1} à sauver pour obtenir trois étoiles.";
-"Buy a Coffee: one payment for a gold mug on Home." = "Offrir un café : un paiement unique pour une tasse dorée dans le menu principal.";
-"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Soutien mensuel : une nouvelle carte postale en pixel art dans le menu principal chaque mois. Renouvellement jusqu’à résiliation.";
-"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Les deux options permettent d’ajouter ton nom aux crédits de soutien. Après l’achat, envoie le nom à afficher à {0}.";

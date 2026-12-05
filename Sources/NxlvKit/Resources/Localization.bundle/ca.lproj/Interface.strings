@@ -380,6 +380,7 @@
 "Button" = "Botó";
 "Button mapping" = "Assignació de botons";
 "Buttons" = "Botons";
+"Buy a Coffee: one payment for a gold mug on Home." = "Convida’m a un cafè: pagament únic amb una tassa daurada al menú principal.";
 "Buy a coffee · {0}" = "Compra un cafè · {0}";
 "Buy me a coffee" = "Convida’m a un cafè";
 "By the power of the reunited Talisman" = "Pel poder del Talismà reunit";
@@ -1697,6 +1698,7 @@
 "Monitor" = "Pantalla";
 "Monochrome" = "Monocrom";
 "Monochrome 4-Shade LCD 160x144" = "LCD monocrom de 4 tons de 160×144";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Suport mensual: una postal nova d’art de píxels al menú principal cada mes. Es renova fins que el cancel·lis.";
 "Monthly postcard" = "Postal mensual";
 "Moral surplus" = "Excedent moral";
 "More" = "Més";
@@ -3490,6 +3492,7 @@
 "Win a direct retry of your failed attempt." = "Guanya un reintent directe després d’un intent fallit.";
 "Wins" = "Victòries";
 "Wishes those people reasonably well." = "Desitja força sort a qui siguin.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Amb qualsevol opció, el teu nom pot sortir als crèdits de suport. Després de comprar, envia el nom que hi vols veure a {0}.";
 "Won: {0}" = "Guanyats: {0}";
 "Wore it buying bread." = "Se’l va posar per anar a comprar pa.";
 "World" = "Món";
@@ -3730,6 +3733,3 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} H {1} MIN";
 "{0}{1} more to rescue for three stars." = "Rescata’n {0}{1} més per guanyar tres estrelles.";
-"Buy a Coffee: one payment for a gold mug on Home." = "Convida’m a un cafè: pagament únic amb una tassa daurada al menú principal.";
-"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Suport mensual: una postal nova d’art de píxels al menú principal cada mes. Es renova fins que el cancel·lis.";
-"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Amb qualsevol opció, el teu nom pot sortir als crèdits de suport. Després de comprar, envia el nom que hi vols veure a {0}.";

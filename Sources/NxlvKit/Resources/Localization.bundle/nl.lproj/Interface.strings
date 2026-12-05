@@ -380,6 +380,7 @@
 "Button" = "Knop";
 "Button mapping" = "Knoptoewijzing";
 "Buttons" = "Knoppen";
+"Buy a Coffee: one payment for a gold mug on Home." = "Trakteer op koffie: eenmalig betalen voor een gouden mok in het hoofdmenu.";
 "Buy a coffee · {0}" = "Koop een koffie · {0}";
 "Buy me a coffee" = "Trakteer me op een kop koffie";
 "By the power of the reunited Talisman" = "Door de kracht van de herenigde talisman";
@@ -1697,6 +1698,7 @@
 "Monitor" = "Monitor";
 "Monochrome" = "Monochroom";
 "Monochrome 4-Shade LCD 160x144" = "Monochroom LCD met 4 tinten, 160×144";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Maandelijkse steun: elke maand een nieuwe pixelart-ansichtkaart in het hoofdmenu. Wordt verlengd tot je opzegt.";
 "Monthly postcard" = "Ansichtkaart van de maand";
 "Moral surplus" = "Moreel overschot";
 "More" = "Meer";
@@ -3490,6 +3492,7 @@
 "Win a direct retry of your failed attempt." = "Win een directe herkansing van je mislukte poging.";
 "Wins" = "Overwinningen";
 "Wishes those people reasonably well." = "Wenst die mensen redelijk veel goeds.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Bij beide opties kun je je naam in de lijst met supporters laten opnemen. Mail na aankoop je gewenste naam naar {0}.";
 "Won: {0}" = "Gewonnen: {0}";
 "Wore it buying bread." = "Droeg het bij het brood kopen.";
 "World" = "Wereld";
@@ -3730,6 +3733,3 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} UUR EN {1} MIN";
 "{0}{1} more to rescue for three stars." = "Nog {0}{1} redden voor drie sterren.";
-"Buy a Coffee: one payment for a gold mug on Home." = "Trakteer op koffie: eenmalig betalen voor een gouden mok in het hoofdmenu.";
-"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Maandelijkse steun: elke maand een nieuwe pixelart-ansichtkaart in het hoofdmenu. Wordt verlengd tot je opzegt.";
-"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Bij beide opties kun je je naam in de lijst met supporters laten opnemen. Mail na aankoop je gewenste naam naar {0}.";
