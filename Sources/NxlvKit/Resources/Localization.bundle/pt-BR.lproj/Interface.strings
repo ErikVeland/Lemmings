@@ -1057,7 +1057,6 @@
 "Genesis Title Screen" = "Tela de título Genesis";
 "Genesis Tricky Theme" = "Tema Difícil Genesis";
 "Get BYO bundle" = "Obter pacote BYO";
-"Get a new menu postcard each month. The subscription renews until you cancel." = "Receba um cartão-postal novo no menu a cada mês. A assinatura se renova até você cancelar.";
 "Get settled. The game waits until you choose Ready." = "Acomode-se. O jogo espera até você escolher Pronto.";
 "Ghost solution" = "Solução fantasma";
 "Ghosts off" = "Fantasmas desativados";
@@ -3731,3 +3730,6 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} H {1} MIN";
 "{0}{1} more to rescue for three stars." = "Resgate mais {0}{1} para ganhar três estrelas.";
+"Buy a Coffee: one payment for a gold mug on Home." = "Pague um café: pagamento único por uma caneca dourada no menu principal.";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Apoio mensal: um novo cartão-postal em pixel art no menu principal a cada mês. Renova até você cancelar.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Com qualquer opção, você pode pôr seu nome nos créditos de apoio. Após a compra, envie o nome que quer exibir para {0}.";

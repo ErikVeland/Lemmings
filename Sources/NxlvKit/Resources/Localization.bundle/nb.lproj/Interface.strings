@@ -1057,7 +1057,6 @@
 "Genesis Title Screen" = "Genesis-tittelskjerm";
 "Genesis Tricky Theme" = "Genesis-vanskelig-tema";
 "Get BYO bundle" = "Hent BYO-pakken";
-"Get a new menu postcard each month. The subscription renews until you cancel." = "Få et nytt postkort i menyen hver måned. Abonnementet fornyes til du sier det opp.";
 "Get settled. The game waits until you choose Ready." = "Gjør deg klar. Spillet venter til du velger Klar.";
 "Ghost solution" = "Spøkelsesløsning";
 "Ghosts off" = "Spøkelser av";
@@ -3731,3 +3730,6 @@
 "{0}: {1}." = "{0}: {1}.";
 "{0}H {1}M" = "{0} T {1} MIN";
 "{0}{1} more to rescue for three stars." = "{0}{1} flere å redde for tre stjerner.";
+"Buy a Coffee: one payment for a gold mug on Home." = "Spander en kaffe: engangsbetaling for en gullkopp på hovedmenyen.";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Månedlig støtte: et nytt postkort i pikselkunst på hovedmenyen hver måned. Fornyes til du sier opp.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Med begge valgene kan du få navnet ditt i støttelista. Send navnet du vil ha vist til {0} etter kjøpet.";
