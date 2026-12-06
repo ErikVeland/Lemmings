@@ -1138,11 +1138,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 hotSeatTurn: hotSeat.map { playerName($0.turn) },
                 initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle, showsAbout: true,
                 television: television, quickPlayAvailable: catalogue != nil && !loading)
-            #if os(iOS)
-            if MobileResourceAccess.isStore, let support = supportPurchases.homeAction {
+            if let support = supportPurchases.homeAction(storeBuild: MobileResourceAccess.isStore) {
                 canvas.page.footer.append(support)
             }
-            #endif
             canvas.preview = nil
         case .play:
             let routes = homeContinuations()
@@ -1647,12 +1645,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             UIApplication.shared.open(GameSupport.privacyURL)
         #endif
         case "support.open":
-            guard MobileResourceAccess.isStore else { return }
+            guard route == .home, MobileResourceAccess.isStore else { return }
             openStoreSupport()
         case "about": navigate(.about)
         case "support.back":
             #if os(tvOS)
-            navigate(.about)
+            navigate(previousRoute ?? .home)
             #else
             navigate(.home)
             #endif

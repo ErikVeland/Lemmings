@@ -30,20 +30,28 @@ import UIKit
         }
     }
 
-    var homeAction: GameFrontEnd.Action? {
+    func homeAction(storeBuild: Bool) -> GameFrontEnd.Action? {
+        guard storeBuild else { return nil }
+        #if os(tvOS)
+        // The TV can restore even before it has found an entitlement or a product.
+        var action = GameSupport.purchaseAction(earned: hasCoffee, subscriber: isSubscriber)
+        action.title = L10n.text("Support")
+        return action
+        #else
         guard !products.isEmpty || hasCoffee || isSubscriber else { return nil }
         return GameSupport.purchaseAction(earned: hasCoffee, subscriber: isSubscriber)
+        #endif
     }
 
     var page: GameFrontEnd.Page {
         var rows: [GameFrontEnd.Action] = []
         var details: [String] = []
         var footer: [GameFrontEnd.Action] = [
-            .init("support.back", L10n.text("Back"), backNavigation: true),
-            .init("support.restore", L10n.text("Restore purchases"), enabled: !isBusy)
+            .init("support.back", L10n.text("Back"), backNavigation: true)
         ]
         let postcard = SupportPostcard()
         #if os(iOS)
+        footer.append(.init("support.restore", L10n.text("Restore purchases"), enabled: !isBusy))
         if let coffee = products[Offer.coffee.id], !hasCoffee {
             rows.append(.init("support.coffee", L10n.text("Buy a coffee · \(coffee.displayPrice)"),
                               enabled: !isBusy, primary: true))
@@ -64,6 +72,7 @@ import UIKit
             footer.append(.init("support.manage", L10n.text("Manage subscription"), enabled: !isBusy))
         }
         #else
+        rows.append(.init("support.restore", L10n.text("Restore purchases"), enabled: !isBusy, primary: true))
         if !hasCoffee && !isSubscriber {
             details.append(L10n.text("Support purchases are available on iPhone and iPad."))
         }
