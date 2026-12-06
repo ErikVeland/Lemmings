@@ -2016,9 +2016,13 @@ restoration collection remains uncleared.
   including iPad and Duo layouts. The Mac and Apple TV Store builds recognise
   and restore the same verified rewards. The mug records the one-time coffee.
   Monthly Support shows the current postcard while the subscription is active.
-  Home shows the shortcut when StoreKit returns an offer or a saved entitlement.
-  App Store Connect still marks both offers as Missing Metadata. Sandbox checkout
-  and physical-device restore still need verification. See [Support purchases](IOSDistribution.md#support-purchases).
+  On Apple TV, Store builds expose Home → Support → Restore purchases even
+  before StoreKit returns an entitlement. Select Restore to request a sync;
+  Back returns to the originating menu and its prior focus. This is separate
+  from the Developer Tip page. Apple TV does not sell the iOS support offers.
+  The iOS Home shortcut in this source still requires an offer or entitlement.
+  Physical Apple TV and production-identity sandbox restore still need
+  verification. See [Support purchases](IOSDistribution.md#support-purchases).
 - Classic and NeoLemmix pass the live action into the shared rejection formatter.
   Lemmings 2 reports supply, concurrent effect limits, water, clearance, duplicate
   skills and action conflicts from the eligibility checks. Lemmings 3 reports
