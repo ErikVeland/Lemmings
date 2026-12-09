@@ -54,7 +54,7 @@ private final class TouchBrowsingSession: MobileGameSession {
         field.onTouchEffects = { effects += $0 }
         let selection = BrowsingTouch(), camera = BrowsingTouch(), extra = BrowsingTouch()
         field.touchesBegan([selection], with: nil)
-        field.advanceVisualEffects()
+        field.advanceTouchInput(at: selection.timestamp + 1)
         #expect(effects.contains(.holdSelection(.init(x: 80, y: 60))))
         #expect(!field.gestureRecognizerShouldBegin(UIPinchGestureRecognizer()))
         #expect(!field.gestureRecognizerShouldBegin(UISwipeGestureRecognizer()))
@@ -88,7 +88,7 @@ private final class TouchBrowsingSession: MobileGameSession {
         field.onTouchEffects = { effects += $0 }
         let selection = BrowsingTouch(), camera = BrowsingTouch()
         field.touchesBegan([selection], with: nil)
-        field.advanceVisualEffects()
+        field.advanceTouchInput(at: selection.timestamp + 1)
         camera.point.x = 160
         field.touchesBegan([camera], with: nil)
         #expect(effects.last == .cancelPreview)

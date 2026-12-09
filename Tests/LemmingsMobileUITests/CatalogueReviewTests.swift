@@ -67,6 +67,20 @@ struct CatalogueReviewTests {
         }
     }
 
+    @Test func longActionTitlesLeaveAStageInShortLandscape() {
+        let safe = CGRect(x: 0, y: 0, width: 600, height: 300)
+        let geometry = LevelBrowserGeometry(safe: safe, actionCount: 5, titleText: "Level",
+            subtitleText: "Source\nRank 1/30 Attempted\nEngine: Unverified",
+            actionTitles: Array(repeating: String(repeating: "Wide translated action ", count: 4), count: 5))
+        #expect(geometry.stage.height > 0)
+        #expect(geometry.actions.count == 5)
+        for frame in geometry.actions {
+            #expect(frame.width >= 44 && frame.height >= 44)
+            #expect(geometry.board.contains(frame))
+            #expect(!frame.intersects(geometry.subtitle) && !frame.intersects(geometry.stage))
+        }
+    }
+
     @Test func personalProgressAndEngineWarningsFitLevelPagesWithoutCoveringActions() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let typography = try #require(GameMenuTypography(directory: root.appendingPathComponent(".build/mac-artwork/export/lemmings")))
