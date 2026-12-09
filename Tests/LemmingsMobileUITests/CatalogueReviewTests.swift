@@ -186,7 +186,7 @@ struct CatalogueReviewTests {
         let browser = MobileLevelBrowserView(frame: CGRect(x: 0, y: 0, width: 834, height: 549))
         browser.artworkLoadingEnabled = false
         browser.canPlay = true
-        browser.setPlayTitle(L10n.text("Play"))
+        browser.setPlayTitle(NxlvKit.L10n.text("Play"))
         var played: [Int] = []
         browser.onPlay = { played.append($0) }
         var progress = LevelPersonalProgress.notPlayed
@@ -205,7 +205,7 @@ struct CatalogueReviewTests {
                     verification = engine
                     let subtitle = level.selectionSubtitle(rankCount: 1, personalProgress: state, verificationStatus: engine)
                     canvas.page = .init(title: level.title, subtitle: subtitle,
-                        footer: [.init("back", L10n.text("Back")), .init("play", L10n.text("Play"), primary: true)], preview: true)
+                        footer: [.init("back", NxlvKit.L10n.text("Back")), .init("play", NxlvKit.L10n.text("Play"), primary: true)], preview: true)
                     canvas.frame = CGRect(origin: .zero, size: canvas.size(width: size.width, minimumHeight: size.height))
                     canvas.layoutIfNeeded()
                     let expected = GamePresentationText.display(subtitle)
