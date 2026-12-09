@@ -17,7 +17,7 @@ final class GameAssetPackTests: XCTestCase {
             if hosts.count == 1 { throw GameAssetPack.Failure.invalid }
             return source
         }
-        XCTAssertEqual(hosts, ["archive.org", "github.com"])
+        XCTAssertEqual(hosts, ["github.com", "archive.org"])
         XCTAssertEqual(result.lastPathComponent, "Ultimate-Lemmix-Restoration-Game-Assets.zip")
     }
 
@@ -116,6 +116,43 @@ final class GameAssetPackTests: XCTestCase {
         }
     }
 
+    /// Run the real revised archive through extraction, activation inventory and the game catalogue.
+    func testDownloadedSequelRestorationLoadsBothNativeGames() throws {
+        guard let path = ProcessInfo.processInfo.environment["LEMMINGS_V2_ASSET_ARCHIVE"] else {
+            throw XCTSkip("LEMMINGS_V2_ASSET_ARCHIVE is not set.")
+        }
+        let manager = FileManager.default
+        let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? manager.removeItem(at: root) }
+        let base = root.appendingPathComponent("Base", isDirectory: true)
+        try manager.createDirectory(at: base, withIntermediateDirectories: true)
+        let archive = URL(fileURLWithPath: path)
+        try GameAssetPack.verifyArchive(archive)
+        let library = OwnedResourceLibrary(root: root.appendingPathComponent("Installed"), bundledResources: base)
+        let receipt = try GameAssetPack.installVerifiedArchive(archive) { try library.install(directory: $0) }
+        let directory = receipt.resourcesDirectory.appendingPathComponent(SequelFanPackStore.restorationFolder)
+        let local = root.appendingPathComponent("Local fan packs")
+        let store = SequelFanPackStore(directory: local, restoration: directory)
+        let listings = store.listings()
+        XCTAssertEqual(listings.count, 17)
+        XCTAssertEqual(listings.filter { $0.engine.rawValue == "lemmings2" }.reduce(0) { $0 + $1.levelCount }, 408)
+        XCTAssertEqual(listings.filter { $0.engine.rawValue == "lemmings3" }.reduce(0) { $0 + $1.levelCount }, 125)
+        for row in listings {
+            let pack = try store.pack(id: row.id)
+            XCTAssertEqual(pack.levels.count, row.levelCount)
+            XCTAssertTrue(pack.levels.allSatisfy(\.isAvailable))
+        }
+        XCTAssertFalse(manager.fileExists(atPath: local.path), "Conversion packs must not duplicate local imports")
+        let first = try XCTUnwrap(listings.first { $0.title == "Quest From Kieran 2" })
+        let index = try Data(contentsOf: directory.appendingPathComponent("catalogue.json"))
+        let catalogue = try XCTUnwrap(JSONSerialization.jsonObject(with: index) as? [String: Any])
+        let records = try XCTUnwrap(catalogue["packs"] as? [[String: Any]])
+        let record = try XCTUnwrap(records.first { $0["id"] as? String == first.id })
+        let filename = try XCTUnwrap(record["file"] as? String)
+        try Data("altered".utf8).write(to: directory.appendingPathComponent(filename))
+        XCTAssertThrowsError(try store.pack(id: first.id))
+    }
+
     /// Set LEMMINGS_TEST_ASSET_DOWNLOAD=1 to download the real pack through the app's own transfer path.
     func testLiveDownloadReportsProgressAndInstalls() async throws {
         guard ProcessInfo.processInfo.environment["LEMMINGS_TEST_ASSET_DOWNLOAD"] == "1" else {
@@ -171,7 +208,7 @@ final class GameAssetPackTests: XCTestCase {
 
     func testRecoveredFallbackDoesNotStartAnotherFullTransfer() async throws {
         let mirror = try await GameAssetPack.withDownloadFallback { url in
-            if url.host == "archive.org" { throw GameAssetPack.Failure.unavailable }
+            if url.host == "github.com" { throw GameAssetPack.Failure.unavailable }
             return url
         }
         var attempts: [URL] = []
@@ -200,7 +237,7 @@ final class GameAssetPackTests: XCTestCase {
             let failure = GameAssetPack.explained(error) as? GameAssetPack.Failure
             XCTAssertEqual(failure, .timedOut)
         }
-        XCTAssertEqual(attempts, ["archive.org", "github.com"])
+        XCTAssertEqual(attempts, ["github.com", "archive.org"])
         XCTAssertEqual(alternateNotices, 1)
     }
 
@@ -276,8 +313,8 @@ final class GameAssetPackTests: XCTestCase {
             if requests.count == 1 { throw GameAssetPack.Failure.alternateRequested }
             return source
         }
-        XCTAssertEqual(requests, ["archive.org", "github.com"])
-        XCTAssertEqual(completed.host, "github.com")
+        XCTAssertEqual(requests, ["github.com", "archive.org"])
+        XCTAssertEqual(completed.host, "archive.org")
     }
 
     func testIncompleteDownloadDoesNotReachImporter() throws {
