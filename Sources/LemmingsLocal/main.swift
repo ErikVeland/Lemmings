@@ -439,9 +439,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private weak var levelBrowserPackCarousel: LevelCoverFlowView?
   private var levelBrowserVisiblePackKeys: Set<String> = []
   private var communityPlaylists: CommunityPlaylists { HostedRankings.shared.playlists }
-  private lazy var goldenPathMarkerFeed = HostedRankings.shared.endpoint.map {
-    GoldenPathMarkerFeed(endpoint: $0, defaults: HostedRankings.shared.defaults)
-  }
   private var playlistFanLoadTask: Task<Void, Never>?
   private var playlistFanDiscoveryTask: Task<([LevelBrowserFanPackDiscovery], Set<String>), Never>?
   private weak var playlistLibraryPage: GameMenuPage?
@@ -5735,7 +5732,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       let allCompleted = JourneyCompletionSummary.count(profileID: owner, hotSeatID: sessionID,
         learning: progress, entries: store.completedLearningEntries(hotSeatID: sessionID),
         profileIDs: ArcadeStore.shared.records.profiles.map(\.id))
-      let markerFeed = goldenPathMarkerFeed
+      let markerFeed = ArcadeWindow.shared.goldenPathMarkerFeed
       let cached = markerFeed?.cached.map(GoldenPathMarkerFeed.Snapshot.cached) ?? .unavailable
       let comparison = GoldenPathComparisonText.line(journey: journey, progress: progress, snapshot: cached)
       let page = LearningJourneyMenu.hub(next: lesson, solved: solved,
@@ -10194,7 +10191,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
       ArcadeWindow.shared.showResult(
         arcadeReport,
-        owner: window,
+        hotSeatID: arcadeHotSeatID, owner: window,
         retry: { [weak self] in self?.retry() },
         next: { [weak self] in self?.advancePhase() },
         replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
@@ -10231,7 +10228,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         ArcadeWindow.shared.close()
         _ = Task { await AppleWeeklyRescue.invite() }
       }) : nil
-      ArcadeWindow.shared.showResult(arcadeReport, owner: window,
+      ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window,
         retry: { [weak self] in self?.retryWeeklyRescue(round) },
         next: { [weak self] in self?.retryWeeklyRescue(round) },
         replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
@@ -10244,7 +10241,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     let hasNext = currentNxlvURL != nil ? nextNeoPackIdentity != nil : fanPlaying ? fanQueueIndex + 1 < fanQueue.count
       : flow.map { $0.currentNumber < ($0.currentRank?.levelIndices.count ?? 0) } ?? false
-    ArcadeWindow.shared.showResult(arcadeReport, owner: window, retry: { [weak self] in self?.retry() },
+    ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retry() },
       next: { [weak self] in self?.advancePhase() }, replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
             storedReplay: { [weak self] url, title in self?.runMovie.reviewStored(url, title: title) },
       continueTitle: hasNext ? L10n.text("Next level") : currentNxlvURL != nil ? L10n.text("Library") : fanPlaying ? L10n.text("Level select") : L10n.text("Continue"), background: playfield.levelImage, rewardVolume: effects.muted ? 0 : effects.volume,

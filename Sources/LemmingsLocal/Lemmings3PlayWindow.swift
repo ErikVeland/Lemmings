@@ -1865,7 +1865,7 @@ import NxlvKit
                 commands: recoveryInputs.map(LeaderboardActionReplay.Command.l3))
         }
         ArcadeWindow.shared.actionReplayContext = { [weak self] in self?.leaderboardReplayContext() }
-        ArcadeWindow.shared.showResult(arcadeReport, owner: window, retry: { [weak self] in self?.retryLevel() },
+        ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retryLevel() },
             next: { [weak self] in self?.continueArcadeResult() },
             replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
             storedReplay: { [weak self] url, title in self?.runMovie.reviewStored(url, title: title) }, continueTitle: resultContinueTitle, background: arcadeBackdrop, rewardVolume: warningSound.muted ? 0 : warningSound.volume,

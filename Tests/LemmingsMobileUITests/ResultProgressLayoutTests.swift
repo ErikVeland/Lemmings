@@ -33,6 +33,31 @@ import Testing
         #expect(!incompatible.accessibilityText.contains("19/100"))
     }
 
+    @Test func desktopColumnsShortenWidePanelAndTVFitsWithinTheDisplay() throws {
+        let local = try position(8)
+        let published = GoldenPathMarker(id: UUID(), position: try position(19), publishedAt: .now)
+        let panel = MobileResultProgress(cleared: local, marker: .cached(published), hotSeat: true,
+                                         counters: .init(local: 123_456, global: 123_456_789))
+        #expect(panel.height(width: 960, arrangement: .columns) < panel.height(width: 960))
+        #expect(panel.height(width: 320, arrangement: .columns) == panel.height(width: 320))
+        var page = GameFrontEnd.Page(title: "Level complete", subtitle: "Played: Player One / Fan Pack",
+            details: ["Mind Your Step", "Saved 10/10  Goal 8", "Time 1:23.45"],
+            footer: [.init("next", "Next level", primary: true), .init("retry", "Retry"),
+                     .init("review", "Review"), .init("share", "Share movie"), .init("menu", "Menu"), .init("back", "Back")],
+            preview: true)
+        page.result = true
+        page.resultProgress = panel
+        let width: CGFloat = 1712, height: CGFloat = 960
+        for preferred: CGFloat in [2, 3, 4] {
+            let scale = MobileResultAchievementsArt.resultScale(preferred, page: page, width: width,
+                                                                height: height, fillsPane: false)
+            let layout = GameFrontEnd.layout(page, width: width / scale, minimumHeight: height / scale)
+            #expect(scale > 1)
+            #expect(layout.resultProgress.maxY * scale <= height)
+            #expect(layout.targets.allSatisfy { $0.frame.maxY * scale <= height && !$0.frame.intersects(layout.resultProgress) })
+        }
+    }
+
     @Test func showsProgressBeforeActionsWithoutOverlappingOnPhoneDuoPadAndTV() throws {
         let local = try position(8)
         let published = GoldenPathMarker(id: UUID(), position: try position(19), publishedAt: .now)

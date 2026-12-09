@@ -357,6 +357,10 @@ import LemmingsAppCore
             return televisionScale(MobileSettingsArt.interfaceScale(setting, width: width, television: true),
                 page: TVMenuPresentation.homePage(page), width: width, height: height)
         }
+        if page.result, page.resultProgress != nil {
+            return televisionScale(MobileSettingsArt.interfaceScale(setting, width: width, television: true),
+                                   page: displayedPage, width: width, height: height)
+        }
         return page.pause != nil ? MobilePauseArt.interfaceScale(setting, width: width, height: height, television: true)
             : MobileSettingsArt.interfaceScale(setting, width: width, television: true)
         #else
@@ -372,7 +376,9 @@ import LemmingsAppCore
     private func televisionScale(_ preferred: CGFloat, page: GameFrontEnd.Page, width: CGFloat, height: CGFloat) -> CGFloat {
         if let cached = televisionScaleCache, cached.page == page, cached.width == width,
            cached.height == height, cached.preferred == preferred { return cached.scale }
-        let scale = TVMenuPresentation.homeScale(preferred, page: page, width: width, height: height)
+        let scale = page.result
+            ? MobileResultAchievementsArt.resultScale(preferred, page: page, width: width, height: height, fillsPane: false)
+            : TVMenuPresentation.homeScale(preferred, page: page, width: width, height: height)
         televisionScaleCache = (page, width, height, preferred, scale)
         return scale
     }

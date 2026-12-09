@@ -1597,6 +1597,29 @@ off, because Apple allows Game Center only with App Store, TestFlight or
 development signing. Not yet checked: rendered captures, live service data,
 physical devices and controller focus on Apple TV.
 
+### Golden Path and rescue totals on level results
+
+A result reads the completed journey from the attempt owner or the active
+shared Hot Seat. It compares consecutive clears with the published Erik & Uva
+marker only on the same manifest and rules. An offline marker is dated; an
+unavailable marker is not plotted. This device counts rescues across profiles;
+Worldwide is the public aggregate and shows a dash when unavailable. Opening a
+result does not submit progress or change sharing settings.
+
+- Mac: the common Classic, NeoLemmix, Lemmings 2 and Lemmings 3 result uses
+  side-by-side progress and rescue counts above the action rows. The existing
+  recovery fallback is unchanged when the app cannot produce a record report.
+- iPhone, iPad and Duo: the panel follows the level summary and scrolls on short
+  screens. A short wide split keeps the panel beside the summary and preview,
+  with the achievements on their existing pane.
+- Apple TV: the result fits its content in the television safe viewport at the
+  largest supported interface scale that leaves the actions reachable.
+- The standalone visionOS diorama workshop is a separate source target with no
+  shared campaign/Hot Seat. It cannot claim a position on the authored route.
+
+Physical playback, Apple TV controller focus and live public data remain
+separate from offscreen layout and SDK compilation checks.
+
 ## Validation and remaining acceptance
 
 Menu follow-up on the consolidated `feature/2.3` branch, 26 October 2026:

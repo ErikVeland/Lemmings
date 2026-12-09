@@ -32,7 +32,7 @@ public struct MobileResultProgress: Equatable, Sendable {
         }
     }
 
-    private var rows: [Row] {
+    private var routeRows: [Row] {
         let title = Row(L10n.text("Golden Path"), palette: .gold)
         let player = hotSeat ? L10n.text("This Hot Seat") : L10n.text("Your profile")
         let benchmark = GoldenPathComparisonText.playtesters
@@ -52,9 +52,19 @@ public struct MobileResultProgress: Equatable, Sendable {
         } else {
             rows.append(.init(L10n.text("Journey is unavailable")))
         }
-        rows.append(.init(L10n.text("Lemmings saved"), palette: .green))
-        rows += counterLines.map { Row($0) }
         return rows
+    }
+
+    private var totalsRows: [Row] {
+        [Row(L10n.text("Lemmings saved"), palette: .green)] + counterLines.map { Row($0) }
+    }
+
+    public enum Arrangement { case stacked, columns }
+    private func columns(width: CGFloat, arrangement: Arrangement) -> [(rows: [Row], x: CGFloat, width: CGFloat)] {
+        let inner = max(1, width - 20)
+        guard arrangement == .columns, inner >= 530 else { return [(routeRows + totalsRows, 10, inner)] }
+        let routeWidth = floor((inner - 24) * 0.6)
+        return [(routeRows, 10, routeWidth), (totalsRows, 34 + routeWidth, inner - routeWidth - 24)]
     }
 
     private struct Row {
@@ -70,33 +80,49 @@ public struct MobileResultProgress: Equatable, Sendable {
     }
 
     public var accessibilityText: String {
-        rows.map(\.text).joined(separator: ". ")
+        (routeRows + totalsRows).map(\.text).joined(separator: ". ")
     }
 
-    func height(width: CGFloat) -> CGFloat {
-        rows.reduce(CGFloat(14)) { $0 + $1.height(width: max(1, width - 20)) }
+    public func height(width: CGFloat, arrangement: Arrangement = .stacked) -> CGFloat {
+        14 + (columns(width: width, arrangement: arrangement).map { column in
+            column.rows.reduce(CGFloat.zero) { $0 + $1.height(width: column.width) }
+        }.max() ?? 0)
     }
 
-    public func draw(in frame: CGRect, typography: GameMenuTypography?, context: CGContext) {
+    public func draw(in frame: CGRect, typography: GameMenuTypography?, arrangement: Arrangement = .stacked,
+                     context: CGContext) {
         context.setFillColor(CGColor(red: 0.09, green: 0.10, blue: 0.12, alpha: 1))
         context.fill(frame)
         context.setStrokeColor(CGColor(red: 0.40, green: 0.34, blue: 0.21, alpha: 1))
         context.stroke(frame.insetBy(dx: 0.5, dy: 0.5), width: 1)
-        let inner = frame.insetBy(dx: 10, dy: 7)
-        var y = inner.minY
+        let content = columns(width: frame.width, arrangement: arrangement)
+        if let totals = content.dropFirst().first {
+            context.setFillColor(CGColor(red: 0.40, green: 0.34, blue: 0.21, alpha: 0.55))
+            context.fill(CGRect(x: frame.minX + totals.x - 12, y: frame.minY + 10, width: 1, height: frame.height - 20))
+        }
+        for column in content {
+            drawRows(column.rows, x: frame.minX + column.x, y: frame.minY + 7,
+                     width: column.width, typography: typography,
+                     fallbackScale: arrangement == .columns ? 2 : 1, context: context)
+        }
+    }
+
+    private func drawRows(_ rows: [Row], x: CGFloat, y: CGFloat, width: CGFloat,
+                          typography: GameMenuTypography?, fallbackScale: CGFloat, context: CGContext) {
+        var y = y
         for row in rows {
-            let textHeight = GameTextLayout.height(row.text, width: inner.width)
-            let box = CGRect(x: inner.minX, y: y, width: inner.width, height: textHeight)
+            let textHeight = GameTextLayout.height(row.text, width: width)
+            let box = CGRect(x: x, y: y, width: width, height: textHeight)
             if let typography {
                 GameTextLayout.draw(row.text, in: box, typography: typography, palette: row.palette,
                                     alignment: .left, context: context)
             } else {
                 GamePixelTypography.draw(GamePresentationText.display(row.text), in: box, context: context,
                                          typography: nil, palette: row.palette == .blue ? .blue : .green,
-                                         maximumScale: 1, alignment: .left)
+                                         maximumScale: fallbackScale, alignment: .left)
             }
             if let position = row.position {
-                let track = CGRect(x: inner.minX, y: y + textHeight + 3, width: inner.width, height: 6)
+                let track = CGRect(x: x, y: y + textHeight + 3, width: width, height: 6)
                 let fraction = CGFloat(position.consecutiveClears) / CGFloat(position.slotCount)
                 context.setFillColor(CGColor(red: 0.23, green: 0.23, blue: 0.27, alpha: 1))
                 context.fill(track)
@@ -105,7 +131,7 @@ public struct MobileResultProgress: Equatable, Sendable {
                     : CGColor(red: 0.44, green: 0.72, blue: 0.94, alpha: 1))
                 context.fill(CGRect(x: track.minX, y: track.minY, width: track.width * fraction, height: track.height))
             }
-            y += row.height(width: inner.width)
+            y += row.height(width: width)
         }
     }
 }

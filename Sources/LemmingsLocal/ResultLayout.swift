@@ -41,8 +41,19 @@ import NxlvKit
     }
     var resultIdentityHeight: CGFloat { achievementTextHeight(resultIdentity, width: 960) }
     var resultSummaryOffset: CGFloat { max(0, resultIdentityHeight - 36) }
-    var resultActionsY: CGFloat {
+    var resultBaseActionsY: CGFloat {
         360 + resultSummaryOffset + (resultStatus == nil ? 0 : 38)
+    }
+    var resultProgressFrame: CGRect? {
+        guard let resultProgress else { return nil }
+        let width: CGFloat = 960
+        // Keep a dated marker and an unavailable marker in the same space. A network
+        // response must not move a button that already has keyboard or pointer focus.
+        let height = max(168, resultProgress.height(width: width, arrangement: .columns))
+        return CGRect(x: 80, y: resultBaseActionsY - 68, width: width, height: height)
+    }
+    var resultActionsY: CGFloat {
+        resultProgressFrame.map { $0.maxY + 64 } ?? resultBaseActionsY
     }
     static let resultLeaderboardHeight: CGFloat = 168
     var pageContentHeight: CGFloat {
