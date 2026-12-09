@@ -60,7 +60,11 @@ import Testing
         let loader = MobileMenuPreviewLoader { PreparationLibrary() }
         let preview = try await loader.load(0)
         let first = try await loader.prepare(0)
+        let record = try #require(preview.record)
         #expect(preview.snapshot.tick == 0)
+        #expect(record.levelIdentifier == first.content.session.levelIdentifier)
+        #expect(record.engineIdentifier == first.content.session.engineIdentifier)
+        #expect(record.resolved(pack: "fixture").total == preview.snapshot.total)
         #expect((first.content.session as? PreparationSession)?.serial == 1)
         first.content.session.tick()
         let retry = try await loader.prepare(0)

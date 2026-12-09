@@ -75,15 +75,23 @@ import LemmingsGameArt
         #expect(selected == "firstPlay")
     }
 
-    @Test func menuStartsOnThePrimaryActionInsteadOfCancel() throws {
+    @Test func tvFocusPrefersCancelOnConfirmationsAndPrimaryOnOrdinaryMenus() throws {
         let canvas = MobileMenuCanvas(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
         canvas.page = GameFrontEnd.Page(title: "Confirm", footer: [
             .init("cancel", "Cancel"), .init("continue", "Continue", primary: true)
         ])
         canvas.layoutIfNeeded()
-        let primary = try #require(canvas.subviews.compactMap { $0 as? UIButton }
-            .first { $0.accessibilityIdentifier == "menu.continue" })
-        #expect(canvas.preferredFocusEnvironments.first === primary)
+        let cancel = try #require(canvas.subviews.compactMap { $0 as? UIButton }
+            .first { $0.accessibilityIdentifier == "menu.cancel" })
+        #expect(canvas.preferredFocusEnvironments.first === cancel)
+
+        canvas.page = GameFrontEnd.Page(title: "Browse", footer: [
+            .init("back", "Back"), .init("play", "Play", primary: true)
+        ])
+        canvas.layoutIfNeeded()
+        let play = try #require(canvas.subviews.compactMap { $0 as? UIButton }
+            .first { $0.accessibilityIdentifier == "menu.play" })
+        #expect(canvas.preferredFocusEnvironments.first === play)
     }
 
     @Test func nativeSelectActivatesReadyAfterRebuildWithoutProfilePolling() throws {

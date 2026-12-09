@@ -1,5 +1,52 @@
 # Cross-platform feature parity
 
+## Personal level progress and engine verification
+
+Mac, iPhone, iPad, Duo and the shipped Apple TV front end share the level
+selection formatter. Personal progress reads **Not played yet**, **Attempted**
+or **Finished** for the selected player. A qualifying recorded win remains
+Finished after later failed attempts. Recorded starts and matching, personally
+owned recovery saves count as attempts. A preview whose record identity is
+still loading makes no claim about personal progress.
+
+Successful engine verification is hidden in pack and level captions. Other
+known verification states use **Engine:** before their status, independently
+of personal progress, locked levels and unavailable content. Loading and error
+messages retain precedence over the normal level subtitle. The selected pack,
+source and position remain visible when no such message is active.
+
+Mac, iOS and tvOS resolve these states with the same source policy. Shipped
+or exact canonical Classic campaigns and the original L2 campaign hide
+successful verification. Classic fan packs show their shipped catalogue
+evidence or stay unverified; L3 and NeoLemmix retain the Beta warning. A
+successful preview does not establish verification. The optional TV fixture
+shell remains separate from the shipped shared front end.
+
+Personal history is scoped to the selected profile or current Hot Seat player,
+using the existing engine, pack and level record identities. Public proof
+tables and another player's wins do not count as personal progress. Legacy
+solo completion remains supported; native Mac Lemmings 2 and 3 saves are
+validated against their loaded campaigns. Group campaign progress still
+controls its existing unlock rules. Catalogue Cleared/Incomplete filters and
+markers use personal wins, including retained attempt history. A historical
+canonical-only Classic record cannot identify a fan-pack copy; that entry
+needs its own recorded source or an unambiguous solo legacy clear. Sequel fan
+records match the desktop member path and fingerprint or the mobile fingerprint
+that binds the member path and contents. Stored records are not rewritten.
+
+The new states and engine prefix are present in English and all ten translated
+locales. The same full subtitle reaches compact-page accessibility and the
+touch/TV carousel; carousel selection updates its accessible value before
+announcing the layout change. Mac cards include personal progress, engine
+warnings and availability in their accessible names.
+
+Regression tests cover state precedence, profile and checkpoint ownership,
+record identity, legacy native validation, catalogue filters, localisation,
+accessibility values and phone, tablet, Duo and TV layout fixtures. Offscreen
+renders and SDK tests do not establish physical VoiceOver, hardware controller
+navigation or Siri Remote focus. Use an isolated player and saved session when
+verifying any of these on-device. See the [offscreen catalogue fixtures](../Artifacts/CatalogueProgress/README.md).
+
 ## Adaptive rescue haze
 
 Classic, supported NeoLemmix, Lemmings 2 and Lemmings 3 share the rescue cue.

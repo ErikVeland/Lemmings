@@ -49,6 +49,10 @@ public final class ClassicFanMobileLibrary: MobileGameLibrary {
         return "fan/\(catalogueID)/\(pack.fingerprint.prefix(12))/\(entries[index].key)"
     }
 
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        levels.indices.contains(index) ? LevelVerificationPolicy.classicFan(archive: pack.url) : nil
+    }
+
     public func loadLevel(at index: Int) throws -> MobileLevelContent {
         guard entries.indices.contains(index) else { throw MobileSessionError.changedLevel }
         let entry = entries[index]

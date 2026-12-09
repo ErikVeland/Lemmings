@@ -19,6 +19,7 @@ import NxlvKit
         let levelID: String
         let sourceRevision: String
         let isAvailable: Bool
+        let isCompleted: Bool
     }
 
     var currentAttemptID: UUID { arcadeRunID }
@@ -924,25 +925,33 @@ import NxlvKit
         })
     }
 
-    nonisolated private static let browserCache = GameAssetCache<[BrowserLevel]>(capacity: 4)
+    struct BrowserCatalogue: Sendable {
+        let levels: [BrowserLevel]
+        let campaigns: [Int: Lemmings3ClassicCampaign]
+    }
+    nonisolated private static let browserCache = GameAssetCache<BrowserCatalogue>(capacity: 4)
 
     nonisolated static func browserLevels(root: URL, progressData: [Int: Data]) throws -> [BrowserLevel] {
+        let catalogue = try browserCatalogue(root: root)
+        return applyingBrowserProgress(progressData, to: catalogue.levels, campaigns: catalogue.campaigns)
+    }
+
+    nonisolated static func browserCatalogue(root: URL) throws -> BrowserCatalogue {
         var result: [BrowserLevel] = []
+        var campaigns: [Int: Lemmings3ClassicCampaign] = [:]
         guard let rootRevision = FanLevelLibrary.directoryFingerprint(root) else {
             throw SequelDataError.invalid(L10n.text("The Lemmings 3 game data could not be verified."))
         }
         let cacheKey = root.standardizedFileURL.path + ":" + rootRevision
-        if let cached = browserCache.value(for: cacheKey) { return cached }
+        if let cached = browserCache.value(for: cacheKey) {
+            return cached
+        }
         for tribe in Lemmings3ClassicCampaign.Tribe.allCases {
             try Task.checkCancellation()
             let bankKey = GameAssetCache<DecodedAssets>.bundledKey(root).map { $0 + ":\(tribe.rawValue)" }
             let bank = bankKey.flatMap { decodedCache.value(for: $0) }
-            var campaign = try bank?.campaign ?? Lemmings3ClassicCampaign(root: root, tribe: tribe)
-            if let data = progressData[tribe.rawValue],
-               let progress = try? JSONDecoder().decode(
-                Lemmings3ClassicCampaign.Progress.self, from: data) {
-                try? campaign.restore(progress)
-            }
+            let campaign = try bank?.campaign ?? Lemmings3ClassicCampaign(root: root, tribe: tribe)
+            campaigns[tribe.rawValue] = campaign
             let style = try bank?.style ?? Lemmings3Style(
                 directory: root.appendingPathComponent("STYLES"), number: tribe.rawValue)
             var availability: [Bool] = bank?.availability.map { $0 == nil } ?? []
@@ -971,11 +980,30 @@ import NxlvKit
                     selection: selection,
                     levelID: levelID,
                     sourceRevision: sourceRevision,
-                    isAvailable: availability[level]))
+                    isAvailable: availability[level],
+                    isCompleted: false))
             }
         }
-        browserCache.insert(result, for: cacheKey)
-        return result
+        let catalogue = BrowserCatalogue(levels: result, campaigns: campaigns)
+        browserCache.insert(catalogue, for: cacheKey)
+        return catalogue
+    }
+
+    nonisolated static func applyingBrowserProgress(_ progressData: [Int: Data], to levels: [BrowserLevel],
+                                                   campaigns: [Int: Lemmings3ClassicCampaign]) -> [BrowserLevel] {
+        var restored = campaigns
+        for (tribe, data) in progressData {
+            guard var campaign = restored[tribe],
+                  let progress = try? JSONDecoder().decode(Lemmings3ClassicCampaign.Progress.self, from: data)
+            else { continue }
+            try? campaign.restore(progress)
+            restored[tribe] = campaign
+        }
+        return levels.map { level in
+            BrowserLevel(selection: level.selection, levelID: level.levelID, sourceRevision: level.sourceRevision,
+                isAvailable: level.isAvailable,
+                isCompleted: (restored[level.selection.tribe.rawValue]?.completed[level.selection.level] ?? 0) > 0)
+        }
     }
     func showLearningHints() {
         paused = true; accumulator = 0

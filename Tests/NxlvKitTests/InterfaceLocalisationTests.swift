@@ -85,6 +85,39 @@ final class InterfaceLocalisationTests: XCTestCase {
             }
         }
     }
+    func testLevelSelectionProgressAndEngineMessagesInEveryInstalledLanguage() throws {
+        let bundle = try XCTUnwrap(Bundle(url: resources))
+        let expected = [
+            "en": ("Finished", "Attempted", "Not played yet", "Engine: {0}"),
+            "ca": ("Acabat", "Intentat", "Encara no jugat", "Motor: {0}"),
+            "es-419": ("Terminado", "Intentado", "Sin jugar todavía", "Motor: {0}"),
+            "de": ("Abgeschlossen", "Versucht", "Noch nicht gespielt", "Spiel-Engine: {0}"),
+            "gsw": ("Gschafft", "Versuecht", "No nöd gspilt", "Spiil-Engine: {0}"),
+            "fr": ("Terminé", "Essayé", "Pas encore joué", "Moteur : {0}"),
+            "pt-BR": ("Concluído", "Tentado", "Ainda não jogado", "Motor: {0}"),
+            "it": ("Completato", "Tentato", "Mai giocato", "Motore: {0}"),
+            "nl": ("Voltooid", "Geprobeerd", "Nog niet gespeeld", "Spelengine: {0}"),
+            "nb": ("Fullført", "Forsøkt", "Ikke spilt ennå", "Spillmotor: {0}"),
+            "ta": ("முடிக்கப்பட்டது", "முயற்சிக்கப்பட்டது", "இன்னும் விளையாடவில்லை", "விளையாட்டு இயந்திரம்: {0}"),
+        ]
+        for (locale, values) in expected {
+            let language = InterfaceLocalisation(bundle: bundle, preferredLanguages: [locale])
+            XCTAssertEqual(language.language, locale)
+            let states = [language.text("Finished"), language.text("Attempted"), language.text("Not played yet")]
+            XCTAssertEqual(states, [values.0, values.1, values.2], locale)
+            XCTAssertEqual(Set(states).count, 3, locale)
+            let verification = language.text("Unverified")
+            let engine = language.text("Engine: \(verification)")
+            XCTAssertEqual(engine, values.3.replacingOccurrences(of: "{0}", with: verification), locale)
+            XCTAssertNotEqual(engine, verification, locale)
+            let rank = "Zoë {1} %@"
+            let position = language.text("\(rank)  \(1)/\(30)")
+            let expectedPosition = locale == "gsw" ? "\(rank)  1 vo 30"
+                : locale == "ta" ? "\(rank) 1/30" : "\(rank)  1/30"
+            XCTAssertEqual(position, expectedPosition, locale)
+            XCTAssertFalse(position.hasPrefix("\n"), locale)
+        }
+    }
     func testSwissGermanDraftMatchesRegionalPreferenceAndFallsBackForMissingText() throws {
         let bundle = try XCTUnwrap(Bundle(url: resources))
         XCTAssertTrue(InterfaceLanguagePreference.options(availableLanguages: bundle.localizations).contains(.swissGerman))

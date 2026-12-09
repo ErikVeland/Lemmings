@@ -30,6 +30,13 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
     private var savedProgress: SavedProgress
     private var progressFailure: String?
 
+    private var validatedLegacyClears: Set<Int> = []
+
+    public var legacyClearedIndices: Set<Int> {
+        progressLock.lock(); defer { progressLock.unlock() }
+        return validatedLegacyClears
+    }
+
     public var currentLevelIndex: Int {
         progressLock.lock()
         defer { progressLock.unlock() }
@@ -43,10 +50,15 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
         self.storage = storage
         contentFingerprint = try MobileContentFingerprint.digest(directory: directory)
         soundBank = try? Lemmings3SoundBank(root: directory)
-        savedProgress = storage.load(SavedProgress.self, name: "lemmings3-campaign") ?? SavedProgress()
+        let initial = storage.load(SavedProgress.self, name: "lemmings3-campaign") ?? SavedProgress()
+        savedProgress = initial
+        var clears = Set<Int>()
         levels = try Lemmings3ClassicCampaign.Tribe.allCases.flatMap { tribe in
             try Task.checkCancellation()
-            let campaign = try Lemmings3ClassicCampaign(root: directory, tribe: tribe)
+            var campaign = try Lemmings3ClassicCampaign(root: directory, tribe: tribe)
+            if let progress = initial.progress(for: tribe), (try? campaign.restore(progress)) != nil {
+                clears.formUnion(progress.completed.keys.map { (tribe.rawValue - 1) * 30 + $0 })
+            }
             return campaign.levels.enumerated().map { index, level in
                 MobileLevelSummary(index: (tribe.rawValue - 1) * 30 + index,
                     rank: tribe.title,
@@ -54,6 +66,7 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
                     title: L10n.text("Level \(index + 1) • \(level.width)×\(level.height)"), origin: .official, packName: Lemmings3Brand.current.displayName)
             }
         }
+        validatedLegacyClears = clears
     }
 
     public func canSkipLevel(at index: Int) -> Bool {
@@ -68,6 +81,7 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
             throw MobileSessionError.changedLevel
         }
         let previous = savedProgress
+        let previousClears = validatedLegacyClears
         var campaign = try Lemmings3ClassicCampaign(root: directory, tribe: tribe)
         if let progress = savedProgress.progress(for: tribe) { try campaign.restore(progress) }
         if campaign.index != index % 30 { try campaign.select(index % 30) }
@@ -77,6 +91,7 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
             progressLock.lock(); defer { progressLock.unlock() }
             try storage.save(previous, name: "lemmings3-campaign")
             savedProgress = previous
+            validatedLegacyClears = previousClears
         }
     }
 
@@ -92,6 +107,10 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
         let fingerprint = MobileContentFingerprint.levelFingerprint(
             content: contentFingerprint, level: Self.digest(try levelData(at: index)))
         return "lemmings3/\(fingerprint)"
+    }
+
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        levels.indices.contains(index) ? LevelVerificationPolicy.campaign(engine: .lemmings3) : nil
     }
 
     public func loadLevel(at index: Int) throws -> MobileLevelContent { try loadLevel(at: index, population: nil) }
@@ -239,6 +258,9 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
         proposed.set(progress, tribe: tribe)
         try storage.save(proposed, name: "lemmings3-campaign")
         savedProgress = proposed
+        let start = (tribe.rawValue - 1) * 30
+        validatedLegacyClears.subtract(start..<(start + 30))
+        validatedLegacyClears.formUnion(progress.completed.keys.map { start + $0 })
     }
 
     private func levelData(at index: Int) throws -> Data {

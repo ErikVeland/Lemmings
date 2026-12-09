@@ -59,6 +59,15 @@ public final class ClassicMobileLibrary: MobileGameLibrary {
         return "\(source)/\(entry.rank)/\(entry.number)"
     }
 
+    private lazy var sourceVerification: LevelContentStatus = {
+        let shipped = LevelVerificationPolicy.isShippedClassic(directory: directory, title: dataSet.title)
+        return LevelVerificationPolicy.classic(isShipped: shipped,
+            canonicalAlias: shipped ? nil : ClassicSourceIdentity.canonicalAlias(for: dataSet, directory: directory))
+    }()
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        levels.indices.contains(index) ? sourceVerification : nil
+    }
+
     public func loadLevel(at index: Int) throws -> MobileLevelContent {
         try Task.checkCancellation()
         guard dataSet.campaign.levels.indices.contains(index) else {

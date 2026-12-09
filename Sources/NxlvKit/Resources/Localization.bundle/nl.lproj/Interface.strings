@@ -4,7 +4,6 @@
 "\n\nRelease rate in this example:\n" = "\n\nUitstroomtempo in dit voorbeeld:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nDeze wijzigingen beïnvloeden de afstand in de groep. Timing telt ook. Pauzeer bij elke markering om de werker en richting te controleren.";
 "\nHold F  Ramp to 10×; release to keep\nHold Shift  Temporary boost\nShift+[ / ]  Decrease / increase speed\nShift+\\     Immediately return to 1×" = "\nHoud F ingedrukt  Geleidelijk naar 10×; laat los om vast te houden\nHoud Shift ingedrukt  Tijdelijke snelheidsboost\nShift+[ / ]  Snelheid verlagen / verhogen\nShift+\\     Meteen terug naar 1×";
-"\n{0}  {1}/{2}" = "\n{0}  {1}/{2}";
 "  Turn {0}" = "  Draai {0}";
 " ({0} cycles matching skills)" = " ({0} cycli met overeenkomende vaardigheden)";
 " - Bonus skill used" = " - Bonusvaardigheid gebruikt";
@@ -270,6 +269,7 @@
 "At first fail" = "Ved første nederlag";
 "At least 4 characters." = "Minstens 4 tekens.";
 "Atari ST 16-Color Palette" = "Atari ST-palet met 16 kleuren";
+"Attempted" = "Geprobeerd";
 "Attempts" = "Pogingen";
 "Attempts: {0}  Clears: {1}" = "Pogingen: {0}  Voltooide levels: {1}";
 "Attractor" = "Entertainer";
@@ -863,6 +863,7 @@
 "End this run?" = "Dit spel beëindigen?";
 "Ending" = "Einde";
 "Ends {0}" = "Eindigt op {0}";
+"Engine: {0}" = "Spelengine: {0}";
 "Enjoys being asked about the weather." = "Krijgt graag vragen over het weer.";
 "Enjoys its present condition." = "Is tevreden over de huidige staat.";
 "Enjoys the rain." = "Houdt van de regen.";
@@ -981,6 +982,7 @@
 "Finish a level to see each goal and your progress." = "Voltooi een level om alle doelen en je voortgang te zien.";
 "Finish one below a verified maximum." = "Voltooi het level met één lemming minder dan het geverifieerde maximum.";
 "Finish run" = "Poging afronden";
+"Finished" = "Voltooid";
 "Finished {0} from {1}." = "{0} van {1} voltooid.";
 "First Shift" = "Eerste dienst";
 "First clear of this level. Rescued {0}; target {1}." = "Eerste voltooiing van dit level. Gered: {0}; doel: {1}.";
@@ -1550,7 +1552,6 @@
 "Level unavailable" = "Level niet beschikbaar";
 "Level {0}" = "Level {0}";
 "Level {0}  {1}" = "Level {0}  {1}";
-"Level {0}  {1}  {2}/{3}{4}" = "Level {0}  {1}  {2}/{3}{4}";
 "Level {0}  {1}/{2}" = "Level {0}  {1}/{2}";
 "Level {0} of {1}" = "Level {0} van {1}";
 "Level {0} • {1}×{2}" = "Level {0} • {1}×{2}";
@@ -1871,6 +1872,7 @@
 "Not enough free storage for game assets. Free up space and try again." = "Onvoldoende vrije opslagruimte voor de spelgegevens. Maak ruimte vrij en probeer het opnieuw.";
 "Not met. " = "Niet behaald. ";
 "Not now" = "Niet nu";
+"Not played yet" = "Nog niet gespeeld";
 "Not rescued" = "Niet gered";
 "Not selected" = "Niet geselecteerd";
 "Not this time" = "Deze keer niet";
@@ -3649,6 +3651,7 @@
 "{0}\nEsc  Save run and return to main menu\n     (after closing this overlay)" = "{0}\nEsc  Poging opslaan en terug naar hoofdmenu\n     (na het sluiten van deze overlay)";
 "{0}  Unavailable" = "{0}  Niet beschikbaar";
 "{0}  {1}" = "{0}  {1}";
+"{0}  {1}/{2}" = "{0}  {1}/{2}";
 "{0} ({1}) was locked, removed or changed. Check the playlist and try again." = "{0} ({1}) was vergrendeld, verwijderd of gewijzigd. Controleer de afspeellijst en probeer het opnieuw.";
 "{0} - Lemming {1}" = "{0} - Lemming nr. {1}";
 "{0} - Level {1}" = "{0} - Level {1}";

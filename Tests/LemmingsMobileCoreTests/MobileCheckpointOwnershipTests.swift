@@ -3,6 +3,36 @@ import Testing
 @testable import LemmingsMobileCore
 
 struct MobileCheckpointOwnershipTests {
+    @Test func personalProgressUsesTheCheckpointOwnerWithinHotSeat() {
+        let saved = envelope(owner: "two", scope: "hotseat.team")
+        #expect(saved.matchesPreview(levelIdentifier: "level", journey: .init()))
+        #expect(!saved.belongsToPersonalProgress(profileID: "one", scope: "hotseat.team"))
+        #expect(saved.belongsToPersonalProgress(profileID: "two", scope: "hotseat.team"))
+        #expect(!saved.belongsToPersonalProgress(profileID: MobileProfiles.defaultID, scope: "hotseat.team"))
+        #expect(!envelope(owner: "two").belongsToPersonalProgress(profileID: MobileProfiles.defaultID, scope: nil))
+    }
+
+    @Test func personalProgressRequiresTheExactScope() {
+        let solo = envelope(owner: "one")
+        let shared = envelope(owner: "one", scope: "hotseat.team")
+        #expect(solo.belongsToPersonalProgress(profileID: "one", scope: nil))
+        #expect(!solo.belongsToPersonalProgress(profileID: "one", scope: "hotseat.team"))
+        #expect(shared.belongsToPersonalProgress(profileID: "one", scope: "hotseat.team"))
+        #expect(!shared.belongsToPersonalProgress(profileID: "one", scope: nil))
+        #expect(!shared.belongsToPersonalProgress(profileID: "one", scope: "hotseat.other"))
+    }
+
+    @Test func legacyOwnerlessProgressBelongsOnlyToTheSoloDefaultProfile() {
+        let solo = envelope(owner: nil)
+        let shared = envelope(owner: nil, scope: "hotseat.team")
+        #expect(solo.belongsToPersonalProgress(profileID: MobileProfiles.defaultID, scope: nil))
+        #expect(!solo.belongsToPersonalProgress(profileID: "one", scope: nil))
+        #expect(!solo.belongsToPersonalProgress(profileID: MobileProfiles.defaultID, scope: "hotseat.team"))
+        #expect(!shared.belongsToPersonalProgress(profileID: MobileProfiles.defaultID, scope: "hotseat.team"))
+        #expect(!shared.belongsToPersonalProgress(profileID: "one", scope: "hotseat.team"))
+        #expect(!shared.belongsToPersonalProgress(profileID: MobileProfiles.defaultID, scope: nil))
+    }
+
     @Test func aCopiedScopedFileCannotResumeAsAnotherOwner() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

@@ -1,4 +1,5 @@
 import Foundation
+import NxlvKit
 import LemmingsAppCore
 
 /// The levels a player has starred, across every pack.
@@ -193,6 +194,12 @@ public final class MobileListLibrary: MobileCampaignPreviewLibrary {
     public func checkpointLevelIdentifier(at index: Int) throws -> String? {
         guard let target = resolve(index) else { throw MobileSessionError.changedLevel }
         return try target.library.checkpointLevelIdentifier(at: target.index)
+    }
+
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        guard resolved.indices.contains(index), resolved[index].index >= 0,
+              let source = libraries[resolved[index].pack] else { return nil }
+        return source.verificationStatus(at: resolved[index].index)
     }
 
     public func loadLevel(at index: Int) throws -> MobileLevelContent {
