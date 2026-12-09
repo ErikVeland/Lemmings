@@ -45,7 +45,7 @@ record identity, legacy native validation, catalogue filters, localisation,
 accessibility values and phone, tablet, Duo and TV layout fixtures. Offscreen
 renders and SDK tests do not establish physical VoiceOver, hardware controller
 navigation or Siri Remote focus. Use an isolated player and saved session when
-verifying any of these on-device.
+verifying any of these on-device. See the [offscreen catalogue fixtures](../Artifacts/CatalogueProgress/README.md).
 
 ## Adaptive rescue haze
 
