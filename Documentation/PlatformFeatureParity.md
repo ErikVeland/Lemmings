@@ -1328,6 +1328,20 @@ tiers. The main speed button centres the multiplier above the chevrons.
 Classic, Lemmings 2, Lemmings 3 and NeoLemmix use the shared HUD. Physical Duo
 corner fit and touch remain device checks.
 
+### Duo Macintosh 1-bit controls
+
+The adaptive Classic HUD draws a continuous 1-bit rock surface with dithered
+facets. The grain runs across joined controls. Duo clips it to the molded
+controls and keeps the same touch targets. The selected skill inverts the
+rock. Control outlines, labels and symbols use black and white. The adaptive
+renderer also serves iPhone, iPad and Apple TV. The artwork choice applies
+only when Classic loads a monochrome bank.
+
+Muted offscreen checks cover black-and-white pixels and selection inversion in
+flat, book and stacked Duo layouts. They also check that the texture crosses
+control joins and breaks the old tile's repeat interval. UIKit's physical
+screen contour and touch response remain device checks.
+
 ### Duo control redraw on layout changes
 
 The shared UIKit HUD, skill strip, minimap, replay controls and menu buttons

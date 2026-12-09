@@ -2409,6 +2409,7 @@ typealias MobileGameControllerBase = UIViewController
                 let images = frames.compactMap(MobileBitmapRenderer.image)
                 return images.count == frames.count ? images : nil
             }
+            hud.monochrome = (session as? ClassicMobileSession)?.usesMonochromeHUDArtwork == true
             hudArtworkSource = gameSettings.classic.graphics
         }
         hud.replayLevel = session.isReadOnly ? summary : nil

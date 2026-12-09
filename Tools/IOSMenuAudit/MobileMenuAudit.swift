@@ -572,12 +572,23 @@ import NxlvKit
             try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
             try FileManager.default.createSymbolicLink(at: parent.appendingPathComponent("lemmings"), withDestinationURL: source)
         }
+        let monochrome = artwork.deletingLastPathComponent().appendingPathComponent("monochrome")
+        let hasMonochrome = FileManager.default.fileExists(atPath: monochrome.appendingPathComponent("lemmings/manifest.json").path)
+        if hasMonochrome {
+            try FileManager.default.createSymbolicLink(at: temporary.appendingPathComponent("MacArtwork/monochrome"), withDestinationURL: monochrome)
+        }
         let level = library.dataSet.campaign.levels[0].level
         let ground = try ClassicGroundSet.load(style: level.groundStyle, from: library.directory)
         let assets = try ClassicMainDATAssets.load(from: library.directory)
         let rendered = try ClassicLevelRenderer.render(level, groundSet: ground, specialGraphic: nil)
         let initial = try ClassicDOSSimulation(level: level, renderedLevel: rendered, mainDATAssets: assets)
         let palette = try ClassicLemmingPalette.inLevelVGA(terrainPalette: ground.terrainPalette)
+        if hasMonochrome {
+            let game = ClassicMobileSession(simulation: initial, renderedLevel: rendered, assets: assets, palette: palette,
+                levelIdentifier: "duo-monochrome-audit", levelIndex: 0, startX: level.startX, authoredLevel: level, ground: ground,
+                artworkFamily: "lemmings", artworkRoot: temporary)
+            try checkDuoMonochrome(game: game, typography: typography, output: output)
+        }
         var evidence: [[String: Any]] = []
         for (source, name) in [(ClassicGraphicsSource.macintosh, "macintosh"), (.amiga, "amiga")] {
             let game = ClassicMobileSession(simulation: initial, renderedLevel: rendered, assets: assets, palette: palette,
@@ -634,6 +645,125 @@ import NxlvKit
             }
         }
         return evidence
+    }
+
+    private static func checkMonochromeRock(scale: Int) throws {
+        let socket = CGRect(x: 0, y: 0, width: 320, height: 160)
+        let scaleFactor = CGFloat(scale)
+        func surface() throws -> CGContext {
+            let context = try bitmapContext(size: CGSize(width: socket.width * scaleFactor, height: socket.height * scaleFactor))
+            context.scaleBy(x: scaleFactor, y: scaleFactor)
+            return context
+        }
+        let normal = try surface()
+        let selected = try surface()
+        for (context, inverted) in [(normal, false), (selected, true)] {
+            GameControlGroupArt.draw(in: context, frame: socket, group: socket, selected: inverted,
+                face: .skill(0), monochrome: true, ditheredRock: true, screenEdges: true)
+        }
+        guard let normalData = normal.data, let selectedData = selected.data else { throw Failure.missingArtwork }
+        let normalPixels = normalData.assumingMemoryBound(to: UInt8.self)
+        let selectedPixels = selectedData.assumingMemoryBound(to: UInt8.self)
+        var rockTones = Set<UInt8>()
+        for y in 4..<(normal.height - 4) {
+            for x in 4..<(normal.width - 4) {
+                let p = y * normal.bytesPerRow + x * 4
+                rockTones.insert(normalPixels[p])
+                guard Int(normalPixels[p]) + Int(selectedPixels[p]) == 255 else { throw invalidTargets(line: #line) }
+            }
+        }
+        guard rockTones == [0, 255] else { throw invalidTargets(line: #line) }
+        for (dx, dy) in [(28, 0), (56, 0), (0, 44), (0, 88)] {
+            var differences = 0
+            var samples = 0
+            for y in 4..<(normal.height - 4 - dy) {
+                for x in 4..<(normal.width - 4 - dx) {
+                    let p = y * normal.bytesPerRow + x * 4
+                    let shifted = p + dy * normal.bytesPerRow + dx * 4
+                    if normalPixels[p] != normalPixels[shifted] { differences += 1 }
+                    samples += 1
+                }
+            }
+            guard differences * 10 >= samples else {
+                print("Duo rock repeats after a shift of \(dx), \(dy) pixels.")
+                throw invalidTargets(line: #line)
+            }
+        }
+
+        let joined = try surface()
+        let midX = socket.midX
+        for frame in [CGRect(x: 0, y: 0, width: midX, height: socket.height),
+                      CGRect(x: midX, y: 0, width: midX, height: socket.height)] {
+            GameControlGroupArt.draw(in: joined, frame: frame, group: socket, selected: false,
+                face: .skill(0), monochrome: true, ditheredRock: true, screenEdges: true)
+        }
+        guard let joinedData = joined.data else { throw Failure.missingArtwork }
+        let joinedPixels = joinedData.assumingMemoryBound(to: UInt8.self)
+        let divider = (Int(midX) * scale)..<((Int(midX) + 1) * scale)
+        let margin = 2 * scale
+        for y in margin..<(joined.height - margin) {
+            for x in margin..<(joined.width - margin) where !divider.contains(x) {
+                let p = y * normal.bytesPerRow + x * 4
+                guard joinedPixels[p] == normalPixels[p] else { throw invalidTargets(line: #line) }
+            }
+        }
+    }
+
+    @MainActor private static func checkDuoMonochrome(game: ClassicMobileSession, typography: GameMenuTypography, output: URL) throws {
+        for scale in [1, 2] { try checkMonochromeRock(scale: scale) }
+        var settings = ClassicSettings()
+        settings.graphics = .macintoshMonochrome
+        game.applySettings(settings)
+        guard game.renderScale == 2, game.usesMonochromeHUDArtwork else { throw Failure.missingArtwork }
+        let icons = game.snapshot.skills.indices.map { game.skillCursorFrame(control: $0).flatMap(MobileBitmapRenderer.image) }
+        for (pose, size, regions) in [
+            ("flat", MobileSize(width: 834, height: 1194), [MobileReservedRegion]()),
+            ("book", .init(width: 1194, height: 834), [.init(kind: .division, frame: .init(x: 589, y: 0, width: 16, height: 834))]),
+            ("stacked", .init(width: 834, height: 1194), [.init(kind: .division, frame: .init(x: 0, y: 589, width: 834, height: 16))]),
+        ] {
+            let bounds = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+            let layout = MobileHUDLayout.make(container: size, safeArea: .init(), hasRate: true,
+                skillCount: icons.count, reservedRegions: regions, supportsRewind: true, hasPlayer: true,
+                fillsDisplayWidth: regions.isEmpty, menuLeading: true)
+                .addingSpeedTiers(GameplaySpeed.steps, atDisplayEdge: regions.isEmpty).addingHintButton()
+            guard layout.portrait != nil else { throw invalidTargets(line: #line) }
+            for paused in [false, true] {
+                let context = try bitmapContext(size: bounds.size)
+                let selected = paused ? 1 : 0
+                let speed: Double = paused ? 2 : 1
+                let targets = MobileHUDRenderer.targets(layout: layout, snapshot: game.snapshot,
+                    selectedSkill: selected, paused: paused, speed: speed, endRunArmed: paused)
+                for action in [MobileHUDAction.menu, .skill(selected), .pause] {
+                    guard let target = targets.first(where: { $0.action == action }) else { throw invalidTargets(line: #line) }
+                    let frame = MobileHUDRenderer.edgeInputFrame(for: target, layout: layout, displayBounds: bounds, screenEdges: true)
+                    guard bounds.contains(frame), frame.width >= 44, frame.height >= 44 else { throw invalidTargets(line: #line) }
+                }
+                MobileHUDRenderer(layout: layout, snapshot: game.snapshot, selectedSkill: paused ? 1 : 0,
+                    paused: paused, speed: speed, endRunArmed: paused, panelImage: nil,
+                    typography: typography, counterStyle: .macintosh, skillIcons: icons,
+                    duoCorners: true, displayBounds: bounds, displayCornerRadius: 90,
+                    monochrome: game.usesMonochromeHUDArtwork)
+                    .draw(in: context, bounds: bounds)
+                try save(context: context, to: output.appendingPathComponent("hud-duo-1-bit-\(pose)-\(paused ? "paused" : "running").png"))
+                guard let data = context.data else { throw invalidTargets(line: #line) }
+                let pixels = data.assumingMemoryBound(to: UInt8.self)
+                for y in 0..<context.height {
+                    for x in 0..<context.width {
+                        let p = y * context.bytesPerRow + x * 4
+                        guard pixels[p + 3] == 255 else { continue }
+                        let value = pixels[p]
+                        if (value != 0 && value != 255) || value != pixels[p + 1] || value != pixels[p + 2] {
+                            print("Duo 1-bit HUD drew RGB \(pixels[p]),\(pixels[p + 1]),\(pixels[p + 2]) at \(x),\(y) in \(pose).")
+                            throw invalidTargets(line: #line)
+                        }
+                    }
+                }
+            }
+        }
+        settings.graphics = .macintosh
+        game.applySettings(settings)
+        guard !game.usesMonochromeHUDArtwork else { throw invalidTargets(line: #line) }
+        print("PASS: Six Duo HUD renders use black and white pixels with continuous rock grain and selected-skill inversion.")
     }
 
     static func cg(_ rect: MobileRect) -> CGRect { CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height) }

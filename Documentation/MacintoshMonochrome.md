@@ -33,6 +33,12 @@ The Classic gameplay panel uses monochrome stone, bitmap lettering and control
 symbols. The selected skill inverts its stone background. Main menu lettering
 retains the shipped colour interface. The selection, pointer and optional HD
 effects retain their selected settings.
+
+The adaptive Classic HUD draws a continuous, dithered rock surface. The grain
+continues across joined controls, and the selected skill inverts its pixels.
+Duo clips the surface to its molded control contours. Its control symbols,
+outlines and bitmap text use black and white.
+
 The existing **Show skill backpacks** preference also applies to monochrome
 sprites. Climbers use diagonal dithering, Floaters use horizontal stripes, and
 lemmings with both skills use a checker pattern. All marker pixels remain black

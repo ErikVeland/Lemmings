@@ -929,6 +929,10 @@ public final class ClassicMobileSession: MobileGameSession {
         }
     }
 
+    public var usesMonochromeHUDArtwork: Bool {
+        nativeArtwork?.monochrome == true && artworkProvider?.isEnabled != true
+    }
+
     public var authoredSkillIcons: [MobilePixelFrame]? {
         guard settings?.graphics == .macintosh, let nativeArtwork, artworkProvider?.isEnabled != true else { return nil }
         let controls = ClassicSkill.allCases.indices
