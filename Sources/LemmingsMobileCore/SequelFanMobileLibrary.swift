@@ -95,6 +95,9 @@ public final class SequelFanMobileLibrary: MobileCampaignPreviewLibrary {
         }
     }
 
+    public private(set) lazy var progressAddresses =
+        FanProgressAddress.sequelAddresses(for: pack, contentFingerprint: contentFingerprint)
+
     public func nextLevel(after index: Int) -> Int? { progress.nextLevel(after: index) }
 
     public func levelKey(at index: Int) -> String {
@@ -105,6 +108,10 @@ public final class SequelFanMobileLibrary: MobileCampaignPreviewLibrary {
     public func checkpointLevelIdentifier(at index: Int) throws -> String? {
         guard pack.levels.indices.contains(index) else { throw MobileSessionError.changedLevel }
         return "sequel-fan/\(pack.id)/\(index)/\(fingerprint(at: index))"
+    }
+
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        levels.indices.contains(index) ? LevelVerificationPolicy.sequelFan(engine: pack.engine) : nil
     }
 
     public func loadLevel(at index: Int) throws -> MobileLevelContent {

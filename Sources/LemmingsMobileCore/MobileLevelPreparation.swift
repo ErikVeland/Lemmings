@@ -46,6 +46,18 @@ public struct MobileMenuPreview: Sendable {
     public let origin: MobilePoint
     public let snapshot: MobileGameSnapshot
     public let renderScale: Double
+    public let record: MobileLevelRecord?
+    public let verificationStatus: LevelContentStatus?
+
+    public init(frame: MobilePixelFrame, origin: MobilePoint, snapshot: MobileGameSnapshot,
+                renderScale: Double, record: MobileLevelRecord? = nil, verificationStatus: LevelContentStatus? = nil) {
+        self.frame = frame
+        self.origin = origin
+        self.snapshot = snapshot
+        self.renderScale = renderScale
+        self.record = record
+        self.verificationStatus = verificationStatus
+    }
 
     public var sourceRect: MobileRect {
         Self.sourceRect(frame: frame, origin: origin, renderScale: renderScale)
@@ -161,7 +173,9 @@ public actor MobileMenuPreviewLoader {
         try cancellation.check()
         let preview = MobileMenuPreview(frame: try session.render(highlight: nil),
                                         origin: session.menuPreviewOrigin, snapshot: session.snapshot,
-                                        renderScale: session.renderScale)
+                                        renderScale: session.renderScale,
+                                        record: MobileLevelRecord(session: session, summary: content.summary),
+                                        verificationStatus: opened.verificationStatus(at: index))
         try cancellation.check()
         recent.removeAll { $0 == index }; recent.append(index)
         if campaign == nil { prepared[index] = content }

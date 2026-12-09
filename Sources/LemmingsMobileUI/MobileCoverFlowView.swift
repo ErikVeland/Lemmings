@@ -203,9 +203,9 @@ import UIKit
         selectedIndex = index
         layoutCards()
         if changed {
-            UIAccessibility.post(notification: .layoutChanged, argument: nil)
             accessibilityValue = titles.indices.contains(index) ? titles[index] : nil
             onSelectionChanged?(index)
+            UIAccessibility.post(notification: .layoutChanged, argument: nil)
         }
     }
 

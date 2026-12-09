@@ -1,4 +1,5 @@
 #if os(iOS) || os(tvOS)
+import LemmingsAppCore
 import LemmingsMobileCore
 import NxlvKit
 import LemmingsGameArt
@@ -18,6 +19,8 @@ import UIKit
     var onDetails: (() -> Void)?
     var onFavourite: ((Int) -> Void)?
     var onPlaylist: ((Int) -> Void)?
+    var personalProgress: ((Int) -> LevelPersonalProgress?)?
+    var verificationStatus: ((Int) -> LevelContentStatus?)?
     var showsBack = true { didSet { if showsBack != oldValue { setNeedsLayout() } } }
 
     var playerName: String? { didSet { if oldValue != playerName { updateSubtitle() } } }
@@ -118,6 +121,11 @@ import UIKit
         setNeedsLayout()
     }
 
+    func refreshSelectionDetails() {
+        updateSubtitle()
+        setNeedsLayout()
+    }
+
     private func updatePlayAvailability() {
         let enabled = canPlay && !isLoading
         play.isEnabled = enabled
@@ -148,9 +156,13 @@ import UIKit
         guard levels.indices.contains(flow.selectedIndex) else { return }
         let level = levels[flow.selectedIndex]
         let rank = levels.filter { $0.rank == level.rank }
-        let subtitle = [level.selectionSubtitle(rankCount: rank.count, status: statusText),
+        let subtitle = [level.selectionSubtitle(rankCount: rank.count, status: statusText,
+                            personalProgress: personalProgress?(level.index),
+                            verificationStatus: verificationStatus?(level.index)),
             AmigaVersusCampaign.controllerRequirement(rank: level.rank)].compactMap { $0 }.joined(separator: "\n")
         subtitleLabel.text = MobileTurnArt.subtitle(subtitle, playerName: playerName, role: .next)
+        flow.accessibilityValue = GamePresentationText.display(
+            [level.title, subtitleLabel.text].filter { !$0.isEmpty }.joined(separator: "\n"))
     }
 
     private func moveRank(_ offset: Int) {

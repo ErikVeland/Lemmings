@@ -37,6 +37,10 @@ public final class Lemmings2ShortPlayMobileLibrary: MobileGameLibrary {
         if let saved = storage.load(Lemmings2Campaign.Progress.self, name: "lemmings2-campaign") { try value.restore(saved) }
         return value
     }
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        levels.indices.contains(index) ? source.verificationStatus(at: index) : nil
+    }
+
     public func loadLevel(at index: Int) throws -> MobileLevelContent {
         guard levels.indices.contains(index) else { throw MobileSessionError.changedLevel }
         var progress = try campaign()

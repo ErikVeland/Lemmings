@@ -331,6 +331,20 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let isVerified: Bool
     var canonicalPackID: String? = nil
   }
+  struct NativeBrowserProgressSnapshot: Equatable, Sendable {
+    let profileID: String
+    let hotSeatID: String?
+    let lemmings2Root: URL?
+    let lemmings2Progress: Data?
+    let lemmings3Root: URL?
+    let lemmings3Progress: [Int: Data]
+
+    func matchesPersonalScope(for profileID: String, current: Self) -> Bool {
+      hotSeatID == nil && current.hotSeatID == nil
+        && self.profileID == profileID && current.profileID == profileID
+        && lemmings2Root == current.lemmings2Root && lemmings3Root == current.lemmings3Root
+    }
+  }
   private struct LevelBrowserDiscovery: Sendable {
     let classic: [LevelBrowserClassicSource]
     let neoLemmixRoot: URL?
@@ -339,6 +353,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let lemmings2: [Lemmings2PlayWindow.BrowserLevel]
     let lemmings3Root: URL?
     let lemmings3: [Lemmings3PlayWindow.BrowserLevel]
+    let nativeProgress: NativeBrowserProgressSnapshot
+    let tribesCatalogue: Lemmings2PlayWindow.BrowserCatalogue?
+    let chroniclesCatalogue: Lemmings3PlayWindow.BrowserCatalogue?
 
     init(
       classic: [LevelBrowserClassicSource],
@@ -347,7 +364,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
       lemmings2Root: URL?,
       lemmings2: [Lemmings2PlayWindow.BrowserLevel],
       lemmings3Root: URL?,
-      lemmings3: [Lemmings3PlayWindow.BrowserLevel]
+      lemmings3: [Lemmings3PlayWindow.BrowserLevel],
+      nativeProgress: NativeBrowserProgressSnapshot,
+      tribesCatalogue: Lemmings2PlayWindow.BrowserCatalogue?,
+      chroniclesCatalogue: Lemmings3PlayWindow.BrowserCatalogue?
     ) {
       self.classic = classic
       self.neoLemmixRoot = neoLemmixRoot
@@ -356,6 +376,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
       self.lemmings2 = lemmings2
       self.lemmings3Root = lemmings3Root
       self.lemmings3 = lemmings3
+      self.nativeProgress = nativeProgress
+      self.tribesCatalogue = tribesCatalogue
+      self.chroniclesCatalogue = chroniclesCatalogue
     }
   }
   private struct LevelBrowserFanDiscovery: Sendable {
@@ -429,6 +452,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var levelBrowserWarmTask: Task<LevelBrowserDiscovery?, Never>?
   private var levelBrowserWarmGeneration = UUID()
   private var preparedLevelBrowserDiscovery: LevelBrowserDiscovery?
+  private var levelBrowserNativeProgress: (snapshot: NativeBrowserProgressSnapshot,
+    completed: Set<LevelCatalogueIdentity>, tribes: Lemmings2PlayWindow.BrowserCatalogue?,
+    chronicles: Lemmings3PlayWindow.BrowserCatalogue?)?
   private var levelBrowserFanLoadTask: Task<Void, Never>?
   private var levelBrowserFanDiscoveryTask: Task<LevelBrowserFanDiscovery?, Never>?
   private var levelBrowserLaunchTask: Task<Void, Never>?
@@ -852,6 +878,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     library.onChange = { [weak self] in self?.libraryCloudView?.needsDisplay = true }
     ArcadeStore.shared.onProgressChanged = { [weak self, weak service, weak library] in
       self?.refreshPlayerControls()
+      if self?.browserReturn == nil, self?.levelBrowserLaunchID == nil,
+         self?.sequenceLaunchRunID == nil { self?.refreshBrowserProgress?() }
       library?.requestSync()
       if library?.enabled == true { service?.requestSync() }
     }
@@ -1924,6 +1952,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var browserPlayingFingerprint: String?
   private var browserResume: (identity: LevelCatalogueIdentity, checkpoint: RunRecovery)?
   private var refreshBrowserPrimary: (() -> Void)?
+  private var refreshBrowserProgress: (() -> Void)?
 
   private func canLeaveCurrentAttempt() -> Bool {
     let active = nativeL2Window.map { !$0.hasCompletedAttempt }
@@ -1958,7 +1987,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
     browserReturn = nil
     LevelHintWindow.shared.clearSolution()
     prepareLibrary(preservingMusic: false)
-    if let previous { GameScreen.shared.restoreNavigation(previous); refreshBrowserPrimary?() }
+    if let previous {
+      GameScreen.shared.restoreNavigation(previous)
+      refreshBrowserProgress?()
+      refreshBrowserPrimary?()
+    }
   }
 
   @objc private func openDonation() { NSWorkspace.shared.open(GameSupport.coffeeURL) }
@@ -1985,7 +2018,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   @objc private func returnToLibrary() {
     browserReturn?.cancel(); browserReturn = nil
-    browserPlayingIdentity = nil; browserPlayingFingerprint = nil; browserResume = nil; refreshBrowserPrimary = nil
+    browserPlayingIdentity = nil; browserPlayingFingerprint = nil; browserResume = nil; refreshBrowserPrimary = nil; refreshBrowserProgress = nil
     LevelHintWindow.shared.clearSolution()
     prepareLibrary(preservingMusic: false)
   }
@@ -2443,6 +2476,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func showOwnedGameImport(promptForDownload: Bool = false) {
     ownedGameImport.onInstalled = { [weak self] game, directory in
       guard let self else { return }
+      self.preparedLevelBrowserDiscovery = nil
+      self.levelBrowserNativeProgress = nil
+      self.levelBrowserWarmTask?.cancel()
+      self.levelBrowserWarmTask = nil
       self.returnToLibrary()
       self.loadContent()
       self.refreshSequelProgress()
@@ -2478,6 +2515,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     cancelLevelSelectionLoading()
     stopMenuWorkForGameplay()
     preparedLevelBrowserDiscovery = nil
+    levelBrowserNativeProgress = nil
     Task { await LevelPreviewStore.shared.removeAll() }
     macArtworkCache.removeAll()
     loadedArtworkDirectory = nil
@@ -3315,6 +3353,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
       GameScreen.shared.dismiss(page)
     }
     if let prepared = preparedLevelBrowserDiscovery,
+       prepared.nativeProgress == nativeBrowserProgressSnapshot(lemmings2Root: prepared.lemmings2Root,
+         lemmings3Root: prepared.lemmings3Root),
        prepared.classic.map({ $0.directory }) == dataSets.map({ $0.directory }),
        prepared.neoLemmixRoot?.standardizedFileURL == neoLevelsDirectory?.standardizedFileURL {
       presentPreparedLevelBrowser(prepared, family: family, showsPlaylists: showsPlaylists, showsJourney: showsJourney)
@@ -3333,6 +3373,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
             self.window.attachedSheet == nil else { return }
       levelBrowserLoadTask = nil
       levelBrowserDiscoveryTask = nil
+      guard discovery.nativeProgress == nativeBrowserProgressSnapshot(lemmings2Root: discovery.lemmings2Root,
+        lemmings3Root: discovery.lemmings3Root) else {
+        preparedLevelBrowserDiscovery = nil
+        levelBrowserWarmTask = nil
+        GameScreen.shared.endLoading(loading)
+        openLevelBrowser(family: family, showsPlaylists: showsPlaylists, showsJourney: showsJourney)
+        return
+      }
       if discovery.classic.allSatisfy({ $0.isVerified && $0.sourceFingerprint == nil }) {
         preparedLevelBrowserDiscovery = discovery
       }
@@ -3361,29 +3409,26 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
   }
 
+  private func nativeBrowserProgressSnapshot(lemmings2Root: URL?, lemmings3Root: URL?) -> NativeBrowserProgressSnapshot {
+    let store = ArcadeStore.shared
+    return NativeBrowserProgressSnapshot(profileID: store.records.activeProfileID, hotSeatID: store.hotSeatID,
+      lemmings2Root: lemmings2Root,
+      lemmings2Progress: lemmings2Root.flatMap { Lemmings2PlayWindow.browserProgressData(root: $0) },
+      lemmings3Root: lemmings3Root,
+      lemmings3Progress: lemmings3Root.map { Lemmings3PlayWindow.browserProgressData(root: $0) } ?? [:])
+  }
+
   private func makeLevelBrowserDiscoveryTask() -> Task<LevelBrowserDiscovery?, Never> {
-    let bundledClassic = Set(BundledGameResources.classicDirectories(in: GameResources.bundle).map {
-      $0.resolvingSymlinksInPath().standardizedFileURL
-    })
-    let bundledPorts = GameResources.resourceURL?
-      .appendingPathComponent("Ports", isDirectory: true)
-      .resolvingSymlinksInPath().standardizedFileURL
     let classic = dataSets.map {
-      let directory = $0.directory.resolvingSymlinksInPath().standardizedFileURL
-      let verified = bundledClassic.contains(directory)
-        || ($0.set.title == .ohYesMoreLemmings && directory == bundledPorts)
-        || GameStarterContent.isStarter(directory: directory)
+      let verified = LevelVerificationPolicy.isShippedClassic(directory: $0.directory, title: $0.set.title)
       return LevelBrowserClassicSource(dataSet: $0.set, directory: $0.directory,
         sourceFingerprint: nil, sourceRevision: nil, isVerified: verified)
     }
-    let lemmings2Root = try? AppDistribution.lemmings2()
-    let lemmings2Progress = lemmings2Root.flatMap {
-      Lemmings2PlayWindow.browserProgressData(root: $0)
-    }
-    let lemmings3Root = try? AppDistribution.lemmings3()
-    let lemmings3Progress = lemmings3Root.map {
-      Lemmings3PlayWindow.browserProgressData(root: $0)
-    } ?? [:]
+    let lemmings2Root = (try? AppDistribution.lemmings2())?.standardizedFileURL
+    let lemmings3Root = (try? AppDistribution.lemmings3())?.standardizedFileURL
+    let nativeProgress = nativeBrowserProgressSnapshot(lemmings2Root: lemmings2Root, lemmings3Root: lemmings3Root)
+    let lemmings2Progress = nativeProgress.lemmings2Progress
+    let lemmings3Progress = nativeProgress.lemmings3Progress
     let neoLemmixRoot = neoLevelsDirectory
     let neoLemmixSources = neoLemmixSources
 
@@ -3428,18 +3473,22 @@ let achievementProgressKey = "ClassicAchievementProgress"
         guard !Task.isCancelled else { return nil }
         let neoLemmix = NeoLemmixLibrary.discover(neoLemmixSources)
         guard !Task.isCancelled else { return nil }
-        let lemmings2: [Lemmings2PlayWindow.BrowserLevel] = lemmings2Root.flatMap {
+        let tribesCatalogue: Lemmings2PlayWindow.BrowserCatalogue? = lemmings2Root.flatMap {
           try? Lemmings2PlayWindow.warmAssets(root: $0)
           guard !Task.isCancelled else { return nil }
-          return try? Lemmings2PlayWindow.browserLevels(
-            root: $0, progressData: lemmings2Progress)
+          return try? Lemmings2PlayWindow.browserCatalogue(root: $0)
+        }
+        let lemmings2 = tribesCatalogue.map {
+          Lemmings2PlayWindow.applyingBrowserProgress(lemmings2Progress, to: $0.levels, campaign: $0.campaign)
         } ?? []
         guard !Task.isCancelled else { return nil }
-        let lemmings3: [Lemmings3PlayWindow.BrowserLevel] = lemmings3Root.flatMap {
+        let chroniclesCatalogue: Lemmings3PlayWindow.BrowserCatalogue? = lemmings3Root.flatMap {
           try? Lemmings3PlayWindow.warmAssets(root: $0)
           guard !Task.isCancelled else { return nil }
-          return try? Lemmings3PlayWindow.browserLevels(
-            root: $0, progressData: lemmings3Progress)
+          return try? Lemmings3PlayWindow.browserCatalogue(root: $0)
+        }
+        let lemmings3 = chroniclesCatalogue.map {
+          Lemmings3PlayWindow.applyingBrowserProgress(lemmings3Progress, to: $0.levels, campaigns: $0.campaigns)
         } ?? []
         guard !Task.isCancelled else { return nil }
         return LevelBrowserDiscovery(
@@ -3449,7 +3498,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
           lemmings2Root: lemmings2Root,
           lemmings2: lemmings2,
           lemmings3Root: lemmings3Root,
-          lemmings3: lemmings3)
+          lemmings3: lemmings3,
+          nativeProgress: nativeProgress,
+          tribesCatalogue: tribesCatalogue,
+          chroniclesCatalogue: chroniclesCatalogue)
     }
   }
 
@@ -3550,6 +3602,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     levelBrowserFanEntries = [:]
     neoCatalogueTotal = 0
     var packs: [LevelCataloguePack] = []
+    var nativeCompleted = Set<LevelCatalogueIdentity>()
 
     for source in discovery.classic {
       let dataSet = source.dataSet
@@ -3560,7 +3613,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         Data(source.directory.standardizedFileURL.path.utf8))
       let packID = source.canonicalPackID ?? sourceFingerprint.map { "imported:" + $0 + ":" + sourceID }
         ?? dataSet.identifierKey
-      let status: LevelContentStatus = source.isVerified ? .complete : .unverified
+      let status = LevelVerificationPolicy.classic(isShipped: source.isVerified, canonicalAlias: nil)
       var browserFlow = ClassicGameFlow(campaign: dataSet.campaign)
       if let data = savedClassicProgressData(for: (set: dataSet, directory: source.directory)),
          let saved = try? JSONDecoder().decode(ClassicGameFlow.Progress.self, from: data) {
@@ -3629,14 +3682,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
           packName: neoPack.title,
           levelName: level.title.isEmpty ? L10n.text("Level \(index + 1)") : level.title,
           number: index + 1,
-          status: .beta,
+          status: LevelVerificationPolicy.campaign(engine: .neolemmix) ?? .unverified,
           availability: neoStyles == nil ? .unavailable : .available)
       }
       packs.append(LevelCataloguePack(
         engine: .neolemmix,
         id: neoPack.id,
         name: neoPack.title,
-        status: .beta,
+        status: LevelVerificationPolicy.campaign(engine: .neolemmix) ?? .unverified,
         levels: levels))
       levelBrowserPackFamilies["neolemmix:" + neoPack.id] = .neolemmix
       neoCatalogueTotal += levels.count
@@ -3650,6 +3703,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
           let identity = LevelCatalogueIdentity(
             engine: .lemmings2, packID: packID,
             levelID: "\(level.selection.level):\(level.levelID)")
+          if level.isCompleted { nativeCompleted.insert(identity) }
           levelBrowserRoutes[identity] = .lemmings2(
             root: root,
             selection: level.selection,
@@ -3666,14 +3720,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
             packName: L10n.text("The Tribes - \(Lemmings2Campaign.tribeNames[tribe])"),
             levelName: level.title.isEmpty ? L10n.text("Level \(level.selection.level + 1)") : level.title,
             number: level.selection.level + 1,
-            status: .complete,
+            status: LevelVerificationPolicy.campaign(engine: .lemmings2) ?? .unverified,
             availability: level.isAvailable ? .available : .locked)
         }
         let pack = LevelCataloguePack(
           engine: .lemmings2,
           id: packID,
           name: "The Tribes - \(Lemmings2Campaign.tribeNames[tribe])",
-          status: .complete,
+          status: LevelVerificationPolicy.campaign(engine: .lemmings2) ?? .unverified,
           levels: tribeLevels)
         packs.append(pack)
         levelBrowserPackFamilies[browserPackKey(pack)] = .lemmings2
@@ -3687,6 +3741,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
           let identity = LevelCatalogueIdentity(
             engine: .lemmings3, packID: packID,
             levelID: "\(level.selection.level):\(level.levelID)")
+          if level.isCompleted { nativeCompleted.insert(identity) }
           levelBrowserRoutes[identity] = .lemmings3(
             root: root,
             selection: level.selection,
@@ -3703,14 +3758,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
             packName: "\(Lemmings3Brand.current.displayName) - \(tribe.title)",
             levelName: "\(tribe.title) \(level.selection.level + 1)",
             number: level.selection.level + 1,
-            status: .beta,
+            status: LevelVerificationPolicy.campaign(engine: .lemmings3) ?? .unverified,
             isAvailable: level.isAvailable)
         }
         let pack = LevelCataloguePack(
           engine: .lemmings3,
           id: packID,
           name: "\(Lemmings3Brand.current.displayName) - \(tribe.title)",
-          status: .beta,
+          status: LevelVerificationPolicy.campaign(engine: .lemmings3) ?? .unverified,
           levels: tribeLevels)
         packs.append(pack)
         levelBrowserPackFamilies[browserPackKey(pack)] = .lemmings3
@@ -3724,7 +3779,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         levelBrowserInvalidFanPacks.remove(packID)
         levelBrowserInvalidFanPackRevisions[packID] = nil
       }
-      let status = FanLevelLibrary.catalogueStatus(url)
+      let status = LevelVerificationPolicy.classicFan(archive: url)
       levelBrowserFanPacks[packID] = url
       let pack = LevelCataloguePack(
         engine: .classic,
@@ -3741,6 +3796,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
       installedFanPackIDs.contains($0.key)
     }
     levelCatalogue = LevelCatalogue(revision: Self.levelCatalogueRevision, packs: packs)
+    levelBrowserNativeProgress = (discovery.nativeProgress, nativeCompleted,
+      discovery.tribesCatalogue, discovery.chroniclesCatalogue)
   }
 
   private static func fanPackFileRevision(_ url: URL) -> String {
@@ -3805,7 +3862,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       return LevelCoverFlowItem(
         id: browserPackKey(pack),
         title: pack.name,
-        subtitle: pack.engine.displayName + " / " + pack.status.displayName,
+        subtitle: pack.selectionSubtitle,
         detail: "\(levels)  \(index + 1)/\(total)",
         isAvailable: !invalidFanPack && (fanURL != nil || count > 0),
         artworkKey: artworkKey)
@@ -3824,7 +3881,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       let id = "fan:" + FanLevelLibrary.catalogueID(url)
       guard !packs.contains(where: { $0.id == id }) else { continue }
       let pack = LevelCataloguePack(engine: .classic, id: id, name: FanLevelLibrary.displayName(of: url),
-        status: FanLevelLibrary.catalogueStatus(url), levels: [])
+        status: LevelVerificationPolicy.classicFan(archive: url), levels: [])
       packs.append(pack)
       levelBrowserFanPacks[id] = url
       levelBrowserPackFamilies[browserPackKey(pack)] = .fan
@@ -4114,7 +4171,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     let page = GameMenuPage(
       title: rating.map { "\(pack.name) - \($0)" } ?? pack.name,
-      subtitle: pack.engine.displayName + " / " + pack.status.displayName)
+      subtitle: pack.selectionSubtitle)
     let carousel = LevelCoverFlowView(frame: page.body.bounds)
     carousel.autoresizingMask = [.width, .height]
     page.body.addSubview(carousel)
@@ -4175,19 +4232,27 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
     let family = levelBrowserPackFamilies[browserPackKey(pack)]
     let filterable = family == .fan || pack.engine == .neolemmix
-    let cleared = filterable ? completedCatalogueLevels(in: pack) : []
-    let items = displayedLevels.enumerated().map { index, entry in
-      let completion = cleared.contains(entry.identity) ? "  (" + CatalogueProgressFilter.cleared.title + ")" : ""
-      return LevelCoverFlowItem(
-        id: entry.identity.levelID,
-        title: entry.levelName,
-        subtitle: entry.identity.originLabel + " / " + entry.packName + " / " + entry.identity.engine.displayName,
-        detail: rating.map {
-          "\($0) \(index + 1)/\(displayedLevels.count)  \(entry.status.displayName)\(completion)"
-        } ?? L10n.text("Level \(entry.number)  \(entry.status.displayName)  \(index + 1)/\(displayedLevels.count)\(completion)"),
-        isAvailable: entry.isAvailable,
-        artworkKey: levelPreviewRequests[entry.identity]?.artworkKey,
-        availability: entry.availability)
+    let makeItems: () -> (items: [LevelCoverFlowItem], clearedIDs: Set<String>) = { [weak self] in
+      guard let self else { return ([], []) }
+      let legacyClears = self.legacyPersonalCatalogueClears(in: pack)
+      var clearedIDs = Set<String>()
+      let items = displayedLevels.enumerated().map { index, entry in
+        let progress = self.personalProgress(for: entry.identity, legacyCleared: legacyClears.contains(entry.identity))
+        if progress == .finished { clearedIDs.insert(entry.identity.levelID) }
+        let summary = MobileLevelSummary(index: index, rank: rating ?? pack.name,
+          number: rating == nil ? entry.number : index + 1, title: entry.levelName, packName: pack.name)
+        return LevelCoverFlowItem(
+          id: entry.identity.levelID,
+          title: entry.levelName,
+          subtitle: entry.identity.originLabel + " / " + entry.packName + " / " + entry.identity.engine.displayName,
+          detail: summary.selectionDetail(rankCount: displayedLevels.count,
+            personalProgress: progress,
+            verificationStatus: entry.status),
+          isAvailable: entry.isAvailable,
+          artworkKey: self.levelPreviewRequests[entry.identity]?.artworkKey,
+          availability: entry.availability)
+      }
+      return (items, clearedIDs)
     }
     configureLevelPreviewLoader(carousel)
     let selectionKey = rating.map { pack.id + "#" + $0 } ?? pack.id
@@ -4195,11 +4260,12 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if filterable {
       let controls = CatalogueFilterBar(searchTitle: L10n.text("Search levels"), progressEnabled: true)
       let empty = controls.install(in: page.body, above: carousel, emptyTitle: L10n.text("No matching levels"))
-      let clearedIDs = Set(cleared.map(\.levelID))
       controls.onChange = { [weak self, weak carousel, weak primary, weak details, weak add, weak favourite, weak empty] query, filter in
         guard let self, let carousel else { return }
         self.cancelPendingLevelPreparation()
-        let matches = filter.levelsInPack(items, query: query, title: { $0.title }, completed: { clearedIDs.contains($0.id) })
+        let presentation = makeItems()
+        let matches = filter.levelsInPack(presentation.items, query: query, title: { $0.title },
+          completed: { presentation.clearedIDs.contains($0.id) })
         let prior = self.levelBrowserLevelSelections[selectionKey]
         let selected = matches.first(where: { $0.id == prior }) ?? matches.first
         carousel.configure(items: matches, selectedID: selected?.id, reduceMotion: reducedMotion)
@@ -4211,9 +4277,20 @@ let achievementProgressKey = "ClassicAchievementProgress"
         empty?.isHidden = !matches.isEmpty
       }
       controls.onChange?("", .all)
+      refreshBrowserProgress = { [weak self, weak page, weak controls] in
+        guard let self, let page, let controls,
+              GameScreen.shared.controllerPage(in: self.window) === page else { return }
+        controls.onChange?(controls.search.stringValue, controls.progress)
+      }
     } else {
-      carousel.configure(items: items, selectedID: levelBrowserLevelSelections[selectionKey], reduceMotion: reducedMotion)
+      carousel.configure(items: makeItems().items, selectedID: levelBrowserLevelSelections[selectionKey], reduceMotion: reducedMotion)
       add.isEnabled = carousel.selectedItem?.isAvailable == true
+      refreshBrowserProgress = { [weak self, weak page, weak carousel] in
+        guard let self, let page, let carousel,
+              GameScreen.shared.controllerPage(in: self.window) === page else { return }
+        carousel.configure(items: makeItems().items, selectedID: carousel.selectedItem?.id,
+          reduceMotion: self.settings.reduceMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+      }
     }
     levelBrowserCurrentLevelPage = page
     GameScreen.shared.present(
@@ -4226,6 +4303,55 @@ let achievementProgressKey = "ClassicAchievementProgress"
       })
   }
 
+  private func personalProgress(for identity: LevelCatalogueIdentity,
+                                legacyCleared: Bool = false) -> LevelPersonalProgress? {
+    if legacyCleared { return .finished }
+    guard let address = browserRecordAddress(for: identity) else { return nil }
+    let store = ArcadeStore.shared
+    let progress = store.records.personalProgress(profileID: store.playingProfileID) {
+      if case let .fan(archive, item, revision)? = levelBrowserRoutes[identity] {
+        return FanProgressAddress.classic($0, catalogueID: ClassicFanPack.catalogueID(archive),
+          archiveName: archive.lastPathComponent, entryKey: item.file + "#" + String(item.section ?? -1),
+          archiveRevisionPrefix: String(revision.prefix(12)))
+      }
+      return $0.gameID == address.gameID && $0.packID == address.packID && $0.levelID == address.levelID
+    }
+    if progress == .notPlayed, previewRecovery(for: identity) != nil { return .attempted }
+    return progress
+  }
+
+  private func legacyPersonalCatalogueClears(in pack: LevelCataloguePack) -> Set<LevelCatalogueIdentity> {
+    let store = ArcadeStore.shared
+    guard !store.hotSeatIsActive, store.hotSeatID == nil,
+          store.playingProfileID == store.records.activeProfileID else { return [] }
+    var completed = completedCatalogueLevels(in: pack)
+    if var native = levelBrowserNativeProgress {
+      let current = nativeBrowserProgressSnapshot(lemmings2Root: native.snapshot.lemmings2Root,
+        lemmings3Root: native.snapshot.lemmings3Root)
+      if native.snapshot.matchesPersonalScope(for: store.playingProfileID, current: current) {
+        if native.snapshot != current {
+          let tribes = native.tribes.map {
+            Lemmings2PlayWindow.applyingBrowserProgress(current.lemmings2Progress, to: $0.levels, campaign: $0.campaign)
+          } ?? []
+          let chronicles = native.chronicles.map {
+            Lemmings3PlayWindow.applyingBrowserProgress(current.lemmings3Progress, to: $0.levels, campaigns: $0.campaigns)
+          } ?? []
+          native.completed = Set(tribes.filter(\.isCompleted).map {
+            LevelCatalogueIdentity(engine: .lemmings2, packID: "tribes-\($0.selection.tribe)",
+              levelID: "\($0.selection.level):\($0.levelID)")
+          }).union(chronicles.filter(\.isCompleted).map {
+            LevelCatalogueIdentity(engine: .lemmings3, packID: "chronicles-\($0.selection.tribe.rawValue)",
+              levelID: "\($0.selection.level):\($0.levelID)")
+          })
+          native.snapshot = current
+          levelBrowserNativeProgress = native
+        }
+        completed.formUnion(native.completed.intersection(Set(pack.levels.map(\.identity))))
+      }
+    }
+    return completed
+  }
+
   private func completedCatalogueLevels(in pack: LevelCataloguePack) -> Set<LevelCatalogueIdentity> {
     let store = ArcadeStore.shared
     if pack.engine == .neolemmix {
@@ -4233,8 +4359,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     if let archive = levelBrowserFanPacks[pack.id] {
       let passed = FanLevelLibrary.Progress.passed
+      let uniqueLabels = Set(Dictionary(grouping: pack.levels, by: \.levelName).filter { $0.value.count == 1 }.keys)
       return Set(pack.levels.compactMap { level in
         let label = level.levelName
+        guard uniqueLabels.contains(label) else { return nil }
         let won = passed.contains(FanLevelLibrary.Progress.identifier(pack: archive, label: label))
           || passed.contains(FanLevelLibrary.Progress.legacyIdentifier(pack: archive, label: label))
         return won ? level.identity : nil
@@ -6082,7 +6210,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       return LevelCoverFlowItem(
         id: browserPackKey(pack),
         title: pack.name,
-        subtitle: pack.engine.displayName + " / " + pack.status.displayName,
+        subtitle: pack.selectionSubtitle,
         detail: fanURL != nil && count == 0 ? L10n.text("Levels  \(index + 1)/\(levelCatalogue.packs.count)")
           : L10n.text("\(count) levels  \(index + 1)/\(levelCatalogue.packs.count)"),
         isAvailable: fanURL != nil || pack.levels.contains(where: \.isAvailable),
@@ -6249,7 +6377,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       return LevelCoverFlowItem(
         id: browserPackKey(pack),
         title: pack.name,
-        subtitle: pack.engine.displayName + " / " + pack.status.displayName,
+        subtitle: pack.selectionSubtitle,
         detail: "\(count == 0 && fanURL != nil ? L10n.text("Levels") : L10n.text("\(count) eligible"))  \(index + 1)/\(levelCatalogue.packs.count)",
         isAvailable: fanURL != nil || count > 0,
         artworkKey: pack.levels.lazy.compactMap {
@@ -6941,8 +7069,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     return matches ? saved : nil
   }
 
-  private func presentPreviewDetails(_ identity: LevelCatalogueIdentity) {
-    guard let entry = levelCatalogue.resolve(identity), let route = levelBrowserRoutes[identity] else { return }
+  private func browserRecordAddress(for identity: LevelCatalogueIdentity)
+    -> (gameID: String, packID: String, levelID: String, source: String)? {
+    guard let route = levelBrowserRoutes[identity] else { return nil }
     let gameID: String, packID: String, levelID: String, source: String
     switch route {
     case let .classic(directory, set, index, _, _):
@@ -6963,13 +7092,19 @@ let achievementProgressKey = "ClassicAchievementProgress"
       gameID = "lemmings3"; packID = "chronicles"; levelID = String(selection.tribe.firstLevel + selection.level)
       source = selection.tribe.title
     }
+    return (gameID, packID, levelID, source)
+  }
+
+  private func presentPreviewDetails(_ identity: LevelCatalogueIdentity) {
+    guard let entry = levelCatalogue.resolve(identity), let address = browserRecordAddress(for: identity) else { return }
     let store = ArcadeStore.shared
     let runs = store.records.runs.filter { run in
       guard let c = run.level.conditions else { return false }
-      return run.profileID == store.playingProfileID && c.gameID == gameID && c.packID == packID && c.levelID == levelID
+      return run.profileID == store.playingProfileID && c.gameID == address.gameID
+        && c.packID == address.packID && c.levelID == address.levelID
     }
     let page = GameMenuPage(title: entry.levelName, subtitle: entry.packName)
-    let origin = [identity.originLabel, identity.engine.displayName, source].filter { !$0.isEmpty }.joined(separator: " / ")
+    let origin = [identity.originLabel, identity.engine.displayName, address.source].filter { !$0.isEmpty }.joined(separator: " / ")
     page.setDetail(runs.isEmpty ? origin + "\n" + L10n.text("No records") : origin)
     if let run = runs.last {
       page.addSecondaryAction(L10n.text("Records")) { [weak self] in
@@ -7681,20 +7816,69 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   private func presentSequelFanPack(_ pack: SequelFanPack) {
     let listing = SequelFanPackStore.standard().listings().first { $0.id == pack.id }
-    let subtitle = [pack.engine.displayName, listing?.creator].compactMap { $0 }.joined(separator: " · ")
+    let status = LevelVerificationPolicy.sequelFan(engine: pack.engine)
+    let subtitle = [pack.engine.displayName, listing?.creator, status.engineWarning].compactMap { $0 }.joined(separator: " · ")
     let page = GameMenuPage(title: pack.title, subtitle: subtitle)
     if let source = listing?.sourcePage {
       page.addSecondaryAction(L10n.text("Pack source")) { NSWorkspace.shared.open(source) }
     }
-    for (index, level) in pack.levels.enumerated() {
-      let button = page.addListAction(level.title, at: index) { [weak self] in
-        self?.continueSequelFanPack(pack, at: index)
+    let owner = ArcadeStore.shared.playingProfileID
+    let scope = ArcadeStore.shared.hotSeatID
+    var addresses = FanProgressAddress.sequelAddresses(for: pack, gameData: nil)
+    var buttons: [NSButton] = []
+    var filter = CatalogueProgressFilter.all
+    func updateRows(on page: GameMenuPage, recovery: RunRecovery?) {
+      let store = ArcadeStore.shared
+      guard store.playingProfileID == owner, store.hotSeatID == scope else { return }
+      buttons.forEach { $0.removeFromSuperview() }
+      buttons.removeAll()
+      var finished = 0
+      for address in addresses {
+        var progress = store.records.personalProgress(profileID: owner, matchingLevel: address.matches)
+        if progress == .notPlayed, let recovery,
+           recovery.profileID == owner, recovery.hotSeatID == scope,
+           recovery.sequelFan?.packID == pack.id, recovery.sequelFan?.levelIndex == address.index,
+           recovery.levelFingerprint.hasPrefix(address.entryFingerprint + ":") {
+          progress = .attempted
+        }
+        if progress == .finished { finished += 1 }
+        guard filter == .all || (filter == .cleared) == (progress == .finished) else { continue }
+        let level = pack.levels[address.index]
+        let title = level.title + "\n" + progress.label
+        let button = page.addListAction(title, at: address.index) { [weak self] in
+          self?.continueSequelFanPack(pack, at: address.index)
+        }
+        if !level.isAvailable {
+          button.toolTip = SequelFanPack.Failure.missingObjects(level.missingObjects).localizedDescription
+        }
+        button.setAccessibilityLabel(title + (level.isAvailable ? "" : "\n" + L10n.text("Unavailable")))
+        buttons.append(button)
       }
-      if !level.isAvailable {
-        button.toolTip = SequelFanPack.Failure.missingObjects(level.missingObjects).localizedDescription
+      let count = String(finished) + "/" + String(pack.levels.count) + "  " + LevelPersonalProgress.finished.label
+      page.setSubtitle(subtitle + " · " + count)
+      page.needsLayout = true
+    }
+    weak var progressButton: NSButton?
+    progressButton = page.addSecondaryAction(filter.title, at: 1) { [weak self, weak page] in
+      guard let self, let page else { return }
+      filter = filter.next
+      progressButton?.title = filter.title
+      progressButton?.setAccessibilityLabel(filter.title)
+      updateRows(on: page, recovery: self.menuRecovery)
+    }
+    updateRows(on: page, recovery: menuRecovery)
+    GameScreen.shared.present(page, owner: window)
+    let root = pack.engine == .lemmings2 ? (try? AppDistribution.lemmings2()) : (try? AppDistribution.lemmings3())
+    if let root {
+      Task { [weak self, weak page] in
+        let result = await Task.detached(priority: .utility) {
+          FanProgressAddress.sequelAddresses(for: pack, gameData: root)
+        }.value
+        guard let self, let page, GameScreen.shared.controllerPage(in: self.window) === page else { return }
+        addresses = result
+        updateRows(on: page, recovery: self.menuRecovery)
       }
     }
-    GameScreen.shared.present(page, owner: window)
   }
 
   private func continueSequelFanPack(_ pack: SequelFanPack, at index: Int?) {

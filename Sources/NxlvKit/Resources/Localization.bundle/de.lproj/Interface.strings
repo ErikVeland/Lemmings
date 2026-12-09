@@ -4,7 +4,6 @@
 "\n\nRelease rate in this example:\n" = "\n\nAuslassrate in diesem Beispiel:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nDiese Änderungen beeinflussen den Abstand der Gruppe. Auch das Timing zählt. Pausiere an jeder Markierung und prüfe Arbeiter und Richtung.";
 "\nHold F  Ramp to 10×; release to keep\nHold Shift  Temporary boost\nShift+[ / ]  Decrease / increase speed\nShift+\\     Immediately return to 1×" = "\nF halten  Auf 10× beschleunigen; loslassen, um das Tempo zu halten\nUmschalt halten  Kurzzeitig beschleunigen\nUmschalt+[ / ]  Tempo verringern / erhöhen\nUmschalt+\\     Sofort zu 1× zurückkehren";
-"\n{0}  {1}/{2}" = "\n{0}  {1}/{2}";
 "  Turn {0}" = "  Zug {0}";
 " ({0} cycles matching skills)" = " ({0} passende Fähigkeiten im Wechsel)";
 " - Bonus skill used" = " - Bonusfähigkeit eingesetzt";
@@ -270,6 +269,7 @@
 "At first fail" = "Beim ersten Fehlschlag";
 "At least 4 characters." = "Mindestens 4 Zeichen.";
 "Atari ST 16-Color Palette" = "Atari-ST-Palette mit 16 Farben";
+"Attempted" = "Versucht";
 "Attempts" = "Versuche";
 "Attempts: {0}  Clears: {1}" = "Versuche: {0}  Abschlüsse: {1}";
 "Attractor" = "Animateur";
@@ -862,6 +862,7 @@
 "End this run?" = "Diesen Lauf beenden?";
 "Ending" = "Ende";
 "Ends {0}" = "Endet am {0}";
+"Engine: {0}" = "Spiel-Engine: {0}";
 "Enjoys being asked about the weather." = "Wird gern nach dem Wetter gefragt.";
 "Enjoys its present condition." = "Mag den gegenwärtigen Zustand.";
 "Enjoys the rain." = "Mag den Regen.";
@@ -980,6 +981,7 @@
 "Finish a level to see each goal and your progress." = "Schließe ein Level ab, um alle Ziele und deinen Fortschritt zu sehen.";
 "Finish one below a verified maximum." = "Beende ein Level mit einem Ergebnis, das eins unter dem nachgewiesenen Maximum liegt.";
 "Finish run" = "Lauf abschließen";
+"Finished" = "Abgeschlossen";
 "Finished {0} from {1}." = "{0} von {1} abgeschlossen.";
 "First Shift" = "Erste Schicht";
 "First clear of this level. Rescued {0}; target {1}." = "Erster Abschluss dieses Levels. Gerettet: {0}; Ziel: {1}.";
@@ -1548,7 +1550,6 @@
 "Level unavailable" = "Level nicht verfügbar";
 "Level {0}" = "Level {0}";
 "Level {0}  {1}" = "Level {0}  {1}";
-"Level {0}  {1}  {2}/{3}{4}" = "Level {0}  {1}  {2}/{3}{4}";
 "Level {0}  {1}/{2}" = "Level {0}  {1}/{2}";
 "Level {0} of {1}" = "Level {0} von {1}";
 "Level {0} • {1}×{2}" = "Level {0} • {1}×{2}";
@@ -1868,6 +1869,7 @@
 "Not enough free storage for game assets. Free up space and try again." = "Nicht genug freier Speicherplatz für die Spieldaten. Gib Speicherplatz frei und versuche es erneut.";
 "Not met. " = "Nicht erreicht. ";
 "Not now" = "Nicht jetzt";
+"Not played yet" = "Noch nicht gespielt";
 "Not rescued" = "Nicht gerettet";
 "Not selected" = "Nicht ausgewählt";
 "Not this time" = "Dieses Mal nicht";
@@ -3643,6 +3645,7 @@
 "{0}\nEsc  Save run and return to main menu\n     (after closing this overlay)" = "{0}\nEsc  Lauf speichern und zum Hauptmenü zurückkehren\n     (nach dem Schließen dieser Einblendung)";
 "{0}  Unavailable" = "{0}  Nicht verfügbar";
 "{0}  {1}" = "{0}  {1}";
+"{0}  {1}/{2}" = "{0}  {1}/{2}";
 "{0} ({1}) was locked, removed or changed. Check the playlist and try again." = "{0} ({1}) wurde gesperrt, entfernt oder geändert. Prüfe die Playlist und versuche es erneut.";
 "{0} - Lemming {1}" = "{0}: Lemming Nr. {1}";
 "{0} - Level {1}" = "{0}: Spiellevel {1}";
