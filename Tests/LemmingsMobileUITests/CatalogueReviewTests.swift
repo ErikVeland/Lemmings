@@ -29,7 +29,7 @@ struct CatalogueReviewTests {
         #expect(all.rows.map(\.id) == [1, 2, 0, 4, 3].map { "catalogue.level.\($0)" })
         #expect(all.rows.first { $0.id == "catalogue.level.4" }?.enabled == false)
         #expect(cleared.rows.map(\.id) == ["catalogue.level.0", "catalogue.level.3"])
-        #expect(empty.rows.isEmpty && empty.details == [L10n.text("No matching levels")])
+        #expect(empty.rows.isEmpty && empty.details == [NxlvKit.L10n.text("No matching levels")])
         #expect(empty.listTools.contains { $0.id == "catalogueReset" && $0.enabled })
         #expect(empty.backAction?.id == "catalogueBack")
         #expect(page("  MAYHEM  ", .all).rows.map(\.id) == ["catalogue.level.2"])
@@ -75,12 +75,12 @@ struct CatalogueReviewTests {
         let level = MobileLevelSummary(index: 0, rank: "Fun", number: 1, title: "Just dig!",
             origin: .official, packName: "Lemmings")
         let actions: [GameFrontEnd.Action] = [
-            .init("rankPrevious", L10n.text("< Rank")), .init("rankNext", L10n.text("Rank >")),
-            .init("previous", L10n.text("< Level"), enabled: false), .init("next", L10n.text("Level >")),
-            .init("levelDetails", L10n.text("Details")),
-            .init("favourite", L10n.text("Add favourite"), icon: .favourite),
-            .init("addPlaylist", L10n.text("Playlist")), .init("back", L10n.text("Back")),
-            .init("play", L10n.text("Play"), primary: true)
+            .init("rankPrevious", NxlvKit.L10n.text("< Rank")), .init("rankNext", NxlvKit.L10n.text("Rank >")),
+            .init("previous", NxlvKit.L10n.text("< Level"), enabled: false), .init("next", NxlvKit.L10n.text("Level >")),
+            .init("levelDetails", NxlvKit.L10n.text("Details")),
+            .init("favourite", NxlvKit.L10n.text("Add favourite"), icon: .favourite),
+            .init("addPlaylist", NxlvKit.L10n.text("Playlist")), .init("back", NxlvKit.L10n.text("Back")),
+            .init("play", NxlvKit.L10n.text("Play"), primary: true)
         ]
         let devices: [(String, CGFloat, CGFloat)] = [
             ("phone", 375, 667), ("ipad", 834, 1100), ("duo", 465, 700),
@@ -97,7 +97,7 @@ struct CatalogueReviewTests {
                 for verification in [LevelContentStatus.complete, .beta, .unverified] {
                     let subtitle = level.selectionSubtitle(rankCount: 30, personalProgress: progress, verificationStatus: verification)
                     let page = GameFrontEnd.Page(title: level.title, subtitle: subtitle,
-                        details: [L10n.text("\(80) Lemmings   Save \(10)"), L10n.text("No time limit")],
+                        details: [NxlvKit.L10n.text("\(80) Lemmings   Save \(10)"), NxlvKit.L10n.text("No time limit")],
                         footer: actions, preview: true, footerColumns: 2)
                     let layout = GameFrontEnd.layout(page, width: width, minimumHeight: height)
                     let bounds = CGRect(origin: .zero, size: layout.size)
@@ -115,9 +115,9 @@ struct CatalogueReviewTests {
                     }
                     if width >= 600 {
                         let hasRankButtons = height >= 430
-                        let titles = [L10n.text("Back")]
-                            + (hasRankButtons ? [L10n.text("< Rank"), L10n.text("Rank >")] : [])
-                            + [L10n.text("Details"), "", L10n.text("Playlist"), L10n.text("Play")]
+                        let titles = [NxlvKit.L10n.text("Back")]
+                            + (hasRankButtons ? [NxlvKit.L10n.text("< Rank"), NxlvKit.L10n.text("Rank >")] : [])
+                            + [NxlvKit.L10n.text("Details"), "", NxlvKit.L10n.text("Playlist"), NxlvKit.L10n.text("Play")]
                         let geometry = LevelBrowserGeometry(safe: CGRect(x: 0, y: 0, width: width, height: height),
                             actionCount: titles.count, titleText: level.title, subtitleText: page.subtitle,
                             actionTitles: titles, rankActions: hasRankButtons ? 1..<3 : nil)
@@ -172,9 +172,9 @@ struct CatalogueReviewTests {
         let label = stats.details
         let hub = MobileCareerArt.progressPage(records: reopened, profileID: player, profileName: "ONE", subtitle: "")
         #expect(hub.rows.contains { $0.id == "profileStatistics" && $0.enabled })
-        #expect(label.contains(L10n.text("Recorded attempts: \(4)")))
-        #expect(label.contains(L10n.text("Levels cleared: \(2)")))
-        #expect(MobileCareerArt.profileStatistics(records: reopened, profileID: guest).contains(L10n.text("Recorded attempts: \(1)")))
+        #expect(label.contains(NxlvKit.L10n.text("Recorded attempts: \(4)")))
+        #expect(label.contains(NxlvKit.L10n.text("Levels cleared: \(2)")))
+        #expect(MobileCareerArt.profileStatistics(records: reopened, profileID: guest).contains(NxlvKit.L10n.text("Recorded attempts: \(1)")))
     }
 }
 
