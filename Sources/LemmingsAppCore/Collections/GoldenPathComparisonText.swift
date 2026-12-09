@@ -2,6 +2,7 @@ import Foundation
 import NxlvKit
 
 public enum GoldenPathComparisonText {
+    public static let playtesters = "Erik & Uva"
     public static func line(journey: LearningJourney, progress: LearningJourneyProgress,
                             snapshot: GoldenPathMarkerFeed.Snapshot) -> String? {
         guard let route = GoldenPathRoute(manifestRevision: journey.version,
@@ -17,7 +18,6 @@ public enum GoldenPathComparisonText {
         case .cached(let value): marker = value; cached = true
         case .unavailable: return nil
         }
-        let playtesters = "Erik & Uva"
         let status: String
         switch GoldenPathProgress.compare(player: player, benchmark: marker) {
         case .ahead(let levels): status = L10n.text("\(levels) ahead of \(playtesters)")

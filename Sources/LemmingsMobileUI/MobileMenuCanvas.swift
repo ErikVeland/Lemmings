@@ -495,6 +495,12 @@ import LemmingsAppCore
             element.accessibilityFrameInContainerSpace = frame.applying(transform)
             elements.append(element)
         }
+        if let progress = page.resultProgress, !layout.resultProgress.isEmpty {
+            let element = textElement(layout.resultProgress.applying(transform))
+            element.accessibilityLabel = progress.accessibilityText
+            element.accessibilityTraits = .staticText
+            elements.append(element)
+        }
         if page.home, !page.homeInitials.isEmpty {
             let element = UIAccessibilityElement(accessibilityContainer: self)
             element.accessibilityLabel = page.homeNextPlayerName.map {
@@ -796,6 +802,9 @@ import LemmingsAppCore
             if !showsStaticHeading { MobilePixelText.draw(page.title, in: layout.heading, palette: .green) }
             MobilePixelText.draw(page.subtitle, in: layout.subtitle)
             if let heading = layout.libraryHeading { MobilePixelText.draw(L10n.text("Levels"), in: heading, palette: .green) }
+            if let progress = page.resultProgress, !layout.resultProgress.isEmpty {
+                progress.draw(in: layout.resultProgress, typography: nil, context: context)
+            }
             let footerIDs = Set(page.footer.map(\.id))
             let shelfTop = page.pause == nil ? nil : layout.targets.first(where: { footerIDs.contains($0.action.id) }).map { $0.frame.minY - 8 }
             if let shelfTop {

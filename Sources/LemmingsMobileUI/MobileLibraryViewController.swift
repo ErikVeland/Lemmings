@@ -127,10 +127,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var learningTask: Task<Void, Never>?
     var learningPreparing = false
     lazy var mobileRankings = MobileRankingsController(presenter: self, store: arcadeStore)
-    private lazy var goldenPathMarkerFeed = mobileRankings.community.endpoint.map {
+    lazy var goldenPathMarkerFeed = mobileRankings.community.endpoint.map {
         GoldenPathMarkerFeed(endpoint: $0, defaults: mobileRankings.community.defaults)
     }
     var goldenPathMarker = GoldenPathMarkerFeed.Snapshot.unavailable
+    var nextResultMarkerRefresh: CFTimeInterval = 0
+    var resultStatsRefresh: Task<Void, Never>?
     private var goldenPathMarkerTask: Task<Void, Never>?
     lazy var libraryInput = makeLibraryInput()
     nonisolated(unsafe) private var inputLink: CADisplayLink?
@@ -2726,6 +2728,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                     next.present(MobileOriginalMediaController(engine: engine, directory: directory), animated: false)
                 }
             }
+            bindResultProgress(to: next, ownerID: ownerID, ghostSeat: ghostSeat)
             next.onResultAchievements = { [weak self] in self?.mobileResultAchievements(runID: attemptID) ?? [] }
             next.onResultRecord = { [weak self] in
                 guard let self, let run = arcadeStore.records.runs.last(where: { $0.id == attemptID }) else { return nil }
