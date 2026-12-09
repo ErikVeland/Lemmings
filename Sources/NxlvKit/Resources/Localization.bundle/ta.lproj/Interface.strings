@@ -1068,6 +1068,7 @@
 "Goal" = "இலக்கு";
 "Gold" = "தங்கம்";
 "Gold ending" = "தங்க முடிவு";
+"Golden Path" = "பொன் வழி";
 "Good Luck!" = "நல்வாழ்த்துகள்!";
 "Graphics" = "வரைகலை";
 "Grenade" = "கையெறிகுண்டு";
@@ -1465,6 +1466,7 @@
 "Last 30 days" = "கடந்த 30 நாட்கள்";
 "Last 7 days" = "கடந்த 7 நாட்கள்";
 "Last assignment" = "கடைசி ஒதுக்கீடு";
+"Last published" = "கடைசியாக வெளியிட்டது";
 "Last skill" = "கடைசித் திறன்";
 "Last {0} days" = "கடந்த {0} நாட்கள்";
 "Later" = "பின்னர்";
@@ -3185,6 +3187,7 @@
 "They welcomed it nonetheless." = "இருந்தாலும் அதை வரவேற்றார்கள்.";
 "Think about giving one worker room to prepare the route. The whole crowd does not need to move together." = "பாதையைத் தயாரிக்க ஒரு பணியாளருக்கு இடம் தருவதை யோசிக்கவும். கூட்டம் முழுவதும் ஒன்றாக நகர வேண்டியதில்லை.";
 "Third-star target unknown. Your clear still counts." = "மூன்றாவது நட்சத்திர இலக்கு தெரியவில்லை. உங்கள் வெற்றி தொடர்ந்து கணக்கில் சேரும்.";
+"This Hot Seat" = "இந்த மாறிமுறை ஆட்டம்";
 "This Lemmings 3 level is not available." = "இந்த Lemmings 3 நிலை கிடைக்கவில்லை.";
 "This Mac" = "இந்த Mac";
 "This Mac only. Shared counts need the owner access token." = "இந்த மேக் மட்டும். பகிரப்பட்ட கணக்குகள் உரிமையாளர் அணுகல் டோக்கன் தேவை.";
@@ -3523,6 +3526,7 @@
 "Your game" = "உங்கள் விளையாட்டு";
 "Your initials, scores and replays can appear on public leaderboards." = "உன் முதலெழுத்துகள், மதிப்பெண்கள், மறுஒளிபரப்புகள் பொதுத் தரவரிசைகளில் தோன்றலாம்.";
 "Your playlists" = "உன் விளையாட்டுப் பட்டியல்கள்";
+"Your profile" = "உங்கள் சுயவிவரம்";
 "Your rank: #{0} of {1} - {2}" = "உங்கள் தரவரிசை: {1} இல் #{0} - {2}";
 "Your rescue story" = "உங்கள் மீட்புக் கதை";
 "Your rescues add to the worldwide total." = "நீ மீட்ட லெம்மிங்குகள் உலக மொத்தத்தில் சேர்க்கப்படும்.";

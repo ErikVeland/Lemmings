@@ -1068,6 +1068,7 @@
 "Goal" = "Mål";
 "Gold" = "Gull";
 "Gold ending" = "Gullavslutning";
+"Golden Path" = "Den gylne stien";
 "Good Luck!" = "Lykke til!";
 "Graphics" = "Grafikk";
 "Grenade" = "Granat";
@@ -1465,6 +1466,7 @@
 "Last 30 days" = "Siste 30 dager";
 "Last 7 days" = "Siste 7 dager";
 "Last assignment" = "Siste tildeling";
+"Last published" = "Sist publisert";
 "Last skill" = "Siste ferdighet";
 "Last {0} days" = "Siste {0} dager";
 "Later" = "Senere";
@@ -3185,6 +3187,7 @@
 "They welcomed it nonetheless." = "De ønsket det likevel velkommen.";
 "Think about giving one worker room to prepare the route. The whole crowd does not need to move together." = "Gi én arbeider plass til å klargjøre ruten. Hele flokken trenger ikke å gå samlet.";
 "Third-star target unknown. Your clear still counts." = "Målet for tredje stjerne er ukjent. Fullføringen teller likevel.";
+"This Hot Seat" = "Denne Hot Seat-runden";
 "This Lemmings 3 level is not available." = "Dette Lemmings 3-brettet er utilgjengelig.";
 "This Mac" = "Denne Macen";
 "This Mac only. Shared counts need the owner access token." = "Bare denne Macen. Delte tellinger krever eierens tilgangstoken.";
@@ -3523,6 +3526,7 @@
 "Your game" = "Spillet ditt";
 "Your initials, scores and replays can appear on public leaderboards." = "Initialene, poengsummene og opptakene dine kan vises på offentlige resultatlister.";
 "Your playlists" = "Dine spillelister";
+"Your profile" = "Profilen din";
 "Your rank: #{0} of {1} - {2}" = "Rangeringen din: #{0} av {1} – {2}";
 "Your rescue story" = "Redningshistorien din";
 "Your rescues add to the worldwide total." = "De du redder, legges til i verdenstotalen.";

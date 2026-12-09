@@ -1068,6 +1068,7 @@
 "Goal" = "Doel";
 "Gold" = "Goud";
 "Gold ending" = "Gouden einde";
+"Golden Path" = "Gouden pad";
 "Good Luck!" = "Veel succes!";
 "Graphics" = "Afbeeldingen";
 "Grenade" = "Granaat";
@@ -1465,6 +1466,7 @@
 "Last 30 days" = "Afgelopen 30 dagen";
 "Last 7 days" = "Afgelopen 7 dagen";
 "Last assignment" = "Laatste toewijzing";
+"Last published" = "Laatst gepubliceerd";
 "Last skill" = "Laatste vaardigheid";
 "Last {0} days" = "Afgelopen {0} dagen";
 "Later" = "Later";
@@ -3185,6 +3187,7 @@
 "They welcomed it nonetheless." = "Verwelkomde het desondanks.";
 "Think about giving one worker room to prepare the route. The whole crowd does not need to move together." = "Geef één werker de ruimte om de route voor te bereiden. De hele groep hoeft niet tegelijk verder.";
 "Third-star target unknown. Your clear still counts." = "Doel voor drie sterren onbekend. Je voltooiing telt wel mee.";
+"This Hot Seat" = "Deze Hot Seat-sessie";
 "This Lemmings 3 level is not available." = "Dit Lemmings 3-level is niet beschikbaar.";
 "This Mac" = "Deze Mac";
 "This Mac only. Shared counts need the owner access token." = "Alleen deze Mac. Voor gedeelde aantallen is het toegangstoken van de eigenaar nodig.";
@@ -3523,6 +3526,7 @@
 "Your game" = "Jouw spel";
 "Your initials, scores and replays can appear on public leaderboards." = "Je initialen, scores en herhalingen kunnen in openbare ranglijsten verschijnen.";
 "Your playlists" = "Je speellijsten";
+"Your profile" = "Jouw profiel";
 "Your rank: #{0} of {1} - {2}" = "Je rang: #{0} van {1} - {2}";
 "Your rescue story" = "Jouw reddingsverhaal";
 "Your rescues add to the worldwide total." = "Je reddingen tellen mee voor het wereldtotaal.";
