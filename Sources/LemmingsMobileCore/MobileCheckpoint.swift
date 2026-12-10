@@ -110,6 +110,12 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
         return true
     }
 
+    public func belongsToPersonalProgress(profileID: String, scope: String?) -> Bool {
+        guard self.scope == scope else { return false }
+        if let owner { return owner == profileID }
+        return scope == nil && profileID == MobileProfiles.defaultID
+    }
+
     @discardableResult
     public func validated() throws -> MobileCheckpointEnvelope {
         let strings = [engine, engineFingerprint, levelIdentifier, levelFingerprint]

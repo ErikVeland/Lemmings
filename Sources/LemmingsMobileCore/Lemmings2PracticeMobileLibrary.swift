@@ -24,6 +24,10 @@ public final class Lemmings2PracticeMobileLibrary: MobileGameLibrary {
     }
     public func levelKey(at index: Int) -> String { "lemmings2/practice/\(choice)/" + skills.map { String($0.rawValue) }.joined(separator: "-") }
     public func checkpointLevelIdentifier(at index: Int) throws -> String? { levelKey(at: index) }
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        levels.indices.contains(index) ? LevelVerificationPolicy.campaign(engine: .lemmings2) : nil
+    }
+
     public func loadLevel(at index: Int) throws -> MobileLevelContent {
         guard index == 0 else { throw MobileSessionError.changedLevel }
         let content = try source.loadPractice(at: choice, skills: skills)

@@ -434,14 +434,6 @@ enum FanLevelLibrary {
     return .original
   }
 
-  /// Bundled packs have corpus load, render and run evidence. Other archives
-  /// stay explicit and unverified until they gain the same evidence.
-  static func catalogueStatus(_ url: URL) -> LevelContentStatus {
-    guard let bundledFolder else { return .unverified }
-    return url.deletingLastPathComponent().standardizedFileURL == bundledFolder.standardizedFileURL
-      ? .playable : .unverified
-  }
-
   /// Identifies the exact archive bytes selected by the browser.
   static func archiveFingerprint(_ url: URL) -> String? {
     let key = GameAssetCache<String>.bundledKey(url).map { "file:" + $0 }
