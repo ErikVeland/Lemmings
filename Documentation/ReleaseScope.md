@@ -8,7 +8,7 @@ preparation branch sets macOS build 88, but no matching package or acceptance re
 present. The build 87 appcast entry lists its package and deltas, but this
 repository has no build 87 distribution record or accepted-package audit. See
 the [2.0.3 distribution evidence](ReleaseReadiness/2.0.3-build86/README.md),
-[2.0.5 build 88 notes](ReleaseNotes-2.0.5-build88.md) and [branch ancestry
+[2.0.5 build 89 notes](ReleaseNotes-2.0.5-build89.md) and [branch ancestry
 reconciliation](ReleaseReadiness/2.0-build83/current-main-sync-reconciliation-2026-10-17.json).
 The stricter bundled-content closure remains open.
 
@@ -102,7 +102,7 @@ the Classic fan, L2 Gold Ark, L3 route or NeoLemmix style gaps.
 The appcast still advertises 2.0.4 build 87. The latest Mac package acceptance
 record remains build 86. The 2.0 preparation branch sets Mac build 88, iOS build 14 and
 tvOS build 4, but no matching packages or acceptance records are present. See
-the [build 88 notes](ReleaseNotes-2.0.5-build88.md) and [current-main
+the [build 89 notes](ReleaseNotes-2.0.5-build89.md) and [current-main
 reconciliation](ReleaseReadiness/2.0-build83/current-main-sync-reconciliation-2026-10-17.json).
 Build 86 records no non-localisation resource-index changes from build 85, but
 its complete app audit was not rerun. The last installed iOS beta, build 8,

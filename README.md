@@ -6,7 +6,7 @@ The latest macOS package with retained acceptance evidence is **2.0.3 build
 but this repository has no build 88 package or acceptance record. See the
 [release notes](Documentation/ReleaseNotes-2.0.3-build86.md),
 [release evidence](Documentation/ReleaseReadiness/2.0.3-build86/README.md) and
-[2.0.5 build 88 notes](Documentation/ReleaseNotes-2.0.5-build88.md).
+[2.0.5 build 89 notes](Documentation/ReleaseNotes-2.0.5-build89.md).
 Version 1.3 added an iPhone/iPad development target. The separate mobile 2.0
 work targets a full iOS release for iPad, iPhone and iPhone Duo,
 including Classic, Lemmings 2 and Lemmings 3. The app uses

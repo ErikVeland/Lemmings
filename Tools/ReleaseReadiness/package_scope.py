@@ -22,7 +22,7 @@ def package_scope(info, gates):
     for gate in gates:
         scopes = gate.get('scopes', ['classic-1.0', 'all'])
         if (not isinstance(scopes, list) or not scopes
-                or any(scope not in ('classic-1.0', 'all', 'macos-2.0') for scope in scopes)):
+                or any(scope not in ('classic-1.0', 'all', 'macos-2.0', 'ios-2.0') for scope in scopes)):
             raise ValueError('Release gate scope is missing or malformed.')
     if scope == 'macos-2.0' and not any(scope in g.get('scopes', []) for g in gates):
         raise ValueError('No macOS 2.0 release gates are defined.')
