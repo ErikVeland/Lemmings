@@ -156,20 +156,37 @@ public struct SoundtrackCatalogue: Codable, Sendable {
 
     public func shuffledVariants(currentPath: String, scope: ShuffleScope, availablePaths: Set<String>,
                                  fallbackTrackID: String? = nil, recentTrackIDs: [String] = []) -> [Variant] {
+        var generator = SystemRandomNumberGenerator()
+        return shuffledVariants(currentPath: currentPath, scope: scope, availablePaths: availablePaths,
+                                fallbackTrackID: fallbackTrackID, recentTrackIDs: recentTrackIDs, using: &generator)
+    }
+
+    /// Community favourites come up sooner. Fresh compositions still lead recent ones.
+    public func shuffledVariants<Generator: RandomNumberGenerator>(
+        currentPath: String, scope: ShuffleScope, availablePaths: Set<String>,
+        fallbackTrackID: String? = nil, recentTrackIDs: [String] = [], using generator: inout Generator
+    ) -> [Variant] {
         let candidates = shuffleCandidates(currentPath: currentPath, scope: scope, availablePaths: availablePaths,
                                            fallbackTrackID: fallbackTrackID)
-        guard scope == .allTracks else { return candidates.shuffled() }
+        let trackIDs = Dictionary(tracks.flatMap { track in track.variants.map { ($0.path, track.id) } },
+                                  uniquingKeysWith: { first, _ in first })
+        func versionOrder(_ versions: [Variant]) -> [Variant] {
+            SoundtrackFavourites.weightedOrder(versions, weight: {
+                SoundtrackFavourites.weight(trackID: trackIDs[$0.path] ?? "", variant: $0)
+            }, using: &generator)
+        }
+        guard scope == .allTracks else { return versionOrder(candidates) }
         let byPath = Dictionary(uniqueKeysWithValues: candidates.map { ($0.path, $0) })
         let currentID = entry(path: currentPath)?.track.id ?? fallbackTrackID
-        let groups = tracks.compactMap { track -> (id: String, versions: [Variant])? in
+        let groups = SoundtrackFavourites.weightedOrder(tracks.compactMap { track -> (id: String, versions: [Variant])? in
             let versions = track.variants.compactMap { byPath[$0.path] }
             return versions.isEmpty ? nil : (track.id, versions)
-        }.shuffled()
+        }, weight: { SoundtrackFavourites.weight(trackID: $0.id) }, using: &generator)
         let recentlyPlayed = Set(recentTrackIDs)
         let fresh = groups.filter { $0.id != currentID && !recentlyPlayed.contains($0.id) }
         let recent = groups.filter { $0.id != currentID && recentlyPlayed.contains($0.id) }
         let current = groups.filter { $0.id == currentID }
-        return (fresh + recent + current).flatMap { $0.versions.shuffled() }
+        return (fresh + recent + current).flatMap { versionOrder($0.versions) }
     }
 
     /// First occurrence uses the original preferred port. Later score cycles visit
