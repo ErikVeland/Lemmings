@@ -10,7 +10,7 @@ architecture="$(uname -m)"
 module_dir="$candidate_root/$architecture/modules"
 framework_dir="$candidate/Contents/Frameworks"
 compiler=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc
-sdk=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk
+sdk="${ULTIMATE_LEMMIX_SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
 [[ -x "$compiler" && -d "$sdk" ]] || { print -u2 'The matching Xcode compiler and macOS SDK are required.'; exit 1; }
 [[ -f "$framework_dir/libNxlvKit.dylib" && -f "$module_dir/NxlvKit.swiftmodule" ]] || {
   print -u2 'Build the Ultimate Lemmix store candidate before running its app checks.'; exit 1

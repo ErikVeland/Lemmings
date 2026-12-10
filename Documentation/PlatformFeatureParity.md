@@ -293,8 +293,11 @@ missing levels on every platform. Ultimate Lemmix offers the game asset
 download as the single primary action on Mac, iPhone and iPad. Apple TV opens
 Game Data instead, because it receives game data by transfer. The offscreen
 Ultimate Lemmix app check renders the playlist without game data, checks the
-greyed slots and the download target, and stops at the licence prompt. iOS
-and tvOS have SDK compile checks only. Physical-device acceptance is open.
+greyed slots and the download target, and stops at the licence prompt.
+On 2026-12-10 the rest of that harness did not compile. Its Settings checks
+use removed APIs, and its integration hooks need helpers from the other app
+tests. The starter check ran in a scratch build that stubbed those parts.
+iOS and tvOS have SDK compile checks only. Physical-device acceptance is open.
 
 ## Creator Spotlight · 30 November 2026
 

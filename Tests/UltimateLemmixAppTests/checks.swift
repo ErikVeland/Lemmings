@@ -193,6 +193,10 @@ extension AppDelegate {
         settings.display = .flat
         settings.graphics = .dosVGA
         loadContent()
+        if ProcessInfo.processInfo.environment["LEMMIX_TEST_STARTER_ONLY"] == "1" {
+            try testStarterPlaylistsWithoutGameData()
+            return
+        }
         try storeCheck(dataSets.count == 1 && OpenStarterContent.isStarter(dataSets[0].set), "Fresh installation does not offer only the open starter")
         try storeCheck(assets == nil && playfield.assets == nil, "The open starter loaded protected character assets")
         let titles = homeMenuItems().map(\.title)
@@ -200,10 +204,6 @@ extension AppDelegate {
                        "The clean home screen lost its main routes")
         try storeCheck(playfield.overlaySavedCounts?.hasPrefix("RESCUED ") == true
             && playfield.overlaySavedCounts?.contains("GLOBAL") == false, "The store counter retained unavailable legacy totals")
-        if ProcessInfo.processInfo.environment["LEMMIX_TEST_STARTER_ONLY"] == "1" {
-        try testStarterPlaylistsWithoutGameData()
-        return
-        }
         if ProcessInfo.processInfo.environment["LEMMIX_TEST_IMPORTER_ONLY"] == "1" {
         showOwnedGameImport()
         guard let importPage = GameScreen.shared.controllerPage(in: window),
@@ -475,6 +475,7 @@ Task { @MainActor in
         let subject = AppDelegate()
         try subject.testCleanStoreApp()
         if ProcessInfo.processInfo.environment["LEMMIX_TEST_IMPORTER_ONLY"] != "1",
+           ProcessInfo.processInfo.environment["LEMMIX_TEST_STARTER_ONLY"] != "1",
            let ports = ProcessInfo.processInfo.environment["LEMMIX_TEST_PORTS_DIRECTORY"] {
             let directory = URL(fileURLWithPath: ports)
             let l2Root = directory.appendingPathComponent("Lemm2")
