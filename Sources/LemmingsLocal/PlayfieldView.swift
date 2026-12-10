@@ -528,6 +528,11 @@ struct ReticleFeedback {
   }
   var failureMoodAmount: CGFloat = 0 { didSet { if oldValue != failureMoodAmount { needsDisplay = true } } }
   var completionGlowAmount: CGFloat = 0 { didSet { if oldValue != completionGlowAmount { needsDisplay = true } } }
+  private let rescueDecoration = MacRescueDecoration()
+  var showsRescueHaze: Bool {
+    (phase == .playing || phase == .results)
+      && MacRescueDecoration.showsHaze(amount: completionGlowAmount, enabled: hdEffectsEnabled && !reduceFlashes)
+  }
   var assets: ClassicMainDATAssets?
   var neoSprites: NeoLemmixSpriteSet? { didSet { invalidateSprites() } }
   var palette: [ClassicRGBColor] = []
@@ -1071,7 +1076,8 @@ struct ReticleFeedback {
         NSGraphicsContext.restoreGraphicsState()
       }
       if let context = NSGraphicsContext.current?.cgContext {
-        RescueCelebration.draw(in: bounds, amount: completionGlowAmount, context: context)
+        rescueDecoration.drawCue(in: self, rect: bounds, amount: completionGlowAmount, context: context,
+                                 showsHaze: showsRescueHaze)
       }
       FailureMoodOverlay.draw(in: bounds, amount: failureMoodAmount)
       let rewindBottom = drawRewindCue()
@@ -1086,6 +1092,8 @@ struct ReticleFeedback {
         }
         assignmentHighlight.drawNotice(at: CGPoint(x: 12, y: noticeY))
       }
+    } else {
+      rescueDecoration.hideHaze()
     }
     if phase != .playing { drawOverlay() }
   }

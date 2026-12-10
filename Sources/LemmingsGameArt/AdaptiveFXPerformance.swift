@@ -75,6 +75,7 @@ public struct FXPresentationBudget: Sendable {
     public var bloomAllowed: Bool { effectsQuality != .minimal }
 
     public var quality: FXQuality { FXQuality(rawValue: min(cpuQuality.rawValue, gpuQuality.rawValue))! }
+    public var rescueHazeAllowed: Bool { enhancedEffectsAllowed && quality == .full && framesPerSecond >= 60 }
     public var bloomScale: Double { gpuQuality.bloomScale }
     public var overlayScale: Double { gpuQuality.overlayScale }
     public var effectHz: Double { min(framesPerSecond, effectsQuality.effectHz) }
@@ -106,7 +107,7 @@ public struct FXPresentationBudget: Sendable {
     }
 }
 
-/// M-series Macs and capable iOS devices do not adapt visuals to measured frame cost.
+/// Fixed-quality devices can use a separate budget for optional effects.
 public struct AdaptiveFXPerformance: Sendable {
     public let profile: FXDeviceProfile
     public private(set) var cpu: AdaptiveFXQuality
@@ -115,11 +116,13 @@ public struct AdaptiveFXPerformance: Sendable {
     private var framesPerSecond: Double = 60
     private var maximumOverlayPixels: Int
     private var enhancedEffectsAllowed: Bool
+    private let tracksFrameCost: Bool
     private var cpuCosts: [String: (seconds: Double, at: Double)] = [:]
     private var gpuCosts: [String: (seconds: Double, at: Double)] = [:]
 
-    public init(profile: FXDeviceProfile) {
+    public init(profile: FXDeviceProfile, adaptFixedEffects: Bool = false) {
         self.profile = profile; ceiling = profile.maximumQuality
+        tracksFrameCost = adaptFixedEffects || (!profile.prefersFullDesktopEffects && !profile.prefersFixedMobileEffects)
         maximumOverlayPixels = profile.maximumOverlayPixels
         enhancedEffectsAllowed = profile.supportsEnhancedEffects
         cpu = AdaptiveFXQuality(initial: profile.initialQuality)
@@ -153,7 +156,7 @@ public struct AdaptiveFXPerformance: Sendable {
                                     resources: DeviceEffectResources? = nil) {
         guard now.isFinite, framesPerSecond.isFinite, framesPerSecond > 0 else { return }
         self.framesPerSecond = min(60, framesPerSecond)
-        if profile.prefersFixedMobileEffects {
+        if profile.prefersFixedMobileEffects && !tracksFrameCost {
             // Keep the same visual quality on capable iOS devices. Only an
             // emergency can temporarily suspend the extra Metal surface.
             let emergency = resources?.requiresVisualEmergencyBudget == true
@@ -170,7 +173,7 @@ public struct AdaptiveFXPerformance: Sendable {
         maximumOverlayPixels = profile.prefersFullDesktopEffects && resourcePixels > 262_144
             ? profile.maximumOverlayPixels : min(profile.maximumOverlayPixels, resourcePixels)
         enhancedEffectsAllowed = profile.supportsEnhancedEffects && (resources?.enhancedEffectsAllowed ?? true)
-        if profile.prefersFullDesktopEffects {
+        if profile.prefersFullDesktopEffects && !tracksFrameCost {
             // M-series Macs use full effects unless explicit resource pressure limits them.
             // Restore immediately when that pressure clears, including while paused.
             cpu = AdaptiveFXQuality(initial: self.ceiling)
@@ -182,7 +185,7 @@ public struct AdaptiveFXPerformance: Sendable {
 
     public mutating func recordCPU(_ seconds: Double, source: String = "frame", now: Double) {
         guard seconds.isFinite, seconds >= 0, now.isFinite else { return }
-        guard !profile.prefersFullDesktopEffects, !profile.prefersFixedMobileEffects else { return }
+        guard tracksFrameCost else { return }
         cpuCosts = cpuCosts.filter { now >= $0.value.at && now - $0.value.at < 0.5 }
         cpuCosts[source] = (seconds, now)
         cpu.observe(cpuSeconds: cpuCosts.values.reduce(0) { $0 + $1.seconds }, gpuSeconds: 0, now: now,
@@ -191,7 +194,7 @@ public struct AdaptiveFXPerformance: Sendable {
 
     public mutating func recordGPU(_ seconds: Double, source: String, now: Double) {
         guard seconds.isFinite, seconds >= 0, now.isFinite else { return }
-        guard !profile.prefersFullDesktopEffects, !profile.prefersFixedMobileEffects else { return }
+        guard tracksFrameCost else { return }
         // Completion samples are estimates of active surface cost, not end-to-end latency.
         gpuCosts = gpuCosts.filter { now >= $0.value.at && now - $0.value.at < 0.5 }
         gpuCosts[source] = (seconds, now)

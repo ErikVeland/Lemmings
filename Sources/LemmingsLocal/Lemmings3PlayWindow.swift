@@ -2398,6 +2398,7 @@ import NxlvKit
     private var menuSelection = 0
     var failureMoodAmount: CGFloat = 0
     var completionGlowAmount: CGFloat = 0
+    private let rescueDecoration = MacRescueDecoration()
     private var terrain: NSImage?
     private var sprites: [[NSImage]] = []
     private var objects: [(Int, Int, Int, Bool, [NSImage])] = []
@@ -2681,12 +2682,14 @@ import NxlvKit
         }
         updateSpeedTrails()
         NSColor.black.setFill(); bounds.fill()
-        guard let game, let terrain else { return }
+        guard let game, let terrain else { rescueDecoration.hideHaze(); return }
         speedTrails.draw(enabled: usesTrails && menuRows == nil, in: playfieldRect) {
             drawWorld(game, terrain: terrain)
         }
         if let context = NSGraphicsContext.current?.cgContext {
-            RescueCelebration.draw(in: playfieldRect, amount: completionGlowAmount, context: context)
+            let showsHaze = menuRows == nil
+                && MacRescueDecoration.showsHaze(amount: completionGlowAmount, enabled: hdEffectsEnabled && !reduceFlashes)
+            rescueDecoration.drawCue(in: self, rect: playfieldRect, amount: completionGlowAmount, context: context, showsHaze: showsHaze)
         }
         FailureMoodOverlay.draw(in: playfieldRect, amount: failureMoodAmount)
         if menuRows == nil {

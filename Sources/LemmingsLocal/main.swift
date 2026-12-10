@@ -1415,7 +1415,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var nativeFrameKey: [UInt64] = []
   /// Draws the game at its own size for the tube to enlarge.
   private func composeNativeFrame() -> CGImage? {
-    let key = [playfield.presentationRevision, panel.presentationRevision]
+    let hazeRevision: UInt64 = playfield.showsRescueHaze ? 1 : 0
+    let key = [playfield.presentationRevision, panel.presentationRevision, hazeRevision]
     if phase == .playing, key == nativeFrameKey, let nativeFrame { return nativeFrame }
     guard let playfieldRep = playfield.bitmapImageRepForCachingDisplay(in: playfield.bounds),
       let panelRep = panel.bitmapImageRepForCachingDisplay(in: panel.bounds)
@@ -1436,7 +1437,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       context.draw(fieldImage, in: CGRect(x: 0, y: 80, width: 640, height: 320))
     }
     nativeFrame = context.makeImage()
-    nativeFrameKey = [playfield.presentationRevision, panel.presentationRevision]
+    nativeFrameKey = [playfield.presentationRevision, panel.presentationRevision, hazeRevision]
     return nativeFrame
   }
 

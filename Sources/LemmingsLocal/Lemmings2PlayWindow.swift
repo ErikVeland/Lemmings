@@ -2703,6 +2703,7 @@ import NxlvKit
     var rewindCurrentTick = 0
     var failureMoodAmount: CGFloat = 0
     var completionGlowAmount: CGFloat = 0
+    private let rescueDecoration = MacRescueDecoration()
     private var sprites: [String: [(image: NSImage, x: Int, y: Int)]] = [:]
     private var objects: [(id: Int, type: Int, x: Int, y: Int, entrance: Bool, animated: Bool, special: Bool,
                            frames: [(image: NSImage, x: Int, y: Int)])] = []
@@ -3501,14 +3502,14 @@ import NxlvKit
         turnBadge.place(in: CGRect(x: origin.x, y: origin.y, width: visibleWidth * zoom, height: 192 * zoom))
         updateSpeedTrails()
         NSColor.black.setFill(); bounds.fill()
-        guard let game, let terrain else { return }
+        guard let game, let terrain else { rescueDecoration.hideHaze(); return }
         speedTrails.draw(enabled: usesTrails,
             in: NSRect(x: origin.x, y: origin.y, width: visibleWidth * zoom, height: 192 * zoom)) {
             drawWorld(game, terrain: terrain)
         }
         if let context = NSGraphicsContext.current?.cgContext {
-            RescueCelebration.draw(in: CGRect(x: origin.x, y: origin.y, width: visibleWidth * zoom, height: 192 * zoom),
-                                   amount: completionGlowAmount, context: context)
+            let showsHaze = MacRescueDecoration.showsHaze(amount: completionGlowAmount, enabled: hdEffectsEnabled && !reduceFlashes)
+            rescueDecoration.drawCue(in: self, rect: gameplayRect, amount: completionGlowAmount, context: context, showsHaze: showsHaze)
         }
         FailureMoodOverlay.draw(
             in: CGRect(x: origin.x, y: origin.y, width: visibleWidth * zoom, height: 192 * zoom),

@@ -1,5 +1,21 @@
 # Cross-platform feature parity
 
+## Adaptive rescue haze
+
+Classic, supported NeoLemmix, Lemmings 2 and Lemmings 3 share the rescue cue.
+Mac, iPhone, iPad and Duo show a steady gold haze at the playfield edges with
+HD effects enabled and both rendering budgets at full quality at a 60 Hz
+target. The faint rim takes over when the budget drops or reduced flashes is on.
+The haze can return after measured recovery. Levels that require every lemming
+show the cue for up to 1.5 seconds. Apple TV omits rescue lighting under its
+effects budget.
+
+Live playfields composite four cached gradient strips. Mac CRT draws the haze at
+source resolution. Muted offscreen captures verify the haze, rim and reset in
+Classic, Lemmings 2 and Lemmings 3. A 6K Mac bitmap check measured about 0.11 ms
+of scene-side CPU draw time for each cue. The iOS and tvOS SDK checks pass.
+Physical-device frame pacing and appearance checks remain open.
+
 ## Golden Path entry in 3.0
 
 Mac, iPhone, iPad, Duo and Apple TV use **Start Golden Path** for the authored
