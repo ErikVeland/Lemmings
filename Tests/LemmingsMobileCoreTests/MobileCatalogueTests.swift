@@ -40,6 +40,24 @@ struct MobileCatalogueTests {
     }
 
     @Test(.enabled(if: FileManager.default.fileExists(atPath: ports.path), "Requires staged iOS game data"))
+    func practicalJokesResolvesTheForumThreadLevels() throws {
+        let catalogue = MobileCatalogue(portsRoot: Self.ports, fanFolders: [Self.packs])
+        let route = try #require(StarterPlaylistCatalogue.routes.first { $0.key == "practical-jokes" })
+        #expect(MobileStarterPlaylists.hasSources(for: route, in: catalogue))
+        let list = try MobileStarterPlaylists.playlist(for: route, portsRoot: Self.ports, fanFolders: [Self.packs])
+        #expect(list.entries.map { $0.title?.trimmingCharacters(in: .whitespaces).lowercased() } == [
+            "easy when you know how", "compression method 1", "no problemming!", "higgledy piggledy",
+            "snow joke", "a trap is a trap.", "check your hints!", "surprise package?",
+            "floatinlightatlemmingheadheight",
+        ])
+        let library = MobileListLibrary(entries: list.entries, name: list.name, catalogue: catalogue)
+        #expect(library.levels.count == route.identities.count)
+        for index in [5, 8] {
+            _ = try library.loadLevel(at: index)
+        }
+    }
+
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: ports.path), "Requires staged iOS game data"))
     func creatorSpotlightsLaunchOriginalFanLevelsWithPackCredits() throws {
         let catalogue = MobileCatalogue(portsRoot: Self.ports, fanFolders: [Self.packs])
         let january = try #require(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2027, month: 1, day: 15)))

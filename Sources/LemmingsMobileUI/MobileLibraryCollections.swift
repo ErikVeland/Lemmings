@@ -215,12 +215,14 @@ extension MobileLibraryViewController {
             }
             return
         }
-        let ports = catalogue.portsRoot
+        let ports = catalogue.portsRoot, fan = catalogue.fanFolders
         let owner = profiles.activeID, scope = hotSeat?.scope
         loading = true
         rebuild()
         learningTask = Task { [weak self] in
-            let worker = Task.detached(priority: .utility) { try MobileStarterPlaylists.playlist(for: starter, portsRoot: ports) }
+            let worker = Task.detached(priority: .utility) {
+                try MobileStarterPlaylists.playlist(for: starter, portsRoot: ports, fanFolders: fan)
+            }
             let playlist = await withTaskCancellationHandler {
                 try? await worker.value
             } onCancel: { worker.cancel() }

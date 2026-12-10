@@ -283,6 +283,12 @@ Holiday Fun levels, tiny journey launch and reopening the saved queue. The iOS
 and tvOS SDK checks cover both product configurations. Physical touch and Siri
 Remote acceptance still need device checks.
 
+Starter playlists can mix official and bundled fan levels. Practical Jokes uses
+the same shared route on every platform. The Mac resolves its fan packs before
+it shows the playlists. A mobile catalogue test resolves all nine levels from
+staged game data, checks each title and loads both fan levels. The offscreen
+Mac check does not yet open this route.
+
 ## Creator Spotlight · 30 November 2026
 
 Both products use the same monthly archive and original pack credits. Mac,

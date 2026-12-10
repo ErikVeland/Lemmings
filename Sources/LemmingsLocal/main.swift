@@ -4849,13 +4849,24 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   private func starterPlaylist(_ route: StarterPlaylistRoute) -> LevelPlaylist? {
     route.playlist { identity in
-      guard let level = levelCatalogue.resolve(identity), level.status == .complete,
+      // Bundled fan packs are playable rather than complete; the route pins their archives.
+      guard let level = levelCatalogue.resolve(identity),
+            level.status == .complete || (identity.packID.hasPrefix("fan:") && level.status == .playable),
             liveLevelAvailability(level) != .unavailable else { return nil }
       return try? collectionEntry(for: identity)
     }
   }
 
-  private func presentPlaylistLibrary() {
+  private func presentPlaylistLibrary(resolvingStarterFanPacks: Bool = true) {
+    if resolvingStarterFanPacks {
+      refreshFanGroupPacks()
+      let fanPacks = Set(StarterPlaylistCatalogue.routes.flatMap(\.identities).map(\.packID)
+        .filter { levelBrowserFanPacks[$0] != nil })
+      ensureFanPacksResolved(forPackIDs: fanPacks, title: L10n.text("Playlists")) { [weak self] _ in
+        self?.presentPlaylistLibrary(resolvingStarterFanPacks: false)
+      }
+      return
+    }
     if !difficultyCacheLoaded {
       difficultyCacheLoaded = true
       Task { [weak self] in
