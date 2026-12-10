@@ -286,8 +286,15 @@ Remote acceptance still need device checks.
 Starter playlists can mix official and bundled fan levels. Practical Jokes uses
 the same shared route on every platform. The Mac resolves its fan packs before
 it shows the playlists. A mobile catalogue test resolves all nine levels from
-staged game data, checks each title and loads both fan levels. The offscreen
-Mac check does not yet open this route.
+staged game data, checks each title and loads both fan levels.
+
+Incomplete starter playlists stay listed with available/total and greyed
+missing levels on every platform. Ultimate Lemmix offers the game asset
+download as the single primary action on Mac, iPhone and iPad. Apple TV opens
+Game Data instead, because it receives game data by transfer. The offscreen
+Ultimate Lemmix app check renders the playlist without game data, checks the
+greyed slots and the download target, and stops at the licence prompt. iOS
+and tvOS have SDK compile checks only. Physical-device acceptance is open.
 
 ## Creator Spotlight · 30 November 2026
 

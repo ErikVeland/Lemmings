@@ -43,13 +43,13 @@ extension MobileLibraryViewController {
     }
 
     func playlistsPage(subtitle: String) -> GameFrontEnd.Page {
-        let starters = catalogue.map { catalogue in
-            StarterPlaylistCatalogue.routes.filter { MobileStarterPlaylists.hasSources(for: $0, in: catalogue) }
-        } ?? []
+        // Every route stays listed. An incomplete route shows available/total.
+        let starters = catalogue == nil ? [] : StarterPlaylistCatalogue.routes
         let collections = starters.filter { $0.kind == .collection }
         let journeys = starters.filter { $0.kind == .tinyJourney }
-        let curated = (journeys + collections).map {
-            GameFrontEnd.Action("list." + $0.id.uuidString, $0.title + "  \($0.identities.count)")
+        let curated = (journeys + collections).map { route in
+            let count = catalogue.map { MobileStarterPlaylists.countLabel(for: route, in: $0) } ?? "\(route.identities.count)"
+            return GameFrontEnd.Action("list." + route.id.uuidString, route.title + "  " + count)
         }
         let personal = personalPlaylists.map { list in
             GameFrontEnd.Action("list." + list.id.uuidString, list.name + "  \(list.entries.count)")
@@ -122,14 +122,34 @@ extension MobileLibraryViewController {
     }
 
     private func starterPlaylistPage(_ route: StarterPlaylistRoute, subtitle: String) -> GameFrontEnd.Page {
-        let entries = starterPlaylist.flatMap { $0.id == route.id ? $0.entries : nil }
-        var page = GameFrontEnd.Page(title: route.title, subtitle: subtitle,
-            details: entries?.compactMap(\.title) ?? [],
-            footer: [.init("playlists", L10n.text("Back")),
-                     .init("starterPlay", L10n.text("Play"), enabled: entries != nil && collectionsBridge != nil, primary: true)])
-        page.reading = true
-        page.listDetails = true
-        return page
+        guard let resolution = starterResolution, resolution.route.id == route.id else {
+            return .init(title: route.title, subtitle: subtitle,
+                         footer: [.init("playlists", L10n.text("Back")),
+                                  .init("starterPlay", L10n.text("Play"), enabled: false, primary: true)])
+        }
+        // Missing levels stay in place, greyed out, so the route shows what it still needs.
+        let rows = zip(route.identities, resolution.entries).enumerated().map { index, pair -> GameFrontEnd.Action in
+            let (identity, entry) = pair
+            if let title = entry?.title { return .init("starterLevel.\(index)", "\(index + 1)  " + title) }
+            let label = StarterPlaylistRoute.placeholder(for: identity)
+            return .init("starterLevel.\(index)", "\(index + 1)  " + label.title + "  ·  " + label.source, enabled: false)
+        }
+        let primary: GameFrontEnd.Action
+        let offersData = !resolution.isComplete && resolution.needsOfficialData
+            && MobileResourceAccess.isStore && MobileResourceAccess.library != nil
+        if offersData {
+            #if os(iOS)
+            primary = .init("starterDownload", GameAssetPack.actionTitle, enabled: !loading, primary: true)
+            #else
+            // Apple TV receives game data by transfer, so it opens Game Data rather than downloading.
+            primary = .init("data", L10n.text("Game Data"), enabled: !loading, primary: true)
+            #endif
+        } else {
+            primary = .init("starterPlay", L10n.text("Play"), enabled: resolution.isComplete && collectionsBridge != nil, primary: true)
+        }
+        let count = resolution.isComplete ? "" : "  \(resolution.availableCount)/\(resolution.entries.count)"
+        return .init(title: route.title + count, subtitle: subtitle, rows: rows,
+                     footer: [.init("playlists", L10n.text("Back")), primary])
     }
 
     func addToPlaylistPage(subtitle: String) -> GameFrontEnd.Page {
@@ -175,6 +195,10 @@ extension MobileLibraryViewController {
         case "random": makeRandomPlaylist()
         case "runResume": resumeRun()
         case "starterPlay": playStarterPlaylist()
+        case "starterDownload":
+            guard let id = openPlaylistID else { return true }
+            downloadGameAssets(cancelReturn: .playlist(id), installedReturn: .playlists)
+        case _ where id.hasPrefix("starterLevel."): break
         case "listPlay": playPlaylist(shuffle: false)
         case "listShuffle": playPlaylist(shuffle: true)
         case "entryUp", "entryDown": moveSelectedEntry(id == "entryUp" ? -1 : 1)
@@ -205,7 +229,7 @@ extension MobileLibraryViewController {
     private func openPlaylist(_ id: UUID) {
         playlistSelection = nil
         confirmingDelete = false
-        starterPlaylist = nil
+        starterResolution = nil
         checkedCommunityPlaylist = nil
         navigate(.playlist(id))
         guard let catalogue else { return }
@@ -221,7 +245,7 @@ extension MobileLibraryViewController {
         rebuild()
         learningTask = Task { [weak self] in
             let worker = Task.detached(priority: .utility) {
-                try MobileStarterPlaylists.playlist(for: starter, portsRoot: ports, fanFolders: fan)
+                try MobileStarterPlaylists.resolve(starter, portsRoot: ports, fanFolders: fan)
             }
             let playlist = await withTaskCancellationHandler {
                 try? await worker.value
@@ -229,7 +253,7 @@ extension MobileLibraryViewController {
             guard let self, !Task.isCancelled, route == .playlist(id),
                   profiles.activeID == owner, hotSeat?.scope == scope else { return }
             learningTask = nil; loading = false
-            starterPlaylist = playlist
+            starterResolution = playlist
             if playlist == nil { notice = L10n.text("Matching game data unavailable") }
             rebuild()
         }
@@ -426,7 +450,7 @@ extension MobileLibraryViewController {
 
     private func playStarterPlaylist() {
         guard !loading, collectionsBridge != nil, let id = openPlaylistID,
-              let starterPlaylist, starterPlaylist.id == id,
+              let starterPlaylist = starterResolution?.playlist, starterPlaylist.id == id,
               let run = playlists.startStarterRun(starterPlaylist) else { return }
         savePlaylists()
         guard playlists.run?.id == run.id else { rebuild(); return }
