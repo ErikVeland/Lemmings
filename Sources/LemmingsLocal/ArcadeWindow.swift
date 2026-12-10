@@ -12,6 +12,12 @@ import NxlvKit
     var prepareSession: (() -> NSWindow?)?
     var finishSession: (() -> Void)?
     var actionReplayContext: (() -> LeaderboardReplayContext?)?
+    lazy var goldenPathMarkerFeed = HostedRankings.shared.endpoint.map {
+        GoldenPathMarkerFeed(endpoint: $0, defaults: HostedRankings.shared.defaults)
+    }
+    private var resultStatsTask: Task<Void, Never>?
+    private var nextResultStatsRefresh: TimeInterval = 0
+    private var latestResultMarker: GoldenPathMarkerFeed.Snapshot = .unavailable
     private init() { arcadeView.onClose = { [weak self] in self?.close() } }
     static func captureScene(_ view: NSView) -> CGImage? {
         let size = CGSize(width: max(1, view.bounds.width), height: max(1, view.bounds.height))
@@ -22,7 +28,7 @@ import NxlvKit
         arcadeView.needsDisplay = true
         GameScreen.shared.present(arcadeView, owner: owner)
     }
-    func showResult(_ report: ArcadeReport, owner: NSWindow? = nil, retry: @escaping () -> Void,
+    func showResult(_ report: ArcadeReport, hotSeatID: String? = nil, owner: NSWindow? = nil, retry: @escaping () -> Void,
                     next: @escaping () -> Void, replay: ((Bool) -> Void)?, storedReplay: ((URL, String) -> Void)? = nil, continueTitle: String = L10n.text("Next level"), background: CGImage? = nil, rewardVolume: Double = 0,
                     rewardVolumeProvider: (() -> Double)? = nil,
                     continueHandlesHandover: Bool = false, keepsTurn: Bool = false, skip: (() -> Void)? = nil,
@@ -58,11 +64,63 @@ import NxlvKit
         }
         arcadeView.onReplay = replay
         arcadeView.onStoredReplay = storedReplay
+        let route = LearningJourneyLibrary.journey.flatMap { journey in
+            GoldenPathRoute(manifestRevision: journey.version, entries: journey.lessons.map(\.entry),
+                            rulesRevision: "classic-dos-v1")
+        }
+        let position = route.map {
+            Self.scopedResultPosition(route: $0, profileID: report.run.profileID, hotSeatID: hotSeatID)
+        }
+        let marker = currentResultMarker
+        arcadeView.resultProgress = resultProgress(position: position, hotSeat: hotSeatID != nil, marker: marker)
+        Task { [weak self] in
+            guard let self else { return }
+            await refreshResultStats()
+            guard arcadeView.report?.run.id == report.run.id, GameScreen.shared.contains(arcadeView) else { return }
+            let updated = resultProgress(position: position, hotSeat: hotSeatID != nil, marker: currentResultMarker)
+            if arcadeView.resultProgress != updated { arcadeView.resultProgress = updated }
+        }
         arcadeView.announceEarnedRewards()
         present(owner: owner)
         if arcadeView.mode == .result { arcadeView.startCelebration() }
         GameCenterScores.shared.onChange = { [weak self] in self?.arcadeView.needsDisplay = true }
     }
+    static func scopedResultPosition(route: GoldenPathRoute, profileID: String, hotSeatID: String?,
+                                     defaults: UserDefaults = .standard) -> GoldenPathPosition {
+        route.position(for: GameProgressPreferences.learning(profileID: profileID, sessionID: hotSeatID, defaults: defaults))
+    }
+
+    private var currentResultMarker: GoldenPathMarkerFeed.Snapshot {
+        let cached = goldenPathMarkerFeed?.cached
+        if case let .current(marker) = latestResultMarker, cached == marker { return latestResultMarker }
+        return cached.map(GoldenPathMarkerFeed.Snapshot.cached) ?? .unavailable
+    }
+
+    private func resultProgress(position: GoldenPathPosition?, hotSeat: Bool,
+                                marker: GoldenPathMarkerFeed.Snapshot) -> MobileResultProgress {
+        .init(cleared: position, marker: marker, hotSeat: hotSeat,
+              counters: .init(local: AnonymousTelemetry.shared.localSavedTotal, global: arcadeView.worldwideSaved))
+    }
+
+    private func refreshResultStats() async {
+        if let work = resultStatsTask { await work.value; return }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now >= nextResultStatsRefresh,
+              ProcessInfo.processInfo.environment["LEMMINGS_TEST_AUDIO"] != "muted" else { return }
+        nextResultStatsRefresh = now + 60
+        let work = Task { [weak self] in
+            guard let self else { return }
+            defer { resultStatsTask = nil }
+            async let marker: GoldenPathMarkerFeed.Snapshot? = goldenPathMarkerFeed?.refresh()
+            async let total = try? AnonymousTelemetry.shared.publicSavedTotal()
+            let (updated, worldwide) = await (marker, total)
+            if let updated { latestResultMarker = updated }
+            if let worldwide, arcadeView.worldwideSaved != worldwide { arcadeView.worldwideSaved = worldwide }
+        }
+        resultStatsTask = work
+        await work.value
+    }
+
     func showRecords(level: ArcadeLevel?, owner: NSWindow? = nil, background: CGImage? = nil,
                      levels: [ArcadeLevel] = [], assisted: Bool = false) {
         arcadeView.background = background
@@ -248,6 +306,17 @@ import NxlvKit
     var onMenu: (() -> Void)?
     var continueTitle = L10n.text("Next level")
     var resultStatus: String?
+    var resultProgress: MobileResultProgress? { didSet { if oldValue != resultProgress { needsDisplay = true } } }
+    private var resultTypographySource: MacInterfaceRenderer?
+    private var resultTypography: GameMenuTypography?
+    var resultProgressTypography: GameMenuTypography? {
+        let source = font
+        if resultTypographySource !== source {
+            resultTypographySource = source
+            resultTypography = source.map { GameMenuTypography(interface: $0.interface) }
+        }
+        return resultTypography
+    }
     var continueHandlesHandover = false
     var resultKeepsTurn = false
     var cleared: Bool { report?.run.qualifies == true }

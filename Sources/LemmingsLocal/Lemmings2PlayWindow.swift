@@ -18,6 +18,12 @@ import NxlvKit
         let sourceRevision: String
         let title: String
         let isAvailable: Bool
+        let isCompleted: Bool
+    }
+
+    struct BrowserCatalogue: Sendable {
+        let levels: [BrowserLevel]
+        let campaign: Lemmings2Campaign
     }
 
     var currentAttemptID: UUID { arcadeRunID }
@@ -993,29 +999,24 @@ import NxlvKit
     nonisolated private static let browserMetadataCache = GameAssetCache<[BrowserLevel]>(capacity: 4)
 
     nonisolated static func browserLevels(root: URL, progressData: Data?) throws -> [BrowserLevel] {
+        let catalogue = try browserCatalogue(root: root)
+        return applyingBrowserProgress(progressData, to: catalogue.levels, campaign: catalogue.campaign)
+    }
+
+    nonisolated static func browserCatalogue(root: URL) throws -> BrowserCatalogue {
         try Task.checkCancellation()
         guard let rootRevision = FanLevelLibrary.directoryFingerprint(root) else {
             throw SequelDataError.invalid(L10n.text("The Lemmings 2 game data could not be verified."))
         }
         let cacheKey = root.standardizedFileURL.path + ":" + rootRevision
-        var campaign: Lemmings2Campaign
+        let campaign: Lemmings2Campaign
         if let cached = browserCampaignCache.value(for: cacheKey) { campaign = cached }
         else {
             campaign = try Lemmings2Campaign(root: root)
             browserCampaignCache.insert(campaign, for: cacheKey)
         }
-        if let progressData,
-           let saved = try? JSONDecoder().decode(
-            Lemmings2Campaign.Progress.self, from: progressData) {
-            try? campaign.restore(saved)
-        }
-
         if let cached = browserMetadataCache.value(for: cacheKey) {
-            return cached.map { level in
-                BrowserLevel(selection: level.selection, levelID: level.levelID,
-                    sourceRevision: level.sourceRevision, title: level.title,
-                    isAvailable: level.selection.level <= campaign.unlockedLevel(in: level.selection.tribe))
-            }
+            return BrowserCatalogue(levels: cached, campaign: campaign)
         }
         let result = try campaign.levels.enumerated().map { index, level in
             try Task.checkCancellation()
@@ -1030,10 +1031,27 @@ import NxlvKit
                 levelID: level.fingerprint,
                 sourceRevision: sourceRevision,
                 title: level.title,
-                isAvailable: position <= campaign.unlockedLevel(in: tribe))
+                isAvailable: position <= campaign.unlockedLevel(in: tribe),
+                isCompleted: false)
         }
         browserMetadataCache.insert(result, for: cacheKey)
-        return result
+        return BrowserCatalogue(levels: result, campaign: campaign)
+    }
+
+    nonisolated static func applyingBrowserProgress(_ progressData: Data?, to levels: [BrowserLevel],
+                                                   campaign: Lemmings2Campaign) -> [BrowserLevel] {
+        var restored = campaign
+        if let progressData,
+           let progress = try? JSONDecoder().decode(Lemmings2Campaign.Progress.self, from: progressData) {
+            try? restored.restore(progress)
+        }
+        return levels.map { level in
+            let key = level.selection.tribe * 10 + level.selection.level
+            return BrowserLevel(selection: level.selection, levelID: level.levelID,
+                sourceRevision: level.sourceRevision, title: level.title,
+                isAvailable: level.selection.level <= restored.unlockedLevel(in: level.selection.tribe),
+                isCompleted: restored.results[key]?.levelFingerprint == level.levelID)
+        }
     }
 
     private static func campaignProgressKey(root: URL) -> String {
@@ -2096,7 +2114,7 @@ import NxlvKit
                 final: .lemmings2(game), commands: recoveryInputs.map(LeaderboardActionReplay.Command.l2)) }
         }
         ArcadeWindow.shared.actionReplayContext = { [weak self] in self?.leaderboardReplayContext() }
-        ArcadeWindow.shared.showResult(arcadeReport, owner: window, retry: { [weak self] in self?.retryLevel() },
+        ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retryLevel() },
             next: { [weak self] in self?.continueResult() }, replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
             storedReplay: { [weak self] url, title in self?.runMovie.reviewStored(url, title: title) },
             continueTitle: resultContinueTitle, background: arcadeBackdrop,

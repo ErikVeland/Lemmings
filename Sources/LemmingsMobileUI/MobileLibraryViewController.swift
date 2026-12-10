@@ -127,10 +127,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var learningTask: Task<Void, Never>?
     var learningPreparing = false
     lazy var mobileRankings = MobileRankingsController(presenter: self, store: arcadeStore)
-    private lazy var goldenPathMarkerFeed = mobileRankings.community.endpoint.map {
+    lazy var goldenPathMarkerFeed = mobileRankings.community.endpoint.map {
         GoldenPathMarkerFeed(endpoint: $0, defaults: mobileRankings.community.defaults)
     }
     var goldenPathMarker = GoldenPathMarkerFeed.Snapshot.unavailable
+    var nextResultMarkerRefresh: CFTimeInterval = 0
+    var resultStatsRefresh: Task<Void, Never>?
     private var goldenPathMarkerTask: Task<Void, Never>?
     lazy var libraryInput = makeLibraryInput()
     nonisolated(unsafe) private var inputLink: CADisplayLink?
@@ -268,7 +270,17 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     private var libraryGeneration = UUID()
     private var welcomeLibraryLoad = false
     var previewRecordLevel: ArcadeLevel?
-    var selectedPreview: MobileMenuPreview?
+    var selectedPreview: MobileMenuPreview? {
+        didSet {
+            if let record = selectedPreview?.record, let library {
+                selectedPreviewConditions = mobileArcadeLevel(record: record,
+                    pack: previewRecordPack(selectedIndex, in: library)).conditions
+            } else {
+                selectedPreviewConditions = nil
+            }
+        }
+    }
+    private var selectedPreviewConditions: TrolleyConditions?
     var notice = ""
     var loading = false
     private var preparingLevel = false
@@ -322,8 +334,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if let fan = library as? ClassicFanMobileLibrary, pack == fan.catalogueID {
             let passed = GameProgressPreferences.fanLevels(profileID: profiles.activeID, sessionID: hotSeat?.id)
             let previous = all
+            let uniqueLabels = Set(Dictionary(grouping: fan.entries, by: \.label).filter { $0.value.count == 1 }.keys)
             all.formUnion(fan.entries.indices.filter {
                 let label = fan.entries[$0].label
+                guard uniqueLabels.contains(label) else { return false }
                 return passed.contains(GameProgressPreferences.fanIdentifier(pack: fan.pack.url, label: label))
                     || passed.contains(fan.pack.displayName + "|" + label)
             })
@@ -398,6 +412,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         browser.onBack = { [weak self] in self?.handle("back") }
         browser.onPlay = { [weak self] index in self?.playLevelPreview(index) }
         browser.onDetails = { [weak self] in self?.openLevelDetails() }
+        browser.personalProgress = { [weak self] index in self?.previewPersonalProgress(index) }
+        browser.verificationStatus = { [weak self] index in self?.previewVerificationStatus(index) }
         browser.onSelect = { [weak self] index in
             guard let self else { return }
             if self.browserShown, self.selectedIndex != index { self.selectLevel(index) }
@@ -522,6 +538,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             #if os(iOS)
             if self?.libraryCloud.enabled == true { self?.cloudProgress.requestSync() }
             #endif
+            if let self, game == nil, route == .levels || route == .levelCatalogue, !preparingLevel, !loading { rebuild() }
         }
         NotificationCenter.default.addObserver(self, selector: #selector(cloudForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(cloudBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
@@ -1138,11 +1155,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 hotSeatTurn: hotSeat.map { playerName($0.turn) },
                 initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle, showsAbout: true,
                 television: television, quickPlayAvailable: catalogue != nil && !loading)
-            #if os(iOS)
-            if MobileResourceAccess.isStore, let support = supportPurchases.homeAction {
+            if let support = supportPurchases.homeAction(storeBuild: MobileResourceAccess.isStore) {
                 canvas.page.footer.append(support)
             }
-            #endif
             canvas.preview = nil
         case .play:
             let routes = homeContinuations()
@@ -1172,7 +1187,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case let .family(family):
             let packs = catalogue?.packs(in: family) ?? []
             let rows = packs.map { pack in
-                GameFrontEnd.Action("pack." + pack.id, pack.title + (pack.levelCount.map { "  \($0)" } ?? "") + solvedMark(pack))
+                GameFrontEnd.Action("pack." + pack.id, pack.title + packCaption(pack))
             }
             canvas.page = .init(title: family.title, subtitle: subtitle,
                                 rows: rows, footer: [.init("home", L10n.text("Back"))])
@@ -1209,7 +1224,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 stats.append(requirement)
             }
             canvas.page = .init(title: level.title,
-                                subtitle: level.selectionSubtitle(rankCount: rank.count, status: subtitle),
+                                subtitle: level.selectionSubtitle(rankCount: rank.count, status: subtitle,
+                                    personalProgress: previewPersonalProgress(selectedIndex),
+                                    verificationStatus: previewVerificationStatus(selectedIndex)),
                                 details: stats,
                                 footer: (ranksCount > 1 ? [.init("rankPrevious", L10n.text("< Rank")), .init("rankNext", L10n.text("Rank >"))] : [])
                                     + [.init("previous", L10n.text("< Level"), enabled: rankIndex > 0),
@@ -1372,7 +1389,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         refreshHomeBackdrop()
         updateLibraryDisplayLink()
         browser.playerName = hotSeat.map { playerName($0.turn) }
-        browser.statusText = loading ? "" : notice
+        browser.statusText = loading ? L10n.text("Loading...") : notice
         browser.isLoading = loading
         browser.canPlay = selectedPreview != nil
         if route == .levels { browser.setPlayTitle(previewPlayTitle(selectedIndex)) }
@@ -1391,6 +1408,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }
             browser.configure(levels: levels, selected: selectedIndex)
         }
+        if route == .levels { browser.refreshSelectionDetails() }
         browserShown = show
         syncMenuMusic()
     }
@@ -1647,12 +1665,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             UIApplication.shared.open(GameSupport.privacyURL)
         #endif
         case "support.open":
-            guard MobileResourceAccess.isStore else { return }
+            guard route == .home, MobileResourceAccess.isStore else { return }
             openStoreSupport()
         case "about": navigate(.about)
         case "support.back":
             #if os(tvOS)
-            navigate(.about)
+            navigate(previousRoute ?? .home)
             #else
             navigate(.home)
             #endif
@@ -1791,7 +1809,20 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
     }
 
+    private func packCaption(_ pack: MobileContentPack) -> String {
+        let personal = solvedMark(pack)
+        let count = personal.isEmpty ? (pack.levelCount.map { "  \($0)" } ?? "") : personal
+        let warning = (catalogue?.verificationStatus(for: pack))?.engineWarning.map { "  " + $0 } ?? ""
+        return count + warning
+    }
+
     private func solvedMark(_ pack: MobileContentPack) -> String {
+        if currentPack?.id == pack.id, library != nil {
+            let done = cataloguePersonalCleared.count
+            return pack.levelCount.map { "  \(done)/\($0)" } ?? (done == 0 ? "" : "  \(done)")
+        }
+        // Closed packs can show scoped legacy counts, never the Hot Seat campaign's shared unlocks.
+        guard hotSeat == nil else { return "" }
         let done = solvedLevels(for: pack.id).count
         guard done > 0 else { return "" }
         return pack.levelCount.map { "  \(done)/\($0)" } ?? "  \(done)"
@@ -1803,7 +1834,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 
     private func fanLibraryPage(path: [String], subtitle: String) -> GameFrontEnd.Page {
         let packs = catalogue?.packs(in: .fan) ?? []
-        let details = Dictionary(packs.map { ($0.id, ($0.levelCount.map { "  \($0)" } ?? "") + solvedMark($0)) }, uniquingKeysWith: { first, _ in first })
+        let details = Dictionary(packs.map { ($0.id, packCaption($0)) }, uniquingKeysWith: { first, _ in first })
         return FanLevelLibraryArt.page(root: fanLibraryRoot(), path: path, query: searchQuery,
             editing: searchField.isFirstResponder, status: subtitle.isEmpty ? fanUpdateStatus : subtitle,
             updating: fanUpdating, packDetails: details, supportsSequelImport: true)
@@ -2433,6 +2464,65 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         previewCheckpoint(index) == nil ? L10n.text("Play") : L10n.text("Resume")
     }
 
+    private func previewRecordPack(_ index: Int, in library: any MobileGameLibrary) -> String {
+        if let list = library as? MobileListLibrary {
+            return list.levelKey(at: index).split(separator: "|", maxSplits: 1).first.map(String.init) ?? library.displayName
+        }
+        if let journey = library as? MobileJourneyLibrary, journey.entries.indices.contains(index) {
+            let identity = journey.entries[index].identity
+            if identity.engine == .classic {
+                if identity.packID.hasPrefix("fan:") { return String(identity.packID.dropFirst(4)) }
+                return "release/" + String(identity.packID.split(separator: "-").first ?? "")
+            }
+            return identity.packID
+        }
+        return currentPack?.id ?? library.displayName
+    }
+
+    private func previewPersonalProgress(_ index: Int) -> LevelPersonalProgress? {
+        guard index == selectedIndex, let library, library.levels.indices.contains(index) else { return nil }
+        let owner = hotSeat?.turn ?? profiles.activeID
+        var progress: LevelPersonalProgress?
+        if let record = selectedPreview?.record, record.levelIdentifier.hasPrefix("fan/") {
+            let parts = record.levelIdentifier.split(separator: "/", maxSplits: 3).map(String.init)
+            if parts.count == 4 {
+                let archiveName: String?
+                if let pack = catalogue?.pack(id: parts[1]), case let .fan(file) = pack.source {
+                    archiveName = file.lastPathComponent
+                } else { archiveName = nil }
+                progress = arcadeStore.records.personalProgress(profileID: owner) {
+                    FanProgressAddress.classic($0, catalogueID: parts[1], archiveName: archiveName,
+                        entryKey: parts[3], archiveRevisionPrefix: parts[2])
+                }
+                if progress == .notPlayed, let selected = selectedPreviewConditions, selected.gameID != "fan",
+                   arcadeStore.records.personalProgress(profileID: owner, matchingLevel: {
+                       $0.gameID == selected.gameID && $0.packID == selected.packID && $0.levelID == selected.levelID
+                   }) != .notPlayed {
+                    // An older canonical record cannot identify which copy was played.
+                    progress = nil
+                }
+            }
+        } else if let fan = library as? SequelFanMobileLibrary, fan.levels.indices.contains(index) {
+            let address = fan.progressAddresses[index]
+            progress = arcadeStore.records.personalProgress(profileID: owner, matchingLevel: address.matches)
+        } else if let selected = selectedPreviewConditions {
+            progress = arcadeStore.records.personalProgress(profileID: owner) {
+                $0.gameID == selected.gameID && $0.packID == selected.packID && $0.levelID == selected.levelID
+            }
+        }
+        if progress == .finished { return .finished }
+        if cataloguePersonalCleared.contains(index) { return .finished }
+        if previewCheckpoint(index)?.belongsToPersonalProgress(profileID: owner, scope: hotSeat?.scope) == true {
+            return .attempted
+        }
+        return progress
+    }
+
+    private func previewVerificationStatus(_ index: Int) -> LevelContentStatus? {
+        guard index == selectedIndex else { return nil }
+        return selectedPreview?.verificationStatus
+    }
+
     private func playLevelPreview(_ index: Int) {
         guard route == .levels, !loading, index == selectedIndex, selectedPreview != nil else { return }
         startLevel(index, checkpoint: previewCheckpoint(index))
@@ -2728,6 +2818,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                     next.present(MobileOriginalMediaController(engine: engine, directory: directory), animated: false)
                 }
             }
+            bindResultProgress(to: next, ownerID: ownerID, ghostSeat: ghostSeat)
             next.onResultAchievements = { [weak self] in self?.mobileResultAchievements(runID: attemptID) ?? [] }
             next.onResultRecord = { [weak self] in
                 guard let self, let run = arcadeStore.records.runs.last(where: { $0.id == attemptID }) else { return nil }

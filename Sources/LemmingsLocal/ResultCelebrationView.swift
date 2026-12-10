@@ -103,7 +103,12 @@ import NxlvKit
         if let resultStatus { text(resultStatus, 80, 253 + resultSummaryOffset, 960, alignment: .center, height: 26) }
         let improvement = report.newRescueBest || report.newSkillBest ? c.recordMessage : ""
         if !improvement.isEmpty {
-            text(improvement, 96, resultActionsY - 100, 928, alignment: .center)
+            text(improvement, 96, resultBaseActionsY - 100, 928, alignment: .center)
+        }
+        if let progress = resultProgress, let frame = resultProgressFrame,
+           let context = NSGraphicsContext.current?.cgContext {
+            progress.draw(in: frame, typography: resultProgressTypography, arrangement: .columns, context: context)
+            registerAchievementText(progress.accessibilityText, rect: frame)
         }
         resultActions(y: resultActionsY)
         let maximum = run.level.conditions.map { ArcadeStore.shared.records.trolley.maximum(conditions: $0, assisted: run.assisted) } ?? TrolleyMaximum()

@@ -3,16 +3,15 @@ import NxlvKit
 /// Shared release copy keeps the feature descriptions consistent across platforms.
 public enum GameReleaseCopy {
     public static var invitation: String { L10n.text("Pull up a chair. We've got a level to finish.") }
-    public static var terrainSection: (String, String) {
-        (L10n.text("Terrain and artwork"), L10n.text("Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt."))
+    public static var goldenPathSection: (String, String) {
+        (L10n.text("Golden Path results"), L10n.text("Results compare your journey with the Golden Path and count the lemmings you saved."))
     }
-    public static var gameplaySection: (String, String) {
-        (L10n.text("Game controls"), L10n.text("The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork."))
+    public static var progressSection: (String, String) {
+        (L10n.text("Your level progress"), L10n.text("Level lists show the levels you played and finished. Engine checks stay separate."))
     }
     public static var sections: [(String, String)] { [
-        terrainSection,
-        gameplaySection,
-        (L10n.text("Play Introduction"), L10n.text("Learn NeoLemmix with 120 puzzles that you can play offline.")),
-        (L10n.text("Cloud saves"), L10n.text("Recover your saved progress during setup after reinstalling."))
+        goldenPathSection,
+        progressSection,
+        (L10n.text("Supporter rewards"), L10n.text("The support page explains both supporter rewards. Apple TV can restore your purchases."))
     ] }
 }

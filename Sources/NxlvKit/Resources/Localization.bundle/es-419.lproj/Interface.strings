@@ -4,7 +4,6 @@
 "\n\nRelease rate in this example:\n" = "\n\nFrecuencia de salida en este ejemplo:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nEstos cambios afectan al espacio entre los lemmings. El momento también importa. Pausa en cada marca para comprobar al trabajador y su dirección.";
 "\nHold F  Ramp to 10×; release to keep\nHold Shift  Temporary boost\nShift+[ / ]  Decrease / increase speed\nShift+\\     Immediately return to 1×" = "\nMantén F  Aumenta gradualmente hasta 10×; suelta para mantener\nMantén Shift  Impulso temporal\nShift+[ / ]  Reducir / aumentar velocidad\nShift+\\     Volver inmediatamente a 1×";
-"\n{0}  {1}/{2}" = "\n{0}  {1}/{2}";
 "  Turn {0}" = "  Turno {0}";
 " ({0} cycles matching skills)" = " ({0} ciclos con las mismas habilidades)";
 " - Bonus skill used" = " — Se usó una habilidad extra";
@@ -270,6 +269,7 @@
 "At first fail" = "Al primer fallo";
 "At least 4 characters." = "Al menos 4 caracteres.";
 "Atari ST 16-Color Palette" = "Paleta de 16 colores de Atari ST";
+"Attempted" = "Intentado";
 "Attempts" = "Intentos";
 "Attempts: {0}  Clears: {1}" = "Intentos: {0}  Victorias: {1}";
 "Attractor" = "Animador";
@@ -380,6 +380,7 @@
 "Button" = "Botón";
 "Button mapping" = "Asignación de botones";
 "Buttons" = "Botones";
+"Buy a Coffee: one payment for a gold mug on Home." = "Invita un café: pago único por una taza dorada en el menú principal.";
 "Buy a coffee · {0}" = "Invita un café · {0}";
 "Buy me a coffee" = "Invítame a un café";
 "By the power of the reunited Talisman" = "Por el poder del talismán reunido";
@@ -862,6 +863,7 @@
 "End this run?" = "¿Terminar esta partida?";
 "Ending" = "Final";
 "Ends {0}" = "Termina el {0}";
+"Engine: {0}" = "Motor: {0}";
 "Enjoys being asked about the weather." = "Le gusta que le pregunten por el clima.";
 "Enjoys its present condition." = "Le gusta cómo está ahora.";
 "Enjoys the rain." = "Disfruta de la lluvia.";
@@ -980,6 +982,7 @@
 "Finish a level to see each goal and your progress." = "Completa un nivel para ver cada objetivo y tu progreso.";
 "Finish one below a verified maximum." = "Completa el nivel con un rescate menos que el máximo verificado.";
 "Finish run" = "Terminar partida";
+"Finished" = "Terminado";
 "Finished {0} from {1}." = "Completados {0} de {1}.";
 "First Shift" = "Primer turno";
 "First clear of this level. Rescued {0}; target {1}." = "Primera victoria en este nivel. Rescatados: {0}; objetivo: {1}.";
@@ -1057,7 +1060,6 @@
 "Genesis Title Screen" = "Pantalla de título de Genesis";
 "Genesis Tricky Theme" = "Tema Tricky de Genesis";
 "Get BYO bundle" = "Obtener paquete BYO";
-"Get a new menu postcard each month. The subscription renews until you cancel." = "Recibe una postal nueva en el menú cada mes. La suscripción se renueva hasta que la canceles.";
 "Get settled. The game waits until you choose Ready." = "Ponte a gusto. El juego espera hasta que elijas Listo.";
 "Ghost solution" = "Solución fantasma";
 "Ghosts off" = "Fantasmas desactivados";
@@ -1068,6 +1070,8 @@
 "Goal" = "Objetivo";
 "Gold" = "Oro";
 "Gold ending" = "Final de oro";
+"Golden Path" = "Senda dorada";
+"Golden Path results" = "Resultados de la Senda dorada";
 "Good Luck!" = "¡Buena suerte!";
 "Graphics" = "Gráficos";
 "Grenade" = "Granada";
@@ -1465,6 +1469,7 @@
 "Last 30 days" = "Últimos 30 días";
 "Last 7 days" = "Últimos 7 días";
 "Last assignment" = "Última asignación";
+"Last published" = "Última publicación";
 "Last skill" = "Última habilidad";
 "Last {0} days" = "Últimos {0} días";
 "Later" = "Después";
@@ -1475,7 +1480,6 @@
 "Leaderboards. This Mac. {0}. {1}" = "Clasificaciones. Esta Mac. {0}. {1}";
 "Leaderboards. World. {0}. {1}. {2}" = "Clasificaciones. Mundo. {0}. {1}. {2}";
 "Leaders: {0}  {1}" = "Líderes: {0}  {1}";
-"Learn NeoLemmix with 120 puzzles that you can play offline." = "Aprende NeoLemmix con 120 acertijos que puedes jugar sin conexión.";
 "Learned to cook for someone." = "Aprendió a cocinar para alguien.";
 "Learning" = "Aprendizaje";
 "Least skills" = "Menos habilidades";
@@ -1533,6 +1537,7 @@
 "Level hints…" = "Pistas del nivel…";
 "Level leaderboard, {0}." = "Clasificación del nivel, {0}.";
 "Level leaderboard: {0}" = "Clasificación del nivel: {0}";
+"Level lists show the levels you played and finished. Engine checks stay separate." = "Las listas de niveles muestran los niveles que jugaste y terminaste. Las comprobaciones del motor van aparte.";
 "Level locked" = "Nivel bloqueado";
 "Level locked. Complete the preceding level or change the Classic unlock setting." = "El nivel está bloqueado. Completa el nivel anterior o cambia el ajuste de desbloqueo de Classic.";
 "Level map" = "Mapa del nivel";
@@ -1548,7 +1553,6 @@
 "Level unavailable" = "Nivel no disponible";
 "Level {0}" = "Nivel {0}";
 "Level {0}  {1}" = "Nivel {0}  {1}";
-"Level {0}  {1}  {2}/{3}{4}" = "Nivel {0}  {1}  {2}/{3}{4}";
 "Level {0}  {1}/{2}" = "Nivel {0}  {1}/{2}";
 "Level {0} of {1}" = "Nivel {0} de {1}";
 "Level {0} • {1}×{2}" = "Nivel {0} • {1}×{2}";
@@ -1698,6 +1702,7 @@
 "Monitor" = "Monitor";
 "Monochrome" = "Monocromo";
 "Monochrome 4-Shade LCD 160x144" = "LCD monocroma de 4 tonos, 160×144";
+"Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled." = "Apoyo mensual: una nueva postal de arte pixelado en el menú principal cada mes. Se renueva hasta que lo canceles.";
 "Monthly postcard" = "Postal del mes";
 "Moral surplus" = "Excedente moral";
 "More" = "Más";
@@ -1868,6 +1873,7 @@
 "Not enough free storage for game assets. Free up space and try again." = "No hay suficiente espacio de almacenamiento libre para los datos del juego. Libera espacio e inténtalo de nuevo.";
 "Not met. " = "No cumplido. ";
 "Not now" = "Ahora no";
+"Not played yet" = "Sin jugar todavía";
 "Not rescued" = "No rescatado";
 "Not selected" = "No seleccionado";
 "Not this time" = "Esta vez no";
@@ -2280,7 +2286,6 @@
 "Records were not saved. Check free space and folder access." = "No se guardaron los récords. Comprueba el espacio libre y el acceso a la carpeta.";
 "Records were not saved. Retry the save before continuing." = "No se guardaron los récords. Vuelve a intentar guardarlos antes de continuar.";
 "Records…" = "Récords…";
-"Recover your saved progress during setup after reinstalling." = "Recupera tu progreso guardado durante la configuración tras reinstalar.";
 "Recovery" = "Recuperación";
 "Red night vision" = "Visión nocturna roja";
 "Redbook CD Studio Soundtrack" = "Banda sonora Redbook CD de estudio";
@@ -2363,6 +2368,7 @@
 "Restore previous counts" = "Restaurar recuentos anteriores";
 "Restore purchases" = "Restaurar compras";
 "Restore the default gameplay actions for every controller button." = "Restablece las acciones de juego predeterminadas para cada botón del control.";
+"Results compare your journey with the Golden Path and count the lemmings you saved." = "Los resultados comparan tu viaje con la Senda dorada y cuentan los lemmings que rescataste.";
 "Resume" = "Continuar";
 "Resume  {0}/{1}" = "Reanudar  {0}/{1}";
 "Resume Hot Seat run" = "Reanudar partida de Hot Seat";
@@ -2791,6 +2797,7 @@
 "Support purchases are available on iPhone and iPad." = "Las compras de apoyo están disponibles en iPhone y iPad.";
 "Support purchases are unavailable in the App Store." = "Las compras de apoyo no están disponibles en App Store.";
 "Supporter mug" = "Taza de apoyo";
+"Supporter rewards" = "Recompensas de apoyo";
 "Surfer" = "Surfista";
 "Swap sticks" = "Intercambiar joysticks";
 "Swimmer" = "Nadador";
@@ -2856,8 +2863,6 @@
 "Temporary boost; release to restore speed" = "Impulso temporal; suelta para recuperar la velocidad anterior";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Diez niveles distintos con tres estrellas, sin rebobinar, deshacer ni usar habilidades extra.";
 "Terms of Use" = "Condiciones de uso";
-"Terrain and artwork" = "Terreno y gráficos";
-"Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt." = "Los cortes en el terreno quedan limpios en todos los modos gráficos. Puedes cambiar la profundidad de color de Classic y continuar el mismo intento.";
 "Terrain graphic '{0}:{1}' is ambiguous." = "El gráfico de terreno '{0}:{1}' es ambiguo.";
 "Terrain graphic '{0}:{1}' is missing." = "Falta el gráfico de terreno '{0}:{1}'.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "El grupo de terreno '{0}' no puede usar WIDTH ni HEIGHT.";
@@ -2974,7 +2979,6 @@
 "The file is not a ZIP archive." = "El archivo no es un archivo ZIP.";
 "The food remains unchanged." = "La comida no ha cambiado.";
 "The game produced an invalid image." = "El juego generó una imagen no válida.";
-"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "El panel de juego se adapta a tu pantalla. El modo clásico muestra los íconos de habilidades originales con los gráficos a color de Macintosh.";
 "The graphic cannot be read." = "No se puede leer el gráfico.";
 "The graphic data is not PNG." = "Los datos del gráfico no están en formato PNG.";
 "The graphic exceeds the {0}-byte file limit." = "El gráfico supera el límite de archivo de {0} bytes.";
@@ -3099,6 +3103,7 @@
 "The steel mask needs {0} bytes; found {1}." = "La máscara de acero necesita {0} bytes; se encontraron {1}.";
 "The style reference contains an unsafe path component." = "La referencia del estilo contiene un componente de ruta no seguro.";
 "The style resolution contains duplicate assets for '{0}:{1}'." = "La resolución del estilo contiene recursos duplicados para '{0}:{1}'.";
+"The support page explains both supporter rewards. Apple TV can restore your purchases." = "La página de apoyo explica las dos recompensas de apoyo. Apple TV puede restaurar tus compras.";
 "The synthetic Lemmings 3 level must include an eligible tool holder." = "El nivel sintético de Lemmings 3 debe incluir un lemming apto que lleve una herramienta.";
 "The terrain data for this skill is unavailable." = "Los datos del terreno para esta habilidad no están disponibles.";
 "The time limit cannot be negative." = "El límite de tiempo no puede ser negativo.";
@@ -3184,6 +3189,7 @@
 "They welcomed it nonetheless." = "Aun así le dio la bienvenida.";
 "Think about giving one worker room to prepare the route. The whole crowd does not need to move together." = "Deja espacio para que un trabajador prepare la ruta. No hace falta que todo el grupo avance a la vez.";
 "Third-star target unknown. Your clear still counts." = "Se desconoce el objetivo de la tercera estrella. Tu victoria sigue contando.";
+"This Hot Seat" = "Esta partida por turnos";
 "This Lemmings 3 level is not available." = "Este nivel de Lemmings 3 no está disponible.";
 "This Mac" = "Esta Mac";
 "This Mac only. Shared counts need the owner access token." = "Solo en esta Mac. Los recuentos compartidos requieren el token de acceso del propietario.";
@@ -3491,6 +3497,7 @@
 "Win a direct retry of your failed attempt." = "Gana un reintento directo de tu intento fallido.";
 "Wins" = "Victorias";
 "Wishes those people reasonably well." = "Les desea lo mejor, dentro de lo razonable.";
+"With either option, you can have your name in the supporter credits. After purchase, email {0} with the name you want listed." = "Con ambas opciones puedes aparecer en los créditos de apoyo. Después de comprar, envía el nombre que quieras mostrar a {0}.";
 "Won: {0}" = "Ganado: {0}";
 "Wore it buying bread." = "Se lo puso para ir a comprar pan.";
 "World" = "Mundo";
@@ -3520,7 +3527,9 @@
 "Your first rescue starts the story." = "Tu primer rescate inicia la historia.";
 "Your game" = "Tu juego";
 "Your initials, scores and replays can appear on public leaderboards." = "Tus iniciales, puntuaciones y repeticiones pueden aparecer en las clasificaciones públicas.";
+"Your level progress" = "Tu progreso en los niveles";
 "Your playlists" = "Tus listas de juego";
+"Your profile" = "Tu perfil";
 "Your rank: #{0} of {1} - {2}" = "Tu rango: n.º {0} de {1} - {2}";
 "Your rescue story" = "Tu historia de rescates";
 "Your rescues add to the worldwide total." = "Tus rescates se suman al total mundial.";
@@ -3643,6 +3652,7 @@
 "{0}\nEsc  Save run and return to main menu\n     (after closing this overlay)" = "{0}\nEsc  Guardar partida y volver al menú principal\n     (después de cerrar esta superposición)";
 "{0}  Unavailable" = "{0}  No disponible";
 "{0}  {1}" = "{0}  {1}";
+"{0}  {1}/{2}" = "{0}  {1}/{2}";
 "{0} ({1}) was locked, removed or changed. Check the playlist and try again." = "{0} ({1}) se bloqueó, eliminó o modificó. Comprueba la lista de reproducción y vuelve a intentarlo.";
 "{0} - Lemming {1}" = "{0} - Lemming n.º {1}";
 "{0} - Level {1}" = "{0} - Nivel {1}";

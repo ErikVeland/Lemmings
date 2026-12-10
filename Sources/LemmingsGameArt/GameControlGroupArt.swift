@@ -108,7 +108,7 @@ public enum GameControlGroupArt {
 
     public static func draw(in context: CGContext, frame: CGRect, group: CGRect,
                             selected: Bool, face: GamePlayButtonArt.Face? = nil,
-                            monochrome: Bool = false, continuous: Bool = false, highlighted: Bool = false,
+                            monochrome: Bool = false, ditheredRock: Bool = false, continuous: Bool = false, highlighted: Bool = false,
                             bottomLeft: Bool = false, bottomRight: Bool = false,
                             screenEdges: Bool = false, topLeft: Bool = false, topRight: Bool = false, screenRadius: CGFloat? = nil, cornerRadii: GameControlCornerRadii? = nil) {
         let pixel = GameHUDControlGroup.border
@@ -153,6 +153,10 @@ public enum GameControlGroupArt {
             context.setFillColor(monochrome ? CGColor(gray: 0, alpha: 1)
                 : CGColor(srgbRed: 0.09, green: 0.12, blue: 0.07, alpha: 1))
             context.fill(group)
+            if monochrome && ditheredRock {
+                let inverted = if case .skill? = face { selected } else { false }
+                GameStoneArt.drawMonochromeRock(in: frame, inverted: inverted, context: context)
+            }
         }
         if selected && monochrome {
             let rim = frame.insetBy(dx: pixel, dy: pixel)

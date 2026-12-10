@@ -130,6 +130,63 @@ extension MobileLibraryViewController {
         return checkpoint.matchesJourney(runID: run.id, position: run.currentIndex, levelIdentifier: identifier)
     }
 
+    func bindResultProgress(to next: MobileGameViewController, ownerID: String, ghostSeat: MobileHotSeat?) {
+        next.onResultProgress = { [weak self] in
+            self?.mobileResultProgress(profileID: ownerID, seat: ghostSeat)
+                ?? .init(cleared: nil, marker: .unavailable, hotSeat: ghostSeat != nil,
+                         counters: .init(local: AnonymousTelemetry.shared.localSavedTotal, global: nil))
+        }
+        next.onRefreshResultProgress = { [weak self, weak next] in
+            guard let self, let next, game === next else { return nil }
+            await refreshResultStats()
+            guard game === next, !Task.isCancelled else { return nil }
+            return mobileResultProgress(profileID: ownerID, seat: ghostSeat)
+        }
+    }
+
+    func mobileResultProgress(profileID: String, seat: MobileHotSeat?) -> MobileResultProgress {
+        let local = MobileStorage.standard(profile: seat?.scope ?? profileID)
+            .load(MobileLearningState.self, name: "learning")?.progress ?? .init()
+        let saved = GameProgressValue.mergeLearning(local,
+            GameProgressPreferences.learning(profileID: profileID, sessionID: seat?.id))
+        let cleared = bundledJourney.flatMap { journey in
+            GoldenPathRoute(manifestRevision: journey.version, entries: journey.lessons.map(\.entry),
+                            rulesRevision: "classic-dos-v1")?.position(for: saved)
+        }
+        let marker = goldenPathMarker == .unavailable
+            ? goldenPathMarkerFeed?.cached.map(GoldenPathMarkerFeed.Snapshot.cached) ?? .unavailable
+            : goldenPathMarker
+        return .init(cleared: cleared, marker: marker, hotSeat: seat != nil,
+                     counters: .init(local: AnonymousTelemetry.shared.localSavedTotal, global: worldwideSavedTotal))
+    }
+
+    private func refreshResultStats() async {
+        if let task = resultStatsRefresh { await task.value; return }
+        let task = Task { [weak self] in
+            guard let self else { return }
+            defer { resultStatsRefresh = nil }
+            async let marker: Void = self.refreshResultMarker()
+            async let counter: Void = self.refreshResultSavedTotal()
+            _ = await (marker, counter)
+        }
+        resultStatsRefresh = task
+        await task.value
+    }
+
+    private func refreshResultMarker() async {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now >= nextResultMarkerRefresh, let feed = goldenPathMarkerFeed else { return }
+        nextResultMarkerRefresh = now + 60
+        goldenPathMarker = await feed.refresh()
+    }
+
+    private func refreshResultSavedTotal() async {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now >= nextSavedTotalRefresh, AnonymousTelemetry.shared.sharingAvailable else { return }
+        nextSavedTotalRefresh = now + 60
+        if let total = try? await AnonymousTelemetry.shared.publicSavedTotal() { worldwideSavedTotal = total }
+    }
+
     func learningPage(subtitle: String) -> GameFrontEnd.Page {
         guard let journey = bundledJourney else { return .init(title: L10n.text("Journey"), details: [L10n.text("Journey is unavailable")], footer: [.init("home", L10n.text("Back"))]) }
         let saved = learning

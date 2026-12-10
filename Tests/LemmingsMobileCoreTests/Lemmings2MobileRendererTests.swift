@@ -89,7 +89,7 @@ struct Lemmings2MobileRendererTests {
     }
 
     @MainActor @Test(.enabled(if: FileManager.default.fileExists(
-        atPath: Self.nativeAssets.appendingPathComponent("LEVELS/LEVEL030.DAT").path)))
+        atPath: Lemmings2MobileRendererTests.nativeAssets.appendingPathComponent("LEVELS/LEVEL030.DAT").path)))
     func circusCannonMovesAboveFixedRails() throws {
         func read(_ path: String) throws -> Data {
             try Data(contentsOf: Self.nativeAssets.appendingPathComponent(path))
@@ -137,7 +137,7 @@ struct Lemmings2MobileRendererTests {
     }
 
     @MainActor @Test(.enabled(if: FileManager.default.fileExists(
-        atPath: Self.nativeAssets.appendingPathComponent("LEVELS/LEVEL010.DAT").path)))
+        atPath: Lemmings2MobileRendererTests.nativeAssets.appendingPathComponent("LEVELS/LEVEL010.DAT").path)))
     func beachDiggerKeepsTheBackgroundColourInClearedCellsAtTwoX() throws {
         func read(_ path: String) throws -> Data {
             try Data(contentsOf: Self.nativeAssets.appendingPathComponent(path))

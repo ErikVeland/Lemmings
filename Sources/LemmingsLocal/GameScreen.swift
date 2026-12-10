@@ -690,6 +690,13 @@ import LemmingsGameArt
     func captureBackdrop(_ view: NSView) {
         if canvas.isMessage && background == nil { background = ArcadeWindow.captureScene(view) }
     }
+    func setSubtitle(_ subtitle: String) {
+        guard canvas.subtitle != subtitle else { return }
+        canvas.subtitle = subtitle
+        canvas.setAccessibilityLabel(GamePresentationText.display(canvas.title + ". " + subtitle))
+        canvas.needsDisplay = true
+        needsLayout = true
+    }
     func setDetail(_ detail: String, preservesLines: Bool = false) {
         canvas.detail = detail; canvas.isMessage = true; canvas.needsDisplay = true
         canvas.preservesDetailLines = preservesLines
@@ -870,7 +877,7 @@ import LemmingsGameArt
 
 @MainActor private final class GameMenuCanvas: NSView {
     let title: String
-    let subtitle: String
+    var subtitle: String
     var adaptive = false
     var compactHeading = false
     var hasLoadingIntroBackground = false

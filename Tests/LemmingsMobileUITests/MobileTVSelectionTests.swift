@@ -17,6 +17,43 @@ import LemmingsGameArt
         #expect(home.footer.contains { $0.id == "about" && $0.enabled })
     }
 
+    @Test func tvStoreSupportWorksWithoutLoadedPurchases() throws {
+        let purchases = MobileSupportPurchases()
+        #expect(purchases.homeAction(storeBuild: false) == nil)
+        let support = try #require(purchases.homeAction(storeBuild: true))
+        #expect(support.id == "support.open")
+        #expect(support.enabled)
+        let canvas = MobileMenuCanvas(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        canvas.requiresNeutralActivation = true
+        var home = MobileHomeArt.page(continueAction: nil, initials: "", showsAbout: true, television: true)
+        home.footer.append(support)
+        canvas.page = home
+        canvas.layoutIfNeeded()
+        let homeSupport = try #require(canvas.subviews.compactMap { $0 as? MobileFocusButton }
+            .first { $0.accessibilityIdentifier == "menu.support.open" })
+        #expect(homeSupport.isEnabled)
+        #expect(canvas.subviews.contains { $0.accessibilityIdentifier == "menu.about" })
+        var actions: [String] = []
+        canvas.onAction = { actions.append($0) }
+        homeSupport.pressesBegan([MenuSelectPress()], with: nil)
+        homeSupport.sendActions(for: .gameActivation)
+        #expect(actions == ["support.open"])
+
+        canvas.page = purchases.page
+        canvas.layoutIfNeeded()
+        let restore = try #require(canvas.subviews.compactMap { $0 as? MobileFocusButton }
+            .first { $0.accessibilityIdentifier == "menu.support.restore" })
+        #expect(restore.isEnabled)
+        #expect(canvas.preferredFocusEnvironments.first === restore)
+        #expect(canvas.page.rows.map(\.id) == ["support.restore"])
+        restore.sendActions(for: .gameActivation)
+        #expect(actions == ["support.open"])
+        restore.pressesBegan([MenuSelectPress()], with: nil)
+        restore.sendActions(for: .gameActivation)
+        canvas.goBack()
+        #expect(actions == ["support.open", "support.restore", "support.back"])
+    }
+
     @Test func firstPlayerKeepsFocusWhenTheWorldwideCountArrives() throws {
         let canvas = MobileMenuCanvas(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
         canvas.requiresNeutralActivation = true
@@ -38,15 +75,23 @@ import LemmingsGameArt
         #expect(selected == "firstPlay")
     }
 
-    @Test func menuStartsOnThePrimaryActionInsteadOfCancel() throws {
+    @Test func tvFocusPrefersCancelOnConfirmationsAndPrimaryOnOrdinaryMenus() throws {
         let canvas = MobileMenuCanvas(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
         canvas.page = GameFrontEnd.Page(title: "Confirm", footer: [
             .init("cancel", "Cancel"), .init("continue", "Continue", primary: true)
         ])
         canvas.layoutIfNeeded()
-        let primary = try #require(canvas.subviews.compactMap { $0 as? UIButton }
-            .first { $0.accessibilityIdentifier == "menu.continue" })
-        #expect(canvas.preferredFocusEnvironments.first === primary)
+        let cancel = try #require(canvas.subviews.compactMap { $0 as? UIButton }
+            .first { $0.accessibilityIdentifier == "menu.cancel" })
+        #expect(canvas.preferredFocusEnvironments.first === cancel)
+
+        canvas.page = GameFrontEnd.Page(title: "Browse", footer: [
+            .init("back", "Back"), .init("play", "Play", primary: true)
+        ])
+        canvas.layoutIfNeeded()
+        let play = try #require(canvas.subviews.compactMap { $0 as? UIButton }
+            .first { $0.accessibilityIdentifier == "menu.play" })
+        #expect(canvas.preferredFocusEnvironments.first === play)
     }
 
     @Test func nativeSelectActivatesReadyAfterRebuildWithoutProfilePolling() throws {

@@ -99,6 +99,7 @@ extension MobileLibraryViewController {
                                                 restoredCheckpoint: nil, settingsProfileID: settingsProfileID)
             next.soloOwnerID = owner
             next.isWeeklyRescue = true
+            bindResultProgress(to: next, ownerID: owner, ghostSeat: nil)
             let attemptID = next.recordRunID
             guard arcadeStore.beginAttempt(id: attemptID, profileID: owner, level: level, previousID: previous?.recordRunID) else {
                 throw CocoaError(.fileWriteUnknown)

@@ -11,14 +11,14 @@ import NxlvKit
     /// The release these notes describe. A test fails when Info.plist moves on
     /// to a new version and these notes stay behind.
     static let notesVersion = "3.0"
-    static let lemmixNotesVersion = "3.0"
+    static let lemmixNotesVersion = "3.1"
     static var subtitle: String { GameReleaseCopy.invitation }
     static var sections: [(String, String)] {
         let compatibility = [
             (L10n.text("Compatibility"), L10n.text("macOS 12.3 or later on Apple silicon and Intel."))
         ]
         if AppDistribution.isStore { return GameReleaseCopy.sections + compatibility }
-        return [GameReleaseCopy.terrainSection, GameReleaseCopy.gameplaySection] + compatibility
+        return [GameReleaseCopy.goldenPathSection, GameReleaseCopy.progressSection] + compatibility
     }
     private let defaults: UserDefaults
     private let build: Int

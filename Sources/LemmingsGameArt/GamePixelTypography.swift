@@ -145,10 +145,10 @@ public enum GamePixelTypography {
         alignment: GameMenuTypography.Alignment = .center,
         face: GameMenuTypography.Face = .small,
         alpha: CGFloat = 1,
-        bitmapOnly: Bool = false, color: CGColor? = nil, halo: Bool = false
+        bitmapOnly: Bool = false, color: CGColor? = nil, halo: Bool = false, monochrome: Bool = false
     ) {
         guard rect.width > 0, rect.height > 0 else { return }
-        if !bitmapOnly, let typography {
+        if !monochrome, !bitmapOnly, let typography {
             // Lettering keeps one size by purpose. Titles take 2× when they fit, as on the Mac pages.
             let plain = GameMenuTypography.menuText(text)
             let doubled = face == .large
@@ -170,7 +170,7 @@ public enum GamePixelTypography {
                 return
             }
         }
-        if GameLemmingsTypography.draw(text, in: rect, height: min(rect.height, 7 * maximumScale),
+        if !monochrome, GameLemmingsTypography.draw(text, in: rect, height: min(rect.height, 7 * maximumScale),
             interface: typography?.interface, face: face,
             palette: palette == .green ? .green : palette == .warning ? .warning : .blue,
             alignment: alignment, alpha: alpha, color: color, halo: halo, context: context) { return }
@@ -208,8 +208,8 @@ public enum GamePixelTypography {
         context.clip(to: rect.insetBy(dx: -radius * borderX, dy: -radius * borderY))
         context.setShouldAntialias(false)
         context.saveGState()
-        context.setBlendMode(halo ? .normal : .overlay)
-        let rings: [(CGFloat, CGFloat)] = halo ? [(2, 0.34), (1, 0.75)] : [(1, 0.8)]
+        context.setBlendMode(halo || monochrome ? .normal : .overlay)
+        let rings: [(CGFloat, CGFloat)] = monochrome ? [(1, 1)] : halo ? [(2, 0.34), (1, 0.75)] : [(1, 0.8)]
         for (spread, opacity) in rings {
             context.setFillColor(CGColor(gray: 0, alpha: opacity * alpha))
             context.beginPath()
@@ -224,11 +224,11 @@ public enum GamePixelTypography {
             context.fillPath()
         }
         context.restoreGState()
-        context.setFillColor(color ?? palette.colour)
+        context.setFillColor(monochrome ? CGColor(gray: 1, alpha: 1) : color ?? palette.colour)
         context.setAlpha(alpha)
         let glyphOrigin = CGPoint(x: start - CGFloat(bearing) * scale, y: top)
         for item in items {
-            if drawFlag(item, at: glyphOrigin, scale: scale, context: context) { continue }
+            if !monochrome, drawFlag(item, at: glyphOrigin, scale: scale, context: context) { continue }
             guard let glyph = item.glyph, let mask = monochromeMask(forSequence: item.sequence) else { continue }
             for x in 0..<glyph.width {
                 for y in 0..<glyph.height where mask[y * glyph.width + x] != 0 {

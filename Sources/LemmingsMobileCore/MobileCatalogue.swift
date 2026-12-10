@@ -132,6 +132,19 @@ public final class MobileCatalogue {
         }
     }
 
+    /// Read known source evidence without opening or hashing every unopened pack.
+    public func verificationStatus(for pack: MobileContentPack) -> LevelContentStatus? {
+        switch pack.source {
+        case let .fan(file): LevelVerificationPolicy.classicFan(archive: file)
+        case let .sequelFan(pack): LevelVerificationPolicy.sequelFan(engine: pack.engine)
+        case .authoredStarter: .complete
+        case let .release(folder, title):
+            LevelVerificationPolicy.isShippedClassic(
+                directory: title == .ohYesMoreLemmings ? portsRoot : portsRoot.appendingPathComponent(folder),
+                title: title) ? .complete : nil
+        }
+    }
+
     public func pack(id: String) -> MobileContentPack? {
         if id == "authored/" + GameStarterContent.identifier,
            GameStarterContent.isStarter(directory: portsRoot.appendingPathComponent("ultimate_lemmix_starter")) {

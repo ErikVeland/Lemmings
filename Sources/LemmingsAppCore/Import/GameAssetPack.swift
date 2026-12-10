@@ -4,10 +4,13 @@ import NxlvKit
 /// Downloads the game asset pack and passes its verified resource folder to the normal importer.
 public actor GameAssetPack {
     public static let shared = GameAssetPack()
-    private static let primary = URL(string: "https://archive.org/download/ultimate-lemmix-restoration-extra-soundtracks/Ultimate-Lemmix-Restoration-Game-Assets.zip")!
-    private static let fallback = URL(string: "https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-game-assets-1/Ultimate-Lemmix-Restoration-Game-Assets.zip")!
-    static let bytes: Int64 = 252_732_885
-    private static let digest = "142b37b8b7ff42e818b46d7f72f676706e4c86c90e379fc819e36f91c7a55ca1"
+    // Keep the original mirror available for released builds and for download fallback.
+    private static let primary = URL(string: "https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-game-assets-2/Ultimate-Lemmix-Restoration-Game-Assets-v2.zip")!
+    private static let fallback = URL(string: "https://archive.org/download/ultimate-lemmix-restoration-extra-soundtracks/Ultimate-Lemmix-Restoration-Game-Assets.zip")!
+    static let bytes: Int64 = 253_252_131
+    private static let digest = "ccfbf3d0a86a167309280d292ab8ffdb9f34264e2a3d3de0cbe28131b5d19400"
+    private static let legacyBytes: Int64 = 252_732_885
+    private static let legacyDigest = "142b37b8b7ff42e818b46d7f72f676706e4c86c90e379fc819e36f91c7a55ca1"
     private var busy = false
 
     public static var actionTitle: String { L10n.text("Download game assets") + " (253 MB)" }
@@ -229,8 +232,14 @@ public actor GameAssetPack {
     }
 
     static func verifyArchive(_ file: URL) throws {
-        guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize == Int(bytes),
-              try MusicLibraryStore.hash(file) == digest else { throw Failure.invalid }
+        let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize
+        let expected: String
+        switch size {
+        case Int(bytes): expected = digest
+        case Int(legacyBytes): expected = legacyDigest
+        default: throw Failure.invalid
+        }
+        guard try MusicLibraryStore.hash(file) == expected else { throw Failure.invalid }
     }
 
     static func installVerifiedArchive<Result>(_ file: URL, install: (URL) throws -> Result) throws -> Result {
@@ -241,6 +250,8 @@ public actor GameAssetPack {
         try manager.createDirectory(at: staging, withIntermediateDirectories: false)
         defer { try? manager.removeItem(at: staging) }
         var count = 0
+        var sequelCount = 0
+        let sequelPrefix = SequelFanPackStore.restorationFolder + "/"
         for member in archive.members where member.name.hasPrefix(prefix) {
             try Task.checkCancellation()
             let path = String(member.name.dropFirst(prefix.count))
@@ -255,9 +266,14 @@ public actor GameAssetPack {
             let handle = try FileHandle(forWritingTo: target)
             defer { try? handle.close() }
             try archive.extract(member, to: handle)
-            count += 1
+            if path.hasPrefix(sequelPrefix) { sequelCount += 1 }
+            else { count += 1 }
         }
         guard count == 23_001 else { throw Failure.invalid }
+        if sequelCount > 0 {
+            let folder = staging.appendingPathComponent(SequelFanPackStore.restorationFolder, isDirectory: true)
+            guard try SequelFanPackStore.validateRestoration(in: folder) == sequelCount else { throw Failure.invalid }
+        }
         try Task.checkCancellation()
         return try install(staging)
     }

@@ -30,20 +30,31 @@ import UIKit
         }
     }
 
-    var homeAction: GameFrontEnd.Action? {
+    func homeAction(storeBuild: Bool) -> GameFrontEnd.Action? {
+        guard storeBuild else { return nil }
+        #if os(tvOS)
+        // The TV can restore even before it has found an entitlement or a product.
+        var action = GameSupport.purchaseAction(earned: hasCoffee, subscriber: isSubscriber)
+        action.title = L10n.text("Support")
+        return action
+        #else
         guard !products.isEmpty || hasCoffee || isSubscriber else { return nil }
         return GameSupport.purchaseAction(earned: hasCoffee, subscriber: isSubscriber)
+        #endif
     }
 
     var page: GameFrontEnd.Page {
         var rows: [GameFrontEnd.Action] = []
         var details: [String] = []
         var footer: [GameFrontEnd.Action] = [
-            .init("support.back", L10n.text("Back"), backNavigation: true),
-            .init("support.restore", L10n.text("Restore purchases"), enabled: !isBusy)
+            .init("support.back", L10n.text("Back"), backNavigation: true)
         ]
         let postcard = SupportPostcard()
         #if os(iOS)
+        footer.append(.init("support.restore", L10n.text("Restore purchases"), enabled: !isBusy))
+        details.append(L10n.text("Buy a Coffee: one payment for a gold mug on Home."))
+        details.append(L10n.text("Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled."))
+        details.append(L10n.text("With either option, you can have your name in the supporter credits. After purchase, email \(GameSupport.creditsEmail) with the name you want listed."))
         if let coffee = products[Offer.coffee.id], !hasCoffee {
             rows.append(.init("support.coffee", L10n.text("Buy a coffee · \(coffee.displayPrice)"),
                               enabled: !isBusy, primary: true))
@@ -51,7 +62,6 @@ import UIKit
         if let monthly = products[Offer.monthly.id], !isSubscriber {
             rows.append(.init("support.monthly", L10n.text("Subscribe · \(monthly.displayPrice) per month"),
                               enabled: !isBusy, primary: rows.isEmpty))
-            details.append(L10n.text("Get a new menu postcard each month. The subscription renews until you cancel."))
         }
         if !isBusy && products.isEmpty {
             rows.append(.init("support.reload", L10n.text("Try again"), primary: true))
@@ -64,6 +74,7 @@ import UIKit
             footer.append(.init("support.manage", L10n.text("Manage subscription"), enabled: !isBusy))
         }
         #else
+        rows.append(.init("support.restore", L10n.text("Restore purchases"), enabled: !isBusy, primary: true))
         if !hasCoffee && !isSubscriber {
             details.append(L10n.text("Support purchases are available on iPhone and iPad."))
         }
@@ -73,6 +84,10 @@ import UIKit
                      subtitle: isBusy ? L10n.text("Contacting the App Store…") : status,
                      rows: rows, details: details, footer: footer, preview: isSubscriber)
         if isSubscriber { page.title = L10n.text("Postcard · \(postcard.title)") }
+        #if os(iOS)
+        page.reading = true
+        page.listDetails = true
+        #endif
         page.previewFitsImage = isSubscriber
         return page
     }

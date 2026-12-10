@@ -51,13 +51,14 @@ public enum SpeedPanelArt {
         return CGRect(x: box.minX, y: labelY, width: box.width, height: box.maxY - labelY)
     }
 
-    public static func drawForwardMark(belowCentreOf box: CGRect, in context: CGContext) {
+    public static func drawForwardMark(belowCentreOf box: CGRect, in context: CGContext, monochrome: Bool = false) {
         let top = floor(box.midY) + 11
         let pixel = min(2, floor((box.maxY - top - 2) / 5))
         guard pixel >= 1, box.width >= 8 * pixel else { return }
         // The solid edges of the chevrons carry more weight than their points.
         let left = floor(box.midX - 3 * pixel)
-        drawForwardMark(in: context, origin: CGPoint(x: left, y: top), pixel: pixel, halo: true)
+        drawForwardMark(in: context, origin: CGPoint(x: left, y: top), pixel: pixel,
+            monochrome: monochrome, halo: !monochrome)
     }
 
     public static func drawForwardMark(centredIn box: CGRect, in context: CGContext, monochrome: Bool = false, halo: Bool = false) {
