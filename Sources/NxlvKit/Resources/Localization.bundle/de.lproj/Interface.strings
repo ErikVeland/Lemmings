@@ -82,6 +82,7 @@
 "A matching asset resolves outside the selected styles root." = "Ein passender Inhalt wird außerhalb des ausgewählten Stilordners aufgelöst.";
 "A neighbour remembers their favourite biscuit." = "Jemand aus der Nachbarschaft erinnert sich an den Lieblingskeks.";
 "A neutral play style for a run that does not strongly match another style. It is not a score or an achievement requirement." = "Ein neutraler Spielstil für einen Lauf, der keinem anderen Stil deutlich entspricht. Er ist weder eine Punktzahl noch Voraussetzung für einen Erfolg.";
+"A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist." = "Eine neue Playlist sammelt die Scherzlevel der Saga in Erscheinungsreihenfolge. Fehlende Level bleiben in jeder Playlist sichtbar.";
 "A non-assigned result must contain a rejection reason." = "Ein nicht zugeordnetes Ergebnis muss einen Ablehnungsgrund enthalten.";
 "A piece in terrain group '{0}' cannot be normalized safely." = "Ein Teil in der Geländ Gruppe „{0}“ kann nicht sicher normalisiert werden.";
 "A piece in terrain group '{0}' has coordinates outside the supported integer range." = "Ein Teil in der Geländ Gruppe „{0}“ hat Koordinaten außerhalb des unterstützten Ganzzahlbereichs.";
@@ -1725,6 +1726,7 @@
 "Movie writing could not start." = "Das Schreiben des Films konnte nicht gestartet werden.";
 "Music" = "Musik";
 "Music downloaded" = "Musik geladen";
+"Music favourites" = "Musikfavoriten";
 "Music muted" = "Musik stummgeschaltet";
 "Music off" = "Musik aus";
 "Music output interrupted. Previous track continues." = "Musikwiedergabe unterbrochen. Der vorherige Titel läuft weiter.";
@@ -2895,6 +2897,7 @@
 "The Cast in Order of Appearance:" = "Die Besetzung in der Reihenfolge ihres Auftritts:";
 "The Classic graphics library is not available." = "Die Classic-Grafikbibliothek ist nicht verfügbar.";
 "The Classical Utilitarian" = "Der klassische Utilitarist";
+"The DJ shuffle plays the forum's favourite tracks more often." = "Die DJ-Zufallswiedergabe spielt die Lieblingsstücke aus dem Forum öfter.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "Der DOS-Zerstörungsmaskensatz hat ungültige Frameanzahlen oder -grössen.";
 "The DOS terrain size {0}x{1} is invalid." = "Die DOS-Geländegrösse {0}×{1} ist ungültig.";
 "The Deontologist" = "Der Deontologe";

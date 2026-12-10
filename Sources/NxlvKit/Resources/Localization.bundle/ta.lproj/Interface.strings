@@ -82,6 +82,7 @@
 "A matching asset resolves outside the selected styles root." = "தேர்ந்தெடுக்கப்பட்ட பாணிகள் மூலத்திற்கு வெளியே ஒரு பொருந்தும் சொத்து தீர்க்கப்படுகிறது.";
 "A neighbour remembers their favourite biscuit." = "பிடித்த பிஸ்கட் எது என்று அண்டை வீட்டாருக்கு நினைவிருக்கிறது.";
 "A neutral play style for a run that does not strongly match another style. It is not a score or an achievement requirement." = "ஒரு ஓட்டத்திற்கான ஒரு நடுநிலை விளையாட்டு பாணி, இது மற்றொரு பாணியுடன் ஒத்ததாக இல்லை. இது ஒரு மதிப்பெண் அல்லது சாதனை தேவை அல்ல.";
+"A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist." = "புதிய நிலைப்பட்டியல் சாகாவின் நகைச்சுவை நிலைகளை வெளியீட்டு வரிசையில் சேகரிக்கிறது. காணாத நிலைகள் ஒவ்வொரு நிலைப்பட்டியலிலும் தெரியும்.";
 "A non-assigned result must contain a rejection reason." = "ஒதுக்கப்படாத முடிவுகளில் நிராகரிப்புக் காரணம் இருக்க வேண்டும்.";
 "A piece in terrain group '{0}' cannot be normalized safely." = "'{0}' நிலப்பரப்புக் குழுவில் உள்ள துண்டைப் பாதுகாப்பாக இயல்பாக்க முடியவில்லை.";
 "A piece in terrain group '{0}' has coordinates outside the supported integer range." = "'{0}' என்ற நிலப்பரப்புக் குழுவில் உள்ள ஒரு துண்டு, ஆதரிக்கப்படும் முழு எண் வரம்பிற்கு வெளியே ஒருங்கிணைப்புகளைக் கொண்டுள்ளது.";
@@ -1725,6 +1726,7 @@
 "Movie writing could not start." = "காணொளி எழுதுவதைத் தொடங்க முடியவில்லை.";
 "Music" = "இசை";
 "Music downloaded" = "இசை பதிவிறக்கப்பட்டது";
+"Music favourites" = "இசை விருப்பங்கள்";
 "Music muted" = "இசை ஒலியடக்கப்பட்டது";
 "Music off" = "இசை முடக்கம்";
 "Music output interrupted. Previous track continues." = "இசை வெளியீடு இடைநிறுத்தப்பட்டது. முந்தைய பாடல் தொடர்கிறது.";
@@ -2895,6 +2897,7 @@
 "The Cast in Order of Appearance:" = "தோற்ற வரிசையில் நடிகர்கள்ஃ";
 "The Classic graphics library is not available." = "Classic கிராபிக்ஸ் நூலகம் கிடைக்கவில்லை.";
 "The Classical Utilitarian" = "மரபுப் பயன்வாதி";
+"The DJ shuffle plays the forum's favourite tracks more often." = "DJ கலைத்து இயக்கம் மன்றத்தின் விருப்பமான பாடல்களை அடிக்கடி இசைக்கிறது.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "DOS அழிவு முகமூடி தொகுப்பு தவறான சட்டக எண்ணிக்கை அல்லது அளவுகளைக் கொண்டுள்ளது.";
 "The DOS terrain size {0}x{1} is invalid." = "DOS நிலப்பரப்பு அளவு {0}x{1} செல்லாது.";
 "The Deontologist" = "கடமை நெறியாளர்";

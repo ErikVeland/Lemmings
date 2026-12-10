@@ -82,6 +82,7 @@
 "A matching asset resolves outside the selected styles root." = "O recurso correspondente aponta para fora da pasta raiz dos estilos selecionados.";
 "A neighbour remembers their favourite biscuit." = "Alguém da vizinhança se lembra do seu biscoito favorito.";
 "A neutral play style for a run that does not strongly match another style. It is not a score or an achievement requirement." = "Um estilo de jogo neutro para uma partida que não corresponde claramente a outro estilo. Não é uma pontuação nem um requisito de conquista.";
+"A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist." = "Uma nova playlist reúne as fases de brincadeira da saga em ordem de lançamento. As fases ausentes continuam visíveis em cada playlist.";
 "A non-assigned result must contain a rejection reason." = "Um resultado não atribuído deve incluir o motivo da rejeição.";
 "A piece in terrain group '{0}' cannot be normalized safely." = "Não é possível normalizar com segurança uma peça do grupo de terreno '{0}'.";
 "A piece in terrain group '{0}' has coordinates outside the supported integer range." = "Uma peça do grupo de terreno '{0}' tem coordenadas fora do intervalo de números inteiros aceito.";
@@ -1725,6 +1726,7 @@
 "Movie writing could not start." = "Não foi possível iniciar a gravação do vídeo.";
 "Music" = "Música";
 "Music downloaded" = "Música baixada";
+"Music favourites" = "Músicas favoritas";
 "Music muted" = "Música silenciada";
 "Music off" = "Música desativada";
 "Music output interrupted. Previous track continues." = "A saída de música foi interrompida. A faixa anterior continuará.";
@@ -2895,6 +2897,7 @@
 "The Cast in Order of Appearance:" = "Elenco por ordem de aparição:";
 "The Classic graphics library is not available." = "A biblioteca de gráficos do Classic não está disponível.";
 "The Classical Utilitarian" = "O Utilitarista Clássico";
+"The DJ shuffle plays the forum's favourite tracks more often." = "O Embaralhar DJ toca com mais frequência as faixas favoritas do fórum.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "O conjunto de máscaras de destruição do DOS tem quantidades ou tamanhos de quadros inválidos.";
 "The DOS terrain size {0}x{1} is invalid." = "O tamanho do terreno do DOS {0}x{1} é inválido.";
 "The Deontologist" = "O Deontologista";

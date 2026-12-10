@@ -82,6 +82,7 @@
 "A matching asset resolves outside the selected styles root." = "Passendi Date ligged usserhalb vom uusgwählte Schtil-Ordner.";
 "A neighbour remembers their favourite biscuit." = "Öpper vo näbedraa mag sich a ihres Lieblingsguetzli erinnere.";
 "A neutral play style for a run that does not strongly match another style. It is not a score or an achievement requirement." = "En neutrale Spielstil für en Versuech, wo zu keim andere Stil klar passt. Das isch weder e Punktzahl no e Bedingig für e Uuszeichnig.";
+"A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist." = "E nöii Spillischte sammlet d Gspass-Spilstufe vo de Saga i de Reihefolg, wo si usecho sind. Spilstufe, wo fähled, blibed i jedere Spillischte sichtbar.";
 "A non-assigned result must contain a rejection reason." = "Es Resultat ohni Zuewiisig bruucht en Ablehnigsgrund.";
 "A piece in terrain group '{0}' cannot be normalized safely." = "Es Stück i de Geländegruppe «{0}» laht sich nöd sicher normalisiere.";
 "A piece in terrain group '{0}' has coordinates outside the supported integer range." = "D Koordinate vo mene Stück i de Geländegruppe «{0}» ligged usserhalb vom gültige Ganzzahlberiich.";
@@ -1725,6 +1726,7 @@
 "Movie writing could not start." = "D Video-Uufnahm hät nöd chöne starte.";
 "Music" = "Musig";
 "Music downloaded" = "Musig abeglade";
+"Music favourites" = "Musig-Favoriite";
 "Music muted" = "Musig stumm";
 "Music off" = "Musig uus";
 "Music output interrupted. Previous track continues." = "D Musig isch unterbroche worde. S vorigi Stück lauft wiiter.";
@@ -2895,6 +2897,7 @@
 "The Cast in Order of Appearance:" = "D Besetzig i de Reihefolg vom Uuftritt:";
 "The Classic graphics library is not available." = "D klassischi Grafiksammlig isch nöd verfüegbar.";
 "The Classical Utilitarian" = "De klassisch Utilitarischt";
+"The DJ shuffle plays the forum's favourite tracks more often." = "D DJ-Mischig spilt d Lieblingsstück usem Forum öfter.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "De DOS-Zerstörigsmaskesatz hät ungültigi Bildgrössene oder e ungültigi Aazahl Bilder.";
 "The DOS terrain size {0}x{1} is invalid." = "D DOS-Geländegrössi {0}x{1} isch ungültig.";
 "The Deontologist" = "De Pflichtethiker";
