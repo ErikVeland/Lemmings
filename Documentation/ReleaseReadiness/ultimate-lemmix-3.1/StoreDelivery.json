@@ -1,0 +1,74 @@
+{
+ "product": "Ultimate Lemmix",
+ "version": "3.1",
+ "checkedUTC": "2026-12-10T04:41:50.992360+00:00",
+ "iOS": {
+  "build": 126,
+  "sourceCommit": "71745a091848ccba94e5d7d8a68530e7e440133a",
+  "buildID": "9cb87174-d7d0-43ed-863f-72f3f7b95960",
+  "upload": "Accepted",
+  "processing": "Valid",
+  "review": "Waiting for Review",
+  "package": {
+   "bytes": 74933979,
+   "sha256": "2bf6457ac029889920426b47c8201fefd9ef45bb357d77a78447a3be39e16fa7",
+   "allChecksPassed": true
+  },
+  "release": "Automatic after approval",
+  "versionID": "10903ffc-433d-47f2-9356-b895ed5420b0",
+  "reviewSubmissionID": "3f903b2a-6085-4cb8-9e1a-ecfbfe74b36b",
+  "submittedUTC": "2026-12-10T04:15:12.260909+00:00",
+  "whatsNew": "Finish a level to compare your journey with the Golden Path and count the lemmings you saved. Level lists show the levels you played and finished. The support page explains both supporter rewards. On Duo, the Classic controls draw 1-bit rock, and translated actions fit short screens.",
+  "previousVersion": "3.0.1 stays on sale until 3.1 is approved."
+ },
+ "tvOS": {
+  "build": 126,
+  "sourceCommit": "71745a091848ccba94e5d7d8a68530e7e440133a",
+  "buildID": "16480824-b04f-487f-b124-e66e91dab7c8",
+  "upload": "Accepted",
+  "processing": "Valid",
+  "review": "Waiting for Review",
+  "package": {
+   "bytes": 66046958,
+   "sha256": "23ff46601c431930e535e9aea734046b159d58c47f3e648be1110368df88732f",
+   "allChecksPassed": true
+  },
+  "release": "Manual release",
+  "versionID": "a23addf7-95a6-42c0-a9ca-3a5c24b14f9c",
+  "reviewSubmissionID": "0f9e8d9e-bfbb-424f-8cb4-cbe8d5bcc9f3",
+  "submittedUTC": "2026-12-10T04:19:54.215894+00:00",
+  "whatsNew": "Finish a level to compare your journey with the Golden Path and count the lemmings you saved. Level lists show the levels you played and finished. The support page explains both supporter rewards. You can restore your supporter purchases on Apple TV.",
+  "previousVersion": "3.0.2 stays on sale until 3.1 is approved."
+ },
+ "macOS": {
+  "build": 126,
+  "sourceCommit": "71745a091848ccba94e5d7d8a68530e7e440133a",
+  "buildID": "d41d44b6-98f5-43e9-ba1f-46a905de0b91",
+  "upload": "Accepted",
+  "processing": "Valid",
+  "review": "Waiting for Review",
+  "package": {
+   "bytes": 61152362,
+   "sha256": "ec638345a73e668686dab5e50d2931839be3fd48f41959076babbec2c378ce47",
+   "allChecksPassed": true
+  },
+  "release": "Automatic after approval",
+  "versionID": "ce8b39f1-caa5-4d02-9776-dc7bb34c83d0",
+  "reviewSubmissionID": "f53141bd-c418-4308-85ef-aa2a302ba07c",
+  "submittedUTC": "2026-12-10T04:41:50.992360+00:00",
+  "whatsNew": null,
+  "previousVersion": "Cancelled the 2.9 review (waiting since 18 November) with owner approval and renamed that version to 3.1.",
+  "whatsNewNote": "Apple accepts What's New only after a Mac version has been released."
+ },
+ "checks": {
+  "engineFingerprint": "f0279b701e0a3a43143203ea9b5f5322eb95fa43855c268f0cb50908a6b8394c",
+  "skipped": "Test suites and test-running release audits were skipped under ReleaseSchedule.md: no engine changes since 3.0.1.",
+  "kept": [
+   "publication guard",
+   "localisation release gate",
+   "version history",
+   "resource and Lix pin verification",
+   "Store signing and export verification"
+  ]
+ }
+}
