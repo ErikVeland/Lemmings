@@ -1071,6 +1071,7 @@
 "Gold" = "Goldmedaille";
 "Gold ending" = "Gold-Schluss";
 "Golden Path" = "Goldige Wäg";
+"Golden Path results" = "Resultat uf em Goldige Wäg";
 "Good Luck!" = "Vill Glück!";
 "Graphics" = "Grafik";
 "Grenade" = "Granate";
@@ -1479,7 +1480,6 @@
 "Leaderboards. This Mac. {0}. {1}" = "Rangliste. Dä Mac. {0}. {1}";
 "Leaderboards. World. {0}. {1}. {2}" = "Ranglischtene. Wält. {0}. {1}. {2}";
 "Leaders: {0}  {1}" = "A de Spitze: {0}  {1}";
-"Learn NeoLemmix with 120 puzzles that you can play offline." = "Lern NeoLemmix mit 120 Rätsel, wo du offline spiele chasch.";
 "Learned to cook for someone." = "Hät für öpper choche glernt.";
 "Learning" = "Lerne";
 "Least skills" = "Am wenigschte Fähigkeite";
@@ -1537,6 +1537,7 @@
 "Level hints…" = "Hiwiis zur Spilstufe …";
 "Level leaderboard, {0}." = "Spilstufe-Ranglischte, {0}.";
 "Level leaderboard: {0}" = "Level-Ranglischte: {0}";
+"Level lists show the levels you played and finished. Engine checks stay separate." = "D Levellischte zeiged, weli Levels du gspilt und gschafft hesch. D Engine-Prüefige blibed separat.";
 "Level locked" = "Spilstufe gschperrt";
 "Level locked. Complete the preceding level or change the Classic unlock setting." = "Spilstufe gschperrt. Schaff die vorigi Spilstufe oder änder d Freischalt-Iischtellig fürs klassisch Spil.";
 "Level map" = "Charte vo de Spilstufe";
@@ -2285,7 +2286,6 @@
 "Records were not saved. Check free space and folder access." = "D Rekord sind nöd gspeicheret worde. Prüef de freii Speicher und de Zuegriff uf de Ordner.";
 "Records were not saved. Retry the save before continuing." = "D Rekord sind nöd gspeicheret worde. Probier s nomal, bevor du wiitermachsch.";
 "Records…" = "Rekord …";
-"Recover your saved progress during setup after reinstalling." = "Hol din gspicherete Spielfortsritt bim Iirichte nach em Neuinstalliere zrugg.";
 "Recovery" = "Widerherschtellig";
 "Red night vision" = "Roti Nachtsiicht";
 "Redbook CD Studio Soundtrack" = "Studio-Soundtrack uf Redbook-CD";
@@ -2368,6 +2368,7 @@
 "Restore previous counts" = "Vorigi Aazahle widerhärestelle";
 "Restore purchases" = "Chäuf wiederherstelle";
 "Restore the default gameplay actions for every controller button." = "Stell d Standard-Spilaktione für alli Controller-Taschte wider här.";
+"Results compare your journey with the Golden Path and count the lemmings you saved." = "D Resultat vergliiched dini Reis mit em Goldige Wäg und zelled di gretteti Lemming.";
 "Resume" = "Wiiterspile";
 "Resume  {0}/{1}" = "Wiitermache  {0}/{1}";
 "Resume Hot Seat run" = "Hot-Seat-Rundi wiitermache";
@@ -2796,6 +2797,7 @@
 "Support purchases are available on iPhone and iPad." = "Understützigschäuf gits uf em iPhone und em iPad.";
 "Support purchases are unavailable in the App Store." = "Understützigschäuf sind im App Store nöd verfüegbar.";
 "Supporter mug" = "Understützer-Tasse";
+"Supporter rewards" = "Belohnige für Understützer";
 "Surfer" = "Wällerüter";
 "Swap sticks" = "Stüürchnüppel vertuusche";
 "Swimmer" = "Schwümmer";
@@ -2861,8 +2863,6 @@
 "Temporary boost; release to restore speed" = "Churzi Beschlüünigung; loslah für s alte Tempo";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Zäh verschiedeni Spilstufe mit drüü Sterne, ohni Zruggspuule, Rückgängig mache oder Bonusfähigkait.";
 "Terms of Use" = "Nutzigsbedingige";
-"Terrain and artwork" = "Geländ und Grafik";
-"Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt." = "D Schnitte im Geländ bliibed i allne Grafikmodi suuber. Du chasch d Farbtüüfi i Classic ändere und im gliiche Versuech wiiterspile.";
 "Terrain graphic '{0}:{1}' is ambiguous." = "D Geländegrafik «{0}:{1}» isch nöd eindeutig.";
 "Terrain graphic '{0}:{1}' is missing." = "D Geländegrafik «{0}:{1}» fählt.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "D Geländegruppe «{0}» darf WIDTH oder HEIGHT nöd bruuche.";
@@ -2979,7 +2979,6 @@
 "The file is not a ZIP archive." = "D Datei isch kei ZIP-Archiv.";
 "The food remains unchanged." = "S Ässe bliibt gliich.";
 "The game produced an invalid image." = "S Spil hät es ungültigs Bild erstellt.";
-"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "D Spilleischte passt sich dim Bildschirm aa. Im Klassik-Modus mit farbiger Macintosh-Grafik gsehsch d Originalsymbol für d Fähigkeite.";
 "The graphic cannot be read." = "D Grafik laht sich nöd lääse.";
 "The graphic data is not PNG." = "D Grafikdate sind kei PNG.";
 "The graphic exceeds the {0}-byte file limit." = "D Grafikdatei isch grösser als {0} Byte.";
@@ -3104,6 +3103,7 @@
 "The steel mask needs {0} bytes; found {1}." = "D Stahlmaske bruucht {0} Byte; gfunde: {1}.";
 "The style reference contains an unsafe path component." = "De Schtilverwiis hät en unsichere Pfadteil.";
 "The style resolution contains duplicate assets for '{0}:{1}'." = "I de Schtiluuflösig hät s doppleti Date für «{0}:{1}».";
+"The support page explains both supporter rewards. Apple TV can restore your purchases." = "D Supportsiite erchlärt beidi Belohnige für Understützer. Apple TV cha dini Chäuf wiederherstelle.";
 "The synthetic Lemmings 3 level must include an eligible tool holder." = "Di künstlichi Spilstufe vo Lemmings 3 brucht en geeignete Wärchzüügträger.";
 "The terrain data for this skill is unavailable." = "D Geländedate für die Fähigkeit sind nöd verfüegbar.";
 "The time limit cannot be negative." = "S Ziitlimit dörf nöd negativ sii.";
@@ -3527,6 +3527,7 @@
 "Your first rescue starts the story." = "Dini erscht Rettig startet d Gschicht.";
 "Your game" = "Dis Spil";
 "Your initials, scores and replays can appear on public leaderboards." = "Dini Initialie, Resultat und Widerholige chönd uf öffentliche Ranglischtene erschine.";
+"Your level progress" = "Din Levelfortschritt";
 "Your playlists" = "Dini Spillischte";
 "Your profile" = "Dis Profil";
 "Your rank: #{0} of {1} - {2}" = "Din Rang: Nr. {0} vo {1} - {2}";

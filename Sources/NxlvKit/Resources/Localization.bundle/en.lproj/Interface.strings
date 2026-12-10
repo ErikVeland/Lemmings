@@ -1824,7 +1824,7 @@
 /* Sources/LemmingsAppCore/Records/CloudLibraryArchive.swift:204 */
 "Cloud player edits conflict." = "Cloud player edits conflict.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:51; Sources/LemmingsGameArt/CloudSyncArt.swift:10; Sources/LemmingsGameArt/CloudSyncArt.swift:30; Sources/LemmingsGameArt/GameReleaseCopy.swift:16; Sources/LemmingsGameArt/MobileCareerArt.swift:19; Sources/LemmingsGameArt/MobileCareerArt.swift:207; Sources/LemmingsGameArt/MobileSettingsArt.swift:131; Sources/LemmingsLocal/main.swift:10614 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:51; Sources/LemmingsGameArt/CloudSyncArt.swift:10; Sources/LemmingsGameArt/CloudSyncArt.swift:30; Sources/LemmingsGameArt/MobileCareerArt.swift:19; Sources/LemmingsGameArt/MobileCareerArt.swift:207; Sources/LemmingsGameArt/MobileSettingsArt.swift:131; Sources/LemmingsLocal/main.swift:10614 */
 "Cloud saves" = "Cloud saves";
 
 /* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:57 */
@@ -3114,7 +3114,7 @@
 /* Sources/LemmingsAppCore/Import/GameAssetPack.swift:70 */
 "Game assets failed verification. Download them again." = "Game assets failed verification. Download them again.";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:10; Sources/LemmingsMobileUI/MobileTVGameControls.swift:89 */
+/* Sources/LemmingsMobileUI/MobileTVGameControls.swift:89 */
 "Game controls" = "Game controls";
 
 /* Sources/LemmingsTVUI/TVLibraryViewController.swift:171 */
@@ -3212,6 +3212,9 @@
 
 /* Sources/LemmingsGameArt/MobileResultProgress.swift:36 */
 "Golden Path" = "Golden Path";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:7 */
+"Golden Path results" = "Golden Path results";
 
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/TOUGH.IFF:1 */
 "Good Luck!" = "Good Luck!";
@@ -4437,9 +4440,6 @@
 /* Sources/LemmingsAppCore/Records/HostedRankings.swift:82 */
 "Leaders: {0}  {1}" = "Leaders: {0}  {1}";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:15 */
-"Learn NeoLemmix with 120 puzzles that you can play offline." = "Learn NeoLemmix with 120 puzzles that you can play offline.";
-
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:35 */
 "Learned to cook for someone." = "Learned to cook for someone.";
 
@@ -4610,6 +4610,9 @@
 
 /* Sources/LemmingsGameArt/MobileCareerArt.swift:101 */
 "Level leaderboard: {0}" = "Level leaderboard: {0}";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:10 */
+"Level lists show the levels you played and finished. Engine checks stay separate." = "Level lists show the levels you played and finished. Engine checks stay separate.";
 
 /* Sources/LemmingsLocal/main.swift:2225 */
 "Level locked" = "Level locked";
@@ -6231,7 +6234,7 @@
 /* Sources/LemmingsLocal/main.swift:1251 */
 "Play Insights…" = "Play Insights…";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:15; Sources/LemmingsLocal/main.swift:7691; Sources/LemmingsMobileUI/MobileLibraryHome.swift:56 */
+/* Sources/LemmingsLocal/main.swift:7691; Sources/LemmingsMobileUI/MobileLibraryHome.swift:56 */
 "Play Introduction" = "Play Introduction";
 
 /* Sources/LemmingsLocal/main.swift:1225 */
@@ -6855,9 +6858,6 @@
 /* Sources/LemmingsLocal/main.swift:1245 */
 "Records…" = "Records…";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:16 */
-"Recover your saved progress during setup after reinstalling." = "Recover your saved progress during setup after reinstalling.";
-
 /* Sources/LemmingsLocal/SettingsWindow.swift:760 */
 "Recovery" = "Recovery";
 
@@ -7103,6 +7103,9 @@
 
 /* Sources/LemmingsLocal/SettingsWindow.swift:251 */
 "Restore the default gameplay actions for every controller button." = "Restore the default gameplay actions for every controller button.";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:7 */
+"Results compare your journey with the Golden Path and count the lemmings you saved." = "Results compare your journey with the Golden Path and count the lemmings you saved.";
 
 /* Sources/LemmingsGameArt/MobileHUDRenderer.swift:177; Sources/LemmingsLocal/ArcadeWindow.swift:166; Sources/LemmingsLocal/ControllerMenuNavigator.swift:24; Sources/LemmingsLocal/DialogKeyboardNavigation.swift:118; Sources/LemmingsLocal/GamePauseMenu.swift:69; Sources/LemmingsLocal/GameScreen.swift:245; Sources/LemmingsLocal/GameplayKeyboard.swift:820; Sources/LemmingsLocal/LearningJourneyMenu.swift:22; Sources/LemmingsLocal/LearningJourneyMenu.swift:45; Sources/LemmingsLocal/Lemmings3PlayWindow.swift:2279; Sources/LemmingsLocal/PanelView.swift:221; Sources/LemmingsLocal/main.swift:4186; Sources/LemmingsLocal/main.swift:4532; Sources/LemmingsLocal/main.swift:4899; Sources/LemmingsMobileCore/MobileLearning.swift:155; Sources/LemmingsMobileUI/MobileGameViewController.swift:366; Sources/LemmingsMobileUI/MobileLibraryHome.swift:29; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2464; Sources/LemmingsTVUI/TVLibraryViewController.swift:194; Sources/LemmingsTVUI/TVLibraryViewController.swift:199 */
 "Resume" = "Resume";
@@ -8388,6 +8391,9 @@
 /* Sources/LemmingsGameArt/GameSupport.swift:18 */
 "Supporter mug" = "Supporter mug";
 
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:15 */
+"Supporter rewards" = "Supporter rewards";
+
 /* Sources/NxlvKit/SkillVocabulary.swift:68; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
 "Surfer" = "Surfer";
 
@@ -8582,12 +8588,6 @@
 
 /* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:70 */
 "Terms of Use" = "Terms of Use";
-
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:7 */
-"Terrain and artwork" = "Terrain and artwork";
-
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:7 */
-"Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt." = "Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt.";
 
 /* Sources/NxlvKit/NxlvStyleResolver.swift:1535 */
 "Terrain graphic '{0}:{1}' is ambiguous." = "Terrain graphic '{0}:{1}' is ambiguous.";
@@ -8936,9 +8936,6 @@
 
 /* Sources/LemmingsMobileCore/MobileGameSession.swift:205 */
 "The game produced an invalid image." = "The game produced an invalid image.";
-
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:10 */
-"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork.";
 
 /* Sources/NxlvKit/NxlvRenderer.swift:2018 */
 "The graphic cannot be read." = "The graphic cannot be read.";
@@ -9311,6 +9308,9 @@
 
 /* Sources/NxlvKit/NxlvRenderer.swift:787 */
 "The style resolution contains duplicate assets for '{0}:{1}'." = "The style resolution contains duplicate assets for '{0}:{1}'.";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:15 */
+"The support page explains both supporter rewards. Apple TV can restore your purchases." = "The support page explains both supporter rewards. Apple TV can restore your purchases.";
 
 /* Sources/LemmingsMobileUI/MobileApplication.swift:137 */
 "The synthetic Lemmings 3 level must include an eligible tool holder." = "The synthetic Lemmings 3 level must include an eligible tool holder.";
@@ -10580,6 +10580,9 @@
 
 /* Sources/LemmingsGameArt/MobileInformationArt.swift:46; Sources/LemmingsLocal/TelemetryDashboard.swift:30 */
 "Your initials, scores and replays can appear on public leaderboards." = "Your initials, scores and replays can appear on public leaderboards.";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:10 */
+"Your level progress" = "Your level progress";
 
 /* Sources/LemmingsMobileUI/MobileLibraryCollections.swift:62 */
 "Your playlists" = "Your playlists";

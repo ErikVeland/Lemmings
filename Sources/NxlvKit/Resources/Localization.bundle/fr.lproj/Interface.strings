@@ -1071,6 +1071,7 @@
 "Gold" = "Or";
 "Gold ending" = "Fin en or";
 "Golden Path" = "Voie dorée";
+"Golden Path results" = "Résultats de la Voie dorée";
 "Good Luck!" = "Bonne chance !";
 "Graphics" = "Graphismes";
 "Grenade" = "Grenade";
@@ -1479,7 +1480,6 @@
 "Leaderboards. This Mac. {0}. {1}" = "Classements. Ce Mac. {0}. {1}";
 "Leaderboards. World. {0}. {1}. {2}" = "Classements. Monde. {0}. {1}. {2}";
 "Leaders: {0}  {1}" = "En tête : {0}  {1}";
-"Learn NeoLemmix with 120 puzzles that you can play offline." = "Apprenez à jouer à NeoLemmix avec 120 casse-têtes jouables hors ligne.";
 "Learned to cook for someone." = "A appris à cuisiner pour quelqu’un.";
 "Learning" = "Apprentissage";
 "Least skills" = "Le moins de compétences";
@@ -1537,6 +1537,7 @@
 "Level hints…" = "Indices du niveau…";
 "Level leaderboard, {0}." = "Classement du niveau, {0}.";
 "Level leaderboard: {0}" = "Classement du niveau : {0}";
+"Level lists show the levels you played and finished. Engine checks stay separate." = "Les listes de niveaux montrent les niveaux que tu as joués et terminés. Les vérifications du moteur restent à part.";
 "Level locked" = "Niveau verrouillé";
 "Level locked. Complete the preceding level or change the Classic unlock setting." = "Niveau verrouillé. Termine le niveau précédent ou modifie le réglage de déverrouillage des niveaux classiques.";
 "Level map" = "Carte du niveau";
@@ -2285,7 +2286,6 @@
 "Records were not saved. Check free space and folder access." = "Les records n’ont pas été enregistrés. Vérifiez l’espace disponible et l’accès au dossier.";
 "Records were not saved. Retry the save before continuing." = "Les records n’ont pas été enregistrés. Réessaie de les enregistrer avant de continuer.";
 "Records…" = "Records…";
-"Recover your saved progress during setup after reinstalling." = "Récupérez votre progression enregistrée pendant la configuration après une réinstallation.";
 "Recovery" = "Récupération";
 "Red night vision" = "Vision nocturne rouge";
 "Redbook CD Studio Soundtrack" = "Bande-son studio Redbook CD";
@@ -2368,6 +2368,7 @@
 "Restore previous counts" = "Restaurer les compteurs précédents";
 "Restore purchases" = "Restaurer les achats";
 "Restore the default gameplay actions for every controller button." = "Restaure les actions de jeu par défaut pour chaque bouton de la manette.";
+"Results compare your journey with the Golden Path and count the lemmings you saved." = "Les résultats comparent ton parcours à la Voie dorée et comptent les lemmings que tu as sauvés.";
 "Resume" = "Reprendre";
 "Resume  {0}/{1}" = "Reprendre  {0}/{1}";
 "Resume Hot Seat run" = "Reprendre la partie Hot Seat";
@@ -2796,6 +2797,7 @@
 "Support purchases are available on iPhone and iPad." = "Les achats de soutien sont disponibles sur iPhone et iPad.";
 "Support purchases are unavailable in the App Store." = "Les achats de soutien sont indisponibles dans l’App Store.";
 "Supporter mug" = "Tasse de soutien";
+"Supporter rewards" = "Récompenses de soutien";
 "Surfer" = "Surfeur";
 "Swap sticks" = "Inverser les sticks";
 "Swimmer" = "Nageur";
@@ -2861,8 +2863,6 @@
 "Temporary boost; release to restore speed" = "Accélération temporaire ; relâcher pour rétablir la vitesse";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Dix niveaux différents à trois étoiles, sans retour en arrière, annulation ni compétence bonus.";
 "Terms of Use" = "Conditions d’utilisation";
-"Terrain and artwork" = "Terrain et graphismes";
-"Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt." = "Les découpes du terrain restent nettes dans tous les modes graphiques. Tu peux modifier la profondeur des couleurs dans Classic et poursuivre la même tentative.";
 "Terrain graphic '{0}:{1}' is ambiguous." = "Le graphisme de terrain '{0}:{1}' est ambigu.";
 "Terrain graphic '{0}:{1}' is missing." = "Le graphisme de terrain '{0}:{1}' est introuvable.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "Le groupe de terrain '{0}' ne peut pas utiliser WIDTH ni HEIGHT.";
@@ -2979,7 +2979,6 @@
 "The file is not a ZIP archive." = "Le fichier n’est pas une archive ZIP.";
 "The food remains unchanged." = "Le repas n’a pas changé.";
 "The game produced an invalid image." = "Le jeu a produit une image invalide.";
-"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "Le panneau de jeu s’adapte à votre écran. Le mode classique affiche les icônes de compétences d’origine avec les graphismes Macintosh en couleur.";
 "The graphic cannot be read." = "Impossible de lire le graphisme.";
 "The graphic data is not PNG." = "Les données graphiques ne sont pas au format PNG.";
 "The graphic exceeds the {0}-byte file limit." = "Le graphisme dépasse la limite de fichier de {0} octets.";
@@ -3104,6 +3103,7 @@
 "The steel mask needs {0} bytes; found {1}." = "Le masque d’acier nécessite {0} octets ; {1} trouvés.";
 "The style reference contains an unsafe path component." = "La référence de style contient un élément de chemin non sûr.";
 "The style resolution contains duplicate assets for '{0}:{1}'." = "La résolution du style trouve des éléments en double pour '{0}:{1}'.";
+"The support page explains both supporter rewards. Apple TV can restore your purchases." = "La page de soutien explique les deux récompenses de soutien. L’Apple TV peut restaurer tes achats.";
 "The synthetic Lemmings 3 level must include an eligible tool holder." = "Le niveau Lemmings 3 de synthèse doit inclure un porteur d’outil apte.";
 "The terrain data for this skill is unavailable." = "Les données du terrain pour cette compétence sont indisponibles.";
 "The time limit cannot be negative." = "La limite de temps ne peut pas être négative.";
@@ -3527,6 +3527,7 @@
 "Your first rescue starts the story." = "Votre premier sauvetage lance l’histoire.";
 "Your game" = "Ta partie";
 "Your initials, scores and replays can appear on public leaderboards." = "Tes initiales, tes scores et tes rediffusions peuvent apparaître dans les classements publics.";
+"Your level progress" = "Ta progression dans les niveaux";
 "Your playlists" = "Tes listes de jeu";
 "Your profile" = "Ton profil";
 "Your rank: #{0} of {1} - {2}" = "Ton rang : #{0} sur {1} - {2}";

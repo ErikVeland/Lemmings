@@ -4031,7 +4031,6 @@
       "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:51",
       "Sources/LemmingsGameArt/CloudSyncArt.swift:10",
       "Sources/LemmingsGameArt/CloudSyncArt.swift:30",
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:16",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:19",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:207",
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:131",
@@ -6843,7 +6842,6 @@
   "Game controls": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:10",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:89"
     ]
   },
@@ -7068,6 +7066,12 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileResultProgress.swift:36"
+    ]
+  },
+  "Golden Path results": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:7"
     ]
   },
   "Good Luck!": {
@@ -9636,12 +9640,6 @@
       "Sources/LemmingsAppCore/Records/HostedRankings.swift:82"
     ]
   },
-  "Learn NeoLemmix with 120 puzzles that you can play offline.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:15"
-    ]
-  },
   "Learned to cook for someone.": {
     "kind": "text",
     "references": [
@@ -10037,6 +10035,12 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileCareerArt.swift:101"
+    ]
+  },
+  "Level lists show the levels you played and finished. Engine checks stay separate.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:10"
     ]
   },
   "Level locked": {
@@ -13651,7 +13655,6 @@
   "Play Introduction": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:15",
       "Sources/LemmingsLocal/main.swift:7691",
       "Sources/LemmingsMobileUI/MobileLibraryHome.swift:56"
     ]
@@ -15022,12 +15025,6 @@
       "Sources/LemmingsLocal/main.swift:1245"
     ]
   },
-  "Recover your saved progress during setup after reinstalling.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:16"
-    ]
-  },
   "Recovery": {
     "kind": "text",
     "references": [
@@ -15561,6 +15558,12 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/SettingsWindow.swift:251"
+    ]
+  },
+  "Results compare your journey with the Golden Path and count the lemmings you saved.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:7"
     ]
   },
   "Resume": {
@@ -18413,6 +18416,12 @@
       "Sources/LemmingsGameArt/GameSupport.swift:18"
     ]
   },
+  "Supporter rewards": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:15"
+    ]
+  },
   "Surfer": {
     "kind": "text",
     "references": [
@@ -18826,18 +18835,6 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:70"
-    ]
-  },
-  "Terrain and artwork": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:7"
-    ]
-  },
-  "Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:7"
     ]
   },
   "Terrain graphic '{0}:{1}' is ambiguous.": {
@@ -19547,12 +19544,6 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsMobileCore/MobileGameSession.swift:205"
-    ]
-  },
-  "The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:10"
     ]
   },
   "The graphic cannot be read.": {
@@ -20313,6 +20304,12 @@
     "kind": "text",
     "references": [
       "Sources/NxlvKit/NxlvRenderer.swift:787"
+    ]
+  },
+  "The support page explains both supporter rewards. Apple TV can restore your purchases.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:15"
     ]
   },
   "The synthetic Lemmings 3 level must include an eligible tool holder.": {
@@ -22961,6 +22958,12 @@
     "references": [
       "Sources/LemmingsGameArt/MobileInformationArt.swift:46",
       "Sources/LemmingsLocal/TelemetryDashboard.swift:30"
+    ]
+  },
+  "Your level progress": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:10"
     ]
   },
   "Your playlists": {

@@ -1071,6 +1071,7 @@
 "Gold" = "Goud";
 "Gold ending" = "Gouden einde";
 "Golden Path" = "Gouden pad";
+"Golden Path results" = "Resultaten van het Gouden pad";
 "Good Luck!" = "Veel succes!";
 "Graphics" = "Afbeeldingen";
 "Grenade" = "Granaat";
@@ -1479,7 +1480,6 @@
 "Leaderboards. This Mac. {0}. {1}" = "Ranglijsten. Deze Mac. {0}. {1}";
 "Leaderboards. World. {0}. {1}. {2}" = "Ranglijsten. Wereld. {0}. {1}. {2}";
 "Leaders: {0}  {1}" = "Koplopers: {0}  {1}";
-"Learn NeoLemmix with 120 puzzles that you can play offline." = "Leer NeoLemmix met 120 puzzels die je offline kunt spelen.";
 "Learned to cook for someone." = "Heeft voor iemand leren koken.";
 "Learning" = "Leren";
 "Least skills" = "Minste vaardigheden";
@@ -1537,6 +1537,7 @@
 "Level hints…" = "Niveauhints…";
 "Level leaderboard, {0}." = "Ranglijst van het level, {0}.";
 "Level leaderboard: {0}" = "Ranglijst van het level: {0}";
+"Level lists show the levels you played and finished. Engine checks stay separate." = "Levellijsten tonen de levels die je hebt gespeeld en voltooid. Enginecontroles blijven apart.";
 "Level locked" = "Level vergrendeld";
 "Level locked. Complete the preceding level or change the Classic unlock setting." = "Level vergrendeld. Voltooi het vorige level of wijzig de instelling voor het ontgrendelen van Classic-levels.";
 "Level map" = "Levelkaart";
@@ -2285,7 +2286,6 @@
 "Records were not saved. Check free space and folder access." = "Records zijn niet opgeslagen. Controleer de vrije ruimte en maptoegang.";
 "Records were not saved. Retry the save before continuing." = "Records zijn niet opgeslagen. Probeer opnieuw op te slaan voordat je doorgaat.";
 "Records…" = "Records…";
-"Recover your saved progress during setup after reinstalling." = "Herstel je opgeslagen voortgang tijdens het instellen na herinstallatie.";
 "Recovery" = "Herstel";
 "Red night vision" = "Rood nachtzicht";
 "Redbook CD Studio Soundtrack" = "Studiomuziek op Redbook-cd";
@@ -2368,6 +2368,7 @@
 "Restore previous counts" = "Vorige tellingen herstellen";
 "Restore purchases" = "Aankopen herstellen";
 "Restore the default gameplay actions for every controller button." = "Herstel de standaard spelacties voor elke controllerknop.";
+"Results compare your journey with the Golden Path and count the lemmings you saved." = "De resultaten vergelijken je reis met het Gouden pad en tellen de lemmings die je hebt gered.";
 "Resume" = "Hervatten";
 "Resume  {0}/{1}" = "Hervatten  {0}/{1}";
 "Resume Hot Seat run" = "Hot Seat-poging hervatten";
@@ -2796,6 +2797,7 @@
 "Support purchases are available on iPhone and iPad." = "Steunaankopen zijn beschikbaar op iPhone en iPad.";
 "Support purchases are unavailable in the App Store." = "Steunaankopen zijn niet beschikbaar in de App Store.";
 "Supporter mug" = "Steunmok";
+"Supporter rewards" = "Beloningen voor supporters";
 "Surfer" = "Surfer";
 "Swap sticks" = "Sticks wisselen";
 "Swimmer" = "Zwemmer";
@@ -2861,8 +2863,6 @@
 "Temporary boost; release to restore speed" = "Tijdelijke boost; laat los om de snelheid te herstellen";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Tien verschillende levels met drie sterren, zonder terugspoelen, ongedaan maken of bonusvaardigheid.";
 "Terms of Use" = "Gebruiksvoorwaarden";
-"Terrain and artwork" = "Terrein en graphics";
-"Terrain cuts stay clear across artwork modes. Change Classic colour depth and keep playing the same attempt." = "Sneden in het terrein blijven netjes in alle grafische modi. Je kunt de kleurdiepte in Classic wijzigen en dezelfde poging voortzetten.";
 "Terrain graphic '{0}:{1}' is ambiguous." = "Terreinafbeelding '{0}:{1}' is niet eenduidig.";
 "Terrain graphic '{0}:{1}' is missing." = "Terreinafbeelding '{0}:{1}' ontbreekt.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "Terreingroep '{0}' mag WIDTH of HEIGHT niet gebruiken.";
@@ -2979,7 +2979,6 @@
 "The file is not a ZIP archive." = "Het bestand is geen ZIP-archief.";
 "The food remains unchanged." = "Het eten is niet veranderd.";
 "The game produced an invalid image." = "Het spel heeft een ongeldige afbeelding gemaakt.";
-"The gameplay panel adapts to your screen. Classic uses the original skill icons with colour Macintosh artwork." = "Het spelpaneel past zich aan je scherm aan. Klassiek toont de oorspronkelijke vaardigheidspictogrammen met Macintosh-kleurenbeelden.";
 "The graphic cannot be read." = "De afbeelding kan niet worden gelezen.";
 "The graphic data is not PNG." = "De afbeeldingsgegevens zijn geen PNG.";
 "The graphic exceeds the {0}-byte file limit." = "De afbeelding overschrijdt de bestandslimiet van {0} bytes.";
@@ -3104,6 +3103,7 @@
 "The steel mask needs {0} bytes; found {1}." = "Het staalmasker vereist {0} bytes; er zijn er {1}.";
 "The style reference contains an unsafe path component." = "De stijlverwijzing bevat een onveilig padonderdeel.";
 "The style resolution contains duplicate assets for '{0}:{1}'." = "De stijlresolutie bevat dubbele bestanden voor '{0}:{1}'.";
+"The support page explains both supporter rewards. Apple TV can restore your purchases." = "De supportpagina legt beide beloningen voor supporters uit. Apple TV kan je aankopen herstellen.";
 "The synthetic Lemmings 3 level must include an eligible tool holder." = "Het synthetische Lemmings 3-level moet een geschikte gereedschapsdrager bevatten.";
 "The terrain data for this skill is unavailable." = "De terreingegevens voor deze vaardigheid zijn niet beschikbaar.";
 "The time limit cannot be negative." = "De tijdslimiet mag niet negatief zijn.";
@@ -3527,6 +3527,7 @@
 "Your first rescue starts the story." = "Je eerste redding begint het verhaal.";
 "Your game" = "Jouw spel";
 "Your initials, scores and replays can appear on public leaderboards." = "Je initialen, scores en herhalingen kunnen in openbare ranglijsten verschijnen.";
+"Your level progress" = "Jouw voortgang per level";
 "Your playlists" = "Je speellijsten";
 "Your profile" = "Jouw profiel";
 "Your rank: #{0} of {1} - {2}" = "Je rang: #{0} van {1} - {2}";
