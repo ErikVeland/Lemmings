@@ -1,5 +1,8 @@
 # Apple TV experience
 
+See the [Apple TV couch experience implementation plan](AppleTVCouchExperiencePlan.md)
+for the planned remote-first controls, onboarding, Hot Seat and Top Shelf work.
+
 The native tvOS app now opens the same frontend as iOS. The TV entry point calls
 `LemmingsMobileApplication`; the shared library and game controllers provide the
 features. TV adapts focus, remote/controller input and file transfer. It does not

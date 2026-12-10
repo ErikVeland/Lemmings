@@ -26,7 +26,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     enum Route: Equatable {
         case home, play, support, family(MobileFamily), fanGroup([String]), levelCatalogue, levels, settings, settingsGroup(MobileSettingsGroup), language, controllerMappings, playInsights, soundtrack, data
         case firstPlayer, whatsNew, effectsWelcome, telemetryConsent, insightsToken, insightsClear, familiarNames
-        case about, aboutForums, developerTip
+        case about, developerTip
+        #if os(iOS)
+        case aboutForums
+        #endif
         case levelDetails
         case journey, progression, techniques, rankings, weeklyRescue
         case collections, creatorSpotlights, shortGames, l2Practice, playlists, playlist(UUID), addToPlaylist, players, cloudSaves, shuffleAll, hotSeat, hotSeats, progress, profileStatistics, progressPlayer(String), progressLevel(String, String?), records, achievements, recordLevel(String), recordHint(String)
@@ -335,7 +338,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         super.viewDidLoad()
         if MobileResourceAccess.isStore {
             supportPurchases.onChange = { [weak self] in
-                guard let self, self.route == .home || self.route == .support else { return }
+                guard let self, self.route == .home || self.route == .support || self.route == .about else { return }
                 self.rebuild()
             }
             supportPurchases.entitlements.start()
@@ -828,7 +831,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         globalNavigation.isHidden = game != nil || route == .home || inFirstPlayerSetup || deskClockShown || confirmingGameAssetLicence
         browser.showsBack = globalNavigation.isHidden
         switch route {
-        case .about, .aboutForums, .developerTip: globalNavigation.secondaryTitle = nil
+        case .about, .developerTip: globalNavigation.secondaryTitle = nil
+        #if os(iOS)
+        case .aboutForums: globalNavigation.secondaryTitle = nil
+        #endif
         case .support where developerTip != nil: globalNavigation.secondaryTitle = nil
         case .settings, .settingsGroup, .language, .controllerMappings, .soundtrack:
             globalNavigation.secondaryTitle = nil
@@ -1087,7 +1093,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 scrollView.setContentOffset(CGPoint(x: keptOffset.x, y: min(keptOffset.y, maximum)), animated: false)
             }
         }
-        canvas.fitsSupportPage = (route == .support && developerTip == nil) || route == .aboutForums
+        #if os(iOS)
+        canvas.fitsSupportPage = (route == .support && !MobileResourceAccess.isStore) || route == .aboutForums
+        #endif
         canvas.sessionName = isDeveloperTipRoute ? nil : hotSeat.map { $0.players.map(playerName).joined(separator: " v ") }
         canvas.playerRole = .next
         // Game Data downloads, restores and imports belong to the whole app, not to a player.
@@ -1123,15 +1131,17 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 families: gameFamilyActions(), collectionsAvailable: catalogue != nil, subtitle: subtitle)
             canvas.preview = nil
         case .support:
-            if MobileResourceAccess.isStore && previousRoute != .about {
-                canvas.page = supportPurchases.page
-                canvas.preview = supportPurchases.isSubscriber ? SupportPostcard().image() : nil
+            #if os(iOS)
+            if !MobileResourceAccess.isStore {
+                let support = MobileSupportPage(tipPage: developerTip?.page, returningToAbout: previousRoute == .about)
+                canvas.page = support.page
+                canvas.preview = support.preview
                 canvas.previewSource = nil
                 break
             }
-            let support = MobileSupportPage(tipPage: developerTip?.page, returningToAbout: previousRoute == .about)
-            canvas.page = support.page
-            canvas.preview = support.preview
+            #endif
+            canvas.page = supportPurchases.page
+            canvas.preview = supportPurchases.isSubscriber ? SupportPostcard().image() : nil
             canvas.previewSource = nil
         case .developerTip:
             canvas.page = developerTip?.page ?? DeveloperTipArt.page(state: .unavailable, product: nil, canPurchase: false)
@@ -1234,9 +1244,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = insightsClearPage(); canvas.preview = nil
         case .about:
             canvas.page = aboutPage(); canvas.preview = nil
+        #if os(iOS)
         case .aboutForums:
             canvas.page = MobileAboutArt.forumsPage
             canvas.preview = MobileAboutArt.forumsQRCode
+        #endif
         case .settings:
             canvas.page = settingsGroupsPage(); canvas.preview = nil
         case let .settingsGroup(group):
@@ -1582,36 +1594,42 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case "support.privacy":
             UIApplication.shared.open(GameSupport.privacyURL)
         #endif
+        #if os(tvOS)
+        case "support.restoreFromAbout" where route == .about && MobileResourceAccess.isStore:
+            openStoreSupport()
+            Task { await supportPurchases.restore() }
+        #endif
         case "support.open":
-            guard MobileResourceAccess.isStore else { return }
+            #if os(tvOS)
+            guard route == .about, MobileResourceAccess.isStore else { return }
+            #else
+            guard route == .home, MobileResourceAccess.isStore else { return }
+            #endif
             openStoreSupport()
         case "about": navigate(.about)
         case "support.back":
             #if os(tvOS)
             navigate(.about)
+            if mobileAbout.status == nil { refreshAboutContributors() }
             #else
             navigate(.home)
             #endif
         case "support.restore" where route == .support && MobileResourceAccess.isStore:
             Task { await supportPurchases.restore() }
+        #if os(iOS)
         case "donate":
             guard game == nil, route == .home || route == .about else { return }
             if developerTip != nil {
                 showDeveloperTip()
                 return
             }
-            #if os(tvOS)
-            navigate(.support)
-            view.layoutIfNeeded()
-            canvas.focusAction("navigation.back")
-            #else
             UIApplication.shared.open(GameSupport.coffeeURL, options: [:]) { [weak self] opened in
                 guard !opened else { return }
                 Task { @MainActor [weak self] in
                     if self?.route == .home || self?.route == .about { self?.navigate(.support) }
                 }
             }
-            #endif
+        #endif
         case "data": navigate(.data)
         case "download.gameAssets":
             guard route == .data, MobileResourceAccess.isStore, !loading else { return }

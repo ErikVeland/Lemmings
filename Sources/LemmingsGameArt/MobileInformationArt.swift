@@ -5,14 +5,6 @@ import LemmingsMobileCore
 
 /// The information pages share their bitmap layout with the headless capture tool.
 public enum MobileInformationArt {
-    public static func about(version: String) -> GameFrontEnd.Page {
-        var page = GameFrontEnd.Page(title: L10n.text("About"), subtitle: version,
-            rows: MobileSettingsArt.aboutActions,
-            footer: [.init("home", L10n.text("Back"), backNavigation: true)])
-        page.reading = true
-        return page
-    }
-
     public static func effectsWelcome() -> GameFrontEnd.Page {
         var page = GameFrontEnd.Page(title: L10n.text("Choose presentation"),
               footer: [.init("welcomeOriginal", L10n.text("Original")), .init("welcomeModern", L10n.text("Modern"), primary: true)])
@@ -29,10 +21,11 @@ public enum MobileInformationArt {
         return page
     }
     public static func whatsNew(build: MobileBuildInfo) -> GameFrontEnd.Page {
+        let changes = build.changes.isEmpty ? [GameReleaseCopy.gameplaySection.1]
+            : build.changes.map { L10n.text(InterfaceMessage(stringLiteral: $0)) }
         var page = GameFrontEnd.Page(title: L10n.text("What's new in \(build.version)"),
             subtitle: [GameReleaseCopy.invitation, build.label, build.dateLabel].filter { !$0.isEmpty }.joined(separator: "\n"),
-            details: (build.changes.isEmpty ? GameReleaseCopy.sections.map { $0.1 }
-                   : build.changes.map { L10n.text(InterfaceMessage(stringLiteral: $0)) }),
+            details: changes.filter { $0 == AboutContent.removingWebLinks(from: $0) },
             footer: [.init("welcomeContinue", L10n.text("Continue"), primary: true)])
         page.backActionID = "welcomeContinue"
         page.reading = true

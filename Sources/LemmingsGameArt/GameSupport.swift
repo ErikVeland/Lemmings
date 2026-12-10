@@ -3,7 +3,7 @@ import CoreImage
 import Foundation
 import NxlvKit
 
-/// One destination for menu, About and television support links.
+/// Support actions and links for platforms that can open them.
 public enum GameSupport {
     public static let coffeeURL = URL(string: "https://coff.ee/generik")!
     public static var menuAction: GameFrontEnd.Action { .init("donate", L10n.text("Donate")) }
@@ -16,6 +16,11 @@ public enum GameSupport {
         }
         return .init("support.open", earned ? L10n.text("Supporter mug") : L10n.text("Support"),
                      icon: .coffee(earned: earned))
+    }
+
+    public static func televisionRewardsAction(earned: Bool, subscriber: Bool) -> GameFrontEnd.Action {
+        if earned || subscriber { return purchaseAction(earned: earned, subscriber: subscriber) }
+        return .init("support.restoreFromAbout", L10n.text("Restore purchases"))
     }
 
     public static var page: GameFrontEnd.Page {

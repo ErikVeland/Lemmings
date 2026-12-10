@@ -1,6 +1,7 @@
 #if os(iOS) || os(tvOS)
 import LemmingsAppCore
 import LemmingsGameArt
+import LemmingsMobileCore
 import NxlvKit
 import UIKit
 
@@ -75,6 +76,14 @@ import UIKit
 }
 
 extension MobileLibraryViewController {
+    static var showsWebLinks: Bool {
+        #if os(tvOS)
+        false
+        #else
+        true
+        #endif
+    }
+
     func prepareAbout() {
         mobileAbout.prepare(resources: Bundle.main.resourceURL ?? Bundle.main.bundleURL)
     }
@@ -82,6 +91,11 @@ extension MobileLibraryViewController {
     func aboutPage() -> GameFrontEnd.Page {
         let name = configuration == .ultimateLemmix && !GameResources.hasRestoredOriginalAssets
             ? "Ultimate Lemmix" : "Ultimate Lemmings"
+        #if os(tvOS)
+        let supportRewards = MobileResourceAccess.isStore ? supportPurchases.rewardsAction : nil
+        #else
+        let supportRewards: GameFrontEnd.Action? = nil
+        #endif
         return MobileAboutArt.page(productName: name,
             version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
             build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
@@ -89,7 +103,8 @@ extension MobileLibraryViewController {
             content: mobileAbout.content ?? .init(), section: mobileAbout.section,
             selectedRelease: mobileAbout.releaseIndex, contributors: mobileAbout.contributors,
             contributorStatus: mobileAbout.status, allowsContributorRetry: mobileAbout.showsRetry,
-            showsSupportAction: developerTip == nil, showsTipAction: developerTip != nil)
+            showsSupportAction: developerTip == nil, showsTipAction: developerTip != nil,
+            showsWebLinks: Self.showsWebLinks, supportRewards: supportRewards)
     }
 
     func cancelAboutContributors() {
@@ -119,12 +134,14 @@ extension MobileLibraryViewController {
             refreshAboutContributors()
             return true
         }
+        #if os(iOS)
         if id == "aboutForumsBack" || id == "aboutSupportBack" {
             guard route == .aboutForums || route == .support else { return true }
             navigate(.about)
             if mobileAbout.status == nil { refreshAboutContributors() }
             return true
         }
+        #endif
         guard route == .about else { return false }
         if id.hasPrefix("aboutSection."),
            let section = MobileAboutArt.Section(rawValue: String(id.dropFirst("aboutSection.".count))) {
@@ -160,27 +177,27 @@ extension MobileLibraryViewController {
             refreshAboutContributors()
         case "aboutBack":
             navigate(previousRoute ?? .settings)
+        #if os(iOS)
         case "aboutForums":
-            #if os(tvOS)
-            showAboutForumsCode()
-            #else
             UIApplication.shared.open(AboutContent.forumsURL, options: [:]) { [weak self] opened in
                 guard !opened else { return }
                 Task { @MainActor [weak self] in
                     if self?.route == .about { self?.showAboutForumsCode() }
                 }
             }
-            #endif
+        #endif
         default:
             return false
         }
         return true
     }
 
+    #if os(iOS)
     private func showAboutForumsCode() {
         navigate(.aboutForums)
         view.layoutIfNeeded()
         canvas.focusAction("navigation.back")
     }
+    #endif
 }
 #endif

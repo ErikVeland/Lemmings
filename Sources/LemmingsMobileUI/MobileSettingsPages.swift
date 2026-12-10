@@ -38,7 +38,7 @@ extension MobileLibraryViewController {
     }
 
     private var externalSettingsActions: [GameFrontEnd.Action] {
-        MobileSupportPolicy.settingsActions(usesTipPage: developerTip != nil)
+        MobileSupportPolicy.settingsActions(usesTipPage: developerTip != nil, showsWebLinks: Self.showsWebLinks)
     }
 
     func settingsGroupsPage(inGame: Bool = false) -> GameFrontEnd.Page {

@@ -43,23 +43,32 @@ extension MenuAudit {
         var captures = 0
         for (pose, size, tv) in poses {
             for interface in ClassicInterfaceSize.allCases {
+                if tv {
+                    let page = MobileAboutArt.page(productName: "Ultimate Lemmix", version: "2.9", build: "121",
+                        showsLixCredits: true, section: .contributors,
+                        contributors: "Supporter\n\nhttps://example.org", showsSupportAction: true,
+                        showsTipAction: true, showsWebLinks: false,
+                        supportRewards: GameSupport.televisionRewardsAction(earned: false, subscriber: false))
+                    guard page.details == ["Supporter"], !page.preview else { throw invalidTargets(line: #line) }
+                    let scale = MobileSettingsArt.interfaceScale(interface, width: size.width, television: true)
+                    let layout = GameFrontEnd.layout(page, width: size.width / scale, minimumHeight: size.height / scale)
+                    guard Set(layout.targets.map(\.action.id)) == ["aboutBack", "aboutTip", "support.restoreFromAbout"],
+                          layout.targets.allSatisfy({ target in
+                              target.frame.width * scale >= 44 && target.frame.height * scale >= 44
+                                  && layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == target.action.id
+                          })
+                    else { throw invalidTargets(line: #line) }
+                    let context = try bitmapContext(size: layout.size.applying(.init(scaleX: scale, y: scale)))
+                    context.scaleBy(x: scale, y: scale)
+                    GameFrontEnd.draw(page, layout: layout, typography: typography, highlighted: "support.restoreFromAbout", in: context)
+                    try save(context: context, to: output.appendingPathComponent("\(pose)-\(interface.rawValue)-about.png"))
+                    captures += 1
+                    continue
+                }
                 for available in [true] {
-                    var page = MobileSettingsArt.groups(television: tv)
-                    if tv {
-                        page = MobileInformationArt.about(version: "2.4")
-                        var home = MobileHomeArt.page(continueAction: nil, initials: "")
-                        home.footer.append(.init("about", L10n.text("About")))
-                        let homeScale = TVMenuPresentation.homeScale(2, page: home, width: size.width, height: size.height)
-                        let homeLayout = TVMenuPresentation.homeLayout(home, width: size.width / homeScale,
-                                                                        height: size.height / homeScale)
-                        guard let about = homeLayout.targets.first(where: { $0.action.id == "about" }),
-                              homeLayout.action(at: CGPoint(x: about.frame.midX, y: about.frame.midY)) == "about",
-                              page.rows.map(\.id) == ["whatsNew", "donate"], page.backAction?.id == "home"
-                        else { throw invalidTargets(line: #line) }
-                    } else {
-                        page.footer += MobileSettingsArt.aboutActions
-                    }
-                    let scale = MobileSettingsArt.interfaceScale(interface, width: size.width, television: tv)
+                    var page = MobileSettingsArt.groups()
+                    page.footer += MobileSettingsArt.aboutActions
+                    let scale = MobileSettingsArt.interfaceScale(interface, width: size.width)
                     let viewport = CGSize(width: size.width / scale, height: size.height / scale)
                     let layout = GameFrontEnd.layout(page, width: viewport.width, minimumHeight: viewport.height)
                     guard let donate = layout.targets.first(where: { $0.action.id == "donate" }),
@@ -78,7 +87,7 @@ extension MenuAudit {
                     captures += 1
                 }
                 let page = MobileTurnArt.page(GameSupport.page, playerName: "PLA", role: .next, sessionName: nil)
-                let scale = GameSupport.fittedScale(MobileSettingsArt.interfaceScale(interface, width: size.width, television: tv),
+                let scale = GameSupport.fittedScale(MobileSettingsArt.interfaceScale(interface, width: size.width),
                     page: page, width: size.width, height: size.height)
                 let layout = GameFrontEnd.layout(page, width: size.width / scale, minimumHeight: size.height / scale)
                 let viewport = CGSize(width: size.width / scale, height: size.height / scale)
@@ -106,7 +115,7 @@ extension MenuAudit {
                 captures += 1
             }
         }
-        print("PASS: \(captures) donation renders; enabled secondary Home action, compact scrolling, target geometry, TV layout and QR decoding. Windowless and muted.")
+        print("PASS: \(captures) renders covering mobile donation targets and QR codes, plus TV About with native support actions.")
     }
 }
 

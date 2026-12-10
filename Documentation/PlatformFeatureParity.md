@@ -1,5 +1,21 @@
 # Cross-platform feature parity
 
+## Platform-specific release notes and links
+
+About shows shared release notes, then the notes for the current app.
+Use the headings `## Mac`, `## iPhone and iPad` or `## Apple TV` in the
+source notes for changes that apply to one platform. The iPhone and iPad
+section also applies to Duo.
+
+Apple TV shows native tip and purchase restore actions in the Store app.
+About and What's New omit public web addresses. Mac and iOS can open supported
+web links. Apple TV displays temporary private addresses for file transfers
+that the player starts.
+
+Headless checks cover the packaged 2.9 history on all three platforms, TV
+About and What's New, and iOS donation targets. Physical Siri Remote input
+and StoreKit restore remain device and service checks.
+
 ## Gameplay HUD in 2.9
 
 Classic colour Macintosh mode uses the original skill artwork and recessed
