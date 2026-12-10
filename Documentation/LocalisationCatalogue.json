@@ -503,6 +503,12 @@
       "Sources/NxlvKit/TrolleyAffinity.swift:19"
     ]
   },
+  "A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:13"
+    ]
+  },
   "A non-assigned result must contain a rejection reason.": {
     "kind": "text",
     "references": [
@@ -4367,7 +4373,7 @@
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1956",
       "Sources/LemmingsLocal/MusicLibraryWindow.swift:131",
       "Sources/LemmingsLocal/PlayfieldView.swift:278",
-      "Sources/LemmingsLocal/ReleaseWelcome.swift:60",
+      "Sources/LemmingsLocal/ReleaseWelcome.swift:61",
       "Sources/LemmingsLocal/main.swift:10469",
       "Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:31",
       "Sources/LemmingsMobileUI/MobileSettingsPages.swift:139",
@@ -11303,6 +11309,12 @@
       "Sources/LemmingsGameArt/MobileInformationArt.swift:60"
     ]
   },
+  "Music favourites": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:16"
+    ]
+  },
   "Music muted": {
     "kind": "text",
     "references": [
@@ -14089,7 +14101,8 @@
   "Practical Jokes": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Collections/StarterPlaylistCatalogue.swift:24"
+      "Sources/LemmingsAppCore/Collections/StarterPlaylistCatalogue.swift:24",
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:13"
     ]
   },
   "Practice": {
@@ -15093,7 +15106,7 @@
   "Release notes": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/ReleaseWelcome.swift:52"
+      "Sources/LemmingsLocal/ReleaseWelcome.swift:53"
     ]
   },
   "Release rate": {
@@ -18430,7 +18443,7 @@
   "Supporter rewards": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:15"
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:23"
     ]
   },
   "Surfer": {
@@ -19034,6 +19047,12 @@
     "kind": "text",
     "references": [
       "Sources/NxlvKit/TrolleyPhilosophy.swift:67"
+    ]
+  },
+  "The DJ shuffle plays the forum's favourite tracks more often.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:16"
     ]
   },
   "The DOS destruction mask set has invalid frame counts or sizes.": {
@@ -20320,7 +20339,7 @@
   "The support page explains both supporter rewards. Apple TV can restore your purchases.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:15"
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:23"
     ]
   },
   "The synthetic Lemmings 3 level must include an eligible tool holder.": {
@@ -22707,7 +22726,7 @@
     "references": [
       "Sources/LemmingsGameArt/MobileInformationArt.swift:23",
       "Sources/LemmingsGameArt/MobileInformationArt.swift:32",
-      "Sources/LemmingsLocal/ReleaseWelcome.swift:46"
+      "Sources/LemmingsLocal/ReleaseWelcome.swift:47"
     ]
   },
   "When lemmings overlap, favour an eligible lemming still approaching rather than one that has turned away.": {

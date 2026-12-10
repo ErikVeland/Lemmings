@@ -82,6 +82,7 @@
 "A matching asset resolves outside the selected styles root." = "En samsvarende ressurs peker utenfor rotkatalogen for de valgte stilene.";
 "A neighbour remembers their favourite biscuit." = "En nabo husker favorittkjeksen deres.";
 "A neutral play style for a run that does not strongly match another style. It is not a score or an achievement requirement." = "En nøytral spillestil for et forsøk som ikke passer tydelig med noen annen stil. Dette er ikke et poengresultat eller et krav for en prestasjon.";
+"A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist." = "En ny spilleliste samler sagaens spøkebrett i utgivelsesrekkefølge. Brett som mangler, vises fortsatt i hver spilleliste.";
 "A non-assigned result must contain a rejection reason." = "Et resultat som ikke er tildelt, må ha en avslagsgrunn.";
 "A piece in terrain group '{0}' cannot be normalized safely." = "En del i terrenggruppen '{0}' kan ikke normaliseres på en trygg måte.";
 "A piece in terrain group '{0}' has coordinates outside the supported integer range." = "En del i terrenggruppen '{0}' har koordinater utenfor det støttede heltallsområdet.";
@@ -1725,6 +1726,7 @@
 "Movie writing could not start." = "Kunne ikke starte filmskrivingen.";
 "Music" = "Musikk";
 "Music downloaded" = "Musikk lastet ned";
+"Music favourites" = "Musikkfavoritter";
 "Music muted" = "Musikk dempet";
 "Music off" = "Musikk av";
 "Music output interrupted. Previous track continues." = "Musikkutgangen ble avbrutt. Forrige spor fortsetter.";
@@ -2895,6 +2897,7 @@
 "The Cast in Order of Appearance:" = "Medvirkende i den rekkefølgen de dukker opp:";
 "The Classic graphics library is not available." = "Classic-grafikkbiblioteket er utilgjengelig.";
 "The Classical Utilitarian" = "Den klassiske utilitaristen";
+"The DJ shuffle plays the forum's favourite tracks more often." = "DJ-miksen spiller forumets favorittlåter oftere.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "DOS-ødeleggelset-maskesettet har ugyldig antall frames eller størrelser.";
 "The DOS terrain size {0}x{1} is invalid." = "DOS-terrengstørrelsen {0} × {1} er ugyldig.";
 "The Deontologist" = "Deontologen";

@@ -18,7 +18,8 @@ import NxlvKit
             (L10n.text("Compatibility"), L10n.text("macOS 12.3 or later on Apple silicon and Intel."))
         ]
         if AppDistribution.isStore { return GameReleaseCopy.sections + compatibility }
-        return [GameReleaseCopy.goldenPathSection, GameReleaseCopy.progressSection] + compatibility
+        return [GameReleaseCopy.goldenPathSection, GameReleaseCopy.progressSection,
+                GameReleaseCopy.playlistSection, GameReleaseCopy.musicSection] + compatibility
     }
     private let defaults: UserDefaults
     private let build: Int
