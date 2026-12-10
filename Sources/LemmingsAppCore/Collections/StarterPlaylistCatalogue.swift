@@ -40,18 +40,67 @@ public struct StarterPlaylistRoute: Identifiable, Sendable {
     }
 
     public func playlist(resolving resolve: (LevelCatalogueIdentity) -> LevelPlaylistEntry?) -> LevelPlaylist? {
-        var entries: [LevelPlaylistEntry] = []
-        for identity in identities {
+        resolution(resolving: resolve).playlist
+    }
+
+    /// Resolves every level and keeps the missing ones, so the route can show them greyed out.
+    public func resolution(resolving resolve: (LevelCatalogueIdentity) -> LevelPlaylistEntry?) -> StarterPlaylistResolution {
+        let slots = identities.map { identity -> StarterPlaylistResolution.Slot in
             guard let entry = resolve(identity), entry.identity == identity,
-                  sourceRevisions[identity].map({ $0 == entry.sourceRevision }) ?? true else { return nil }
-            entries.append(entry)
+                  sourceRevisions[identity].map({ $0 == entry.sourceRevision }) ?? true else { return .missing(identity) }
+            return .available(entry)
         }
-        return try? LevelPlaylist(id: id, name: title, entries: entries)
+        return StarterPlaylistResolution(route: self, slots: slots)
+    }
+
+    /// The label for a level whose source is absent: its rank and number, and the game or origin.
+    public static func placeholder(for identity: LevelCatalogueIdentity) -> (title: String, source: String) {
+        if identity.packID.hasPrefix("fan:") {
+            let parts = identity.levelID.split(separator: "#", maxSplits: 1)
+            let file = ((parts.first.map(String.init) ?? identity.levelID) as NSString).deletingPathExtension
+            let section = parts.count == 2 ? Int(parts[1]) ?? -1 : -1
+            return (section >= 0 ? "\(file) \(section + 1)" : file, identity.originLabel)
+        }
+        let fields = identity.levelID.split(separator: ":")
+        let title = fields.count > 2 ? "\(fields[1]) \(fields[2])" : identity.levelID
+        let release = identity.packID.split(separator: "-").first.map(String.init) ?? ""
+        return (title, ClassicTitle(rawValue: release)?.displayName ?? identity.originLabel)
     }
 
     public func run(playlist: LevelPlaylist) throws -> LevelSequenceRun {
         guard playlist.id == id, matches(playlist.entries) else { throw LevelPlaylistError.invalidSequence }
         return try LevelSequenceRun.playlist(playlist, pool: .init(id: poolID, summary: title))
+    }
+}
+
+/// A starter route with each level resolved against the installed content.
+public struct StarterPlaylistResolution: Sendable {
+    public enum Slot: Sendable {
+        case available(LevelPlaylistEntry)
+        case missing(LevelCatalogueIdentity)
+
+        public var entry: LevelPlaylistEntry? {
+            if case let .available(entry) = self { return entry }
+            return nil
+        }
+    }
+
+    public let route: StarterPlaylistRoute
+    public let slots: [Slot]
+
+    public var availableCount: Int { slots.count { $0.entry != nil } }
+    public var isComplete: Bool { availableCount == slots.count }
+    /// Official levels are missing, so the game asset download can complete the route.
+    public var needsOfficialData: Bool {
+        slots.contains { if case let .missing(identity) = $0 { !identity.packID.hasPrefix("fan:") } else { false } }
+    }
+    /// The count shown beside the route title: the total, or available/total when incomplete.
+    public var countLabel: String {
+        isComplete ? "\(slots.count)" : "\(availableCount)/\(slots.count)"
+    }
+    public var playlist: LevelPlaylist? {
+        guard isComplete else { return nil }
+        return try? LevelPlaylist(id: route.id, name: route.title, entries: slots.compactMap(\.entry))
     }
 }
 

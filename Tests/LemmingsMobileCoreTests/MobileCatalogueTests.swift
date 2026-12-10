@@ -57,6 +57,23 @@ struct MobileCatalogueTests {
         }
     }
 
+    @Test func practicalJokesWithoutOfficialDataKeepsFanLevelsAndAsksForGameData() throws {
+        let empty = FileManager.default.temporaryDirectory.appendingPathComponent("starter-no-ports-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: empty) }
+        let route = try #require(StarterPlaylistCatalogue.routes.first { $0.key == "practical-jokes" })
+        let catalogue = MobileCatalogue(portsRoot: empty, fanFolders: [Self.packs])
+        #expect(!MobileStarterPlaylists.hasSources(for: route, in: catalogue))
+        // Fan levels need the Classic runtime from the game data, so nothing is playable yet.
+        #expect(MobileStarterPlaylists.countLabel(for: route, in: catalogue) == "0/9")
+        let resolution = try MobileStarterPlaylists.resolve(route, portsRoot: empty, fanFolders: [Self.packs])
+        #expect(resolution.entries.allSatisfy { $0 == nil })
+        #expect(resolution.needsOfficialData && resolution.playlist == nil)
+        #expect(throws: MobileSessionError.self) {
+            try MobileStarterPlaylists.playlist(for: route, portsRoot: empty, fanFolders: [Self.packs])
+        }
+    }
+
     @Test(.enabled(if: FileManager.default.fileExists(atPath: ports.path), "Requires staged iOS game data"))
     func creatorSpotlightsLaunchOriginalFanLevelsWithPackCredits() throws {
         let catalogue = MobileCatalogue(portsRoot: Self.ports, fanFolders: [Self.packs])

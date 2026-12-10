@@ -239,7 +239,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var confirmingRestart = false
     var shufflePool: (entries: [MobileFavourites.Entry], packs: Int)?
     var shuffleScanning = false
-    var starterPlaylist: MobilePlaylist?
+    var starterResolution: MobileStarterPlaylists.Resolution?
+    /// Where the game asset download returns after Cancel or install, when a playlist started it.
+    var gameAssetReturnRoute: Route?
+    var gameAssetInstalledRoute: Route?
     var checkedCommunityPlaylist: (id: UUID, entries: Set<MobileFavourites.Entry>)?
     var playlistSelection: Int?
     var confirmingDelete = false
@@ -1553,6 +1556,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             confirmingGameAssetLicence = false
             let homeAction = gameAssetHomeAction
             gameAssetHomeAction = nil
+            if id == "gameAssets.cancel", let returnRoute = gameAssetReturnRoute {
+                gameAssetReturnRoute = nil; gameAssetInstalledRoute = nil
+                navigate(returnRoute)
+                return
+            }
             if id == "gameAssets.cancel", let homeAction {
                 navigateToBrowseRoot()
                 canvas.focusAction(homeAction)
@@ -1838,6 +1846,15 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         return FanLevelLibraryArt.page(root: fanLibraryRoot(), path: path, query: searchQuery,
             editing: searchField.isFirstResponder, status: subtitle.isEmpty ? fanUpdateStatus : subtitle,
             updating: fanUpdating, packDetails: details, supportsSequelImport: true)
+    }
+
+    /// Opens the game asset licence from a playlist and returns there afterwards.
+    func downloadGameAssets(cancelReturn: Route, installedReturn: Route) {
+        guard MobileResourceAccess.isStore, MobileResourceAccess.library != nil, !loading else { return }
+        gameAssetReturnRoute = cancelReturn
+        gameAssetInstalledRoute = installedReturn
+        navigate(.data)
+        confirmGameAssetDownload()
     }
 
     func showMissingGameData(for action: String) {
@@ -2345,7 +2362,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 preparingLevel = false; loading = false; restoringResources = false
                 gameAssetProgress = nil
                 notice = ""
-                offerSoundtracks(afterInstallationReturningTo: .home)
+                let returnRoute = gameAssetInstalledRoute ?? .home
+                gameAssetReturnRoute = nil; gameAssetInstalledRoute = nil
+                offerSoundtracks(afterInstallationReturningTo: returnRoute)
                 reloadLibrary()
                 updateRestoredAppIcon()
             } catch {
