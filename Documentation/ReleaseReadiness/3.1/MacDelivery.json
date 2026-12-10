@@ -1,0 +1,59 @@
+{
+  "product": "Ultimate Lemmings",
+  "version": "3.1",
+  "build": 122,
+  "sourceCommit": "f643659a2adabd211eb18ac21563d1246f5078b7",
+  "release": "https://github.com/ErikVeland/Lemmings/releases/tag/v3.1",
+  "publishedUTC": "2026-12-10T04:53:28Z",
+  "sparkleFeed": "https://raw.githubusercontent.com/ErikVeland/Lemmings/main/appcast.xml",
+  "sparkleFeedCommit": "e5da6165d117a8d5fc0ebb0df6de389d2dcf12fe",
+  "notarisation": {
+    "standard": "0cb2a119-5e63-4278-86e9-7e62d55fa831",
+    "slim": "640e9010-690c-45da-b7c7-697c1232bdf6"
+  },
+  "skippedChecks": "Gates 6-7 (test suites and launch checks) were skipped by SKIP_RELEASE_TESTS=1 under ReleaseSchedule.md. No engine changes since v3.0.1.",
+  "verified": [
+    "Developer ID signature on 14 Mach-O objects",
+    "notarisation Accepted for standard and slim",
+    "slim app passes Gatekeeper and stapler validate",
+    "5 Sparkle deltas from builds 116, 117, 118, 120 and 121",
+    "publication inputs check at the frozen commit"
+  ],
+  "assets": [
+    {
+      "name": "UltimateLemmings-3.1-build122-slim.zip",
+      "bytes": 293340678,
+      "sha256": "78b63570b5cc40ffaadeaa72b36ebd110e200ec25d22c28b1e7c19939edd68b6"
+    },
+    {
+      "name": "UltimateLemmings-3.1-build122.zip",
+      "bytes": 2077411389,
+      "sha256": "75867ac42aefaeaa319ba237ce2938b9c61c79bbd581505f22e79f0065817385"
+    },
+    {
+      "name": "UltimateLemmings-build122-from116.delta",
+      "bytes": 48006534,
+      "sha256": "b826799f77b0897802ab004196aa09f918acf4ef9b1e2f7685bd7397f04834b8"
+    },
+    {
+      "name": "UltimateLemmings-build122-from117.delta",
+      "bytes": 48005778,
+      "sha256": "d98c135e021f84c47ef933ffc17598605bd183fd084920280fa012b775a6fceb"
+    },
+    {
+      "name": "UltimateLemmings-build122-from118.delta",
+      "bytes": 48145062,
+      "sha256": "1f7bdb8a052f46c7428cd0988f26d29969d1413eadc32c7c5cacdb44d5ffde09"
+    },
+    {
+      "name": "UltimateLemmings-build122-from120.delta",
+      "bytes": 47078134,
+      "sha256": "6a3b82934d11034a01ab34d6effd5162805fc2c8a2820de4f9b1883d0d472846"
+    },
+    {
+      "name": "UltimateLemmings-build122-from121.delta",
+      "bytes": 45764126,
+      "sha256": "b683240c7b948a14a702c4ee0e13ea7ab2941d2d4c269eac87cb78f4cc5b966e"
+    }
+  ]
+}
