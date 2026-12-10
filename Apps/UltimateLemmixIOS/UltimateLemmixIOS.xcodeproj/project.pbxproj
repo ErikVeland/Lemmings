@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		EFD290000000000000000001 /* SupportPurchases.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B8B3C129634648D185A7D430 /* SupportPurchases.storekit */; };
 		100000000000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000011 /* AppDelegate.swift */; };
 		100000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000013 /* PrivacyInfo.xcprivacy */; };
 		100000000000000000000003 /* LemmingsMobileUI in Frameworks */ = {isa = PBXBuildFile; productRef = 100000000000000000000081 /* LemmingsMobileUI */; };
@@ -296,6 +297,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EFD290000000000000000001 /* SupportPurchases.storekit in Resources */ ,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

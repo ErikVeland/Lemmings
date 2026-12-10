@@ -1,3 +1,4 @@
+import StoreKitTest
 import UIKit
 import XCTest
 
@@ -270,6 +271,34 @@ final class LaunchTests: XCTestCase {
         tap(app.buttons["LIBRARY"])
         XCTAssertTrue(narrowPlay.waitForExistence(timeout: 10) || widePlay.waitForExistence(timeout: 10))
         capture(app, name: "Classic Returned To Library")
+    }
+
+
+    @MainActor func testCaptureSupportOffersForAppReview() throws {
+        let catalogue = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "SupportPurchases", withExtension: "storekit"))
+        let store = try SKTestSession(contentsOf: catalogue)
+        store.resetToDefaultState()
+        store.clearTransactions()
+        store.disableDialogs = true
+
+        let app = XCUIApplication()
+        app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
+        app.launchEnvironment["LEMMINGS_TEST_LANGUAGE"] = "en"
+        app.launchArguments = ["-FirstLaunchProfileCompleteV1", "YES"]
+        app.launch()
+        let support = app.buttons["menu.support.open"]
+        XCTAssertTrue(support.waitForExistence(timeout: 90))
+        tap(support)
+        let coffee = app.buttons["menu.support.coffee"]
+        let monthly = app.buttons["menu.support.monthly"]
+        assertTarget(coffee)
+        assertTarget(monthly)
+        XCTAssertTrue(coffee.label.contains("$2.99"))
+        XCTAssertTrue(monthly.label.contains("$2.99"))
+        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        image.name = "Support offers for App Review"
+        image.lifetime = .keepAlways
+        add(image)
     }
 
     @MainActor private func assertTarget(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
