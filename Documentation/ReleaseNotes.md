@@ -2,19 +2,20 @@
 
 ## Current source and delivery queue
 
-The current source version is **3.1** (Mac build 122, iOS build 48, tvOS build 23).
-Read the [3.1 release notes](ReleaseNotes-3.1-build122.md).
+The current source version is **3.1.1** (Mac build 123, iOS build 48, tvOS build 23).
+Read the [3.1.1 release notes](ReleaseNotes-3.1.1-build123.md).
 Publication and store delivery have separate records.
 
 The iOS and tvOS build numbers record the last Ultimate Lemmings mobile candidates.
 
 ## Latest published Mac release
 
-Mac 3.0.1 build 121 has full and slim notarised downloads for Apple silicon and
-Intel. [Download 3.0.1](https://github.com/ErikVeland/Lemmings/releases/tag/v3.0.1)
-See the [Mac delivery receipt](ReleaseReadiness/3.0.1/MacDelivery.json).
+Mac 3.1 build 122 has full and slim notarised downloads for Apple silicon and
+Intel. [Download 3.1](https://github.com/ErikVeland/Lemmings/releases/tag/v3.1)
+See the [Mac delivery receipt](ReleaseReadiness/3.1/MacDelivery.json).
 
-Earlier Mac releases include [3.0 build 120](https://github.com/ErikVeland/Lemmings/releases/tag/v3.0),
+Earlier Mac releases include [3.0.1 build 121](https://github.com/ErikVeland/Lemmings/releases/tag/v3.0.1),
+[3.0 build 120](https://github.com/ErikVeland/Lemmings/releases/tag/v3.0),
 [2.9 build 118](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9),
 [2.8.1 build 117](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8.1),
 [2.8 build 116](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8) and
