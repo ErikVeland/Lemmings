@@ -21,7 +21,7 @@ swiftc -swift-version 6 "${compatibility[@]}" "${optimization_flags[@]}" -target
   -module-name NxlvKit -emit-module-path "$build_dir/modules/NxlvKit.swiftmodule" \
   -Xlinker -install_name -Xlinker @rpath/libNxlvKit.dylib \
   -o "$build_dir/libNxlvKit.dylib" "$project_dir"/Sources/NxlvKit/*.swift
-zsh "$project_dir/Scripts/build-game-art-module.sh" "$build_dir/modules" "$build_dir" \
+zsh "$project_dir/Scripts/build-shared-modules.sh" "$build_dir/modules" "$build_dir" \
   "$test_arch-apple-macos12.3" "${optimization_flags[@]}"
 # Keep the checks in the same file so production members can remain private.
 cat "$project_dir/Sources/LemmingsLocal/main.swift" \
@@ -78,7 +78,7 @@ if [[ "${TEST_SCOPE:-all}" == learning ]]; then test_flags+=(-D LEARNING_TESTS);
 if [[ "${TEST_SCOPE:-all}" == celebration ]]; then test_flags+=(-D CELEBRATION_TESTS); fi
 if [[ "${TEST_SCOPE:-all}" == menu-records-track ]]; then test_flags+=(-D MENU_RECORDS_TRACK_TESTS); fi
 swiftc -swift-version 6 "${compatibility[@]}" "${optimization_flags[@]}" -target "$test_arch-apple-macos12.3" -D APP_INTEGRATION_TESTS "${test_flags[@]}" \
-  -I "$build_dir/modules" -L "$build_dir" -lNxlvKit -lLemmingsGameArt \
+  -I "$build_dir/modules" -L "$build_dir" -lNxlvKit -lLemmingsMobileCore -lLemmingsGameArt -lLemmingsAudio -lLemmingsAppCore \
   -F "$sparkle_framework_dir" -framework Sparkle \
   -framework AppKit -framework AVFoundation -framework Metal -framework QuartzCore \
   -Xlinker -rpath -Xlinker "$build_dir" \
