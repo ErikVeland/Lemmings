@@ -65,3 +65,5 @@ bash Tools/ClayCutCapture/run.sh .build/clay-cut-preview
 The reconstruction and render captures run on Mac. Verify table placement,
 stereo appearance, spatial targeting, accessibility and frame timing on a
 physical Vision Pro before using this slice as headset acceptance evidence.
+
+See the [Classic diorama integration plan](ClassicDioramaIntegration.md).
