@@ -246,6 +246,9 @@
 /* Sources/NxlvKit/TrolleyAffinity.swift:19 */
 "A neutral play style for a run that does not strongly match another style. It is not a score or an achievement requirement." = "A neutral play style for a run that does not strongly match another style. It is not a score or an achievement requirement.";
 
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:13 */
+"A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist." = "A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist.";
+
 /* Sources/NxlvKit/NxrpReplayPlayback.swift:222 */
 "A non-assigned result must contain a rejection reason." = "A non-assigned result must contain a rejection reason.";
 
@@ -1971,7 +1974,7 @@
 /* Sources/NxlvKit/FanLevelOrganisation.swift:33 */
 "Contests & community" = "Contests & community";
 
-/* Sources/LemmingsGameArt/GameRecoveryArt.swift:16; Sources/LemmingsGameArt/MobileInformationArt.swift:26; Sources/LemmingsGameArt/MobileInformationArt.swift:36; Sources/LemmingsLocal/LearningJourneyMenu.swift:22; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2169; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2212; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2432; Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1956; Sources/LemmingsLocal/MusicLibraryWindow.swift:131; Sources/LemmingsLocal/PlayfieldView.swift:278; Sources/LemmingsLocal/ReleaseWelcome.swift:60; Sources/LemmingsLocal/main.swift:10469; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:31; Sources/LemmingsMobileUI/MobileSettingsPages.swift:139; Sources/LemmingsTVUI/TVLibraryViewController.swift:247 */
+/* Sources/LemmingsGameArt/GameRecoveryArt.swift:16; Sources/LemmingsGameArt/MobileInformationArt.swift:26; Sources/LemmingsGameArt/MobileInformationArt.swift:36; Sources/LemmingsLocal/LearningJourneyMenu.swift:22; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2169; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2212; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2432; Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1956; Sources/LemmingsLocal/MusicLibraryWindow.swift:131; Sources/LemmingsLocal/PlayfieldView.swift:278; Sources/LemmingsLocal/ReleaseWelcome.swift:61; Sources/LemmingsLocal/main.swift:10469; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:31; Sources/LemmingsMobileUI/MobileSettingsPages.swift:139; Sources/LemmingsTVUI/TVLibraryViewController.swift:247 */
 "Continue" = "Continue";
 
 /* Sources/LemmingsGameArt/MobileHomeArt.swift:21 */
@@ -5175,6 +5178,9 @@
 /* Sources/LemmingsGameArt/MobileInformationArt.swift:60 */
 "Music downloaded" = "Music downloaded";
 
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:16 */
+"Music favourites" = "Music favourites";
+
 /* Sources/LemmingsMobileUI/MobileGameViewController.swift:3062 */
 "Music muted" = "Music muted";
 
@@ -6426,7 +6432,7 @@
 /* Sources/LemmingsLocal/main.swift:7690; Sources/LemmingsMobileUI/MobileSupportPurchases.swift:86 */
 "Postcard · {0}" = "Postcard · {0}";
 
-/* Sources/LemmingsAppCore/Collections/StarterPlaylistCatalogue.swift:24 */
+/* Sources/LemmingsAppCore/Collections/StarterPlaylistCatalogue.swift:24; Sources/LemmingsGameArt/GameReleaseCopy.swift:13 */
 "Practical Jokes" = "Practical Jokes";
 
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2193; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2409; Sources/LemmingsMobileCore/Lemmings2MobileLibrary.swift:175; Sources/LemmingsMobileCore/Lemmings2PracticeMobileLibrary.swift:9; Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1240; Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:16 */
@@ -6888,7 +6894,7 @@
 /* Sources/LemmingsGameArt/MobileSettingsArt.swift:118 */
 "Reduce motion" = "Reduce motion";
 
-/* Sources/LemmingsLocal/ReleaseWelcome.swift:52 */
+/* Sources/LemmingsLocal/ReleaseWelcome.swift:53 */
 "Release notes" = "Release notes";
 
 /* Sources/LemmingsLocal/GameplayKeyboard.swift:783 */
@@ -8394,7 +8400,7 @@
 /* Sources/LemmingsGameArt/GameSupport.swift:18 */
 "Supporter mug" = "Supporter mug";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:15 */
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:23 */
 "Supporter rewards" = "Supporter rewards";
 
 /* Sources/NxlvKit/SkillVocabulary.swift:68; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
@@ -8684,6 +8690,9 @@
 
 /* Sources/NxlvKit/TrolleyPhilosophy.swift:67 */
 "The Classical Utilitarian" = "The Classical Utilitarian";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:16 */
+"The DJ shuffle plays the forum's favourite tracks more often." = "The DJ shuffle plays the forum's favourite tracks more often.";
 
 /* Sources/NxlvKit/ClassicDOSSimulation.swift:608 */
 "The DOS destruction mask set has invalid frame counts or sizes." = "The DOS destruction mask set has invalid frame counts or sizes.";
@@ -9312,7 +9321,7 @@
 /* Sources/NxlvKit/NxlvRenderer.swift:787 */
 "The style resolution contains duplicate assets for '{0}:{1}'." = "The style resolution contains duplicate assets for '{0}:{1}'.";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:15 */
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:23 */
 "The support page explains both supporter rewards. Apple TV can restore your purchases." = "The support page explains both supporter rewards. Apple TV can restore your purchases.";
 
 /* Sources/LemmingsMobileUI/MobileApplication.swift:137 */
@@ -10455,7 +10464,7 @@
 /* Sources/LemmingsLocal/main.swift:1272 */
 "What's New…" = "What's New…";
 
-/* Sources/LemmingsGameArt/MobileInformationArt.swift:23; Sources/LemmingsGameArt/MobileInformationArt.swift:32; Sources/LemmingsLocal/ReleaseWelcome.swift:46 */
+/* Sources/LemmingsGameArt/MobileInformationArt.swift:23; Sources/LemmingsGameArt/MobileInformationArt.swift:32; Sources/LemmingsLocal/ReleaseWelcome.swift:47 */
 "What's new in {0}" = "What's new in {0}";
 
 /* Sources/LemmingsLocal/SettingsWindow.swift:236 */
