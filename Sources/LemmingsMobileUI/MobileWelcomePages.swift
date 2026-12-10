@@ -57,9 +57,13 @@ extension MobileLibraryViewController {
         }
     }
 
+    var firstPlayerStarterRoot: URL? {
+        guard configuration == .ultimateLemmix, !GameMenuLogo.usesRestoredArtwork else { return nil }
+        return NeoLemmixStarter.root()
+    }
+
     var firstPlayerPack: MobileContentPack? {
-        let id = configuration == .ultimateLemmix && !GameMenuLogo.usesRestoredArtwork ? "authored/" + GameStarterContent.identifier : "release/lemmings"
-        return catalogue?.pack(id: id) ?? catalogue?.packs(in: .classic).first
+        catalogue?.pack(id: "release/lemmings") ?? catalogue?.packs(in: .classic).first
     }
 
     func startFirstLevel() {
@@ -81,7 +85,9 @@ extension MobileLibraryViewController {
 
     func playFirstLevel() {
         firstLevelAfterConsent = false
-        if let pack = firstPlayerPack {
+        if let root = firstPlayerStarterRoot {
+            openNeoLemmix(starterRoot: root)
+        } else if let pack = firstPlayerPack {
             openPack(pack, back: .home, play: 0)
         } else if library?.levels.isEmpty == false {
             startLevel(0, checkpoint: nil)

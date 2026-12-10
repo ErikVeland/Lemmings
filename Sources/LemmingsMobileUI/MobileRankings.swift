@@ -10,24 +10,17 @@ import UIKit
 @MainActor final class MobileGameCenterTransport: GameCenterServiceTransport {
     weak var presenter: UIViewController?
     init(presenter: UIViewController) { self.presenter = presenter }
-    var account: GameCenterAccount? {
-        let player = GKLocalPlayer.local
-        return player.isAuthenticated ? .init(id: player.gamePlayerID, name: player.displayName) : nil
-    }
+    var account: GameCenterAccount? { AppleGameCenterAuthentication.shared.account }
     func authenticate(completion: @escaping @MainActor (Result<GameCenterAccount, Error>) -> Void) {
-        guard ProcessInfo.processInfo.environment["LEMMINGS_TEST_AUDIO"] != "muted" else {
-            completion(.failure(URLError(.notConnectedToInternet))); return
-        }
-        GKLocalPlayer.local.authenticateHandler = { [weak self] controller, error in
-            Task { @MainActor in
-                if let controller { self?.presenter?.present(controller, animated: true) }
-                else if let account = self?.account { completion(.success(account)) }
-                else { completion(.failure(error ?? URLError(.userAuthenticationRequired))) }
-            }
-        }
+        AppleGameCenterAuthentication.shared.authenticate(present: { [weak self] controller in
+            self?.presenter?.present(controller, animated: true)
+        }, completion: completion)
     }
     func submit(_ score: Int, boardID: String) async throws {
         try await GKLeaderboard.submitScore(score, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [boardID])
+    }
+    func weeklyBoard(round: WeeklyRescue.Round, score: Int?, accountID: String) async throws -> WorldwideBoard {
+        try await AppleWeeklyRescue.board(round: round, score: score, accountID: accountID)
     }
     func load(_ boardID: String) async throws -> WorldwideBoard {
         let boards = try await GKLeaderboard.loadLeaderboards(IDs: [boardID])
@@ -165,11 +158,15 @@ extension MobileLibraryViewController {
         } else {
             rows = MobileCareerArt.localLeaderboardRows(records: arcadeStore.records, category: rankings.category, activeID: profiles.activeID)
         }
-        return MobileCareerArt.leaderboards(world: rankings.world, category: rankings.category, rows: rows,
+        var page = MobileCareerArt.leaderboards(world: rankings.world, category: rankings.category, rows: rows,
             busy: rankings.world && community.busy, status: rankings.world ? community.status : "",
             sharing: community.endpoint == nil ? nil : community.sharing(profiles.activeID),
             gameCenter: rankings.gameCenter.available,
             worldwide: SavedLemmingsCounter(local: AnonymousTelemetry.shared.localSavedTotal, global: worldwideSavedTotal).homeCaption)
+        if rankings.gameCenter.weeklyRound() != nil {
+            page.footer.append(.init("weeklyRescue", L10n.text("Weekly Rescue")))
+        }
+        return page
     }
 
     func handleRankings(_ id: String) -> Bool {
@@ -240,10 +237,14 @@ extension MobileLibraryViewController {
     func showGameCenterLeaderboards() {
         let rankings = mobileRankings
         guard let config = rankings.gameCenter.configuration, rankings.gameCenter.available else { return }
-        if rankings.gameCenter.account == nil {
-            rankings.gameCenter.connect(profileID: profiles.activeID, boardID: config.starsID, history: arcadeStore.records.trolley)
-            return
+        rankings.gameCenter.connect(profileID: profiles.activeID, boardID: config.starsID,
+                                    history: arcadeStore.records.trolley) { [weak self] in
+            self?.presentGameCenterLeaderboards()
         }
+    }
+
+    private func presentGameCenterLeaderboards() {
+        guard presentedViewController == nil else { return }
         let controller = GKGameCenterViewController(state: .leaderboards)
         controller.gameCenterDelegate = MobileGameCenterDismissal.shared
         present(controller, animated: true)

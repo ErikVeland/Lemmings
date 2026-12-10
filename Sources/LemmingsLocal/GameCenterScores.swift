@@ -12,37 +12,32 @@ import NxlvKit
 }
 @MainActor final class AppleGameCenterTransport: GameCenterTransport {
     private var authenticationSheet: NSWindow?
-    var account: GameCenterAccount? {
-        let player = GKLocalPlayer.local
-        return player.isAuthenticated ? .init(id: player.gamePlayerID, name: player.displayName) : nil
-    }
+    var account: GameCenterAccount? { AppleGameCenterAuthentication.shared.account }
     func authenticate(window: NSWindow?, completion: @escaping @MainActor (Result<GameCenterAccount, Error>) -> Void) {
-        GKLocalPlayer.local.authenticateHandler = { controller, error in
-            Task { @MainActor in
-                if let controller {
-                    GKDialogController.shared().parentWindow = window
-                    if let dialog = controller as? (NSViewController & GKViewController) {
-                        if !GKDialogController.shared().present(dialog) {
-                            completion(.failure(NSError(domain: "GameCenter", code: 3,
-                                userInfo: [NSLocalizedDescriptionKey: L10n.text("Game Center sign-in could not open. Try again.")])))
-                        }
-                    } else if let window {
-                        let sheet = NSWindow(contentViewController: controller)
-                        self.authenticationSheet = sheet; window.beginSheet(sheet)
-                    } else {
-                        completion(.failure(NSError(domain: "GameCenter", code: 3,
-                            userInfo: [NSLocalizedDescriptionKey: L10n.text("Open Game Center from the game window to sign in.")])))
-                    }
-                } else {
-                    if let sheet = self.authenticationSheet {
-                        sheet.sheetParent?.endSheet(sheet); sheet.close(); self.authenticationSheet = nil
-                    }
-                    if let account = self.account { completion(.success(account)) }
-                    else { completion(.failure(error ?? NSError(domain: "GameCenter", code: 1,
-                        userInfo: [NSLocalizedDescriptionKey: L10n.text("Sign in to Game Center to view worldwide scores.")]))) }
+        AppleGameCenterAuthentication.shared.authenticate(present: { [weak self, weak window] controller in
+            guard let self else { return }
+            GKDialogController.shared().parentWindow = window
+            if let dialog = controller as? (NSViewController & GKViewController) {
+                if !GKDialogController.shared().present(dialog) {
+                    completion(.failure(NSError(domain: "GameCenter", code: 3,
+                        userInfo: [NSLocalizedDescriptionKey: L10n.text("Game Center sign-in could not open. Try again.")])))
                 }
+            } else if let window {
+                let sheet = NSWindow(contentViewController: controller)
+                authenticationSheet = sheet
+                window.beginSheet(sheet)
+            } else {
+                completion(.failure(NSError(domain: "GameCenter", code: 3,
+                    userInfo: [NSLocalizedDescriptionKey: L10n.text("Open Game Center from the game window to sign in.")])))
             }
-        }
+        }, completion: { [weak self] result in
+            if let sheet = self?.authenticationSheet {
+                sheet.sheetParent?.endSheet(sheet)
+                sheet.close()
+                self?.authenticationSheet = nil
+            }
+            completion(result)
+        })
     }
     func submit(_ score: Int, boardID: String) async throws {
         try await GKLeaderboard.submitScore(score, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [boardID])
@@ -80,6 +75,9 @@ import NxlvKit
         underlying.authenticate(window: window, completion: completion)
     }
     func submit(_ score: Int, boardID: String) async throws { try await underlying.submit(score, boardID: boardID) }
+    func weeklyBoard(round: WeeklyRescue.Round, score: Int?, accountID: String) async throws -> WorldwideBoard {
+        try await AppleWeeklyRescue.board(round: round, score: score, accountID: accountID)
+    }
     func load(_ boardID: String) async throws -> WorldwideBoard { try await underlying.load(boardID) }
 }
 
@@ -93,9 +91,10 @@ import NxlvKit
         super.init(configuration: configuration, transport: adapter, defaults: defaults,
                    recordsStoreProvider: recordsStoreProvider)
     }
-    func connect(profileID: String, window: NSWindow?, boardID: String, history: TrolleyHistory) {
+    func connect(profileID: String, window: NSWindow?, boardID: String, history: TrolleyHistory,
+                 onAuthenticated: (@MainActor () -> Void)? = nil) {
         adapter.window = window
-        super.connect(profileID: profileID, boardID: boardID, history: history)
+        super.connect(profileID: profileID, boardID: boardID, history: history, onAuthenticated: onAuthenticated)
     }
 }
 

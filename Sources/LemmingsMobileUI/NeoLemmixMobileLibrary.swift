@@ -1,4 +1,5 @@
 import CryptoKit
+import LemmingsAppCore
 import Foundation
 import LemmingsMobileCore
 import NxlvKit
@@ -39,20 +40,32 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         entries.indices.filter { entries[$0].stylesRoot != nil }
     }
 
+    var firstStarterIndex: Int? {
+        entries.firstIndex {
+            $0.pack.title == NeoLemmixStarter.title && $0.stylesRoot != nil
+        }
+    }
+
+    func index(of level: NeoLemmixPackLevel, packID: String) -> Int? {
+        entries.firstIndex {
+            $0.pack.id == packID && $0.level.levelID == level.levelID && $0.level.sourceRevision == level.sourceRevision
+        }
+    }
+
     var currentLevelIndex: Int {
         progressLock.lock()
         defer { progressLock.unlock() }
         return levels.indices.contains(progress.currentIndex) ? progress.currentIndex : 0
     }
 
-    init(directory: URL, storage: MobileStorage) throws {
+    init(directory: URL, storage: MobileStorage, bundledStarter: NeoLemmixLibrary.Source? = nil) throws {
         self.directory = directory
         self.storage = storage
         progress = storage.load(Progress.self, name: "neolemmix-library") ?? Progress()
         let source = NeoLemmixLibrary.Source(
             levelsRoot: MobileNeoLemmixDataLayout.levelsRoot(in: directory),
             stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: directory))
-        let resolvedPacks = NeoLemmixLibrary.discover([source])
+        let resolvedPacks = NeoLemmixLibrary.discover([bundledStarter, source].compactMap { $0 })
         var entries: [Entry] = []
         var packs: [[MobileLevelSummary]] = []
         for resolvedPack in resolvedPacks {

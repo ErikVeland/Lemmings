@@ -57,6 +57,9 @@ typealias MobileGameControllerBase = UIViewController
     var canDefer = false
     var offersJourneyBreak = false
     var isEasyPuzzle = false
+    var isWeeklyRescue = false
+    var onWeeklyResult: (() -> Void)?
+    var onWeeklyInvite: (() -> Void)?
     var canContinueEasyPuzzles: (() -> Bool)?
     var onSkipLevel: (() -> Bool)?
     var onSkipBalance: (() -> Int)?
@@ -1898,7 +1901,11 @@ typealias MobileGameControllerBase = UIViewController
                 (L10n.text("BACK"), { [weak self] in self?.finish(.library) }),
             ]
         }
-        if isEasyPuzzle {
+        if isWeeklyRescue {
+            actions = [(L10n.text("Retry"), { [weak self] in self?.finish(.retry) }),
+                       (L10n.text("Weekly Rescue"), { [weak self] in self?.onWeeklyResult?() })]
+            if let onWeeklyInvite { actions.append((L10n.text("Challenge a Friend"), onWeeklyInvite)) }
+        } else if isEasyPuzzle {
             if snapshot.didWin {
                 let following = turn?.choices(true).first(where: { $0.choice.primary })?.choice.player
                 let done: (String, () -> Void) = (L10n.text("Done for tonight"), { [weak self] in self?.finish(.doneEasyPuzzles, handingTo: following) })

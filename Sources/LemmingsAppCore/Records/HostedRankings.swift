@@ -175,7 +175,9 @@ public enum HostedLeaderboardText {
         ])
     }
     public static func candidates(_ attempts: [TrolleyAttempt], profile: String) -> [ArcadeRun] {
-        let own = attempts.filter { $0.run.profileID == profile && !$0.run.usedBonusSkill }
+        let own = attempts.filter {
+            $0.run.profileID == profile && !$0.run.usedBonusSkill && $0.run.level.conditions?.gameID != WeeklyRescue.gameID
+        }
         var winners: [UUID: ArcadeRun] = [:]
         for group in Dictionary(grouping: own, by: \.comparisonID).values {
             for category: TrolleyBoard in [.mostSaved, .leastSkills, .fastestClear, .fastestAllSaved] {
