@@ -22,7 +22,8 @@ public enum MobileAboutArt {
                             content: AboutContent = .init(), section: Section = .overview,
                             selectedRelease: Int? = nil, contributors: String? = nil,
                             contributorStatus: String? = nil, allowsContributorRetry: Bool = false,
-                            showsSupportAction: Bool = false, showsTipAction: Bool = false) -> GameFrontEnd.Page {
+                            showsSupportAction: Bool = false, showsTipAction: Bool = false,
+                            showsWebLinks: Bool = true, supportRewards: GameFrontEnd.Action? = nil) -> GameFrontEnd.Page {
         let version = version ?? L10n.text("Unknown"), build = build ?? L10n.text("Unknown")
         var page = GameFrontEnd.Page(title: L10n.text("About \(productName)"),
             subtitle: L10n.text("Version \(version) - Build \(build)"),
@@ -34,7 +35,7 @@ public enum MobileAboutArt {
         switch section {
         case .overview:
             if let heritage = content.heritage {
-                append(markdown: heritage, to: &page)
+                append(markdown: heritage, showsWebLinks: showsWebLinks, to: &page)
             } else {
                 let fallback = fallbackOverview()
                 page.details = fallback.details
@@ -60,10 +61,10 @@ public enum MobileAboutArt {
             let markdown = content.versionHistory ?? L10n.text("Version history unavailable.")
             let releases = AboutContent.releases(markdown: markdown)
             if let selectedRelease, releases.indices.contains(selectedRelease) {
-                append(markdown: releases[selectedRelease].markdown, to: &page)
+                append(markdown: releases[selectedRelease].markdown, showsWebLinks: showsWebLinks, to: &page)
                 page.footer = [.init("aboutHistoryBack", L10n.text("Back"), backNavigation: true)]
             } else if releases.isEmpty {
-                append(markdown: markdown, to: &page)
+                append(markdown: markdown, showsWebLinks: showsWebLinks, to: &page)
             } else {
                 page.rows = releases.enumerated().map { index, release in
                     .init("aboutRelease.\(index)", release.indexTitle)
@@ -71,7 +72,8 @@ public enum MobileAboutArt {
                 page.singleColumnRows = true
             }
         case .contributors:
-            append(markdown: contributors ?? content.contributors ?? L10n.text("No contributors listed yet."), to: &page)
+            append(markdown: contributors ?? content.contributors ?? L10n.text("No contributors listed yet."),
+                   showsWebLinks: showsWebLinks, to: &page)
             if let contributorStatus {
                 page.subtitle += "\n" + contributorStatus
             }
@@ -79,12 +81,13 @@ public enum MobileAboutArt {
                 page.rows = [.init("aboutRetry", L10n.text("Retry"))]
             }
         }
-        page.footer.append(.init("aboutForums", "Lemmings Forums"))
+        if showsWebLinks { page.footer.append(.init("aboutForums", "Lemmings Forums")) }
         if showsTipAction {
             page.footer.append(DeveloperTipArt.action)
-        } else if showsSupportAction {
+        } else if showsSupportAction && showsWebLinks {
             page.footer.append(.init("donate", L10n.text("Buy me a coffee")))
         }
+        if let supportRewards { page.footer.append(supportRewards) }
         return page
     }
 
@@ -97,11 +100,13 @@ public enum MobileAboutArt {
 
     public static let forumsQRCode = GameSupport.qrCode(for: AboutContent.forumsURL)
 
-    private static func append(markdown: String, to page: inout GameFrontEnd.Page) {
+    private static func append(markdown: String, showsWebLinks: Bool, to page: inout GameFrontEnd.Page) {
         for paragraph in AboutContent.paragraphs(markdown: markdown) {
+            let text = showsWebLinks ? paragraph.text : AboutContent.removingWebLinks(from: paragraph.text)
+            guard !text.isEmpty else { continue }
             if paragraph.heading { page.detailHeadings.insert(page.details.count) }
             if paragraph.title { page.detailTitles.insert(page.details.count) }
-            page.details.append((paragraph.bullet ? "- " : "") + paragraph.text)
+            page.details.append((paragraph.bullet ? "- " : "") + text)
         }
     }
 

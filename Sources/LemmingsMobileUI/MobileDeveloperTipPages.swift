@@ -15,9 +15,9 @@ enum MobileSupportPolicy {
         #endif
     }
 
-    static func settingsActions(usesTipPage: Bool) -> [GameFrontEnd.Action] {
+    static func settingsActions(usesTipPage: Bool, showsWebLinks: Bool = true) -> [GameFrontEnd.Action] {
         [MobileAboutArt.action] + MobileSettingsArt.aboutActions.filter {
-            !usesTipPage || $0.id != "donate"
+            $0.id != "donate" || (showsWebLinks && !usesTipPage)
         }
     }
 }

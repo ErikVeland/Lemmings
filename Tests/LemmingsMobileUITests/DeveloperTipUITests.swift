@@ -41,6 +41,7 @@ import LemmingsGameArt
         let storePolicy = MobileSupportPolicy.usesTipPage(storeBuild: true, configuration: .preservation)
         #expect(MobileSupportPolicy.settingsActions(usesTipPage: storePolicy).map(\.id) == ["about", "whatsNew"])
         #expect(MobileSupportPolicy.settingsActions(usesTipPage: false).map(\.id) == ["about", "whatsNew", "donate"])
+        #expect(MobileSupportPolicy.settingsActions(usesTipPage: false, showsWebLinks: false).map(\.id) == ["about", "whatsNew"])
         let about = MobileAboutArt.page(productName: "Ultimate Lemmix", version: "2.7.6", build: "117",
             showsLixCredits: true, showsSupportAction: true, showsTipAction: true)
         #expect(about.footer.contains { $0.id == "aboutTip" })

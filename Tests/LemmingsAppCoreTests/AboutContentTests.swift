@@ -63,6 +63,38 @@ final class AboutContentTests: XCTestCase {
         XCTAssertTrue(AboutContent.releases(markdown: "").isEmpty)
     }
 
+    func testHistoryKeepsSharedNotesAndShowsOnlyTheCurrentPlatformSection() {
+        let markdown = """
+        # 2.9
+
+        Shared notes.
+
+        ## Mac
+
+        Window sizing.
+
+        ## iPhone and iPad
+
+        Touch controls.
+
+        ## Apple TV
+
+        Siri Remote controls.
+
+        # 2.8
+
+        Earlier release.
+        """
+        for (platform, detail) in [(AboutContent.ReleasePlatform.mac, "Window sizing."),
+                                   (.iOS, "Touch controls."), (.tvOS, "Siri Remote controls.")] {
+            let history = AboutContent.platformHistory(markdown, for: platform)
+            let releases = AboutContent.releases(markdown: history)
+            XCTAssertEqual(releases.map(\.title), ["2.9", "2.8"])
+            XCTAssertEqual(releases.flatMap { AboutContent.paragraphs(markdown: $0.markdown).map(\.text) },
+                           ["2.9", "Shared notes.", detail, "2.8", "Earlier release."])
+        }
+    }
+
     func testMarkdownPreservesNamesRolesAndWrappedListItems() {
         let markdown = """
         # Contributors

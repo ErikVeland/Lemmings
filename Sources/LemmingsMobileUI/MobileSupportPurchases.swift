@@ -35,6 +35,10 @@ import UIKit
         return GameSupport.purchaseAction(earned: hasCoffee, subscriber: isSubscriber)
     }
 
+    var rewardsAction: GameFrontEnd.Action {
+        GameSupport.televisionRewardsAction(earned: hasCoffee, subscriber: isSubscriber)
+    }
+
     var page: GameFrontEnd.Page {
         var rows: [GameFrontEnd.Action] = []
         var details: [String] = []
@@ -62,10 +66,6 @@ import UIKit
         }
         if isSubscriber {
             footer.append(.init("support.manage", L10n.text("Manage subscription"), enabled: !isBusy))
-        }
-        #else
-        if !hasCoffee && !isSubscriber {
-            details.append(L10n.text("Support purchases are available on iPhone and iPad."))
         }
         #endif
         if hasCoffee { details.append(L10n.text("Thank you for the coffee.")) }

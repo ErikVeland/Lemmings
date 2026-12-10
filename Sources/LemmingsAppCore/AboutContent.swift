@@ -25,8 +25,47 @@ public struct AboutContent: Sendable {
                 !markdown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
             return markdown
         }
-        self.init(heritage: bundled("Heritage.md"), versionHistory: bundled("VersionHistory.md"),
+        self.init(heritage: bundled("Heritage.md"),
+                  versionHistory: bundled("VersionHistory.md").map { Self.platformHistory($0, for: .current) },
                   contributors: bundled("Contributors.md"))
+    }
+
+    public enum ReleasePlatform: String {
+        case mac = "Mac"
+        case iOS = "iPhone and iPad"
+        case tvOS = "Apple TV"
+
+        static var current: Self {
+            #if os(tvOS)
+            .tvOS
+            #elseif os(iOS)
+            .iOS
+            #else
+            .mac
+            #endif
+        }
+    }
+
+    public static func platformHistory(_ markdown: String, for platform: ReleasePlatform) -> String {
+        var include = true
+        return markdown.components(separatedBy: "\n").compactMap { line in
+            if line.hasPrefix("## "), let section = ReleasePlatform(rawValue: String(line.dropFirst(3))) {
+                include = section == platform
+                return nil
+            }
+            if line.hasPrefix("# ") || line.hasPrefix("## ") { include = true }
+            return include ? line : nil
+        }.joined(separator: "\n")
+    }
+
+    private static let webLinks = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
+    public static func removingWebLinks(from text: String) -> String {
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        let links = webLinks?.matches(in: text, range: range) ?? []
+        let display = NSMutableString(string: text)
+        for link in links.reversed() { display.deleteCharacters(in: link.range) }
+        return (display as String).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public static func loadContributors() async throws -> String {

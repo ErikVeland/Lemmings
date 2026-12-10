@@ -70,6 +70,20 @@ final class DeviceMenuLayoutTests: XCTestCase {
         XCTAssertTrue(classic.details.joined().contains("IchoTolot"))
     }
 
+    @MainActor func testTelevisionAboutHasNativeActionsAndKeepsContributorNames() throws {
+        let page = MobileAboutArt.page(productName: "Ultimate Lemmix", version: "2.9", build: "121",
+            showsLixCredits: true, section: .contributors,
+            contributors: "Alice\n\n[Bob](https://example.org)\n\ncoff.ee/generik",
+            showsSupportAction: true, showsTipAction: true, showsWebLinks: false,
+            supportRewards: GameSupport.televisionRewardsAction(earned: false, subscriber: false))
+        XCTAssertEqual(page.details, ["Alice", "Bob"])
+        let layout = GameFrontEnd.layout(page, width: 960, minimumHeight: 540)
+        XCTAssertEqual(Set(layout.targets.map(\.action.id)), ["aboutBack", "aboutTip", "support.restoreFromAbout"])
+        for target in layout.targets {
+            XCTAssertEqual(layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)), target.action.id)
+        }
+    }
+
     @MainActor func testLevelCracktroRendersMotionAndHonoursStaticArtwork() throws {
         XCTAssertEqual(GameLoadingIntroArt.visualDelay, 1_500_000_000)
         func pixels(elapsed: TimeInterval, reduceMotion: Bool = false, reduceFlashes: Bool = false) throws -> Data {
