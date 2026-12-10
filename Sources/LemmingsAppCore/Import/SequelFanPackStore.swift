@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import NxlvKit
 
@@ -31,23 +32,103 @@ public struct SequelFanPackStore: Sendable {
         }
     }
 
-    public let directory: URL
+    private struct RestorationCatalogue: Decodable {
+        let schemaVersion: Int
+        let packs: [RestorationEntry]
+    }
 
-    public init(directory: URL) { self.directory = directory }
+    private struct RestorationEntry: Decodable {
+        let file: String
+        let sha256: String
+        let sourceSHA256: String
+        let id: String
+        let levelCount: Int
+
+        var source: SequelFanSource? { SequelFanSource.catalogue.first { $0.sourceHash == sourceSHA256 } }
+        var listing: Listing? {
+            guard let source, file == sourceSHA256 + ".zip", sha256.count == 64, levelCount > 0,
+                  levelCount <= SequelFanPack.maximumMembers, Self.safeID(id) else { return nil }
+            return .init(id: id, title: source.title, engine: source.engine, levelCount: levelCount,
+                         creator: source.creator, sourcePage: source.page)
+        }
+
+        private static func safeID(_ value: String) -> Bool {
+            value.hasPrefix("fan:sequel-") && value.count <= 120 && value.utf8.allSatisfy {
+                (97...122).contains($0) || (48...57).contains($0) || $0 == 45 || $0 == 58
+            }
+        }
+    }
+
+    public static let restorationFolder = "SequelFanPacks"
+    public let directory: URL
+    private let restoration: URL?
+
+    public init(directory: URL, restoration: URL? = nil) {
+        self.directory = directory
+        self.restoration = restoration
+    }
+
+    private func restoredEntries() throws -> [RestorationEntry] {
+        guard let restoration else { return [] }
+        let index = restoration.appendingPathComponent("catalogue.json")
+        let data = try Self.read(index, maximum: 128 * 1024)
+        let catalogue = try JSONDecoder().decode(RestorationCatalogue.self, from: data)
+        guard catalogue.schemaVersion == 1, !catalogue.packs.isEmpty,
+              catalogue.packs.count <= SequelFanSource.catalogue.count,
+              Set(catalogue.packs.map(\.id)).count == catalogue.packs.count,
+              Set(catalogue.packs.map(\.file)).count == catalogue.packs.count,
+              catalogue.packs.allSatisfy({ $0.listing != nil }) else { throw SequelFanPack.Failure.noLevels }
+        return catalogue.packs
+    }
+
+    /// Validate a conversion payload before activating its original game data.
+    static func validateRestoration(in restoration: URL) throws -> Int {
+        let store = Self(directory: restoration, restoration: restoration)
+        let entries = try store.restoredEntries()
+        let actual = try FileManager.default.contentsOfDirectory(atPath: restoration.path)
+        guard Set(actual) == Set(entries.map(\.file) + ["catalogue.json"]) else {
+            throw SequelFanPack.Failure.noLevels
+        }
+        for entry in entries { _ = try store.restoredPack(entry) }
+        return actual.count
+    }
+
+    private func restoredPack(_ entry: RestorationEntry) throws -> SequelFanPack {
+        guard let restoration, let source = entry.source, let listing = entry.listing else {
+            throw SequelFanPack.Failure.noLevels
+        }
+        let file = restoration.appendingPathComponent(entry.file)
+        let values = try file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+        guard values.isRegularFile == true, values.isSymbolicLink != true else { throw SequelFanPack.Failure.noLevels }
+        let data = try Self.read(file, maximum: SequelFanPack.maximumSourceBytes)
+        guard SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() == entry.sha256 else {
+            throw SequelFanPack.Failure.noLevels
+        }
+        let pack = try SequelFanPack(name: entry.file, data: data, displayTitle: source.title,
+            levelTitles: source.levelTitles(in: data), excludedSlots: source.stockSlots)
+        guard pack.id == listing.id, pack.engine == listing.engine, pack.levels.count == listing.levelCount else {
+            throw SequelFanPack.Failure.noLevels
+        }
+        return pack
+    }
 
     public static func standard() -> Self {
-        Self(directory: AppStorage.current().applicationSupport.appendingPathComponent("Sequel Fan Packs", isDirectory: true))
+        Self(directory: AppStorage.current().applicationSupport.appendingPathComponent("Sequel Fan Packs", isDirectory: true),
+             restoration: GameResources.hasRestoredOriginalAssets ? GameResources.directory(restorationFolder) : nil)
     }
 
     public func listings() -> [Listing] {
         let folders = (try? FileManager.default.contentsOfDirectory(at: directory,
             includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
-        return folders.compactMap { folder -> Listing? in
+        let local = folders.compactMap { folder -> Listing? in
             guard let data = try? Data(contentsOf: folder.appendingPathComponent("pack.json")),
                   let listing = try? JSONDecoder().decode(Listing.self, from: data),
                   listing.id == folder.lastPathComponent else { return nil }
             return listing
-        }.sorted {
+        }
+        let localIDs = Set(local.map(\.id))
+        let restored = ((try? restoredEntries()) ?? []).compactMap(\.listing).filter { !localIDs.contains($0.id) }
+        return (local + restored).sorted {
             let order = $0.title.localizedStandardCompare($1.title)
             return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
         }
@@ -57,11 +138,17 @@ public struct SequelFanPackStore: Sendable {
         guard id.hasPrefix("fan:sequel-"), id.utf8.allSatisfy({
             (97...122).contains($0) || (48...57).contains($0) || $0 == 45 || $0 == 58
         }) else { throw SequelFanPack.Failure.noLevels }
-        let data = try Data(contentsOf: directory.appendingPathComponent(id).appendingPathComponent("source.plist"))
-        let source = try PropertyListDecoder().decode(Source.self, from: data)
-        let pack = try source.decode(known: source.known)
-        guard pack.id == id else { throw SequelFanPack.Failure.noLevels }
-        return pack
+        let local = directory.appendingPathComponent(id).appendingPathComponent("source.plist")
+        do {
+            let data = try Data(contentsOf: local)
+            let source = try PropertyListDecoder().decode(Source.self, from: data)
+            let pack = try source.decode(known: source.known)
+            guard pack.id == id else { throw SequelFanPack.Failure.noLevels }
+            return pack
+        } catch {
+            guard let entry = try restoredEntries().first(where: { $0.id == id }) else { throw error }
+            return try restoredPack(entry)
+        }
     }
 
     @discardableResult

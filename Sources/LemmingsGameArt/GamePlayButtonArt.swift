@@ -39,11 +39,12 @@ public enum GamePlayButtonArt {
     }
 
     private static func sample(_ x: Int, _ y: Int, seed: UInt64) -> Int {
-        Int(mix(seed ^ (UInt64(x) &* 0xbf58476d1ce4e5b9) ^ (UInt64(y) &* 0x94d049bb133111eb)) >> 56)
+        Int(mix(seed ^ (UInt64(truncatingIfNeeded: x) &* 0xbf58476d1ce4e5b9)
+            ^ (UInt64(truncatingIfNeeded: y) &* 0x94d049bb133111eb)) >> 56)
     }
 
-    private static func facetShade(x: Int, y: Int, facets: [Facet], columns: Int) -> Int {
-        let start = y / facetSpacing * columns + x / facetSpacing
+    private static func facetShade(x: Int, y: Int, facets: [Facet], columns: Int, spacing: Int) -> Int {
+        let start = y / spacing * columns + x / spacing
         var nearest = start, next = start
         var distance = Int.max, nextDistance = Int.max
         for row in 0..<3 {
@@ -75,18 +76,35 @@ public enum GamePlayButtonArt {
         return shade
     }
 
-    private static func rockColour(x: Int, y: Int, seed: UInt64, shade: Int) -> UInt32 {
+    private static func rockTone(x: Int, y: Int, seed: UInt64, shade: Int) -> Int {
         func grain(_ x: Int, _ y: Int) -> Int { sample(x, y, seed: seed) }
         // Fine down-right runs cross the surfaces of the facets.
         let detail = 6 * grain(x, y) + 3 * grain(x + 1, y) + 2 * grain(x + 1, y + 1)
             + grain(x + 2, y + 2) + 2 * grain(x + 3, y + 3) + grain(x + 4, y + 4)
-        let tone = 1672 + (detail - 1912) * 2 / 3 + shade
+        return 1672 + (detail - 1912) * 2 / 3 + shade
+    }
+
+    private static func rockColour(_ tone: Int) -> UInt32 {
         switch tone {
         case ..<971: return palette[0]
         case ..<1265: return palette[1]
         case ..<1756: return palette[2]
         case ..<2299: return palette[3]
         default: return palette[4]
+        }
+    }
+
+    private static func makeFacets(columns: Int, rows: Int, columnOffset: Int = 0, rowOffset: Int = 0,
+                                   spacing: Int, seed: UInt64) -> [Facet] {
+        (0..<rows).flatMap { row in
+            (0..<columns).map { column in
+                let x = UInt64(truncatingIfNeeded: column + columnOffset)
+                let y = UInt64(truncatingIfNeeded: row + rowOffset)
+                let bits = mix(seed ^ 0x243f6a8885a308d3 ^ (x &* 0xbf58476d1ce4e5b9) ^ (y &* 0x94d049bb133111eb))
+                return Facet(x: (column - 1) * spacing + 1 + Int(bits & 255) % (spacing - 2),
+                    y: (row - 1) * spacing + 1 + Int((bits >> 8) & 255) % (spacing - 2),
+                    tone: Int((bits >> 16) & 255), angle: Int((bits >> 24) & 3))
+            }
         }
     }
 
@@ -98,20 +116,12 @@ public enum GamePlayButtonArt {
         let seed = mix(face.seed &* 0x9e3779b97f4a7c15)
         let columns = (width - 1) / facetSpacing + 3
         let rows = (height - 1) / facetSpacing + 3
-        let facets = (0..<rows).flatMap { row in
-            (0..<columns).map { column in
-                let bits = mix(seed ^ 0x243f6a8885a308d3 ^ (UInt64(column) &* 0xbf58476d1ce4e5b9)
-                    ^ (UInt64(row) &* 0x94d049bb133111eb))
-                return Facet(x: (column - 1) * facetSpacing + 1 + Int(bits & 255) % (facetSpacing - 2),
-                    y: (row - 1) * facetSpacing + 1 + Int((bits >> 8) & 255) % (facetSpacing - 2),
-                    tone: Int((bits >> 16) & 255), angle: Int((bits >> 24) & 3))
-            }
-        }
+        let facets = makeFacets(columns: columns, rows: rows, spacing: facetSpacing, seed: seed)
         var rgba = [UInt8](repeating: 255, count: width * height * 4)
         for y in 0..<height {
             for x in 0..<width {
-                let shade = facetShade(x: x, y: y, facets: facets, columns: columns)
-                let colour = rockColour(x: x, y: y, seed: seed, shade: shade)
+                let shade = facetShade(x: x, y: y, facets: facets, columns: columns, spacing: facetSpacing)
+                let colour = rockColour(rockTone(x: x, y: y, seed: seed, shade: shade))
                 let p = (y * width + x) * 4
                 rgba[p] = UInt8((colour >> 16) & 255)
                 rgba[p + 1] = UInt8((colour >> 8) & 255)
@@ -123,6 +133,44 @@ public enum GamePlayButtonArt {
                 bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                 bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider,
                 decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
+        cache.insert(Raster(image: image), for: key)
+        return image
+    }
+
+    static func monochromeImage(x: Int, y: Int, width: Int, height: Int) -> CGImage? {
+        guard width > 0, height > 0, width <= 4096, height <= 4096 else { return nil }
+        let key = "1-bit:\(x):\(y):\(width):\(height)"
+        if let hit = cache.value(for: key) { return hit.image }
+
+        // Sample one surface in HUD coordinates, including across control joins.
+        let spacing = 23
+        let seed: UInt64 = 0x19f354b1d415ec87
+        let ditherSeed: UInt64 = 0x4c2bac783e119325
+        let columnOffset = Int(floor(Double(x) / Double(spacing)))
+        let rowOffset = Int(floor(Double(y) / Double(spacing)))
+        let localX = x - columnOffset * spacing
+        let localY = y - rowOffset * spacing
+        let columns = (localX + width - 1) / spacing + 3
+        let rows = (localY + height - 1) / spacing + 3
+        let facets = makeFacets(columns: columns, rows: rows, columnOffset: columnOffset,
+            rowOffset: rowOffset, spacing: spacing, seed: seed)
+
+        let stride = (width + 7) / 8
+        var pixels = [UInt8](repeating: 0, count: stride * height)
+        for row in 0..<height {
+            for column in 0..<width {
+                let shade = facetShade(x: localX + column, y: localY + row, facets: facets, columns: columns, spacing: spacing)
+                let tone = rockTone(x: x + column, y: y + row, seed: seed, shade: shade * 2)
+                let coverage = min(112, max(2, (tone - 1200) / 20))
+                if sample(x + column, y + row, seed: ditherSeed) < coverage {
+                    pixels[row * stride + column / 8] |= UInt8(0x80) >> (column % 8)
+                }
+            }
+        }
+        guard let provider = CGDataProvider(data: Data(pixels) as CFData),
+              let image = CGImage(width: width, height: height, bitsPerComponent: 1, bitsPerPixel: 1,
+                bytesPerRow: stride, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: [],
+                provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
         cache.insert(Raster(image: image), for: key)
         return image
     }

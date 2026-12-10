@@ -147,6 +147,7 @@ public struct GameFrontEnd {
         public var pause: MobilePauseSummary? = nil
         public var televisionGrid = false
         public var result = false
+        public var resultProgress: MobileResultProgress?
         public var achievementItems: [MobileResultAchievementsArt.Item]?
         /// Earned rescue stars, 0 to 3, drawn as filled or outlined stars below the subtitle.
         public var stars: Int?
@@ -183,6 +184,7 @@ public struct GameFrontEnd {
         public let preview: CGRect
         public let details: [CGRect]
         public let targets: [Target]
+        public var resultProgress: CGRect = .zero
         public var initials: CGRect = .zero
         public var stars: CGRect = .zero
         public var secondaryBoard: CGRect? = nil
@@ -261,6 +263,7 @@ public struct GameFrontEnd {
         }
         var result = Layout(size: layout.size, board: layout.board, heading: layout.heading,
             subtitle: layout.subtitle, preview: layout.preview, details: layout.details, targets: placed)
+        result.resultProgress = layout.resultProgress
         result.initials = layout.initials
         result.stars = layout.stars
         result.secondaryBoard = layout.secondaryBoard
@@ -614,6 +617,10 @@ public struct GameFrontEnd {
         let actionsHeight = CGFloat(footerRows) * (footerHeight + gap)
         let sideBySide = width >= 600
         let detailWidth = sideBySide ? (inner - gap) * 0.52 : inner
+        let splitWidth = inner - detailWidth - gap
+        // In a short, wide pane the summary and preview borrow one column, leaving the
+        // other for the full progress panel without pushing the action rows below the hinge.
+        let shortProgress = sideBySide && minimumHeight <= 560 && page.resultProgress != nil
         var y = subtitle.maxY + 8
         let contentTop = y
         var details: [CGRect] = []
@@ -623,6 +630,14 @@ public struct GameFrontEnd {
                                   y: y, width: detailWidth, height: height))
             y += height + page.detailGap
         }
+        var progress = CGRect.zero
+        if let panel = page.resultProgress {
+            let progressWidth = shortProgress ? splitWidth : detailWidth
+            progress = CGRect(x: sideBySide && !shortProgress ? x + inset + inner - detailWidth : x + inset,
+                              y: shortProgress ? contentTop : y + 4, width: progressWidth,
+                              height: panel.height(width: progressWidth))
+            if !shortProgress { y = progress.maxY + gap }
+        }
         var targets: [Target] = []
         for action in page.rows {
             let height = max(44, GameTextLayout.height(action.visibleTitle, width: detailWidth - 24) + 8)
@@ -631,11 +646,15 @@ public struct GameFrontEnd {
             y += height + gap
         }
         let available = minimumHeight - contentTop - actionsHeight - 36
-        let previewWidth = sideBySide ? inner - detailWidth - gap : inner
-        let previewHeight = sideBySide ? max(64, min(220, available))
+        let previewWidth = shortProgress ? detailWidth : sideBySide ? splitWidth : inner
+        let previewHeight = shortProgress
+            ? max(48, min(140, max(progress.maxY, minimumHeight - actionsHeight - 44) - y))
+            : sideBySide ? max(64, min(220, available))
             : max(48, min(140, minimumHeight - y - actionsHeight - 36))
-        let preview = CGRect(x: x + inset, y: sideBySide ? contentTop : y, width: previewWidth, height: previewHeight)
-        y = max(y, preview.maxY) + 8
+        let preview = CGRect(x: x + inset + (shortProgress ? splitWidth + gap : 0),
+                             y: sideBySide && !shortProgress ? contentTop : y,
+                             width: previewWidth, height: previewHeight)
+        y = max(y, preview.maxY, progress.maxY) + 8
         let contentHeight = y + actionsHeight + 24
         let height = max(minimumHeight, contentHeight)
         let offset = fillsPane ? 0 : max(0, (height - contentHeight) / 2)
@@ -649,7 +668,7 @@ public struct GameFrontEnd {
             targets.append(Target(action: slot.action, frame: footerGrid.frame(for: slot, x: x + inset, y: footerY, width: inner,
                 height: footerHeight, gap: gap, rowGap: gap)))
         }
-        return Layout(size: CGSize(width: width, height: height),
+        var layout = Layout(size: CGSize(width: width, height: height),
                       board: CGRect(x: x, y: 12 + offset, width: boardWidth,
                                     height: (fillsPane ? height : contentHeight) - 24),
                       heading: heading.offsetBy(dx: 0, dy: offset + contentOffset),
@@ -658,6 +677,8 @@ public struct GameFrontEnd {
                           $0.offsetBy(dx: 0, dy: offset + contentOffset)
                       },
                       targets: targets.map { Target(action: $0.action, frame: $0.frame.offsetBy(dx: 0, dy: offset)) })
+        if !progress.isEmpty { layout.resultProgress = progress.offsetBy(dx: 0, dy: offset + contentOffset) }
+        return layout
     }
 
     public static func draw(_ page: Page, layout: Layout, typography: GameMenuTypography,
@@ -750,6 +771,9 @@ public struct GameFrontEnd {
                     palette: page.detailHeadings.contains(index) || page.detailTitles.contains(index) ? .green : .blue,
                     alignment: page.readsDetail(index) ? .left : .center, preservesCase: page.readsDetail(index), context: context)
             }
+        }
+        if let progress = page.resultProgress, !layout.resultProgress.isEmpty {
+            progress.draw(in: layout.resultProgress, typography: typography, context: context)
         }
         let footerIDs = Set(page.footer.map(\.id))
         let footerTargets = layout.targets.filter { footerIDs.contains($0.action.id) }

@@ -18,7 +18,7 @@ import NxlvKit
         let build = storage.bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "local"
         return "\(version) (\(build))"
     }
-    public static func skillKey(_ name: String) -> String { name.lowercased().replacingOccurrences(of: " ", with: "_") }
+    nonisolated public static func skillKey(_ name: String) -> String { name.lowercased().replacingOccurrences(of: " ", with: "_") }
     public static func destructiveCount(_ skills: [String: Int]) -> Int {
         let destructive: Set<String> = ["bomber", "basher", "miner", "digger", "stoner", "fencer", "laserer", "batter",
             "exploder", "scooper", "stomper", "club_basher", "laser_blaster", "flame_thrower", "bazooka", "mortar",

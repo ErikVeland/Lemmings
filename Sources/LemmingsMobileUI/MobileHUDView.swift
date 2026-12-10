@@ -132,6 +132,14 @@ import LemmingsAppCore
     private var endRunArmed = false
     var skillIcons: [CGImage?] = [] { didSet { setNeedsDisplay(); skillCanvas.setNeedsDisplay() } }
     var authoredSkillIcons: [CGImage]? { didSet { setNeedsDisplay(); skillCanvas.setNeedsDisplay() } }
+    var monochrome = false {
+        didSet {
+            guard oldValue != monochrome else { return }
+            setNeedsDisplay()
+            skillCanvas.setNeedsDisplay()
+            setNeedsLayout()
+        }
+    }
     var counterStyle: ClassicCounterStyle = .game {
         didSet {
             guard oldValue != counterStyle else { return }
@@ -219,10 +227,11 @@ import LemmingsAppCore
             contourOutline.cornerConfiguration = .corners(radius: .containerConcentric())
             contourOutline.layer.cornerCurve = .continuous
             contourOutline.layer.borderWidth = 1
-            contourOutline.layer.borderColor = CGColor(srgbRed: 0.56, green: 0.59, blue: 0.49, alpha: 1)
             contourOutline.onGeometryChange = { [weak self] in self?.setNeedsLayout() }
             addSubview(contourOutline)
         }
+        contourOutline.layer.borderColor = monochrome && layout.panel == nil
+            ? CGColor(gray: 1, alpha: 1) : CGColor(srgbRed: 0.56, green: 0.59, blue: 0.49, alpha: 1)
         contourOutline.frame = bounds.insetBy(dx: 2, dy: 2)
         if subviews.last !== contourOutline { bringSubviewToFront(contourOutline) }
         let header = CGRect(x: bounds.minX, y: bounds.minY, width: bounds.width,
@@ -524,7 +533,8 @@ import LemmingsAppCore
                           panelImage: panelImage, pressedPanelImage: pressedPanelImage, typography: MobileGameArt.typography, counterStyle: counterStyle, skillIcons: skillIcons, authoredSkillIcons: authoredSkillIcons, readOnly: readOnly, playerName: playerName, playerPortrait: playerPortrait, statusDetails: statusDetails, replayLevel: replayLevel, shape: MobileSystemRegions.controlShape(in: self),
                           duoCorners: MobileSystemRegions.isFoldable(in: self), displayBounds: bounds,
                           displayCornerRadius: max(cornerInsets.top, cornerInsets.bottom),
-                          displayCornerRadii: contourGeometry?.radii.inset(by: -2), nativeScreenContour: contourGeometry != nil)
+                          displayCornerRadii: contourGeometry?.radii.inset(by: -2), nativeScreenContour: contourGeometry != nil,
+                          monochrome: monochrome)
     }
 
     private func rebuildButtons(previousActions: [MobileHUDAction]) {

@@ -1,5 +1,52 @@
 # Cross-platform feature parity
 
+## Personal level progress and engine verification
+
+Mac, iPhone, iPad, Duo and the shipped Apple TV front end share the level
+selection formatter. Personal progress reads **Not played yet**, **Attempted**
+or **Finished** for the selected player. A qualifying recorded win remains
+Finished after later failed attempts. Recorded starts and matching, personally
+owned recovery saves count as attempts. A preview whose record identity is
+still loading makes no claim about personal progress.
+
+Successful engine verification is hidden in pack and level captions. Other
+known verification states use **Engine:** before their status, independently
+of personal progress, locked levels and unavailable content. Loading and error
+messages retain precedence over the normal level subtitle. The selected pack,
+source and position remain visible when no such message is active.
+
+Mac, iOS and tvOS resolve these states with the same source policy. Shipped
+or exact canonical Classic campaigns and the original L2 campaign hide
+successful verification. Classic fan packs show their shipped catalogue
+evidence or stay unverified; L3 and NeoLemmix retain the Beta warning. A
+successful preview does not establish verification. The optional TV fixture
+shell remains separate from the shipped shared front end.
+
+Personal history is scoped to the selected profile or current Hot Seat player,
+using the existing engine, pack and level record identities. Public proof
+tables and another player's wins do not count as personal progress. Legacy
+solo completion remains supported; native Mac Lemmings 2 and 3 saves are
+validated against their loaded campaigns. Group campaign progress still
+controls its existing unlock rules. Catalogue Cleared/Incomplete filters and
+markers use personal wins, including retained attempt history. A historical
+canonical-only Classic record cannot identify a fan-pack copy; that entry
+needs its own recorded source or an unambiguous solo legacy clear. Sequel fan
+records match the desktop member path and fingerprint or the mobile fingerprint
+that binds the member path and contents. Stored records are not rewritten.
+
+The new states and engine prefix are present in English and all ten translated
+locales. The same full subtitle reaches compact-page accessibility and the
+touch/TV carousel; carousel selection updates its accessible value before
+announcing the layout change. Mac cards include personal progress, engine
+warnings and availability in their accessible names.
+
+Regression tests cover state precedence, profile and checkpoint ownership,
+record identity, legacy native validation, catalogue filters, localisation,
+accessibility values and phone, tablet, Duo and TV layout fixtures. Offscreen
+renders and SDK tests do not establish physical VoiceOver, hardware controller
+navigation or Siri Remote focus. Use an isolated player and saved session when
+verifying any of these on-device. See the [offscreen catalogue fixtures](../Artifacts/CatalogueProgress/README.md).
+
 ## Adaptive rescue haze
 
 Classic, supported NeoLemmix, Lemmings 2 and Lemmings 3 share the rescue cue.
@@ -244,6 +291,9 @@ Creator Spotlight**. Ultimate Lemmix includes the six matching Classic fan
 archives for the first two issues. Ultimate Lemmings resolves those archives
 from its fan library. The app checks the archive fingerprint before it
 offers a level.
+
+The Ultimate Lemmings 3.0.1 Mac Play menu has a star beside **Collections**.
+It opens the same Creator Spotlight list when a published issue is available.
 
 Clicking or tapping a neighbouring cover changes the selection. The
 selected cover and Play can start the level. The existing keyboard and
@@ -1325,6 +1375,20 @@ tiers. The main speed button centres the multiplier above the chevrons.
 Classic, Lemmings 2, Lemmings 3 and NeoLemmix use the shared HUD. Physical Duo
 corner fit and touch remain device checks.
 
+### Duo Macintosh 1-bit controls
+
+The adaptive Classic HUD draws a continuous 1-bit rock surface with dithered
+facets. The grain runs across joined controls. Duo clips it to the molded
+controls and keeps the same touch targets. The selected skill inverts the
+rock. Control outlines, labels and symbols use black and white. The adaptive
+renderer also serves iPhone, iPad and Apple TV. The artwork choice applies
+only when Classic loads a monochrome bank.
+
+Muted offscreen checks cover black-and-white pixels and selection inversion in
+flat, book and stacked Duo layouts. They also check that the texture crosses
+control joins and breaks the old tile's repeat interval. UIKit's physical
+screen contour and touch response remain device checks.
+
 ### Duo control redraw on layout changes
 
 The shared UIKit HUD, skill strip, minimap, replay controls and menu buttons
@@ -1579,6 +1643,29 @@ development-signed build. Developer ID and ad-hoc Mac builds still switch it
 off, because Apple allows Game Center only with App Store, TestFlight or
 development signing. Not yet checked: rendered captures, live service data,
 physical devices and controller focus on Apple TV.
+
+### Golden Path and rescue totals on level results
+
+A result reads the completed journey from the attempt owner or the active
+shared Hot Seat. It compares consecutive clears with the published Erik & Uva
+marker only on the same manifest and rules. An offline marker is dated; an
+unavailable marker is not plotted. This device counts rescues across profiles;
+Worldwide is the public aggregate and shows a dash when unavailable. Opening a
+result does not submit progress or change sharing settings.
+
+- Mac: the common Classic, NeoLemmix, Lemmings 2 and Lemmings 3 result uses
+  side-by-side progress and rescue counts above the action rows. The existing
+  recovery fallback is unchanged when the app cannot produce a record report.
+- iPhone, iPad and Duo: the panel follows the level summary and scrolls on short
+  screens. A short wide split keeps the panel beside the summary and preview,
+  with the achievements on their existing pane.
+- Apple TV: the result fits its content in the television safe viewport at the
+  largest supported interface scale that leaves the actions reachable.
+- The standalone visionOS diorama workshop is a separate source target with no
+  shared campaign/Hot Seat. It cannot claim a position on the authored route.
+
+Physical playback, Apple TV controller focus and live public data remain
+separate from offscreen layout and SDK compilation checks.
 
 ## Validation and remaining acceptance
 
@@ -2013,9 +2100,13 @@ restoration collection remains uncleared.
   including iPad and Duo layouts. The Mac and Apple TV Store builds recognise
   and restore the same verified rewards. The mug records the one-time coffee.
   Monthly Support shows the current postcard while the subscription is active.
-  Home shows the shortcut when StoreKit returns an offer or a saved entitlement.
-  App Store Connect still marks both offers as Missing Metadata. Sandbox checkout
-  and physical-device restore still need verification. See [Support purchases](IOSDistribution.md#support-purchases).
+  On Apple TV, Store builds expose Home → Support → Restore purchases even
+  before StoreKit returns an entitlement. Select Restore to request a sync;
+  Back returns to the originating menu and its prior focus. This is separate
+  from the Developer Tip page. Apple TV does not sell the iOS support offers.
+  The iOS Home shortcut in this source still requires an offer or entitlement.
+  Physical Apple TV and production-identity sandbox restore still need
+  verification. See [Support purchases](IOSDistribution.md#support-purchases).
 - Classic and NeoLemmix pass the live action into the shared rejection formatter.
   Lemmings 2 reports supply, concurrent effect limits, water, clearance, duplicate
   skills and action conflicts from the eligibility checks. Lemmings 3 reports

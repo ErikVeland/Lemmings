@@ -13,10 +13,11 @@ public enum MobileResultAchievementsArt {
         }
     }
 
-    public static func resultScale(_ preferred: CGFloat, page: GameFrontEnd.Page, width: CGFloat, height: CGFloat) -> CGFloat {
+    public static func resultScale(_ preferred: CGFloat, page: GameFrontEnd.Page, width: CGFloat, height: CGFloat,
+                                   fillsPane: Bool = true) -> CGFloat {
         var scale = preferred
         while scale > 1 {
-            if GameFrontEnd.layout(page, width: width / scale, minimumHeight: height / scale, fillsResultPane: true).size.height * scale <= height + 0.5 { return scale }
+            if GameFrontEnd.layout(page, width: width / scale, minimumHeight: height / scale, fillsResultPane: fillsPane).size.height * scale <= height + 0.5 { return scale }
             scale = max(1, scale - 0.05)
         }
         return 1

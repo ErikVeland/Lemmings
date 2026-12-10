@@ -44,6 +44,11 @@ public final class Lemmings2MobileLibrary: MobileCampaignPreviewLibrary {
         }
     }
 
+    public var legacyClearedIndices: Set<Int> {
+        campaignLock.lock(); defer { campaignLock.unlock() }
+        return Set(campaign.results.keys)
+    }
+
     public var currentLevelIndex: Int {
         campaignLock.lock()
         defer { campaignLock.unlock() }
@@ -97,6 +102,10 @@ public final class Lemmings2MobileLibrary: MobileCampaignPreviewLibrary {
     public func checkpointLevelIdentifier(at index: Int) throws -> String? {
         guard levels.indices.contains(index) else { throw MobileSessionError.changedLevel }
         return "lemmings2/\(levelFingerprints[index])"
+    }
+
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        levels.indices.contains(index) ? LevelVerificationPolicy.campaign(engine: .lemmings2) : nil
     }
 
     public func loadLevel(at index: Int) throws -> MobileLevelContent {

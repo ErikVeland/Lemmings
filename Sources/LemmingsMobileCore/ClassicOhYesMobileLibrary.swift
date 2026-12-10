@@ -1,4 +1,5 @@
 import Foundation
+import LemmingsAppCore
 import NxlvKit
 
 /// Oh Yes! More Lemmings!: levels that shipped on one machine and never reached DOS.
@@ -24,6 +25,15 @@ public final class ClassicOhYesMobileLibrary: MobileGameLibrary {
         levels = found.campaign.levels.enumerated().map { index, item in
             MobileLevelSummary(index: index, rank: item.rank, number: item.number, title: item.level.title, origin: .official, packName: found.name)
         }
+    }
+
+    private lazy var sourceVerification: LevelContentStatus = {
+        let shipped = LevelVerificationPolicy.isShippedClassic(directory: portsRoot, title: .ohYesMoreLemmings)
+        return LevelVerificationPolicy.classic(isShipped: shipped,
+            canonicalAlias: shipped ? nil : ClassicSourceIdentity.canonicalAlias(for: dataSet, directory: portsRoot))
+    }()
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        levels.indices.contains(index) ? sourceVerification : nil
     }
 
     public func loadLevel(at index: Int) throws -> MobileLevelContent {

@@ -147,6 +147,11 @@ public struct SavedLemmingsCounter: Sendable {
         return device + "\n" + worldwide
     }
 
+    public var resultLines: [String] {
+        [L10n.text("This device") + "  " + Self.grouped(local),
+         L10n.text("Worldwide") + "  " + (global.map(Self.grouped) ?? "—")]
+    }
+
     private static func grouped(_ count: Int) -> String {
         let formatter = NumberFormatter()
         formatter.locale = Locale(identifier: "en_AU")

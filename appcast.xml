@@ -2,6 +2,30 @@
 <rss xmlns:ns0="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
         <title>Ultimate Lemmings</title>
+        <item>
+            <title>3.0.1</title>
+            <pubDate>Fri, 04 Dec 2026 11:28:12 +0000</pubDate>
+            <link>https://github.com/ErikVeland/Lemmings/releases</link>
+            <sparkle:version>121</sparkle:version>
+            <sparkle:shortVersionString>3.0.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <description><![CDATA[<html><head><meta charset="utf-8"><style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif}h3{font-size:14px;margin:14px 0 4px}h4{font-size:13px;margin:10px 0 2px}ul{padding-left:18px;margin:4px 0}</style></head><body><!-- Release commit: bb8f8d9757305154f722b7758bfb94930d0f807c -->
+<p><b>Take a break</b> opens one easier level. After a win, select <b>Resume journey</b> to return to the Golden Path lesson you left. The game restores a compatible checkpoint and keeps the same Hot Seat turn.</p>
+<p>Select the star beside <b>Collections</b> in Play to open <b>Creator Spotlight</b>.</p>
+<p>Terrain cuts stay clear when you dig, bash, mine or blast. Classic artwork respects the cut even when you switch graphics or reopen a saved run with recorded moves. Changing Classic colour depth keeps your current attempt.</p>
+<p>Lemmings 2 keeps custom terrain and native artwork aligned as you dig or build. NeoLemmix clears decals from removed ground. With HD effects on, the rescue glow can soften to a thin rim when graphics performance drops.</p>
+<p>Ultimate Lemmings runs on macOS 12.3 or later on Apple silicon and Intel.</p>
+<p>The <a href="https://github.com/ErikVeland/Lemmings/releases/download/v3.0.1/UltimateLemmings-3.0.1-build121-slim.zip">slim download</a> includes the main soundtrack. Download the optional soundtrack libraries from the game. The automatic update includes the full soundtrack.</p></body></html>
+]]></description>
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0.1/UltimateLemmings-3.0.1-build121.zip" length="2076591334" type="application/octet-stream" sparkle:edSignature="P+HMJjzZxtWx7ZF3JuwwohAxKYMyvWqZN9/nRdcsObBgVu7S7l3Tm+PHSoshNIvsUs3iRQ3dSy85oZRV7pxnAQ=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0.1/UltimateLemmings-build121-from120.delta" length="5165234" type="application/octet-stream" sparkle:deltaFrom="120" sparkle:edSignature="4IFA+88rYK5pFRXzUxQt+PLj+CytKW700C0lMR/wruEq4iRWKjSoAaC6oO35O1MgXvTIyHt+Kz3wy3LxzLkSBg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0.1/UltimateLemmings-build121-from118.delta" length="6810903" type="application/octet-stream" sparkle:deltaFrom="118" sparkle:edSignature="HYVl4DI0D4bZKC28r5VQvpveFejDCVcv0rAb4zii6h51iCSaqmhSjX32zclHHHGpaj5u1ZBV1IMWzb4JfWpbBg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0.1/UltimateLemmings-build121-from117.delta" length="46139326" type="application/octet-stream" sparkle:deltaFrom="117" sparkle:edSignature="z/+IeFqbYEBFi6Qik9Ks8rjq7UNGC0hnCcBJuW4ruMPmiqg+PHzYZnkOjOCrBQdUI4WSb17UMwCyXNYPe7QOCA=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0.1/UltimateLemmings-build121-from116.delta" length="46147984" type="application/octet-stream" sparkle:deltaFrom="116" sparkle:edSignature="vnUXzmuldWPyBYJfS1ItiaT8mlRq1KRkwIZovXMy9FuVjgjnjDxlDQBCep1IvOwPsdjR99CBKomMu6NrABujDg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0.1/UltimateLemmings-build121-from115.delta" length="51845301" type="application/octet-stream" sparkle:deltaFrom="115" sparkle:edSignature="e7cLF/GB09DaqxRJ8vYYwMik3N7rwDZP+S18qqHfHv1nYQgPgYQPa5cPhoKB99YE6VbCPTLs9zs9CukEOv4lCA=="/>
+            </sparkle:deltas>
+        </item>
 
         <item>
             <title>3.0</title>

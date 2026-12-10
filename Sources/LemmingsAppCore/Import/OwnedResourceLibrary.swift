@@ -41,7 +41,8 @@ public struct OwnedResourceLibrary: Sendable {
   private struct Identity: Codable { let files: [Entry]; let baseFiles: [Entry]; let ownedFiles: [Entry] }
 
   static let assetFamilies: Set<String> = ["Ports", "MacArtwork", "AmigaArtwork", "NeoLemmix",
-    "Music", "Sounds", "LevelPacks", "About", "MenuArtwork", "MacMusic", "Localization.bundle", "Cursors"]
+    "Music", "Sounds", "LevelPacks", "About", "MenuArtwork", "MacMusic", "Localization.bundle", "Cursors",
+    SequelFanPackStore.restorationFolder]
   private static let protectedNames: Set<String> = ["Hints", "Progression", "Trolley", "GameCenter",
     "AlternativeAssets", "Provenance", "Licences", "OpenStarter", "Integration", "AppIcon.icns",
     "AppIcon.png", "PrivacyInfo.xcprivacy", "store-resources-manifest.json", "personal-preview-resources.json",

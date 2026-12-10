@@ -60,6 +60,7 @@ public enum MobileHUDAction: Hashable, Sendable {
     private let endRunArmed: Bool
     private let skillIcons: [CGImage?]
     private let authoredSkillIcons: [CGImage]?
+    private let monochrome: Bool
     private let readOnly: Bool
     private let playerName: String?
     private let playerPortrait: CGImage?
@@ -83,7 +84,8 @@ public enum MobileHUDAction: Hashable, Sendable {
 
     public init(layout: MobileHUDLayout, snapshot: MobileGameSnapshot, selectedSkill: Int,
                 paused: Bool, speed: Double, endRunArmed: Bool, panelImage: CGImage?,
-                pressedPanelImage: CGImage? = nil, typography: GameMenuTypography?, counterStyle: ClassicCounterStyle = .game, skillIcons: [CGImage?] = [], authoredSkillIcons: [CGImage]? = nil, readOnly: Bool = false, playerName: String? = nil, playerPortrait: CGImage? = nil, statusDetails: StatusDetails? = nil, replayLevel: MobileLevelSummary? = nil, shape: GameControlShape = .square, duoCorners: Bool = false, displayBounds: CGRect? = nil, displayCornerRadius: CGFloat? = nil, displayCornerRadii: GameControlCornerRadii? = nil, nativeScreenContour: Bool = false) {
+                pressedPanelImage: CGImage? = nil, typography: GameMenuTypography?, counterStyle: ClassicCounterStyle = .game, skillIcons: [CGImage?] = [], authoredSkillIcons: [CGImage]? = nil, readOnly: Bool = false, playerName: String? = nil, playerPortrait: CGImage? = nil, statusDetails: StatusDetails? = nil, replayLevel: MobileLevelSummary? = nil, shape: GameControlShape = .square, duoCorners: Bool = false, displayBounds: CGRect? = nil, displayCornerRadius: CGFloat? = nil, displayCornerRadii: GameControlCornerRadii? = nil, nativeScreenContour: Bool = false,
+                monochrome: Bool = false) {
         self.displayBounds = duoCorners ? displayBounds : nil
         self.displayCornerRadius = displayCornerRadius
         self.displayCornerRadii = displayCornerRadii
@@ -94,6 +96,7 @@ public enum MobileHUDAction: Hashable, Sendable {
         self.paused = paused; self.speed = speed; self.endRunArmed = endRunArmed
         self.skillIcons = skillIcons
         self.authoredSkillIcons = authoredSkillIcons
+        self.monochrome = monochrome && layout.panel == nil
         self.readOnly = readOnly
         self.playerName = playerName
         self.playerPortrait = playerPortrait
@@ -247,15 +250,15 @@ public enum MobileHUDAction: Hashable, Sendable {
             context.setFillColor(CGColor(gray: 0, alpha: 1))
             context.fill(statusFrame)
             if layout.portrait != nil {
-                context.setFillColor(CGColor(gray: 0.06, alpha: 1))
+                context.setFillColor(CGColor(gray: monochrome ? 0 : 0.06, alpha: 1))
                 if duoCorners {
                     context.addPath(GameControlGroupArt.path(in: headerSurface ?? statusFrame, screenEdges: true, topLeft: true, topRight: headerSurface != nil, screenRadius: screenRadius, cornerRadii: bitmapCorners))
                     context.fillPath()
                 } else { shape.fill(statusFrame, in: context) }
                 if shape == .rounded && !duoCorners {
-                    GameDisplayArt.outline(in: context, frame: statusFrame, color: CGColor(gray: 0.25, alpha: 1), shape: shape)
+                    GameDisplayArt.outline(in: context, frame: statusFrame, color: CGColor(gray: monochrome ? 1 : 0.25, alpha: 1), shape: shape)
                 } else {
-                    context.setFillColor(CGColor(gray: 0.25, alpha: 1))
+                    context.setFillColor(CGColor(gray: monochrome ? 1 : 0.25, alpha: 1))
                     context.fill(CGRect(x: statusFrame.minX, y: statusFrame.maxY - 1, width: statusFrame.width, height: 1))
                 }
                 context.setFillColor(CGColor(gray: 0, alpha: 1))
@@ -273,7 +276,7 @@ public enum MobileHUDAction: Hashable, Sendable {
                 if includeSkills { drawSkills(in: context) }
                 if let value = layout.portrait?.rateValue, let rate = snapshot.releaseRate {
                     let box = contentFrame(value)
-                    if counterStyle != .macintosh || typography?.drawCounter("\(rate)", in: box, panelScale: 2, context: context) != true {
+                    if monochrome || counterStyle != .macintosh || typography?.drawCounter("\(rate)", in: box, panelScale: 2, context: context) != true {
                         drawGameLabel("\(rate)", in: box, context: context)
                     }
                 }
@@ -281,7 +284,7 @@ public enum MobileHUDAction: Hashable, Sendable {
                 for item in items { drawCell(item, context: context) }
             }
         }
-        if layout.television { GameDisplayArt.drawTVRecess(in: context, frame: statusFrame, sideBorders: false) }
+        if layout.television && !monochrome { GameDisplayArt.drawTVRecess(in: context, frame: statusFrame, sideBorders: false) }
         let frames = Self.statusFrames(layout: layout, hasPlayer: playerName != nil && replayLevel == nil, displayBounds: displayBounds)
         if let playerName, let player = frames.player {
             let identity = Self.playerFrames(in: player, name: playerName, portrait: playerPortrait, typography: typography)
@@ -289,7 +292,7 @@ public enum MobileHUDAction: Hashable, Sendable {
                 GameStoneArt.drawImage(playerPortrait, in: icon, context: context)
             }
             GamePixelTypography.draw(playerName, in: identity.name, context: context,
-                typography: typography, palette: .green, maximumScale: 1, alignment: .left)
+                typography: typography, palette: .green, maximumScale: 1, alignment: .left, monochrome: monochrome)
         }
         if let replayLevel {
             let parts = Self.replayStatusFrames(in: frames.counters)
@@ -459,13 +462,14 @@ public enum MobileHUDAction: Hashable, Sendable {
         let height = min(box.height, textHeight ?? captionHeight(for: box.width))
         guard box.width > 0, height > 0 else { return }
         let interface = typography?.interface ?? GameArtworkResources.menuInterface
-        if let font = interface?.font(.small) {
+        if !monochrome, let font = interface?.font(.small) {
             let width = box.width * CGFloat(font.cellHeight) / height
             let line = GameTextLayout.truncated(name, width: width, font: font)
             if GameLemmingsTypography.draw(line, in: box, height: height, interface: interface, halo: true, context: context) { return }
         }
         let line = GameTextLayout.truncated(name, width: box.width)
-        GamePixelTypography.draw(line, in: box, context: context, typography: nil, maximumScale: 2, bitmapOnly: true, halo: true)
+        GamePixelTypography.draw(line, in: box, context: context, typography: nil, maximumScale: 2,
+            bitmapOnly: true, halo: true, monochrome: monochrome)
     }
 
     private func compactSkillCaptionFrame(for name: String, in frame: CGRect, contour: CGPath?) -> CGRect {
@@ -513,19 +517,19 @@ public enum MobileHUDAction: Hashable, Sendable {
         let label: CGRect
         if layout.speedArrows.count == 2 {
             let left = layout.speedArrows[0], right = layout.speedArrows[1]
-            SpeedPanelArt.drawArrow(in: context, box: left, pointsRight: false)
-            SpeedPanelArt.drawArrow(in: context, box: right, pointsRight: true)
+            SpeedPanelArt.drawArrow(in: context, box: left, pointsRight: false, monochrome: monochrome)
+            SpeedPanelArt.drawArrow(in: context, box: right, pointsRight: true, monochrome: monochrome)
             label = CGRect(x: left.maxX, y: frame.minY, width: right.minX - left.maxX, height: frame.height)
                 .insetBy(dx: frame.height >= 60 ? 4 * pixel : pixel, dy: duoCorners ? 2 : 6 * pixel)
         } else {
             label = frame.insetBy(dx: 3, dy: 2)
         }
         if duoCorners {
-            SpeedPanelArt.drawMultiplier(Self.speedLabel(speed), in: label, interface: typography?.interface, context: context)
-            SpeedPanelArt.drawForwardMark(belowCentreOf: label, in: context)
+            drawSpeedLabel(Self.speedLabel(speed), in: label, context: context)
+            SpeedPanelArt.drawForwardMark(belowCentreOf: label, in: context, monochrome: monochrome)
         } else {
-            let labelBox = SpeedPanelArt.multiplierBox(in: label, context: context)
-            SpeedPanelArt.drawMultiplier(Self.speedLabel(speed), in: labelBox, interface: typography?.interface, context: context)
+            let labelBox = SpeedPanelArt.multiplierBox(in: label, context: context, monochrome: monochrome)
+            drawSpeedLabel(Self.speedLabel(speed), in: labelBox, context: context)
         }
     }
 
@@ -570,7 +574,7 @@ public enum MobileHUDAction: Hashable, Sendable {
         }
         context.saveGState()
         defer {
-            if layout.television && !selected {
+            if layout.television && !selected && !monochrome {
                 GameStoneArt.drawTVDepth(in: context, frame: frame.intersection(item.inputFrame), shape: shape)
             }
             context.restoreGState()
@@ -599,7 +603,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             let iconScale: CGFloat = duoCorners ? 0.92 : 1
             context.saveGState()
             context.clip(to: selected ? well : well.intersection(art))
-            if readOnly || !skill.hasSupply { context.setAlpha(0.35) }
+            if !monochrome && (readOnly || !skill.hasSupply) { context.setAlpha(0.35) }
             let nativePanel = selected && !readOnly ? pressedPanelImage : panelImage
             let nativeGlyph = pressedPanelImage == nil ? nil
                 : nativePanel.flatMap { Lemmings3PanelArt.skillGlyph(in: $0, index: index) }
@@ -611,9 +615,14 @@ public enum MobileHUDAction: Hashable, Sendable {
                 let iconFrame = CGRect(x: floor(art.midX - CGFloat(icon.width) * fit / 2),
                     y: SkillArtworkAlignment.originY(for: icon, scale: fit, centredIn: art),
                     width: CGFloat(icon.width) * fit, height: CGFloat(icon.height) * fit)
-                GameSkillSelectionArt.drawSprite(icon, in: iconFrame, selected: selected && nativeGlyph == nil,
-                    hardShadow: authoredIcon == nil, halo: true, context: context)
-            } else if layout.panel?.style != .lemmings3, let cell = item.sourceCell,
+                if monochrome {
+                    GameStoneArt.drawTextOutline(icon, in: iconFrame, monochrome: true, context: context)
+                    GameStoneArt.drawImage(icon, in: iconFrame, context: context)
+                } else {
+                    GameSkillSelectionArt.drawSprite(icon, in: iconFrame, selected: selected && nativeGlyph == nil,
+                        hardShadow: authoredIcon == nil, halo: true, context: context)
+                }
+            } else if !monochrome, layout.panel?.style != .lemmings3, let cell = item.sourceCell,
                let image = panelImage?.cropping(to: CGRect(x: cell * 16, y: 16, width: 16, height: 24)) {
                 let fit = min(scale, art.width / 16, art.height / 24) * iconScale
                 let iconFrame = CGRect(x: floor(art.midX - 8 * fit), y: floor(art.midY - 12 * fit), width: 16 * fit, height: 24 * fit)
@@ -640,8 +649,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             }
         case let .speedTier(tier):
             drawSpeedTierSocket(frame, selected: selected, context: context)
-            SpeedPanelArt.drawMultiplier(Self.speedLabel(tier), in: frame.insetBy(dx: 3, dy: 6),
-                interface: typography?.interface, context: context)
+            drawSpeedLabel(Self.speedLabel(tier), in: frame.insetBy(dx: 3, dy: 6), context: context)
             if selected {
                 context.setFillColor(CGColor(gray: 1, alpha: 1))
                 let top = duoCorners ? min(frame.maxY - 5, floor(frame.midY) + 16) : frame.maxY - 5
@@ -654,8 +662,14 @@ public enum MobileHUDAction: Hashable, Sendable {
 
     private func drawSpeedTierSocket(_ frame: CGRect, selected: Bool, context: CGContext) {
         GameControlGroupArt.draw(in: context, frame: frame, group: layout.speedTierFrame,
-            selected: selected, face: .speed, bottomLeft: duoCorners, bottomRight: duoCorners,
+            selected: selected, face: .speed, monochrome: monochrome, ditheredRock: true,
+            bottomLeft: duoCorners, bottomRight: duoCorners,
             screenEdges: duoCorners, topLeft: duoCorners, topRight: duoCorners, screenRadius: 22)
+    }
+
+    private func drawSpeedLabel(_ text: String, in box: CGRect, context: CGContext) {
+        if monochrome { drawGameLabel(text, in: box, context: context) }
+        else { SpeedPanelArt.drawMultiplier(text, in: box, interface: typography?.interface, context: context) }
     }
 
     private func drawCompactCount(_ item: Item, in frame: CGRect, context: CGContext) {
@@ -671,7 +685,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             return
         }
         let count = CGRect(x: frame.minX + 4, y: frame.minY + 3, width: frame.width - 8, height: 18)
-        if counterStyle == .macintosh, typography?.drawCounter(value, in: count, panelScale: 2, context: context) == true { return }
+        if !monochrome, counterStyle == .macintosh, typography?.drawCounter(value, in: count, panelScale: 2, context: context) == true { return }
         drawGameLabel(value, in: count, context: context)
     }
 
@@ -682,7 +696,10 @@ public enum MobileHUDAction: Hashable, Sendable {
                 let header = headerSurface
                 let frame = header.map { CGRect(x: item.frame.minX, y: $0.minY, width: item.frame.width, height: $0.height) } ?? item.frame
                 GameControlGroupArt.draw(in: context, frame: frame, group: header ?? item.frame, selected: false,
+                    monochrome: monochrome, ditheredRock: true,
                     screenEdges: duoCorners, topLeft: duoCorners, topRight: duoCorners, screenRadius: screenRadius, cornerRadii: bitmapCorners)
+            } else if monochrome {
+                drawStoneSocket(item.frame, selected: false, pixel: 1, face: .hints, context: context)
             } else {
                 GameStoneArt.draw(in: context, frame: item.frame, selected: false, pixel: 1, shape: shape)
             }
@@ -722,12 +739,10 @@ public enum MobileHUDAction: Hashable, Sendable {
         let scale = fittedMenu ? min(width / image.size.width, height / image.size.height) : 1
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
         context.saveGState()
-        context.setAlpha(enabled ? 1 : 0.35)
         let icon = CGRect(
             x: floor(well.midX - size.width / 2), y: floor(well.midY - size.height / 2),
             width: size.width, height: size.height)
-        GameStoneArt.drawTextOutline(image.image, in: icon, halo: true, context: context)
-        GameStoneArt.drawImage(image.image, in: icon, context: context)
+        drawControlGlyph(image.image, in: icon, enabled: enabled, context: context)
         context.restoreGState()
     }
 
@@ -739,7 +754,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             drawStoneSocket(frame, selected: false, pixel: pixel, face: delta < 0 ? .rateDown : .rateUp, context: context)
         }
         context.saveGState()
-        context.setAlpha(readOnly ? 0.35 : 1)
+        if !monochrome { context.setAlpha(readOnly ? 0.35 : 1) }
         drawGameLabel(delta < 0 ? "-" : "+", in: GameStoneArt.well(contentFrame(frame), pixel: pixel), context: context)
         context.restoreGState()
     }
@@ -850,7 +865,17 @@ public enum MobileHUDAction: Hashable, Sendable {
             let group = controlGroup(containing: frame)
             let corners = cornerFlags(for: group)
             GameControlGroupArt.draw(in: context, frame: edgeFrame(frame), group: group, selected: selected, face: face,
+                monochrome: monochrome, ditheredRock: true,
                 bottomLeft: corners.left, bottomRight: corners.right, screenEdges: duoCorners, screenRadius: screenRadius, cornerRadii: bitmapCorners)
+        } else if monochrome {
+            GameStoneArt.drawSocket(in: context, frame: frame, selected: selected, pixel: pixel, monochrome: true, shape: shape)
+            context.saveGState()
+            defer { context.restoreGState() }
+            context.addPath(shape.path(in: frame, inset: 4 * pixel))
+            context.clip()
+            let inverted = if case .skill = face { selected } else { false }
+            GameStoneArt.drawMonochromeRock(in: GameStoneArt.well(frame, pixel: pixel),
+                inverted: inverted, context: context)
         } else {
             GamePlayButtonArt.draw(in: context, frame: frame, selected: selected, pixel: pixel, face: face, shape: shape)
         }
@@ -859,7 +884,8 @@ public enum MobileHUDAction: Hashable, Sendable {
     private func drawGlyphButton(_ item: Item, context: CGContext, pixel: CGFloat) {
         context.saveGState()
         defer { context.restoreGState() }
-        if readOnly && item.action == .endRun { context.setAlpha(0.35) }
+        let enabled = !readOnly || item.action != .endRun
+        if !enabled && !monochrome { context.setAlpha(0.35) }
         let selected = item.action == .pause ? paused : (snapshot.isEndingRun || endRunArmed)
         let glyph: PanelGlyphArt
         if item.action == .pause { glyph = paused ? .play : .pause }
@@ -876,15 +902,45 @@ public enum MobileHUDAction: Hashable, Sendable {
             let icon = CGRect(
                 x: floor(well.midX - image.size.width / 2), y: floor(well.midY - image.size.height / 2),
                 width: image.size.width, height: image.size.height)
-            GameStoneArt.drawTextOutline(image.image, in: icon, halo: true, context: context)
-            GameStoneArt.drawImage(image.image, in: icon, context: context)
+            drawControlGlyph(image.image, in: icon, enabled: enabled, context: context)
+        }
+    }
+
+    private func drawControlGlyph(_ image: CGImage, in frame: CGRect, enabled: Bool, context: CGContext) {
+        if !monochrome {
+            context.setAlpha(enabled ? 1 : 0.35)
+            GameStoneArt.drawTextOutline(image, in: frame, halo: true, context: context)
+            GameStoneArt.drawImage(image, in: frame, context: context)
+            return
+        }
+        GameStoneArt.drawTextOutline(image, in: frame, monochrome: true, context: context)
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.translateBy(x: frame.minX, y: frame.maxY)
+        context.scaleBy(x: 1, y: -1)
+        let box = CGRect(origin: .zero, size: frame.size)
+        context.clip(to: box, mask: image)
+        context.setFillColor(CGColor(gray: 1, alpha: 1))
+        if enabled {
+            context.fill(box)
+        } else {
+            context.setFillColor(CGColor(gray: 0, alpha: 1))
+            context.fill(box)
+            context.setFillColor(CGColor(gray: 1, alpha: 1))
+            for y in 0..<Int(box.height) {
+                for x in stride(from: y % 2, to: Int(box.width), by: 2) {
+                    context.fill(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
         }
     }
 
     /// Panel text in the game font, falling back to the pixel font when it will not fit.
     private func drawGameLabel(_ text: String, in box: CGRect, context: CGContext) {
         let plain = text.replacingOccurrences(of: "∞", with: "*")
-        if let font = typography?.font(.small),
+        if monochrome {
+            GamePixelTypography.draw(text, in: box, context: context, typography: nil, maximumScale: 2, monochrome: true)
+        } else if let font = typography?.font(.small),
            font.height(of: GameMenuTypography.menuText(plain)) <= Int(box.height), font.width(of: GameMenuTypography.menuText(plain)) <= Int(box.width) {
             GamePixelTypography.draw(plain, in: box, context: context, typography: typography, maximumScale: 1, halo: true)
         } else {
@@ -1079,7 +1135,10 @@ public enum MobileHUDAction: Hashable, Sendable {
             engineIdentifier: statusDetails?.engineIdentifier ?? (layout.panel?.style == .lemmings3 ? "lemmings3" : "classic"),
             paused: paused, speed: speed, typography: typography, enlargesText: layout.television)
         for field in fields {
-            if field.bitmapOnly {
+            if monochrome {
+                GamePixelTypography.draw(field.text, in: field.frame, context: context, typography: nil,
+                    maximumScale: field.scale, alignment: .left, monochrome: true)
+            } else if field.bitmapOnly {
                 GamePixelTypography.draw(field.text, in: field.frame, context: context, typography: nil,
                     palette: field.palette, maximumScale: field.scale, alignment: .left, bitmapOnly: true)
             } else if field.scale > 1, let typography {
@@ -1090,7 +1149,7 @@ public enum MobileHUDAction: Hashable, Sendable {
                     alignment: .left, palette: field.palette.menu)
             } else { drawStatusLabel(field.text, in: field.frame, palette: field.palette, face: field.face, context: context) }
             if field.id == "score", snapshot.didWin {
-                context.setFillColor(CGColor(srgbRed: 0.45, green: 1, blue: 0.10, alpha: 1))
+                context.setFillColor(monochrome ? CGColor(gray: 1, alpha: 1) : CGColor(srgbRed: 0.45, green: 1, blue: 0.10, alpha: 1))
                 context.fill(CGRect(x: field.frame.minX, y: field.frame.maxY - 2, width: field.frame.width, height: 2))
             }
         }

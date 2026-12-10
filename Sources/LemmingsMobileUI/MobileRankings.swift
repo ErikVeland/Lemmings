@@ -55,87 +55,20 @@ import UIKit
 
 extension MobileLibraryViewController {
     func mobileArcadeLevel(session: any MobileGameSession, summary: MobileLevelSummary, pack: String) -> ArcadeLevel {
-        let fanParts = session.levelIdentifier.split(separator: "/")
-        let sequelFan = fanParts.count == 4 && fanParts[0] == "sequel-fan"
-        let fanPack = sequelFan ? String(fanParts[1]) : nil
-        let fanLevel = sequelFan ? String(fanParts[2]) : nil
-        if let tribes = session as? Lemmings2MobileSession {
-            let c = tribes.initialRuntime.configuration
-            let skills = Dictionary(zip(c.skills, c.supplies).map {
-                (TrolleyCapture.skillKey($0.0.name), $0.1)
-            }, uniquingKeysWith: +)
-            let levelID = c.isPractice ? "practice-\(session.levelIndex)" : "\(session.levelIndex / 10):\(session.levelIndex % 10)"
-            let conditions = TrolleyConditions(gameID: "lemmings2", packID: fanPack ?? "tribes", levelID: fanLevel ?? levelID,
-                levelFingerprint: session.levelFingerprint, rulesetVersion: session.engineFingerprint,
-                physicsMode: session.engineFingerprint, population: c.total, rescueRequirement: 1,
-                startingSkills: skills, timeLimitSeconds: Double(c.timeLimit),
-                modifiers: ["practice": String(c.isPractice), "releaseInterval": String(c.releaseInterval),
-                    "firstReleaseTick": String(c.firstReleaseTick),
-                    "practiceSkills": c.isPractice ? c.skills.map { String($0.rawValue) }.joined(separator: ",") : ""])
-            return .init(id: session.levelFingerprint, title: summary.title, game: pack,
-                rules: session.engineFingerprint, total: c.total, required: 1, conditions: conditions)
+        mobileArcadeLevel(record: MobileLevelRecord(session: session, summary: summary), pack: pack)
+    }
+
+    func mobileArcadeLevel(record: MobileLevelRecord, pack: String) -> ArcadeLevel {
+        let parts = record.levelIdentifier.split(separator: "/", maxSplits: 3)
+        let fanPackName: String?
+        if record.levelIdentifier.hasPrefix("fan/"), parts.count == 4,
+           let found = catalogue?.pack(id: String(parts[1])), case let .fan(file) = found.source {
+            fanPackName = file.lastPathComponent
+        } else {
+            fanPackName = nil
         }
-        if let chronicles = session as? Lemmings3MobileSession {
-            let c = chronicles.initialRuntime.configuration
-            let number = (session.levelIndex / 30) * 100 + 1 + session.levelIndex % 30
-            let conditions = TrolleyConditions(gameID: "lemmings3", packID: fanPack ?? "chronicles", levelID: fanLevel ?? String(number),
-                levelFingerprint: session.levelFingerprint, rulesetVersion: session.engineFingerprint,
-                physicsMode: session.engineFingerprint, population: c.total + c.extras.count, rescueRequirement: 1,
-                startingSkills: [:], timeLimitSeconds: Double(c.timeLimit),
-                modifiers: ["releaseInterval": String(c.releaseInterval), "releaseDelay": String(c.releaseDelay),
-                    "reserves": String(c.total), "extras": String(c.extras.count)])
-            return .init(id: session.levelFingerprint, title: summary.title, game: pack,
-                rules: session.engineFingerprint, total: c.total + c.extras.count, required: 1, conditions: conditions)
-        }
-        if let initial = session.actionReplayInitial, case let .neolemmix(game) = initial {
-            let c = game.configuration
-            let parts = session.levelIdentifier.split(separator: "/", maxSplits: 2).map(String.init)
-            let skills = Dictionary(c.skills.map { (TrolleyCapture.skillKey($0.key.rawValue), $0.value.availableCount ?? -1) }, uniquingKeysWith: +)
-            let conditions = TrolleyConditions(gameID: "neolemmix", packID: parts.count > 1 ? parts[1] : pack,
-                levelID: parts.count > 2 ? parts[2] : session.levelIdentifier,
-                levelFingerprint: session.levelFingerprint, rulesetVersion: session.engineFingerprint,
-                physicsMode: session.engineFingerprint, population: c.totalLemmings, rescueRequirement: c.requiredToSave,
-                startingSkills: skills, timeLimitSeconds: c.timeLimitTicks.map { Double($0) / session.ticksPerSecond },
-                modifiers: ["spawnInterval": String(c.spawnInterval), "spawnIntervalLocked": String(c.spawnIntervalLocked)])
-            return .init(id: session.levelFingerprint, title: summary.title, game: pack,
-                rules: session.engineFingerprint, total: c.totalLemmings, required: c.requiredToSave, conditions: conditions)
-        }
-        guard let classic = session as? ClassicMobileSession else {
-            return .init(id: session.levelFingerprint, title: summary.title, game: pack,
-                         rules: session.engineFingerprint, total: session.snapshot.total, required: session.snapshot.required)
-        }
-        let initial = classic.initialSimulation
-        let snapshot = session.snapshot
-        let fingerprint = TrolleyCapture.classicFingerprint(initial)
-        let starting = Dictionary(initial.configuration.initialSkills.map { (TrolleyCapture.skillKey($0.key.rawValue), $0.value) }, uniquingKeysWith: +)
-        let canonical = mobileRankings.gameCenter.configuration?.levels.first {
-            $0.conditions.levelFingerprint == fingerprint && $0.conditions.startingSkills == starting
-                && $0.conditions.population == snapshot.total && $0.conditions.rescueRequirement == snapshot.required
-                && $0.conditions.timeLimitSeconds == initial.remainingTimeSeconds.map(Double.init)
-        }?.conditions
-        let official = ClassicTitle.allCases.first { session.levelIdentifier.hasPrefix($0.rawValue + "-") }
-        var gameID = official?.rawValue ?? (pack.hasPrefix("release/") ? String(pack.dropFirst(8)) : "fan")
-        var packID = official == nil ? pack : String(session.levelIdentifier.split(separator: "/").first ?? Substring(pack))
-        var levelID = official == nil ? session.levelIdentifier : "level-\(session.levelIndex)"
-        if session.levelIdentifier.hasPrefix("fan/") {
-            gameID = "fan"
-            let parts = session.levelIdentifier.split(separator: "/", maxSplits: 3)
-            if parts.count == 4 {
-                if let found = catalogue?.pack(id: String(parts[1])), case let .fan(file) = found.source { packID = file.lastPathComponent }
-                let key = String(parts[3])
-                if let divider = key.lastIndex(of: "#") {
-                    let section = String(key[key.index(after: divider)...])
-                    levelID = String(key[..<divider]) + ":" + (section == "-1" ? "whole-file" : section)
-                }
-            }
-        }
-        let conditions = canonical ?? TrolleyConditions(gameID: gameID,
-            packID: packID, levelID: levelID, levelFingerprint: fingerprint,
-            rulesetVersion: "classic-dos-v1", physicsMode: "classic-dos-v1", population: snapshot.total,
-            rescueRequirement: snapshot.required, startingSkills: starting,
-            timeLimitSeconds: initial.remainingTimeSeconds.map(Double.init))
-        return .init(id: conditions.gameID + ":" + conditions.levelID, title: summary.title, game: pack,
-                     rules: "classic-dos-v1", total: snapshot.total, required: snapshot.required, conditions: conditions)
+        return record.resolved(pack: pack, classicFanPackName: fanPackName,
+            canonicalClassicConditions: mobileRankings.gameCenter.configuration?.levels.map(\.conditions) ?? [])
     }
 
     /// The result screen's level leaderboard. Nil when the level has no ranked conditions.

@@ -1,6 +1,52 @@
 import Foundation
 import NxlvKit
 
+public enum LevelPersonalProgress: Equatable, Sendable {
+    case notPlayed
+    case attempted
+    case finished
+
+    public var label: String {
+        switch self {
+        case .notPlayed: L10n.text("Not played yet")
+        case .attempted: L10n.text("Attempted")
+        case .finished: L10n.text("Finished")
+        }
+    }
+}
+
+public extension ArcadeRecords {
+    func personalProgress(profileID: String, matchingLevel matches: (TrolleyConditions) -> Bool) -> LevelPersonalProgress {
+        var attempted = false
+        for run in runs where run.profileID == profileID {
+            guard let conditions = run.level.conditions, matches(conditions) else { continue }
+            if run.qualifies { return .finished }
+            attempted = true
+        }
+        for attempt in trolley.attempts where attempt.run.profileID == profileID {
+            guard let conditions = attempt.run.level.conditions, matches(conditions) else { continue }
+            if attempt.run.qualifies { return .finished }
+            attempted = true
+        }
+        if attempted || trolley.starts.contains(where: { $0.profileID == profileID && matches($0.conditions) }) {
+            return .attempted
+        }
+        return .notPlayed
+    }
+}
+
+public extension LevelContentStatus {
+    var engineWarning: String? {
+        self == .complete ? nil : L10n.text("Engine: \(displayName)")
+    }
+}
+
+public extension LevelCataloguePack {
+    var selectionSubtitle: String {
+        [engine.displayName, status.engineWarning].compactMap { $0 }.joined(separator: " / ")
+    }
+}
+
 /// A level's briefing and library entry, independent of its simulation engine.
 public struct MobileLevelSummary: Codable, Equatable, Sendable {
     public let index: Int
@@ -20,9 +66,20 @@ public struct MobileLevelSummary: Codable, Equatable, Sendable {
     public var caption: String { [sourceLabel, locationLabel].filter { !$0.isEmpty }.joined(separator: "\n") }
 
     /// Phone and carousel pages show preparation status in the same briefing slot.
-    public func selectionSubtitle(rankCount: Int, status: String = "") -> String {
+    public func selectionSubtitle(rankCount: Int, status: String = "",
+                                  personalProgress: LevelPersonalProgress? = .notPlayed,
+                                  verificationStatus: LevelContentStatus? = nil) -> String {
         if !status.isEmpty { return status }
-        return sourceLabel + L10n.text("\n\(rank == packName ? L10n.text("Level") : rank)  \(number)/\(rankCount)")
+        return [sourceLabel, selectionDetail(rankCount: rankCount, personalProgress: personalProgress,
+                                             verificationStatus: verificationStatus)]
+            .filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    public func selectionDetail(rankCount: Int, personalProgress: LevelPersonalProgress? = .notPlayed,
+                                verificationStatus: LevelContentStatus? = nil) -> String {
+        let position = L10n.text("\(rank == packName ? L10n.text("Level") : rank)  \(number)/\(rankCount)")
+        let progress = [position, personalProgress?.label].compactMap { $0 }.joined(separator: "  ")
+        return [progress, verificationStatus?.engineWarning].compactMap { $0 }.joined(separator: "\n")
     }
 
     private enum CodingKeys: String, CodingKey { case index, rank, number, title, origin, packName }
@@ -68,6 +125,8 @@ public protocol MobileGameLibrary: AnyObject {
     func levelKey(at index: Int) -> String
     /// Identifies a saved run without constructing its simulation or artwork.
     func checkpointLevelIdentifier(at index: Int) throws -> String?
+    /// Source evidence for the selected level, independent of saved progress.
+    func verificationStatus(at index: Int) -> LevelContentStatus?
 }
 
 /// Browsing campaign scenery must not select a level in the player's saved campaign.
@@ -83,6 +142,7 @@ public extension MobileGameLibrary {
     func canSkipLevel(at index: Int) -> Bool { false }
     func prepareLevelSkip(at index: Int) throws -> () throws -> Void { throw MobileSessionError.changedLevel }
     func checkpointLevelIdentifier(at index: Int) throws -> String? { nil }
+    func verificationStatus(at index: Int) -> LevelContentStatus? { nil }
 
     /**
      * Finds a saved level after catalogue entries move, while preserving index-only libraries.

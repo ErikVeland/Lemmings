@@ -89,5 +89,12 @@ capture.thumbnail((490, 307), Image.Resampling.LANCZOS)
 social.paste(capture, (670, 165))
 social.save(ASSETS / 'social.jpg', quality=93, optimize=True)
 font_path.unlink()
-(ROOT / 'image-provenance.json').write_text(json.dumps({'captures': records, 'social': 'Authored composition using the unchanged product logo and full Mac starter capture.', 'font': 'Archivo, SIL Open Font License; reused from the existing GenErik DJ website.'}, indent=2) + '\n')
+provenance_path = ROOT / 'image-provenance.json'
+provenance = json.loads(provenance_path.read_text()) if provenance_path.exists() else {}
+provenance.update(
+    captures=records,
+    social='Authored composition using the unchanged product logo and full Mac starter capture.',
+    font='Archivo, SIL Open Font License. Reused from the existing GenErik DJ website.',
+)
+provenance_path.write_text(json.dumps(provenance, indent=2) + '\n')
 print('Prepared genuine product imagery and local fonts.')

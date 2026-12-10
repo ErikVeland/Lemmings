@@ -84,20 +84,21 @@ public enum GameStoneArt {
     private static let textOutlines = TextOutlineCache()
 
     private enum Outline {
-        case text, halo, phosphor
+        case text, halo, phosphor, monochrome
 
         var opacity: [UInt8] {
             switch self {
             case .text: [0, 204]
             case .halo: [0, 215, 88]
             case .phosphor: [0, 0, 0, 172, 94, 42, 14]
+            case .monochrome: [0, 255]
             }
         }
     }
 
     /// Draw outside the bitmap. Gameplay halos add a faint outer pixel.
-    public static func drawTextOutline(_ image: CGImage, in rect: CGRect, halo: Bool = false, context: CGContext) {
-        drawOutline(image, in: rect, style: halo ? .halo : .text, context: context)
+    public static func drawTextOutline(_ image: CGImage, in rect: CGRect, halo: Bool = false, monochrome: Bool = false, context: CGContext) {
+        drawOutline(image, in: rect, style: monochrome ? .monochrome : halo ? .halo : .text, context: context)
     }
 
     static func drawSkillPhosphor(_ image: CGImage, in rect: CGRect, context: CGContext) {
@@ -112,7 +113,7 @@ public enum GameStoneArt {
         guard width <= 4096, height <= 4096, width * height <= 262_144 else { return }
         let falloff = style.opacity
         let radius = falloff.count - 1
-        let key = "\(ObjectIdentifier(image)):\(width):\(height):\(radius)"
+        let key = "\(ObjectIdentifier(image)):\(width):\(height):\(style)"
         let cached = textOutlines.value(for: key)
         let outline: CGImage
         if let cached { outline = cached.image }
@@ -156,7 +157,7 @@ public enum GameStoneArt {
             textOutlines.insert(TextOutline(source: image, image: made), for: key)
         }
         context.saveGState()
-        context.setBlendMode(style == .phosphor ? .plusLighter : style == .halo ? .normal : .overlay)
+        context.setBlendMode(style == .phosphor ? .plusLighter : style == .text ? .overlay : .normal)
         context.interpolationQuality = .none
         drawImage(outline, in: rect.insetBy(dx: -CGFloat(radius) / sx, dy: -CGFloat(radius) / sy), context: context)
         context.restoreGState()
@@ -325,6 +326,31 @@ public enum GameStoneArt {
         context.scaleBy(x: 1, y: -1)
         context.draw(image, in: CGRect(x: 0, y: 0, width: rect.width, height: rect.height))
         context.restoreGState()
+    }
+
+    static func drawMonochromeRock(in frame: CGRect, inverted: Bool, context: CGContext) {
+        let visible = frame.intersection(context.boundingBoxOfClipPath)
+        guard !visible.isEmpty, !visible.isInfinite else { return }
+        let device = context.convertToDeviceSpace(CGSize(width: 1, height: 1))
+        let scale = max(1, abs(device.width))
+        let pixel = max(1, floor(scale / 2)) / scale
+        let bounds = CGRect(x: visible.minX / pixel, y: visible.minY / pixel,
+            width: visible.width / pixel, height: visible.height / pixel).integral
+        guard let image = GamePlayButtonArt.monochromeImage(x: Int(bounds.minX), y: Int(bounds.minY),
+            width: Int(bounds.width), height: Int(bounds.height)) else { return }
+        let destination = CGRect(x: bounds.minX * pixel, y: bounds.minY * pixel,
+            width: bounds.width * pixel, height: bounds.height * pixel)
+
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.clip(to: frame)
+        context.interpolationQuality = .none
+        if inverted {
+            context.setFillColor(CGColor(gray: 1, alpha: 1))
+            context.fill(frame)
+            context.setBlendMode(.difference)
+        }
+        drawImage(image, in: destination, context: context)
     }
 
     /// A small raised rim marks a selected socket without adding a bright colour patch.

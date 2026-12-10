@@ -75,6 +75,9 @@ typealias MobileGameControllerBase = UIViewController
     var onSpendExtraSkill: ((MobileExtraSkillChoice) -> Bool)?
     var onExtraSkillUse: (() -> ExtraSkillUse?)?
     var onResultRewards: (() -> [ResultAwards.EarnedReward])?
+    var onResultProgress: (() -> MobileResultProgress)?
+    var onRefreshResultProgress: (@MainActor () async -> MobileResultProgress?)?
+    private var resultProgressTask: Task<Void, Never>?
     var onResultAchievements: (() -> [MobileResultAchievementsArt.Item])?
     private let achievementScroll = MobileMenuScrollView()
     private let achievementCanvas = MobileMenuCanvas()
@@ -2409,6 +2412,7 @@ typealias MobileGameControllerBase = UIViewController
                 let images = frames.compactMap(MobileBitmapRenderer.image)
                 return images.count == frames.count ? images : nil
             }
+            hud.monochrome = (session as? ClassicMobileSession)?.usesMonochromeHUDArtwork == true
             hudArtworkSource = gameSettings.classic.graphics
         }
         hud.replayLevel = session.isReadOnly ? summary : nil
@@ -3123,7 +3127,17 @@ typealias MobileGameControllerBase = UIViewController
         if !(ready && turn == nil) && !completed { overlayCanvas.page.detailTitles = [0] }
         overlayCanvas.page.result = completed
         if completed {
+            overlayCanvas.page.resultProgress = onResultProgress?()
             overlayCanvas.page.detailHeadings = [0]
+            resultProgressTask?.cancel()
+            if let refresh = onRefreshResultProgress {
+                resultProgressTask = Task { [weak self] in
+                    guard let progress = await refresh(), !Task.isCancelled, let self,
+                          overlayCanvas.page.result, overlayCanvas.page.resultProgress != progress else { return }
+                    overlayCanvas.page.resultProgress = progress
+                    layoutOverlay()
+                }
+            }
             updateResultAchievements()
         }
         let isPause = pauseOverview && !ready && !completed
@@ -3203,6 +3217,7 @@ typealias MobileGameControllerBase = UIViewController
             self.showOverlay(title: page.title, actions: [])
             self.overlayActions = actions
             self.overlayCanvas.page = page
+            if page.result { self.overlayCanvas.page.resultProgress = self.onResultProgress?() }
             self.overlayCanvas.onAction = onAction
             self.overlayCanvas.actionHelp = help
             self.overlayCanvas.focusedID = focus

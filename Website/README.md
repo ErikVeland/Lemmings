@@ -1,10 +1,10 @@
-# Ultimate Lemmix website
+# Ultimate Lemmix and Ultimate Lemmings website
 
 Canonical origin: https://lemmings.glasscode.academy
 
-The site uses the existing GenErik DJ static publishing approach on Glasscode.
-Its design follows Lemmix: sky, grass, stone, little characters and real captures.
-Archivo provides readable text. The actual product logo retains its artwork.
+The static site runs on Glasscode. Ultimate Lemmix starts at `/` and
+Ultimate Lemmings starts at `/lemmings`. The header links to both games.
+Each product page uses its own logo, artwork and screenshots.
 There are no trackers, third-party embeds, contact forms or remote font requests.
 
 ## Build and review
@@ -16,12 +16,15 @@ There are no trackers, third-party embeds, contact forms or remote font requests
 
 Normal builds use the Python standard library and committed assets.
 Asset preparation requires Pillow, FontTools and Brotli. Its source records live
-in `image-provenance.json`. Do not replace genuine captures with mock interfaces.
+in `image-provenance.json`. The Duo Desk Clock illustration is labelled as a
+product mockup. The screenshot gallery uses app captures and renders.
 
-The page shell and navigation are in `build.py`. Page bodies are in `content`.
-The optional script switches platform screenshots and opens the Game Assets
-download agreement. Without JavaScript, the upgrade page shows the same licence
-notice and agreement link inline.
+The page shell and navigation are in `build.py`. Page bodies and screenshot
+details are in `content`. Browsers that support view transitions move between
+the two product pages in steps. The page respects the reduced-motion setting.
+Without JavaScript, the product links still work, and the gallery links
+directly to the additional screenshots. The upgrade page shows the Game Assets
+download agreement inline.
 
 ## Publication
 

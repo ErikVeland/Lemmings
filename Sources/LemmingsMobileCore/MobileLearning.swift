@@ -263,6 +263,15 @@ public final class MobileJourneyLibrary: MobileCampaignPreviewLibrary {
         let source = try origin(of: index)
         return try source.library.checkpointLevelIdentifier(at: source.index)
     }
+    public func verificationStatus(at index: Int) -> LevelContentStatus? {
+        guard entries.indices.contains(index) else { return nil }
+        let id = entries[index].identity
+        if id.engine == .neolemmix { return LevelVerificationPolicy.campaign(engine: .neolemmix) }
+        // The worker already loaded and checked this origin before requesting its metadata.
+        guard let source = try? origin(of: index) else { return nil }
+        return source.library.verificationStatus(at: source.index)
+    }
+
     public func loadLevel(at index: Int) throws -> MobileLevelContent {
         let origin = try origin(of: index)
         let loaded = try origin.library.loadLevel(at: origin.index)

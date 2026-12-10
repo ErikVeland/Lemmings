@@ -137,6 +137,10 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         return entry.identifier
     }
 
+    func verificationStatus(at index: Int) -> LevelContentStatus? {
+        levels.indices.contains(index) ? LevelVerificationPolicy.campaign(engine: .neolemmix) : nil
+    }
+
     func loadLevel(at index: Int) throws -> MobileLevelContent { try loadLevel(at: index, preview: isolatesProgress) }
 
     func loadPreviewLevel(at index: Int) throws -> MobileLevelContent { try loadLevel(at: index, preview: true) }
