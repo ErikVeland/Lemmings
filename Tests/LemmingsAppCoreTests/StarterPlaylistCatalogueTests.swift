@@ -58,6 +58,38 @@ struct StarterPlaylistCatalogueTests {
         #expect(route.playlist { $0 == pinned ? changed : matching[$0] } == nil)
     }
 
+    @Test func missingOfficialLevelsStayInPlaceAndNeedGameData() throws {
+        let route = try #require(StarterPlaylistCatalogue.routes.first { $0.key == "practical-jokes" })
+        let fanOnly = try Dictionary(uniqueKeysWithValues: route.identities.filter { $0.packID.hasPrefix("fan:") }.map { identity in
+            (identity, try LevelPlaylistEntry(identity: identity, catalogueRevision: "catalogue",
+                sourceRevision: route.sourceRevisions[identity] ?? "source", packNameSnapshot: identity.packID,
+                levelNameSnapshot: identity.levelID, levelNumberSnapshot: 1))
+        })
+        let resolution = route.resolution { fanOnly[$0] }
+        #expect(resolution.slots.count == 9)
+        #expect(resolution.availableCount == 2)
+        #expect(!resolution.isComplete && resolution.needsOfficialData)
+        #expect(resolution.countLabel == "2/9")
+        #expect(resolution.playlist == nil)
+        #expect(resolution.slots.map { $0.entry != nil } == [false, false, false, false, false, true, false, false, true])
+
+        let fanMissing = route.resolution { $0.packID.hasPrefix("fan:") ? nil : (try? LevelPlaylistEntry(identity: $0,
+            catalogueRevision: "catalogue", sourceRevision: "source", packNameSnapshot: $0.packID,
+            levelNameSnapshot: $0.levelID, levelNumberSnapshot: 1)) }
+        #expect(!fanMissing.isComplete && !fanMissing.needsOfficialData)
+    }
+
+    @Test func placeholdersNameTheRankAndSource() throws {
+        let route = try #require(StarterPlaylistCatalogue.routes.first { $0.key == "practical-jokes" })
+        let first = StarterPlaylistRoute.placeholder(for: route.identities[0])
+        #expect(first.title == "Fun 17")
+        #expect(first.source == ClassicTitle.lemmings.displayName)
+        let present = StarterPlaylistRoute.placeholder(for: route.identities[5])
+        #expect(present.title == "Genesis Present 16")
+        #expect(present.source == route.identities[5].originLabel)
+        #expect(StarterPlaylistRoute.placeholder(for: route.identities[6]).title == "Blizzard 3")
+    }
+
     @Test func presetsResolveCompleteRoutesAndKeepTinyJourneysShort() throws {
         let routes = StarterPlaylistCatalogue.routes
         #expect(Set(routes.map(\.id)).count == routes.count)

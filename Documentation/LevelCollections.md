@@ -23,12 +23,26 @@ Practical Jokes uses the levels from the Lemmings Forums thread
 in release order. Taxing 6, Compression Method 1, comes directly after its
 set-up, Fun 17. Genesis Present 16 and PSP 28 come from the bundled fan
 conversions. The route pins each fan archive by SHA-256. A changed archive
-makes the route unavailable. NES Tricky 5 is not in the bundled content.
+counts as a missing level. NES Tricky 5 is not in the bundled content.
 Post-Modernism needs the ArtLems pack and its custom style.
 
 Holiday Fun follows release order. Its 40 puzzles cover each game's first
 rank and vary in difficulty. Each preset needs every level in its route.
 Starting a preset creates a resumable run with a fixed level order.
+
+### Missing levels
+
+Every preset stays listed. A complete preset shows its level count. An
+incomplete preset shows available/total, for example 2/9. Its page keeps
+each missing level in place, greyed out, with its rank, number and game.
+Play stays off until every level is available.
+
+When official levels are missing in Ultimate Lemmix, the primary action is
+Download game assets (253 MB). It opens the licence confirmation and then
+the download. Cancel returns to the playlist. On iPhone and iPad, a finished
+install returns to Playlists. On Mac, it returns to the library. Apple TV
+receives game data by transfer, so its primary action opens Game Data.
+Fan levels also need the Classic runtime from the game assets.
 
 ## Creator Spotlight
 

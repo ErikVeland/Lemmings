@@ -193,6 +193,10 @@ extension AppDelegate {
         settings.display = .flat
         settings.graphics = .dosVGA
         loadContent()
+        if ProcessInfo.processInfo.environment["LEMMIX_TEST_STARTER_ONLY"] == "1" {
+            try testStarterPlaylistsWithoutGameData()
+            return
+        }
         try storeCheck(dataSets.count == 1 && OpenStarterContent.isStarter(dataSets[0].set), "Fresh installation does not offer only the open starter")
         try storeCheck(assets == nil && playfield.assets == nil, "The open starter loaded protected character assets")
         let titles = homeMenuItems().map(\.title)
@@ -379,6 +383,77 @@ extension AppDelegate {
     }
 }
 
+extension AppDelegate {
+    /// Built-in playlists stay listed without official data. Missing levels are greyed out,
+    /// and the one primary action downloads the game assets after the licence prompt.
+    fileprivate func testStarterPlaylistsWithoutGameData() throws {
+        let route = try storeRequire(StarterPlaylistCatalogue.routes.first { $0.key == "practical-jokes" },
+                                     "Practical Jokes is missing from the catalogue")
+        presentPlaylistLibrary(resolvingStarterFanPacks: false)
+        guard let library = GameScreen.shared.controllerPage(in: window),
+              let shelf = storeDescendants(library).compactMap({ $0 as? LevelCoverFlowView }).first else {
+            throw StoreAppTestFailure(message: "The playlist library did not open")
+        }
+        var listed: LevelCoverFlowItem?
+        for index in 0..<64 {
+            shelf.selectItem(at: index)
+            if shelf.selectedItem?.id == "playlist:starter:" + route.id.uuidString { listed = shelf.selectedItem; break }
+        }
+        let item = try storeRequire(listed, "An incomplete built-in playlist was hidden")
+        try storeCheck(item.isAvailable && item.detail.hasSuffix("/9"), "The incomplete playlist does not show available/total")
+        try storeImportCapture(window, name: "starter-playlists-without-data")
+
+        activatePlaylistLibraryItem(item.id)
+        guard let page = GameScreen.shared.controllerPage(in: window) as? GameMenuPage, page !== library,
+              let levels = storeDescendants(page).compactMap({ $0 as? LevelCoverFlowView }).first,
+              let download = storeDescendants(page).compactMap({ $0 as? NSButton })
+                .first(where: { $0.accessibilityIdentifier() == "starter.download.gameAssets" }) else {
+            throw StoreAppTestFailure(message: "The incomplete playlist did not offer the game asset download")
+        }
+        page.layoutSubtreeIfNeeded()
+        try storeCheck(!storeDescendants(page).contains { ($0 as? NSButton)?.title == L10n.text("Play") },
+                       "An incomplete playlist offered Play beside the download")
+        try storeCheck(download.title == GameAssetPack.actionTitle && download.isEnabled
+                       && page.controllerInitialControl === download,
+                       "The download is not the playlist's primary action")
+        let target = page.convert(download.bounds, from: download)
+        let point = download.convert(CGPoint(x: download.bounds.midX, y: download.bounds.midY), to: page.superview)
+        try storeCheck(target.width >= 100 && target.height >= 32 && page.bounds.contains(target)
+                       && page.hitTest(point) === download, "The download is clipped or cannot receive input")
+        var states: [Bool] = []
+        for index in 0..<route.identities.count {
+            levels.selectItem(at: index)
+            let level = try storeRequire(levels.selectedItem, "The playlist lost a level slot")
+            states.append(level.isAvailable)
+            if !level.isAvailable {
+                try storeCheck(level.accessibilityName.hasSuffix(L10n.text("Missing")) && !level.title.isEmpty,
+                               "A greyed level has no name or Missing state")
+            }
+        }
+        try storeCheck(states.count == 9 && states.filter { $0 }.count < 9, "The greyed playlist does not keep all nine slots")
+        print("Starter playlist slots available: \(states)")
+        levels.selectItem(at: 0)
+        try storeImportCapture(window, name: "starter-playlist-missing-levels")
+
+        download.performClick(nil)
+        guard let agreement = GameScreen.shared.controllerPage(in: window) as? GameMenuPage,
+              agreement.controllerInitialControl === agreement.controllerBackButton,
+              agreement.controllerBackButton.title == "Cancel",
+              storeDescendants(agreement).contains(where: { ($0 as? NSButton)?.title == GameAssetPack.Licence.accept }) else {
+            throw StoreAppTestFailure(message: "The playlist download did not ask for the game licence with Cancel selected")
+        }
+        try storeImportCapture(window, name: "starter-playlist-licence")
+        agreement.controllerBackButton.performClick(nil)
+        GameScreen.shared.dismissAll()
+        print("PASS greyed built-in playlist, download target and licence prompt without game data")
+    }
+}
+
+private func storeRequire<T>(_ value: T?, _ message: String) throws -> T {
+    guard let value else { throw StoreAppTestFailure(message: message) }
+    return value
+}
+
 let storeTestApp = NSApplication.shared
 guard let storeTestDomain = Bundle.main.bundleIdentifier,
       storeTestDomain == "academy.glasscode.lemmix.integration-tests.store" else { exit(2) }
@@ -400,6 +475,7 @@ Task { @MainActor in
         let subject = AppDelegate()
         try subject.testCleanStoreApp()
         if ProcessInfo.processInfo.environment["LEMMIX_TEST_IMPORTER_ONLY"] != "1",
+           ProcessInfo.processInfo.environment["LEMMIX_TEST_STARTER_ONLY"] != "1",
            let ports = ProcessInfo.processInfo.environment["LEMMIX_TEST_PORTS_DIRECTORY"] {
             let directory = URL(fileURLWithPath: ports)
             let l2Root = directory.appendingPathComponent("Lemm2")

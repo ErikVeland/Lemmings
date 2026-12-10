@@ -4848,7 +4848,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func starterPlaylist(_ route: StarterPlaylistRoute) -> LevelPlaylist? {
-    route.playlist { identity in
+    starterResolution(route).playlist
+  }
+
+  private func starterResolution(_ route: StarterPlaylistRoute) -> StarterPlaylistResolution {
+    route.resolution { identity in
       // Bundled fan packs are playable rather than complete; the route pins their archives.
       guard let level = levelCatalogue.resolve(identity),
             level.status == .complete || (identity.packID.hasPrefix("fan:") && level.status == .playable),
@@ -4931,13 +4935,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     let starters = StarterPlaylistCatalogue.routes
     for route in starters {
-      guard let playlist = starterPlaylist(route) else { continue }
+      let resolution = starterResolution(route)
       items.append(LevelCoverFlowItem(
         id: "playlist:starter:" + route.id.uuidString,
         title: route.title,
         subtitle: route.kind == .collection ? L10n.text("Starter collection") : L10n.text("Tiny journey"),
-        detail: L10n.plural("count.levels", count: playlist.entries.count, one: "%ld level", other: "%ld levels"),
-        artworkKey: playlist.entries.first.flatMap { levelPreviewRequests[$0.identity]?.artworkKey }))
+        detail: resolution.isComplete
+          ? L10n.plural("count.levels", count: resolution.slots.count, one: "%ld level", other: "%ld levels")
+          : resolution.countLabel,
+        artworkKey: resolution.slots.lazy.compactMap(\.entry).first.flatMap { levelPreviewRequests[$0.identity]?.artworkKey }))
     }
     items.append(LevelCoverFlowItem(
       id: "playlist:short-games",
@@ -5023,9 +5029,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     default:
       let starterPrefix = "playlist:starter:"
       if id.hasPrefix(starterPrefix), let playlistID = UUID(uuidString: String(id.dropFirst(starterPrefix.count))),
-         let route = StarterPlaylistCatalogue.routes.first(where: { $0.id == playlistID }),
-         let playlist = starterPlaylist(route) {
-        presentStarterPlaylist(route, playlist: playlist)
+         let route = StarterPlaylistCatalogue.routes.first(where: { $0.id == playlistID }) {
+        presentStarterPlaylist(starterResolution(route))
         return
       }
       let resumePrefix = "playlist:resume:"
@@ -5050,23 +5055,45 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
   }
 
-  private func presentStarterPlaylist(_ route: StarterPlaylistRoute, playlist: LevelPlaylist) {
-    let page = GameMenuPage(title: playlist.name,
-      subtitle: L10n.plural("count.levels", count: playlist.entries.count, one: "%ld level", other: "%ld levels"))
+  private func presentStarterPlaylist(_ resolution: StarterPlaylistResolution) {
+    let route = resolution.route
+    let total = resolution.slots.count
+    let page = GameMenuPage(title: route.title,
+      subtitle: resolution.isComplete
+        ? L10n.plural("count.levels", count: total, one: "%ld level", other: "%ld levels")
+        : resolution.countLabel)
     let carousel = LevelCoverFlowView(frame: page.body.bounds)
     carousel.autoresizingMask = [.width, .height]
     page.body.addSubview(carousel)
-    let play = page.addPrimaryAction(L10n.text("Play")) { [weak self] in
-      self?.startStarterPlaylist(route)
+    // One primary action: play a complete route, or download the official data that completes it.
+    let offersDownload = !resolution.isComplete && resolution.needsOfficialData && AppDistribution.isStore
+    let primary: NSButton
+    if offersDownload {
+      primary = page.addPrimaryAction(GameAssetPack.actionTitle) { [weak self] in
+        self?.showOwnedGameImport(promptForDownload: true)
+      }
+      primary.setAccessibilityIdentifier("starter.download.gameAssets")
+    } else {
+      primary = page.addPrimaryAction(L10n.text("Play")) { [weak self] in
+        self?.startStarterPlaylist(route)
+      }
+      primary.isEnabled = resolution.isComplete
     }
-    play.keyEquivalent = "\r"
-    play.keyEquivalentModifierMask = []
-    page.preferControllerControl(play)
+    primary.keyEquivalent = "\r"
+    primary.keyEquivalentModifierMask = []
+    page.preferControllerControl(primary)
     page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
-    carousel.onStart = { [weak play] _ in play?.performClick(nil) }
+    carousel.onStart = { [weak primary] _ in if primary?.isEnabled == true { primary?.performClick(nil) } }
     configureLevelPreviewLoader(carousel)
-    carousel.configure(items: playlist.entries.enumerated().map { index, entry in
-      playlistCoverItem(entry, position: index, total: playlist.entries.count, allowsLocked: true)
+    carousel.configure(items: resolution.slots.enumerated().map { index, slot in
+      switch slot {
+      case let .available(entry):
+        return playlistCoverItem(entry, position: index, total: total, allowsLocked: true)
+      case let .missing(identity):
+        let label = StarterPlaylistRoute.placeholder(for: identity)
+        return LevelCoverFlowItem(id: "starter-missing-\(index)", title: label.title, subtitle: label.source,
+          detail: "\(index + 1)/\(total)", availability: .unavailable, availabilityLabel: L10n.text("Missing"))
+      }
     }, reduceMotion: settings.reduceMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
     GameScreen.shared.present(page, owner: window, focus: carousel)
   }
