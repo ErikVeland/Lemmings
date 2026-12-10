@@ -16,6 +16,15 @@ Open Playlists to find curated routes for the game data you have installed.
 | Open Starter | Three project-authored levels from Ultimate Lemmix. |
 | The Tame Shift | All 20 Tame levels from Oh No! More Lemmings. |
 | Holiday Fun | Four Xmas levels each from 1991 and 1992, 16 Flurry levels from 1993, and 16 Frost levels from 1994. |
+| Practical Jokes | Classic Fun 17 and Taxing 6, Oh No! Crazy 11 and Wild 10 and 12, Genesis Present 16, Holiday 1993 Blizzard 3, Holiday 1994 Hail 6 and PSP 28. |
+
+Practical Jokes uses the levels from the Lemmings Forums thread
+[Joke levels in the oficial saga](https://www.lemmingsforums.net/index.php?topic=7727.0),
+in release order. Taxing 6, Compression Method 1, comes directly after its
+set-up, Fun 17. Genesis Present 16 and PSP 28 come from the bundled fan
+conversions. The route pins each fan archive by SHA-256. A changed archive
+makes the route unavailable. NES Tricky 5 is not in the bundled content.
+Post-Modernism needs the ArtLems pack and its custom style.
 
 Holiday Fun follows release order. Its 40 puzzles cover each game's first
 rank and vary in difficulty. Each preset needs every level in its route.

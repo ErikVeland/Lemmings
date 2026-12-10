@@ -27,6 +27,37 @@ struct StarterPlaylistCatalogueTests {
         #expect(levels.last?.levelID == "15:Frost:16:1:7")
     }
 
+    @Test func practicalJokesUsesCampaignWideIndexesInReleaseOrder() throws {
+        let route = try #require(StarterPlaylistCatalogue.routes.first { $0.key == "practical-jokes" })
+        #expect(route.kind == .collection)
+        #expect(route.identities.map { "\($0.packID)/\($0.levelID)" } == [
+            "lemmings-LEVEL-120/16:Fun:17:2:7",
+            "lemmings-LEVEL-120/65:Taxing:6:2:7",
+            "ohNoMoreLemmings-DLVEL-100/30:Crazy:11:5:7",
+            "ohNoMoreLemmings-DLVEL-100/49:Wild:10:2:5",
+            "ohNoMoreLemmings-DLVEL-100/51:Wild:12:3:6",
+            "fan:lldb-492/Genesis Present.dat#15",
+            "holidayLemmings1993-MACLEVL-32/18:Blizzard:3:6:2",
+            "holidayLemmings1994-MACLEVL-32/21:Hail:6:2:5",
+            "fan:lldb-218/PSP Special2.dat#1",
+        ])
+        #expect(Set(route.sourceRevisions.keys.map(\.packID)) == ["fan:lldb-492", "fan:lldb-218"])
+    }
+
+    @Test func pinnedFanLevelsRejectAChangedArchive() throws {
+        let route = try #require(StarterPlaylistCatalogue.routes.first { $0.key == "practical-jokes" })
+        let pinned = try #require(route.identities.first { route.sourceRevisions[$0] != nil })
+        let matching = try Dictionary(uniqueKeysWithValues: route.identities.map { identity in
+            (identity, try LevelPlaylistEntry(identity: identity, catalogueRevision: "catalogue",
+                sourceRevision: route.sourceRevisions[identity] ?? "source", packNameSnapshot: identity.packID,
+                levelNameSnapshot: identity.levelID, levelNumberSnapshot: 1))
+        })
+        #expect(route.playlist { matching[$0] } != nil)
+        let changed = try LevelPlaylistEntry(identity: pinned, catalogueRevision: "catalogue", sourceRevision: "changed",
+            packNameSnapshot: pinned.packID, levelNameSnapshot: pinned.levelID, levelNumberSnapshot: 1)
+        #expect(route.playlist { $0 == pinned ? changed : matching[$0] } == nil)
+    }
+
     @Test func presetsResolveCompleteRoutesAndKeepTinyJourneysShort() throws {
         let routes = StarterPlaylistCatalogue.routes
         #expect(Set(routes.map(\.id)).count == routes.count)
@@ -87,7 +118,7 @@ struct StarterPlaylistCatalogueTests {
 
     private func entries(for route: StarterPlaylistRoute) throws -> [LevelCatalogueIdentity: LevelPlaylistEntry] {
         try Dictionary(uniqueKeysWithValues: route.identities.enumerated().map { index, identity in
-            (identity, try LevelPlaylistEntry(identity: identity, catalogueRevision: "catalogue", sourceRevision: "source",
+            (identity, try LevelPlaylistEntry(identity: identity, catalogueRevision: "catalogue", sourceRevision: route.sourceRevisions[identity] ?? "source",
                 packNameSnapshot: identity.packID, levelNameSnapshot: "Puzzle \(index + 1)", levelNumberSnapshot: index + 1))
         })
     }

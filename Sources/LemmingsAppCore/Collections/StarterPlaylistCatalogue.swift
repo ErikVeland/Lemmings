@@ -8,6 +8,8 @@ public struct StarterPlaylistRoute: Identifiable, Sendable {
     public let key: String
     public let kind: Kind
     public let identities: [LevelCatalogueIdentity]
+    /// Fan levels are pinned to their archive, so a changed pack cannot swap the level.
+    public let sourceRevisions: [LevelCatalogueIdentity: String]
 
     public var poolID: String { "starter-playlist-v1:" + key }
 
@@ -19,15 +21,18 @@ public struct StarterPlaylistRoute: Identifiable, Sendable {
         case "open-starter": L10n.text("Open Starter")
         case "tame": L10n.text("The Tame Shift")
         case "holiday-fun": L10n.text("Holiday Fun")
+        case "practical-jokes": L10n.text("Practical Jokes")
         default: key
         }
     }
 
-    fileprivate init(id: String, key: String, kind: Kind, identities: [LevelCatalogueIdentity]) {
+    fileprivate init(id: String, key: String, kind: Kind, identities: [LevelCatalogueIdentity],
+                     sourceRevisions: [LevelCatalogueIdentity: String] = [:]) {
         self.id = UUID(uuidString: id)!
         self.key = key
         self.kind = kind
         self.identities = identities
+        self.sourceRevisions = sourceRevisions
     }
 
     public func matches(_ entries: [LevelPlaylistEntry]) -> Bool {
@@ -37,7 +42,8 @@ public struct StarterPlaylistRoute: Identifiable, Sendable {
     public func playlist(resolving resolve: (LevelCatalogueIdentity) -> LevelPlaylistEntry?) -> LevelPlaylist? {
         var entries: [LevelPlaylistEntry] = []
         for identity in identities {
-            guard let entry = resolve(identity), entry.identity == identity else { return nil }
+            guard let entry = resolve(identity), entry.identity == identity,
+                  sourceRevisions[identity].map({ $0 == entry.sourceRevision }) ?? true else { return nil }
             entries.append(entry)
         }
         return try? LevelPlaylist(id: id, name: title, entries: entries)
@@ -71,6 +77,11 @@ public enum StarterPlaylistCatalogue {
             identities: ohNo(Array(1...tame.order.count))),
         .init(id: "F9811767-1383-4DDC-AA01-000000000006", key: "holiday-fun", kind: .collection,
             identities: holidayFun),
+        .init(id: "F9811767-1383-4DDC-AA01-000000000007", key: "practical-jokes", kind: .collection,
+            identities: practicalJokes.map(\.identity),
+            sourceRevisions: Dictionary(uniqueKeysWithValues: practicalJokes.compactMap { level in
+                level.revision.map { (level.identity, $0) }
+            })),
     ]
 
     /// Allow locked levels only in the complete ordered route from this catalogue.
@@ -94,6 +105,37 @@ public enum StarterPlaylistCatalogue {
             let index = number - 1
             let reference = abs(rank.order[index])
             return identity(pack: pack, rank: rank.name, index: index, archive: reference / 10, section: reference % 10)
+        }
+    }
+
+    /// Official joke levels from the Lemmings Forums thread "Joke levels in the
+    /// oficial saga" (topic 7727), in release order. Compression Method 1 follows
+    /// its set-up, Easy when you know how. Port-exclusive levels use the bundled
+    /// fan conversions, pinned to the archive SHA-256.
+    private static let practicalJokes: [(identity: LevelCatalogueIdentity, revision: String?)] =
+        (campaignLevels(.originalDOSLemmings, pack: classicPackID, [("Fun", 17), ("Taxing", 6)])
+            + campaignLevels(.ohNoMoreLemmings, pack: ohNoPackID, [("Crazy", 11), ("Wild", 10), ("Wild", 12)])
+        ).map { ($0, nil) } + [
+            (fan(492, "Genesis Present.dat#15"), "52c417ec72a99555caa15c1fb308a618759532d2059baefca16c67417d0a5c2c"),
+            (.init(engine: .classic, packID: "holidayLemmings1993-MACLEVL-32", levelID: "18:Blizzard:3:6:2"), nil),
+            (.init(engine: .classic, packID: "holidayLemmings1994-MACLEVL-32", levelID: "21:Hail:6:2:5"), nil),
+            (fan(218, "PSP Special2.dat#1"), "ff0843de66881e067975462288b74fefcbf0f28e63b1e47e026cd8232ebfcf53"),
+        ]
+
+    private static func fan(_ pack: Int, _ key: String) -> LevelCatalogueIdentity {
+        .init(engine: .classic, packID: "fan:lldb-\(pack)", levelID: key)
+    }
+
+    /// Catalogue level IDs count from the start of the campaign, not the rank.
+    private static func campaignLevels(_ campaign: ClassicCampaignDefinition, pack: String,
+                                       _ levels: [(rank: String, number: Int)]) -> [LevelCatalogueIdentity] {
+        levels.map { rankName, number in
+            let position = campaign.ranks.firstIndex { $0.name == rankName }!
+            let rank = campaign.ranks[position]
+            let offset = campaign.ranks[..<position].reduce(0) { $0 + $1.order.count }
+            let reference = abs(rank.order[number - 1])
+            return .init(engine: .classic, packID: pack,
+                levelID: "\(offset + number - 1):\(rank.name):\(number):\(reference / 10):\(reference % 10)")
         }
     }
 
