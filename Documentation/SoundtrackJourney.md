@@ -12,7 +12,11 @@ Audio settings offer Same track (the default) and All tracks on Mac, iOS and TV.
 Same track selects another available version of the current composition. All
 tracks picks a composition across installed games and seasonal libraries, then
 picks a version. It puts the eight most recent All tracks picks behind fresh
-choices. Neither mode changes the saved soundtrack, campaign position or turn
+choices. Both modes give more weight to community favourites from the
+[Lemmings Forums music thread](https://www.lemmingsforums.net/index.php?topic=7592.0).
+`SoundtrackFavourites.swift` holds the weights by composition and by version.
+A favourite comes up sooner. Every candidate stays in the mix, and a
+favourite does not move ahead of fresh choices. Neither mode changes the saved soundtrack, campaign position or turn
 owner. Menu/result cues, unverified identities, unavailable files and the current
 recording stay outside the candidate set. An unidentified or exclusive recording
 continues unchanged when it has no confirmed same-track alternate.
