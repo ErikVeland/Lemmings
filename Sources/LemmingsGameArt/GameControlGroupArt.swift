@@ -160,10 +160,11 @@ public enum GameControlGroupArt {
         }
         if selected && monochrome {
             let rim = frame.insetBy(dx: pixel, dy: pixel)
+            let weight = if case .skill? = face, !ditheredRock, screenEdges { 2 * pixel } else { pixel }
             context.setFillColor(divider)
             context.fill([
-                CGRect(x: rim.minX, y: rim.minY, width: pixel, height: rim.height),
-                CGRect(x: rim.minX, y: rim.maxY - pixel, width: rim.width, height: pixel)
+                CGRect(x: rim.minX, y: rim.minY, width: weight, height: rim.height),
+                CGRect(x: rim.minX, y: rim.maxY - weight, width: rim.width, height: weight)
             ])
         }
         if !continuous && !(macStone && selected) {
