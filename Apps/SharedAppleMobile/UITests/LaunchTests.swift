@@ -23,6 +23,30 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(heritage.exists)
     }
 
+    @MainActor func testHomeAndAboutOpenTheSameSupportPage() throws {
+        try XCTSkipUnless(Bundle(for: Self.self).bundleIdentifier?.contains("ultimatelemmix") == true)
+        let app = XCUIApplication()
+        app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
+        app.launchEnvironment["LEMMINGS_TEST_LANGUAGE"] = "en"
+        app.launchArguments = ["-FirstLaunchProfileCompleteV1", "YES"]
+        app.launch()
+
+        let restore = app.buttons["menu.support.restore"]
+        let back = app.buttons.matching(NSPredicate(format: "identifier IN %@", ["menu.support.back", "navigation.back"])).firstMatch
+        tap(app.buttons["menu.support.open"])
+        assertTarget(restore)
+        tap(back)
+        XCTAssertTrue(app.buttons["menu.play"].waitForExistence(timeout: 5))
+
+        tap(app.buttons["menu.about"])
+        let tip = app.buttons["menu.aboutTip"]
+        tap(tip)
+        assertTarget(restore)
+        XCTAssertFalse(app.buttons["menu.developerTip.buy"].exists)
+        tap(back)
+        assertTarget(tip)
+    }
+
     @MainActor func testReturningPlayerSeesHomeBeforeGameFilesAreReady() {
         let app = XCUIApplication()
         app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"

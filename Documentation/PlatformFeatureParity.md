@@ -47,6 +47,15 @@ renders and SDK tests do not establish physical VoiceOver, hardware controller
 navigation or Siri Remote focus. Use an isolated player and saved session when
 verifying any of these on-device. See the [offscreen catalogue fixtures](../Artifacts/CatalogueProgress/README.md).
 
+## Support navigation
+
+On iPhone and iPad, Leave a tip in About opens the same in-app Support page
+as the Home supporter action in Ultimate Lemmix. The page still uses StoreKit
+for purchases and restore. Back returns to the page the player came from.
+The direct iOS edition shows its existing support information in the app
+instead of opening the payment website on tap. Mac and Apple TV support
+routes are unchanged.
+
 ## Adaptive rescue haze
 
 Classic, supported NeoLemmix, Lemmings 2 and Lemmings 3 share the rescue cue.

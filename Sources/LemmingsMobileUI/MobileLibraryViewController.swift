@@ -1169,7 +1169,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 television: television, showsCreatorSpotlight: !CreatorSpotlight.published().isEmpty)
             canvas.preview = nil
         case .support:
-            if MobileResourceAccess.isStore && previousRoute != .about {
+            if usesStoreSupportPage {
                 canvas.page = supportPurchases.page
                 canvas.preview = supportPurchases.isSubscriber ? SupportPostcard().image() : nil
                 canvas.previewSource = nil
@@ -1177,6 +1177,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }
             let support = MobileSupportPage(tipPage: developerTip?.page, returningToAbout: previousRoute == .about)
             canvas.page = support.page
+            #if os(iOS)
+            if developerTip == nil && previousRoute != .about {
+                canvas.page.footer = [.init("support.back", L10n.text("Back"), backNavigation: true)]
+            }
+            #endif
             canvas.preview = support.preview
             canvas.previewSource = nil
         case .developerTip:
@@ -1416,10 +1421,20 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         syncMenuMusic()
     }
 
-    private func openStoreSupport() {
+    var usesStoreSupportPage: Bool {
+        MobileSupportPolicy.usesStoreSupportPage(
+            storeBuild: MobileResourceAccess.isStore, returningToAbout: previousRoute == .about)
+    }
+
+    func openMobileSupport() {
         navigate(.support)
+        guard route == .support else { return }
         #if os(iOS)
-        Task { await supportPurchases.load() }
+        if usesStoreSupportPage {
+            Task { await supportPurchases.load() }
+        } else {
+            activateDeveloperTip()
+        }
         #endif
     }
 
@@ -1674,33 +1689,32 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         #endif
         case "support.open":
             guard route == .home, MobileResourceAccess.isStore else { return }
-            openStoreSupport()
+            openMobileSupport()
         case "about": navigate(.about)
         case "support.back":
-            #if os(tvOS)
+            guard route == .support else { return }
             navigate(previousRoute ?? .home)
-            #else
-            navigate(.home)
+            #if os(iOS)
+            if route == .about && mobileAbout.status == nil { refreshAboutContributors() }
             #endif
         case "support.restore" where route == .support && MobileResourceAccess.isStore:
             Task { await supportPurchases.restore() }
         case "donate":
-            guard game == nil, route == .home || route == .about else { return }
+            guard game == nil else { return }
+            #if os(iOS)
+            switch route {
+            case .home, .about, .settings, .settingsGroup: openMobileSupport()
+            default: return
+            }
+            #else
+            guard route == .home || route == .about else { return }
             if developerTip != nil {
                 showDeveloperTip()
                 return
             }
-            #if os(tvOS)
             navigate(.support)
             view.layoutIfNeeded()
             canvas.focusAction("navigation.back")
-            #else
-            UIApplication.shared.open(GameSupport.coffeeURL, options: [:]) { [weak self] opened in
-                guard !opened else { return }
-                Task { @MainActor [weak self] in
-                    if self?.route == .home || self?.route == .about { self?.navigate(.support) }
-                }
-            }
             #endif
         case "data": navigate(.data)
         case "download.gameAssets":
