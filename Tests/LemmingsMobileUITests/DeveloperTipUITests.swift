@@ -57,6 +57,40 @@ import LemmingsGameArt
         #expect(MobileAboutArt.forumsPage.footer.contains { $0.id == "aboutForumsBack" })
     }
 
+    @Test func supportDestinationKeepsStorePurchasesInTheApp() {
+        #expect(MobileSupportPolicy.usesStoreSupportPage(storeBuild: true, returningToAbout: false))
+        #expect(!MobileSupportPolicy.usesStoreSupportPage(storeBuild: false, returningToAbout: false))
+        #expect(!MobileSupportPolicy.usesStoreSupportPage(storeBuild: false, returningToAbout: true))
+        #if os(iOS)
+        #expect(MobileSupportPolicy.usesStoreSupportPage(storeBuild: true, returningToAbout: true))
+        let purchases = MobileSupportPurchases()
+        #expect(purchases.page.backAction?.id == "support.back")
+        #expect(purchases.page.footer.contains { $0.id == "support.restore" })
+        #else
+        #expect(!MobileSupportPolicy.usesStoreSupportPage(storeBuild: true, returningToAbout: true))
+        #endif
+    }
+
+    #if os(iOS)
+    @Test func tipAndDonateOpenSupportAndBackReturnsToTheirOrigin() {
+        let controller = MobileLibraryViewController(configuration: .preservation)
+        controller.loadViewIfNeeded()
+        controller.route = .about
+        controller.handle("aboutTip")
+        #expect(controller.route == .support)
+        controller.handle(controller.canvas.page.backAction?.id ?? "")
+        #expect(controller.route == .about)
+
+        controller.navigate(.settings)
+        controller.handle("donate")
+        #expect(controller.route == .support)
+        controller.canvas.goBack()
+        #expect(controller.route == .settings)
+        controller.handle("aboutTip")
+        #expect(controller.route == .settings)
+    }
+    #endif
+
     @Test func visiblePriceTargetAcceptsInputAndRejectsStalePurchaseActions() async throws {
         let store = TipUIStore(product: product)
         let service = DeveloperTipService(client: store, preferences: TipUIPreferences())
