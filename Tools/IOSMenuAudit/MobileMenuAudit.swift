@@ -12,6 +12,10 @@ import NxlvKit
         return .invalidTargets
     }
     @MainActor static func main() async throws {
+        if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--monochrome-skills" {
+            try checkMonochromeSkills(output: URL(fileURLWithPath: CommandLine.arguments[2]))
+            return
+        }
         let cloudSync = CommandLine.arguments.last == "--cloud-sync"
         let duoRelease = CommandLine.arguments.last == "--duo-release"
         let startup = CommandLine.arguments.last == "--startup"
