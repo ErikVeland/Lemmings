@@ -1422,8 +1422,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     var usesStoreSupportPage: Bool {
-        MobileSupportPolicy.usesStoreSupportPage(
-            storeBuild: MobileResourceAccess.isStore, returningToAbout: previousRoute == .about)
+        MobileSupportPolicy.usesStoreSupportPage(storeBuild: MobileResourceAccess.isStore)
     }
 
     func openMobileSupport() {
@@ -1434,6 +1433,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             Task { await supportPurchases.load() }
         } else {
             activateDeveloperTip()
+        }
+        #else
+        if usesStoreSupportPage {
+            view.layoutIfNeeded()
+            canvas.focusAction("support.restore")
         }
         #endif
     }
@@ -1694,9 +1698,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case "support.back":
             guard route == .support else { return }
             navigate(previousRoute ?? .home)
-            #if os(iOS)
             if route == .about && mobileAbout.status == nil { refreshAboutContributors() }
-            #endif
         case "support.restore" where route == .support && MobileResourceAccess.isStore:
             Task { await supportPurchases.restore() }
         case "donate":

@@ -58,16 +58,16 @@ import LemmingsGameArt
     }
 
     @Test func supportDestinationKeepsStorePurchasesInTheApp() {
-        #expect(MobileSupportPolicy.usesStoreSupportPage(storeBuild: true, returningToAbout: false))
-        #expect(!MobileSupportPolicy.usesStoreSupportPage(storeBuild: false, returningToAbout: false))
-        #expect(!MobileSupportPolicy.usesStoreSupportPage(storeBuild: false, returningToAbout: true))
-        #if os(iOS)
-        #expect(MobileSupportPolicy.usesStoreSupportPage(storeBuild: true, returningToAbout: true))
+        #expect(MobileSupportPolicy.usesStoreSupportPage(storeBuild: true))
+        #expect(!MobileSupportPolicy.usesStoreSupportPage(storeBuild: false))
         let purchases = MobileSupportPurchases()
         #expect(purchases.page.backAction?.id == "support.back")
-        #expect(purchases.page.footer.contains { $0.id == "support.restore" })
+        #expect(purchases.homeAction(storeBuild: true)?.id == "support.open")
+        #if os(tvOS)
+        #expect(purchases.page.rows.contains { $0.id == "support.restore" && $0.primary })
+        #expect(!purchases.page.rows.contains { $0.id == "support.coffee" || $0.id == "support.monthly" })
         #else
-        #expect(!MobileSupportPolicy.usesStoreSupportPage(storeBuild: true, returningToAbout: true))
+        #expect(purchases.page.footer.contains { $0.id == "support.restore" })
         #endif
     }
 
