@@ -40,6 +40,10 @@ final class LaunchTests: XCTestCase {
 
         tap(app.buttons["menu.about"])
         let tip = app.buttons["menu.aboutTip"]
+        XCTAssertTrue(tip.waitForExistence(timeout: 5))
+        // About can include several screens of bundled credits before its footer.
+        let aboutScroll = app.scrollViews.containing(.button, identifier: tip.identifier).firstMatch
+        for _ in 0..<12 where !tip.isHittable { aboutScroll.swipeUp() }
         tap(tip)
         assertTarget(restore)
         XCTAssertFalse(app.buttons["menu.developerTip.buy"].exists)
