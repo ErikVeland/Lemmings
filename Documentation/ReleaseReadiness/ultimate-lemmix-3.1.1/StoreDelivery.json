@@ -1,0 +1,72 @@
+{
+  "product": "Ultimate Lemmix",
+  "version": "3.1.1",
+  "checkedUTC": "2026-12-11T00:23:54.776756+00:00",
+  "checks": {
+    "engineFingerprint": "f0279b701e0a3a43143203ea9b5f5322eb95fa43855c268f0cb50908a6b8394c",
+    "skipped": "Test suites and test-running release audits were skipped under ReleaseSchedule.md: no engine changes since 3.1.",
+    "kept": [
+      "publication guard",
+      "localisation release gate",
+      "version history",
+      "rescue-proof and hint gate",
+      "resource and Lix pin verification",
+      "Store signing and export verification"
+    ]
+  },
+  "iOS": {
+    "build": 127,
+    "sourceCommit": "32aeeed38d7d9e6b7f6eca1f45f2b0dd69bcdb82",
+    "buildID": "7015b333-6cf8-4898-917f-9da6d90859e6",
+    "upload": "Accepted",
+    "processing": "Valid",
+    "review": "Waiting for Review",
+    "package": {
+      "bytes": 75043879,
+      "sha256": "bd44a17f5264c2d2d586172a9cd05b2798daac344cd5cb0cc899cf6e8b7ee3f4",
+      "allChecksPassed": true
+    },
+    "release": "Automatic after approval",
+    "versionID": "367c7895-d0c8-4311-8f9d-bf94db9cfb6b",
+    "reviewSubmissionID": "fa76cbd0-d154-4802-a823-28bd4c4d4a54",
+    "whatsNew": "Practical Jokes: a new playlist collects the joke levels from across the saga. Playlists keep missing levels in place and offer the game asset download. The DJ shuffle plays the forum's favourite tracks more often. From 3.1: finish a level to compare your journey with the Golden Path and count the lemmings you saved. Level lists show the levels you played and finished. On Duo, the Classic controls draw 1-bit rock, and translated actions fit short screens.",
+    "previousVersion": "3.1 build 126 is on sale."
+  },
+  "tvOS": {
+    "build": 127,
+    "sourceCommit": "32aeeed38d7d9e6b7f6eca1f45f2b0dd69bcdb82",
+    "buildID": "71869abb-4ad2-48c1-9ba3-6735fcc6ff6f",
+    "upload": "Accepted",
+    "processing": "Valid",
+    "review": "Waiting for Review",
+    "package": {
+      "bytes": 66106077,
+      "sha256": "e0ea5c5fecfff20be9cc11bb406422d83b9a2cb70f11df0c5fedc96fa89ea93d",
+      "allChecksPassed": true
+    },
+    "release": "Manual release",
+    "versionID": "e54076c2-4b86-4d8a-a796-1ded09a2fd6b",
+    "reviewSubmissionID": "9606e48e-5fd9-4d63-aa15-44f8632bc8f1",
+    "whatsNew": "Practical Jokes: a new playlist collects the joke levels from across the saga. Playlists keep missing levels in place. The DJ shuffle plays the forum's favourite tracks more often. From 3.1: finish a level to compare your journey with the Golden Path and count the lemmings you saved. Level lists show the levels you played and finished. You can restore your supporter purchases on Apple TV.",
+    "previousVersion": "3.1 build 126 was approved and released by the owner on 11 December 2026. It is on sale."
+  },
+  "macOS": {
+    "build": 127,
+    "sourceCommit": "32aeeed38d7d9e6b7f6eca1f45f2b0dd69bcdb82",
+    "buildID": "916555be-55ef-451a-8b7a-5214023298ea",
+    "upload": "Accepted",
+    "processing": "Valid",
+    "review": "Waiting for Review",
+    "package": {
+      "bytes": 61211419,
+      "sha256": "ed5ab5330b9e6a403f866dd6ebb5c91f606b82df0c27d660abc8151b183fabf6",
+      "allChecksPassed": true
+    },
+    "release": "Automatic after approval",
+    "versionID": "ce8b39f1-caa5-4d02-9776-dc7bb34c83d0",
+    "reviewSubmissionID": "d017e31c-e8a3-4f6d-bf89-40b9f0cf3945",
+    "whatsNew": null,
+    "replaced": "3.1 build 126 was withdrawn from review (submission f53141bd) at the owner request. The same version record now holds 3.1.1 build 127.",
+    "note": "App Store Connect does not accept What’s New text because no Mac version was released before."
+  }
+}

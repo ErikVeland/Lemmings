@@ -3,9 +3,11 @@
 The current source version is **3.1.1** (Mac build 127, iOS build 127, tvOS build 127).
 Read the [3.1.1 release notes](ReleaseNotes-UltimateLemmix-3.1.1-build127.md).
 
-The 3.1.1 candidate is for Mac, iPhone, iPad, Duo and Apple TV. It replaces
-3.1 build 126 in App Store review on every platform, at the owner's request.
-[3.1 submission receipts](ReleaseReadiness/ultimate-lemmix-3.1/StoreDelivery.json)
+The 3.1.1 candidate is for Mac, iPhone, iPad, Duo and Apple TV. On 11 December
+2026 it was waiting for App Store review on every platform. iOS 3.1 build 126
+was on sale. The owner released the approved Apple TV 3.1 build 126 the same
+day. On Mac, 3.1.1 replaced 3.1 build 126 in review at the owner's request.
+[3.1.1 delivery receipt](ReleaseReadiness/ultimate-lemmix-3.1.1/StoreDelivery.json)
 
 ## Earlier release records
 
