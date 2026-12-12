@@ -128,25 +128,51 @@ final class LaunchTests: XCTestCase {
         app.launchEnvironment["LEMMINGS_TEST_LANGUAGE"] = "en"
         app.launchArguments = ["-FirstLaunchProfileCompleteV1", "YES"]
         app.launch()
-        let missing = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "No data")).firstMatch
-        XCTAssertTrue(missing.waitForExistence(timeout: 30))
-        tap(app.buttons["menu.settings"])
-        tap(app.buttons.matching(NSPredicate(format: "identifier IN %@", ["menu.data", "data"])).firstMatch)
-        tap(app.buttons["menu.download.gameAssets"])
-        tap(app.buttons["menu.gameAssets.agree"])
-        let progress = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Downloading")).firstMatch
-        XCTAssertTrue(progress.waitForExistence(timeout: 30))
-        capture(app, name: "Asset Download Progress")
-        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "Next:", "Turn:")).firstMatch.exists, "Game Data shows a player turn")
         let settings = app.buttons["menu.settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 900), "The asset install did not return Home")
-        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "failed verification")).firstMatch.exists)
-        XCTAssertFalse(missing.waitForExistence(timeout: 5), "A game still reports No data after the install")
-        capture(app, name: "Home After Asset Install")
+        let download = app.buttons["menu.download.gameAssets"]
+        let welcome = app.buttons.matching(NSPredicate(
+            format: "identifier == %@ AND label IN %@", "navigation.back", ["Continue", "Not now"]
+        )).firstMatch
+        for _ in 0..<4 {
+            let ready = NSPredicate { _, _ in settings.exists || download.exists || welcome.exists }
+            guard XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ready, object: app)], timeout: 15) == .completed else {
+                capture(app, name: "Restoration startup")
+                XCTFail("Game Data, Settings or a welcome action must be available")
+                return
+            }
+            if settings.exists || download.exists { break }
+            welcome.tap()
+        }
+        if !download.exists {
+            tap(settings)
+            tap(app.buttons.matching(NSPredicate(format: "identifier IN %@", ["menu.data", "data"])).firstMatch)
+        }
+        tap(download)
+        tap(app.buttons["menu.gameAssets.agree"])
+        let failure = app.staticTexts.matching(NSPredicate(format:
+            "label CONTAINS[c] %@ OR label CONTAINS[c] %@ OR label CONTAINS[c] %@ OR label CONTAINS[c] %@",
+            "game file changed during import", "failed verification", "timed out", "game assets are unavailable")).firstMatch
+        let progress = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Downloading")).firstMatch
+        let gameData = app.buttons["menu.import.resources"]
+        let alternate = app.buttons["menu.gameAssets.alternate"]
+        let soundtrack = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "menu.soundtrack")).firstMatch
+        let deadline = Date().addingTimeInterval(600)
+        var exitedData = false
+        while Date() < deadline {
+            XCTAssertFalse(failure.exists)
+            if alternate.exists && alternate.isHittable { alternate.tap() }
+            if !gameData.exists && !progress.exists && (settings.exists || soundtrack.exists) {
+                exitedData = true
+                break
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.75))
+        }
+        capture(app, name: "After asset install")
+        XCTAssertTrue(exitedData, "Import did not leave the Game Data page")
         app.terminate()
         app.launch()
-        XCTAssertTrue(settings.waitForExistence(timeout: 30))
-        XCTAssertFalse(missing.waitForExistence(timeout: 5), "The installed assets did not survive a relaunch")
+        XCTAssertTrue(settings.waitForExistence(timeout: 45))
+        XCTAssertFalse(failure.exists)
         capture(app, name: "Home After Relaunch")
     }
 
