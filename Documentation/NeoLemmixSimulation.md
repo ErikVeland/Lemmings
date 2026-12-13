@@ -125,12 +125,20 @@ on frame 0 after the opening cycle.
 
 ## Compatibility boundary
 
-The current NeoLemmix 12.14 and CE 1.2.0 contract is closed by the strict
-794-level source corpus, the 160-route Redux replay corpus, an independent CE
-terminal-state manifest, and live CE pixel captures for all 21 current skills.
-The final-state comparison matches every scalar, lemming, gadget and terrain
-field in all 160 records. The selected visual matrix matches all 68 frames with
-zero mutually visible RGB differences across seven style families.
+NeoLemmix remains in Beta. The September comparison matched all fields in
+160 Redux terminal states. Of those routes, 158 had the exact level version.
+The visual checks covered 68 selected frames. These results apply to those
+runs only. See the [reference comparison](NeoLemmixFinalStateOracle.md#verified-corpus).
+
+The 3.2 tests check one successful assignment per frame across direct and
+queued inputs. They also check rejection without inventory loss, mirrored
+brick and Miner strokes, forced turns, Walker cancellation, wall transitions,
+Glider shaft movement and the last exit frame. A rejected strict replay frame
+leaves the command queue unchanged. Older saved states can omit the new flags.
+
+The [Fiat Lem! results](LevelCollections.md#creator-spotlight) record native
+replay outcomes. A replay win does not establish CE behaviour for every
+solution. A new comparison with live CE remains open.
 
 Legacy `.nxrp` formats remain outside the current section-based replay contract.
 The legacy LVL Superlemming marker remains a separate Classic-family format

@@ -69,16 +69,15 @@ Import a NeoLemmix folder with the full styles to play the whole pack and
 Spotlight on that profile.
 
 The native check loaded, rendered and restored a checkpoint for all 80
-levels. Seventy-five levels won with a matching replay version. Two more
+levels. Seventy-seven levels won with a matching replay version. Two more
 won on the current level data with replays from earlier revisions. The
 audit used JawaJuice's pack replays and MASTER-88's replay of Funhouse
 Shmunhouse. If a replay met the rescue quota with lemmings still active,
 the audit used Nuke to finish the attempt. All 12 Spotlight levels won
 with matching replay versions.
 
-Three levels did not reach the rescue quota with the available replays:
-Incipio 14, Architects of Fortune, and Impero 13 and 19, Honey, I Shrunk the
-Lems and Agemo's Trials. See the [per-level verification record](ReleaseReadiness/FiatLem-verification.tsv)
+One replay missed the rescue quota. Impero 13, Honey, I Shrunk the Lems,
+saved 0 of the required 25 lemmings. See the [per-level verification record](ReleaseReadiness/FiatLem-verification.tsv)
 and the [replay thread](https://www.lemmingsforums.net/index.php?topic=6708.msg111364#msg111364).
 
 ## Personal collections

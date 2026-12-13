@@ -379,7 +379,7 @@ private func testCheckedPlayback() throws {
 
     var cloneBaseline = try NeoLemmixSimulation(level: level, renderedLevel: rendered)
     cloneBaseline.enqueue(.assign(lemmingID: 0, skill: .cloner), atTick: 1)
-    cloneBaseline.enqueue(.assign(lemmingID: 1, skill: .climber), atTick: 1)
+    cloneBaseline.enqueue(.assign(lemmingID: 1, skill: .climber), atTick: 2)
     for _ in 0..<100 where cloneBaseline.savedCount == 0 { cloneBaseline.tick() }
     try require(cloneBaseline.savedCount > 0, "The clone replay fixture did not reach an exit.")
     let cloneText = """
@@ -396,26 +396,39 @@ private func testCheckedPlayback() throws {
       ACTION cloner
     $END
     $ASSIGNMENT
-      FRAME 0
+      FRAME 1
       LEM_INDEX 1
       LEM_IDENTIFIER C0
-      LEM_X 20
+      LEM_X 19
       LEM_Y 48
       LEM_DIR left
       ACTION climber
     $END
     """
     let cloneReplay = try NxrpReplayDecoder.decode(cloneText).replay
-        .unwrap("The same-frame clone replay did not decode.")
+        .unwrap("The next-frame clone replay did not decode.")
     var clonePlayback = try NxrpReplayPlayback(
         replay: cloneReplay, level: level, renderedLevel: rendered
     )
+    try clonePlayback.step()
     let cloneEvents = try clonePlayback.step()
     try require(cloneEvents.contains(.assignment(.assigned(lemmingID: 1, skill: .climber))),
-                "The same-frame assignment to the clone was not applied.")
+                "The next-frame assignment to the clone was not applied.")
     try clonePlayback.runToExpectedFrame()
     try require(clonePlayback.simulation.snapshot() == cloneBaseline.snapshot(),
-                "The same-frame clone replay diverged from direct assignments.")
+                "The next-frame clone replay diverged from direct assignments.")
+
+    let sameFrame = try NxrpReplayDecoder.decode(
+        cloneText.replacingOccurrences(of: "FRAME 1\n  LEM_INDEX 1", with: "FRAME 0\n  LEM_INDEX 1")
+            .replacingOccurrences(of: "LEM_X 19", with: "LEM_X 20")
+    ).replay.unwrap("The same-frame clone replay did not decode.")
+    var rejected = try NxrpReplayPlayback(replay: sameFrame, level: level, renderedLevel: rendered)
+    do {
+        try rejected.step()
+        throw TestFailure(description: "A clone received a second skill on the same frame.")
+    } catch NxrpReplayPlaybackError.assignmentRejected(sequence: 1, reason: .invalidCurrentAction) {}
+    try require(rejected.simulation.queuedCommands.isEmpty && rejected.simulation.clonedCount == 0,
+                "A rejected frame changed the simulation.")
 
     let changedClone = try NxrpReplayDecoder.decode(
         cloneText.replacingOccurrences(of: "LEM_IDENTIFIER C0", with: "LEM_IDENTIFIER C1")
@@ -423,6 +436,7 @@ private func testCheckedPlayback() throws {
     var changedClonePlayback = try NxrpReplayPlayback(
         replay: changedClone, level: level, renderedLevel: rendered
     )
+    try changedClonePlayback.step()
     do {
         try changedClonePlayback.step()
         throw TestFailure(description: "A replay accepted a clone with a changed identifier.")

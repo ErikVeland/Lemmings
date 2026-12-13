@@ -66,7 +66,9 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         progress = isolatesProgress ? Progress() : storage.load(Progress.self, name: "neolemmix-library") ?? Progress()
         let source = NeoLemmixLibrary.Source(
             levelsRoot: MobileNeoLemmixDataLayout.levelsRoot(in: directory),
-            stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: directory))
+            stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: directory),
+            hasPartialStyles: NeoLemmixStarter.root(in: directory.deletingLastPathComponent())?.standardizedFileURL
+                == directory.standardizedFileURL)
         let sources = [bundled, bundled?.levelsRoot == source.levelsRoot ? nil : source].compactMap { $0 }
         let resolvedPacks = NeoLemmixLibrary.discover(sources)
         var entries: [Entry] = []
