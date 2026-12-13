@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ARTIFACTS = ROOT / "Artifacts/LearningJourney"
 PROGRESSION = ROOT / "Resources/Progression"
 OUTPUT = PROGRESSION / "easy-puzzles.json"
+BREAK_OUTPUT = PROGRESSION / "journey-breaks.json"
 BASIC_SKILLS = {"basher", "blocker", "bomber", "builder", "climber", "digger", "floater", "miner"}
 COMPETITIVE_PACKS = {404, 405, 572, 582, 583}
 
@@ -90,20 +92,53 @@ def build():
     return result
 
 
+def build_journey_breaks():
+    audit = read(ROOT / "Artifacts/ClassicProgression/audit.json")
+    states = {row["initialHash"] for row in audit if row["official"]}
+    official_titles = {normalized(row["entry"]["levelNameSnapshot"]) for row in audit if row["official"]}
+    excluded = {identity(row) for row in read(PROGRESSION / "exclusions.json")}
+    witnesses = read(ARTIFACTS / "candidate-solutions.json")
+    rows = sorted(read(ARTIFACTS / "fan-evidence.json"),
+                  key=lambda row: (row["profile"]["overallScore"], identity(row["entry"])))
+    result = []
+    for row in rows:
+        entry, profile = row["entry"], row["profile"]
+        pack, member = identity(entry)
+        if (not row["playable"] or (pack, member) in excluded or not pack.startswith("fan:lldb-")
+                or int(pack.removeprefix("fan:lldb-")) in COMPETITIVE_PACKS
+                or row["initialHash"] in states or normalized(entry["levelNameSnapshot"]) in official_titles):
+            continue
+        label = f'{entry["packNameSnapshot"]} {member}'.casefold()
+        if re.search(r"\b(versus|multiplayer|2p|two[\s_-]*player|2[\s_-]*player)\b", label):
+            continue
+        witness = witnesses.get(profile["key"]["replayRevision"])
+        score = profile["overallScore"]
+        if (not witness or witness["initialStateHash"] != row["initialHash"]
+                or not witness["expected"]["didWin"] or not 0 < score <= 540):
+            continue
+        states.add(row["initialHash"])
+        result.append({"entry": entry, "score": round(score), "skills": []})
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     rows = build()
     rendered = json.dumps(rows, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
-    if args.check:
-        if OUTPUT.read_text() != rendered:
-            raise SystemExit("The Easy puzzles catalogue is out of date.")
-    else:
-        OUTPUT.write_text(rendered)
+    breaks = build_journey_breaks()
+    break_manifest = "[\n" + ",\n".join(json.dumps(row, ensure_ascii=False, sort_keys=True) for row in breaks) + "\n]\n"
+    for path, content in ((OUTPUT, rendered), (BREAK_OUTPUT, break_manifest)):
+        if args.check:
+            if path.read_text() != content:
+                raise SystemExit(f"{path.name} is out of date.")
+        else:
+            path.write_text(content)
     packs = {identity(row["entry"])[0] for row in rows}
     fan_count = sum(identity(row["entry"])[0].startswith("fan:") for row in rows)
     print(f"{len(rows)} puzzles, including {fan_count} fan levels, across {len(packs)} packs")
+    print(f"{len(breaks)} fan levels for Journey breaks")
 
 
 if __name__ == "__main__":

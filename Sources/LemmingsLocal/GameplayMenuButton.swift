@@ -160,9 +160,9 @@ import LemmingsGameArt
         context.saveGState()
         context.setAlpha(artworkOpacity)
         context.beginTransparencyLayer(auxiliaryInfo: nil)
-        let selected = (usesToggleState && state == .on) || isHighlighted || isHovered
+        let selected = (usesToggleState && state == .on) || isHighlighted
         GameControlGroupArt.draw(in: context, frame: bounds, group: groupFrame ?? bounds,
-            selected: selected, face: .hints)
+            selected: selected, face: .hints, highlighted: isHovered)
         if let glyph {
             let well = GameStoneButton.well(bounds, pixel: 1).insetBy(dx: bounds.width * 0.14, dy: bounds.height * 0.14)
             if let image = glyph.image(fitting: well.size) {

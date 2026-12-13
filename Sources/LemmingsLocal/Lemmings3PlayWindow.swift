@@ -23,6 +23,16 @@ import NxlvKit
 
     var currentAttemptID: UUID { arcadeRunID }
     var currentLevelFingerprint: String? { arcadeLevel.conditions?.levelFingerprint }
+    var journeyBreakMetadata: DifficultyMetadataEvidence? {
+        let configuration = initial.configuration
+        let tools = Dictionary(configuration.pickups.map { (String($0.tool.rawValue), $0.quantity) },
+            uniquingKeysWith: +)
+        let interactions = [!configuration.pickups.isEmpty, !configuration.traps.isEmpty,
+            !configuration.creatures.isEmpty, !configuration.extras.isEmpty].filter { $0 }.count
+        return .init(availableSkills: tools, population: configuration.total + configuration.extras.count,
+            rescueRequirement: 1, timeLimitFrames: Int(Double(configuration.timeLimit) * Lemmings3Runtime.ticksPerSecond),
+            interactingSystems: interactions)
+    }
     var onReturnToLibrary: (() -> Void)?
     var onProgressChanged: (() -> Void)?
     var onCampaignCompleted: (() -> Void)?
@@ -130,7 +140,7 @@ import NxlvKit
     private var userPausedMusic = false
     private var assignmentFocus = AssignmentFocus()
     private var gameplayKeyboard: GameplayKeyboard?
-    func showKeyboardCommands() { gameplayKeyboard?.showHelp() }
+    func showKeyboardCommands() { gameplayKeyboard?.showCommandList() }
     private let speedControl = GameSpeedControl(legacyMultiplier: 8)
     private var fast: Bool {
         get { speedControl.isFast }
@@ -1066,15 +1076,21 @@ import NxlvKit
         if dj.isPlaying { _ = dj.shuffle(scope: audioSettings.djShuffleScope); return }
         guard let source = music.currentURL else { return }
         dj.setVolume(0)
+        let clock = AdaptiveDJPlayer.SourceClock(url: source, rate: music.playbackRate, setTempo: { [weak self] ratio, baseRate in
+            self?.music.setTransitionTempo(ratio, baseRate: baseRate)
+        }) { [weak self] in self?.music.sourceSeconds ?? 0 }
         guard dj.shuffle(from: source, scope: audioSettings.djShuffleScope, identity: arcadeRunID.uuidString,
-            fallbackTrackID: "lemmings3." + source.deletingPathExtension().lastPathComponent.lowercased()) else {
+            fallbackTrackID: "lemmings3." + source.deletingPathExtension().lastPathComponent.lowercased(), sourceClock: clock) else {
             dj.setVolume(audioSettings.musicVolume); return
         }
         manualDJHandoff.start(volume: { [weak self] in self?.audioSettings.musicVolume ?? 0 },
             suspended: { [weak self] in self?.paused != false || !NSApp.isActive },
             legacyGain: { [weak self] in self?.music.setVolume($0) },
             incomingGain: { [weak self] in self?.dj.setVolume($0) },
-            stopLegacy: { [weak self] in self?.music.stop() })
+            stopLegacy: { [weak self] in
+                self?.music.stop()
+                self?.dj.finishLegacyHandoff()
+            }, tempoProgress: { [weak self] in self?.dj.updateLegacyHandoff(position: $0) })
     }
 
     private func playLevelMusic() {
@@ -1083,7 +1099,21 @@ import NxlvKit
         manualDJHandoff.cancel()
         music.setVolume(audioSettings.musicVolume)
         dj.setVolume(audioSettings.musicVolume)
-        guard audioConfigured else { return }
+        let prefix: String
+        switch campaign.tribe {
+        case .classic: prefix = L10n.text("CLASSIC")
+        case .shadow: prefix = L10n.text("SHADOW")
+        case .egyptian: prefix = L10n.text("EGYPT")
+        }
+        let tracks = music.library.filter { $0.lastPathComponent.uppercased().hasPrefix(prefix) }
+        let assigned = tracks.isEmpty ? nil : tracks[campaign.index % tracks.count]
+        if dj.startDownloadedTrack(attempt: arcadeRunID, matching: assigned.map {
+            "lemmings3." + $0.deletingPathExtension().lastPathComponent.lowercased()
+        }, enabled: audioSettings.music != .silent && !userPausedMusic && audioSettings.musicVolume > 0) {
+            dj.setCelebrationAlternates(audioSettings.djIncludesOtherSoundtracks)
+            music.stop()
+            return
+        }
         if LixSoundtrack.isSelected(audioSettings.music, storeEdition: AppDistribution.isStore,
             gameMusicAvailable: !music.library.isEmpty) {
             music.stop()
@@ -1092,15 +1122,7 @@ import NxlvKit
                 preferRemixes: audioSettings.music != .remix(name: "Lix"))
             return
         }
-        let prefix: String
-        switch campaign.tribe {
-        case .classic: prefix = L10n.text("CLASSIC")
-        case .shadow: prefix = L10n.text("SHADOW")
-        case .egyptian: prefix = L10n.text("EGYPT")
-        }
-        let tracks = music.library.filter { $0.lastPathComponent.uppercased().hasPrefix(prefix) }
-        guard !tracks.isEmpty else { return }
-        let url = tracks[campaign.index % tracks.count]
+        guard let url = assigned else { return }
         if audioSettings.music == .adaptiveDJ {
             let musicRoot = GameResources.directory("Music") ?? url.deletingLastPathComponent().deletingLastPathComponent()
             dj.load(soundtracks: SoundtrackPlayer.djSoundtracks(at: musicRoot), catalogueRoot: musicRoot)
@@ -1438,7 +1460,7 @@ import NxlvKit
         } else {
             warningSound.play(.actionRejected, at: GameplaySoundPoint(x: Double(lem.x), y: Double(lem.y)))
             message = SkillRejectionFeedback.lemmings3(action, lemming: lem,
-                onSolidGround: game.isSolid(lem.x, lem.y), direction: direction)
+                onSolidGround: game.isSolid(lem.x, lem.y), direction: direction, levelEnded: game.isComplete)
             canvas.assignmentHighlight.showNotice(message, in: canvas)
         }
         refresh()

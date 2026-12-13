@@ -119,3 +119,47 @@ private extension ClassicGroundSet {
         self.objects = objects
     }
 }
+
+public extension OpenStarterContent {
+    /// Irregular earth forms for the original two-level spatial workshop.
+    static func makeDioramaGroundSet() -> ClassicGroundSet {
+        let base = makeGroundSet()
+        let palette: [ClassicRGBColor] = [
+            .init(red: 58, green: 28, blue: 19), .init(red: 103, green: 48, blue: 29),
+            .init(red: 151, green: 69, blue: 41), .init(red: 189, green: 114, blue: 68),
+            .init(red: 67, green: 92, blue: 41), .init(red: 108, green: 122, blue: 55),
+            .init(red: 196, green: 168, blue: 127), .init(red: 64, green: 86, blue: 108)
+        ]
+        func shape(id: Int, width: Int, height: Int, grass: Bool,
+                   contains: (Int, Int) -> Bool) -> ClassicTerrainGraphic {
+            let pixels = (0..<(width * height)).map { i -> UInt8 in
+                let x = i % width, y = i / width
+                guard contains(x, y) else { return 0x80 }
+                if grass, y < 4 { return (x * 13 + y * 17) % 8 < 3 ? 4 : 5 }
+                if (y + Int(sin(Double(x) * 0.09) * 3)) % 19 >= 13 { return 3 }
+                return (x * 13 + y * 41) % 9 < 2 ? 1 : 2
+            }
+            return .init(id: id, width: width, height: height, indexedPixels: Data(pixels))
+        }
+        let shelf = shape(id: 2, width: 270, height: 41, grass: true) { x, y in
+            let wave = Int(sin(Double(x) * 0.065) * 5 + sin(Double(x) * 0.18) * 2)
+            return y < 17 + wave + max(0, 15 - min(x, 269 - x) / 3)
+        }
+        let floor = shape(id: 3, width: 324, height: 40, grass: true) { x, y in
+            y < 32 + Int(sin(Double(x) * 0.06) * 5)
+        }
+        let support = shape(id: 4, width: 32, height: 93, grass: false) { x, y in
+            let margin = 3 + Int(3 * sin(Double(y) * 0.16))
+            return x >= margin && x < 32 - margin
+        }
+        let overhang = shape(id: 5, width: 94, height: 30, grass: false) { x, y in
+            let taper = x / 8
+            return y >= taper / 3 && y < 25 - taper + Int(3 * sin(Double(x) * 0.12))
+        }
+        let lip = shape(id: 6, width: 8, height: 16, grass: true) { _, _ in true }
+        let tiles = [shelf, floor, support, overhang, lip]
+        return .init(authoredStyle: 0, terrainPalette: palette, objectPalette: palette + palette,
+                     terrain: base.terrain.merging(Dictionary(uniqueKeysWithValues: tiles.map { ($0.id, $0) })) { _, new in new },
+                     objects: base.objects)
+    }
+}

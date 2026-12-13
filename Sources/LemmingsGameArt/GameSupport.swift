@@ -7,6 +7,18 @@ import NxlvKit
 public enum GameSupport {
     public static let coffeeURL = URL(string: "https://coff.ee/generik")!
     public static var menuAction: GameFrontEnd.Action { .init("donate", L10n.text("Donate")) }
+    public static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    public static let creditsEmail = "erik@veland.au"
+    public static let privacyURL = URL(string: "https://lemmings.glasscode.academy/privacy")!
+
+    public static func purchaseAction(earned: Bool, subscriber: Bool) -> GameFrontEnd.Action {
+        if subscriber {
+            return .init("support.open", L10n.text("Monthly postcard"), icon: .postcard)
+        }
+        return .init("support.open", earned ? L10n.text("Supporter mug") : L10n.text("Support"),
+                     icon: .coffee(earned: earned))
+    }
+
     public static var page: GameFrontEnd.Page {
         var page = GameFrontEnd.Page(title: L10n.text("Buy me a coffee"), details: ["coff.ee/generik"],
               footer: [.init("settings", L10n.text("Back"))], preview: true)

@@ -122,48 +122,12 @@ import NxlvKit
 
   let interface: ClassicMacUserInterface
   private let menuLogo: NSImage?
-  private var counterSocket: NSImage?
-  private var counterImages: [Int: NSImage] = [:]
+  private lazy var counterTypography = GameMenuTypography(interface: interface)
   private var cache: [String: NSImage] = [:]
 
-  /// The panel font lives after the printable menu alphabet, at frames 96–106.
   func drawCounter(_ text: String, in box: CGRect, panelScale: CGFloat) -> Bool {
-    guard interface.counterGlyphs.count == 11,
-      interface.counterGlyphs.prefix(10).allSatisfy({ $0 != nil }),
-      CGFloat(text.count * 6) <= box.width else { return false }
-    if counterSocket == nil, let source = interface.counterPanel?.makeNSImage(),
-      let bitmap = source.cgImage(forProposedRect: nil, context: nil, hints: nil), bitmap.width == 640,
-      let crop = bitmap.cropping(to: CGRect(x: 38, y: 2, width: 24, height: 18)) {
-      counterSocket = NSImage(cgImage: crop, size: CGSize(width: 24, height: 18))
-    }
-    let scale = max(1, floor(min(panelScale / 2, box.width / CGFloat(max(1, text.count * 6 + 4)), box.height / 9)))
-    let width = min(box.width, max(24 * scale, CGFloat(text.count * 6 + 4) * scale))
-    let socket = CGRect(x: floor(box.midX - width / 2), y: floor(box.minY), width: width, height: box.height)
-    // Retain the authored socket colours when the adaptive panel needs a wider count.
-    if let counterSocket {
-      counterSocket.draw(in: socket, from: .zero, operation: .sourceOver, fraction: 1,
-        respectFlipped: true, hints: [.interpolation: NSImageInterpolation.none.rawValue])
-    } else {
-      NSColor(calibratedRed: 1, green: 221.0 / 255, blue: 221.0 / 255, alpha: 1).setFill()
-      socket.fill()
-    }
-    if text == "∞" {
-      GamePixelText.draw(text, in: socket.insetBy(dx: scale, dy: 0), maxScale: scale, color: .black)
-      return true
-    }
-    let left = floor(box.midX - CGFloat(text.count * 6) * scale / 2)
-    for (offset, character) in text.enumerated() {
-      guard let digit = character.wholeNumberValue, (0..<10).contains(digit),
-        let glyph = interface.counterGlyphs[digit] else { return false }
-      let image = counterImages[digit] ?? glyph.makeNSImage()
-      guard let image else { return false }
-      counterImages[digit] = image
-      image.draw(in: CGRect(x: left + CGFloat(offset * 6) * scale,
-        y: floor(box.midY - 4.5 * scale), width: 6 * scale, height: 9 * scale),
-        from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true,
-        hints: [.interpolation: NSImageInterpolation.none.rawValue])
-    }
-    return true
+    guard let context = NSGraphicsContext.current?.cgContext else { return false }
+    return counterTypography.drawCounter(text, in: box, panelScale: panelScale, context: context)
   }
   private var lines: [String: (NSImage, CGRect, Int)] = [:]
   private var lineOrder: [String] = []
@@ -208,7 +172,7 @@ import NxlvKit
   /// so the text runs down and to the right from there.
   func draw(
     _ text: String, face: ClassicMacUserInterface.Face, at origin: CGPoint, scale: Int,
-    alpha: CGFloat = 1, palette: Palette = .blue
+    alpha: CGFloat = 1, palette: Palette = .blue, halo: Bool = false
   ) {
     let text = GamePresentationText.display(text)
     guard let font = interface.font(face) else { return }
@@ -218,7 +182,7 @@ import NxlvKit
         height: bounds.height * CGFloat(scale))
       if let context = NSGraphicsContext.current?.cgContext, let bitmap = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
         context.saveGState(); context.setAlpha(alpha)
-        GameStoneArt.drawTextOutline(bitmap, in: frame, context: context)
+        GameStoneArt.drawTextOutline(bitmap, in: frame, halo: halo, context: context)
         context.restoreGState()
       }
       image.draw(in: frame, from: .zero, operation: .sourceOver,
@@ -240,7 +204,7 @@ import NxlvKit
         width: CGFloat(glyph.width * pixels), height: CGFloat(glyph.height * pixels))
       if let context = NSGraphicsContext.current?.cgContext, let bitmap = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
         context.saveGState(); context.setAlpha(alpha)
-        GameStoneArt.drawTextOutline(bitmap, in: rect, context: context)
+        GameStoneArt.drawTextOutline(bitmap, in: rect, halo: halo, context: context)
         context.restoreGState()
       }
       image.draw(
@@ -296,11 +260,11 @@ import NxlvKit
   /// Draws a line centered in a width, which is how every menu row is set.
   func drawCentered(
     _ text: String, face: ClassicMacUserInterface.Face, centerX: CGFloat, top: CGFloat,
-    scale: Int, alpha: CGFloat = 1, palette: Palette = .blue
+    scale: Int, alpha: CGFloat = 1, palette: Palette = .blue, halo: Bool = false
   ) {
     let bearing = CGFloat((font(face)?.horizontalBounds(of: text).left ?? 0) * scale)
     let origin = CGPoint(x: centerX - width(of: text, face: face, scale: scale) / 2 - bearing, y: top)
-    draw(text, face: face, at: origin, scale: scale, alpha: alpha, palette: palette)
+    draw(text, face: face, at: origin, scale: scale, alpha: alpha, palette: palette, halo: halo)
   }
 
   /// The title logo, fitted to a box. Whole-number scales are preferred, and

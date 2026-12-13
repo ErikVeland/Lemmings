@@ -1,8 +1,4 @@
 {
-  "count.commands": {
-    "one": "%ld Befehl • Tastenkürzel gelten im angezeigten Kontext. Esc schliesst diese Hilfe.",
-    "other": "%ld Befehle • Tastenkürzel gelten im angezeigten Kontext. Esc schliesst diese Hilfe."
-  },
   "count.lemmings": {
     "one": "Du hast %ld Lemming gerettet",
     "other": "Du hast %ld Lemminge gerettet"

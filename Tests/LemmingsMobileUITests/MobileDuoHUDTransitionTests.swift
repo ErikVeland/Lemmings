@@ -6,6 +6,36 @@ import LemmingsMobileCore
 @testable import LemmingsMobileUI
 
 @MainActor struct MobileDuoHUDTransitionTests {
+    @Test func resizingControlsInvalidatesTheirBitmapArtwork() throws {
+        let size = MobileSize(width: 495, height: 720)
+        let hud = MobileHUDView(frame: CGRect(x: 0, y: 0, width: size.width, height: size.height))
+        let snapshot = MobileGameSnapshot(tick: 42, released: 4, total: 10, saved: 1, required: 5,
+            remainingSeconds: 120, releaseRate: 50, isComplete: false, didWin: false,
+            isEndingRun: false, skills: (0..<8).map { .init(name: "Skill \($0)", count: 10) })
+        let layout = MobileHUDLayout.make(container: size, safeArea: .init(), hasRate: true,
+            skillCount: 8, supportsRewind: true)
+        hud.update(layout: layout, snapshot: snapshot, selectedSkill: 0, paused: true,
+            speed: 1, endRunArmed: false, panel: nil)
+        let targets = MobileHUDRenderer.targets(layout: layout, snapshot: snapshot, selectedSkill: 0,
+            paused: true, speed: 1, endRunArmed: false)
+        let skill = try #require(targets.first { $0.action == .skill(0) })
+        let point = CGPoint(x: skill.inputFrame.midX, y: skill.inputFrame.midY)
+        let skillButton = try #require(hud.hitTest(point, with: nil) as? UIButton)
+        let skillCanvas = try #require(skillButton.superview)
+        let minimap = try #require(hud.subviews.first { $0 is MobileMinimapView })
+        let navigationButton = MobilePixelButton(frame: CGRect(x: 0, y: 0, width: 200, height: 48))
+        navigationButton.title = "Back"
+        let replayControls = MobileReplayMoveView(frame: CGRect(x: 0, y: 0, width: 120, height: 48))
+        replayControls.isHidden = false
+
+        for view in [hud, skillCanvas, minimap, navigationButton, replayControls] {
+            view.layer.displayIfNeeded()
+            #expect(!view.layer.needsDisplay())
+            view.frame.size.width += 40
+            #expect(view.layer.needsDisplay(), "\(type(of: view)) should redraw after resizing")
+        }
+    }
+
     @Test func changingSpeedControlsKeepsSkillAndPauseButtonsAndReturnsToTheVisibleSpeedTarget() throws {
         let hud = MobileHUDView()
         let snapshot = MobileGameSnapshot(tick: 42, released: 4, total: 10, saved: 1, required: 5,

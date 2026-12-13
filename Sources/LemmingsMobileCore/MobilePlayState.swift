@@ -31,5 +31,11 @@ public struct MobilePlayState: Equatable, Sendable {
         phase = .suspended
     }
 
+    @discardableResult public mutating func returnToPlanning() -> Bool {
+        guard phase == .suspended else { return false }
+        phase = .planning
+        return true
+    }
+
     public mutating func complete() { phase = .completed }
 }

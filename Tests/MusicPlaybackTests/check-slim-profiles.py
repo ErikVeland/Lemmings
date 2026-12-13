@@ -39,6 +39,7 @@ with tempfile.TemporaryDirectory() as scratch:
     canonical = dict(schemaVersion=1, variants=[profile(identity, path) for identity, path in
         [('main', 'main.m4a'), ('legacy', 'legacy.m4a'), ('unchanged', 'unchanged.mp3')]])
     (resources/'recording-playback.json').write_bytes(library.encoded(canonical))
+    (resources/'alignment.json').write_bytes(library.encoded(dict(schemaVersion=1, sources={}, pairs=[])))
     index = dict(packs=[
         dict(files=[dict(path='Music/legacy.m4a', sha256=digest(full_bytes['legacy.m4a'])),
                     dict(path='Music/catalogue.json', sha256='a'*64)]),

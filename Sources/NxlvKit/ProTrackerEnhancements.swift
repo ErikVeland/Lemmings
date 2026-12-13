@@ -285,6 +285,10 @@ public struct ProTrackerEnhancedPlayer: Sendable {
 
     public var hasFinished: Bool { player.hasFinished }
 
+    public mutating func advance(frames: Int) {
+        player.advance(frames: frames)
+    }
+
     public init(
         module: ProTrackerModule,
         sampleRate: Double = 44100,

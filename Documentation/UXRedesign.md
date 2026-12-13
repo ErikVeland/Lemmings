@@ -1,5 +1,8 @@
 # UX redesign
 
+The [Apple TV UX overhaul plan](AppleTVUXRoadmap.md) carries the shared design
+decisions into the next TV work.
+
 [Screen review register](InterfaceHierarchy.md#screen-review-register) tracks the newer progression, reward and ranking screens alongside the original menu tree. It distinguishes bitmap and target checks from device and service acceptance.
 
 ## Checkpoint 2 · 25 November 2026

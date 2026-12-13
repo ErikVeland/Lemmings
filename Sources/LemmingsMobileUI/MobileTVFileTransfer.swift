@@ -1,4 +1,5 @@
 #if os(tvOS)
+import CoreImage.CIFilterBuiltins
 import Foundation
 import NxlvKit
 import LemmingsGameArt
@@ -7,11 +8,39 @@ import LemmingsMobileCore
 import UIKit
 import Darwin
 
+@MainActor enum MobileTVTransferArt {
+    static func page(title: String, status: String, address: URL?, actions: [GameFrontEnd.Action] = []) -> GameFrontEnd.Page {
+        var page = GameFrontEnd.Page(title: title,
+            details: [status] + (address.map { [$0.absoluteString] } ?? []),
+            footer: [.init("back", L10n.text("Back"))] + actions,
+            preview: address != nil)
+        page.reading = true
+        page.previewFitsImage = true
+        return page
+    }
+
+    static func qrCode(for address: URL) -> CGImage? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(address.absoluteString.utf8)
+        filter.correctionLevel = "M"
+        guard let image = filter.outputImage,
+              let code = CIContext().createCGImage(image, from: image.extent),
+              let context = CGContext(data: nil, width: code.width + 8, height: code.height + 8,
+                  bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(),
+                  bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: context.width, height: context.height))
+        context.interpolationQuality = .none
+        context.draw(code, in: CGRect(x: 4, y: 4, width: code.width, height: code.height))
+        return context.makeImage()
+    }
+}
+
 /// A temporary, token-protected LAN transfer replaces the unavailable document picker.
 /// Files are streamed to a staging directory; the existing content validator installs them.
 @MainActor final class MobileTVFileTransfer: UIViewController {
     private let canvas = MobileMenuCanvas()
-    private let scrollView = UIScrollView()
+    private let scrollView = MobileMenuScrollView()
     private let token = UUID().uuidString.replacingOccurrences(of: "-", with: "")
     private let staging = FileManager.default.temporaryDirectory.appendingPathComponent("TVTransfer-\(UUID().uuidString)")
     private let directory: Bool
@@ -80,8 +109,9 @@ import Darwin
         view.backgroundColor = .black
         view.addSubview(scrollView)
         scrollView.addSubview(canvas)
+        canvas.requiresNeutralActivation = true
         canvas.onAction = { [weak self] _ in self?.close() }
-        show(address: L10n.text("Starting transfer"))
+        show(L10n.text("Starting transfer"))
         do {
             try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
             let listener = try NWListener(using: .tcp, on: .any)
@@ -92,11 +122,12 @@ import Darwin
                     switch state {
                     case .ready:
                         guard let port = self.listener?.port, let address = Self.localAddress() else {
-                            self.show(address: L10n.text("Connect Apple TV to your local network"))
+                            self.show(L10n.text("Connect Apple TV to your local network"))
                             return
                         }
-                        self.show(address: "http://\(address):\(port)/\(self.token)")
-                    case .failed(let error): self.show(address: error.localizedDescription)
+                        self.show(L10n.text("Scan or open this address on a phone or computer"),
+                            address: URL(string: "http://\(address):\(port)/\(self.token)"))
+                    case .failed(let error): self.show(error.localizedDescription)
                     default: break
                     }
                 }
@@ -105,15 +136,16 @@ import Darwin
                 Task { @MainActor in self?.accept(connection) }
             }
             listener.start(queue: .main)
-        } catch { show(address: error.localizedDescription) }
+        } catch { show(error.localizedDescription) }
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        scrollView.frame = view.safeAreaLayoutGuide.layoutFrame.insetBy(dx: 40, dy: 20)
+        scrollView.setViewportFrame(view.safeAreaLayoutGuide.layoutFrame)
         let size = canvas.size(width: scrollView.bounds.width, minimumHeight: scrollView.bounds.height)
         canvas.frame = CGRect(origin: .zero, size: size)
         scrollView.contentSize = size
+        scrollView.isScrollEnabled = size.height > scrollView.bounds.height + 0.5
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -137,11 +169,10 @@ import Darwin
         dismiss(animated: true) { [onClose] in onClose?() }
     }
 
-    private func show(address: String) {
-        var page = GameFrontEnd.Page(title: exportURL == nil ? L10n.text("Import files") : L10n.text("Export file"))
-        page.details = [L10n.text("Open this address on another device:"), address]
-        page.footer = [.init("back", L10n.text("Back"))]
-        canvas.page = page
+    private func show(_ status: String, address: URL? = nil) {
+        let title = exportURL == nil ? L10n.text("Import files") : L10n.text("Export file")
+        canvas.preview = address.flatMap { MobileTVTransferArt.qrCode(for: $0) }
+        canvas.page = MobileTVTransferArt.page(title: title, status: status, address: address)
         view.setNeedsLayout()
     }
 

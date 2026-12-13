@@ -20,6 +20,8 @@ extension MenuAudit {
             ("play", MobileHomeArt.playPage(journey: MobileHomeArt.journeyAction(run: nil), families: families)),
             ("play-saved", MobileHomeArt.playPage(journey: MobileHomeArt.journeyAction(run: nil),
                 resume: [.init("resume", "Resume level")], families: families)),
+            ("play-spotlight", MobileHomeArt.playPage(journey: MobileHomeArt.journeyAction(run: nil),
+                families: families, showsCreatorSpotlight: true)),
             ("result-details-offline", MobileCareerArt.resultDetails(footer: [.init("0", "Back")],
                 board: ("Most saved", ["Connection unavailable"]))),
             ("result-details-tied", MobileCareerArt.resultDetails(footer: [.init("0", "Back"), .init("1", "Records")],
@@ -109,6 +111,15 @@ extension MenuAudit {
                 pages.append(("\(game)-result-\(won)", result))
             }
         }
+        for won in [false, true] {
+            var result = GameFrontEnd.Page(title: won ? "Level complete" : "Try again", subtitle: "Easy puzzle",
+                details: ["Saved \(won ? 10 : 0)/10   Goal 5"], footer: [
+                    .init("0", won ? L10n.text("Resume journey") : L10n.text("Retry"), primary: true),
+                    .init("1", won ? L10n.text("Back") : L10n.text("Back to journey"), backNavigation: true),
+                    .init("2", L10n.text("Details"))], preview: true, footerColumns: 3)
+            result.result = true
+            pages.append(("journey-break-result-\(won)", result))
+        }
         if journeyHomeOnly { pages = pages.filter { $0.0.hasPrefix("home") } }
         let noBackNeeded: Set<String> = ["home", "home-saves", "home-solo-resume", "home-seat-start", "home-seat-resume", "migration-error", "migration-long-error"]
         let devices: [(String, CGSize, Bool)] = [("phone-narrow", .init(width: 320, height: 548), false),
@@ -128,8 +139,10 @@ extension MenuAudit {
                     let toolScale: CGFloat = television ? 2 : 1
                     let toolbar = GameListToolsArt.layout(width: size.width, actions: page.listTools, scale: toolScale)
                     let toolHeight = toolbar.size.height / scale
-                    let layout = GameFrontEnd.layout(page, width: size.width / scale,
-                        minimumHeight: max(0, size.height / scale - toolHeight))
+                    let height = max(0, size.height / scale - toolHeight)
+                    let layout = television && name == "play-spotlight"
+                        ? TVMenuPresentation.homeLayout(page, width: size.width / scale, height: height)
+                        : GameFrontEnd.layout(page, width: size.width / scale, minimumHeight: height)
                     for target in toolbar.targets {
                         guard target.frame.width >= 44, target.frame.height >= 44,
                               toolbar.action(at: .init(x: target.frame.midX, y: target.frame.midY)) == (target.action.enabled ? target.action.id : nil)

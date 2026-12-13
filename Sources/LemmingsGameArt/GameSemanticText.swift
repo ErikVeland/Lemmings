@@ -40,7 +40,7 @@ public enum GameSemanticText {
     public static func draw(_ runs: [GameFrontEnd.TextRun], in box: CGRect, typography: GameMenuTypography,
                             face: GameMenuTypography.Face = .small, scale: Int = 1,
                             alignment: GameMenuTypography.Alignment = .center,
-                            alpha: CGFloat = 1, singleLine: Bool = false, context: CGContext) {
+                            alpha: CGFloat = 1, singleLine: Bool = false, preservesWords: Bool = false, context: CGContext) {
         guard let font = typography.font(face) else { return }
         typealias Letter = (sequence: String, palette: GameMenuTypography.Palette)
         let title = runs.map(\.text).joined()
@@ -59,6 +59,7 @@ public enum GameSemanticText {
             return (sequence, palette)
         }
         let lines = singleLine ? [letters] : GameTextLayout.wrapped(letters, width: box.width, space: (" ", .blue),
+            overflowMarker: preservesWords ? ("...", .blue) : nil,
             text: { $0.sequence }, measure: { CGFloat(font.width(of: $0, scale: scale)) })
         let bounds = font.verticalBounds(of: text)
         let pitch = CGFloat(font.height(of: text, scale: scale))

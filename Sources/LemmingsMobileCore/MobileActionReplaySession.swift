@@ -265,6 +265,7 @@ public final class MobileActionReplaySession: MobileGameSession {
         return try native.render(highlight: highlight)
     }
     public func applySettings(_ settings: ClassicSettings) { self.settings = settings; native.applySettings(settings) }
+    public var authoredSkillIcons: [MobilePixelFrame]? { native.authoredSkillIcons }
     public func skillCursorFrame(control: Int) -> MobilePixelFrame? { native.skillCursorFrame(control: control) }
     public func skillCursorRemaining(control: Int, target: Int?) -> Int? { native.skillCursorRemaining(control: control, target: target) }
     public func spriteHighlight(for actor: Int) -> MobileSpriteHighlight? { native.spriteHighlight(for: actor) }

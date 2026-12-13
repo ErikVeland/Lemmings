@@ -8,7 +8,15 @@ import LemmingsGameArt
 @MainActor final class MobileSettingsTabsView: UIView {
     var onAction: ((String) -> Void)?
     var tabs: [GameFrontEnd.Action] = [] {
-        didSet { if tabs != oldValue { rebuild() } }
+        didSet {
+            guard tabs != oldValue else { return }
+            if oldValue.map(\.id) == tabs.map(\.id) {
+                updateSelection()
+                setNeedsLayout()
+            } else {
+                rebuild()
+            }
+        }
     }
     var actions: [GameFrontEnd.Action] { isHidden || !isUserInteractionEnabled ? [] : tabs }
     var focusedID: String? { didSet { updateSelection(); setNeedsLayout() } }
@@ -70,10 +78,11 @@ import LemmingsGameArt
 
     private func updateSelection() {
         for (button, action) in zip(buttons, tabs) {
+            if button.title != action.title { button.title = action.title }
+            button.isEnabled = isUserInteractionEnabled && action.enabled
             button.isSelectedState = action.selected
             button.accessibilityTraits = action.selected ? [.button, .selected] : .button
-            button.layer.borderColor = UIColor.white.cgColor
-            button.layer.borderWidth = action.id == focusedID ? 2 : 0
+            if !button.isEnabled { button.accessibilityTraits.insert(.notEnabled) }
         }
     }
 
@@ -83,7 +92,8 @@ import LemmingsGameArt
         let layout = layout(width: bounds.width)
         scroll.contentSize = layout.size
         for (button, target) in zip(buttons, layout.targets) { button.frame = target.frame }
-        if let target = layout.targets.first(where: { $0.action.id == focusedID || focusedID == nil && $0.action.selected }) {
+        let id = focusedID.flatMap { id in tabs.contains(where: { $0.id == id }) ? id : nil }
+        if let target = layout.targets.first(where: { $0.action.id == id || id == nil && $0.action.selected }) {
             scroll.scrollRectToVisible(target.frame.insetBy(dx: -6, dy: 0), animated: false)
         }
     }

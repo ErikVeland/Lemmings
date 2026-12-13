@@ -14,6 +14,11 @@ enum PanelButton: Equatable {
   case pause
   case nuke
   case fastForward
+
+  var isSkill: Bool {
+    if case .skill = self { return true }
+    return false
+  }
 }
 
 @MainActor final class PanelView: NSView {
@@ -56,13 +61,25 @@ enum PanelButton: Equatable {
 
   /// The original status bar, when the imported data provides it.
   var macArtwork: ClassicMacArtwork? {
-    didSet { cacheMacSkillImages(); cacheMonochromeRock(); needsDisplay = true }
+    didSet {
+      cacheMacSkillImages()
+      cacheMonochromeRock()
+      cacheMacNuke()
+      needsDisplay = true
+    }
   }
   private var macSkillImages: [NSImage?] = []
+  private var macSkillsHaveAuthoredOutline = false
+  private var macNukeImage: NSImage?
   private var monochromeRock: CGImage?
   private var monochromeRockImages: [Int: NSImage] = [:]
   private var isMonochrome: Bool { macArtwork?.monochrome == true }
   private var panelPalette: MacInterfaceRenderer.Palette { isMonochrome ? .monochrome : .blue }
+
+  private func cacheMacNuke() {
+    macNukeImage = macArtwork.flatMap(MacNukeArtwork.image(from:))
+      ?? interfaceArtwork.flatMap(MacNukeArtwork.image(from:))
+  }
 
   private func cacheMonochromeRock() {
     monochromeRock = nil
@@ -95,6 +112,12 @@ enum PanelButton: Equatable {
   private func cacheMacSkillImages() {
     let poses: [ClassicLemmingPose] = [.climbing, .floating, .ohNo, .blocking,
       .building, .bashing, .mining, .digging]
+    let originals = poses.indices.compactMap { macArtwork?.skillPanelIcon($0)?.makeNSImage() }
+    macSkillsHaveAuthoredOutline = originals.count == poses.count
+    if macSkillsHaveAuthoredOutline {
+      macSkillImages = originals
+      return
+    }
     macSkillImages = poses.enumerated().map { index, pose in
       guard let source = macArtwork?.lemming(pose: pose, left: false, tick: index == 2 ? 12 : 0),
         let image = source.makeNSImage(),
@@ -150,6 +173,7 @@ enum PanelButton: Equatable {
       selectedInterface = interfaceArtwork
         .flatMap(ClassicMacUserInterface.init(artwork:))
         .map(MacInterfaceRenderer.init(interface:))
+      cacheMacNuke()
       needsDisplay = true
     }
   }
@@ -171,6 +195,7 @@ enum PanelButton: Equatable {
   /// The CRT source reserves exactly 80 pixels for the controls.
   var isCRTSource = false
   var onButton: ((PanelButton) -> Void)?
+  var onRateLimit: ((Bool) -> Void)?
   var onMinimapScroll: ((Double) -> Void)?
   var onMinimapPosition: ((CGPoint) -> Void)?
 
@@ -198,17 +223,17 @@ enum PanelButton: Equatable {
       case .fastForward: label = L10n.text("Game speed \(speedLabel)")
       }
       let action = item.0
-      let element = accessibleElements.element(id: "button-\(index)", owner: owner, label: label, frame: transform(action == .fastForward && variableSpeedEnabled ? SpeedPanelArt.boxes(in: item.1)[1] : item.1)) { [weak self] in
+      let speedBoxes = action == .fastForward && variableSpeedEnabled ? SpeedPanelArt.boxes(in: item.1) : nil
+      let element = accessibleElements.element(id: "button-\(index)", owner: owner, label: label,
+        frame: transform(speedBoxes?[1] ?? item.1)) { [weak self] in
         guard let self, self.isEnabled(action) else { return }
         if action == .fastForward { self.onSpeedClick?(ProcessInfo.processInfo.systemUptime, 1) }
         else { self.onButton?(action) }
       }
       element.setAccessibilityEnabled(isEnabled(action))
       result.append(element)
-      if action == .fastForward, variableSpeedEnabled {
-        for direction in [-1, 1] {
-          let rect = CGRect(x: direction < 0 ? item.1.minX : item.1.maxX - item.1.width * 0.22,
-            y: item.1.minY, width: item.1.width * 0.22, height: item.1.height)
+      if let speedBoxes {
+        for (direction, rect) in [(-1, speedBoxes[0]), (1, speedBoxes[2])] {
           result.append(accessibleElements.element(id: "speed-\(direction)", owner: owner,
             label: direction < 0 ? L10n.text("Decrease fast speed") : L10n.text("Increase fast speed"), frame: transform(rect)) { [weak self] in
               self?.onSpeedStep?(direction, ProcessInfo.processInfo.systemUptime)
@@ -263,23 +288,10 @@ enum PanelButton: Equatable {
 
   private let inset = 8.0
   private var usesWideDeck: Bool { !isCRTSource && !isMenuMode }
-  private let inlineTransportWidth: CGFloat = 544
-
-  private func wideDeckWidth(for width: CGFloat) -> CGFloat { max(1, width - inset * 2) }
-
-  private func wideDeckMetrics(for width: CGFloat) -> (rows: Int, inline: Bool, height: CGFloat) {
-    let available = wideDeckWidth(for: width)
-    let skillCount = session?.skills.count ?? 8
-    let inline = skillCount > 0 && skillCount <= 8
-      && available - inlineTransportWidth >= CGFloat(skillCount) * 58
-    let columns = max(1, Int(available / 64))
-    let rows = inline ? 1 : max(1, (skillCount + columns - 1) / columns)
-    return (rows, inline, 60 + CGFloat(rows) * 104 + (inline ? 0 : 64) + statusStripHeight)
-  }
-
   // MARK: - Layout
 
   private func layoutControls() {
+    timeline.usesFlatDeck = usesWideDeck
     if usesWideDeck { layoutWideButtons() }
     else if usesClassicSkin { layoutClassicButtons() }
     else { layoutButtons() }
@@ -291,58 +303,25 @@ enum PanelButton: Equatable {
   }
 
   func height(for width: CGFloat, maximumScale: CGFloat) -> CGFloat {
-    if usesWideDeck { return wideDeckMetrics(for: width).height }
+    if usesWideDeck { return GameDesktopHUDLayout.height(width: width, skills: session?.skills.count ?? 8) }
     let sourceWidth = usesClassicSkin ? CGFloat(panelImage?.width ?? 320) : adaptivePanelWidth
     return 40 * max(1, floor(min(maximumScale, width / sourceWidth))) + statusStripHeight
   }
 
   private func layoutWideButtons() {
-    let available = wideDeckWidth(for: bounds.width)
-    let deckX = bounds.minX + inset
-    let metrics = wideDeckMetrics(for: bounds.width)
-    let skillCount = session?.skills.count ?? 0
+    let layout = GameDesktopHUDLayout(width: bounds.width, originX: bounds.minX,
+      skillCount: session?.skills.count ?? 0, sizingSkillCount: session?.skills.count ?? 8,
+      tierWidth: timeline.tierWidth, timelineCount: TimelinePanelControls.Action.allCases.count)
     panelScale = 2
-    panelFrame = CGRect(x: deckX, y: 0, width: available, height: metrics.height - statusStripHeight)
-    let timelineInRow = available >= 504
-    let tierWidth = bounds.width >= 700 ? timeline.tierWidth : 0
-    let tierSpace = tierWidth > 0 ? tierWidth + 8 : 0
-    let mapWidth = max(0, available - tierSpace - (timelineInRow ? 0 : 140))
-    timeline.tierFrame = tierWidth > 0
-      ? CGRect(x: deckX + mapWidth + 8, y: 4, width: tierWidth, height: 44) : .zero
-    minimapFrame = CGRect(x: deckX, y: 4, width: mapWidth, height: 44)
-    let skillY: CGFloat = 60
-    let nukeWidth: CGFloat = metrics.inline ? 104 : 64
-    let extraWideSpace = max(0, available - 1920)
-    let transportWidth = metrics.inline ? inlineTransportWidth + floor(extraWideSpace / 2) : available
-    let skillBankWidth = metrics.inline ? available - transportWidth : available
-    let columns = metrics.inline ? max(1, skillCount) : max(1, Int(available / 64))
-    buttonFrames = (0..<skillCount).map { index in
-      let row = index / columns, column = index % columns
-      let rowCount = min(columns, skillCount - row * columns)
-      let cell = skillBankWidth / CGFloat(max(1, rowCount))
-      let left = floor(deckX + CGFloat(column) * cell)
-      let right = column == rowCount - 1 ? deckX + skillBankWidth : floor(deckX + CGFloat(column + 1) * cell)
-      return (.skill(index), CGRect(x: left, y: skillY + CGFloat(row) * 104,
-                                  width: right - left, height: 104))
-    }
-    let transportY = metrics.inline ? skillY : skillY + CGFloat(metrics.rows) * 104
-    let transportHeight: CGFloat = metrics.inline ? 104 : 64
-    let controlWidth: CGFloat = 44 + 32 + 44 + 100 + (timelineInRow ? 132 : 0) + 64
-    let factor = max(0, (transportWidth - nukeWidth - 24) / controlWidth)
-    let transportX = metrics.inline ? deckX + skillBankWidth : deckX
-    let nuke = CGRect(x: transportX + 12, y: transportY, width: nukeWidth, height: transportHeight)
-    let down = CGRect(x: nuke.maxX + 12, y: transportY, width: 44 * factor, height: transportHeight)
-    rateValueFrame = CGRect(x: down.maxX, y: transportY, width: 32 * factor, height: transportHeight)
-    let up = CGRect(x: rateValueFrame.maxX, y: transportY, width: 44 * factor, height: transportHeight)
-    let speed = CGRect(x: up.maxX, y: transportY, width: 100 * factor, height: transportHeight)
-    timeline.frame = timelineInRow
-      ? CGRect(x: speed.maxX, y: transportY, width: 132 * factor, height: transportHeight)
-      : CGRect(x: deckX + available - 132, y: 0, width: 132, height: 52)
-    let pause = CGRect(x: timelineInRow ? timeline.frame.maxX : speed.maxX,
-                       y: transportY, width: 64 * factor, height: transportHeight)
-    timeline.groupFrame = timelineInRow ? down.union(rateValueFrame).union(up).union(speed).union(timeline.frame).union(pause) : nil
-    buttonFrames += [(.nuke, nuke), (.rateDown, down), (.rateUp, up),
-                     (.fastForward, speed), (.pause, pause)]
+    panelFrame = layout.panel
+    timeline.tierFrame = layout.tiers
+    minimapFrame = layout.minimap
+    timeline.frame = layout.timeline
+    timeline.groupFrame = layout.timelineGroup
+    rateValueFrame = layout.rateValue
+    buttonFrames = layout.skills.enumerated().map { (.skill($0.offset), $0.element) }
+    buttonFrames += [(.nuke, layout.endRun), (.rateDown, layout.rateDown), (.rateUp, layout.rateUp),
+                     (.fastForward, layout.speed), (.pause, layout.pause)]
   }
 
   /// Places the original controls and speed button over the status bar.
@@ -451,13 +430,31 @@ enum PanelButton: Equatable {
         else { onSpeedStep?(part, time) }
         return
       }
-      press(match.0, time: time, clickCount: clickCount)
-      // The release rate is the one control a player holds rather than taps.
-      // Stepping it one at a time makes crossing the whole range a chore.
-      if isEnabled(match.0), match.0 == .rateDown || match.0 == .rateUp { startRepeating(match.0) }
+      let button = match.0
+      if button == .rateDown || button == .rateUp {
+        guard isEnabled(button) else { return }
+        if clickCount == 2, let session, let onRateLimit {
+          nukeGesture.reset()
+          let maximum = session is NeoLemmixSession ? button == .rateDown : button == .rateUp
+          onRateLimit(maximum)
+        } else {
+          press(button, time: time)
+          startRepeating(button)
+        }
+        return
+      }
+      press(button, time: time, clickCount: clickCount)
       return
     }
     nukeGesture.reset()
+    if rateValueFrame.contains(point) {
+      if clickCount == 2, isEnabled(.rateUp), let session {
+        let atMaximum = session is NeoLemmixSession
+          ? session.rate == NeoLemmixRules.minimumSpawnInterval : session.rate == 99
+        onRateLimit?(!atMaximum)
+      }
+      return
+    }
     draggingMinimap = minimapContentFrame.contains(point)
     if draggingMinimap { scrollFromMinimap(point) }
   }
@@ -585,7 +582,7 @@ enum PanelButton: Equatable {
       drawMinimap()
       drawStatus()
       drawSpeedControls()
-      timeline.draw()
+      timeline.draw(interface: macInterface?.interface)
       return
     }
 
@@ -596,7 +593,7 @@ enum PanelButton: Equatable {
     drawMinimap()
     drawStatus()
     drawSpeedControls()
-    timeline.draw()
+    timeline.draw(interface: macInterface?.interface)
   }
 
   private func drawSingleControlGlyph(_ image: NSImage, in frame: CGRect) {
@@ -617,7 +614,11 @@ enum PanelButton: Equatable {
 
   private func drawRateValue() {
     guard usesWideDeck, rateValueFrame.width > 0, let session else { return }
-    drawGameLabel("\(session.rate)", in: rateValueFrame.insetBy(dx: 2, dy: 8))
+    let value = "\(session.rate)"
+    let box = rateValueFrame.insetBy(dx: 2, dy: 8)
+    if !isMonochrome, counterStyle == .macintosh,
+       macInterface?.drawCounter(value, in: box, panelScale: 2) == true { return }
+    drawCompactControlLabel(value, in: box)
   }
 
   private func drawSpeedControls() {
@@ -626,8 +627,7 @@ enum PanelButton: Equatable {
     SpeedPanelControls.draw(in: frame, label: speedLabel, active: isFastForward,
       bevelPixel: max(1, panelScale / 2), backdrop: rockImage(fitting: frame.size), monochrome: isMonochrome,
       drawBackground: { [self] in drawStoneButton(frame, selected: isFastForward, button: .fastForward) },
-      textInset: 2, arrows: variableSpeedEnabled,
-      text: { [self] text, box in drawGameLabel(text, in: box, maxPixelScale: .greatestFiniteMagnitude) })
+      textInset: 2, arrows: variableSpeedEnabled, flatDeck: usesWideDeck, interface: macInterface?.interface)
   }
 
   private func drawClassicPanel() {
@@ -635,11 +635,12 @@ enum PanelButton: Equatable {
     NSGraphicsContext.current?.imageInterpolation = .none
     if macArtwork != nil { drawMacPanel(); return }
     NSColor.black.setFill(); panelFrame.fill()
-    for (button, frame) in buttonFrames where button == .rateDown || button == .rateUp {
+    let legacyControls = usesWideDeck ? [] : buttonFrames
+    for (button, frame) in legacyControls where button == .rateDown || button == .rateUp {
       draw(button, in: frame)
     }
 
-    for (button, frame) in buttonFrames {
+    for (button, frame) in legacyControls {
       NSGraphicsContext.saveGraphicsState()
       defer { NSGraphicsContext.restoreGraphicsState() }
       clipControl(button, frame: frame)
@@ -658,7 +659,10 @@ enum PanelButton: Equatable {
     }
 
     for (button, frame) in buttonFrames {
-      guard case let .skill(index) = button else { continue }
+      guard case let .skill(index) = button else {
+        if usesWideDeck { draw(button, in: frame) }
+        continue
+      }
       drawStoneButton(frame, selected: index == selectedSkillIndex, button: button)
       guard let icon = panelImage.cropping(to: CGRect(x: (index + 2) * 16 + 1, y: 17, width: 14, height: 22)) else { continue }
       let well = skillArtworkFrame(frame)
@@ -673,10 +677,7 @@ enum PanelButton: Equatable {
   }
 
   private func skillArtworkFrame(_ frame: CGRect) -> CGRect {
-    let top: CGFloat = usesWideDeck ? 26 : 20
-    let bottom: CGFloat = usesWideDeck ? 26 : panelScale >= 2 ? 14 : 4
-    return CGRect(x: frame.minX + 4, y: frame.minY + top, width: max(0, frame.width - 8),
-      height: max(1, frame.height - top - bottom))
+    GameDesktopHUDLayout.skillArtworkFrame(frame, wide: usesWideDeck, panelScale: panelScale)
   }
 
   private func drawMacPanel() {
@@ -703,6 +704,10 @@ enum PanelButton: Equatable {
     }.min() ?? 1
     let floaterScale = oldFit * deviceScale >= 1 ? floor(oldFit * deviceScale) / deviceScale : oldFit
     for (button, frame) in buttonFrames {
+      if usesWideDeck, !button.isSkill {
+        draw(button, in: frame)
+        continue
+      }
       NSGraphicsContext.saveGraphicsState()
       defer { NSGraphicsContext.restoreGraphicsState() }
       clipControl(button, frame: frame)
@@ -713,13 +718,12 @@ enum PanelButton: Equatable {
         let box = skillArtworkFrame(frame)
         let preferredScale = index == 1 ? floaterScale : scale
         let iconScale = index == 0 || index == 1 ? min(preferredScale, box.width / image.size.width, box.height / image.size.height) : scale
-        let size = CGSize(width: image.size.width * iconScale, height: image.size.height * iconScale)
-        let top = box.midY - size.height / 2
         if let context = NSGraphicsContext.current?.cgContext,
            let bitmap = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
-          GameSkillSelectionArt.drawSprite(bitmap, in: CGRect(x: floor(box.midX - size.width / 2),
-            y: floor(top), width: size.width, height: size.height),
-            selected: selected, context: context)
+          GameSkillSelectionArt.drawSprite(bitmap, in: GameDesktopHUDLayout.spriteFrame(size: image.size, in: box, scale: iconScale),
+            selected: selected, hardShadow: usesWideDeck && !isMonochrome && !macSkillsHaveAuthoredOutline,
+            halo: usesWideDeck && !isMonochrome,
+            context: context)
         }
       } else if let glyph = PanelGlyph.forButton(button, isPaused: isPaused, canUndoNuke: session?.canUndoNuke == true),
         glyph.isOriginalTile,
@@ -766,6 +770,11 @@ enum PanelButton: Equatable {
     }
     guard let context = NSGraphicsContext.current?.cgContext else { return }
     let group = controlGroupFrame(button, frame: frame)
+    if usesWideDeck, button == .pause {
+      GameControlGroupArt.draw(in: context, frame: frame, group: group, selected: selected,
+        face: .rewind, monochrome: isMonochrome, continuous: true)
+      return
+    }
     let drawnFrame: CGRect
     if usesWideDeck, button == .rateDown,
        let up = buttonFrames.first(where: { $0.0 == .rateUp })?.1 {
@@ -778,9 +787,10 @@ enum PanelButton: Equatable {
   private func controlGroupFrame(_ button: PanelButton, frame: CGRect) -> CGRect {
     if usesWideDeck && button != .nuke {
       switch button {
-      case .rateDown, .rateUp, .fastForward, .pause:
+      case .pause: return timeline.groupFrame ?? frame
+      case .rateDown, .rateUp, .fastForward:
         let transport = buttonFrames.filter { item, _ in
-          item == .rateDown || item == .rateUp || item == .fastForward || item == .pause
+          item == .rateDown || item == .rateUp || item == .fastForward
         }.map(\.1)
         return transport.reduce(rateValueFrame) { $0.union($1) }
       default: break
@@ -886,6 +896,7 @@ enum PanelButton: Equatable {
   }
 
   private func draw(_ button: PanelButton, in frame: CGRect) {
+    if usesWideDeck, button == .fastForward { return }
     NSGraphicsContext.saveGraphicsState()
     defer { NSGraphicsContext.restoreGraphicsState() }
     clipControl(button, frame: frame)
@@ -896,11 +907,25 @@ enum PanelButton: Equatable {
     let well: CGRect
     if case .skill = button { well = skillArtworkFrame(frame) }
     else { well = GameStoneButton.well(frame, pixel: pixel) }
+    if usesWideDeck {
+      switch button {
+      case .pause, .nuke:
+        PanelGlyph.forButton(button, isPaused: isPaused, canUndoNuke: session?.canUndoNuke == true)?
+          .drawHUDIcon(in: frame, monochrome: isMonochrome, selected: selected, macNukeImage: macNukeImage)
+        return
+      case .rateDown, .rateUp:
+        NSGraphicsContext.current?.cgContext.setAlpha(isEnabled(button) ? 1 : 0.3)
+        drawCompactControlLabel(button == .rateDown ? "-" : "+", in: well)
+        return
+      default: break
+      }
+    }
     if GameArtworkSkin.usesLixInterface, let context = NSGraphicsContext.current?.cgContext {
       switch button {
       case .skill(let index):
         if let skill = session?.skills[safe: index], let activity = lixSkill(skill.name),
-           GameLixInterfaceArt.drawSkill(activity, in: well, context: context, enabled: skill.isInfinite || skill.count > 0) { return }
+           GameLixInterfaceArt.drawSkill(activity, in: well, context: context,
+             enabled: skill.isInfinite || skill.count > 0, hardShadow: usesWideDeck) { return }
       case .fastForward where variableSpeedEnabled: break
       default:
         let control: LixInterfaceArtwork.Control
@@ -929,7 +954,7 @@ enum PanelButton: Equatable {
           context.setAlpha(skill.isInfinite || skill.count > 0 ? 1 : 0.35)
           GameSkillSelectionArt.drawSprite(bitmap, in: CGRect(x: floor(well.midX - size.width / 2),
             y: floor(well.midY - size.height / 2), width: size.width, height: size.height),
-            selected: selected, context: context)
+            selected: selected, hardShadow: usesWideDeck, halo: usesWideDeck, context: context)
         }
         NSGraphicsContext.restoreGraphicsState()
       } else {
@@ -1049,6 +1074,14 @@ enum PanelButton: Equatable {
     if !drawMacLabel(text, centeredIn: box) { GamePixelText.draw(text, in: box, maxScale: maxPixelScale, palette: panelPalette) }
   }
 
+  private func drawCompactControlLabel(_ text: String, in box: CGRect) {
+    if let context = NSGraphicsContext.current?.cgContext,
+       GameLemmingsTypography.draw(gameText(text), in: box, height: 16,
+         interface: macInterface?.interface, face: .small,
+         palette: isMonochrome ? .monochrome : .blue, halo: usesWideDeck && !isMonochrome, context: context) { return }
+    GamePixelText.draw(text, in: box, maxScale: 2, palette: panelPalette)
+  }
+
   private func drawMacLabel(_ text: String, centeredIn box: CGRect, scale wanted: Int = 0, highlighted: Character? = nil) -> Bool {
     guard let macInterface = macInterface ?? GameMenuArtwork.renderer(),
           let font = macInterface.font(.small) else { return false }
@@ -1061,7 +1094,8 @@ enum PanelButton: Equatable {
     guard scale >= 1, scale <= fit else { return false }
     let top = box.midY - CGFloat(font.height(of: upper, scale: scale)) / 2 - CGFloat(font.verticalBounds(of: upper).top * scale)
     macInterface.drawCentered(
-      upper, face: .small, centerX: box.midX, top: top, scale: scale, palette: panelPalette)
+      upper, face: .small, centerX: box.midX, top: top, scale: scale, palette: panelPalette,
+      halo: usesWideDeck && !isMonochrome)
     if let highlighted, let index = upper.firstIndex(of: highlighted) {
       let prefix = font.layout(String(upper[..<index]))
       let offset = prefix.last.map { $0.x + $0.advance } ?? 0
@@ -1069,7 +1103,7 @@ enum PanelButton: Equatable {
         + CGFloat((offset - font.horizontalBounds(of: upper).left) * scale)
       macInterface.draw(String(highlighted), face: .small,
         at: CGPoint(x: x, y: top),
-        scale: scale, palette: isMonochrome ? .monochrome : .green)
+        scale: scale, palette: isMonochrome ? .monochrome : .green, halo: usesWideDeck && !isMonochrome)
       if isMonochrome {
         NSColor.white.setFill()
         CGRect(x: x, y: box.maxY - 1, width: CGFloat(font.cellWidth * scale - 1), height: 1).fill()
@@ -1172,7 +1206,7 @@ enum PanelButton: Equatable {
 
   /// Tall enough for the original bar at 3x, plus a status strip beneath it.
   var intrinsicHeight: CGFloat {
-    wideDeckMetrics(for: 900).height
+    GameDesktopHUDLayout.height(width: 900, skills: session?.skills.count ?? 8)
   }
 
   private var statusStripHeight: CGFloat { usesWideDeck ? 48 : 28 }

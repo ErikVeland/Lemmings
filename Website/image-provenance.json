@@ -82,5 +82,76 @@
     }
   ],
   "social": "Authored composition using the unchanged product logo and full Mac starter capture.",
-  "font": "Archivo, SIL Open Font License; reused from the existing GenErik DJ website."
+  "font": "Archivo, SIL Open Font License; reused from the existing GenErik DJ website.",
+  "lemmings_social": "Composition with the app startup logo and the Classic gameplay capture.",
+  "duo_desk_clock_mockup": {
+    "reference": ".build/duo-front-tent-renders/front-duo-tent-calm.png",
+    "reference_sha256": "b9a21602606e432fb21b4f7f6fe8de559a15631cd37243524e08550b8775026c",
+    "generated_sha256": "b228bf88711736a549cc806b7a578c6964bd07a7a5b34d7d6a7ebdd91a1a46ee",
+    "outputs": ["duo-desk-clock-768.webp", "duo-desk-clock-1536.webp", "duo-desk-clock-1536.jpg"],
+    "treatment": "ImageGen hardware mockup based on the front-display Desk Clock render. Resized and encoded for the website."
+  },
+  "lemmings_walker": {
+    "source": ".build/duo-front-tent-renders/front-duo-tent-calm.png",
+    "output": "lemmings-walker.png",
+    "treatment": "Cropped a right-facing sprite from the Desk Clock render and made the black background transparent."
+  },
+  "lemmings_captures": [
+    {
+      "source": "Apps/UltimateLemmingsIOS/Assets.xcassets/StartupLogo.imageset/startup-logo.png",
+      "sha256": "fc589d8085b85f44256ac63d732c3e1afd0ee01a1ba3f5cdf492ef4160d3d2e1",
+      "outputs": [
+        "lemmings-logo-480.webp",
+        "lemmings-logo-960.webp"
+      ],
+      "treatment": "Proportional resize of the app startup logo."
+    },
+    {
+      "source": "Apps/UltimateLemmingsIOS/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "sha256": "52f957ee35182675ef4fbe240544de813adea39e874d0ebc942d147d3bc11578",
+      "outputs": [
+        "lemmings-icon-128.png"
+      ],
+      "treatment": "Proportional resize of the app icon."
+    },
+    {
+      "source": "Documentation/ReleaseReadiness/2.0.2-build85/renders/classic-two-players.png",
+      "sha256": "544627f12ab590e8321a0303139a54ea60c4ad3a79d0cddc99d6eeca2c446ab4",
+      "outputs": [
+        "lemmings-classic-560.webp",
+        "lemmings-classic-1120.webp",
+        "lemmings-classic-1120.jpg"
+      ],
+      "treatment": "Full gameplay capture. Proportional resize and format conversion."
+    },
+    {
+      "source": "Documentation/ReleaseReadiness/1.9-build75/screens/home-status.png",
+      "sha256": "4c4d94a599be9dcc4cd9765751ce3dd3cd2e37208ab1949321018e171562b4a1",
+      "outputs": [
+        "lemmings-mac-900.webp",
+        "lemmings-mac-1800.webp",
+        "lemmings-mac-1800.jpg"
+      ],
+      "treatment": "Full Mac Home capture. Proportional resize and format conversion."
+    },
+    {
+      "source": "Documentation/ReleaseReadiness/2.1.2Preparation-2026-10-21/renders/phone-narrow-home-saves.png",
+      "sha256": "076a23ad99edc861bcd906469a5d8dd68fcd6ade3bbe7a34e6e0eff156e374eb",
+      "outputs": [
+        "lemmings-phone-320.webp",
+        "lemmings-phone-320.jpg"
+      ],
+      "treatment": "Full iPhone Home render. Format conversion."
+    },
+    {
+      "source": "Documentation/ReleaseReadiness/TVExperience-2026-10-14/home-2x.png",
+      "sha256": "5faae28cb5c0d143746f01f48a1f046d0e321cdc572a5f8807b8dda792f94e8b",
+      "outputs": [
+        "lemmings-tv-864.webp",
+        "lemmings-tv-1728.webp",
+        "lemmings-tv-1728.jpg"
+      ],
+      "treatment": "Full Apple TV Home render. Proportional resize and format conversion."
+    }
+  ]
 }

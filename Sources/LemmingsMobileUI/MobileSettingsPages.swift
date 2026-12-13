@@ -46,14 +46,12 @@ extension MobileLibraryViewController {
         #else
         var page = MobileSettingsArt.groups(inGame: inGame)
         #endif
-        if !inGame { page.footer = [.init("settingsBack", L10n.text("Back"), backNavigation: true)] + MobileSettingsArt.aboutActions }
+        if !inGame { setSettingsFooter(&page) }
         return page
     }
     func controllerMappingsPage() -> GameFrontEnd.Page {
         #if os(tvOS)
         var page = MobileSettingsArt.controllerMappings(mobileSettings, television: true)
-        page.rows += page.footer.filter { !$0.isBackNavigation }
-        page.footer.removeAll { !$0.isBackNavigation }
         page.televisionGrid = true
         return page
         #else
@@ -62,10 +60,12 @@ extension MobileLibraryViewController {
     }
     func settingsPage(_ group: MobileSettingsGroup, inGame: Bool = false) -> GameFrontEnd.Page {
         #if os(iOS)
+        let television = false
         let respectMuteAvailable = true
         let foldable = MobileSystemRegions.isFoldable(in: view)
         let calendarDenied = group == .deskClock && EventKitDeskClockSource.authorization() == .denied
         #else
+        let television = true
         let respectMuteAvailable = false
         let foldable = false, calendarDenied = false
         #endif
@@ -74,7 +74,8 @@ extension MobileLibraryViewController {
                                sharingAvailable: AnonymousTelemetry.shared.sharingAvailable, displayAvailable: true, inGame: inGame,
                                language: interfaceLanguage, respectMuteAvailable: respectMuteAvailable,
                                foldable: foldable, calendarDenied: calendarDenied,
-                               ghostsVisible: inGame && hotSeat != nil ? arcadeStore.hotSeatGhostsVisible : nil)
+                               ghostsVisible: inGame && hotSeat != nil ? arcadeStore.hotSeatGhostsVisible : nil,
+                               television: television)
         if group == .graphics, GameArtworkResources.lixArtwork != nil {
             let source = GameArtworkSkin.lixEnabled ? "Lix" : L10n.text("Original")
             page.rows.insert(.init("setting.characterArtwork", L10n.text("Art set") + ": " + source,
@@ -94,27 +95,67 @@ extension MobileLibraryViewController {
         if group == .deskClock, !inGame, deskClockAvailable {
             page.rows.insert(.init("deskClock", L10n.text("Open Desk Clock")), at: 0)
         }
-        if usesSettingsTabs && !inGame { page.footer = [.init("settingsBack", L10n.text("Back"), backNavigation: true)] + MobileSettingsArt.aboutActions }
+        if usesSettingsTabs && !inGame { setSettingsFooter(&page) }
         return page
     }
+    private func setSettingsFooter(_ page: inout GameFrontEnd.Page) {
+        page.footer = [.init("settingsBack", L10n.text("Back"), backNavigation: true)]
+        #if os(iOS)
+        page.footer += MobileSettingsArt.aboutActions
+        #endif
+    }
+
+    func offerSoundtracks(afterInstallationReturningTo destination: Route) {
+        guard !MobileMusicLibraries.shared.downloadable.isEmpty else {
+            navigate(destination)
+            return
+        }
+        openSoundtracks(returningTo: destination, afterInstallation: true)
+    }
+
+    func openSoundtracks(returningTo destination: Route, afterInstallation: Bool = false) {
+        soundtrackReturn = destination
+        soundtrackSetup = afterInstallation
+        MobileMusicLibraries.shared.onChange = { [weak self] in
+            guard let self, self.route == .soundtrack else { return }
+            self.rebuild()
+        }
+        navigate(.soundtrack)
+    }
+
     func soundtrackPage() -> GameFrontEnd.Page {
-            let libraries = MobileMusicLibraries.shared
-            let packs = libraries.catalogue?.packs ?? []
-            let status = libraries.failure ?? (libraries.isDownloading ? L10n.text("Downloading...") : "\(packs.filter { libraries.isBundled($0) || libraries.isInstalled($0) }.count)/\(packs.count)")
-            let credit = L10n.text("WillLem arranged and produced the eight Christmas tracks referenced by the NeoLemmix packs Xmas Lemmings and Holiday Lemmings.")
-            var page = GameFrontEnd.Page(title: L10n.text("Soundtrack"), subtitle: [status, credit].joined(separator: "\n"),
-                                rows: packs.map { pack in
-                                    let included = libraries.isBundled(pack)
-                                    let percent = libraries.progress[pack.id].map { "  \(Int($0 * 100))%" }
-                                    return .init("lib." + pack.id,
-                                                 pack.title + "  " + (included ? L10n.text("Included") : (percent ?? MobileMusicLibraries.size(pack.bytes))),
-                                                 enabled: !included, selected: included || libraries.isInstalled(pack))
-                                },
-                                footer: [.init("settingsGroup.audio", L10n.text("Back"))])
-            #if os(tvOS)
-            page.televisionGrid = true
-            #endif
-            return page
+        let libraries = MobileMusicLibraries.shared
+        let packs = libraries.catalogue?.packs ?? []
+        let status = libraries.failure ?? "\(packs.filter { libraries.isBundled($0) || libraries.isInstalled($0) }.count)/\(packs.count)"
+        let credit = L10n.text("WillLem arranged and produced the eight Christmas tracks referenced by the NeoLemmix packs Xmas Lemmings and Holiday Lemmings.")
+        let remaining = libraries.downloadable.filter { libraries.progress[$0.id] == nil }
+        let batchProgress = libraries.downloadAllProgress
+        var downloadAll = GameFrontEnd.Action("soundtrack.downloadAll", L10n.text("Download All") + "  " +
+            MobileMusicLibraries.size(remaining.reduce(Int64(0)) { $0 + $1.bytes }), enabled: batchProgress == nil, primary: true)
+        if let batchProgress {
+            downloadAll.title = L10n.text("Download All")
+            downloadAll.downloadProgress = GameButtonProgress(batchProgress, label: L10n.text("Downloading"))
+        }
+        let backTitle = soundtrackSetup
+            ? (libraries.isDownloading || remaining.isEmpty ? L10n.text("Continue") : L10n.text("Skip"))
+            : L10n.text("Back")
+        var page = GameFrontEnd.Page(title: L10n.text("Soundtracks"), subtitle: status,
+            rows: (remaining.isEmpty && batchProgress == nil ? [] : [downloadAll]) + packs.map { pack in
+                let included = libraries.isBundled(pack)
+                let installed = libraries.isInstalled(pack)
+                var row = GameFrontEnd.Action("lib." + pack.id,
+                    pack.title + "  " + (included ? L10n.text("Included") : MobileMusicLibraries.size(pack.bytes)),
+                    enabled: !included && !(soundtrackSetup && installed), selected: included || installed)
+                row.downloadProgress = libraries.progress[pack.id].map { GameButtonProgress($0, label: pack.title) }
+                return row
+            },
+            details: [credit],
+            footer: [.init("soundtrack.back", backTitle, backNavigation: true)])
+        #if os(tvOS)
+        page.televisionGrid = true
+        page.reading = true
+        #endif
+        return page
     }
 
     func insightsPage() -> GameFrontEnd.Page {
@@ -125,7 +166,51 @@ extension MobileLibraryViewController {
     }
 
     /// Each row changes one choice. Individual gameplay edits retain the Custom preset.
-    func handleSettings(_ id: String) -> Bool {
+    #if os(tvOS)
+    func tvPresetPreview(_ id: String) -> GameFrontEnd.Page? {
+        guard id == "setting.preset" || id == "setting.machine" else { return nil }
+        let current = mobileSettings
+        var next = current
+        let title: String
+        if id == "setting.preset" {
+            next.applyExperiencePreset(modern: current.classic.experiencePreset != .modern)
+            title = next.classic.experiencePreset.title
+        } else {
+            applyMachinePreset(to: &next)
+            title = next.classic.graphics.displayName
+        }
+        let fields: Set<String> = ["setting.cursor", "setting.skillIcon", "setting.reticule", "setting.selection",
+            "setting.backpacks", "setting.hd", "setting.explosions", "setting.artwork", "setting.colour",
+            "setting.musicStyle", "setting.soundSource"]
+        let groups: [MobileSettingsGroup] = [.gameplay, .display, .graphics, .audio]
+        let details = groups.flatMap { group -> [String] in
+            let before = MobileSettingsArt.page(group, settings: current).rows
+            return MobileSettingsArt.page(group, settings: next).rows.compactMap { row in
+                guard fields.contains(row.id), let old = before.first(where: { $0.id == row.id }),
+                      row.title != old.title || row.toggleValue != old.toggleValue else { return nil }
+                return row.toggleValue.map { row.title + ": " + ($0 ? L10n.text("On") : L10n.text("Off")) } ?? row.title
+            }
+        }
+        return .init(title: title, details: details, footer: [
+            .init("presetCancel", L10n.text("Cancel"), primary: true, backNavigation: true),
+            .init("presetApply", L10n.text("Apply")),
+        ])
+    }
+    #endif
+
+    func handleSettings(_ id: String, applyingTVPreset: Bool = false) -> Bool {
+        #if os(tvOS)
+        if let pending = tvPresetAction, id == "presetCancel" || id == "presetApply" {
+            navigate(route)
+            if id == "presetApply" { _ = handleSettings(pending, applyingTVPreset: true) }
+            return true
+        }
+        if !applyingTVPreset, let page = tvPresetPreview(id) {
+            tvPresetAction = id
+            showLibraryDetail(page)
+            return true
+        }
+        #endif
         if id == "setting.characterArtwork" {
             let useLix = !GameArtworkSkin.lixEnabled
             if useLix || MobileResourceAccess.hasOriginalGameData {
@@ -144,6 +229,11 @@ extension MobileLibraryViewController {
             scrollView.setContentOffset(.zero, animated: false)
             rebuild()
             canvas.focusAction(id)
+            #if os(tvOS)
+            view.layoutIfNeeded()
+            setNeedsFocusUpdate()
+            updateFocusIfNeeded()
+            #endif
             return true
         }
         #if os(tvOS)
@@ -214,13 +304,8 @@ extension MobileLibraryViewController {
             case "controller": settings.classic.controllerEnabled.toggle()
             case "controllerTap": settings.classic.controllerTapSpeed.toggle()
             case "controllerSwap": settings.classic.controllerSwapSticks.toggle()
-            case "machine", "artwork":
-                settings.classic.graphics = cycle(settings.classic.graphics, [.dosVGA, .amiga, .macintosh, .macintoshMonochrome])
-                if key == "machine" {
-                    settings.classic.colorDepth = settings.classic.graphics == .amiga ? .amigaOCS : .full
-                    settings.classic.musicStyle = settings.classic.graphics == .amiga ? .faithful : .modern
-                    settings.classic.sound = settings.classic.graphics == .amiga ? .amigaVoices : .macintoshResources
-                }
+            case "machine": applyMachinePreset(to: &settings)
+            case "artwork": settings.classic.graphics = cycle(settings.classic.graphics, [.dosVGA, .amiga, .macintosh, .macintoshMonochrome])
             case "colour": settings.classic.colorDepth = cycle(settings.classic.colorDepth, ClassicColorDepth.allCases)
             case "shuffleArtwork": settings.classic.shuffleGraphics.toggle()
             case "counters": settings.classic.counterStyle = cycle(settings.classic.counterStyle, ClassicCounterStyle.allCases)
@@ -273,6 +358,13 @@ extension MobileLibraryViewController {
 
     private func cycle<T: Equatable>(_ value: T, _ values: [T]) -> T {
         values[((values.firstIndex(of: value) ?? -1) + 1) % values.count]
+    }
+    private func applyMachinePreset(to settings: inout MobileSettings) {
+        settings.classic.graphics = cycle(settings.classic.graphics, [.dosVGA, .amiga, .macintosh, .macintoshMonochrome])
+        let amiga = settings.classic.graphics == .amiga
+        settings.classic.colorDepth = amiga ? .amigaOCS : .full
+        settings.classic.musicStyle = amiga ? .faithful : .modern
+        settings.classic.sound = amiga ? .amigaVoices : .macintoshResources
     }
     private func nextVolume(_ value: Double) -> Double { value >= 0.999 ? 0 : min(1, (Double(Int((value * 10).rounded())) + 1) / 10) }
 }

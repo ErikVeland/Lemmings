@@ -15,7 +15,11 @@ sentences. Apply this to new UI and changes to existing UI.
 - Distinguish state through shape as well as colour. Earned stars are filled;
   unearned stars are outlined. An unknown target uses a question mark.
 - Keep one primary action per screen. Give it a stronger outline and a directional
-  marker. Selection has an underline; keyboard focus has its own outline.
+  marker. Use an underline for selection and a separate outline for keyboard focus.
+- On Apple TV, give stone controls shallow projected sidewalls. Recess readouts
+  and previews. Light the focused face with a pale rim and green phosphor. Keep
+  lettering, selection marks and input targets on the original plane. Honour
+  Reduce Motion and Reduce Flashes. Keep the light within the control.
 - Keep quantities and player identity visible. They explain the current situation.
 - Keep concise names for actions without a familiar symbol. Do not replace a clear
   action name with an invented icon or an initial.
@@ -33,9 +37,9 @@ The shared result panel and Classic HUD now apply these rules. The changes cover
 star states, compact result layout, primary/selected actions, transport icon
 changes and concise skill names beneath HUD counts. This is not a claim that every
 sequel screen or every novice-player journey has been validated.
-Classic Macintosh mode uses release sprites and recreates the remaining stone
-and control tiles at 2× within their existing button bounds. Amiga mode keeps
-the supplied panel artwork.
+Classic colour Macintosh mode uses the eight original panel icons with their
+black edges. It draws the stone and control tiles at 2× within their existing
+button bounds. Amiga mode keeps the supplied panel artwork.
 
 NeoLemmix uses Classic stone controls and bitmap counters with a compact,
 whole-pixel layout. Macintosh mode recreates the stone and control glyphs at
@@ -74,6 +78,8 @@ Keep button labels on one line across the UI. Shorten the wording or move
 supporting information to the surrounding view before adding a line. Omit
 optional details that do not fit. If two lines are necessary, group the action
 and its supporting text with two colours. Keep the full accessible name.
+Allow whole words to wrap at spaces. Give long labels wider controls or reduce
+the number of columns. Use an ellipsis for a word that exceeds the full width.
 
 Mac Home gives the default action a full-width stone button above two equal rows
 of destinations. Play shows the default route, the games, other routes and

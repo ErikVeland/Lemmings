@@ -1,0 +1,36 @@
+name: UltimateLemmingsVision
+options:
+  bundleIdPrefix: academy.glasscode
+packages:
+  LemmingsNativePort:
+    path: ../..
+targets:
+  UltimateLemmingsVision:
+    type: application
+    platform: visionOS
+    deploymentTarget: "2.0"
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: academy.glasscode.ultimatelemmings.vision
+        PRODUCT_NAME: Ultimate Lemmings Vision
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Lemmings Dioramas
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.puzzle-games
+    dependencies:
+      - package: LemmingsNativePort
+        product: LemmingsDiorama
+      - package: LemmingsNativePort
+        product: LemmingsMobileCore
+      - package: LemmingsNativePort
+        product: NxlvKit
+      - package: LemmingsNativePort
+        product: LemmingsGameArt
+schemes:
+  UltimateLemmingsVision:
+    build:
+      targets:
+        UltimateLemmingsVision: all

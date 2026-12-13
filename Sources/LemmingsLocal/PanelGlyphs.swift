@@ -113,27 +113,18 @@ enum PanelGlyph: String {
         high[to..<to + 4] = recreated.rgba[from..<from + 4]
       } }
     } else {
-      // Small control symbols have one flat source colour. Edge light and shade
-      // supply detail within their existing opaque cells.
-      for y in 0..<height { for x in 0..<width {
-        let sourceIndex = (y * width + x) * 4
-        guard source[sourceIndex + 3] == 255 else { continue }
-        let top = y == 0 || source[((y - 1) * width + x) * 4 + 3] == 0
-        let left = x == 0 || source[(y * width + x - 1) * 4 + 3] == 0
-        let bottom = y == height - 1 || source[((y + 1) * width + x) * 4 + 3] == 0
-        let right = x == width - 1 || source[(y * width + x + 1) * 4 + 3] == 0
-        for dy in 0..<2 { for dx in 0..<2 {
-          let output = ((y * 2 + dy) * highWidth + x * 2 + dx) * 4
-          let lighten = (top && dy == 0) || (left && dx == 0)
-          let darken = !lighten && ((bottom && dy == 1) || (right && dx == 1))
-          for channel in 0..<3 {
-            let colour = Int(source[sourceIndex + channel])
-            high[output + channel] = UInt8(lighten
-              ? min(255, colour + max(12, (255 - colour) / 5))
-              : darken ? max(0, colour - max(12, colour / 4)) : colour)
-          }
-          high[output + 3] = 255
-        } }
+      guard let (red, green, blue) = palette["#"] else { return nil }
+      let mask = GameStoneArt.doubleSilhouette(stride(from: 3, to: source.count, by: 4).map { source[$0] > 0 },
+        width: width, height: height)
+      let body = [red, green, blue, 255]
+      let light = body.prefix(3).map { UInt8(clamping: Int($0) + max(12, (255 - Int($0)) / 5)) } + [255]
+      let shade = body.prefix(3).map { UInt8(clamping: Int($0) - max(12, Int($0) / 4)) } + [255]
+      for y in 0..<highHeight { for x in 0..<highWidth {
+        let index = y * highWidth + x
+        guard mask[index] else { continue }
+        let leadingEdge = y == 0 || x == 0 || !mask[index - highWidth] || !mask[index - 1]
+        let trailingEdge = y == highHeight - 1 || x == highWidth - 1 || !mask[index + highWidth] || !mask[index + 1]
+        high[(index * 4)..<(index * 4 + 4)] = leadingEdge ? light[...] : trailingEdge ? shade[...] : body[...]
       } }
     }
     let bitmapWidth = highWidth * steps, bitmapHeight = highHeight * steps
@@ -212,26 +203,63 @@ enum PanelGlyph: String {
   }
 
   @MainActor private func lixImage(fitting box: CGSize) -> NSImage? {
-    guard GameArtworkSkin.usesLixInterface else { return nil }
-    let control: LixInterfaceArtwork.Control
-    switch self {
-    case .pause: control = .pause
-    case .play: control = .play
-    case .nuke: control = .nuke
-    case .undo: control = .undo
-    case .fastForward: control = .fastForward
-    case .rewind: control = .rewind
-    case .stepBackward: control = .stepBackward
-    case .stepForward: control = .stepForward
-    case .hints: control = .help
-    default: return nil
-    }
-    guard let frame = GameArtworkResources.lixInterface?.control(control),
+    guard GameArtworkSkin.usesLixInterface, let control = lixControl,
+          let frame = GameArtworkResources.lixInterface?.control(control),
           let image = GameLixInterfaceArt.iconImage(frame) else { return nil }
     let fit = min(box.width / CGFloat(image.width), box.height / CGFloat(image.height))
     guard fit > 0 else { return nil }
     let scale = fit >= 0.5 ? floor(fit * 2) / 2 : fit
     return NSImage(cgImage: image, size: CGSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale))
+  }
+
+  private var lixControl: LixInterfaceArtwork.Control? {
+    switch self {
+    case .pause: .pause
+    case .play: .play
+    case .nuke: .nuke
+    case .undo: .undo
+    case .fastForward: .fastForward
+    case .rewind: .rewind
+    case .stepBackward: .stepBackward
+    case .stepForward: .stepForward
+    default: nil
+    }
+  }
+
+  @MainActor func drawHUDIcon(in frame: CGRect, monochrome: Bool, enabled: Bool = true, selected: Bool = false,
+                             macNukeImage: NSImage? = nil) {
+    let limit: CGFloat = switch self {
+    case .nuke: 88
+    case .undo: 44
+    default: 24
+    }
+    let side = max(0, min(limit, frame.width - 8, frame.height - 8))
+    let box = CGSize(width: side, height: side)
+    if GameArtworkSkin.usesLixInterface, let control = lixControl,
+       let context = NSGraphicsContext.current?.cgContext,
+       GameLixInterfaceArt.drawControl(control,
+         in: CGRect(x: frame.midX - side / 2, y: frame.midY - side / 2, width: side, height: side),
+         context: context, selected: selected, enabled: enabled) { return }
+    let colourNuke = self == .nuke && !monochrome ? macNukeImage : nil
+    guard let image = colourNuke ?? (monochrome ? monochromeImage(fitting: box) : macImage(fitting: box, transparentRock: true))
+    else { return }
+    let fit = min(1, side / max(image.size.width, image.size.height))
+    let scale = colourNuke == nil ? 1 : floor(fit * 2) / 2
+    guard scale > 0 else { return }
+    let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+    let x = floor((frame.midX - size.width / 2) * 2) / 2
+    let y = floor((frame.midY - size.height / 2) * 2) / 2
+    let icon = CGRect(origin: CGPoint(x: x, y: y), size: size)
+    if !monochrome, let context = NSGraphicsContext.current?.cgContext,
+       let bitmap = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+      context.saveGState()
+      context.setAlpha(enabled ? 1 : 0.3)
+      GameStoneArt.drawTextOutline(bitmap, in: icon, halo: true, context: context)
+      context.restoreGState()
+    }
+    image.draw(in: icon, from: .zero,
+      operation: .sourceOver, fraction: enabled ? 1 : 0.3,
+      respectFlipped: true, hints: [.interpolation: NSImageInterpolation.none.rawValue])
   }
 
   /// The glyph a button wears, or nil when the button carries wording instead.
@@ -251,12 +279,10 @@ enum PanelGlyph: String {
     static func part(at point: CGPoint, in rect: CGRect) -> Int? { SpeedPanelArt.part(at: point, in: rect) }
     /// `bevelPixel` sets only the stone bevel. The contents keep their layout pixel, so a
     /// panel can match its neighbouring sockets without moving the label or arrows.
-    /// `text` draws the speed label. A panel with a game font passes its own; the default is the pixel font.
     static func draw(in rect: CGRect, label: String, active: Bool, bevelPixel: CGFloat? = nil,
         backdrop: NSImage? = nil, monochrome: Bool = false, drawBackground: (() -> Void)? = nil,
-        textInset: CGFloat? = nil, arrows: Bool = true,
-        text: ((String, CGRect) -> Void)? = nil) {
-        let text = text ?? { GamePixelText.draw($0, in: $1, maxScale: .greatestFiniteMagnitude) }
+        textInset: CGFloat? = nil, arrows: Bool = true, flatDeck: Bool = false,
+        interface: ClassicMacUserInterface? = nil) {
         let boxes = SpeedPanelArt.boxes(in: rect)
         let pixel = SpeedPanelArt.pixel(forHeight: rect.height)
         if let drawBackground { drawBackground() }
@@ -264,14 +290,18 @@ enum PanelGlyph: String {
             GameStoneButton.draw(rect, selected: active, pixel: bevelPixel ?? pixel, backdrop: backdrop,
                 monochrome: monochrome, playFace: .speed)
         }
-        for (index, box) in boxes.enumerated() {
-            if index == 1 {
-                // The label always names the speed the game is running at now.
-                let area = (arrows ? box : rect).insetBy(dx: textInset ?? pixel, dy: textInset ?? pixel)
-                let labelBox = NSGraphicsContext.current.map { SpeedPanelArt.multiplierBox(in: area, context: $0.cgContext, monochrome: monochrome) } ?? area
-                text(label, labelBox)
-            } else if arrows, let context = NSGraphicsContext.current?.cgContext {
-                SpeedPanelArt.drawArrow(in: context, box: box, pointsRight: index == 2, monochrome: monochrome)
+        let area = (arrows ? boxes[1] : rect).insetBy(dx: textInset ?? pixel, dy: textInset ?? pixel)
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        if flatDeck {
+            SpeedPanelArt.drawDesktopControls(label, in: rect, inset: textInset ?? pixel, arrows: arrows,
+                                               interface: interface, monochrome: monochrome, context: context)
+            return
+        }
+        let labelBox = SpeedPanelArt.multiplierBox(in: area, context: context, monochrome: monochrome)
+        SpeedPanelArt.drawMultiplier(label, in: labelBox, interface: interface, monochrome: monochrome, context: context)
+        if arrows {
+            for (box, pointsRight) in [(boxes[0], false), (boxes[2], true)] {
+                SpeedPanelArt.drawArrow(in: context, box: box, pointsRight: pointsRight, monochrome: monochrome)
             }
         }
     }
@@ -305,6 +335,10 @@ enum PanelGlyph: String {
   static func draw(_ frame: CGRect, selected: Bool, pixel: CGFloat, backdrop: NSImage? = nil, monochrome: Bool = false,
                    invertedBackdrop: Bool = false, playFace: GamePlayButtonArt.Face? = nil) {
     guard let context = NSGraphicsContext.current?.cgContext else { return }
+    if !monochrome, let playFace, backdrop == nil, !invertedBackdrop {
+      GamePlayButtonArt.draw(in: context, frame: frame, selected: selected, pixel: pixel, face: playFace)
+      return
+    }
     GameStoneArt.drawSocket(in: context, frame: frame, selected: selected, pixel: pixel, monochrome: monochrome)
     if !monochrome, let playFace {
       GamePlayButtonArt.drawFace(in: context, frame: frame, selected: selected, pixel: pixel, face: playFace)

@@ -10,6 +10,7 @@ import Foundation
 /// This implementation does not copy source code or resource bitmaps.
 /// Destructive masks come from the user's MAIN.DAT.
 public enum ClassicDOSRules {
+    public static let floaterLoop = 8...15
     public static let ticksPerSecond = 17
     public static let entranceOpenTick = 35
     public static let firstReleaseCountdown = 20
@@ -17,6 +18,8 @@ public enum ClassicDOSRules {
     public static let classicMaximumX = 1_647
     public static let classicMaximumY = 163
     public static let maximumSafeFallDistance = 60
+    public static let bombPreparationLastFrame = 15
+    public static let bombReleaseFrame = 1
 
     /// Returns the number of logic ticks from one release to the next.
     public static func releaseInterval(for releaseRate: Int) -> Int {
@@ -121,7 +124,7 @@ public enum ClassicDOSDirection: Int, Codable, Equatable, Sendable {
     }
 }
 
-public enum ClassicDOSAction: String, Codable, Equatable, Sendable {
+public enum ClassicDOSAction: String, Codable, Equatable, CaseIterable, Sendable {
     case walking
     case falling
     case jumping
@@ -201,6 +204,7 @@ public struct ClassicDOSLemming: Identifiable, Codable, Equatable, Sendable {
             && (action.isPerformingSkill || skillTargetingHistory.isFavoured)
     }
     public var hasActiveBlockerField: Bool { ownsBlockerField }
+    public var floatProgramFrame: Int { floatTableIndex }
 
     internal init(id: Int, foot: ClassicDOSPoint) {
         self.id = id
@@ -591,6 +595,11 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
     public var bonusSkillUsed: Bool { bonusSkill != nil }
     public private(set) var isNuking: Bool
     public private(set) var lastTickEvents: [ClassicDOSEvent]
+    public private(set) var hazardContacts: [LemmingHazardContact]?
+    public private(set) var terrainContacts: [LemmingTerrainContact]?
+    public private(set) var gadgetCues: [LemmingGadgetCue]?
+    public private(set) var blockerContacts: [LemmingBlockerContact]?
+    public private(set) var canopyCues: [LemmingCanopyCue]?
     public let configuration: ClassicDOSConfiguration
 
     private var releaseLimit: Int
@@ -948,6 +957,11 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
 
         var events: [ClassicDOSEvent] = []
         tickCount += 1
+        canopyCues = nil
+        LemmingHazardContact.prune(&hazardContacts, at: tickCount)
+        LemmingTerrainContact.prune(&terrainContacts, at: tickCount)
+        LemmingGadgetCue.prune(&gadgetCues, at: tickCount)
+        LemmingBlockerContact.prune(&blockerContacts, at: tickCount)
         if let remainingTimeTicks, remainingTimeTicks > 0 {
             self.remainingTimeTicks = remainingTimeTicks - 1
         }
@@ -959,6 +973,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         for index in lemmings.indices {
             guard lemmings[index].isActive else { continue }
             var lemming = lemmings[index]
+            let oldY = lemming.foot.y
             if let countdown = lemming.bomberCountdown {
                 lemming.bomberCountdown = countdown - 1
                 if countdown - 1 == 0 {
@@ -978,6 +993,10 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             let handleObjects = handleAction(&lemming, events: &events)
             if handleObjects, lemming.isActive {
                 checkInteractiveObjects(&lemming, events: &events)
+            }
+            if lemming.isActive, lemming.action == .floating {
+                LemmingCanopyCue.record(.init(lemmingID: lemming.id, x: lemming.foot.x, y: lemming.foot.y,
+                    frame: lemming.floatProgramFrame, descent: lemming.foot.y - oldY, landed: false), in: &canopyCues)
             }
             lemmings[index] = lemming
         }
@@ -1248,7 +1267,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             }
             return true
         case .exploding:
-            if lemming.animationFrame == 1 {
+            if lemming.animationFrame == ClassicDOSRules.bombReleaseFrame {
                 let blockerOwnerID = lemming.ownsBlockerField ? lemming.id : nil
                 clearBlockerField(&lemming)
                 applyExplosion(
@@ -1429,7 +1448,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         let entry = table[lemming.floatTableIndex]
         lemming.animationFrame = entry.frame
         lemming.floatTableIndex += 1
-        if lemming.floatTableIndex == table.count { lemming.floatTableIndex = 8 }
+        if lemming.floatTableIndex == table.count { lemming.floatTableIndex = ClassicDOSRules.floaterLoop.lowerBound }
 
         if entry.dy <= 0 {
             lemming.foot.y += entry.dy
@@ -1438,6 +1457,8 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             var minimumY = 0
             while remaining > 0 {
                 if hasPixelClipped(x: lemming.foot.x, y: lemming.foot.y, minimumY: minimumY) {
+                    LemmingCanopyCue.record(.init(lemmingID: lemming.id, x: lemming.foot.x, y: lemming.foot.y,
+                        frame: lemming.floatProgramFrame, descent: 0, landed: true), in: &canopyCues)
                     transition(&lemming, to: .walking, events: &events)
                     return true
                 }
@@ -1463,12 +1484,14 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         if lemming.animationFrame == 9 ||
             (lemming.animationFrame == 10 && lemming.bricksRemaining == 9) {
             let startX = lemming.direction == .right ? lemming.foot.x : lemming.foot.x - 4
-            var added = 0
-            for x in startX..<(startX + 6) where terrain.addSolid(x: x, y: lemming.foot.y - 1) {
-                added += 1
+            let y = lemming.foot.y - 1
+            var added = TerrainChangedCells(nearX: lemming.foot.x + lemming.direction.delta * 2, y: y)
+            for x in startX..<(startX + 6) where terrain.addSolid(x: x, y: y) {
+                added.include(x: x, y: y)
             }
-            if added > 0 {
-                events.append(.terrainAdded(lemmingID: lemming.id, skill: .builder, pixelCount: added))
+            if added.count > 0 {
+                events.append(.terrainAdded(lemmingID: lemming.id, skill: .builder, pixelCount: added.count))
+                recordTerrain(added, actor: lemming, outcome: .place)
             }
             return false
         }
@@ -1531,12 +1554,14 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             if distance == 3 {
                 transition(&lemming, to: .falling, events: &events)
             } else {
-                let effect = objectEffect(at: ClassicDOSPoint(
+                let probe = ClassicDOSPoint(
                     x: lemming.foot.x + lemming.direction.delta * 8,
                     y: lemming.foot.y - 8
-                ))
+                )
+                let effect = objectEffect(at: probe)
                 if effect == .steel {
                     events.append(.hitSteel(lemmingID: lemming.id))
+                    recordSteel(at: probe, actor: lemming)
                 }
                 if effect == .steel || blocksDirection(effect, direction: lemming.direction) {
                     transition(&lemming, to: .walking, turnAround: true, events: &events)
@@ -1557,8 +1582,9 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
                 atX: lemming.foot.x + frames[frame - 2].offsetX,
                 y: lemming.foot.y + frames[frame - 2].offsetY
             )
-            if removed > 0 {
-                events.append(.terrainRemoved(lemmingID: lemming.id, skill: .basher, pixelCount: removed))
+            if removed.count > 0 {
+                events.append(.terrainRemoved(lemmingID: lemming.id, skill: .basher, pixelCount: removed.count))
+                recordTerrain(removed, actor: lemming, outcome: .cut)
             }
             if lemming.animationFrame == 5 {
                 var empty = 0
@@ -1592,8 +1618,9 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
                 atX: lemming.foot.x + xOffset + frames[maskIndex].offsetX,
                 y: lemming.foot.y + yOffset + frames[maskIndex].offsetY
             )
-            if removed > 0 {
-                events.append(.terrainRemoved(lemmingID: lemming.id, skill: .miner, pixelCount: removed))
+            if removed.count > 0 {
+                events.append(.terrainRemoved(lemmingID: lemming.id, skill: .miner, pixelCount: removed.count))
+                recordTerrain(removed, actor: lemming, outcome: .cut)
             }
             return false
         }
@@ -1618,7 +1645,10 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
                 return true
             }
             let below = objectEffect(at: lemming.foot)
-            if below == .steel { events.append(.hitSteel(lemmingID: lemming.id)) }
+            if below == .steel {
+                events.append(.hitSteel(lemmingID: lemming.id))
+                recordSteel(at: lemming.foot, actor: lemming)
+            }
             // Original DOS has a missing direction check for right-facing arrows.
             let blocked = below == .steel ||
                 (below == .oneWayLeft && lemming.direction != .left) ||
@@ -1645,11 +1675,12 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         events: inout [ClassicDOSEvent]
     ) -> Bool {
         if lemming.isNewDigger {
-            let first = digRow(y: lemming.foot.y - 2, aroundX: lemming.foot.x)
-            let second = digRow(y: lemming.foot.y - 1, aroundX: lemming.foot.x)
-            let removed = first.removed + second.removed
-            if removed > 0 {
-                events.append(.terrainRemoved(lemmingID: lemming.id, skill: .digger, pixelCount: removed))
+            var removed = TerrainChangedCells(nearX: lemming.foot.x, y: lemming.foot.y - 1)
+            digRow(y: lemming.foot.y - 2, aroundX: lemming.foot.x, edited: &removed)
+            digRow(y: lemming.foot.y - 1, aroundX: lemming.foot.x, edited: &removed)
+            if removed.count > 0 {
+                events.append(.terrainRemoved(lemmingID: lemming.id, skill: .digger, pixelCount: removed.count))
+                recordTerrain(removed, actor: lemming, outcome: .cut)
             }
             lemming.isNewDigger = false
         } else {
@@ -1663,18 +1694,21 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
                 lose(&lemming, events: &events)
                 return false
             }
-            let result = digRow(y: y, aroundX: lemming.foot.x)
-            if result.removed > 0 {
+            var removed = TerrainChangedCells(nearX: lemming.foot.x, y: y)
+            let foundTerrain = digRow(y: y, aroundX: lemming.foot.x, edited: &removed)
+            if removed.count > 0 {
                 events.append(.terrainRemoved(
                     lemmingID: lemming.id,
                     skill: .digger,
-                    pixelCount: result.removed
+                    pixelCount: removed.count
                 ))
+                recordTerrain(removed, actor: lemming, outcome: .cut)
             }
-            if !result.foundTerrain {
+            if !foundTerrain {
                 transition(&lemming, to: .falling, events: &events)
             } else if objectEffect(at: lemming.foot) == .steel {
                 events.append(.hitSteel(lemmingID: lemming.id))
+                recordSteel(at: lemming.foot, actor: lemming)
                 transition(&lemming, to: .walking, events: &events)
             }
             return true
@@ -1692,9 +1726,9 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             y: lemming.foot.y - 8
         ))
 
-        if let blockerEffect = blockerFieldEffect(at: lemming.foot) {
+        if let field = blockerField(at: lemming.foot) {
             let force: ClassicDOSDirection?
-            switch blockerEffect {
+            switch field.effect {
             case .forceLeft: force = .left
             case .forceRight: force = .right
             default: force = nil
@@ -1704,6 +1738,8 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
                 if lemming.direction != force {
                     lemming.direction = force
                     events.append(.directionChanged(lemmingID: lemming.id, direction: force))
+                    LemmingBlockerContact.record(.init(tick: tickCount, lemmingID: lemming.id, blockerID: field.owner,
+                        x: lemming.foot.x, y: lemming.foot.y, facing: force.rawValue), in: &blockerContacts)
                 }
             }
             return
@@ -1741,25 +1777,35 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             }
         case .triggeredTrap:
             triggerStates[triggerIndex].cooldown = trigger.trapResetTicks
+            LemmingGadgetCue.record(.init(kind: .trapHit, tick: tickCount, lemmingID: lemming.id,
+                gadgetID: trigger.id, x: lemming.foot.x, y: lemming.foot.y), in: &gadgetCues)
             lose(&lemming, events: &events)
         case .water:
+            if lemming.action != .drowning { recordHazard(.waterEntry, lemming, surface: trigger.bounds.y1) }
             transition(&lemming, to: .drowning, events: &events)
         case .fire:
+            if lemming.action != .vaporizing { recordHazard(.fire, lemming, surface: trigger.bounds.y1) }
             transition(&lemming, to: .vaporizing, events: &events)
         case .none, .oneWayLeft, .oneWayRight, .steel, .blocker:
             break
         }
     }
 
+    private mutating func recordHazard(_ kind: LemmingHazardContact.Kind, _ lemming: ClassicDOSLemming, surface: Int) {
+        LemmingHazardContact.record(.init(kind: kind, lemmingID: lemming.id, tick: tickCount,
+            x: lemming.foot.x, y: lemming.foot.y, surfaceY: surface,
+            facing: lemming.direction.rawValue, fallDistance: lemming.fallDistance), in: &hazardContacts)
+    }
+
     private func objectEffect(
         at point: ClassicDOSPoint,
         excludingBlockerOwnerID: Int? = nil
     ) -> ClassicDOSObjectEffect {
-        if let blockerEffect = blockerFieldEffect(
+        if let field = blockerField(
             at: point,
             excludingOwnerID: excludingBlockerOwnerID
         ) {
-            return blockerEffect
+            return field.effect
         }
         if let triggerIndex = lastTriggerIndex(at: point) {
             return triggerStates[triggerIndex].trigger.effect
@@ -1789,10 +1835,10 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         triggerStates.indices.last { triggerStates[$0].trigger.bounds.contains(point) }
     }
 
-    private func blockerFieldEffect(
+    private func blockerField(
         at point: ClassicDOSPoint,
         excludingOwnerID: Int? = nil
-    ) -> ClassicDOSObjectEffect? {
+    ) -> (effect: ClassicDOSObjectEffect, owner: Int)? {
         let pointCell = blockerCell(x: point.x, y: point.y)
         // Most lemmings own no field. Read that flag before copying actor state
         // or comparing its outcome, while retaining reverse-owner precedence.
@@ -1801,15 +1847,16 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
                   lemmings[index].id != excludingOwnerID,
                   lemmings[index].isActive,
                   let anchor = lemmings[index].blockerAnchor else { continue }
+            let owner = lemmings[index].id
             for yOffset in [-6, -2, 2] {
                 if pointCell == blockerCell(x: anchor.x - 4, y: anchor.y + yOffset) {
-                    return .forceLeft
+                    return (.forceLeft, owner)
                 }
                 if pointCell == blockerCell(x: anchor.x, y: anchor.y + yOffset) {
-                    return .blocker
+                    return (.blocker, owner)
                 }
                 if pointCell == blockerCell(x: anchor.x + 4, y: anchor.y + yOffset) {
-                    return .forceRight
+                    return (.forceRight, owner)
                 }
             }
         }
@@ -1852,12 +1899,27 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         terrain.isSolid(x: x, y: y < minimumY ? minimumY : y)
     }
 
-    private mutating func removeMask(_ mask: ClassicDOSMask, atX x: Int, y: Int) -> Int {
+    private mutating func recordTerrain(_ cells: TerrainChangedCells, actor: ClassicDOSLemming,
+                                        outcome: LemmingTerrainContact.Outcome) {
+        guard let contact = cells.contact(at: tickCount, actor: actor.id, action: actor.action.rawValue,
+                                          frame: actor.animationFrame, facing: actor.direction.delta, outcome: outcome) else { return }
+        LemmingTerrainContact.record(contact, in: &terrainContacts)
+    }
+
+    private mutating func recordSteel(at point: ClassicDOSPoint, actor: ClassicDOSLemming) {
+        LemmingTerrainContact.record(.init(tick: tickCount, lemmingID: actor.id, action: actor.action.rawValue,
+            frame: actor.animationFrame, facing: actor.direction.delta, x: point.x, y: point.y, pixelCount: 0,
+            outcome: .steel), in: &terrainContacts)
+    }
+
+    private mutating func removeMask(_ mask: ClassicDOSMask, atX x: Int, y: Int) -> TerrainChangedCells {
         let pixels = [UInt8](mask.pixels)
-        var removed = 0
+        var removed = TerrainChangedCells(nearX: x + mask.width / 2, y: y + mask.height / 2)
         for maskY in 0..<mask.height {
             for maskX in 0..<mask.width where pixels[maskY * mask.width + maskX] != 0 {
-                if terrain.removeDOSPixel(x: x + maskX, y: y + maskY) { removed += 1 }
+                if terrain.removeDOSPixel(x: x + maskX, y: y + maskY) {
+                    removed.include(x: x + maskX, y: y + maskY)
+                }
             }
         }
         return removed
@@ -1882,20 +1944,21 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             atX: lemming.foot.x + explosion.offsetX,
             y: lemming.foot.y + explosion.offsetY
         )
-        if removed > 0 {
-            events.append(.terrainRemoved(lemmingID: lemming.id, skill: .bomber, pixelCount: removed))
+        if removed.count > 0 {
+            events.append(.terrainRemoved(lemmingID: lemming.id, skill: .bomber, pixelCount: removed.count))
+            recordTerrain(removed, actor: lemming, outcome: .cut)
         }
     }
 
-    private mutating func digRow(y: Int, aroundX x: Int) -> (foundTerrain: Bool, removed: Int) {
+    @discardableResult
+    private mutating func digRow(y: Int, aroundX x: Int, edited: inout TerrainChangedCells) -> Bool {
         let row = max(0, y)
         var foundTerrain = false
-        var removed = 0
         for pixelX in (x - 4)...(x + 4) {
             if terrain.isSolid(x: pixelX, y: row) { foundTerrain = true }
-            if terrain.removeDOSPixel(x: pixelX, y: row) { removed += 1 }
+            if terrain.removeDOSPixel(x: pixelX, y: row) { edited.include(x: pixelX, y: row) }
         }
-        return (foundTerrain, removed)
+        return foundTerrain
     }
 
     private mutating func transition(
@@ -1948,7 +2011,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         case .shrugging: return (7, false)
         case .bashing: return (31, true)
         case .mining: return (23, true)
-        case .ohNo: return (15, false)
+        case .ohNo: return (ClassicDOSRules.bombPreparationLastFrame, false)
         case .exploding: return (51, false)
         }
     }

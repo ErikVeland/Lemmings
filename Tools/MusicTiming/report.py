@@ -93,10 +93,10 @@ def main():
         'Classic, Lemmings 2, and Lemmings 3 use the shared DJ player. '
         'The player verifies the current audio hash before using a timing grid. '
         'Packaging filters timing data to the installed catalogue and records hashes for converted playback files.', '',
-        'Stable beat grids provide source-position timing and nearby tempo matching, within the existing 8% limit. '
+        'Stable beat grids provide source positions and tempo estimates. '
         'A grid marked for review does not trigger automatic beat or bar matching. '
         'Without analysed timing, native modules retain their existing four-row clock fallback. '
-        'Recordings without timing retain a timed gain fade.', '',
+        'Changes between different songs can use a timed gain fade when timing is absent.', '',
         'Bar alignment requires matching candidate meters and effective BPM within 1%. '
         'The incoming first downbeat must be within two seconds. The outgoing start wait is capped at four seconds. '
         'A short incoming pickup plays silently, then the gain fade covers whole measured outgoing bars.', '',
@@ -104,10 +104,11 @@ def main():
         'Each bar must be within 4% of the expected period, and corresponding boundaries must agree within 80 ms. '
         'Missing boundaries, irregular local bars, long introductions, and incompatible grids keep the timed fade. '
         'The player does not extrapolate beyond the last analysed beat.', '',
-        'This is approximate musical alignment. Beat detection uses 20 ms frames, and audio processing latency '
-        'and main-actor scheduling can add error. The gain envelopes are not sample-accurate or phrase-aware. '
-        'Loop positions follow the source duration and the native module loop start. '
-        'No listening test of every possible transition has been completed.', '',
+        'Changes between versions of the same song require a [matching passage](../Tools/MusicTiming/README.md#match-passages-across-versions). '
+        'Both decks move towards the incoming tempo during the fade. '
+        'The current version continues if the DJ cannot find a match. '
+        'Beat detection uses 20 ms frames. Audio processing and main-actor scheduling can add timing error. '
+        'Device listening checks remain open.', '',
         '## Validation and reproduction', '',
         'The timing suite checks catalogue coverage, audio hashes, measured beat positions, tempo scaling, '
         'loop positions, pickups, whole bars, uncertain grids, local irregular bars, and packaging. '

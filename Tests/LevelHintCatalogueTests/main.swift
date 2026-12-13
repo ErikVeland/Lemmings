@@ -37,13 +37,29 @@ for level in catalogue.levels {
     require(!deck.stages[0].body.contains("Release rate in this example:"), "Nudge reveals opening rate changes")
     require(!deck.stages[1].body.contains("Release rate in this example:"), "Approach reveals opening rate changes")
     require(deck.stages[2].moves == level.opening, "Map markers changed")
-    if !level.rates.isEmpty {
+    if deck.stages[2].isFullSolution {
+        require(level.title == "Check Your Hints!" && level.rank == "Blizzard" && level.number == 3,
+                "Only Blizzard 3 should reveal a full solution in its hint deck")
+    } else if !level.rates.isEmpty {
         require(deck.stages[2].body.contains("Release rate in this example:"), "Missing rate context: \(level.title)")
         rateContexts += 1
     } else {
         require(!deck.stages[2].body.contains("Release rate in this example:"), "Invented rate changes")
     }
 }
+
+let blizzard = catalogue.levels.first { $0.rank == "Blizzard" && $0.number == 3 }!
+let fullSolution = blizzard.deck.stages[2]
+require(!blizzard.deck.stages[0].body.contains("tick") && !blizzard.deck.stages[1].body.contains("tick"),
+        "Blizzard 3 revealed exact timing before the final hint")
+require(fullSolution.isFullSolution && fullSolution.title == "Full solution", "Blizzard 3 lost its full solution")
+require(fullSolution.body.contains("When the clock shows 5:54, set the release rate to 99.")
+        && fullSolution.body.contains("6.47 seconds (after tick 110)"),
+        "Blizzard 3 lost the timing of its release-rate change")
+require(fullSolution.body.contains("51.59 seconds (after tick 877), give the first lemming Digger at marker 1, facing right."),
+        "Blizzard 3 lost the worker, timing or direction of its dig")
+require(fullSolution.moves.count == 1 && fullSolution.moves[0].x == 883 && fullSolution.moves[0].y == 37,
+        "Blizzard 3 lost the exact digging marker")
 
 for (title, skills, chronicles) in [("Unmatched Classic", ["builder"], false),
                                     ("Lemmings 2", ["Hopper", "Fencer"], false),

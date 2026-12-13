@@ -48,6 +48,15 @@ public struct TVPreferences: Codable, Equatable, Sendable {
         let normalized = (magnitude - settings.deadZone) / (1 - settings.deadZone)
         return (value < 0 ? -1 : 1) * normalized * normalized * maximum * settings.aimSensitivity
     }
+
+    public func remoteVelocity(x: Double, y: Double, clicked: Bool) -> (x: Double, y: Double) {
+        let magnitude = hypot(x, y)
+        let threshold = clicked ? 0.0 : 0.04
+        guard magnitude.isFinite, magnitude > threshold else { return (0, 0) }
+        let speed = clicked ? 380 : 850 * (min(1, magnitude) - threshold) / (1 - threshold)
+        let scale = speed * validated.aimSensitivity / magnitude
+        return (x * scale, -y * scale)
+    }
 }
 
 public enum TVCameraMode: Int, CaseIterable, Sendable { case overview, play, precision }

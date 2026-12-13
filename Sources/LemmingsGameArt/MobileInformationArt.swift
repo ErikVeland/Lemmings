@@ -5,6 +5,14 @@ import LemmingsMobileCore
 
 /// The information pages share their bitmap layout with the headless capture tool.
 public enum MobileInformationArt {
+    public static func about(version: String) -> GameFrontEnd.Page {
+        var page = GameFrontEnd.Page(title: L10n.text("About"), subtitle: version,
+            rows: MobileSettingsArt.aboutActions,
+            footer: [.init("home", L10n.text("Back"), backNavigation: true)])
+        page.reading = true
+        return page
+    }
+
     public static func effectsWelcome() -> GameFrontEnd.Page {
         var page = GameFrontEnd.Page(title: L10n.text("Choose presentation"),
               footer: [.init("welcomeOriginal", L10n.text("Original")), .init("welcomeModern", L10n.text("Modern"), primary: true)])

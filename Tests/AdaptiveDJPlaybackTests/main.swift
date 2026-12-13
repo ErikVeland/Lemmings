@@ -1,5 +1,6 @@
 import AVFoundation
 import AppKit
+import CryptoKit
 import Foundation
 import NxlvKit
 
@@ -105,6 +106,8 @@ extension MusicFileDeck {
       "Backgrounding did not immediately override the recording brake")
     deck.stop()
   }
+  try SoundtrackPlayer().checkOutputRecovery(url: url)
+  try AdaptiveDJPlayer.checkOutputRecovery(url: url)
   print("PASS isolated recording rhythm, vinyl rate/gain ramp, silence and rapid resume")
   for tier in GameplaySpeed.steps {
     let deck = MusicFileDeck(url: url)!
@@ -170,11 +173,13 @@ extension MusicFileDeck {
 }
 
 extension ModuleMusicPlayer {
+  fileprivate var graphForTest: AVAudioEngine { engine }
   fileprivate func checkSpeedPitch(_ cents: Double) throws {
     try require(speedPitch.pitch == Float(cents), "Module missed the speed pitch")
   }
 }
 extension MusicFileDeck {
+  fileprivate var graphForTest: AVAudioEngine { engine }
   fileprivate var rhythmIsPlayingForTest: Bool { rhythmBuffer != nil && rhythmPlayer.isPlaying }
   fileprivate var repeatsForTest: Bool { repeats }
   fileprivate func checkSpeedPitch(_ cents: Double) throws {
@@ -184,12 +189,133 @@ extension MusicFileDeck {
 extension DJDeck {
   fileprivate var moduleForMixTest: ModuleMusicPlayer? { module }
   fileprivate var recordingRepeatsForTest: Bool? { recording?.repeatsForTest }
+  fileprivate var graphForTest: AVAudioEngine? { recording?.graphForTest ?? module?.graphForTest }
   fileprivate func checkSpeedPitch(_ cents: Double) throws {
     try recording?.checkSpeedPitch(cents)
     try module?.checkSpeedPitch(cents)
   }
 }
+extension SoundtrackPlayer {
+  fileprivate func checkOutputRecovery(url: URL) throws {
+    load([url])
+    setMuted(true)
+    try require(play(index: 0) != nil, "Recorded soundtrack did not start")
+    defer { stop() }
+    guard let engine = player?.graphForTest else { throw Failure(description: "Missing recording graph") }
+    engine.stop()
+    resumeOutput()
+    try require(engine.isRunning && isPlaying && currentURL == url && muted,
+      "The recorded soundtrack did not recover its track and mute setting")
+  }
+}
 extension AdaptiveDJPlayer {
+  fileprivate static func checkArrangementHandoff() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dj-alignment-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2)!
+    let audio = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 44100)!
+    audio.frameLength = 44100
+    for channel in 0..<2 { audio.floatChannelData![channel].initialize(repeating: 0, count: 44100) }
+    let paths = ["a.wav", "b.wav", "c.wav", "d.wav"]
+    var hashes: [String: String] = [:]
+    for path in paths {
+      let url = root.appendingPathComponent(path)
+      do {
+        let file = try AVAudioFile(forWriting: url, settings: format.settings)
+        for _ in 0..<10 { try file.write(from: audio) }
+      }
+      hashes[path] = try SHA256.hash(data: Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
+    }
+    func write(_ value: [String: Any], as name: String) throws {
+      try JSONSerialization.data(withJSONObject: value).write(to: root.appendingPathComponent(name))
+    }
+    let variants = paths.map { path in
+      ["id": path, "path": path, "port": "amiga", "quality": "composer-recording", "remix": "original",
+       "confidence": "documented", "sourcePath": path]
+    }
+    try write(["schemaVersion": 1, "tracks": [["id": "classic.fixture", "game": "classic", "title": "Fixture",
+       "role": "level", "variants": variants]]], as: "catalogue.json")
+    try write(["schemaVersion": 1, "variants": paths.map { path in
+      ["variantID": path, "path": path, "sourceSHA256": hashes[path]!, "durationSeconds": 10.0,
+       "bpmStatus": "needs-review", "barStatus": "needs-review", "beats": [], "downbeats": []]
+    }], as: "timing.json")
+    try write(["schemaVersion": 1, "sources": hashes, "pairs": [
+      ["first": paths[0], "second": paths[1], "semitones": -6, "sections": [[0, 2.0, 6.0, 6.8, 0.9]]],
+      ["first": paths[0], "second": paths[2], "sections": [[1.2, 3, 7.2, 9, 0.9]]]
+    ]], as: "alignment.json")
+    let dj = AdaptiveDJPlayer()
+    let urls = paths.map { root.appendingPathComponent($0) }
+    let first = urls[0], second = urls[1]
+    dj.load(soundtracks: ["fixture": urls], catalogueRoot: root)
+    dj.setVolume(0)
+    defer { dj.stop() }
+    try require(dj.startLevel(url: first, identity: "source"), "The source did not start")
+    let outgoing = dj.activeDeck
+    RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+    try require(dj.startLevel(url: second, identity: "arrangement"), "The second arrangement did not start")
+    let incoming = dj.activeDeck
+    try require((incoming?.sourceSeconds ?? 0) > 2, "The second arrangement restarted at its opening")
+    try require(abs(Double(incoming?.playbackRate ?? 0) - 0.8) < 0.001, "The local tempo ratio did not reach the incoming deck")
+    try require(dj.fadingOut === outgoing && outgoing?.isPlaying == true,
+      "The source stopped before the matching passage began")
+    RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+    let firstRate = Double(outgoing?.playbackRate ?? 0)
+    let secondRate = Double(incoming?.playbackRate ?? 0)
+    try require(dj.isCrossfading && firstRate > 1.04 && (0.83..<0.97).contains(secondRate),
+      "The transposed versions did not glide towards the destination tempo during the fade")
+    let phaseError = abs(2 + (outgoing?.sourceSeconds ?? 0) * 0.8 - (incoming?.sourceSeconds ?? 0))
+    try require(abs(secondRate / firstRate - 0.8) < 0.035 && phaseError < 0.14,
+      "The decks lost their matching passage while the tempo changed (\(phaseError) s)")
+    RunLoop.current.run(until: Date().addingTimeInterval(1.55))
+    try require(!dj.isCrossfading && incoming?.playbackRate == 1 && outgoing?.isPlaying == false,
+      "The incoming deck did not reach native tempo by the end of the fade")
+    dj.stop()
+    var legacyRate = 1.0
+    let legacy = SourceClock(url: first, rate: 1, setTempo: { legacyRate = $0 * $1 }) { 0.3 }
+    try require(dj.shuffle(from: first, scope: .sameTrack, identity: "legacy", sourceClock: legacy)
+        && (dj.activeDeck?.sourceSeconds ?? 0) >= 2.23, "Legacy shuffle did not seek into the matching passage")
+    dj.updateLegacyHandoff(position: 1)
+    try require(abs(legacyRate - 1.25) < 0.001 && dj.activeDeck?.playbackRate == 1,
+      "The legacy handoff did not move both decks to the destination tempo")
+    dj.finishLegacyHandoff()
+    try require(legacyRate == 1, "The legacy player retained a mix tempo for later tracks")
+    dj.stop()
+    try require(dj.startLevel(url: first, identity: "wait-source"), "The wait source did not start")
+    try require(dj.startLevel(url: urls[2], identity: "wait-destination") && dj.currentURL == first
+      && dj.playingDeckCount == 1, "A queued version started before the shared passage")
+    dj.suspendOutput(immediately: true)
+    RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+    try require(dj.currentURL == first && dj.playingDeckCount == 0, "A queued passage started during suspension")
+    dj.resumeOutput()
+    let deadline = Date().addingTimeInterval(3)
+    while dj.currentURL == first && Date() < deadline {
+      RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+    }
+    try require(dj.currentURL == urls[2] && (dj.activeDeck?.sourceSeconds ?? 0) >= 3,
+      "The queued version did not enter at its corresponding passage")
+    dj.stop()
+    try require(dj.startLevel(url: first, identity: "hold-source"), "The hold source did not start")
+    try require(dj.startLevel(url: urls[3], identity: "hold-unmatched") && dj.currentURL == first
+      && !dj.isCrossfading, "An unmatched version replaced the current melody")
+    print("PASS phrase gate, deferred and suspended launch, 20% tempo glide across a key change and legacy handoff")
+  }
+
+  fileprivate static func checkOutputRecovery(url: URL) throws {
+    let dj = AdaptiveDJPlayer()
+    dj.setMuted(true)
+    try require(dj.startLevel(url: url, identity: "output-recovery"), "DJ track did not start")
+    defer { dj.stop() }
+    guard let deck = dj.activeDeck, let graph = deck.graphForTest else { throw Failure(description: "Missing DJ output graph") }
+    let starts = deck.audioDiagnostics?.starts ?? 0
+    graph.stop()
+    dj.resumeOutput()
+    try require(graph.isRunning && dj.isPlaying && dj.currentURL == url && dj.isMuted,
+      "The DJ did not recover its current track and mute setting")
+    try require(deck.audioDiagnostics?.starts == starts + 1, "The DJ did not refill the restarted graph")
+    print("PASS DJ \(url.pathExtension) graph recovers its current track and mute setting")
+  }
+
   fileprivate func checkWinningThemeIsLooped() throws {
     try require(activeDeck?.recordingRepeatsForTest == true,
       "The winning arrangement must keep looping through continued play and results")
@@ -200,6 +326,35 @@ extension AdaptiveDJPlayer {
   fileprivate var incomingPlayingForTest: Bool { fadingIn?.isPlaying == true }
   fileprivate func expireOpeningHoldForTest() {
     levelOpeningHoldEndSourceSeconds = (activeDeck?.sourceSeconds ?? 0) - 0.01
+  }
+  fileprivate func checkInstalledAlignments(root: URL) throws {
+    for (source, destination) in [
+      ("lemmings_music_mod/cancan.mod", "Remixes/orig_music_mandelsoft/orig_06.m4a"),
+      ("lemmings_2_music_mod_tsyu/medieval.mod", "Remixes/amigamer_-_lemmingstribes_-_medieval_lemmings_remix_-_amigaremix_01812.mp3"),
+      ("All_New_World_of_Lemmings_(IBM_PC_AT)/06 Shadow 1.m4a", "lemmings_3_music_mod_tsyu/SHADOW1.mod")
+    ] {
+      let sourceURL = root.appendingPathComponent(source), destinationURL = root.appendingPathComponent(destination)
+      guard let outgoing = makeDeck(sourceURL), let timing = outgoing.timing,
+            let incomingTiming = verifiedTiming(for: destinationURL) else {
+        throw Failure(description: "Missing timing for a real soundtrack transition: \(source)")
+      }
+      guard let position = stride(from: 0.3, to: timing.durationSeconds, by: 0.2).first(where: {
+        matchedPassage(from: timing, to: incomingTiming, at: $0, rate: 1, duration: 3) != nil
+      }) else { throw Failure(description: "Missing shared passage for \(source)") }
+      currentURL = sourceURL
+      deckA = outgoing
+      setGain(1, for: outgoing)
+      try require(outgoing.play(from: position), "Failed to seek the source deck for \(source)")
+      try require(crossfade(seconds: Fade.phrase, destination: destinationURL), "Failed to mix \(source)")
+      guard let incoming = fadingIn, let passage = tempoRamp?.passage else {
+        throw Failure(description: "Real soundtrack pair did not start a phrase-aligned fade: \(source)")
+      }
+      RunLoop.current.run(until: Date().addingTimeInterval(0.55))
+      let error = phaseError(for: passage, from: timing.position(at: outgoing.sourceSeconds), to: incoming)
+      try require(abs(error ?? 1) < 0.14, "Real deck clocks lost alignment by \(error ?? 1) s for \(source)")
+      stop()
+    }
+    print("PASS phrase seeks and running deck clocks in Classic, Lemmings 2 and Lemmings 3")
   }
   fileprivate func checkTimingRouting(root: URL) throws {
     guard let grid = timingCatalogue?.variants.first(where: {
@@ -322,6 +477,7 @@ extension AdaptiveDJPlayer {
       "Nuke undo did not restore both decks")
     print("PASS DJ nuke EQ propagation, replacement deck and restoration")
     print("PASS DJ Modern/Faithful routing, drum signal, EQ/reverb and uninterrupted tracker clock")
+    try checkOutputRecovery(url: url)
   }
 }
 
@@ -389,6 +545,7 @@ extension AdaptiveDJPlayer {
   try player.checkTimingRouting(root: root)
 
   player.setVolume(0)  // The test makes no noise.
+  try player.checkInstalledAlignments(root: root)
   let assigned = root.appendingPathComponent("lemmings_music_mod/cancan.mod")
   try player.checkModuleEnhancements(url: assigned)
   let module = try ProTrackerModule(data: Data(contentsOf: assigned))
@@ -597,10 +754,11 @@ extension AdaptiveDJPlayer {
   try require(player.currentURL != assigned, "New level did not restore its one-shot rescue cue")
   player.stop()
   player.setCelebrationAlternates(false)
-  try require(!player.startCelebration(after: assigned, identity: "legacy-disabled"),
+  let legacyClock = AdaptiveDJPlayer.SourceClock(url: assigned, rate: 1) { 0.3 }
+  try require(!player.startCelebration(after: assigned, identity: "legacy-disabled", sourceClock: legacyClock),
     "A legacy celebration ignored the disabled alternates preference")
   player.setCelebrationAlternates(true)
-  try require(player.startCelebration(after: assigned, identity: "legacy-win")
+  try require(player.startCelebration(after: assigned, identity: "legacy-win", sourceClock: legacyClock)
       && player.currentURL != assigned && player.rescueCueFiredForTest,
     "A completed legacy deck did not lift its own composition")
   try player.checkWinningThemeIsLooped()
@@ -654,6 +812,7 @@ extension AdaptiveDJPlayer {
     let started = player.startJourney(trackID: trackID, cycle: 0, identity: trackID + ":first", fallback: fallback)
     try require(started && player.currentURL?.resolvingSymlinksInPath().standardizedFileURL == fallback.resolvingSymlinksInPath().standardizedFileURL,
       "\(trackID) did not start authentically: started=\(started), selected=\(player.currentURL?.path ?? "none"), expected=\(fallback.path)")
+    player.stop()
     player.startJourney(trackID: trackID, cycle: 1, identity: trackID + ":later", fallback: fallback)
     try require(player.currentURL?.resolvingSymlinksInPath().standardizedFileURL != fallback.resolvingSymlinksInPath().standardizedFileURL,
       "Sequel did not select its alternate version")
@@ -684,17 +843,21 @@ let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 
 let arguments = CommandLine.arguments
-let signalOnly = arguments.count == 2 && ["--signal-only", "--mix-only"].contains(arguments[1])
+let alignmentOnly = arguments.contains("--alignment-only")
+let signalOnly = alignmentOnly || (arguments.count == 2 && ["--signal-only", "--mix-only"].contains(arguments[1]))
 let root = URL(
   fileURLWithPath: arguments.count > 1
     ? arguments[1] : ".build/local/Ultimate Lemmings.app/Contents/Resources/Music")
 
 do {
-  try require(arguments.count <= 2, "Use one Music folder, --signal-only or --mix-only.")
+  try require(arguments.count <= 2, "Use one Music folder, --signal-only, --mix-only or --alignment-only.")
   try require(signalOnly || FileManager.default.fileExists(atPath: root.path),
     "No Music folder at \(root.path). Build the app or use --signal-only.")
-  try MainActor.assumeIsolated { try run(root, signalOnly: signalOnly) }
-  print(arguments.contains("--mix-only") ? "Adaptive DJ mix tests passed." :
+  try MainActor.assumeIsolated {
+    if !arguments.contains("--mix-only") { try AdaptiveDJPlayer.checkArrangementHandoff() }
+    if !alignmentOnly { try run(root, signalOnly: signalOnly) }
+  }
+  print(alignmentOnly ? "Adaptive DJ alignment tests passed." : arguments.contains("--mix-only") ? "Adaptive DJ mix tests passed." :
     signalOnly ? "Adaptive DJ signal tests passed." : "Adaptive DJ playback tests passed.")
 } catch {
   FileHandle.standardError.write(Data("Adaptive DJ playback tests failed: \(error)\n".utf8))

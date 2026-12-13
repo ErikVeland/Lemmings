@@ -2,22 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>count.commands</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>ld</string>
-			<key>one</key>
-			<string>%ld comando • Os atalhos se aplicam no contexto indicado. Esc fecha esta ajuda.</string>
-			<key>other</key>
-			<string>%ld comandos • Os atalhos se aplicam no contexto indicado. Esc fecha esta ajuda.</string>
-		</dict>
-	</dict>
 	<key>count.lemmings</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

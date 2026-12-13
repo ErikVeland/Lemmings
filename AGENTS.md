@@ -33,6 +33,15 @@ Verify the rendered states and their input targets before calling a UI change do
 Game UI must match the shipped pixel artwork. Read and reuse `GameControls.swift`,
 `GameStoneButton` and the bitmap renderers before adding a control.
 
+# Visual direction
+
+Read `Documentation/VisualDirection.md` before creating or revising artwork,
+animation, characters, environments, icons or promotional images. Use the
+approved woodland textile Lemmix as the primary style reference for both
+products. Match its tactile, handmade materials, simple face and readable
+silhouette. Apply the same craft to the Ultimate Lemmings conversion with
+its own character identity and palette.
+
 # Narrative and textual direction
 
 Read `Documentation/NarrativeDirection.md` for the shared writing direction

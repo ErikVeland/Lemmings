@@ -5,6 +5,30 @@ extension SoundEffectPlayer {
       format: AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2)!, maximumFrameCount: 512)
   }
 
+  func checkOutputRecovery() throws {
+    try prepareOfflineForCheck()
+    try start()
+    defer { stop(); engine.disableManualRenderingMode() }
+    let starts = audioDiagnostics.starts
+    engine.stop()
+    try resumeOutput()
+    precondition(engine.isRunning && audioDiagnostics.starts == starts + 1,
+      "A stopped engine did not rebuild its effects queue")
+    play(.builderWarning)
+    let buffer = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: 512)!
+    var peak: Float = 0
+    for _ in 0..<16 {
+      let status = try engine.renderOffline(512, to: buffer)
+      precondition(status == .success)
+      bufferedSource?.drain()
+      for index in 0..<Int(buffer.frameLength) {
+        peak = max(peak, abs(buffer.floatChannelData![0][index]))
+      }
+    }
+    precondition(peak > 0, "The first effect after reconnect rendered silence")
+    print("PASS effects render after the output graph stops and restarts")
+  }
+
   func checkCameraMovement() throws {
     try prepareOfflineForCheck()
     try start()
@@ -96,6 +120,7 @@ extension SoundEffectPlayer {
   }
 }
 let player = SoundEffectPlayer(voiceCount: 4)
+try player.checkOutputRecovery()
 try player.checkCameraMovement()
 let left = try player.renderForCheck(pan: -1)
 let right = try player.renderForCheck(pan: 1)

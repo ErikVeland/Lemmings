@@ -51,12 +51,16 @@ public enum MobileSolutionSelectorArt {
     }
 
     public static func draw(mode: SolutionReplayMode, ghostEnabled: Bool, focusedIndex: Int? = nil,
-                            layout: Layout, typography: GameMenuTypography?, context: CGContext) {
+                            layout: Layout, typography: GameMenuTypography?, fullButtonFocus: Bool = false,
+                            reduceFlashes: Bool = false, context: CGContext) {
         context.saveGState()
         defer { context.restoreGState() }
         context.setShouldAntialias(false)
-        for (value, rect) in zip(SolutionReplayMode.allCases, layout.modes) {
-            GameStoneArt.draw(in: context, frame: rect, selected: false, pixel: 1)
+        for (index, entry) in zip(SolutionReplayMode.allCases, layout.modes).enumerated() {
+            let (value, rect) = entry
+            GameStoneArt.draw(in: context, frame: rect, selected: false, pixel: 1,
+                              focused: fullButtonFocus && focusedIndex == index, television: fullButtonFocus,
+                              reduceFlashes: reduceFlashes)
             if value == mode {
                 context.setFillColor(CGColor(srgbRed: 0.48, green: 0.80, blue: 0.24, alpha: 1))
                 context.fill(CGRect(x: rect.minX + 8, y: rect.maxY - 5, width: rect.width - 16, height: 2))
@@ -66,7 +70,9 @@ public enum MobileSolutionSelectorArt {
                 palette: .blue, maximumScale: 1)
         }
         if let rect = layout.ghost {
-            GameStoneArt.draw(in: context, frame: rect, selected: false, pixel: 1)
+            GameStoneArt.draw(in: context, frame: rect, selected: false, pixel: 1,
+                              focused: fullButtonFocus && focusedIndex == layout.modes.count, television: fullButtonFocus,
+                              reduceFlashes: reduceFlashes)
             GamePixelTypography.draw(L10n.text("Ghost solution"),
                 in: CGRect(x: rect.minX + 12, y: rect.minY, width: rect.width - 128, height: rect.height),
                 context: context, typography: typography, palette: .blue, maximumScale: 1, alignment: .left)
@@ -77,9 +83,9 @@ public enum MobileSolutionSelectorArt {
             GameStoneArt.drawSocket(in: context, frame: track, selected: false, pixel: 1)
             let thumb = CGRect(x: ghostEnabled ? track.maxX - 24 : track.minX + 4,
                 y: track.minY + 4, width: 20, height: 20)
-            GameStoneArt.draw(in: context, frame: thumb, selected: ghostEnabled, pixel: 1)
+            GameStoneArt.draw(in: context, frame: thumb, selected: ghostEnabled, pixel: 1, television: fullButtonFocus)
         }
-        if let index = focusedIndex, layout.targets.indices.contains(index) {
+        if !fullButtonFocus, let index = focusedIndex, layout.targets.indices.contains(index) {
             context.setStrokeColor(CGColor(gray: 1, alpha: 1))
             context.setLineWidth(2)
             context.stroke(layout.targets[index].insetBy(dx: 2, dy: 2))

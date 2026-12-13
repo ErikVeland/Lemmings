@@ -1,0 +1,173 @@
+import XCTest
+@testable import LemmingsDiorama
+
+final class DioramaTerrainTests: XCTestCase {
+    func testTunnelLipTracksTheRealCutAndRestoresOnRewind() throws {
+        let width = 32, height = 24
+        let original = Array(repeating: UInt8(1), count: width * height)
+        let stone = Array(repeating: DioramaMaterial.charcoal, count: original.count)
+        var solid = original
+        for y in 9..<18 {
+            for x in 6..<18 { solid[y * width + x] = 0 }
+        }
+        var terrain = DioramaTerrain()
+        _ = terrain.update(width: width, height: height, solid: original, material: stone, authoredSolid: original)
+        let closedRoof = terrain.frontDepth(x: 12, y: 9)
+        let untouchedWall = terrain.frontDepth(x: 21, y: 9)
+        let chunks = terrain.update(width: width, height: height, solid: solid, material: stone, authoredSolid: original)
+        let slice = try XCTUnwrap(chunks.values.first)
+        XCTAssertEqual(slice.frontCellCount, solid.filter { $0 != 0 }.count)
+        XCTAssertEqual(terrain.frontDepth(x: 12, y: 9), -11, accuracy: 0.001)
+        XCTAssertEqual(terrain.frontDepth(x: 21, y: 9), untouchedWall, accuracy: 0.001)
+        XCTAssertEqual(terrain.frontDepth(x: 12, y: 18), 0, accuracy: 0.001)
+        XCTAssertFalse(slice.faces.contains { $0.isFrontOf(x: 12, y: 12) })
+        XCTAssertTrue(slice.faces.contains { $0.isFrontOf(x: 18, y: 12) })
+        XCTAssertTrue(slice.faces.contains { $0.freshCut && $0.surface == .rim })
+        let rewound = terrain.update(width: width, height: height, solid: original, material: stone, authoredSolid: original)
+        XCTAssertEqual(terrain.frontDepth(x: 12, y: 9), closedRoof, accuracy: 0.001)
+        XCTAssertFalse(rewound.values.flatMap(\.faces).contains(where: \.freshCut))
+    }
+
+    func testPassageRecessKeepsPlayableCellsAndFloor() {
+        var terrain = DioramaTerrain()
+        let size = 32
+        let solid = Array(repeating: UInt8(1), count: size * size)
+        let original = terrain.update(width: size, height: size, solid: solid)
+        let farFront = terrain.frontDepth(x: 5, y: 7)
+        let floorFront = terrain.frontDepth(x: 16, y: 22)
+        let passage = DioramaPassageClearance(columns: 12...20, rows: 4...19, back: -24)
+        let recessed = terrain.update(width: size, height: size, solid: solid, passages: [passage])
+
+        XCTAssertEqual(original.values.map(\.frontCellCount), recessed.values.map(\.frontCellCount))
+        XCTAssertEqual(terrain.frontDepth(x: 16, y: 11), -24, accuracy: 0.001)
+        XCTAssertEqual(terrain.frontDepth(x: 5, y: 7), farFront, accuracy: 0.001)
+        XCTAssertEqual(terrain.frontDepth(x: 16, y: 22), floorFront, accuracy: 0.001)
+        XCTAssertTrue(recessed.values.flatMap(\.faces).contains { $0.surface == .rear && $0.a.z <= -27 })
+        XCTAssertTrue(terrain.update(width: size, height: size, solid: solid, passages: [passage]).isEmpty)
+    }
+
+    func testHangingRockTapersBehindItsAuthoredSilhouette() throws {
+        var terrain = DioramaTerrain()
+        let size = 32
+        let solid: [UInt8] = (0..<(size * size)).map { index in
+            let x = index % size, y = index / size
+            return ((2...29).contains(x) && (2...6).contains(y))
+                || ((12...16).contains(x) && (7...14).contains(y))
+                || ((2...29).contains(x) && (26...30).contains(y)) ? 1 : 0
+        }
+        for rock: DioramaMaterial in [.earth, .marble, .charcoal, .plaster] {
+            let chunks = terrain.update(width: size, height: size, solid: solid,
+                                        material: Array(repeating: rock, count: solid.count))
+            let mesh = try XCTUnwrap(chunks.values.first)
+            XCTAssertEqual(mesh.frontCellCount, solid.filter { $0 != 0 }.count)
+            XCTAssertTrue(mesh.faces.contains { $0.isFrontOf(x: 14, y: 14) })
+            XCTAssertFalse(mesh.faces.contains { $0.isFrontOf(x: 14, y: 15) })
+            XCTAssertLessThan(terrain.frontDepth(x: 14, y: 15), -3, "\(rock)")
+            XCTAssertEqual(terrain.frontDepth(x: 14, y: 26), 0, accuracy: 0.001)
+            XCTAssertTrue(mesh.faces.contains {
+                $0.surface == .rim && $0.a.x == 14 && $0.a.y == 26
+                    && $0.d.z < -1 && $0.d.y < 26.45
+            }, "\(rock)")
+        }
+    }
+
+    func testPlinthSeatsUnderTheLowestAuthoredCellInTheSection() {
+        var solid = Array(repeating: UInt8(0), count: 48)
+        solid[2 * 8 + 2] = 1
+        solid[4 * 8 + 3] = 1
+        solid[5 * 8 + 7] = 1
+        XCTAssertEqual(DioramaTerrain.supportRow(solid: solid, width: 8, columns: 1..<5, rows: 1..<6), 4)
+        XCTAssertEqual(DioramaTerrain.supportRow(solid: solid, width: 8, columns: 5..<6, rows: 1..<6), 5)
+    }
+
+    func testOnlySuspendedLargeTerrainGetsAMount() throws {
+        let width = 90, height = 100
+        let solid: [UInt8] = (0..<(width * height)).map { index in
+            let x = index % width, y = index / width
+            return ((12...31).contains(x) && (3...23).contains(y))
+                || ((46...68).contains(x) && (63...99).contains(y))
+                || ((73...75).contains(x) && (33...36).contains(y)) ? 1 : 0
+        }
+        let anchors = DioramaTerrain.suspendedAnchors(solid: solid, width: width, height: height)
+        XCTAssertEqual(anchors.count, 1)
+        let anchor = try XCTUnwrap(anchors.first)
+        XCTAssertTrue((12...31).contains(anchor.x))
+        XCTAssertTrue((3...23).contains(anchor.y))
+        XCTAssertEqual(solid[anchor.y * width + anchor.x], 1)
+    }
+
+    func testRockHasFrontReliefWhileTheEdgesStayOnTheGamePlane() {
+        let width = 13
+        let frame = Array(repeating: UInt8(1), count: width * width)
+        var terrain = DioramaTerrain()
+        let faces = terrain.update(width: width, height: width, solid: frame).values.flatMap(\.faces)
+        XCTAssertTrue(faces.contains { $0.isFrontOf(x: 6, y: 6) && $0.a.z > 0 })
+        XCTAssertTrue(faces.contains { $0.isFrontOf(x: 6, y: 0) && $0.a.z == 0 })
+        XCTAssertFalse(faces.contains { $0.isFrontOf(x: width, y: 6) })
+    }
+
+    func testClayBevelAndNormalsAgreeAcrossChunkEdges() throws {
+        let width = 65, height = 22
+        let solid = Array(repeating: UInt8(1), count: width * height)
+        var terrain = DioramaTerrain()
+        let chunks = terrain.update(width: width, height: height, solid: solid)
+        let left = try XCTUnwrap(chunks[.init(x: 0, y: 0)])
+        let right = try XCTUnwrap(chunks[.init(x: 1, y: 0)])
+        let seam = SIMD3<Float>(32, 0, 0)
+        XCTAssertEqual(left.normals[seam], right.normals[seam])
+        XCTAssertNotNil(left.normals[seam])
+        XCTAssertTrue(left.faces.contains {
+            $0.surface == .rim && $0.a.z < 0 && $0.b.y > 0 && $0.b.y < 3
+        })
+        XCTAssertTrue(right.edges.contains { $0.side == .top && $0.x == 32 && $0.y == 0 })
+        XCTAssertEqual(chunks.values.reduce(0) { $0 + $1.frontCellCount }, solid.count)
+    }
+
+    func testRemovingTurfProducesAnExposedClayEdge() {
+        let width = 13
+        let solid = Array(repeating: UInt8(1), count: width * 6)
+        let materials = Array(repeating: DioramaMaterial.turf, count: width)
+            + Array(repeating: .earth, count: width * 5)
+        var edited = solid
+        var terrain = DioramaTerrain()
+        _ = terrain.update(width: width, height: 6, solid: solid, material: materials)
+        edited[5] = 0
+        let chunks = terrain.update(width: width, height: 6, solid: edited, material: materials)
+        let edges = chunks.values.flatMap(\.edges)
+        XCTAssertTrue(edges.contains { $0.x == 5 && $0.y == 1 && $0.side == .top && $0.material == .earth })
+        XCTAssertFalse(edges.contains { $0.x == 5 && $0.y == 0 && $0.side == .top })
+    }
+
+    func testDigExposesClayWithoutGrowingFreshTurf() {
+        let width = 4
+        var solid = Array(repeating: UInt8(1), count: width * width)
+        let materials = Array(repeating: DioramaMaterial.turf, count: width)
+            + Array(repeating: .earth, count: solid.count - width)
+        var terrain = DioramaTerrain()
+        _ = terrain.update(width: width, height: width, solid: solid, material: materials)
+        solid[1] = 0
+        let cut = terrain.update(width: width, height: width, solid: solid, material: materials)
+        let exposed = cut.values.flatMap(\.faces).filter { $0.isFrontOf(x: 1, y: 1) }
+        XCTAssertEqual(exposed.map(\.material), [.earth])
+    }
+
+    func testTerrainProjectionPreservesGapsAndEditsAcrossChunks() {
+        let width = DioramaTerrain.chunkSize + 2
+        var solid = Array(repeating: UInt8(1), count: width * 3)
+        solid[4] = 0
+        var terrain = DioramaTerrain()
+        let initial = terrain.update(width: width, height: 3, solid: solid)
+        XCTAssertEqual(initial.count, 2)
+        XCTAssertEqual(initial.values.reduce(0) { $0 + $1.frontCellCount }, solid.filter { $0 != 0 }.count)
+        XCTAssertTrue(initial.values.flatMap(\.faces).contains { $0.a.z < 0 })
+        XCTAssertTrue(terrain.update(width: width, height: 3, solid: solid).isEmpty)
+
+        let edge = DioramaTerrain.chunkSize - 1
+        solid[edge] = 0
+        let cut = terrain.update(width: width, height: 3, solid: solid)
+        XCTAssertEqual(cut.count, 2)
+        XCTAssertFalse(cut.values.flatMap(\.faces).contains { $0.isFrontOf(x: edge, y: 0) })
+        solid[edge] = 1
+        XCTAssertEqual(terrain.update(width: width, height: 3, solid: solid), initial)
+    }
+}

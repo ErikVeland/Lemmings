@@ -8,7 +8,7 @@ import UIKit
 
 extension MobileLibraryViewController {
     private var mobileBuild: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") ?? 0 }
-    private var mobileVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0" }
+    var mobileVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0" }
 
     static let firstPlayerCompleteKey = "FirstLaunchProfileCompleteV1"
 
@@ -63,19 +63,24 @@ extension MobileLibraryViewController {
     }
 
     func startFirstLevel() {
+        #if os(tvOS)
+        let initials = ArcadeProfile(initials: nameDraft ?? "").initials
+        #else
         guard let initials = nameDraft, !initials.isEmpty else { return }
+        #endif
         searchField.resignFirstResponder()
         let previous = profiles
         profiles.rename(profiles.activeID, to: initials)
         profiles.setPortrait(profiles.activeID, to: draftPortrait)
         guard saveProfiles() else { profiles = previous; rebuild(); return }
         UserDefaults.standard.set(true, forKey: Self.firstPlayerCompleteKey)
-        // Community participation is offered only once the player has an identity.
+        #if !os(tvOS)
         if AnonymousTelemetry.shared.sharingAvailable, !AnonymousTelemetry.shared.consentDecided {
             firstLevelAfterConsent = true
             navigate(.telemetryConsent)
             return
         }
+        #endif
         playFirstLevel()
     }
 
@@ -92,6 +97,7 @@ extension MobileLibraryViewController {
     }
 
     func effectsWelcomePage() -> GameFrontEnd.Page { MobileInformationArt.effectsWelcome() }
+
     func whatsNewPage() -> GameFrontEnd.Page {
         #if os(tvOS)
         MobileInformationArt.whatsNew(build: tvBuildInfo)

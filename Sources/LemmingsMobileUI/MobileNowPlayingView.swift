@@ -89,8 +89,13 @@ import UIKit
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         guard let card else { return }
+        #if os(tvOS)
+        let television = true
+        #else
+        let television = false
+        #endif
         MusicTitleCard.draw(card, elapsed: ProcessInfo.processInfo.systemUptime - shownAt,
-                           typography: MobileGameArt.typography, in: context)
+                           typography: MobileGameArt.typography, television: television, in: context)
     }
 }
 #endif

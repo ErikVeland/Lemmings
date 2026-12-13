@@ -1,8 +1,4 @@
 {
-  "count.commands": {
-    "one": "%ld comando • Le scorciatoie si applicano nel contesto indicato. Esc chiude questa guida.",
-    "other": "%ld comandi • Le scorciatoie si applicano nel contesto indicato. Esc chiude questa guida."
-  },
   "count.lemmings": {
     "one": "%ld lemming",
     "other": "%ld lemming"

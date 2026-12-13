@@ -1,8 +1,8 @@
 # Music timing audit
 
-Generated 2026-09-25T12:50:54.694439+00:00 from the installed playable catalogue.
+Generated 2026-12-10T14:13:42.456878+00:00 from the installed playable catalogue.
 
-**495 versions across 210 track identities analysed.** 276 have stable BPM estimates and 209 have stable bar estimates. 219 BPM estimates and 286 bar estimates need review. Analysis failures: 0.
+**694 versions across 348 track identities analysed.** 401 have stable BPM estimates and 299 have stable bar estimates. 293 BPM estimates and 395 bar estimates need review. Analysis failures: 0.
 
 These are automated estimates. No listening review or manual downbeat correction has been completed. A regular detected pulse can still have the wrong musical beat or bar phase.
 
@@ -10,16 +10,17 @@ These are automated estimates. No listening review or manual downbeat correction
 
 Each catalogue version is measured separately. Ports and remixes do not inherit the tempo of another arrangement. Archive originals, conversion inputs, and `By Track` symlink duplicates are outside this playable-file count.
 
-Formats: 360 .m4a, 73 .mod, 50 .mp3, 12 .wav.
+Formats: 360 .m4a, 73 .mod, 249 .mp3, 12 .wav.
 
 | Catalogue game | Versions | Stable BPM estimates | Stable bar estimates |
 | --- | ---: | ---: | ---: |
-| classic | 318 | 197 | 152 |
+| classic | 411 | 257 | 195 |
 | demo | 21 | 5 | 3 |
 | holiday | 7 | 4 | 0 |
-| lemmings2 | 65 | 22 | 12 |
+| lemmings2 | 87 | 30 | 17 |
+| lemmings2006 | 38 | 23 | 15 |
 | lemmings3 | 17 | 8 | 5 |
-| lemmings3d | 38 | 19 | 16 |
+| lemmings3d | 84 | 53 | 43 |
 | ohno | 24 | 17 | 17 |
 | paintball | 5 | 4 | 4 |
 
@@ -43,7 +44,7 @@ A stable BPM estimate requires at least 32 beats, at least 12 seconds of audio, 
 
 A stable bar estimate also requires at least eight complete bars and 90% agreement on beats per bar. Accepted candidate meters contain 2–12 beats per bar. Uncertain candidates remain visible below, but the DJ does not use them for bar alignment.
 
-Stable meter candidates: 2 with 2 beats per bar, 206 with 4 beats per bar, 1 with 6 beats per bar.
+Stable meter candidates: 3 with 2 beats per bar, 1 with 3 beats per bar, 294 with 4 beats per bar, 1 with 6 beats per bar.
 
 These checks favour conservative automatic use. They do not prove meter or phrase structure. Waltzes, pickups, sparse arrangements, and half/double-time ambiguity still need listening review. No 8-bar or 16-bar phrase labels are inferred.
 
@@ -66,18 +67,20 @@ Reason counts overlap. One file can need review for several reasons.
 
 | Reason | Versions |
 | --- | ---: |
-| `bar-count-or-downbeat-ambiguous` | 268 |
-| `tempo-varies-or-detector-disagrees` | 186 |
-| `irregular-or-missing-beats` | 172 |
-| `short-cue-or-too-few-beats` | 22 |
+| `bar-count-or-downbeat-ambiguous` | 368 |
+| `tempo-varies-or-detector-disagrees` | 248 |
+| `irregular-or-missing-beats` | 231 |
+| `short-cue-or-too-few-beats` | 30 |
 | `detected-pulse-disagrees-with-tracker-clock` | 22 |
-| `incomplete-beat-coverage` | 11 |
-| `no-reliable-pulse` | 9 |
+| `incomplete-beat-coverage` | 19 |
+| `no-reliable-pulse` | 16 |
 | `module-has-tempo-changes` | 6 |
 
-9 versions have no reliable pulse estimate:
+16 versions have no reliable pulse estimate:
 
 - `Lemmings_Series_(IBM_PC_AT)/01 Let's Go.m4a`
+- `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/15 Jingle #02.mp3`
+- `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/16 Jingle #03.mp3`
 - `Lemmings-SMS/Lemmings - 21 - Let's Go!.m4a`
 - `Lemmings-SMS/Lemmings - 22 - Oh No!.m4a`
 - `Lemmings (MP3)/99 Trapdoor.mp3`
@@ -86,18 +89,23 @@ Reason counts overlap. One file can need review for several reasons.
 - `Lemmings_2_-_The_Tribes_(IBM_PC_AT)/02 Let's Go!.m4a`
 - `Lemmings_2_-_The_Tribes_(IBM_PC_AT)/04 Silver Medal.m4a`
 - `Lemmings_2_-_The_Tribes_(IBM_PC_AT)/06 Tribe Complete.m4a`
+- `Lemmings_2_-_The_Tribes_(SNES)/92 _Let's Go!_.mp3`
+- `Lemmings_2_-_The_Tribes_(SNES)/92 _Let's Go!_ (Echo).mp3`
+- `Lemmings_2_-_The_Tribes_(SNES)/01a Psygnosis Logo (part 1).mp3`
+- `Lemmings_2_-_The_Tribes_(SNES)/01b Psygnosis Logo (part 2).mp3`
+- `3D_Lemmings_(Sega_Saturn)/T-15013G_24.mp3`
 
 ## How DJ mixing uses this data
 
 Classic, Lemmings 2, and Lemmings 3 use the shared DJ player. The player verifies the current audio hash before using a timing grid. Packaging filters timing data to the installed catalogue and records hashes for converted playback files.
 
-Stable beat grids provide source-position timing and nearby tempo matching, within the existing 8% limit. A grid marked for review does not trigger automatic beat or bar matching. Without analysed timing, native modules retain their existing four-row clock fallback. Recordings without timing retain a timed gain fade.
+Stable beat grids provide source positions and tempo estimates. A grid marked for review does not trigger automatic beat or bar matching. Without analysed timing, native modules retain their existing four-row clock fallback. Changes between different songs can use a timed gain fade when timing is absent.
 
 Bar alignment requires matching candidate meters and effective BPM within 1%. The incoming first downbeat must be within two seconds. The outgoing start wait is capped at four seconds. A short incoming pickup plays silently, then the gain fade covers whole measured outgoing bars.
 
 The planner also checks both local grids across the complete fade. Each bar must be within 4% of the expected period, and corresponding boundaries must agree within 80 ms. Missing boundaries, irregular local bars, long introductions, and incompatible grids keep the timed fade. The player does not extrapolate beyond the last analysed beat.
 
-This is approximate musical alignment. Beat detection uses 20 ms frames, and audio processing latency and main-actor scheduling can add error. The gain envelopes are not sample-accurate or phrase-aware. Loop positions follow the source duration and the native module loop start. No listening test of every possible transition has been completed.
+Changes between versions of the same song require a [matching passage](../Tools/MusicTiming/README.md#match-passages-across-versions). Both decks move towards the incoming tempo during the fade. The current version continues if the DJ cannot find a match. Beat detection uses 20 ms frames. Audio processing and main-actor scheduling can add timing error. Device listening checks remain open.
 
 ## Validation and reproduction
 
@@ -113,7 +121,7 @@ Run instructions and dependencies are in [Tools/MusicTiming](../Tools/MusicTimin
 - [Native ProTracker implementation](../Sources/NxlvKit/ProTrackerModule.swift): module audio and tracker timing.
 - [Beat This! implementation](https://github.com/CPJKU/beat_this): beat/downbeat detector.
 
-Catalogue SHA-256: `dfb831f258b47957bbcaa3f7897777faa415cb496dfd3cf159583973c0486e85`.
+Catalogue SHA-256: `214f1edd09fbc2e4f7c994d13f16fa51c75b437f73e21a177263bbd6e8cd639f`.
 
 Model SHA-256: `8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331`.
 
@@ -160,11 +168,17 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Shadow of the Beast II / tandy | `Lemmings_Series_(Tandy_1000)/21 Shadow of the Beast II Level 2-3 (Wright&Wright).m4a` | 155.8 (138.3–164.1) | — | 4 | Review | Review |
 | Shadow of the Beast II / dos-opl2 | `Remixes/orig_special_music_mandelsoft/beastii.m4a` | 154.8 (137.6–165.5) | — | 4 | Review | Review |
 | Shadow of the Beast II / amiga | `lemmings_music_mod/beastII.mod` | 151.9 (151.9–180.1) | 152.0 | 4 | Review | Review |
+| Ending / c64 | `Lemmings_(Commodore_64)/11_Ending.mp3` | 317.9 (254.0–381.0) | — | — | Review | Review |
+| Ending / c64 | `Lemmings_(Commodore_64)/22_Ending (SID Stereo).mp3` | 126.0 (125.7–126.0) | — | 4 | Stable | Stable |
+| Tim 5 / c64 | `Lemmings_(Commodore_64)/10_Tim 5.mp3` | 125.3 (125.3–125.3) | — | 4 | Stable | Stable |
+| Tim 5 / c64 | `Lemmings_(Commodore_64)/21_Tim 5 (SID Stereo).mp3` | 297.2 (262.0–421.1) | — | — | Review | Review |
 | Can-Can / archimedes | `Archimedes/01 - Can Can (Archimedes).mp3` | 170.8 (153.4–192.0) | — | 4 | Review | Review |
 | Can-Can / snes | `Lemmings (MP3)/05 Just Dig!.mp3` | 85.0 (80.4–105.0) | — | 2 | Review | Review |
 | Can-Can / master-system | `Lemmings-SMS/Lemmings - 02 - Can-Can (Galop Infernal).m4a` | 214.3 (201.7–214.3) | — | — | Review | Review |
 | Can-Can / arcade | `Lemmings_(Arcade)/01 Can-Can (Infernal Galop).m4a` | 174.5 (174.5–175.2) | — | 4 | Stable | Stable |
 | Can-Can / lynx | `Lemmings_(Atari_Lynx)/07 Can-Can.m4a` | 149.1 (148.6–149.4) | — | 4 | Stable | Review |
+| Can-Can / c64 | `Lemmings_(Commodore_64)/02_The Galop (Can-Can).mp3` | 167.2 (166.7–167.2) | — | 2 | Stable | Stable |
+| Can-Can / c64 | `Lemmings_(Commodore_64)/13_The Galop (Can-Can) (SID Stereo).mp3` | 167.8 (167.2–167.8) | — | 2 | Stable | Review |
 | Can-Can / fm-towns | `Lemmings_(FM_Towns)/07 Can-Can.m4a` | 183.2 (175.2–201.0) | — | 4 | Review | Review |
 | Can-Can / pc-98 | `Lemmings_(NEC_PC-9801)/07 Can-Can.m4a` | 98.8 (98.6–126.3) | — | 2 | Review | Review |
 | Can-Can / nes | `Lemmings_(NES)/02 Can-Can.m4a` | 96.4 (84.7–119.6) | — | — | Review | Review |
@@ -179,6 +193,8 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | How Much Is That Doggie in the Window / snes | `Lemmings (MP3)/12 Not As Complicated As it Looks.mp3` | 151.4 (150.9–151.9) | — | — | Stable | Review |
 | How Much Is That Doggie in the Window / master-system | `Lemmings-SMS/Lemmings - 09 - (How Much Is) That Doggie In The Window.m4a` | 183.2 (166.1–242.7) | — | — | Review | Review |
 | How Much Is That Doggie in the Window / lynx | `Lemmings_(Atari_Lynx)/12 That Doggie In The Window.m4a` | 122.8 (118.8–142.6) | — | — | Review | Review |
+| How Much Is That Doggie in the Window / c64 | `Lemmings_(Commodore_64)/08_How Much is That Doggie in the Window.mp3` | 167.2 (166.7–167.5) | — | 2 | Stable | Review |
+| How Much Is That Doggie in the Window / c64 | `Lemmings_(Commodore_64)/19_How Much is That Doggie in the Window (SID Stereo).mp3` | 167.2 (141.2–167.8) | — | — | Review | Review |
 | How Much Is That Doggie in the Window / fm-towns | `Lemmings_(FM_Towns)/12 That Doggie In The Window.m4a` | 155.8 (146.4–178.3) | — | 3 | Review | Review |
 | How Much Is That Doggie in the Window / x68000 | `Lemmings_(Sharp_X68000)/12 That Doggie In The Window.m4a` | 154.3 (137.1–169.0) | — | — | Review | Review |
 | How Much Is That Doggie in the Window / dos-opl2 | `Lemmings_Series_(IBM_PC_AT)/12 That Doggy In The Window.m4a` | 164.9 (136.6–175.2) | — | 2 | Review | Review |
@@ -186,8 +202,44 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | How Much Is That Doggie in the Window / dos-opl2 | `Remixes/orig_music_mandelsoft/orig_12.m4a` | 134.8 (122.1–160.0) | — | 6 | Review | Review |
 | How Much Is That Doggie in the Window / amiga | `lemmings_music_mod/doggie.mod` | 155.8 (152.9–156.4) | 195.0 | 4 | Review | Review |
 | Let's Go! / dos-opl2 | `Lemmings_Series_(IBM_PC_AT)/01 Let's Go.m4a` | — | — | — | Review | Review |
+| BGM 01 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/01 BGM #01.mp3` | 128.0 (111.9–149.5) | — | — | Review | Review |
+| BGM 02 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/02 BGM #02.mp3` | 162.7 (162.7–163.3) | — | 6 | Stable | Review |
+| BGM 03 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/03 BGM #03.mp3` | 223.3 (189.7–225.4) | — | — | Review | Review |
+| BGM 04 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/04 BGM #04.mp3` | 149.5 (149.1–149.5) | — | 4 | Stable | Stable |
+| BGM 05 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/05 BGM #05.mp3` | 200.8 (177.5–235.3) | — | — | Review | Review |
+| BGM 06 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/06 BGM #06.mp3` | 226.4 (196.2–256.1) | — | — | Review | Review |
+| BGM 07 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/07 BGM #07.mp3` | 149.1 (140.4–149.5) | — | 4 | Review | Review |
+| BGM 08 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/08 BGM #08.mp3` | 128.0 (107.9–157.4) | — | 4 | Review | Review |
+| BGM 09 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/09 BGM #09.mp3` | 132.6 (115.7–162.7) | — | — | Review | Review |
+| BGM 10 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/10 BGM #10.mp3` | 137.1 (110.9–178.3) | — | — | Review | Review |
+| BGM 11 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/11 BGM #11.mp3` | 121.8 (108.6–159.2) | — | — | Review | Review |
+| BGM 12 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/12 BGM #12.mp3` | 113.9 (111.9–149.5) | — | 4 | Review | Review |
+| BGM 13 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/13 BGM #13.mp3` | 99.6 (83.9–100.9) | — | — | Review | Review |
+| Jingle 01 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/14 Jingle #01.mp3` | 500.0 (388.0–536.0) | — | — | Review | Review |
+| Jingle 02 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/15 Jingle #02.mp3` | — | — | — | Review | Review |
+| Jingle 03 / game-boy-color | `Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/16 Jingle #03.mp3` | — | — | 2 | Review | Review |
+| Failure / game-gear | `Lemmings_(Sega_Game_Gear)/01 Failure.mp3` | 200.0 (171.4–225.4) | — | 3 | Review | Review |
+| Track 02 / game-gear | `Lemmings_(Sega_Game_Gear)/02.mp3` | 120.0 (120.0–120.3) | — | 2 | Stable | Review |
+| Track 03 / game-gear | `Lemmings_(Sega_Game_Gear)/03.mp3` | 150.0 (141.2–150.5) | — | 4 | Review | Review |
+| Track 04 / game-gear | `Lemmings_(Sega_Game_Gear)/04.mp3` | 128.7 (128.3–128.7) | — | 4 | Stable | Stable |
+| Track 05 / game-gear | `Lemmings_(Sega_Game_Gear)/05.mp3` | 128.7 (128.3–128.7) | — | 4 | Stable | Stable |
+| Track 06 / game-gear | `Lemmings_(Sega_Game_Gear)/06.mp3` | 128.7 (128.3–128.7) | — | 4 | Stable | Stable |
+| Track 07 / game-gear | `Lemmings_(Sega_Game_Gear)/07.mp3` | 150.0 (150.0–150.5) | — | 4 | Stable | Stable |
+| Track 08 / game-gear | `Lemmings_(Sega_Game_Gear)/08.mp3` | 200.0 (200.0–200.8) | — | 4 | Stable | Stable |
+| Track 09 / game-gear | `Lemmings_(Sega_Game_Gear)/09.mp3` | 128.7 (128.3–128.7) | — | 4 | Stable | Review |
+| Track 10 / game-gear | `Lemmings_(Sega_Game_Gear)/10.mp3` | 160.0 (150.0–208.7) | — | 4 | Review | Review |
+| Track 11 / game-gear | `Lemmings_(Sega_Game_Gear)/11.mp3` | 128.7 (128.3–128.7) | — | 4 | Stable | Stable |
+| Track 12 / game-gear | `Lemmings_(Sega_Game_Gear)/12.mp3` | 141.6 (128.7–171.4) | — | 4 | Review | Review |
+| Track 13 / game-gear | `Lemmings_(Sega_Game_Gear)/13.mp3` | 200.0 (200.0–200.8) | — | 4 | Stable | Review |
+| Track 16 / game-gear | `Lemmings_(Sega_Game_Gear)/16.mp3` | 128.7 (128.3–137.1) | — | 4 | Review | Review |
+| Track 17 / game-gear | `Lemmings_(Sega_Game_Gear)/17.mp3` | 128.7 (128.3–128.7) | — | 4 | Stable | Stable |
+| Track 18 / game-gear | `Lemmings_(Sega_Game_Gear)/18.mp3` | 112.7 (112.4–112.7) | — | 2 | Stable | Review |
+| Track 19 / game-gear | `Lemmings_(Sega_Game_Gear)/19.mp3` | 200.0 (199.2–200.8) | — | 4 | Stable | Stable |
+| Track 20 / game-gear | `Lemmings_(Sega_Game_Gear)/20.mp3` | 300.0 (261.6–301.9) | — | 4 | Review | Review |
 | March of the Mods / arcade | `Lemmings_(Arcade)/02 March of the Mods (The Finnjenka Dance).m4a` | 89.7 (89.6–89.7) | — | — | Stable | Review |
 | March of the Mods / lynx | `Lemmings_(Atari_Lynx)/01 Intro.m4a` | 124.4 (123.7–138.4) | — | — | Review | Review |
+| March of the Mods / c64 | `Lemmings_(Commodore_64)/01_March of the Mods (Intro Theme).mp3` | 280.7 (244.9–326.5) | — | — | Review | Review |
+| March of the Mods / c64 | `Lemmings_(Commodore_64)/12_March of the Mods (Intro Theme) (SID Stereo).mp3` | 300.0 (268.2–358.2) | — | — | Review | Review |
 | March of the Mods / fm-towns | `Lemmings_(FM_Towns)/01 Intro.m4a` | 204.7 (159.1–252.6) | — | — | Review | Review |
 | March of the Mods / pc-98 | `Lemmings_(NEC_PC-9801)/01 Intro.m4a` | 127.3 (127.0–171.5) | — | 4 | Review | Review |
 | March of the Mods / x68000 | `Lemmings_(Sharp_X68000)/01 Intro.m4a` | 121.7 (109.7–130.8) | — | 4 | Review | Review |
@@ -197,6 +249,8 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Lemming 1 / master-system | `Lemmings-SMS/Lemmings - 03 - Lemming 1.m4a` | 125.0 (125.0–125.0) | — | 2 | Stable | Review |
 | Lemming 1 / arcade | `Lemmings_(Arcade)/03 Lemming 1.m4a` | 87.4 (87.3–87.4) | — | 4 | Stable | Review |
 | Lemming 1 / lynx | `Lemmings_(Atari_Lynx)/02 Lemming 1.m4a` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Lemming 1 / c64 | `Lemmings_(Commodore_64)/03_Lemming 1 (Pachebel's Canon).mp3` | 167.2 (166.7–167.2) | — | 4 | Stable | Stable |
+| Lemming 1 / c64 | `Lemmings_(Commodore_64)/14_Lemming 1 (Pachebel's Canon) (SID Stereo).mp3` | 167.8 (167.2–167.8) | — | 4 | Stable | Stable |
 | Lemming 1 / fm-towns | `Lemmings_(FM_Towns)/02 Lemming 1.m4a` | 148.6 (148.1–154.3) | — | 4 | Review | Review |
 | Lemming 1 / pc-98 | `Lemmings_(NEC_PC-9801)/02 Lemming 1.m4a` | 150.9 (150.5–151.9) | — | 4 | Stable | Stable |
 | Lemming 1 / x68000 | `Lemmings_(Sharp_X68000)/02 Lemming 1.m4a` | 154.8 (154.3–155.3) | — | 4 | Stable | Review |
@@ -209,6 +263,8 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Lemming 2 / master-system | `Lemmings-SMS/Lemmings - 05 - One Way Or Another.m4a` | 125.0 (125.0–125.0) | — | 4 | Stable | Stable |
 | Lemming 2 / arcade | `Lemmings_(Arcade)/06 Lemming 2.m4a` | 199.2 (177.1–200.0) | — | — | Review | Review |
 | Lemming 2 / lynx | `Lemmings_(Atari_Lynx)/03 Lemming 2.m4a` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Lemming 2 / c64 | `Lemmings_(Commodore_64)/05_Miners and Climbers.mp3` | 167.2 (166.7–167.2) | — | 4 | Stable | Review |
+| Lemming 2 / c64 | `Lemmings_(Commodore_64)/16_Miners and Climbers (SID Stereo).mp3` | 167.8 (167.8–167.8) | — | 4 | Stable | Stable |
 | Lemming 2 / fm-towns | `Lemmings_(FM_Towns)/03 Lemming 2.m4a` | 137.9 (137.5–151.1) | — | 4 | Review | Review |
 | Lemming 2 / pc-98 | `Lemmings_(NEC_PC-9801)/03 Lemming 2.m4a` | 143.3 (142.9–143.3) | — | 4 | Stable | Review |
 | Lemming 2 / x68000 | `Lemmings_(Sharp_X68000)/03 Lemming 2.m4a` | 152.4 (152.4–152.9) | — | 4 | Stable | Review |
@@ -285,6 +341,43 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Coming Round the Mountain / dos-opl2 | `Remixes/orig_music_mandelsoft/orig_04.m4a` | 100.0 (99.8–100.2) | — | 4 | Stable | Stable |
 | Coming Round the Mountain / amiga | `lemmings_music_mod/mountain.mod` | 100.8 (100.6–140.4) | 252.0 | 2 | Review | Review |
 | Title Screen / nes | `Lemmings_(NES)/01 Title Screen.m4a` | 150.0 (146.0–150.7) | — | — | Stable | Review |
+| Track 03 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_03.mp3` | 153.4 (152.9–153.4) | — | 4 | Stable | Stable |
+| Track 04 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_04.mp3` | 77.8 (72.9–97.2) | — | 4 | Review | Review |
+| Track 05 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_05.mp3` | 153.8 (123.3–154.3) | — | 4 | Review | Review |
+| Track 06 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_06.mp3` | 178.4 (177.8–178.4) | — | 4 | Stable | Review |
+| Track 07 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_07.mp3` | 157.4 (153.8–162.7) | — | — | Review | Review |
+| Track 08 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_08.mp3` | 149.1 (148.6–149.5) | — | 4 | Review | Review |
+| Track 09 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_09.mp3` | 135.2 (134.8–135.2) | — | 4 | Stable | Stable |
+| Track 10 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_10.mp3` | 150.9 (150.5–151.4) | — | 4 | Stable | Review |
+| Track 11 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_11.mp3` | 163.8 (163.8–164.4) | — | 4 | Stable | Stable |
+| Track 12 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_12.mp3` | 101.9 (101.9–102.1) | — | 4 | Stable | Stable |
+| Track 13 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_13.mp3` | 167.8 (167.8–168.4) | — | 2 | Stable | Review |
+| Track 14 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_14.mp3` | 123.1 (122.8–123.1) | — | 4 | Stable | Stable |
+| Track 15 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_15.mp3` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Track 16 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_16.mp3` | 124.0 (124.0–124.0) | — | 4 | Stable | Stable |
+| Track 17 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_17.mp3` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Track 18 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_18.mp3` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Track 19 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_19.mp3` | 123.1 (122.8–123.1) | — | 4 | Stable | Stable |
+| Track 20 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_20.mp3` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Track 21 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_21.mp3` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Track 22 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_22.mp3` | 123.1 (122.8–123.1) | — | 4 | Stable | Stable |
+| Track 23 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_23.mp3` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Track 24 / pc-engine | `Lemmings_(PC_Engine_CD)/SSCD2003_24.mp3` | 137.9 (130.7–146.8) | — | 2 | Review | Review |
+| Track 02 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_02.mp3` | 175.2 (155.8–178.4) | — | 4 | Review | Review |
+| Track 03 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_03.mp3` | 120.0 (120.0–120.3) | — | 4 | Stable | Stable |
+| Track 04 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_04.mp3` | 95.0 (95.0–95.2) | — | 4 | Stable | Stable |
+| Track 05 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_05.mp3` | 120.0 (120.0–120.3) | — | 4 | Stable | Stable |
+| Track 06 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_06.mp3` | 160.0 (160.0–160.5) | — | 4 | Stable | Review |
+| Track 07 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_07.mp3` | 147.2 (146.8–147.2) | — | 4 | Stable | Review |
+| Track 08 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_08.mp3` | 137.1 (136.8–137.5) | — | 4 | Stable | Review |
+| Track 09 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_09.mp3` | 150.0 (150.0–150.5) | — | 4 | Stable | Review |
+| Track 10 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_10.mp3` | 122.1 (121.8–122.1) | — | 4 | Stable | Stable |
+| Track 11 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_11.mp3` | 122.1 (121.8–122.1) | — | 4 | Stable | Stable |
+| Track 12 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_12.mp3` | 125.0 (125.0–125.3) | — | 4 | Stable | Stable |
+| Track 13 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_13.mp3` | 125.0 (125.0–125.3) | — | 4 | Stable | Stable |
+| Track 14 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_14.mp3` | 125.0 (125.0–125.3) | — | 4 | Stable | Stable |
+| Track 15 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_15.mp3` | 120.0 (120.0–120.3) | — | 4 | Stable | Stable |
+| Track 16 / playstation | `Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_16.mp3` | 120.0 (120.0–120.3) | — | 4 | Stable | Stable |
 | Ending / snes | `Lemmings (MP3)/27 Ending.mp3` | 77.9 (71.2–78.2) | — | 2 | Review | Review |
 | Failure / snes | `Lemmings (MP3)/04 Failure.mp3` | 122.0 (122.0–122.3) | — | 2 | Stable | Stable |
 | Intermission / snes | `Lemmings (MP3)/26 Intermission.mp3` | 173.9 (155.8–195.1) | — | 2 | Review | Review |
@@ -336,6 +429,8 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Smile if You Love Lemmings / master-system | `Lemmings-SMS/Lemmings - 04 - Smile If You Love Lemmings.m4a` | 77.9 (68.2–90.9) | — | 2 | Review | Review |
 | Smile if You Love Lemmings / arcade | `Lemmings_(Arcade)/05 Tim 2.m4a` | 158.9 (158.9–159.5) | — | — | Stable | Review |
 | Smile if You Love Lemmings / lynx | `Lemmings_(Atari_Lynx)/09 Tim 2.m4a` | 124.0 (124.0–124.4) | — | 4 | Stable | Review |
+| Smile if You Love Lemmings / c64 | `Lemmings_(Commodore_64)/04_Smile if you Love Lemmings.mp3` | 167.2 (166.7–167.2) | — | 4 | Stable | Review |
+| Smile if You Love Lemmings / c64 | `Lemmings_(Commodore_64)/15_Smile if you Love Lemmings (SID Stereo).mp3` | 167.8 (157.4–167.8) | — | 4 | Review | Review |
 | Smile if You Love Lemmings / fm-towns | `Lemmings_(FM_Towns)/09 Tim 2.m4a` | 122.1 (122.1–126.3) | — | 4 | Stable | Stable |
 | Smile if You Love Lemmings / pc-98 | `Lemmings_(NEC_PC-9801)/09 Tim 2.m4a` | 120.6 (120.3–120.6) | — | 4 | Stable | Stable |
 | Smile if You Love Lemmings / nes | `Lemmings_(NES)/03 Tim 2.m4a` | 128.7 (128.7–129.0) | — | 4 | Stable | Stable |
@@ -351,6 +446,8 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Lend a Helping Hand / master-system | `Lemmings-SMS/Lemmings - 07 - Lend A Helping Hand.m4a` | 125.0 (125.0–133.0) | — | 4 | Review | Review |
 | Lend a Helping Hand / arcade | `Lemmings_(Arcade)/07 Tim 3.m4a` | 106.0 (106.0–106.0) | — | 4 | Stable | Review |
 | Lend a Helping Hand / lynx | `Lemmings_(Atari_Lynx)/10 Tim 3.m4a` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Lend a Helping Hand / c64 | `Lemmings_(Commodore_64)/07_Tim 3.mp3` | 125.3 (125.3–125.3) | — | 4 | Stable | Stable |
+| Lend a Helping Hand / c64 | `Lemmings_(Commodore_64)/18_Tim 3 (SID Stereo).mp3` | 126.0 (125.7–126.0) | — | 4 | Stable | Stable |
 | Lend a Helping Hand / fm-towns | `Lemmings_(FM_Towns)/10 Tim 3.m4a` | 122.1 (122.1–122.4) | — | 4 | Stable | Stable |
 | Lend a Helping Hand / pc-98 | `Lemmings_(NEC_PC-9801)/10 Tim 3.m4a` | 135.6 (135.6–136.0) | — | 4 | Stable | Stable |
 | Lend a Helping Hand / nes | `Lemmings_(NES)/04 Tim 3.m4a` | 128.7 (120.9–170.3) | — | — | Review | Review |
@@ -378,6 +475,8 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Mind the Step / master-system | `Lemmings-SMS/Lemmings - 08 - Mind The Step.m4a` | 125.0 (124.7–125.3) | — | 4 | Stable | Stable |
 | Mind the Step / arcade | `Lemmings_(Arcade)/10 Tim 5.m4a` | 109.3 (109.1–109.3) | — | 4 | Stable | Stable |
 | Mind the Step / lynx | `Lemmings_(Atari_Lynx)/13 Tim 5.m4a` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Mind the Step / c64 | `Lemmings_(Commodore_64)/09_Mind the Step.mp3` | 125.3 (125.0–125.7) | — | 4 | Stable | Review |
+| Mind the Step / c64 | `Lemmings_(Commodore_64)/20_Mind the Step (SID Stereo).mp3` | 126.0 (125.7–129.4) | — | 4 | Review | Review |
 | Mind the Step / fm-towns | `Lemmings_(FM_Towns)/13 Tim 5.m4a` | 122.1 (122.1–122.4) | — | 4 | Stable | Stable |
 | Mind the Step / pc-98 | `Lemmings_(NEC_PC-9801)/12 Tim 5.m4a` | 120.6 (120.3–120.6) | — | 4 | Stable | Stable |
 | Mind the Step / nes | `Lemmings_(NES)/05 Tim 5.m4a` | 484.8 (419.6–516.1) | — | — | Review | Review |
@@ -423,6 +522,8 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Dance of the Little Swans / master-system | `Lemmings-SMS/Lemmings - 06 - Dance Of The Four Little Swans.m4a` | 125.0 (125.0–125.0) | — | 4 | Stable | Stable |
 | Dance of the Little Swans / arcade | `Lemmings_(Arcade)/04 Allegro moderato (Swan Lake Act II No. 13 IV).m4a` | 166.7 (166.1–166.7) | — | 4 | Stable | Stable |
 | Dance of the Little Swans / lynx | `Lemmings_(Atari_Lynx)/16 Dance Of The Four Little Swans.m4a` | 124.0 (124.0–124.4) | — | 4 | Stable | Stable |
+| Dance of the Little Swans / c64 | `Lemmings_(Commodore_64)/06_Dance of the Little Swans 64.mp3` | 125.3 (125.0–125.3) | — | 4 | Stable | Stable |
+| Dance of the Little Swans / c64 | `Lemmings_(Commodore_64)/17_Dance of the Little Swans 64 (SID Stereo).mp3` | 126.0 (125.7–126.0) | — | 4 | Stable | Stable |
 | Dance of the Little Swans / fm-towns | `Lemmings_(FM_Towns)/16 Dance Of The Four Little Swans.m4a` | 122.4 (122.1–126.3) | — | 4 | Stable | Stable |
 | Dance of the Little Swans / pc-98 | `Lemmings_(NEC_PC-9801)/15 Dance Of The Four Little Swans.m4a` | 120.6 (120.3–120.6) | — | 4 | Stable | Stable |
 | Dance of the Little Swans / x68000 | `Lemmings_(Sharp_X68000)/16 Dance Of The Four Little Swans.m4a` | 126.3 (126.0–126.3) | — | 4 | Stable | Stable |
@@ -549,10 +650,75 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Polar Tribe / amiga | `lemmings_2_music_mod_tsyu/polar.mod` | 169.0 (168.4–169.0) | 337.5 | 4 | Stable | Review |
 | Shadow Tribe / dos-opl2 | `Lemmings_2_-_The_Tribes_(IBM_PC_AT)/16 Shadow Tribe.m4a` | 112.9 (112.7–123.9) | — | — | Review | Review |
 | Shadow Tribe / amiga | `lemmings_2_music_mod_tsyu/shadow.mod` | 124.0 (112.4–150.0) | 225.0 | — | Review | Review |
+| Beach Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/06 Beach Tribe.mp3` | 148.6 (147.2–178.4) | — | 4 | Review | Review |
+| Cavelem Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/07 Cavelem Tribe.mp3` | 122.8 (122.4–158.4) | — | 4 | Review | Review |
+| Circus Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/08 Circus Tribe.mp3` | 133.3 (115.9–149.0) | — | — | Review | Review |
+| Classic Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/09 Classic Tribe.mp3` | 125.0 (124.7–125.0) | — | 4 | Stable | Stable |
+| Egyptian Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/10 Egyptian Tribe.mp3` | 124.7 (124.4–125.0) | — | 4 | Stable | Stable |
+| Highland Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/11 Highland Tribe.mp3` | 248.7 (209.6–250.0) | — | — | Review | Review |
+| Let's Go! / snes | `Lemmings_2_-_The_Tribes_(SNES)/92 _Let's Go!_.mp3` | — | — | — | Review | Review |
+| Let's Go! (Echo) / snes | `Lemmings_2_-_The_Tribes_(SNES)/92 _Let's Go!_ (Echo).mp3` | — | — | — | Review | Review |
+| Main Theme / snes | `Lemmings_2_-_The_Tribes_(SNES)/05 Main Theme.mp3` | 123.7 (123.4–130.5) | — | 4 | Review | Review |
+| Medieval Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/12 Medieval Tribe.mp3` | 125.3 (125.0–125.7) | — | 4 | Stable | Stable |
+| Opening Story (part 1) / snes | `Lemmings_2_-_The_Tribes_(SNES)/02 Opening Story (part 1).mp3` | 87.8 (87.8–90.6) | — | 4 | Stable | Review |
+| Opening Story (part 2) / snes | `Lemmings_2_-_The_Tribes_(SNES)/03 Opening Story (part 2).mp3` | 93.6 (93.4–99.7) | — | 2 | Review | Review |
+| Opening Story (part 3) / snes | `Lemmings_2_-_The_Tribes_(SNES)/04 Opening Story (part 3).mp3` | 117.1 (116.8–117.1) | — | 4 | Stable | Stable |
+| Outdoor Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/13 Outdoors Tribe.mp3` | 125.7 (125.3–125.7) | — | 2 | Stable | Review |
+| Polar Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/14 Polar Tribe.mp3` | 166.1 (165.5–166.7) | — | 2 | Stable | Review |
+| Psygnosis Logo (part 1) / snes | `Lemmings_2_-_The_Tribes_(SNES)/01a Psygnosis Logo (part 1).mp3` | — | — | — | Review | Review |
+| Psygnosis Logo (part 2) / snes | `Lemmings_2_-_The_Tribes_(SNES)/01b Psygnosis Logo (part 2).mp3` | — | — | — | Review | Review |
+| Shadow Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/15 Shadow Tribe.mp3` | 124.7 (124.4–154.3) | — | — | Review | Review |
+| Space Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/16 Space Tribe.mp3` | 124.4 (123.7–145.5) | — | 4 | Review | Review |
+| Sports Tribe / snes | `Lemmings_2_-_The_Tribes_(SNES)/17 Sports Tribe.mp3` | 124.4 (124.0–124.7) | — | 4 | Stable | Stable |
+| Staff Roll / snes | `Lemmings_2_-_The_Tribes_(SNES)/18 Staff Roll.mp3` | 229.7 (176.5–279.1) | — | 3 | Review | Review |
+| Unused Song / snes | `Lemmings_2_-_The_Tribes_(SNES)/91 Unused Song.mp3` | 309.7 (243.7–333.3) | — | — | Review | Review |
 | Space Tribe / dos-opl2 | `Lemmings_2_-_The_Tribes_(IBM_PC_AT)/17 Space Tribe.m4a` | 148.1 (142.9–202.5) | — | 3 | Review | Review |
 | Space Tribe / amiga | `lemmings_2_music_mod_tsyu/space.mod` | 143.3 (136.8–169.6) | 114.0–288.0 | 4 | Review | Review |
 | Sports Tribe / dos-opl2 | `Lemmings_2_-_The_Tribes_(IBM_PC_AT)/18 Sports Tribe.m4a` | 110.9 (110.9–125.1) | — | 4 | Review | Review |
 | Sports Tribe / amiga | `lemmings_2_music_mod_tsyu/sports.mod` | 128.3 (112.4–156.9) | 112.5 | 4 | Review | Review |
+
+### lemmings2006
+
+| Track / port | Source file | Estimated BPM (p10–p90) | Four-row clock | Beats/bar | BPM | Bars |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| Crystal 1 / psp | `Lemmings_(PSP)/crystal1.mp3` | 90.1 (89.9–90.2) | — | — | Stable | Review |
+| Crystal 1 / ps2 | `Lemmings_(PlayStation_2)/CRYSTAL1.mp3` | 90.1 (89.9–90.2) | — | — | Stable | Review |
+| Crystal 2 / psp | `Lemmings_(PSP)/crystal2.mp3` | 78.0 (77.9–89.1) | — | 4 | Review | Review |
+| Crystal 2 / ps2 | `Lemmings_(PlayStation_2)/CRYSTAL2.mp3` | 78.0 (77.9–108.4) | — | 4 | Review | Review |
+| Crystal 3 / psp | `Lemmings_(PSP)/crystal3.mp3` | 68.0 (67.9–72.6) | — | 4 | Review | Review |
+| Crystal 3 / ps2 | `Lemmings_(PlayStation_2)/CRYSTAL3.mp3` | 68.0 (68.0–68.1) | — | 4 | Stable | Stable |
+| Earth 1 / psp | `Lemmings_(PSP)/earth1.mp3` | 83.0 (78.0–83.2) | — | 4 | Review | Review |
+| Earth 1 / ps2 | `Lemmings_(PlayStation_2)/EARTH1.mp3` | 83.0 (69.9–83.2) | — | 4 | Review | Review |
+| Earth 2 / psp | `Lemmings_(PSP)/earth2.mp3` | 158.9 (158.9–159.5) | — | 6 | Stable | Review |
+| Earth 2 / ps2 | `Lemmings_(PlayStation_2)/EARTH2.mp3` | 158.9 (158.9–159.5) | — | 6 | Stable | Review |
+| Earth 3 / psp | `Lemmings_(PSP)/earth3.mp3` | 175.8 (175.8–177.8) | — | 3 | Review | Review |
+| Earth 3 / ps2 | `Lemmings_(PlayStation_2)/EARTH3.mp3` | 175.8 (175.8–187.5) | — | 3 | Review | Review |
+| Egypt 1 / psp | `Lemmings_(PSP)/egypt1.mp3` | 89.7 (89.7–89.9) | — | 4 | Stable | Stable |
+| Egypt 1 / ps2 | `Lemmings_(PlayStation_2)/EGYPT1.mp3` | 89.7 (89.7–89.9) | — | 4 | Stable | Stable |
+| Egypt 2 / psp | `Lemmings_(PSP)/egypt2.mp3` | 79.6 (79.5–79.7) | — | 4 | Stable | Stable |
+| Egypt 2 / ps2 | `Lemmings_(PlayStation_2)/EGYPT2.mp3` | 79.6 (79.6–79.7) | — | 4 | Stable | Stable |
+| Egypt 3 / psp | `Lemmings_(PSP)/egypt3.mp3` | 80.0 (79.9–81.0) | — | 4 | Stable | Stable |
+| Egypt 3 / ps2 | `Lemmings_(PlayStation_2)/EGYPT3.mp3` | 80.0 (79.9–85.1) | — | 4 | Review | Review |
+| Hell 1 / psp | `Lemmings_(PSP)/hell1.mp3` | 106.0 (105.7–106.2) | — | 4 | Stable | Stable |
+| Hell 1 / ps2 | `Lemmings_(PlayStation_2)/HELL1.mp3` | 106.0 (105.7–106.2) | — | 4 | Stable | Stable |
+| Hell 2 / psp | `Lemmings_(PSP)/hell2.mp3` | 115.9 (97.6–116.2) | — | 4 | Review | Review |
+| Hell 2 / ps2 | `Lemmings_(PlayStation_2)/HELL2.mp3` | 115.9 (109.1–116.2) | — | 4 | Review | Review |
+| Hell 3 / psp | `Lemmings_(PSP)/hell3.mp3` | 70.0 (70.0–70.1) | — | 4 | Stable | Review |
+| Hell 3 / ps2 | `Lemmings_(PlayStation_2)/HELL3.mp3` | 70.0 (70.0–70.1) | — | 4 | Stable | Review |
+| Old Tune 1 / psp | `Lemmings_(PSP)/oldtune1.mp3` | 100.0 (99.8–106.7) | — | 4 | Review | Review |
+| Old Tune 1 / ps2 | `Lemmings_(PlayStation_2)/OLDTUNE1.mp3` | 100.0 (99.8–117.8) | — | 2 | Review | Review |
+| Old Tune 2 / psp | `Lemmings_(PSP)/oldtune2.mp3` | 115.9 (115.9–116.2) | — | 4 | Stable | Stable |
+| Old Tune 2 / ps2 | `Lemmings_(PlayStation_2)/OLDTUNE2.mp3` | 115.9 (115.9–116.2) | — | 4 | Stable | Stable |
+| Old Tune 3 / psp | `Lemmings_(PSP)/oldtune3.mp3` | 145.0 (122.1–154.8) | — | 2 | Review | Review |
+| Old Tune 3 / ps2 | `Lemmings_(PlayStation_2)/OLDTUNE3.mp3` | 145.0 (144.6–145.5) | — | 4 | Stable | Stable |
+| Roman 1 / psp | `Lemmings_(PSP)/roman1.mp3` | 80.0 (79.5–80.4) | — | 3 | Stable | Stable |
+| Roman 1 / ps2 | `Lemmings_(PlayStation_2)/ROMAN1.mp3` | 80.0 (79.5–83.4) | — | 3 | Review | Review |
+| Roman 2 / psp | `Lemmings_(PSP)/roman2.mp3` | 89.9 (89.6–94.3) | — | 4 | Review | Review |
+| Roman 2 / ps2 | `Lemmings_(PlayStation_2)/ROMAN2.mp3` | 89.9 (89.7–91.3) | — | 4 | Stable | Stable |
+| Roman 3 / psp | `Lemmings_(PSP)/roman3.mp3` | 86.0 (85.9–86.2) | — | 3 | Stable | Review |
+| Roman 3 / ps2 | `Lemmings_(PlayStation_2)/ROMAN3.mp3` | 86.0 (85.9–86.2) | — | 3 | Stable | Review |
+| Title / psp | `Lemmings_(PSP)/title.mp3` | 145.0 (144.6–145.0) | — | 4 | Stable | Stable |
+| Title / ps2 | `Lemmings_(PlayStation_2)/TITLE.mp3` | 145.0 (144.9–145.0) | — | 4 | Stable | Stable |
 
 ### lemmings3
 
@@ -586,6 +752,50 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Army 1 / dos-opl3 | `Lemmings_3D_(PC)/03 Army 1.m4a` | 104.8 (104.8–105.0) | — | 4 | Stable | Stable |
 | Army 2 / dos-opl3 | `Lemmings_3D_(PC)/19 Army 2.m4a` | 104.8 (104.8–105.0) | — | 4 | Stable | Stable |
 | Army 3 / dos-opl3 | `Lemmings_3D_(PC)/31 Army 3.m4a` | 114.8 (114.6–115.1) | — | 4 | Stable | Stable |
+| Track 02 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_02.mp3` | 100.0 (99.8–100.2) | — | 4 | Stable | Stable |
+| Track 02 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_02.mp3` | 100.0 (100.0–100.0) | — | 4 | Stable | Stable |
+| Track 03 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_03.mp3` | 115.9 (115.9–116.2) | — | 4 | Stable | Stable |
+| Track 03 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_03.mp3` | 115.9 (115.9–116.2) | — | 4 | Stable | Stable |
+| Track 04 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_04.mp3` | 94.7 (94.5–101.2) | — | 3 | Review | Review |
+| Track 04 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_04.mp3` | 94.9 (94.5–101.3) | — | 3 | Review | Review |
+| Track 05 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_05.mp3` | 111.9 (111.1–127.7) | — | 4 | Review | Review |
+| Track 05 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_05.mp3` | 111.9 (111.9–119.4) | — | 4 | Review | Review |
+| Track 06 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_06.mp3` | 93.9 (93.9–100.2) | — | 4 | Review | Review |
+| Track 06 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_06.mp3` | 93.9 (93.9–99.8) | — | 4 | Review | Review |
+| Track 07 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_07.mp3` | 110.9 (110.3–135.6) | — | 2 | Review | Review |
+| Track 07 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_07.mp3` | 110.9 (109.8–149.5) | — | 3 | Review | Review |
+| Track 08 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_08.mp3` | 100.0 (100.0–100.0) | — | 4 | Stable | Stable |
+| Track 08 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_08.mp3` | 100.0 (100.0–100.0) | — | 4 | Stable | Stable |
+| Track 09 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_09.mp3` | 105.0 (104.8–105.0) | — | 4 | Stable | Stable |
+| Track 09 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_09.mp3` | 105.0 (104.8–105.0) | — | 4 | Stable | Stable |
+| Track 10 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_10.mp3` | 105.0 (104.8–105.0) | — | 4 | Stable | Stable |
+| Track 10 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_10.mp3` | 105.0 (104.8–105.0) | — | 4 | Stable | Stable |
+| Track 11 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_11.mp3` | 125.0 (124.7–125.3) | — | 3 | Stable | Review |
+| Track 11 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_11.mp3` | 125.0 (124.7–125.3) | — | 3 | Stable | Review |
+| Track 12 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_12.mp3` | 200.0 (199.2–200.8) | — | 3 | Review | Review |
+| Track 12 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_12.mp3` | 200.0 (199.2–260.9) | — | 3 | Review | Review |
+| Track 13 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_13.mp3` | 125.0 (125.0–125.0) | — | 4 | Stable | Stable |
+| Track 13 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_13.mp3` | 125.0 (124.7–125.0) | — | 4 | Stable | Stable |
+| Track 14 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_14.mp3` | 105.0 (104.8–105.3) | — | 4 | Stable | Stable |
+| Track 14 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_14.mp3` | 105.0 (104.8–105.0) | — | 4 | Stable | Stable |
+| Track 15 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_15.mp3` | 115.1 (114.8–115.4) | — | 4 | Stable | Stable |
+| Track 15 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_15.mp3` | 115.1 (114.8–115.1) | — | 4 | Stable | Stable |
+| Track 16 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_16.mp3` | 121.8 (121.8–122.1) | — | 4 | Stable | Stable |
+| Track 16 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_16.mp3` | 122.1 (121.8–122.1) | — | 4 | Stable | Stable |
+| Track 17 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_17.mp3` | 120.0 (119.7–120.3) | — | 4 | Stable | Stable |
+| Track 17 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_17.mp3` | 120.0 (119.8–120.0) | — | 4 | Stable | Stable |
+| Track 18 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_18.mp3` | 120.0 (120.0–120.5) | — | 4 | Stable | Stable |
+| Track 18 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_18.mp3` | 120.0 (119.7–120.0) | — | 4 | Stable | Stable |
+| Track 19 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_19.mp3` | 115.1 (114.8–115.4) | — | 4 | Stable | Stable |
+| Track 19 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_19.mp3` | 115.1 (114.8–115.1) | — | 4 | Review | Review |
+| Track 20 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_20.mp3` | 95.0 (94.9–95.2) | — | 4 | Stable | Stable |
+| Track 20 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_20.mp3` | 95.0 (94.9–95.0) | — | 4 | Stable | Stable |
+| Track 21 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_21.mp3` | 120.0 (119.7–120.0) | — | 4 | Stable | Stable |
+| Track 21 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_21.mp3` | 120.0 (119.7–120.0) | — | 4 | Stable | Stable |
+| Track 22 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_22.mp3` | 99.6 (99.3–99.9) | — | 2 | Stable | Review |
+| Track 22 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_22.mp3` | 99.6 (99.4–99.8) | — | 2 | Stable | Review |
+| Track 23 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_23.mp3` | 99.6 (99.4–100.0) | — | 2 | Stable | Review |
+| Track 23 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_23.mp3` | 99.6 (99.4–99.8) | — | 4 | Stable | Review |
 | Circus 1 / dos-opl3 | `Lemmings_3D_(PC)/05 Circus 1.m4a` | 99.8 (99.8–100.0) | — | 4 | Stable | Stable |
 | Circus 2 / dos-opl3 | `Lemmings_3D_(PC)/24 Circus 2.m4a` | 109.8 (109.6–109.8) | — | 4 | Stable | Stable |
 | Circus 3 / dos-opl3 | `Lemmings_3D_(PC)/32 Circus 3.m4a` | 104.8 (104.8–105.0) | — | 4 | Stable | Stable |
@@ -612,6 +822,8 @@ The timing JSON records decoder and dependency versions. Audio, model, decoder, 
 | Medieval 2 / dos-opl3 | `Lemmings_3D_(PC)/23 Medieval 2.m4a` | 96.0 (95.8–127.7) | — | 3 | Review | Review |
 | Medieval 3 / dos-opl3 | `Lemmings_3D_(PC)/33 Medieval 3.m4a` | 111.9 (111.6–124.0) | — | 4 | Review | Review |
 | Opening Title / dos-opl3 | `Lemmings_3D_(PC)/01 Opening Title.m4a` | 99.8 (99.8–100.0) | — | 4 | Stable | Stable |
+| Track 24 / playstation | `3D_Lemmings_(PlayStation)/SCUS-94601_24.mp3` | 99.6 (99.4–99.8) | — | 2 | Stable | Review |
+| Track 24 / saturn | `3D_Lemmings_(Sega_Saturn)/T-15013G_24.mp3` | — | — | — | Review | Review |
 | Success / dos-opl3 | `Lemmings_3D_(PC)/37 Success.m4a` | 100.0 (96.8–101.4) | — | 2 | Review | Review |
 | Sweet Land 1 / dos-opl3 | `Lemmings_3D_(PC)/13 Sweet Land 1.m4a` | 243.7 (215.2–243.7) | — | 4 | Review | Review |
 | Sweet Land 2 / dos-opl3 | `Lemmings_3D_(PC)/22 Sweet Land 2.m4a` | 121.8 (121.5–122.1) | — | 4 | Review | Review |

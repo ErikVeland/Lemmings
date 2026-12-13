@@ -1,6 +1,5 @@
 import CoreGraphics
 import Foundation
-import LemmingsAppCore
 import NxlvKit
 
 /// Distinct gameplay faces, based on the Macintosh panel rather than the quiet menu texture.
@@ -24,155 +23,95 @@ public enum GamePlayButtonArt {
             case .hints: 135
             }
         }
-        var panelCell: Int? {
-            switch self {
-            case .rateDown: 0
-            case .rateUp: 1
-            case .skill(let index): (0..<8).contains(index) ? index + 2 : nil
-            case .pause: 10
-            case .endRun: 11
-            default: nil
-            }
-        }
     }
 
-    private struct Frame: Decodable {
-        let width: Int, height: Int
-        let file: String
-    }
-    private struct Manifest: Decodable {
-        let names: [String: String]
-        let banks: [String: [Frame?]]
-    }
-    private struct Pixels: Sendable {
-        let width: Int, height: Int
-        let rgba: [UInt8]
-    }
-    private struct Sources: Sendable {
-        let panel: Pixels?
-        let patches: [[UInt8]]
-    }
     private struct Raster: @unchecked Sendable { let image: CGImage }
     private static let cache = GameAssetCache<Raster>(capacity: 96)
-    private static let patchSize = 20, strideSize = 16
-    // These are the six rock colours in the original Macintosh panel, darkest first.
-    private static let palette: [UInt32] = [0x220000, 0x442222, 0x662222, 0x884444, 0xaa4444, 0xcc6666]
+    // These are the original Macintosh panel rock colours, darkest first.
+    private static let palette: [UInt32] = [0x442222, 0x662222, 0x884444, 0xaa4444, 0xcc6666]
+    static let seam = CGColor(srgbRed: 0.40, green: 0, blue: 0.067, alpha: 1)
+    static let bevelLight = CGColor(srgbRed: 0.80, green: 0.40, blue: 0.40, alpha: 1)
+    private static let bevelShade = CGColor(srgbRed: 0.40, green: 0.133, blue: 0.133, alpha: 1)
+    private static let facetSpacing = 11
 
-    private struct SourceValue: Sendable { let sources: Sources? }
-    private static let sourceGenerations = GameAssetCache<SourceValue>(capacity: 2)
-    private static var sources: Sources? {
-        let key = GameResources.revision
-        if let cached = sourceGenerations.value(for: key) { return cached.sources }
-        let source = loadSources() ?? generatedSources()
-        sourceGenerations.insert(SourceValue(sources: source), for: key)
-        return source
-    }
-    /// Supply deterministic stone when no imported artwork is installed.
-    private static func generatedSources() -> Sources {
-        var patches: [[UInt8]] = []
-        patches.reserveCapacity(24)
-        let pixelCount: Int = patchSize * patchSize
-        for seed in 0..<24 {
-            var patch: [UInt8] = []
-            patch.reserveCapacity(pixelCount)
-            for offset in 0..<pixelCount {
-                let x: Int = offset % patchSize
-                let y: Int = offset / patchSize
-                let broadInput: Int = seed * 97 + (x / 5) * 13 + (y / 4) * 71
-                let broad: UInt64 = mix(UInt64(broadInput))
-                let grainInput: Int = seed * 401 + offset
-                let grain: UInt64 = mix(UInt64(grainInput))
-                let tone: Int = 1 + Int(broad % 3) + Int(grain % 3)
-                patch.append(UInt8(min(5, tone)))
-            }
-            patches.append(patch)
-        }
-        return Sources(panel: nil, patches: patches)
+    private struct Facet {
+        let x: Int, y: Int, tone: Int, angle: Int
     }
 
-    private static func loadSources() -> Sources? {
-        guard let root = GameResources.directory("MacArtwork/lemmings"),
-              let data = try? Data(contentsOf: root.appendingPathComponent("manifest.json")),
-              let manifest = try? JSONDecoder().decode(Manifest.self, from: data),
-              let panelBank = manifest.names.first(where: { $0.value == "Charset2" })?.key,
-              let terrainBank = manifest.names.first(where: { $0.value == "Grounds2" })?.key else { return nil }
-        func load(_ bank: String, _ index: Int) -> Pixels? {
-            guard let frames = manifest.banks[bank], frames.indices.contains(index), let frame = frames[index],
-                  frame.width > 0, frame.height > 0, frame.width <= 4096, frame.height <= 4096,
-                  !frame.file.contains("/"), !frame.file.contains(".."),
-                  let data = try? Data(contentsOf: root.appendingPathComponent(frame.file)),
-                  data.count == frame.width * frame.height * 4 else { return nil }
-            return Pixels(width: frame.width, height: frame.height, rgba: Array(data))
-        }
-        guard let panel = load(panelBank, 107), panel.width == 640, panel.height == 48 else { return nil }
-        var patches: [[UInt8]] = []
-        // Only opaque rock interiors qualify. Lava, shaped outlines and empty pixels are excluded.
-        let tones: [UInt32: UInt8] = [0x442222: 2, 0x554444: 3, 0x665555: 4, 0x887777: 5]
-        for index in [16, 17, 18] {
-            guard let terrain = load(terrainBank, index) else { continue }
-            var ranks = [UInt8](repeating: 255, count: terrain.width * terrain.height)
-            for p in ranks.indices where terrain.rgba[p * 4 + 3] == 255 {
-                ranks[p] = tones[rgb(terrain.rgba, p * 4)] ?? 255
-            }
-            for y in stride(from: 0, through: terrain.height - patchSize, by: 4) {
-                for x in stride(from: 0, through: terrain.width - patchSize, by: 4) {
-                    var patch: [UInt8] = []
-                    for row in 0..<patchSize {
-                        patch += ranks[((y + row) * terrain.width + x)..<((y + row) * terrain.width + x + patchSize)]
-                    }
-                    if !patch.contains(255) { patches.append(patch) }
+    private static func sample(_ x: Int, _ y: Int, seed: UInt64) -> Int {
+        Int(mix(seed ^ (UInt64(x) &* 0xbf58476d1ce4e5b9) ^ (UInt64(y) &* 0x94d049bb133111eb)) >> 56)
+    }
+
+    private static func facetShade(x: Int, y: Int, facets: [Facet], columns: Int) -> Int {
+        let start = y / facetSpacing * columns + x / facetSpacing
+        var nearest = start, next = start
+        var distance = Int.max, nextDistance = Int.max
+        for row in 0..<3 {
+            for column in 0..<3 {
+                let index = start + row * columns + column
+                let facet = facets[index]
+                let dx = x - facet.x, dy = y - facet.y
+                let candidate = dx * dx + dy * dy
+                if candidate < distance {
+                    next = nearest
+                    nextDistance = distance
+                    nearest = index
+                    distance = candidate
+                } else if candidate < nextDistance {
+                    next = index
+                    nextDistance = candidate
                 }
             }
         }
-        return patches.isEmpty ? nil : Sources(panel: panel, patches: patches)
+        let facet = facets[nearest], neighbour = facets[next]
+        let dx = x - facet.x, dy = y - facet.y
+        let plane = facet.angle < 2 ? dx - dy : 2 * dx + dy
+        let shade = 4 * (facet.tone - 128) + (plane > 0 ? 180 : -180)
+        // Darken one side of occasional joins to leave broken fissures.
+        if facet.tone < neighbour.tone, (facet.angle ^ neighbour.angle) == 1,
+           nextDistance - distance <= 14 {
+            return shade - 360
+        }
+        return shade
     }
 
-    /// A persistent face at native grain density. Larger faces extend the synthesis, never tile it.
+    private static func rockColour(x: Int, y: Int, seed: UInt64, shade: Int) -> UInt32 {
+        func grain(_ x: Int, _ y: Int) -> Int { sample(x, y, seed: seed) }
+        // Fine down-right runs cross the surfaces of the facets.
+        let detail = 6 * grain(x, y) + 3 * grain(x + 1, y) + 2 * grain(x + 1, y + 1)
+            + grain(x + 2, y + 2) + 2 * grain(x + 3, y + 3) + grain(x + 4, y + 4)
+        let tone = 1672 + (detail - 1912) * 2 / 3 + shade
+        switch tone {
+        case ..<971: return palette[0]
+        case ..<1265: return palette[1]
+        case ..<1756: return palette[2]
+        case ..<2299: return palette[3]
+        default: return palette[4]
+        }
+    }
+
+    /// Grain stays at its original scale when the control grows.
     public static func image(for face: Face, width: Int, height: Int) -> CGImage? {
-        guard width > 0, height > 0, width <= 2048, height <= 2048, let sources else { return nil }
-        let key = "\(GameResources.revision):\(face.seed):\(width):\(height)"
+        guard width > 0, height > 0, width <= 2048, height <= 2048 else { return nil }
+        let key = "\(face.seed):\(width):\(height)"
         if let hit = cache.value(for: key) { return hit.image }
-        // Padding makes synthesis independent of the visible crop when a button is resized.
-        let columns = (width + strideSize - 1) / strideSize + 1
-        let rows = (height + strideSize - 1) / strideSize + 1
-        let workWidth = columns * strideSize + patchSize - strideSize
-        let workHeight = rows * strideSize + patchSize - strideSize
-        var field = [UInt8](repeating: 255, count: workWidth * workHeight)
-        var choices = [Int](repeating: -1, count: columns * rows)
-        for row in 0..<rows {
-            for column in 0..<columns {
-                let x = column * strideSize, y = row * strideSize
-                let seed = mix(face.seed &* 0x9e3779b97f4a7c15 ^ UInt64(column) &* 0xbf58476d1ce4e5b9
-                    ^ UInt64(row) &* 0x94d049bb133111eb)
-                var best = Int(seed % UInt64(sources.patches.count)), bestCost = Int.max
-                for trial in 0..<12 {
-                    let candidate = Int(mix(seed &+ UInt64(trial)) % UInt64(sources.patches.count))
-                    if column > 0 && choices[row * columns + column - 1] == candidate { continue }
-                    if row > 0 && choices[(row - 1) * columns + column] == candidate { continue }
-                    let patch = sources.patches[candidate]
-                    var cost = 0
-                    for py in 0..<patchSize {
-                        // Top matching uses this patch's owned columns, not the next patch's
-                        // overlap. Otherwise a wider row can change already visible pixels.
-                        for px in 0..<patchSize where (py < 4 && px < strideSize) || px < 4 {
-                            let old = field[(y + py) * workWidth + x + px]
-                            if old != 255 { cost += abs(Int(old) - Int(patch[py * patchSize + px])) }
-                        }
-                    }
-                    if cost < bestCost { best = candidate; bestCost = cost }
-                }
-                choices[row * columns + column] = best
-                let patch = sources.patches[best]
-                for py in 0..<patchSize {
-                    for px in 0..<patchSize { field[(y + py) * workWidth + x + px] = patch[py * patchSize + px] }
-                }
+        let seed = mix(face.seed &* 0x9e3779b97f4a7c15)
+        let columns = (width - 1) / facetSpacing + 3
+        let rows = (height - 1) / facetSpacing + 3
+        let facets = (0..<rows).flatMap { row in
+            (0..<columns).map { column in
+                let bits = mix(seed ^ 0x243f6a8885a308d3 ^ (UInt64(column) &* 0xbf58476d1ce4e5b9)
+                    ^ (UInt64(row) &* 0x94d049bb133111eb))
+                return Facet(x: (column - 1) * facetSpacing + 1 + Int(bits & 255) % (facetSpacing - 2),
+                    y: (row - 1) * facetSpacing + 1 + Int((bits >> 8) & 255) % (facetSpacing - 2),
+                    tone: Int((bits >> 16) & 255), angle: Int((bits >> 24) & 3))
             }
         }
         var rgba = [UInt8](repeating: 255, count: width * height * 4)
         for y in 0..<height {
             for x in 0..<width {
-                let colour = sources.panel.flatMap { originalRock(in: $0, face: face, x: x, y: y) }
-                    ?? palette[Int(field[y * workWidth + x])]
+                let shade = facetShade(x: x, y: y, facets: facets, columns: columns)
+                let colour = rockColour(x: x, y: y, seed: seed, shade: shade)
                 let p = (y * width + x) * 4
                 rgba[p] = UInt8((colour >> 16) & 255)
                 rgba[p + 1] = UInt8((colour >> 8) & 255)
@@ -191,13 +130,49 @@ public enum GamePlayButtonArt {
     /// Paint inside the existing socket before its selection marker and glyphs.
     public static func draw(in context: CGContext, frame: CGRect, selected: Bool,
                             pixel: CGFloat, face: Face, shape: GameControlShape = .square) {
-        GameStoneArt.drawSocket(in: context, frame: frame, selected: selected, pixel: pixel, shape: shape)
         context.saveGState()
         defer { context.restoreGState() }
-        context.addPath(shape.path(in: frame, inset: 4 * pixel))
-        context.clip()
+        context.saveGState()
+        drawBevel(in: context, pixel: pixel, selected: selected) { shape.path(in: frame, inset: $0) }
         drawFace(in: context, frame: frame, selected: selected, pixel: pixel, face: face)
-        GameStoneArt.drawAccent(in: context, frame: frame, selected: selected, pixel: pixel)
+        context.restoreGState()
+        if selected {
+            context.addPath(shape.path(in: frame, inset: pixel))
+            context.clip()
+            GameControlGroupArt.drawSelectionGlow(along: shape.path(in: frame, inset: 2.5 * pixel), pixel: pixel, context: context)
+        }
+    }
+
+    /// Light falls across inset copies of the same control contour.
+    static func drawBevel(in context: CGContext, pixel: CGFloat, selected: Bool, path: (CGFloat) -> CGPath) {
+        context.setShouldAntialias(false)
+        context.beginPath()
+        context.setFillColor(seam)
+        context.addPath(path(0))
+        context.fillPath()
+
+        let rim = path(pixel)
+        context.setFillColor(bevelLight)
+        context.addPath(rim)
+        context.fillPath()
+        context.saveGState()
+        context.addPath(rim)
+        context.clip()
+        let direction = selected ? -2 * pixel : 2 * pixel
+        var offset = CGAffineTransform(translationX: -direction, y: direction)
+        if let shiftedRim = rim.copy(using: &offset) {
+            context.setFillColor(bevelShade)
+            context.addPath(shiftedRim)
+            context.fillPath()
+        }
+        context.restoreGState()
+
+        let well = path(4 * pixel)
+        context.setFillColor(CGColor(srgbRed: 0.53, green: 0.267, blue: 0.267, alpha: 1))
+        context.addPath(well)
+        context.fillPath()
+        context.addPath(well)
+        context.clip()
     }
 
     /// Paint inside the existing socket before its selection marker and glyphs.
@@ -214,27 +189,12 @@ public enum GamePlayButtonArt {
         context.interpolationQuality = .none
         GameStoneArt.drawImage(image, in: CGRect(x: well.minX, y: well.minY,
             width: CGFloat(image.width), height: CGFloat(image.height)), context: context)
-        // Keep the original warm rock legible behind bitmap counts and sprites.
-        context.setFillColor(CGColor(gray: 0, alpha: 0.18)); context.fill(well)
         if selected {
             context.setFillColor(CGColor(srgbRed: 0.18, green: 0.32, blue: 0.06, alpha: 0.22))
             context.fill(well)
         }
     }
 
-    private static func originalRock(in panel: Pixels, face: Face, x: Int, y: Int) -> UInt32? {
-        guard let cell = face.panelCell, x < 28, y < 44 else { return nil }
-        let sx = x + 2, sy = y + 2
-        // The counter socket and its edge are baked into the original image.
-        if cell < 10 && sx >= 3 && sx < 30 && sy < 21 { return nil }
-        let p = (sy * panel.width + 32 + cell * 32 + sx) * 4
-        let colour = rgb(panel.rgba, p)
-        return panel.rgba[p + 3] == 255 && palette.contains(colour) ? colour : nil
-    }
-
-    private static func rgb(_ bytes: [UInt8], _ offset: Int) -> UInt32 {
-        UInt32(bytes[offset]) << 16 | UInt32(bytes[offset + 1]) << 8 | UInt32(bytes[offset + 2])
-    }
     private static func mix(_ value: UInt64) -> UInt64 {
         var n = value
         n = (n ^ (n >> 30)) &* 0xbf58476d1ce4e5b9

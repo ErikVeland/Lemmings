@@ -22,6 +22,7 @@ import UIKit
 
     var playerName: String? { didSet { if oldValue != playerName { updateSubtitle() } } }
     var statusText = "" { didSet { if oldValue != statusText { updateSubtitle(); setNeedsLayout() } } }
+    var rescueObjective = "" { didSet { if oldValue != rescueObjective { updateSubtitle(); setNeedsLayout() } } }
     var isLoading = false {
         didSet {
             play.isEnabled = !isLoading
@@ -142,7 +143,7 @@ import UIKit
         let level = levels[flow.selectedIndex]
         let rank = levels.filter { $0.rank == level.rank }
         let subtitle = [level.selectionSubtitle(rankCount: rank.count, status: statusText),
-            AmigaVersusCampaign.controllerRequirement(rank: level.rank)].compactMap { $0 }.joined(separator: "\n")
+            AmigaVersusCampaign.controllerRequirement(rank: level.rank) ?? rescueObjective].filter { !$0.isEmpty }.joined(separator: "\n")
         subtitleLabel.text = MobileTurnArt.subtitle(subtitle, playerName: playerName, role: .next)
     }
 
@@ -165,10 +166,19 @@ import UIKit
         back.isHidden = !showsBack
         for button in [rankPrevious, rankNext] { button.isHidden = !(hasRanks && wideRoom) }
         let fullDisplay = MobileSystemRegions.usesFullDisplay(in: self)
+        #if os(tvOS)
+        let television = true
+        titleLabel.wraps = false
+        titleLabel.numberOfLines = 2
+        subtitleLabel.wraps = false
+        subtitleLabel.numberOfLines = 2
+        #else
+        let television = false
+        #endif
         let layout = LevelBrowserGeometry(safe: fullDisplay ? bounds : MobileSystemRegions.menuFrame(in: self), actionCount: buttons.count, titleText: titleLabel.text, subtitleText: subtitleLabel.text,
             actionTitles: buttons.map { $0.icon == .favourite ? "" : $0.title },
             includesBack: showsBack, rankActions: hasRanks && wideRoom ? (showsBack ? 1..<3 : 0..<2) : nil,
-            occlusions: MobileSystemRegions.usesFullDisplay(in: self) ? MobileSystemRegions.read(in: self) : [])
+            occlusions: fullDisplay ? MobileSystemRegions.read(in: self) : [], television: television)
         backdrop.frame = bounds
         backdrop.board = layout.board
         titleLabel.frame = layout.title

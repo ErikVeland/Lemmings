@@ -151,9 +151,6 @@ public enum NeoLemmixPackLibrary {
             }
             let stableID = level.id.map { String(format: "x%016llX", $0) }
                 ?? "path:" + relativePath.lowercased()
-            guard levelIDs.insert(stableID).inserted else {
-                throw NeoLemmixPackError.duplicateLevelID(stableID)
-            }
             let sourceRevision = digest(data)
             revisionData.append(Data(relativePath.utf8))
             revisionData.append(0)
@@ -166,6 +163,23 @@ public enum NeoLemmixPackLibrary {
                 levelID: stableID,
                 sourceRevision: sourceRevision
             ))
+        }
+
+        // NeoLemmix plays levels that share an ID, so give each copy its path identity.
+        let idCounts = Dictionary(levels.map { ($0.levelID, 1) }, uniquingKeysWith: +)
+        levels = levels.map { level in
+            guard idCounts[level.levelID, default: 0] > 1, level.levelID.hasPrefix("x") else { return level }
+            return NeoLemmixPackLevel(
+                url: level.url,
+                relativePath: level.relativePath,
+                groups: level.groups,
+                title: level.title,
+                levelID: "path:" + level.relativePath.lowercased(),
+                sourceRevision: level.sourceRevision
+            )
+        }
+        for level in levels where !levelIDs.insert(level.levelID).inserted {
+            throw NeoLemmixPackError.duplicateLevelID(level.levelID)
         }
 
         let identitySource = [title, author ?? ""].joined(separator: "\n").lowercased()

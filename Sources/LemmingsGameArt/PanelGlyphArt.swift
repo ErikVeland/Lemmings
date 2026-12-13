@@ -137,11 +137,17 @@ public enum PanelGlyphArt: String, Sendable {
       ]
     case .hints:
       return [
-        ".....#####.....", "...##.....##...", "..##.......##..",
-        ".##.........##.", ".##.........##.", ".##.........##.",
-        "..##.......##..", "...##.....##...", "....##...##....",
-        ".....#####.....", ".....#####.....", ".....#####.....",
-        "......###......", "......###......", "...............",
+        "..####..",
+        ".######.",
+        "##....##",
+        "......##",
+        ".....##.",
+        "....##..",
+        "...##...",
+        "...##...",
+        "........",
+        "...##...",
+        "...##...",
       ]
     case .superzoom:
       return [
@@ -376,7 +382,7 @@ public enum PanelGlyphArt: String, Sendable {
   }
 
   /// Custom sockets supply their own rock. Keep only the original control silhouette above it.
-  func cgImage(scale: Int, transparentRock: Bool) -> CGImage? {
+  public func cgImage(scale: Int, transparentRock: Bool) -> CGImage? {
     if let replacement = resourceTileImage(scale: scale) { return replacement }
     let steps = max(1, scale)
     let rows = self.rows

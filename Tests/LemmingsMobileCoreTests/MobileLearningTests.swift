@@ -5,6 +5,67 @@ import Testing
 @testable import LemmingsMobileCore
 
 struct MobileLearningTests {
+    @Test func journeyBreakReopensNeoLemmixBySourceAndSkipsKnownPuzzles() throws {
+        func entry(_ id: String, pack: String, engine: LevelSourceEngine = .classic) throws -> LevelPlaylistEntry {
+            try .init(identity: .init(engine: engine, packID: pack, levelID: id), catalogueRevision: "v1",
+                sourceRevision: "source-v1", packNameSnapshot: pack, levelNameSnapshot: id, levelNumberSnapshot: 1)
+        }
+        let journey = try entry("Journey", pack: "official")
+        let first = try entry("First", pack: "fan:lldb-9")
+        let skipped = try entry("Skipped", pack: "fan:lldb-10")
+        let neo = try entry("Puzzles/Fresh", pack: "community", engine: .neolemmix)
+        var state = MobileLearningState()
+        try state.start([journey], name: "Journey", poolID: LearningJourney.version)
+        let saved = state.run
+        try state.startEasyPuzzles([first], journeyBreak: true)
+        state.run = try LevelSequenceRun(source: .easyPuzzles,
+            pool: .init(id: LevelSequenceRun.journeyBreakPoolID, summary: "Easy puzzles"),
+            entries: [first, skipped, neo])
+        let advanced = state.advance(excluding: [skipped.identity])
+        #expect(advanced)
+        var reopened = try JSONDecoder().decode(MobileLearningState.self, from: JSONEncoder().encode(state))
+        let run = try #require(reopened.run)
+        #expect(run.currentEntry == neo)
+        let resumedShortGame = reopened.resumeEasyPuzzles()
+        #expect(!resumedShortGame)
+        let library = MobileJourneyLibrary(entries: run.entries, name: "Break", catalogue: .init(portsRoot: ports),
+            openNeoLemmix: { JourneyNeoFixtureLibrary() })
+        #expect(try library.checkpointLevelIdentifier(at: run.currentIndex) == "neolemmix/community/Puzzles/Fresh")
+        reopened.endEasyPuzzles()
+        #expect(reopened.run == saved)
+    }
+
+    @Test func journeyBreakKeepsItsOriginAcrossSelectionAndSync() throws {
+        let hard = try LevelPlaylistEntry(identity: .init(engine: .classic, packID: "official", levelID: "hard"),
+            catalogueRevision: "v1", sourceRevision: "v1", packNameSnapshot: "Classic",
+            levelNameSnapshot: "Hard", levelNumberSnapshot: 1)
+        let easy = try LevelPlaylistEntry(identity: .init(engine: .classic, packID: "fan:lldb-9", levelID: "easy"),
+            catalogueRevision: "v1", sourceRevision: "v1", packNameSnapshot: "Fan",
+            levelNameSnapshot: "Easy", levelNumberSnapshot: 1)
+        var state = MobileLearningState()
+        try state.start([easy, hard], name: "Journey", poolID: LearningJourney.version)
+        try state.select(1)
+        let origin = try #require(state.run)
+        try state.startEasyPuzzles([easy], journeyBreak: true)
+        try state.select(0)
+        state.record(won: true)
+        var reopened = try JSONDecoder().decode(MobileLearningState.self, from: JSONEncoder().encode(state))
+        #expect(reopened.run?.journeyBreakOriginID == origin.id)
+        let replacement = try LevelSequenceRun(source: origin.source, pool: origin.pool, entries: [hard])
+        let importedAt = try #require(reopened.journeySession?.updatedAt).addingTimeInterval(1)
+        reopened.importJourneySession(.init(run: replacement, updatedAt: importedAt))
+        #expect(reopened.journeySession?.run == replacement)
+        var completedElsewhere = reopened
+        completedElsewhere.importJourneySession(.init(run: nil, updatedAt: importedAt.addingTimeInterval(1)))
+        completedElsewhere.endEasyPuzzles()
+        #expect(completedElsewhere.run == nil)
+        reopened.endEasyPuzzles()
+        #expect(reopened.run == origin)
+        #expect(reopened.savedRuns.contains(replacement))
+        #expect(reopened.run?.currentIndex == 1)
+        #expect(reopened.progress.completed == [easy.identity])
+    }
+
     @Test func easyPuzzleWinCountsWithoutReplacingTheSavedJourney() throws {
         func entry(_ name: String) throws -> LevelPlaylistEntry {
             try .init(identity: .init(engine: .classic, packID: "fixture", levelID: name),
@@ -393,4 +454,12 @@ struct MobileLearningTests {
         #expect(actual == ClassicSourceRevision.directory(temporary.resources))
     }
     #endif
+}
+
+private final class JourneyNeoFixtureLibrary: MobileGameLibrary {
+    let displayName = "NeoLemmix"
+    let levels = [MobileLevelSummary(index: 0, rank: "Puzzles", number: 1, title: "Fresh")]
+    func levelKey(at index: Int) -> String { "neolemmix/community/Puzzles/Fresh/source-v1" }
+    func checkpointLevelIdentifier(at index: Int) throws -> String? { "neolemmix/community/Puzzles/Fresh" }
+    func loadLevel(at index: Int) throws -> MobileLevelContent { throw MobileSessionError.changedLevel }
 }

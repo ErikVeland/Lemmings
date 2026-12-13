@@ -2,29 +2,17 @@
 set -euo pipefail
 project_dir="${0:A:h:h}"
 build_dir="$project_dir/.build/adaptive-dj-playback-tests"
-mkdir -p "$build_dir/modules"
+mkdir -p "$build_dir/ModuleCache"
+cd "$project_dir"
+swift build --target LemmingsAppCore --disable-sandbox --disable-automatic-resolution
+products="$(swift build --show-bin-path --disable-sandbox --disable-automatic-resolution)"
 
-swiftc -swift-version 6 -warnings-as-errors -target "$(uname -m)-apple-macos12.3" -parse-as-library \
-  -emit-module -emit-library -module-name NxlvKit \
-  -emit-module-path "$build_dir/modules/NxlvKit.swiftmodule" \
-  -Xlinker -install_name -Xlinker @rpath/libNxlvKit.dylib \
-  -o "$build_dir/libNxlvKit.dylib" "$project_dir"/Sources/NxlvKit/*.swift
-
-# Keep signal checks beside the private audio graph, without exposing test APIs.
-cat "$project_dir/Sources/LemmingsLocal/GameResources.swift" \
-  "$project_dir/Sources/LemmingsLocal/AdaptiveDJPlayer.swift" \
-  "$project_dir/Sources/LemmingsLocal/MusicLibrary.swift" \
-  "$project_dir/Sources/LemmingsLocal/MusicFileDeck.swift" \
-  "$project_dir/Sources/LemmingsLocal/MusicPlayer.swift" \
-  "$project_dir/Sources/LemmingsLocal/SoundtrackPlayer.swift" \
-  "$project_dir/Sources/LemmingsLocal/VinylRamp.swift" \
-  "$project_dir/Tests/AdaptiveDJPlaybackTests/main.swift" > "$build_dir/main.swift"
-# The shared audio files join this single module here.
-sed -i '' '/^import LemmingsAudio$/d' ""$build_dir/main.swift""
+# Keep the checks in the same file as the private audio graph.
+cat Sources/LemmingsAudio/*.swift Tests/AdaptiveDJPlaybackTests/main.swift > "$build_dir/main.swift"
 swiftc -swift-version 6 -warnings-as-errors -target "$(uname -m)-apple-macos12.3" \
-  -I "$build_dir/modules" -L "$build_dir" -lNxlvKit \
+  -module-cache-path "$build_dir/ModuleCache" -I "$products" -I "$products/Modules" \
+  "$products/NxlvKit.o" "$products/LemmingsAppCore.o" \
   -framework AppKit -framework AVFoundation \
-  -Xlinker -rpath -Xlinker "$build_dir" \
   -o "$build_dir/AdaptiveDJPlaybackTests" \
   "$build_dir/main.swift"
 LEMMINGS_TEST_AUDIO=muted python3 "$project_dir/Tools/UITestRunner/run.py" \

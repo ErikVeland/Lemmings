@@ -1,18 +1,14 @@
 #if os(iOS) || os(tvOS)
 import Foundation
 import LemmingsAppCore
-import LemmingsMobileCore
+import LemmingsAudio
 import NxlvKit
 
 /// The optional soundtrack libraries: what exists, what is installed, and what is downloading.
 @MainActor final class MobileMusicLibraries {
     static let shared = MobileMusicLibraries()
 
-    /// Same place the Mac keeps them, so one set of paths describes both apps.
-    static var directory: URL {
-        FileManager.default.urls(for: MobileStorage.localDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Ultimate Lemmings/MusicLibraries", isDirectory: true)
-    }
+    static var directory: URL { MusicLibrary.directory }
 
     private(set) var progress: [String: Double] = [:]
     private(set) var failure: String?
@@ -20,6 +16,7 @@ import NxlvKit
     private let installer = MusicLibraryInstaller()
     private var tasks: [String: Task<Void, Never>] = [:]
     private var allRequestedPacks: Set<String>?
+    private var downloadAllPacks: [String: Int64] = [:]
 
     var catalogue: MusicLibraryCatalogue? {
         guard let url = GameResources.resourceURL?.appendingPathComponent("Music/libraries.json"),
@@ -28,6 +25,15 @@ import NxlvKit
     }
 
     var isDownloading: Bool { !tasks.isEmpty }
+
+    var downloadAllProgress: Double? {
+        let total = downloadAllPacks.values.reduce(0, +)
+        guard total > 0 else { return nil }
+        let received = downloadAllPacks.reduce(0.0) { sum, pack in
+            sum + Double(pack.value) * (progress[pack.key] ?? 1)
+        }
+        return received / Double(total)
+    }
 
     func isInstalled(_ pack: MusicLibraryCatalogue.Pack) -> Bool {
         MusicLibraryStore.isInstalled(pack, in: Self.directory)
@@ -40,11 +46,20 @@ import NxlvKit
         }
     }
 
-    private var downloadable: [MusicLibraryCatalogue.Pack] {
+    var downloadable: [MusicLibraryCatalogue.Pack] {
         (catalogue?.packs ?? []).filter { !isBundled($0) && !isInstalled($0) }
     }
 
-    func download(_ pack: MusicLibraryCatalogue.Pack) {
+    func downloadAll() {
+        guard downloadAllPacks.isEmpty else { return }
+        let packs = downloadable
+        guard !packs.isEmpty else { return }
+        for pack in packs { download(pack, individually: false) }
+        downloadAllPacks = Dictionary(uniqueKeysWithValues: packs.filter { tasks[$0.id] != nil }.map { ($0.id, $0.bytes) })
+        onChange?()
+    }
+
+    func download(_ pack: MusicLibraryCatalogue.Pack, individually: Bool = true) {
         guard tasks[pack.id] == nil, !isBundled(pack), !isInstalled(pack) else { return }
         let missing = Set(downloadable.map(\.id))
         let queued = Set(tasks.filter { !$0.value.isCancelled }.map(\.key)).union([pack.id])
@@ -60,6 +75,7 @@ import NxlvKit
                 try await self.installer.download(pack, to: Self.directory) { [weak self] value in
                     Task { @MainActor in self?.report(value, for: pack.id) }
                 }
+                MusicLibrary.didInstall(pack, highlight: individually && !Task.isCancelled)
                 try Task.checkCancellation()
                 if self.allRequestedPacks?.remove(pack.id) != nil,
                    self.allRequestedPacks?.isEmpty == true {
@@ -68,18 +84,19 @@ import NxlvKit
                     }
                     self.allRequestedPacks = nil
                 }
-            } catch is CancellationError {
-                self.allRequestedPacks = nil
             } catch {
                 self.allRequestedPacks = nil
-                self.failure = (error as? LocalizedError)?.errorDescription ?? L10n.text("The download did not finish.")
+                if self.downloadAllPacks[pack.id] != nil { self.downloadAllPacks.removeAll() }
+                if !Task.isCancelled, !(error is CancellationError) {
+                    self.failure = (error as? LocalizedError)?.errorDescription ?? L10n.text("The download did not finish.")
+                }
             }
             self.progress[pack.id] = nil
             self.tasks[pack.id] = nil
-            MobileMusic.shared.invalidateSoundtrackNames()
+            if self.downloadAllPacks.keys.allSatisfy({ self.tasks[$0] == nil }) { self.downloadAllPacks.removeAll() }
             self.onChange?()
         }
-        onChange?()
+        if individually { onChange?() }
     }
 
     /// The network reports many times a second. The page changes only when the whole percent does,
@@ -98,7 +115,7 @@ import NxlvKit
     func remove(_ pack: MusicLibraryCatalogue.Pack) {
         allRequestedPacks = nil
         try? MusicLibraryStore.remove(pack, in: Self.directory)
-        MobileMusic.shared.invalidateSoundtrackNames()
+        NotificationCenter.default.post(name: MusicLibrary.changed, object: nil)
         onChange?()
     }
 

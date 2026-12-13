@@ -12,7 +12,11 @@ Audio settings offer Same track (the default) and All tracks on Mac, iOS and TV.
 Same track selects another available version of the current composition. All
 tracks picks a composition across installed games and seasonal libraries, then
 picks a version. It puts the eight most recent All tracks picks behind fresh
-choices. Neither mode changes the saved soundtrack, campaign position or turn
+choices. Both modes give more weight to community favourites from the
+[Lemmings Forums music thread](https://www.lemmingsforums.net/index.php?topic=7592.0).
+`SoundtrackFavourites.swift` holds the weights by composition and by version.
+A favourite comes up sooner. Every candidate stays in the mix, and a
+favourite does not move ahead of fresh choices. Neither mode changes the saved soundtrack, campaign position or turn
 owner. Menu/result cues, unverified identities, unavailable files and the current
 recording stay outside the candidate set. An unidentified or exclusive recording
 continues unchanged when it has no confirmed same-track alternate.
@@ -44,6 +48,15 @@ Other device preferences remain shared. This does not add cloud transfer of
 these personal preferences.
 
 ## Default DJ journey
+
+Each completed soundtrack download joins the DJ catalogue when the app verifies
+and installs it. The current track keeps playing. A single-library download
+queues one track for the next level with music on, even after a relaunch. The
+DJ prefers a version of the assigned tune, then another playable track from
+that library.
+
+The Now Playing notice uses the existing display setting. The app keeps the
+saved music source and uses the usual selection on following levels.
 
 - The opening score uses the original arrangements when available. Classic and Oh No! complete their regular theme rotation first. A special level that replaces an opening theme delays the wider rotation until the missing theme has its turn. Lemmings 2 opens each tribe with its own theme. Lemmings 3 plays each theme in that tribe's rotation once.
 - After the opening score, each new ordinary level takes one composition from the installed catalogue. The selection alternates among games while they have unplayed choices and leads with port-exclusive themes. A composition with many arrangements takes one slot. Each later pass can use another arrangement. Tribes start at different points in the wider rotation.
@@ -99,7 +112,15 @@ The generator checks conflicting roles and rebuilds only links to known assets. 
 
 Full-game packaging copies the catalogue after WAV-to-M4A encoding and rewrites those catalogue paths. Standalone Lemmings 2 and Lemmings 3 builds now copy their own catalogue entries and all available versions for that game. Browsing links and archive originals are not needed inside the app bundle.
 
-The shared DJ uses the [per-version timing audit](MusicTiming.md) for stable beat estimates and compatible whole-bar fades. Packaging includes the matching timing entries and playback-file hashes for each game. Uncertain estimates keep timed fades. Regenerate timing after changing audio assets.
+The shared DJ uses the per-version timing audit for stable beat estimates and
+whole-bar fades. Packaging includes timing entries and playback-file hashes for
+each game. Regenerate timing after changing audio assets. [Music timing](MusicTiming.md)
+
+When several versions qualify, the DJ prefers one with a matching passage. The
+incoming deck enters at the same phrase. Both decks move towards the incoming
+version's native tempo during the overlap. If the DJ cannot find a matching
+passage, the source version continues. The fallback between different songs
+uses their available beat grids or a timed fade. [Passage scan](../Tools/MusicTiming/README.md#match-passages-across-versions)
 
 Validation on 25 September 2026: catalogue and packaging checks passed for all 495 versions. Director checks and real audio playback checks passed, including both sequel journeys, retries and paused crossfades. The full desktop app passed Swift type-checking; existing unrelated deprecation/unused-result warnings remain. No release app was rebuilt or installed.
 

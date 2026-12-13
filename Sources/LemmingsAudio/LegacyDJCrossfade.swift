@@ -7,7 +7,7 @@ import Foundation
     public func cancel() { task?.cancel(); task = nil }
     public func start(volume: @escaping () -> Double, suspended: @escaping () -> Bool,
                       legacyGain: @escaping (Double) -> Void, incomingGain: @escaping (Double) -> Void,
-                      stopLegacy: @escaping () -> Void) {
+                      stopLegacy: @escaping () -> Void, tempoProgress: ((Double) -> Void)? = nil) {
         cancel()
         incomingGain(0)
         task = Task { @MainActor [weak self] in
@@ -17,9 +17,11 @@ import Foundation
                 do { try await Task.sleep(nanoseconds: 33_333_333) } catch { return }
                 guard self != nil, !Task.isCancelled else { return }
                 let now = ProcessInfo.processInfo.systemUptime
-                if !suspended() { elapsed += now - lastTime }
+                let isSuspended = suspended()
+                if !isSuspended { elapsed += now - lastTime }
                 lastTime = now
                 let progress = min(1, elapsed / 2.6)
+                if !isSuspended { tempoProgress?(progress) }
                 let gain = max(0, volume())
                 legacyGain(gain * cos(progress * .pi / 2))
                 incomingGain(gain * sin(progress * .pi / 2))

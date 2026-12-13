@@ -101,6 +101,7 @@ import NxlvKit
             let box = CGRect(x: CGFloat(index - start) * cell, y: y, width: cell - 8, height: 132)
             GamePlayButtonArt.draw(in: context, frame: box, selected: index == game.selectedControl,
                 pixel: 2, face: .skill(index))
+            GameStoneArt.drawTVDepth(in: context, frame: box, pixel: 2, raised: index == game.selectedControl)
             if index == game.selectedControl { SkillPointerBadge.innerGlow(in: box.insetBy(dx: 4, dy: 4), context: context) }
             if let icon = game.session.skillCursorFrame(control: index).flatMap(MobileBitmapRenderer.image) {
                 let iconScale = max(1, floor(min(44 / CGFloat(icon.width), 44 / CGFloat(icon.height))))
@@ -115,7 +116,7 @@ import NxlvKit
         let visible = game.viewport.visibleLevelRect
         GameMinimapArt.draw(in: context, bounds: CGRect(x: bounds.width - mapWidth, y: y + 24, width: mapWidth, height: 64),
             image: image, visible: CGRect(x: visible.x, y: visible.y, width: visible.width, height: visible.height),
-            levelSize: CGSize(width: game.session.levelSize.width, height: game.session.levelSize.height), overlay: true)
+            levelSize: CGSize(width: game.session.levelSize.width, height: game.session.levelSize.height), overlay: true, television: true)
         let time = snapshot.remainingSeconds.map { "\($0 / 60):\(String(format: "%02d", $0 % 60))" } ?? ""
         let status = "\(snapshot.saved)/\(snapshot.required)  \(time)  \(Int(game.speed))X"
         TVMenuArt.text(status, box: CGRect(x: bounds.width / 2 - 260, y: 2, width: 520, height: 34), typography: typography, textScale: 1.25, context: context)

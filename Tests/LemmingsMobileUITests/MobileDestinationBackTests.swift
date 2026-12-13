@@ -28,7 +28,7 @@ import UIKit
         let created = controller.playlists.create(name: "Menu fixture")
         let playlist = try #require(created)
         let routes: [MobileLibraryViewController.Route] = [
-            .home, .play, .support, .fanGroup([]), .levelCatalogue, .levels, .levelDetails,
+            .home, .play, .about, .support, .fanGroup([]), .levelCatalogue, .levels, .levelDetails,
             .settings, .language, .controllerMappings, .playInsights, .soundtrack, .data,
             .firstPlayer, .whatsNew, .effectsWelcome, .telemetryConsent, .insightsToken,
             .insightsClear, .familiarNames, .journey, .progression, .techniques, .rankings,

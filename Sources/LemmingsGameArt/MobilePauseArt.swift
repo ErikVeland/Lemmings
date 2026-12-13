@@ -26,10 +26,11 @@ public enum MobilePauseArt {
     }
 
     /// Keep navigation and transport fixed while related tools scroll as sections.
-    public static func organizingActions(_ source: GameFrontEnd.Page) -> GameFrontEnd.Page {
+    public static func organizingActions(_ source: GameFrontEnd.Page, keeping actionIDs: Set<String> = []) -> GameFrontEnd.Page {
         var page = source
-        let tools = source.footer.filter { !$0.primary && !$0.isBackNavigation }
-        page.footer = source.footer.filter { $0.primary || $0.isBackNavigation }
+        let pinned: (GameFrontEnd.Action) -> Bool = { $0.primary || $0.isBackNavigation || actionIDs.contains($0.id) }
+        let tools = source.footer.filter { !pinned($0) }
+        page.footer = source.footer.filter(pinned)
         let titles = [L10n.text("Level"), L10n.text("Replay"), L10n.text("Inspect"), L10n.text("Help and settings")]
         for group in GameFrontEnd.Action.Group.allCases {
             let actions = tools.filter { $0.group == group }
@@ -59,7 +60,8 @@ public enum MobilePauseArt {
         y += titleHeight + 12
         let tools = GameListGrid(actions: page.rows, width: inner, columnsEnabled: true,
             maximumColumns: 4, minimumColumnWidth: compact ? 104 : 180,
-            minimumHeight: 48, captionInset: 24, rowHeadings: page.rowHeadings)
+            minimumHeight: 48, captionInset: 24, rowHeadings: page.rowHeadings,
+            sectionGap: television ? 6 : 12, headingGap: television ? 3 : 8)
         var targets = tools.targets.map { GameFrontEnd.Target(action: $0.action, frame: $0.frame.offsetBy(dx: left, dy: y)) }
         let toolHeadings = tools.headings.map { ($0.0, $0.1.offsetBy(dx: left, dy: y)) }
         if !page.rows.isEmpty { y += tools.height + 24 }
@@ -146,16 +148,18 @@ public enum MobilePauseArt {
     }
 
     public static func draw(_ page: GameFrontEnd.Page, layout: GameFrontEnd.Layout, typography: GameMenuTypography,
-                            preview: CGImage?, previewSource: CGRect?, shape: GameControlShape = .square, in context: CGContext) {
+                            preview: CGImage?, previewSource: CGRect?, shape: GameControlShape = .square,
+                            preservesWords: Bool = false, television: Bool = false, in context: CGContext) {
         guard let summary = page.pause, layout.details.count == 15 + summary.supplies.count else { return }
         context.saveGState()
         defer { context.restoreGState() }
         context.setShouldAntialias(false)
         let boxes = layout.details
         text(page.subtitle, box: layout.subtitle, typography: typography, context: context)
-        GameTextLayout.draw(summary.level.title, in: boxes[0], typography: typography, face: .large, palette: .green, context: context)
+        GameTextLayout.draw(summary.level.title, in: boxes[0], typography: typography, face: .large, palette: .green,
+                            preservesWords: preservesWords, context: context)
         let image = preview.flatMap { preview in previewSource.flatMap { preview.cropping(to: $0.integral) } ?? preview }
-        GameDisplayArt.drawPreview(in: context, frame: layout.preview, image: image, shape: shape)
+        GameDisplayArt.drawPreview(in: context, frame: layout.preview, image: image, shape: shape, television: television)
         text(summary.status, box: boxes[1], palette: .blue, typography: typography, context: context)
         let progress = boxes[2]
         text(summary.rescueText, box: CGRect(x: progress.minX, y: progress.minY, width: progress.width, height: progress.height - 18),
@@ -187,7 +191,7 @@ public enum MobilePauseArt {
         }
         let musicStart = 12 + summary.supplies.count
         let music = boxes[musicStart].union(boxes[musicStart + 2]).insetBy(dx: -12, dy: -8)
-        GameDisplayArt.draw(in: context, frame: music, shape: shape)
+        GameDisplayArt.draw(in: context, frame: music, shape: shape, television: television)
         for index in musicStart..<(musicStart + 3) {
             text(page.details[index], box: boxes[index], palette: index == musicStart + 1 ? .green : .blue,
                  typography: typography, context: context)

@@ -304,6 +304,7 @@ struct ReticleFeedback {
   var overlayHomeLeadingCount = 1
   var overlayHomeTitles: [String] = []
   var overlayHomeGameCaptions: [Int: [GameFrontEnd.TextRun]] = [:]
+  var overlayHomeIcons: [Int: GameFrontEnd.Action.Icon] = [:]
   var overlayHomeLogos: [Int: GameFrontEnd.GameLogo] = [:]
   private var homeScrollOffset: CGFloat = 0
   private var homePreviousSelection: Int?
@@ -325,6 +326,7 @@ struct ReticleFeedback {
       }
     }
   }
+  var onCreatorSpotlight: (() -> Void)?
   var onHomeBack: (() -> Void)?
   var overlayShowsSettingsButton = false
   var onSettings: (() -> Void)?
@@ -336,6 +338,7 @@ struct ReticleFeedback {
         case records
         case leaderboards
         case playlists
+        case creatorSpotlights
         case homeBack
 
         var accessibilityLabel: String {
@@ -344,6 +347,7 @@ struct ReticleFeedback {
             case .records: return L10n.text("Records")
             case .leaderboards: return L10n.text("Leaderboards")
             case .playlists: return L10n.text("Collections")
+            case .creatorSpotlights: return MobileHomeArt.creatorSpotlightAction.title
             case .homeBack: return L10n.text("Back")
             }
         }
@@ -355,6 +359,7 @@ struct ReticleFeedback {
         case .records: onRecords?()
         case .leaderboards: onLeaderboards?()
         case .playlists: onPlaylists?()
+        case .creatorSpotlights: onCreatorSpotlight?()
         case .homeBack: onHomeBack?()
         }
     }
@@ -1118,6 +1123,10 @@ struct ReticleFeedback {
   }
 
   private(set) var homeBackdropImage: CGImage?
+  private var homeBackdropReveal: GameHomeBackdropReveal?
+  var homeBackdropIsRevealing: Bool {
+    usesHomeLayout && !menuMotionReduced && homeBackdropReveal?.frame(at: homeBackdropElapsed) != nil
+  }
   private var homeBackdropStart = CGPoint.zero
   private var homeBackdropGoal: CGPoint?
   private(set) var homeBackdropElapsed: TimeInterval = 0
@@ -1129,6 +1138,7 @@ struct ReticleFeedback {
         bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider,
         decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return }
     homeBackdropImage = image
+    homeBackdropReveal = menuMotionReduced ? nil : GameHomeBackdropReveal(image: image)
     homeBackdropStart = bitmap.start
     homeBackdropGoal = bitmap.goal
     homeBackdropElapsed = 0
@@ -1137,7 +1147,9 @@ struct ReticleFeedback {
 
   func advanceHomeBackdrop(seconds: TimeInterval) {
     guard usesHomeLayout, !menuMotionReduced else { return }
-    homeBackdropElapsed += max(0, seconds)
+    let elapsed = max(0, seconds)
+    homeBackdropElapsed += homeBackdropReveal == nil ? elapsed : min(0.25, elapsed)
+    if homeBackdropReveal?.frame(at: homeBackdropElapsed) == nil { homeBackdropReveal = nil }
   }
 
   /// Ease from the opening view towards the exit and back, at no more than three level pixels per second.
@@ -1161,11 +1173,13 @@ struct ReticleFeedback {
 
   private func drawHomeBackdrop() {
     guard let image = homeBackdropImage, let source = homeBackdropSource(at: homeBackdropElapsed) else { return }
+    if menuMotionReduced { homeBackdropReveal = nil }
+    let artwork = homeBackdropReveal?.frame(at: homeBackdropElapsed) ?? image
     let scale = bounds.width / source.width
     NSGraphicsContext.saveGraphicsState()
     NSBezierPath(rect: bounds).addClip()
     NSGraphicsContext.current?.imageInterpolation = .none
-    NSImage(cgImage: image, size: .zero).draw(in: CGRect(x: -source.minX * scale, y: -source.minY * scale,
+    NSImage(cgImage: artwork, size: .zero).draw(in: CGRect(x: -source.minX * scale, y: -source.minY * scale,
       width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale),
       from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
     NSColor.black.withAlphaComponent(0.28).setFill(); bounds.fill()
@@ -1183,7 +1197,7 @@ struct ReticleFeedback {
       let gameCaption = overlayHomeGameCaptions[index]
       var action = GameFrontEnd.Action((index < overlayHomeLeadingCount ? "home." : "family.") + String(index),
         overlayHomeTitles.indices.contains(index) ? overlayHomeTitles[index] : title,
-        primary: index == 0, selected: index == overlayHighlight, gameLogo: overlayHomeLogos[index])
+        primary: index == 0, selected: index == overlayHighlight, gameLogo: overlayHomeLogos[index], icon: overlayHomeIcons[index])
       action.titleRuns = gameCaption ?? GameSemanticText.resume(title)
       if action.primary {
         if action.titleRuns.count == 1 {
@@ -1197,6 +1211,7 @@ struct ReticleFeedback {
     // Home's destinations are rows. Play keeps Back and Collections. Settings stays in the header.
     var footer: [GameFrontEnd.Action] = overlayHomePlay
       ? [.init("homeBack", L10n.text("Back")), .init("playlists", L10n.text("Collections"))] : []
+    if overlayHomePlay, onCreatorSpotlight != nil { footer.append(MobileHomeArt.creatorSpotlightAction) }
     if overlayShowsSettingsButton { footer.append(.init("settings", L10n.text("Settings"))) }
     if overlayAvailableUpdate != nil, overlayShowsSettingsButton { footer.append(.init("whatsNew", L10n.text("Update"))) }
     for index in footer.indices {

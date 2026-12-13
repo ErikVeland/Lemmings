@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
   var onResourcesInstalled: ((OwnedResourceLibrary.Installation) -> Void)?
   private let library: OwnedGameLibrary
   private let resourceLibrary: OwnedResourceLibrary?
-  private weak var downloadButton: NSButton?
+  private weak var downloadButton: GameActionButton?
   private var page: GameMenuPage?
   private var task: Task<Void, Never>?
 
@@ -76,26 +76,36 @@ import UniformTypeIdentifiers
       folder.frame = CGRect(x: 580, y: 290, width: 380, height: 40)
       next.body.addSubview(folder)
       action = folder
-      let startDownload = { [weak self, weak next] in
-        guard let self, let next, self.task == nil else { return }
+      let startDownload = { [weak self, weak next, weak owner] in
+        guard let self, let next, let owner, self.task == nil else { return }
         self.task = Task { @MainActor in
+          let download = self.downloadButton
           let controls = DialogKeyboardNavigation().controls(in: next).compactMap { $0 as? NSControl }
+          var introID: UUID?
           defer {
+            if let introID { GameScreen.shared.endLoading(introID) }
             self.task = nil
+            download?.downloadProgress = nil
             canCancelDownload = false
             next.backTitle = L10n.text("Back")
             for control in controls { control.isEnabled = true }
           }
           for control in controls where control !== next.controllerBackButton { control.isEnabled = false }
+          status.stringValue = ""
           do {
             let installed = try await GameAssetPack.shared.downloadAndInstall(progress: { phase in
-              status.stringValue = phase.title
+              download?.downloadProgress = GameButtonProgress(phase)
               if case .downloading = phase {
+                let shouldFocusCancel = !canCancelDownload && GameScreen.shared.controllerPage(in: owner) === next
                 canCancelDownload = true
                 next.backTitle = L10n.text("Cancel")
+                if shouldFocusCancel { GameScreen.shared.keyboardNavigation.focus(next.controllerBackButton, in: owner) }
               } else {
                 canCancelDownload = false
                 next.controllerBackButton.isEnabled = false
+                if GameScreen.shared.controllerPage(in: owner) === next {
+                  introID = GameScreen.shared.beginLoading(owner: owner, introBehind: next)
+                }
               }
             }) { try resourceLibrary.install(directory: $0) }
             GameScreen.shared.dismiss(next)

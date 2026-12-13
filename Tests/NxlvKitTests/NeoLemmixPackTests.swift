@@ -96,4 +96,19 @@ struct NeoLemmixPackTests {
             _ = try NeoLemmixPackLibrary.discover(in: duplicates)
         }
     }
+
+    /// Holiday Lemmings 2024 ships two levels with one ID. NeoLemmix plays
+    /// both, so each copy takes its stable path identity instead.
+    @Test("Shared level IDs fall back to path identities")
+    func sharedLevelIDs() throws {
+        let temporary = FileManager.default.temporaryDirectory
+            .appendingPathComponent("NeoPackTests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        try write("LEVEL a.nxlv\nLEVEL b.nxlv\nLEVEL c.nxlv\n", to: temporary.appendingPathComponent("levels.nxmi"))
+        try write(level("A", id: "x0000000000000007"), to: temporary.appendingPathComponent("a.nxlv"))
+        try write(level("B", id: "x0000000000000008"), to: temporary.appendingPathComponent("b.nxlv"))
+        try write(level("C", id: "x0000000000000007"), to: temporary.appendingPathComponent("c.nxlv"))
+        let pack = try NeoLemmixPackLibrary.discover(in: temporary)[0]
+        #expect(pack.levels.map(\.levelID) == ["path:a.nxlv", "x0000000000000008", "path:c.nxlv"])
+    }
 }

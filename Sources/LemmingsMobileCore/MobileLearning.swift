@@ -36,33 +36,46 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
         let next = try LevelSequenceRun(source: .playlist(playlistID),
             pool: LevelPool(id: poolID, summary: name), entries: entries.filter { LearningJourney.isSinglePlayer($0) })
         refreshJourneySession()
-        preserveCurrentRun()
+        preserveRun(run)
         run = next
     }
-    public mutating func startEasyPuzzles(_ entries: [LevelPlaylistEntry]) throws {
-        let next = try EasyPuzzleCatalogue.run(entries: entries)
+    public mutating func startEasyPuzzles(_ entries: [LevelPlaylistEntry], journeyBreak: Bool = false) throws {
+        let originID = journeyBreak && run?.source == .playlist(LearningJourney.playlistID) ? run?.id : nil
+        let next = try EasyPuzzleCatalogue.run(entries: entries, journeyBreak: journeyBreak, returningTo: originID)
         refreshJourneySession()
-        preserveCurrentRun()
+        preserveRun(run)
         run = next
     }
 
     @discardableResult public mutating func resumeEasyPuzzles() -> Bool {
-        if run?.source == .easyPuzzles { return true }
-        guard let saved = savedRuns.first(where: { $0.source == .easyPuzzles }) else { return false }
+        if let run, run.source == .easyPuzzles, !EasyPuzzleCatalogue.isJourneyBreak(run) { return true }
+        guard let saved = savedRuns.first(where: { $0.source == .easyPuzzles && !EasyPuzzleCatalogue.isJourneyBreak($0) })
+        else { return false }
         refreshJourneySession()
-        preserveCurrentRun()
+        preserveRun(run)
         savedRuns.removeAll { $0.id == saved.id }
         run = saved
         return true
     }
 
     public mutating func endEasyPuzzles() {
-        guard run?.source == .easyPuzzles else { return }
+        guard let breakRun = run, breakRun.source == .easyPuzzles else { return }
         run = nil
+        if let originID = breakRun.journeyBreakOriginID,
+           journeySession == nil || journeySession?.run != nil,
+           journeySession?.run?.id != originID,
+           let index = savedRuns.firstIndex(where: {
+               $0.id == originID && $0.source == .playlist(LearningJourney.playlistID)
+           }) {
+            run = savedRuns.remove(at: index)
+            preserveRun(journeySession?.run)
+            refreshJourneySession()
+            return
+        }
         resumeJourney()
     }
 
-    private mutating func preserveCurrentRun() {
+    private mutating func preserveRun(_ run: LevelSequenceRun?) {
         guard let run else { return }
         savedRuns.removeAll { $0.id == run.id }
         savedRuns.insert(run, at: 0)
@@ -73,7 +86,7 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
             $0.source == .playlist(LearningJourney.playlistID)
         }
         guard let saved, saved.id != run?.id else { return }
-        preserveCurrentRun()
+        preserveRun(run)
         savedRuns.removeAll { $0.id == saved.id }
         run = saved
     }
@@ -81,7 +94,8 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
         guard let current = run else { return }
         run = try LevelSequenceRun(id: current.id, source: current.source, pool: current.pool,
             entries: current.entries, currentIndex: index, seed: current.seed,
-            algorithm: current.algorithm, createdAt: current.createdAt)
+            algorithm: current.algorithm, createdAt: current.createdAt,
+            journeyBreakOriginID: current.journeyBreakOriginID)
     }
 
     public mutating func record(won: Bool) {
@@ -90,13 +104,15 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
             progress.record(run.currentEntry.identity, won: won)
         }
     }
-    @discardableResult public mutating func advance() -> Bool {
+    @discardableResult public mutating func advance(excluding: Set<LevelCatalogueIdentity> = []) -> Bool {
         guard var current = run else { return false }
         var advanced = current.advance()
         if current.source == .playlist(LearningJourney.playlistID) {
             while advanced && progress.completed.contains(current.currentEntry.identity) { advanced = current.advance() }
         }
+        while advanced && excluding.contains(current.currentEntry.identity) { advanced = current.advance() }
         guard advanced else {
+            if current.source == .easyPuzzles { return false }
             if current.source == .playlist(LearningJourney.playlistID) {
                 journeySession = .init(run: nil)
             }
@@ -145,15 +161,19 @@ public struct MobileLearningResume: Sendable {
 }
 
 /// A shared catalogue queue opens only its current pack. Missing entries never disappear.
-public final class MobileJourneyLibrary: MobileGameLibrary {
+public final class MobileJourneyLibrary: MobileCampaignPreviewLibrary {
     public let entries: [LevelPlaylistEntry]
     public let displayName: String
     public let levels: [MobileLevelSummary]
     private let catalogue: MobileCatalogue
+    private let openNeoLemmix: (() throws -> any MobileGameLibrary)?
+    private var neoLemmix: (any MobileGameLibrary)?
     private var opened: [String: (any MobileGameLibrary)] = [:]
     private var revisions: [String: String] = [:]
-    public init(entries: [LevelPlaylistEntry], name: String, catalogue: MobileCatalogue) {
+    public init(entries: [LevelPlaylistEntry], name: String, catalogue: MobileCatalogue,
+                openNeoLemmix: (() throws -> any MobileGameLibrary)? = nil) {
         self.entries = entries; displayName = name; self.catalogue = catalogue
+        self.openNeoLemmix = openNeoLemmix
         levels = entries.enumerated().map {
             MobileLevelSummary(index: $0.offset, rank: $0.element.packNameSnapshot,
                                number: $0.offset + 1, title: $0.element.levelNameSnapshot,
@@ -168,6 +188,13 @@ public final class MobileJourneyLibrary: MobileGameLibrary {
     public func origin(of index: Int) throws -> (pack: String, index: Int, library: any MobileGameLibrary) {
         guard entries.indices.contains(index) else { throw MobileSessionError.changedLevel }
         let entry = entries[index], identity = entry.identity
+        if identity.engine == .neolemmix {
+            if neoLemmix == nil { neoLemmix = try openNeoLemmix?() }
+            let key = "neolemmix/\(identity.packID)/\(identity.levelID)/\(entry.sourceRevision)"
+            guard let neoLemmix, let source = neoLemmix.levels.indices.first(where: { neoLemmix.levelKey(at: $0) == key })
+            else { throw MobileSessionError.changedLevel }
+            return (identity.packID, source, neoLemmix)
+        }
         guard identity.engine == .classic else { throw MobileSessionError.journeyEngineUnavailable }
         let pack: MobileContentPack?
         if identity.packID.hasPrefix("fan:") { pack = catalogue.pack(id: String(identity.packID.dropFirst(4))) }
@@ -214,6 +241,12 @@ public final class MobileJourneyLibrary: MobileGameLibrary {
     public func loadLevel(at index: Int) throws -> MobileLevelContent {
         let origin = try origin(of: index)
         let loaded = try origin.library.loadLevel(at: origin.index)
+        return .init(summary: levels[index], session: loaded.session)
+    }
+
+    public func loadPreviewLevel(at index: Int) throws -> MobileLevelContent {
+        let origin = try origin(of: index)
+        let loaded = try origin.library.levelForInspection(at: origin.index)
         return .init(summary: levels[index], session: loaded.session)
     }
 }

@@ -1,5 +1,6 @@
 #if os(iOS) || os(tvOS)
 import LemmingsAppCore
+import LemmingsGameArt
 import LemmingsMobileCore
 import NxlvKit
 import UIKit
@@ -42,6 +43,14 @@ extension MobileGameViewController {
     private func presentHints(deck: LevelHintDeck, solution: VerifiedSolution?, stage: Int, returningTo caller: @escaping () -> Void) {
         let index = min(max(0, stage), deck.stages.count - 1)
         let hint = deck.presentation(at: index)
+        let currentStage = deck.stages[index]
+        let map: CGImage?
+        if !currentStage.moves.isEmpty, let frame = (session as? ClassicMobileSession)?.hintMapFrame(),
+           let source = MobileBitmapRenderer.image(frame) {
+            map = GameHintMapArt.image(source, stage: currentStage)
+        } else {
+            map = nil
+        }
         var actions: [(String, () -> Void)] = []
         if index > 0 { actions.append((L10n.text("PREVIOUS"), { [weak self] in self?.showHints(stage: index - 1, returningTo: caller) })) }
         if index + 1 < deck.stages.count { actions.append((deck.checked ? L10n.text("NEXT HINT") : L10n.text("Next coaching"), { [weak self] in self?.showHints(stage: index + 1, returningTo: caller) })) }
@@ -63,7 +72,7 @@ extension MobileGameViewController {
         actions.append((L10n.text("BACK"), caller))
         showCustomOverlay(title: hint.title,
                           details: [hint.section] + hint.body.components(separatedBy: "\n").filter { !$0.isEmpty },
-                          reading: true, headings: [0], actions: actions)
+                          reading: true, headings: [0], previewImage: map, actions: actions)
     }
 
     /// Both reveals keep the spoiler confirmation, with Cancel returning to the same hint.

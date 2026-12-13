@@ -43,7 +43,10 @@ def pack_name(track, variant):
              'x68000': 'Sharp X68000', 'fm-towns': 'FM Towns', 'pc-98': 'PC-98',
              'lynx': 'Atari Lynx', 'archimedes': 'Archimedes', 'nes': 'NES', 'snes': 'SNES',
              'master-system': 'Master System', 'game-boy': 'Game Boy', 'spectrum': 'ZX Spectrum',
-             'arcade': 'Arcade', 'mega-drive': 'Mega Drive', 'amiga': 'Amiga recordings'}
+             'arcade': 'Arcade', 'mega-drive': 'Mega Drive', 'amiga': 'Amiga recordings',
+             'game-gear': 'Game Gear', 'pc-engine': 'PC Engine CD', 'c64': 'Commodore 64',
+             'game-boy-color': 'Game Boy Color', 'playstation': 'PlayStation', 'saturn': 'Saturn',
+             'ps2': 'PlayStation 2', 'psp': 'PSP'}
     return 'port-' + variant['port'], names.get(variant['port'], variant['port'])
 
 
@@ -105,6 +108,18 @@ def with_playback(payloads, played):
 
 def rhythm_files(payloads):
     return json.loads(payloads.get('Music/rhythm.json', b'{"variants":[]}'))['variants']
+
+
+def alignment_metadata(catalogue, timing):
+    payload = json.loads((ROOT / 'Resources/Music/alignment.json').read_text())
+    identities = {v['id'] for t in catalogue['tracks'] for v in t['variants']}
+    pairs = [pair for pair in payload['pairs'] if {pair['first'], pair['second']} <= identities]
+    used = {pair[key] for pair in pairs for key in ('first', 'second')}
+    sources = {identity: payload['sources'][identity] for identity in sorted(used)}
+    expected = {row['variantID']: row['sourceSHA256'] for row in timing['variants'] if row['variantID'] in used}
+    if sources != expected:
+        raise ValueError('Regenerate music alignment for the updated soundtrack sources.')
+    return encoded(dict(payload, sources=sources, pairs=pairs))
 
 
 def build_packs(source, catalogue, timing, output, base_url):
@@ -209,6 +224,7 @@ def bundle(source, catalogue, timing, target, scope, game, libraries, preserve_r
     available = select(catalogue, lambda t, v: game == 'all' or t['game'] == game)
     selected = select(available, lambda t, v: scope == 'full' or is_main(t, v))
     payloads = metadata(available, timing)
+    payloads['Music/alignment.json'] = alignment_metadata(available, timing)
     if preserve_recording_profiles:
         if scope != 'main': raise ValueError('Preserving recording profiles requires main scope')
         profiles = preserved_recording_profiles(target, payloads, selected, libraries)

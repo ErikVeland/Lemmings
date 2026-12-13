@@ -43,7 +43,8 @@ extension MobileLibraryViewController {
     func currentTurn() -> MobileGameTurn? {
         guard let seat = hotSeat else { return nil }
         return MobileGameTurn(scope: seat.scope, owner: seat.turn, ownerName: playerName(seat.turn),
-                              ownerPortrait: profiles.players.first { $0.id == seat.turn }?.portrait ?? 0) { [weak self] win in
+                              ownerPortrait: profiles.players.first { $0.id == seat.turn }?.portrait ?? 0,
+                              playerName: { [weak self] in self?.short($0) ?? "" }) { [weak self] win in
             seat.choices(didWin: win).map { choice in
                 let name = self?.short(choice.player) ?? ""
                 let label = choice.kind == .next ? L10n.text("Next: \(name)") : L10n.text("Retry: \(name)")
@@ -67,9 +68,13 @@ extension MobileLibraryViewController {
 
     func hotSeatPage(subtitle: String) -> GameFrontEnd.Page {
         let roster = hotSeatRoster ?? MobileHotSeatRoster(host: profiles.activeID, players: defaultHotSeatPlayers)
-        return MobileCareerArt.hotSeat(profiles, subtitle: subtitle, roster: roster, policy: hotSeats.policy,
+        var page = MobileCareerArt.hotSeat(profiles, subtitle: subtitle, roster: roster, policy: hotSeats.policy,
             active: hotSeat != nil, hasSaved: !hotSeats.savedSessions.isEmpty,
             confirmingRestart: confirmingRestart, ghostsVisible: arcadeStore.hotSeatGhostsVisible)
+        #if os(tvOS)
+        page.rowGroupStarts.formUnion(["seatRule", "seatSaved", "seatRestart"])
+        #endif
+        return page
     }
 
     func savedHotSeatsPage(subtitle: String) -> GameFrontEnd.Page {

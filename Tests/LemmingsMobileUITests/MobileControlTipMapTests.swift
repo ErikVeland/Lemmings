@@ -4,6 +4,27 @@ import LemmingsGameArt
 @testable import LemmingsMobileCore
 
 final class MobileControlTipMapTests: XCTestCase {
+    func testDesktopHUDCellsMatchTheMacDeckAndKeepTheTransportGap() {
+        let hud = GameDesktopHUDLayout(width: 1088, skillCount: 8, tierWidth: 220)
+        XCTAssertEqual(hud.skills.count, 8)
+        XCTAssertEqual(hud.skills[7], CGRect(x: 470, y: 60, width: 66, height: 104))
+        XCTAssertEqual(hud.endRun.minX - hud.skills[7].maxX, 12)
+        XCTAssertEqual(hud.pause, CGRect(x: 1036, y: 60, width: 44, height: 104))
+        XCTAssertEqual(hud.timelineCell(3).maxX, hud.pause.minX)
+        XCTAssertEqual(hud.minimap.maxX + 8, hud.tiers.minX)
+        for (left, right) in zip(hud.skills, hud.skills.dropFirst()) {
+            XCTAssertEqual(left.maxX, right.minX)
+            XCTAssertFalse(left.intersection(right).width > 0)
+        }
+    }
+
+    func testDesktopHUDKeepsAllCustomSkillTargetsAboveTransport() {
+        let hud = GameDesktopHUDLayout(width: 1088, skillCount: 21, tierWidth: 220)
+        XCTAssertEqual(hud.skills.count, 21)
+        XCTAssertEqual(hud.skills.map(\.maxY).max(), hud.endRun.minY)
+        XCTAssertTrue(hud.skills.allSatisfy { $0.width >= 64 })
+    }
+
     func testMapCoordinatesMoveBothCameraAxesAndClampAtEveryEdge() throws {
         let level = CGSize(width: 1000, height: 600)
         let verticalOnly = GameMinimapArt.adjustedCentre(in: CGRect(x: 0, y: 100, width: 1000, height: 200),

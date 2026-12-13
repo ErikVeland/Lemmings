@@ -71,6 +71,7 @@
 		A77100000000000000000010 /* Store.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ../UltimateLemmixSupport/Store.xcconfig; sourceTree = SOURCE_ROOT; };
 		A77100000000000000000014 /* StoreBuildGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../SharedAppleMobile/StoreBuildGuard.swift; sourceTree = SOURCE_ROOT; };
 		A77200000000000000000002 /* LaunchURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../SharedAppleMobile/LaunchURL.swift; sourceTree = SOURCE_ROOT; };
+		B8B3C129634648D185A7D430 /* SupportPurchases.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = SupportPurchases.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -122,6 +123,7 @@
 				E63010300000000000000002 /* LaunchScreen.storyboard */,
 				100000000000000000000012 /* Info.plist */,
 				100000000000000000000013 /* PrivacyInfo.xcprivacy */,
+				B8B3C129634648D185A7D430 /* SupportPurchases.storekit */,
 				DC220000000000000000000A /* ../DeskClockWidget/DeskClockWidget.swift */,
 			);
 			path = .;

@@ -23,10 +23,11 @@ public enum ReplayMoveArt {
     }
 
     public static func draw(previous: Bool, next: Bool, in rect: CGRect,
-                            typography: GameMenuTypography?, context: CGContext) {
+                            typography: GameMenuTypography?, television: Bool = false, context: CGContext) {
         for (index, frame) in frames(in: rect).enumerated() {
             GamePlayButtonArt.draw(in: context, frame: frame, selected: false, pixel: 1,
                 face: index == 0 ? .stepBackward : .stepForward)
+            if television { GameStoneArt.drawTVDepth(in: context, frame: frame) }
             let glyph: PanelGlyphArt = index == 0 ? .stepBackward : .stepForward
             let scale = glyph.scale(fitting: CGSize(width: 28, height: 28))
             guard let image = glyph.cgImage(scale: scale) else { continue }

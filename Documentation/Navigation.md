@@ -5,6 +5,12 @@ caller, its selection, keyboard focus and scroll position. Main menu is the
 explicit shortcut to Home. Back never starts an attempt, resumes simulation,
 changes its owner or passes a Hot Seat turn.
 
+On Apple TV, Back during live play opens Pause. Back from Pause opens the
+paused playfield. Resume and Play/Pause advance time. Ready Back retains the
+saved attempt. A result action that passes the turn names the next player.
+Home opens Browse games and Quick play directly. Those pages return to their
+opening tile. See the [TV screen and action contract](AppleTVUXRoadmap.md#screen-and-action-contract).
+
 ## Existing routes
 
 Mac panels place Back and Main menu in their bottom action row as regular stone

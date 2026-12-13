@@ -12,7 +12,12 @@ fi
 debug_dir="$project_dir/.build/debug"
 test_app="$build_dir/StoneButtonAudit.app"
 mkdir -p "$test_app/Contents/MacOS" "$test_app/Contents/Resources"
-ln -sfn "$project_dir/.build/mac-artwork/export" "$test_app/Contents/Resources/MacArtwork"
+artwork_dir="$test_app/Contents/Resources/MacArtwork"
+if [[ -L "$artwork_dir" ]]; then unlink "$artwork_dir"; fi
+for family in lemmings holiday; do
+  source_dir="$project_dir/.build/mac-artwork/export/$family"
+  if [[ -d "$source_dir" ]]; then ditto "$source_dir" "$artwork_dir/$family"; fi
+done
 ln -sfn "$debug_dir/LemmingsNativePort_NxlvKit.bundle" "$test_app/Contents/Resources/LemmingsNativePort_NxlvKit.bundle"
 objects=()
 module_dir="$debug_dir/Modules"
@@ -30,4 +35,4 @@ swiftc -swift-version 6 -parse-as-library -target "$(uname -m)-apple-macos12.3" 
   "$project_dir/Sources/LemmingsLocal/PanelGlyphs.swift" \
   "$project_dir"/Tests/StoneButtonArtTests/*.swift "${objects[@]}" \
   -o "$test_app/Contents/MacOS/StoneButtonAudit"
-python3 "$project_dir/Tools/UITestRunner/run.py" "$test_app/Contents/MacOS/StoneButtonAudit" "$build_dir/renders"
+python3 "$project_dir/Tools/UITestRunner/run.py" "$test_app/Contents/MacOS/StoneButtonAudit" "$build_dir/renders" "$@"

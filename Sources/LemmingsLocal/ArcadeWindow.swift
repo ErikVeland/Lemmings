@@ -25,7 +25,7 @@ import NxlvKit
     func showResult(_ report: ArcadeReport, owner: NSWindow? = nil, retry: @escaping () -> Void,
                     next: @escaping () -> Void, replay: ((Bool) -> Void)?, storedReplay: ((URL, String) -> Void)? = nil, continueTitle: String = L10n.text("Next level"), background: CGImage? = nil, rewardVolume: Double = 0,
                     rewardVolumeProvider: (() -> Double)? = nil,
-                    continueHandlesHandover: Bool = false, skip: (() -> Void)? = nil,
+                    continueHandlesHandover: Bool = false, keepsTurn: Bool = false, skip: (() -> Void)? = nil,
                     prepareSkip: (() throws -> Void)? = nil,
                     later: (() -> Void)? = nil, hints: (() -> Void)? = nil,
                     status: String? = nil, sideAction: (String, () -> Void)? = nil,
@@ -38,15 +38,24 @@ import NxlvKit
         arcadeView.continueTitle = continueTitle; arcadeView.background = background
         arcadeView.resultStatus = status
         arcadeView.continueHandlesHandover = continueHandlesHandover
+        arcadeView.resultKeepsTurn = keepsTurn
         arcadeView.onRetry = { [weak self] in self?.close(); retry() }
-        arcadeView.onContinue = { [weak self] in self?.close(); next() }
+        arcadeView.onContinue = { [weak self] in
+            if !keepsTurn { self?.close() }
+            next()
+        }
         arcadeView.onPrepareSkip = prepareSkip
         arcadeView.onSkip = skip.map { skip in { [weak self] in self?.close(); skip() } }
         arcadeView.onLater = later.map { action in { [weak self] in self?.close(); action() } }
         arcadeView.onHints = hints
-        arcadeView.resultSideAction = sideAction.map { title, action in (title, { [weak self] in self?.close(); action() }) }
+        arcadeView.resultSideAction = sideAction
         arcadeView.resultMenuTitle = menuTitle
-        arcadeView.onMenu = menu.map { action in { [weak self] in self?.close(); action() } }
+        arcadeView.onMenu = menu.map { action in
+            { [weak self] in
+                if !keepsTurn { self?.close() }
+                action()
+            }
+        }
         arcadeView.onReplay = replay
         arcadeView.onStoredReplay = storedReplay
         arcadeView.announceEarnedRewards()
@@ -240,8 +249,9 @@ import NxlvKit
     var continueTitle = L10n.text("Next level")
     var resultStatus: String?
     var continueHandlesHandover = false
+    var resultKeepsTurn = false
     var cleared: Bool { report?.run.qualifies == true }
-    var nextSessionPlayer: ArcadeProfile? { ArcadeStore.shared.nextSessionProfile(after: player.id) }
+    var nextSessionPlayer: ArcadeProfile? { resultKeepsTurn ? nil : ArcadeStore.shared.nextSessionProfile(after: player.id) }
     /// Every level hands over after a clear too. At first fail keeps the winner in.
     var passesTurnOnClear: Bool { ArcadeStore.shared.turnPolicy == .everyLevel }
     var handsOverAfterClear: ArcadeProfile? { passesTurnOnClear ? nextSessionPlayer : nil }

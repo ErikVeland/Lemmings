@@ -12,7 +12,7 @@ public struct SoundtrackCatalogue: Codable, Sendable {
     }
     public enum ShuffleScope: String, Codable, CaseIterable, Sendable {
         case sameTrack, allTracks
-        public var title: String { self == .sameTrack ? L10n.text("Same track") : L10n.text("All tracks") }
+        public var title: String { self == .sameTrack ? L10n.text("Versions of Level Music") : L10n.text("All tracks") }
     }
     public struct Variant: Codable, Equatable, Sendable {
         public let id: String
@@ -48,6 +48,52 @@ public struct SoundtrackCatalogue: Codable, Sendable {
     public static func load(at root: URL) -> Self? {
         guard let data = try? Data(contentsOf: root.appendingPathComponent("catalogue.json")) else { return nil }
         return try? Self(data: data)
+    }
+
+    private init(schemaVersion: Int, tracks: [Track]) {
+        self.schemaVersion = schemaVersion
+        self.tracks = tracks
+    }
+
+    public static func merged(_ catalogues: [Self], availablePaths: Set<String>) -> Self? {
+        guard let first = catalogues.first else { return nil }
+        guard catalogues.count > 1 else { return first }
+        var tracks = first.tracks
+        var indices = Dictionary(uniqueKeysWithValues: tracks.enumerated().map { ($0.element.id, $0.offset) })
+        for catalogue in catalogues.dropFirst() {
+            for track in catalogue.tracks {
+                guard let index = indices[track.id] else {
+                    indices[track.id] = tracks.count
+                    tracks.append(track)
+                    continue
+                }
+                let template = tracks[index]
+                var variants = template.variants
+                for variant in track.variants {
+                    if let existing = variants.firstIndex(where: { $0.id == variant.id || $0.path == variant.path }) {
+                        if variants[existing].id == variant.id, !availablePaths.contains(variants[existing].path),
+                           availablePaths.contains(variant.path) {
+                            variants[existing] = variant
+                        }
+                    } else {
+                        variants.append(variant)
+                    }
+                }
+                tracks[index] = Track(id: template.id, game: template.game, title: template.title,
+                                      role: template.role, variants: variants)
+            }
+        }
+        var paths = Set<String>(), variantIDs = Set<String>()
+        let distinct = tracks.map { track in
+            let variants = track.variants.filter { variant in
+                guard !paths.contains(variant.path), !variantIDs.contains(variant.id) else { return false }
+                paths.insert(variant.path)
+                variantIDs.insert(variant.id)
+                return true
+            }
+            return Track(id: track.id, game: track.game, title: track.title, role: track.role, variants: variants)
+        }
+        return Self(schemaVersion: first.schemaVersion, tracks: distinct)
     }
 
     /// Preserved originals with a verified replacement must not enter playback.
@@ -110,20 +156,37 @@ public struct SoundtrackCatalogue: Codable, Sendable {
 
     public func shuffledVariants(currentPath: String, scope: ShuffleScope, availablePaths: Set<String>,
                                  fallbackTrackID: String? = nil, recentTrackIDs: [String] = []) -> [Variant] {
+        var generator = SystemRandomNumberGenerator()
+        return shuffledVariants(currentPath: currentPath, scope: scope, availablePaths: availablePaths,
+                                fallbackTrackID: fallbackTrackID, recentTrackIDs: recentTrackIDs, using: &generator)
+    }
+
+    /// Community favourites come up sooner. Fresh compositions still lead recent ones.
+    public func shuffledVariants<Generator: RandomNumberGenerator>(
+        currentPath: String, scope: ShuffleScope, availablePaths: Set<String>,
+        fallbackTrackID: String? = nil, recentTrackIDs: [String] = [], using generator: inout Generator
+    ) -> [Variant] {
         let candidates = shuffleCandidates(currentPath: currentPath, scope: scope, availablePaths: availablePaths,
                                            fallbackTrackID: fallbackTrackID)
-        guard scope == .allTracks else { return candidates.shuffled() }
+        let trackIDs = Dictionary(tracks.flatMap { track in track.variants.map { ($0.path, track.id) } },
+                                  uniquingKeysWith: { first, _ in first })
+        func versionOrder(_ versions: [Variant]) -> [Variant] {
+            SoundtrackFavourites.weightedOrder(versions, weight: {
+                SoundtrackFavourites.weight(trackID: trackIDs[$0.path] ?? "", variant: $0)
+            }, using: &generator)
+        }
+        guard scope == .allTracks else { return versionOrder(candidates) }
         let byPath = Dictionary(uniqueKeysWithValues: candidates.map { ($0.path, $0) })
         let currentID = entry(path: currentPath)?.track.id ?? fallbackTrackID
-        let groups = tracks.compactMap { track -> (id: String, versions: [Variant])? in
+        let groups = SoundtrackFavourites.weightedOrder(tracks.compactMap { track -> (id: String, versions: [Variant])? in
             let versions = track.variants.compactMap { byPath[$0.path] }
             return versions.isEmpty ? nil : (track.id, versions)
-        }.shuffled()
+        }, weight: { SoundtrackFavourites.weight(trackID: $0.id) }, using: &generator)
         let recentlyPlayed = Set(recentTrackIDs)
         let fresh = groups.filter { $0.id != currentID && !recentlyPlayed.contains($0.id) }
         let recent = groups.filter { $0.id != currentID && recentlyPlayed.contains($0.id) }
         let current = groups.filter { $0.id == currentID }
-        return (fresh + recent + current).flatMap { $0.versions.shuffled() }
+        return (fresh + recent + current).flatMap { versionOrder($0.versions) }
     }
 
     /// First occurrence uses the original preferred port. Later score cycles visit
@@ -167,8 +230,14 @@ public struct SoundtrackCatalogue: Codable, Sendable {
     /// A result jingle cannot replace the theme while lemmings are still playing.
     public func celebration(currentPath: String, cycle: Int, availablePaths: Set<String>,
                             includeAlternates: Bool = true) -> Variant? {
+        celebrationVersions(currentPath: currentPath, cycle: cycle, availablePaths: availablePaths,
+                            includeAlternates: includeAlternates).first
+    }
+
+    public func celebrationVersions(currentPath: String, cycle: Int, availablePaths: Set<String>,
+                                    includeAlternates: Bool = true) -> [Variant] {
         guard includeAlternates, let current = entry(path: currentPath),
-              ["level", "special", "seasonal"].contains(current.track.role) else { return nil }
+              ["level", "special", "seasonal"].contains(current.track.role) else { return [] }
         func lift(_ variant: Variant) -> Int {
             if variant.remix != "original" { return 0 }
             if variant.quality == "composer-recording" { return 1 }
@@ -178,9 +247,12 @@ public struct SoundtrackCatalogue: Codable, Sendable {
             $0.path != currentPath && $0.confidence == "documented" && availablePaths.contains($0.path)
                 && lift($0) < lift(current.variant)
         }
-        guard let tier = candidates.map(lift).min() else { return nil }
-        let versions = candidates.filter { lift($0) == tier }.sorted { $0.id < $1.id }
-        return versions[max(0, cycle) % versions.count]
+        let byLift = Dictionary(grouping: candidates, by: lift)
+        return byLift.sorted { $0.key < $1.key }.flatMap { group -> [Variant] in
+            let versions = group.value.sorted { $0.id < $1.id }
+            let offset = max(0, cycle) % versions.count
+            return Array(versions[offset...] + versions[..<offset])
+        }
     }
 
     private func rank(_ variant: Variant, preferredPort: String) -> String {

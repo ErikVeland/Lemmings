@@ -12,18 +12,18 @@ public struct LevelBrowserGeometry {
 
     public init(safe: CGRect, actionCount: Int = 4, titleText: String = "", subtitleText: String = "",
                 actionTitles: [String] = [], includesBack: Bool = true, rankActions: Range<Int>? = nil,
-                occlusions: [MobileReservedRegion] = []) {
+                occlusions: [MobileReservedRegion] = [], television: Bool = false) {
         board = safe.insetBy(dx: 8, dy: 12)
         let left = board.minX + 16, width = board.width - 32
         let heading = MobileDisplayRegions.clearHorizontalFrame(
             .init(x: left, y: board.minY + 14, width: width, height: 40), avoiding: occlusions)
         title = CGRect(x: heading.x, y: heading.y, width: heading.width,
-            height: max(40, GameTextLayout.height(titleText, width: max(1, heading.width), face: .large)))
+            height: max(television ? 76 : 40, GameTextLayout.height(titleText, width: max(1, heading.width), face: .large)))
         let caption = MobileDisplayRegions.clearHorizontalFrame(
             .init(x: left, y: title.maxY + 2, width: width, height: 22), avoiding: occlusions)
         subtitle = CGRect(x: caption.x, y: caption.y, width: caption.width,
-            height: max(22, GameTextLayout.height(subtitleText, width: max(1, caption.width))))
-        let height: CGFloat = 44
+            height: max(television ? 40 : 22, GameTextLayout.height(subtitleText, width: max(1, caption.width))))
+        let height: CGFloat = television ? 76 : 44
         let count = max(1, actionCount)
         let minimumButtonWidth = max(120, (actionTitles.map { GameTextLayout.width(of: $0) }.max() ?? 0) + 24)
         let columns = min(count, max(1, Int((width + 12) / (minimumButtonWidth + 12))))

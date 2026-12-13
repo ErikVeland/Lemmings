@@ -815,6 +815,11 @@ public struct L3RunRecovery: Codable, Sendable {
 /// Canonical value encoding for the native L2 runtime, including private state.
 /// Checkpoints remain tied to the exact engine fingerprint and validated assets.
 public enum RecoveryValueEncoding {
+    fileprivate static let presentationHistoryFields: Set<String> = [
+        "hazardContacts", "terrainContacts", "warpCues", "gadgetCues", "disarmedTrapIDs", "vaultReleases", "rideContacts",
+        "toolShots", "burstCues", "laserCues", "blockerContacts", "utilityCues", "canopyCues", "fanDrafts", "identityCues"
+    ]
+
     public static func data(_ value: Any) throws -> Data {
         if let data = value as? Data { return data }
         if let bytes = value as? [UInt8] { return Data(bytes) }
@@ -831,9 +836,12 @@ public enum RecoveryValueEncoding {
         let mirror = Mirror(reflecting: value)
         guard mirror.displayStyle != .class else { throw RunRecoveryError.invalid }
         let children = mirror.children.filter { child in
-            !(child.value is LemmingSkillTargetingHistory)
-                && !(value is NeoLemmixSimulation && child.label == "bonusSkill"
-                && Mirror(reflecting: child.value).children.isEmpty)
+            if child.value is LemmingSkillTargetingHistory || child.value is Lemmings2Runtime.FillOrigin { return false }
+            if value is NeoLemmixSimulation {
+                if presentationHistoryFields.contains(child.label ?? "") { return false }
+                if child.label == "bonusSkill", Mirror(reflecting: child.value).children.isEmpty { return false }
+            }
+            return !(value is Lemmings2Projectile && child.label == "launchID")
         }
         var parts = try children.map { child -> Data in
             var bytes = Data((child.label ?? "").utf8)
@@ -891,6 +899,7 @@ public struct L2RunRecovery: Codable, Sendable {
         var digest = SHA256()
         for child in Mirror(reflecting: game).children {
             guard child.label != "soundEvents", includeConfiguration || child.label != "configuration" else { continue }
+            if child.label == "nextProjectileID" || RecoveryValueEncoding.presentationHistoryFields.contains(child.label ?? "") { continue }
             if child.label == "bonusSkillSlot", game.bonusSkillSlot == nil { continue }
             digest.update(data: Data((child.label ?? "").utf8))
             digest.update(data: try RecoveryValueEncoding.data(child.value))

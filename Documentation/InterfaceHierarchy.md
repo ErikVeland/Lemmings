@@ -39,6 +39,11 @@ iOS and tvOS share `MobileLibraryViewController`. The tree below shows each page
 and every place that opens it. The Mac title screen uses the same Home and Play
 split. See [UX redesign](UXRedesign.md) for the reasons behind this structure.
 
+On Apple TV, Browse games uses the Play route, and Home also opens Quick play
+directly. Welcome offers Play with the default local profile and Restore a save.
+The [Apple TV screen and action contract](AppleTVUXRoadmap.md#screen-and-action-contract)
+records the TV focus and return paths.
+
 ```text
 Home
 ├─ Continue  [one resolved action: saved level, Journey, sequence or playlist]

@@ -22,6 +22,13 @@ import NxlvKit
 
     var currentAttemptID: UUID { arcadeRunID }
     var currentLevelFingerprint: String? { arcadeLevel?.conditions?.levelFingerprint }
+    var journeyBreakMetadata: DifficultyMetadataEvidence? {
+        guard let configuration = initial?.configuration else { return nil }
+        let skills = Dictionary(zip(configuration.skills, configuration.supplies)
+            .map { ($0.0.name.lowercased(), $0.1) }, uniquingKeysWith: +)
+        return .init(availableSkills: skills, population: configuration.total, rescueRequirement: 1,
+            timeLimitFrames: Int(Double(configuration.timeLimit) * Lemmings2Runtime.ticksPerSecond))
+    }
     var onReturnToLibrary: (() -> Void)?
     var onProgressChanged: (() -> Void)?
     var onCampaignCompleted: (() -> Void)?
@@ -98,7 +105,7 @@ import NxlvKit
     private var userPausedMusic = false
     private var assignmentFocus = AssignmentFocus()
     private var gameplayKeyboard: GameplayKeyboard?
-    func showKeyboardCommands() { gameplayKeyboard?.showHelp() }
+    func showKeyboardCommands() { gameplayKeyboard?.showCommandList() }
     private let speedControl = GameSpeedControl(legacyMultiplier: 3)
     private var fastForward: Bool {
         get { speedControl.isFast }
@@ -1058,15 +1065,21 @@ import NxlvKit
         if dj.isPlaying { _ = dj.shuffle(scope: audioSettings.djShuffleScope); return }
         guard let source = music.currentURL else { return }
         dj.setVolume(0)
+        let clock = AdaptiveDJPlayer.SourceClock(url: source, rate: music.playbackRate, setTempo: { [weak self] ratio, baseRate in
+            self?.music.setTransitionTempo(ratio, baseRate: baseRate)
+        }) { [weak self] in self?.music.sourceSeconds ?? 0 }
         guard dj.shuffle(from: source, scope: audioSettings.djShuffleScope, identity: arcadeRunID.uuidString,
-            fallbackTrackID: "lemmings2." + source.deletingPathExtension().lastPathComponent.lowercased()) else {
+            fallbackTrackID: "lemmings2." + source.deletingPathExtension().lastPathComponent.lowercased(), sourceClock: clock) else {
             dj.setVolume(audioSettings.musicVolume); return
         }
         manualDJHandoff.start(volume: { [weak self] in self?.audioSettings.musicVolume ?? 0 },
             suspended: { [weak self] in self?.paused != false || !NSApp.isActive },
             legacyGain: { [weak self] in self?.music.setVolume($0) },
             incomingGain: { [weak self] in self?.dj.setVolume($0) },
-            stopLegacy: { [weak self] in self?.music.stop() })
+            stopLegacy: { [weak self] in
+                self?.music.stop()
+                self?.dj.finishLegacyHandoff()
+            }, tempoProgress: { [weak self] in self?.dj.updateLegacyHandoff(position: $0) })
     }
 
     private func playMusic(_ name: String) {
@@ -1075,6 +1088,13 @@ import NxlvKit
         music.setVolume(audioSettings.musicVolume)
         dj.setVolume(audioSettings.musicVolume)
         guard audioConfigured else { return }
+        if screen == .playing,
+           dj.startDownloadedTrack(attempt: arcadeRunID, matching: "lemmings2." + name.lowercased(),
+              enabled: audioSettings.music != .silent && !userPausedMusic && audioSettings.musicVolume > 0) {
+            dj.setCelebrationAlternates(audioSettings.djIncludesOtherSoundtracks)
+            music.stop()
+            return
+        }
         if LixSoundtrack.isSelected(audioSettings.music, storeEdition: AppDistribution.isStore,
             gameMusicAvailable: !music.library.isEmpty) {
             music.stop()
@@ -3507,7 +3527,7 @@ import NxlvKit
                     context.setAlpha(game.supplies[index] > 0 ? 1 : 0.35)
                     GameSkillSelectionArt.drawSprite(bitmap, in: CGRect(x: floor(box.midX - size.width / 2),
                         y: floor(box.midY - size.height / 2), width: size.width, height: size.height),
-                        selected: index == selectedSkillSlot, context: context)
+                        selected: index == selectedSkillSlot, hardShadow: true, halo: true, context: context)
                     context.restoreGState()
                 }
             }

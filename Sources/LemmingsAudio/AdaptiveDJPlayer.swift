@@ -1,6 +1,5 @@
 #if os(macOS) || os(iOS) || os(tvOS)
 import Foundation
-import CryptoKit
 import NxlvKit
 
 /// One deck can play either a recording or a native ProTracker module.
@@ -11,21 +10,47 @@ import NxlvKit
   let timing: MusicTimingCatalogue.Entry?
   var openingHoldEndSourceSeconds: Double?
   var mixGain: Float = 0
+  private var baseRate: Float = 1
   private var matchRatio: Float = 1
+  private var tempoRelease: Task<Void, Never>?
+  private var releasingTempo = false
   var volume: Float = 0 { didSet { recording?.volume = volume; module?.setVolume(Double(volume)) } }
   var playbackRate: Float = 1 {
     didSet {
-      recording?.playbackRate = playbackRate
-      module?.setTempoScale(Double(playbackRate))
+      recording?.setDJPlaybackRate(playbackRate)
+      module?.setDJPlaybackRate(Double(playbackRate))
     }
   }
   var isPlaying: Bool { recording?.isPlaying == true || module?.isOutputRunning == true }
   func setBaseRate(_ rate: Float) {
-    playbackRate = min(1.08, max(0.5, rate * matchRatio))
+    baseRate = rate
+    playbackRate = rate * matchRatio
     let compensation = Double(playbackRate / rate)
     recording?.setMixTempoRatio(compensation); module?.setMixTempoRatio(compensation)
   }
-  func matchTempo(_ ratio: Float, base: Float) { matchRatio = ratio; setBaseRate(base) }
+  func matchTempo(_ ratio: Float, base: Float) {
+    let limits = MusicAlignmentCatalogue.tempoRatios
+    matchRatio = min(Float(limits.upperBound), max(Float(limits.lowerBound), ratio))
+    setBaseRate(base)
+  }
+  func holdTempo() {
+    tempoRelease?.cancel(); tempoRelease = nil; releasingTempo = false
+  }
+  func releaseTempo() {
+    holdTempo()
+    guard abs(matchRatio - 1) > 0.001 else { matchTempo(1, base: baseRate); return }
+    releasingTempo = true
+    let initialRatio = matchRatio
+    tempoRelease = Task { @MainActor [weak self] in
+      for step in 1...48 {
+        do { try await Task.sleep(nanoseconds: 33_333_333) } catch { return }
+        guard let self, !Task.isCancelled else { return }
+        let remaining = 1 - Float(step) / 48
+        self.matchTempo(1 + (initialRatio - 1) * remaining, base: self.baseRate)
+      }
+      self?.holdTempo()
+    }
+  }
   func setSpeedPitch(_ cents: Double) { recording?.setSpeedPitch(cents); module?.setSpeedPitch(cents) }
 
   init?(_ url: URL, repeats: Bool = true, timing: MusicTimingCatalogue.Entry? = nil, rhythmURL: URL? = nil,
@@ -55,15 +80,20 @@ import NxlvKit
   func setResultFilter(_ amount: Float) { recording?.setResultFilter(amount); module?.setResultFilter(amount) }
   func setMixBass(_ gain: Float) { recording?.setMixBass(gain); module?.setMixBass(gain) }
   @discardableResult
-  func play() -> Bool {
+  func play(from sourcePosition: Double? = nil, positionAtLaunch: (() -> Double?)? = nil) -> Bool {
     if let recording {
-      recording.play()
+      if let sourcePosition {
+        guard recording.start(atSourceSeconds: sourcePosition, positionAtLaunch: positionAtLaunch) else { return false }
+      } else { recording.play() }
+      if recording.isPlaying && releasingTempo { releaseTempo() }
       return recording.isPlaying
     }
     if let module {
+      if let sourcePosition, !module.prepareStart(atSourceSeconds: sourcePosition) { return false }
       do {
-        if module.isRunning { try module.resumeOutput() } else { try module.start() }
+        if module.isRunning { try module.resumeOutput() } else { try module.start(positionAtLaunch: positionAtLaunch) }
       } catch { return false }
+      if module.isOutputRunning && releasingTempo { releaseTempo() }
       return module.isOutputRunning
     }
     return false
@@ -75,10 +105,12 @@ import NxlvKit
   func cancelRewind() { recording?.cancelRewind(); module?.cancelRewind() }
   func playRewind() { recording?.playRewind(); module?.playRewind() }
   func pause(rhythmOnly: Bool = false, immediately: Bool = false, spinDownDuration: Double? = nil) {
+    tempoRelease?.cancel(); tempoRelease = nil
     recording?.suspendOutput(rhythmOnly: rhythmOnly, immediately: immediately, spinDownDuration: spinDownDuration)
     module?.suspendOutput(rhythmOnly: rhythmOnly, immediately: immediately, spinDownDuration: spinDownDuration)
   }
-  func stop() { recording?.stop(); module?.stop() }
+  func recoverOutput() { recording?.recoverOutput(); module?.recoverOutput() }
+  func stop() { holdTempo(); recording?.stop(); module?.stop() }
 }
 
 /// Mixes versions of the level theme, including a lift at the rescue target.
@@ -90,6 +122,7 @@ import NxlvKit
     static let phrase = 2.6
     /// A new level should reveal its selected tune at once.
     static let levelEntry = 2.6
+    static let maximumPhraseWait = 4.0
     static let step = 1.0 / 30.0
   }
 
@@ -98,11 +131,66 @@ import NxlvKit
     static let measuredBars = 16
   }
 
+  public struct SourceClock {
+    public let url: URL
+    let rate: Double
+    let position: () -> Double
+    let setTempo: ((Double, Double) -> Void)?
+
+    public init(url: URL, rate: Double, setTempo: ((Double, Double) -> Void)? = nil, position: @escaping () -> Double) {
+      self.url = url
+      self.rate = rate
+      self.setTempo = setTempo
+      self.position = position
+    }
+  }
+
   private struct OutgoingLayer {
     let deck: DJDeck
     let gain: Float
     var startedAt: Double
     var deadline: Double
+  }
+
+  private struct TempoRamp {
+    let passage: MusicAlignmentCatalogue.Passage?
+    let sourceRate: Double
+    let incomingPerOutgoing: Double
+    var correction = 0.0
+
+    var initialIncomingRatio: Double { sourceRate * incomingPerOutgoing }
+    var finalOutgoingRatio: Double { 1 / incomingPerOutgoing }
+
+    init?(sourceRate: Double, incomingPerOutgoing: Double, passage: MusicAlignmentCatalogue.Passage? = nil) {
+      let limits = MusicAlignmentCatalogue.tempoRatios
+      guard limits.contains(sourceRate * incomingPerOutgoing), limits.contains(1 / incomingPerOutgoing) else { return nil }
+      self.sourceRate = sourceRate
+      self.incomingPerOutgoing = incomingPerOutgoing
+      self.passage = passage
+    }
+
+    mutating func ratios(at position: Double, error: Double?, baseRate: Double) -> (outgoing: Double, incoming: Double) {
+      let blend = position * position * (3 - 2 * position)
+      let incoming = initialIncomingRatio + (1 - initialIncomingRatio) * blend
+      // GenErik DJ's bar sync bounds phase correction and changes the rate without seeking.
+      let desired = error.flatMap { abs($0) <= 0.25 ? $0 / (incoming * baseRate * 2) : nil } ?? 0
+      let step = 0.06 * Fade.step
+      correction += min(step, max(-step, min(0.06, max(-0.06, desired)) - correction))
+      return (incoming / incomingPerOutgoing, incoming * (1 + correction * (1 - blend)))
+    }
+  }
+
+  private struct LegacyMix {
+    let source: SourceClock
+    let timing: MusicTimingCatalogue.Entry
+    var tempo: TempoRamp
+  }
+
+  private struct WaitingMix {
+    let deck: DJDeck
+    let source: DJDeck
+    let seconds: Double
+    let passageStart: Double
   }
 
   private var deckA: DJDeck?
@@ -113,6 +201,8 @@ import NxlvKit
   private var activeIsA = true
   private var director = AdaptiveDJDirector()
   private var fadeTask: Task<Void, Never>?
+  private var waitingMix: WaitingMix?
+  private var phraseTask: Task<Void, Never>?
   private var fadeGeneration = 0
   private var fadePosition = 0.0
   private var outputSuspended = false
@@ -123,6 +213,9 @@ import NxlvKit
   private var resumeCarry: [DJDeck] = []
   private var fadingIn: DJDeck?
   private var fadingOut: DJDeck?
+  private var tempoRamp: TempoRamp?
+  private var legacyMix: LegacyMix?
+  private weak var legacyAlignedDeck: DJDeck?
   private var fadeIsLevelEntry = false
   private var fadeBass = true
   private var levelOpeningHoldEndSourceSeconds: Double?
@@ -139,6 +232,8 @@ import NxlvKit
   public private(set) var currentURL: URL?
   private var catalogue: SoundtrackCatalogue?
   private var timingCatalogue: MusicTimingCatalogue?
+  private var installedTiming: [URL: MusicTimingCatalogue] = [:]
+  private var alignmentCatalogue: MusicAlignmentCatalogue?
   private var catalogueRoot: URL?
   private var availablePaths: Set<String> = []
   private var availableURLs: [String: URL] = [:]
@@ -155,7 +250,7 @@ import NxlvKit
 
   public var isPlaying: Bool { playingDeckCount > 0 }
   /// A suspended fade keeps its decks and position but drops its task until resume.
-  public var isCrossfading: Bool { fadeTask != nil || (outputSuspended && fadingIn != nil) }
+  public var isCrossfading: Bool { waitingMix != nil || fadeTask != nil || (outputSuspended && fadingIn != nil) }
   public var playingDeckCount: Int { allDecks.filter(\.isPlaying).count }
   /// The mix needs somewhere to travel between.
   public var hasTracks: Bool { !pools.isEmpty }
@@ -183,25 +278,40 @@ import NxlvKit
     let now = ProcessInfo.processInfo.systemUptime
     return decks.map { deck in
       let previous = fadeIsLevelEntry ? outgoingMix.first(where: { $0.deck === deck }) : nil
-      return OutgoingLayer(deck: deck, gain: deck.mixGain, startedAt: now,
-        deadline: previous?.deadline ?? now + Fade.levelEntry)
+      return OutgoingLayer(deck: deck, gain: deck.mixGain, startedAt: now, deadline: previous?.deadline ?? now + Fade.levelEntry)
     }
   }
 
   public func load(soundtracks: [String: [URL]], catalogueRoot: URL? = nil) {
     pools = soundtracks.filter { !$0.value.isEmpty }
+    if self.catalogueRoot != catalogueRoot || alignmentCatalogue == nil {
+      alignmentCatalogue = catalogueRoot.flatMap { MusicAlignmentCatalogue.load(at: $0) }
+    }
     self.catalogueRoot = catalogueRoot
-    catalogue = catalogueRoot.flatMap { SoundtrackCatalogue.load(at: $0) }
     timingCatalogue = catalogueRoot.flatMap { MusicTimingCatalogue.load(at: $0) }
     availableURLs = [:]
     for url in pools.values.flatMap({ $0 }).sorted(by: { $0.path < $1.path }) {
       if let path = relativePath(url), availableURLs[path] == nil { availableURLs[path] = url }
     }
     availablePaths = Set(availableURLs.keys)
+    let libraryRoots = MusicLibrary.installedRoots()
+    installedTiming = [:]
+    for root in libraryRoots { installedTiming[root] = MusicTimingCatalogue.load(at: root) }
+    let roots = [catalogueRoot].compactMap { $0 } + libraryRoots
+    catalogue = SoundtrackCatalogue.merged(roots.compactMap { SoundtrackCatalogue.load(at: $0) },
+                                           availablePaths: availablePaths)
   }
 
   private func relativePath(_ url: URL) -> String? {
-    catalogueRoot.flatMap { SoundtrackPlayer.cataloguePath(url, root: $0) }
+    SoundtrackPlayer.cataloguePath(url, root: catalogueRoot)
+  }
+
+  @discardableResult
+  public func startDownloadedTrack(attempt: UUID, matching trackID: String?, enabled: Bool = true) -> Bool {
+    let canPlay = enabled && !isMuted && ProcessInfo.processInfo.environment["LEMMINGS_TEST_AUDIO"] != "muted"
+    return MusicLibrary.startDownloadHighlight(attempt: attempt, matching: trackID, enabled: canPlay) { url in
+      startLevel(url: url, identity: attempt.uuidString + ":download")
+    }
   }
 
   @discardableResult
@@ -237,6 +347,7 @@ import NxlvKit
     guard !pools.isEmpty, !outputSuspended, fadeTask == nil,
           activeDeck == nil || activeDeck?.isPlaying != true else { return }
     guard let first = pickTrack(avoiding: nil) else { return }
+    cancelWaitingMix()
     // A deck can be left behind in the other slot when a crossfade was
     // interrupted before it finished (a level ending mid-fade, for example).
     // Clear both decks before starting fresh, or the old one can resurface
@@ -262,7 +373,7 @@ import NxlvKit
 
   /// Level entry owns track selection. Repeated UI refreshes leave it playing.
   @discardableResult
-  public func startLevel(url: URL, identity: String) -> Bool {
+  public func startLevel(url: URL, identity: String, continuingFrom source: SourceClock? = nil) -> Bool {
     guard identity != levelIdentity else { return true }
     guard FileManager.default.isReadableFile(atPath: url.path) else { return false }
     let canonicalURL = url.resolvingSymlinksInPath().standardizedFileURL
@@ -270,6 +381,7 @@ import NxlvKit
        let continuing = allDecks.first(where: {
          $0.url.resolvingSymlinksInPath().standardizedFileURL == canonicalURL && $0.isPlaying
        }) {
+      cancelWaitingMix()
       if fadeTask != nil {
         if fadingIn !== continuing || !fadeIsLevelEntry { retargetFade(to: continuing) }
       } else {
@@ -307,24 +419,41 @@ import NxlvKit
       return true
     }
     if isPlaying {
-      guard crossfade(seconds: Fade.levelEntry, destination: url, prepared: selected, immediate: true) else { return false }
+      if !crossfade(seconds: Fade.levelEntry, destination: url, prepared: selected, immediate: true) {
+        guard let continuing = audibleDeck, sameComposition(continuing.url, url) else { return false }
+        cancelWaitingMix()
+        levelIdentity = identity
+        resetLevel()
+        levelOpeningHoldEndSourceSeconds = selectedOpeningHold(for: continuing)
+        return true
+      }
     } else {
+      clearLegacyMix()
+      let offset = source.flatMap { prepareLegacyHandoff(from: $0, to: selected) }
+      if let source, offset == nil, sameComposition(source.url, url) { return false }
+      cancelWaitingMix()
       fadeTask?.cancel()
       fadeGeneration += 1
       fadeTask = nil
       fadingIn = nil
       fadingOut = nil
+      tempoRamp = nil
       fadeIsLevelEntry = false
       fadeBass = true
       allDecks.forEach { $0.stop() }
       carryDecks = []
       outgoingMix = []
       setGain(1, for: selected)
-      guard selected.play() else {
+      let launch = legacyMix.map { mix in
+        { mix.tempo.passage?.position(matching: mix.timing.position(at: mix.source.position())) }
+      }
+      guard selected.play(from: offset, positionAtLaunch: launch) else {
+        clearLegacyMix()
         selected.stop()
         deckA = nil; deckB = nil; currentURL = nil; currentPool = nil
         return false
       }
+      legacyAlignedDeck = offset == nil ? nil : selected
       deckA = selected; deckB = nil; activeIsA = true; currentURL = url
       currentPool = url.deletingLastPathComponent().lastPathComponent
       announce(url)
@@ -368,6 +497,7 @@ import NxlvKit
     activeIsA = false
     fadingOut = primaryOutgoing
     fadingIn = deck
+    tempoRamp = nil
     fadeIsLevelEntry = true
     fadeBass = false
     deck.setMixBass(0)
@@ -381,18 +511,24 @@ import NxlvKit
   }
 
   private func runLevelEntryFade(from position: Double, generation: Int) {
+    let duration = Fade.levelEntry
     fadeTask = Task { @MainActor [weak self] in
-      var elapsed = Fade.levelEntry * position
+      var elapsed = duration * position
       var last = ProcessInfo.processInfo.systemUptime
-      while elapsed < Fade.levelEntry, !Task.isCancelled {
+      while elapsed < duration, !Task.isCancelled {
         do { try await Task.sleep(nanoseconds: UInt64(Fade.step * 1_000_000_000)) }
         catch { return }
         guard !Task.isCancelled, self?.fadeGeneration == generation else { return }
+        if self?.fadePosition == 0, let error = self?.currentPhaseError(), abs(error) > 0.14 {
+          self?.settleInterruptedFade()
+          if let restored = self?.currentURL { self?.announce(restored) }
+          return
+        }
         let now = ProcessInfo.processInfo.systemUptime
         defer { last = now }
         if self?.outputSuspended == true { continue }
         elapsed += now - last
-        self?.applyFade(position: min(1, elapsed / Fade.levelEntry))
+        self?.applyFade(position: min(1, elapsed / duration))
       }
       guard !Task.isCancelled, self?.fadeGeneration == generation else { return }
       self?.finishFade()
@@ -405,6 +541,7 @@ import NxlvKit
     fadeTask = nil
     fadingIn = nil
     fadingOut = nil
+    tempoRamp = nil
     outgoingMix = []
     incomingStartGain = 0
     fadeIsLevelEntry = false
@@ -436,6 +573,7 @@ import NxlvKit
   /// the attempt keeps the same identity.
   public func vinylStop() {
     guard !outputSuspended, !vinylStopping, !vinylHeld else { return }
+    cancelWaitingMix()
     fadeTask?.cancel()
     fadeGeneration += 1
     finishFade()
@@ -487,11 +625,17 @@ import NxlvKit
   public func setCelebrationAlternates(_ enabled: Bool) { allowCelebrationAlternates = enabled }
 
   /// Lift a legacy deck's composition without restarting its original recording.
-  public func startCelebration(after url: URL, identity: String) -> Bool {
-    guard let path = relativePath(url),
-          let variant = catalogue?.celebration(currentPath: path, cycle: journeyCycle,
-            availablePaths: availablePaths, includeAlternates: allowCelebrationAlternates),
-          let selected = availableURLs[variant.path], startLevel(url: selected, identity: identity) else { return false }
+  public func startCelebration(after url: URL, identity: String, sourceClock: SourceClock? = nil) -> Bool {
+    guard isPlaying || sourceClock != nil, let path = relativePath(url),
+          let variant = celebrationVersion(path: path, source: timingEntry(for: url),
+            position: sourceClock?.position() ?? 0, rate: sourceClock?.rate ?? 1, maximumWait: 0),
+          let selected = availableURLs[variant.path] else { return false }
+    if let sourceClock {
+      guard let outgoing = timingEntry(for: url), let incoming = timingEntry(for: selected),
+            matchedPassage(from: outgoing, to: incoming, at: sourceClock.position(),
+              rate: sourceClock.rate, duration: Fade.phrase + 0.12) != nil else { return false }
+    }
+    guard startLevel(url: selected, identity: identity, continuingFrom: sourceClock) else { return false }
     _ = director.cue(for: .init(didWin: true, isComplete: true))
     return true
   }
@@ -513,21 +657,25 @@ import NxlvKit
   }
   var resultFilter: Float = 0 { didSet { allDecks.forEach { $0.setResultFilter(resultFilter) } } }
 
+  private func timingEntry(for url: URL) -> MusicTimingCatalogue.Entry? {
+    if let location = SoundtrackPlayer.installedLocation(for: url),
+       let entry = installedTiming[location.root]?.entry(path: location.path) { return entry }
+    return relativePath(url).flatMap { timingCatalogue?.entry(path: $0) }
+  }
+
+  private func verifiedTiming(for url: URL) -> MusicTimingCatalogue.Entry? {
+    guard let candidate = timingEntry(for: url), (try? MusicLibrary.hash(url)) == candidate.expectedSHA256
+    else { return nil }
+    return candidate
+  }
+
   private func makeDeck(_ url: URL) -> DJDeck? {
     let role = relativePath(url).flatMap { catalogue?.entry(path: $0)?.track.role }
     let repeats = !["victory", "failure", "cue", "medal", "milestone"].contains(role ?? "")
-    // A replacement file must not inherit the previous recording's beat grid.
-    var timing = relativePath(url).flatMap { timingCatalogue?.entry(path: $0) }
-    if let candidate = timing {
-      let hash = (try? Data(contentsOf: url, options: .mappedIfSafe)).map {
-        SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined()
-      }
-      if hash != candidate.expectedSHA256 { timing = nil }
-    }
-    let deck = DJDeck(url, repeats: repeats, timing: timing,
+    let deck = DJDeck(url, repeats: repeats, timing: verifiedTiming(for: url),
       rhythmURL: MusicLibrary.rhythmURL(for: url, musicRoot: catalogueRoot), enhancements: enhancements,
       profile: SoundtrackPlayer.playbackProfile(for: url, musicRoot: catalogueRoot))
-    deck?.playbackRate = playbackRate
+    deck?.setBaseRate(playbackRate)
     deck?.setSpeedPitch(speedPitch)
     deck?.setNukeAmount(nukeAmount)
     deck?.setResultFilter(resultFilter)
@@ -558,20 +706,23 @@ import NxlvKit
   }
 
   private func pickTrack(avoiding pool: String?, victory: Bool = false, failure: Bool = false) -> (pool: String, url: URL)? {
-    guard let catalogue, let root = catalogueRoot else { return nil }
+    guard let catalogue else { return nil }
     let variant: SoundtrackCatalogue.Variant?
     if victory || failure {
       guard let currentURL, let path = relativePath(currentURL) else { return nil }
-      variant = victory
-        ? catalogue.celebration(currentPath: path, cycle: journeyCycle,
-            availablePaths: availablePaths, includeAlternates: allowCelebrationAlternates)
-        : catalogue.result(won: false, currentPath: path, availablePaths: availablePaths)
+      if victory {
+        let reference = audibleDeck
+        variant = celebrationVersion(path: path, source: reference?.timing, position: reference?.sourceSeconds ?? 0,
+          rate: Double(reference?.playbackRate ?? 1))
+      } else {
+        variant = catalogue.result(won: false, currentPath: path, availablePaths: availablePaths)
+      }
     } else {
       variant = catalogue.select(trackID: "classic.cancan", cycle: 0, availablePaths: availablePaths)
     }
     guard let variant, !victory || variant.path != currentURL.flatMap({ relativePath($0) }) else { return nil }
-    let url = availableURLs[variant.path] ?? root.appendingPathComponent(variant.path)
-    guard FileManager.default.isReadableFile(atPath: url.path) else { return nil }
+    guard let url = availableURLs[variant.path] ?? catalogueRoot?.appendingPathComponent(variant.path),
+          FileManager.default.isReadableFile(atPath: url.path) else { return nil }
     return (url.deletingLastPathComponent().lastPathComponent, url)
   }
 
@@ -582,9 +733,15 @@ import NxlvKit
           let currentURL, let catalogue else { return false }
     let candidates = catalogue.shuffledVariants(currentPath: relativePath(currentURL) ?? "",
       scope: scope, availablePaths: availablePaths, fallbackTrackID: fallbackTrackID, recentTrackIDs: recentShuffleTrackIDs)
-    for variant in candidates {
+    let reference = audibleDeck
+    let composition = relativePath(currentURL).flatMap { catalogue.entry(path: $0)?.track.id } ?? fallbackTrackID
+    let ordered = scope == .sameTrack ? preferAligned(candidates, source: reference?.timing,
+      position: reference?.sourceSeconds ?? 0, rate: Double(reference?.playbackRate ?? 1),
+      maximumWait: Fade.maximumPhraseWait) : candidates
+    for variant in ordered {
       guard let destination = availableURLs[variant.path], destination.standardizedFileURL != currentURL.standardizedFileURL,
             FileManager.default.isReadableFile(atPath: destination.path) else { continue }
+      if let composition, catalogue.entry(path: variant.path)?.track.id == composition, reference?.timing == nil { continue }
       if crossfade(seconds: Fade.phrase, destination: destination) {
         rememberShuffle(variant, scope: scope, catalogue: catalogue)
         return true
@@ -596,19 +753,93 @@ import NxlvKit
   /// The caller fades its existing legacy player into this deck without changing preferences.
   @discardableResult
   public func shuffle(from source: URL, scope: SoundtrackCatalogue.ShuffleScope, identity: String,
-                      fallbackTrackID: String? = nil) -> Bool {
+                      fallbackTrackID: String? = nil, sourceClock: SourceClock? = nil) -> Bool {
     guard !isMuted, !outputSuspended, !vinylHeld, !vinylStopping, let catalogue else { return false }
     if activeDeck != nil { return shuffle(scope: scope, fallbackTrackID: fallbackTrackID) }
     let candidates = catalogue.shuffledVariants(currentPath: relativePath(source) ?? "",
       scope: scope, availablePaths: availablePaths, fallbackTrackID: fallbackTrackID, recentTrackIDs: recentShuffleTrackIDs)
-    for variant in candidates {
+    let composition = relativePath(source).flatMap { catalogue.entry(path: $0)?.track.id } ?? fallbackTrackID
+    let sourceTiming = sourceClock.flatMap { _ in verifiedTiming(for: source) }
+    let ordered = scope == .sameTrack && sourceClock != nil ? preferAligned(candidates, source: sourceTiming,
+      position: sourceClock?.position() ?? 0, rate: sourceClock?.rate ?? 1, maximumWait: 0) : candidates
+    for variant in ordered {
       guard let url = availableURLs[variant.path], url.resolvingSymlinksInPath() != source.resolvingSymlinksInPath() else { continue }
-      if startLevel(url: url, identity: identity + ":shuffle:" + UUID().uuidString) {
+      if let composition, catalogue.entry(path: variant.path)?.track.id == composition, sourceTiming == nil { continue }
+      if startLevel(url: url, identity: identity + ":shuffle:" + UUID().uuidString, continuingFrom: sourceClock) {
         rememberShuffle(variant, scope: scope, catalogue: catalogue)
         return true
       }
     }
     return false
+  }
+
+  private var audibleDeck: DJDeck? { allDecks.filter(\.isPlaying).max { $0.mixGain < $1.mixGain } }
+
+  private func sameComposition(_ first: URL, _ second: URL) -> Bool {
+    guard let catalogue, let a = relativePath(first), let b = relativePath(second),
+          let composition = catalogue.entry(path: a)?.track.id else { return false }
+    return catalogue.entry(path: b)?.track.id == composition
+  }
+
+  private func celebrationVersion(path: String, source: MusicTimingCatalogue.Entry?, position: Double,
+                                  rate: Double, maximumWait: Double = Fade.maximumPhraseWait) -> SoundtrackCatalogue.Variant? {
+    let versions = catalogue?.celebrationVersions(currentPath: path, cycle: journeyCycle,
+      availablePaths: availablePaths, includeAlternates: allowCelebrationAlternates) ?? []
+    return preferAligned(versions, source: source, position: position, rate: rate, maximumWait: maximumWait).first
+  }
+
+  private func preferAligned(_ candidates: [SoundtrackCatalogue.Variant], source: MusicTimingCatalogue.Entry?,
+                             position: Double, rate: Double, maximumWait: Double) -> [SoundtrackCatalogue.Variant] {
+    guard let source, alignmentCatalogue != nil else { return candidates }
+    var aligned: [SoundtrackCatalogue.Variant] = []
+    var upcoming: [SoundtrackCatalogue.Variant] = []
+    var others: [SoundtrackCatalogue.Variant] = []
+    for candidate in candidates {
+      if let url = availableURLs[candidate.path], let timing = timingEntry(for: url),
+         let match = matchedPassage(from: source, to: timing, at: position, rate: rate, duration: Fade.phrase + 0.12,
+                                    maximumWait: maximumWait) {
+        if match.sourcePosition == source.position(at: position) { aligned.append(candidate) }
+        else { upcoming.append(candidate) }
+      } else {
+        others.append(candidate)
+      }
+    }
+    return aligned + upcoming + others
+  }
+
+  private func prepareLegacyHandoff(from source: SourceClock, to incoming: DJDeck) -> Double? {
+    guard let outgoingTiming = verifiedTiming(for: source.url), let incomingTiming = incoming.timing else { return nil }
+    let seconds = source.position()
+    guard let match = matchedPassage(from: outgoingTiming, to: incomingTiming, at: seconds,
+      rate: source.rate, duration: Fade.phrase + 0.12) else { return nil }
+    let passage = match.passage
+    guard let offset = passage.position(matching: match.sourcePosition),
+      let tempo = TempoRamp(sourceRate: source.rate / Double(playbackRate), incomingPerOutgoing: passage.rate,
+        passage: passage) else { return nil }
+    incoming.matchTempo(Float(tempo.initialIncomingRatio), base: playbackRate)
+    legacyMix = LegacyMix(source: source, timing: outgoingTiming, tempo: tempo)
+    return offset
+  }
+
+  public func updateLegacyHandoff(position: Double) {
+    guard (0...1).contains(position), !outputSuspended, let deck = legacyAlignedDeck, deck === activeDeck, var mix = legacyMix,
+          let setTempo = mix.source.setTempo else { return }
+    let error = phaseError(for: mix.tempo.passage, from: mix.timing.position(at: mix.source.position()), to: deck)
+    let rates = mix.tempo.ratios(at: position, error: error, baseRate: Double(playbackRate))
+    setTempo(rates.outgoing, Double(playbackRate))
+    deck.matchTempo(Float(rates.incoming), base: playbackRate)
+    legacyMix = mix
+  }
+
+  private func clearLegacyMix() {
+    if let mix = legacyMix { mix.source.setTempo?(1, mix.tempo.sourceRate * Double(playbackRate)) }
+    legacyMix = nil
+    legacyAlignedDeck = nil
+  }
+
+  public func finishLegacyHandoff() {
+    if let deck = legacyAlignedDeck, deck === activeDeck, !isCrossfading { deck.releaseTempo() }
+    clearLegacyMix()
   }
 
   private func rememberShuffle(_ variant: SoundtrackCatalogue.Variant, scope: SoundtrackCatalogue.ShuffleScope,
@@ -619,27 +850,89 @@ import NxlvKit
     if recentShuffleTrackIDs.count > 8 { recentShuffleTrackIDs.removeFirst() }
   }
 
+  private func matchedPassage(from outgoing: MusicTimingCatalogue.Entry, to incoming: MusicTimingCatalogue.Entry,
+                              at sourceSeconds: Double, rate: Double, duration: Double,
+                              maximumWait: Double = 0) -> MusicAlignmentCatalogue.Match? {
+    guard let catalogue, let sourceID = catalogue.entry(path: outgoing.path)?.track.id,
+          catalogue.entry(path: incoming.path)?.track.id == sourceID else { return nil }
+    return alignmentCatalogue?.match(from: outgoing, to: incoming,
+      at: outgoing.position(at: sourceSeconds), outgoingRate: rate, incomingNativeRate: Double(playbackRate),
+      duration: duration, maximumWait: maximumWait)
+  }
+
+  private func cancelWaitingMix() {
+    phraseTask?.cancel()
+    phraseTask = nil
+    waitingMix = nil
+  }
+
+  private func runWaitingMix() {
+    guard let waiting = waitingMix, let timing = waiting.source.timing else { return }
+    phraseTask = Task { @MainActor [weak self] in
+      let deadline = ProcessInfo.processInfo.systemUptime + Fade.maximumPhraseWait
+      while !Task.isCancelled, ProcessInfo.processInfo.systemUptime < deadline {
+        guard let self, self.audibleDeck === waiting.source else { break }
+        if timing.position(at: waiting.source.sourceSeconds) >= waiting.passageStart,
+           self.crossfade(seconds: waiting.seconds, destination: waiting.deck.url, prepared: waiting.deck,
+                          immediate: true, allowWaiting: false) { return }
+        do { try await Task.sleep(nanoseconds: UInt64(Fade.step * 1_000_000_000)) } catch { return }
+      }
+      if !Task.isCancelled { self?.cancelWaitingMix() }
+    }
+  }
+
   /// Brings the next track up as the current one goes down.
   ///
   /// The two curves are equal power rather than linear, so the middle of the
   /// change does not sag. A linear pair sounds like a dip.
   @discardableResult
   private func crossfade(seconds: Double, victory: Bool = false, failure: Bool = false,
-                         destination: URL? = nil, prepared: DJDeck? = nil, immediate: Bool = false) -> Bool {
+                         destination: URL? = nil, prepared: DJDeck? = nil, immediate: Bool = false,
+                         allowWaiting: Bool = true) -> Bool {
     guard let next = destination.map({ (pool: $0.deletingLastPathComponent().lastPathComponent, url: $0) }) ?? pickTrack(avoiding: currentPool, victory: victory, failure: failure), let incoming = prepared ?? makeDeck(next.url) else {
       return false
     }
-    if immediate {
-      setGain(0, for: incoming)
-      guard incoming.play() else { incoming.stop(); return false }
+    let reference = audibleDeck
+    var tempo: TempoRamp?
+    var incomingPosition: Double?
+    var positionAtLaunch: (() -> Double?)?
+    if let reference, sameComposition(reference.url, incoming.url) {
+      guard let outgoingTiming = reference.timing, let incomingTiming = incoming.timing else { return false }
+      let sourcePosition = reference.sourceSeconds
+      guard let match = matchedPassage(from: outgoingTiming, to: incomingTiming, at: sourcePosition,
+        rate: Double(reference.playbackRate), duration: seconds + 0.12,
+        maximumWait: allowWaiting ? Fade.maximumPhraseWait : 0) else { return false }
+      if match.sourcePosition > outgoingTiming.position(at: sourcePosition) {
+        cancelWaitingMix()
+        waitingMix = WaitingMix(deck: incoming, source: reference, seconds: seconds, passageStart: match.sourcePosition)
+        runWaitingMix()
+        return true
+      }
+      let passage = match.passage
+      tempo = TempoRamp(sourceRate: Double(reference.playbackRate) / Double(playbackRate),
+                       incomingPerOutgoing: passage.rate, passage: passage)
+      guard tempo != nil, let position = passage.position(matching: match.sourcePosition) else { return false }
+      incomingPosition = position
+      positionAtLaunch = {
+        passage.position(matching: outgoingTiming.position(at: reference.sourceSeconds))
+      }
     }
-    let oldMix = immediate ? allDecks.filter(\.isPlaying) : []
-    let oldLayers = immediate ? retiringLayers(for: oldMix) : []
+    let startNow = immediate || incomingPosition != nil
+    if startNow {
+      setGain(0, for: incoming)
+      if let tempo {
+        incoming.matchTempo(Float(tempo.initialIncomingRatio), base: playbackRate)
+      }
+      guard incoming.play(from: incomingPosition, positionAtLaunch: positionAtLaunch) else { incoming.stop(); return false }
+    }
+    cancelWaitingMix()
+    let oldMix = startNow ? allDecks.filter(\.isPlaying) : []
+    let oldLayers = startNow ? retiringLayers(for: oldMix) : []
     fadeTask?.cancel()
     fadeGeneration += 1
     let generation = fadeGeneration
-    if immediate {
-      let primaryOutgoing = oldMix.max(by: { $0.mixGain < $1.mixGain })
+    if startNow {
+      let primaryOutgoing = reference
       outgoingMix = oldLayers
       incomingStartGain = 0
       carryDecks = oldMix.filter { $0 !== primaryOutgoing }
@@ -655,41 +948,48 @@ import NxlvKit
     }
     fadingIn = incoming
     fadePosition = 0
-    fadeIsLevelEntry = immediate
-    fadeBass = !immediate
+    fadeIsLevelEntry = startNow
+    fadeBass = !startNow
+    tempoRamp = tempo
+    clearLegacyMix()
     setGain(0, for: incoming)
+    fadingOut?.holdTempo()
+    incoming.setMixBass(startNow ? 0 : -18)
+    if startNow {
+      _ = selectedOpeningHold(for: incoming)
+      currentPool = next.pool
+      currentURL = next.url
+      announce(next.url)
+      let position = tempo == nil ? 0.08 : 0
+      applyFade(position: position)
+      runLevelEntryFade(from: position, generation: generation)
+      return true
+    }
+
     let outgoingBeat = fadingOut?.beatInfo
     let incomingBeat = incoming.beatInfo
-    var beatDelay = immediate ? 0 : min(1, outgoingBeat?.delay ?? 0)
-    var matchedRate = playbackRate
-    if !immediate, let outgoingBeat, let incomingBeat {
-      let ratio = outgoingBeat.bpm / incomingBeat.bpm
-      if (0.92...1.08).contains(ratio) { matchedRate *= Float(ratio) }
+    var beatDelay = min(1, outgoingBeat?.delay ?? 0)
+    if let outgoing = fadingOut, let outgoingBeat, let incomingBeat {
+      let sourceRate = Double(outgoing.playbackRate / playbackRate)
+      tempoRamp = TempoRamp(sourceRate: sourceRate, incomingPerOutgoing: outgoingBeat.bpm / incomingBeat.bpm / sourceRate)
     }
-    matchedRate = min(1.08, max(0.5, matchedRate))
-    incoming.matchTempo(matchedRate / playbackRate, base: playbackRate)
-    incoming.setMixBass(immediate ? 0 : -18)
+    incoming.matchTempo(Float(tempoRamp?.initialIncomingRatio ?? 1), base: playbackRate)
     var duration = seconds
     var preRoll = 0.0
-    if !immediate, let outgoing = fadingOut, let grid = outgoing.timing, let incomingGrid = incoming.timing,
+    if let outgoing = fadingOut, let grid = outgoing.timing, let incomingGrid = incoming.timing,
        let plan = grid.barTransition(to: incomingGrid, at: outgoing.sourceSeconds,
-         outgoingRate: Double(outgoing.playbackRate), incomingRate: Double(matchedRate), minimumDuration: seconds) {
+         outgoingRate: Double(outgoing.playbackRate), incomingRate: Double(incoming.playbackRate), minimumDuration: seconds) {
       beatDelay = plan.delay
       preRoll = plan.preRoll
-      duration = plan.duration
+      let startRate = Double(outgoing.playbackRate / playbackRate)
+      let endRate = tempoRamp?.finalOutgoingRatio ?? startRate
+      duration = plan.duration * 2 * startRate / (startRate + endRate)
     }
-    if !immediate {
-      if activeIsA { deckB = incoming } else { deckA = incoming }
-      activeIsA.toggle()
-    }
+    if activeIsA { deckB = incoming } else { deckA = incoming }
+    activeIsA.toggle()
     currentPool = next.pool
     currentURL = next.url
     announce(next.url)
-    if immediate {
-      applyFade(position: 0.08)
-      runLevelEntryFade(from: 0.08, generation: generation)
-      return true
-    }
 
     // The fade runs on the main actor, because a deck is not safe to touch
     // from anywhere else.
@@ -707,14 +1007,12 @@ import NxlvKit
         do { try await Task.sleep(nanoseconds: UInt64(Fade.step * 1_000_000_000)) } catch { return }
       }
       guard !Task.isCancelled, self?.fadeGeneration == generation else { return }
-      if !immediate {
-        guard incoming.play() else {
-          self?.settleInterruptedFade()
-          if let restored = self?.currentURL { self?.announce(restored) }
-          return
-        }
-        _ = self?.selectedOpeningHold(for: incoming)
+      guard incoming.play() else {
+        self?.settleInterruptedFade()
+        if let restored = self?.currentURL { self?.announce(restored) }
+        return
       }
+      _ = self?.selectedOpeningHold(for: incoming)
       // Let a short pickup play silently so the fade starts on both downbeats.
       var pickup = preRoll
       var pickupTime = ProcessInfo.processInfo.systemUptime
@@ -749,6 +1047,7 @@ import NxlvKit
   /// middle of the change and sounds like a dip.
   private func applyFade(position: Double) {
     fadePosition = position
+    if position > 0 { applyTempoRamp(position: position) }
     let incomingGain = sin(Float(position) * .pi / 2)
     let outgoingGain = cos(Float(position) * .pi / 2)
     if fadeIsLevelEntry {
@@ -771,6 +1070,26 @@ import NxlvKit
     setGain(outgoingGain, for: fadingOut)
   }
 
+  private func phaseError(for passage: MusicAlignmentCatalogue.Passage?, from position: Double, to incoming: DJDeck) -> Double? {
+    guard let target = passage?.position(matching: position), let timing = incoming.timing else { return nil }
+    return target - timing.position(at: incoming.sourceSeconds)
+  }
+
+  private func currentPhaseError() -> Double? {
+    guard let passage = tempoRamp?.passage, let outgoing = fadingOut, let timing = outgoing.timing,
+          let incoming = fadingIn else { return nil }
+    return phaseError(for: passage, from: timing.position(at: outgoing.sourceSeconds), to: incoming)
+  }
+
+  /// Both decks move towards the incoming track's native tempo during the fade.
+  private func applyTempoRamp(position: Double) {
+    guard var tempo = tempoRamp, let outgoing = fadingOut, let incoming = fadingIn else { return }
+    let rates = tempo.ratios(at: position, error: currentPhaseError(), baseRate: Double(playbackRate))
+    outgoing.matchTempo(Float(rates.outgoing), base: playbackRate)
+    incoming.matchTempo(Float(rates.incoming), base: playbackRate)
+    tempoRamp = tempo
+  }
+
   private func finishFade() {
     guard let incoming = fadingIn else { return }
     allDecks.filter { $0 !== incoming }.forEach { $0.stop() }
@@ -779,10 +1098,11 @@ import NxlvKit
     deckB = nil
     activeIsA = true
     incoming.setMixBass(0)
-    incoming.matchTempo(1, base: playbackRate)
+    incoming.releaseTempo()
     setGain(1, for: incoming)
     fadingIn = nil
     fadingOut = nil
+    tempoRamp = nil
     outgoingMix = []
     incomingStartGain = 0
     fadeTask = nil
@@ -798,10 +1118,11 @@ import NxlvKit
     deckA = keep
     deckB = nil
     activeIsA = true
-    keep.setMixBass(0); keep.matchTempo(1, base: playbackRate)
+    keep.setMixBass(0); keep.releaseTempo()
     setGain(1, for: keep)
     currentURL = keep.url
     fadingIn = nil; fadingOut = nil; fadeTask = nil
+    tempoRamp = nil
     outgoingMix = []
     incomingStartGain = 0
     fadeIsLevelEntry = false
@@ -829,6 +1150,7 @@ import NxlvKit
 
   public func stop() {
     resetVinyl()
+    cancelWaitingMix()
     outputSuspended = false
     suspendedAtUptime = nil
     resumeDeckA = false
@@ -839,6 +1161,7 @@ import NxlvKit
     fadeTask = nil
     fadingIn = nil
     fadingOut = nil
+    tempoRamp = nil
     fadeIsLevelEntry = false
     allDecks.forEach { $0.stop() }
     deckA = nil
@@ -850,6 +1173,7 @@ import NxlvKit
     currentURL = nil
     levelIdentity = nil
     pendingLevel = nil
+    clearLegacyMix()
     director.reset()
     levelOpeningHoldEndSourceSeconds = nil
     fadeBass = true
@@ -869,6 +1193,7 @@ import NxlvKit
       resumeCarry = carryDecks.filter(\.isPlaying)
     }
     outputSuspended = true
+    phraseTask?.cancel(); phraseTask = nil
     // Resume rebuilds the fade from its saved position or current beat grid.
     // A suspended fade must not poll the main actor thirty times per second.
     fadeTask?.cancel(); fadeTask = nil
@@ -884,9 +1209,13 @@ import NxlvKit
   }
 
   public func resumeOutput() {
-    guard outputSuspended else { return }
+    guard outputSuspended else {
+      allDecks.forEach { $0.recoverOutput() }
+      return
+    }
     let interruptedDestination = fadingIn?.url
     let interruptedLevelEntry = fadeIsLevelEntry
+    let needsNewAlignment = tempoRamp?.passage != nil && pauseUsesRhythm
     if let suspendedAtUptime {
       let paused = ProcessInfo.processInfo.systemUptime - suspendedAtUptime
       for index in outgoingMix.indices {
@@ -899,6 +1228,7 @@ import NxlvKit
     pauseUsesRhythm = false
     if let pending = pendingLevel {
       pendingLevel = nil
+      cancelWaitingMix()
       // Select from silence before resuming any outgoing track.
       let canonicalURL = pending.url.resolvingSymlinksInPath().standardizedFileURL
       let resumable = [resumeDeckA ? deckA : nil, resumeDeckB ? deckB : nil].compactMap { $0 } + resumeCarry
@@ -921,7 +1251,7 @@ import NxlvKit
     resumeDeckA = false
     resumeDeckB = false
     resumeCarry = []
-    if interruptedDestination != nil, interruptedLevelEntry {
+    if interruptedDestination != nil, interruptedLevelEntry, !needsNewAlignment {
       runLevelEntryFade(from: fadePosition, generation: fadeGeneration)
     } else if let destination = interruptedDestination {
       // Rhythm playback and vinyl stops advance the decks differently. Plan
@@ -934,6 +1264,7 @@ import NxlvKit
           destination: destination, immediate: interruptedLevelEntry)
       }
     }
+    if phraseTask == nil { runWaitingMix() }
   }
 }
 #endif

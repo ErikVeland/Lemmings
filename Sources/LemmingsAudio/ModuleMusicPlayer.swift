@@ -33,6 +33,12 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
   private var bufferGeneration = 0
   private let bufferClockLock = NSLock()
   private var scheduledFrames: Int64 = 0
+  private struct BufferClock {
+    let outputStart: Int64
+    let sourceStart: Int64
+    let sourceEnd: Int64
+  }
+  private var bufferClocks = [BufferClock?](repeating: nil, count: 16)
   private var bufferStatistics = AudioBufferStatistics()
   public var audioDiagnostics: AudioBufferStatistics { synthesisQueue.sync { bufferStatistics } }
   public var rewindDiagnostics: AudioBufferStatistics { rewindAudio.audioDiagnostics }
@@ -100,7 +106,29 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
 
   // MARK: - Engine
 
+  func prepareStart(atSourceSeconds seconds: Double) -> Bool {
+    guard !isRunning, seconds.isFinite, (0...600).contains(seconds) else { return false }
+    let frames = Int64((seconds * sampleRate).rounded())
+    return lock.withLock {
+      guard var prepared = player else { return false }
+      let skip = Int(frames - sourceFrames)
+      guard skip >= 0 else { return Double(-skip) / sampleRate < 0.025 }
+      let warmup = min(skip, Int(sampleRate * 0.06))
+      prepared.advance(frames: skip - warmup)
+      guard !prepared.hasFinished else { return false }
+      for _ in 0..<warmup { _ = prepared.nextFrame() }
+      guard !prepared.hasFinished else { return false }
+      player = prepared
+      sourceFrames = frames
+      return true
+    }
+  }
+
   public func start() throws {
+    try start(positionAtLaunch: nil)
+  }
+
+  func start(positionAtLaunch: (() -> Double?)?) throws {
     guard !isRunning else { return }
     rewindAudio.setRecording(true)
     let format = AVAudioFormat(
@@ -140,7 +168,12 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     sourceNode = node
     do {
       try engine.start()
+      if let positionAtLaunch {
+        guard let position = positionAtLaunch(), prepareStart(atSourceSeconds: position)
+        else { throw CocoaError(.fileReadCorruptFile) }
+      }
     } catch {
+      engine.stop()
       engine.detach(reverse)
       rewindNode = nil
       engine.detach(node)
@@ -165,7 +198,10 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     bufferGeneration += 1
     bufferStatistics.starts += 1
     node.stop()
-    bufferClockLock.lock(); scheduledFrames = 0; bufferClockLock.unlock()
+    bufferClockLock.withLock {
+      scheduledFrames = 0
+      for index in bufferClocks.indices { bufferClocks[index] = nil }
+    }
     for _ in 0..<bufferCount {
       let buffer = PCMBuffer(format: format, frames: bufferedFrameCount)
       queueBuffer(buffer, node: node, generation: bufferGeneration)
@@ -177,10 +213,14 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
   private func queueBuffer(_ buffer: PCMBuffer, node: AVAudioPlayerNode, generation: Int) {
     guard generation == bufferGeneration else { return }
     let began = ProcessInfo.processInfo.systemUptime
-    fill(UnsafeMutableAudioBufferListPointer(buffer.value.mutableAudioBufferList), frames: bufferedFrameCount)
+    let source = fill(UnsafeMutableAudioBufferListPointer(buffer.value.mutableAudioBufferList), frames: bufferedFrameCount)
     bufferStatistics.recordRefill(seconds: ProcessInfo.processInfo.systemUptime - began,
       reserveSeconds: Double(bufferedFrameCount * (bufferCount - 1)) / sampleRate)
-    bufferClockLock.lock(); scheduledFrames += Int64(bufferedFrameCount); bufferClockLock.unlock()
+    bufferClockLock.withLock {
+      let index = Int(scheduledFrames / Int64(bufferedFrameCount)) % bufferClocks.count
+      bufferClocks[index] = BufferClock(outputStart: scheduledFrames, sourceStart: source.start, sourceEnd: source.end)
+      scheduledFrames += Int64(bufferedFrameCount)
+    }
     node.scheduleBuffer(buffer.value, completionCallbackType: .dataConsumed) { [weak self] _ in
       guard let self else { return }
       let submitted = DispatchTime.now().uptimeNanoseconds
@@ -193,14 +233,17 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     }
   }
 
-  /// Compensate the tracker/DJ clock for samples waiting in the player node.
+  private var renderedOutputFrame: Int64? {
+    guard let node = sourceNode, isRunning, let time = node.lastRenderTime,
+          time.isSampleTimeValid || time.isHostTimeValid else { return nil }
+    return node.playerTime(forNodeTime: time)?.sampleTime
+  }
+
+  /// Compensate the tracker beat clock for samples waiting in the player node.
   private var bufferedSeconds: Double {
-    guard let node = sourceNode, isRunning else { return 0 }
+    guard sourceNode != nil, isRunning else { return 0 }
     bufferClockLock.lock(); let scheduled = scheduledFrames; bufferClockLock.unlock()
-    let played = node.lastRenderTime.flatMap { time -> AVAudioTime? in
-      guard time.isSampleTimeValid || time.isHostTimeValid else { return nil }
-      return node.playerTime(forNodeTime: time)
-    }?.sampleTime ?? 0
+    let played = renderedOutputFrame ?? 0
     return Double(min(Int64(bufferedFrameCount * bufferCount), max(0, scheduled - played))) / sampleRate
   }
 
@@ -213,6 +256,7 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     pauseWorkItem?.cancel()
     pauseWorkItem = nil
     synthesisQueue.sync { bufferGeneration += 1 }
+    bufferClockLock.withLock { scheduledFrames = 0 }
     sourceNode?.stop()
     engine.stop()
     if let sourceNode { engine.detach(sourceNode) }
@@ -293,6 +337,11 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     DispatchQueue.main.asyncAfter(deadline: .now() + parkDelay, execute: work)
   }
 
+  func recoverOutput() {
+    guard isRunning, !engine.isRunning, lock.withLock({ !outputSuspended }) else { return }
+    try? resumeOutput()
+  }
+
   public func resumeOutput() throws {
     cancelRewind()
     guard isRunning else { return }
@@ -300,9 +349,10 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     pauseWorkItem?.cancel()
     pauseWorkItem = nil
     lock.lock()
+    let wasSuspended = outputSuspended
     // Launch, focus and engine-configuration events resume a playing module.
     // Restarting the fade there cut the music to silence each time.
-    if outputSuspended {
+    if wasSuspended {
       spinUpFrames = Int(sampleRate * spinUpSeconds)
       startFadeFrames = Int(sampleRate * 0.14)
     }
@@ -311,28 +361,33 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     pauseFadeFrames = 0
     lock.unlock()
     reverb.wetDryMix = 0
-    if !engine.isRunning { try engine.start() }
-    if let node = sourceNode, !node.isPlaying {
+    let engineStopped = !engine.isRunning
+    if engineStopped { try engine.start() }
+    let lostSchedule = engineStopped && !wasSuspended
+    if let node = sourceNode, lostSchedule || !node.isPlaying {
       synthesisQueue.async { [weak self] in
         guard let self else { return }
         // Restore a discarded schedule on its worker. Resume must not wait for PCM.
         let active = self.lock.withLock { !self.outputSuspended }
-        if active, !node.isPlaying { self.prime(node, format: node.outputFormat(forBus: 0)) }
+        if active, self.engine.isRunning, lostSchedule || !node.isPlaying {
+          self.prime(node, format: node.outputFormat(forBus: 0))
+        }
       }
     }
   }
 
-  private func fill(_ buffers: UnsafeMutableAudioBufferListPointer, frames: Int) {
+  private func fill(_ buffers: UnsafeMutableAudioBufferListPointer, frames: Int) -> (start: Int64, end: Int64) {
     let tempo = tempoLock.withLock { tempoScale }
     lock.lock()
     defer { lock.unlock() }
+    let sourceStart = sourceFrames
 
     let left = buffers.count > 0 ? buffers[0].mData?.assumingMemoryBound(to: Float.self) : nil
     let right = buffers.count > 1 ? buffers[1].mData?.assumingMemoryBound(to: Float.self) : left
 
     guard !isMuted, player != nil else {
       for buffer in buffers { memset(buffer.mData, 0, Int(buffer.mDataByteSize)) }
-      return
+      return (sourceStart, sourceStart)
     }
 
     if frames > rewindLeft.count {
@@ -376,6 +431,7 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
         rewindAudio.record(left: l.baseAddress!, right: r.baseAddress!, frames: frames)
       } }
     }
+    return (sourceStart, sourceFrames)
   }
 
   /// Eases the platter from a crawl back to full speed after a pause.
@@ -651,10 +707,19 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     return (bpm, delay)
   }
   public var sourceSeconds: Double {
-    let buffered = bufferedSeconds
-    let tempoScale = tempoLock.withLock { self.tempoScale }
-    lock.lock(); defer { lock.unlock() }
-    return max(0, Double(sourceFrames) / sampleRate - buffered * tempoScale)
+    let renderedFrame = renderedOutputFrame ?? 0
+    // Samples already queued keep the rate at which they were synthesised.
+    // Read the source position recorded for the buffer that reached output.
+    let source = bufferClockLock.withLock { () -> Double? in
+      guard isRunning, scheduledFrames > 0 else { return nil }
+      let frame = min(max(0, renderedFrame), scheduledFrames - 1)
+      let index = Int(frame / Int64(bufferedFrameCount)) % bufferClocks.count
+      guard let clock = bufferClocks[index], clock.outputStart <= frame,
+            frame - clock.outputStart < Int64(bufferedFrameCount) else { return nil }
+      let progress = Double(frame - clock.outputStart) / Double(bufferedFrameCount)
+      return Double(clock.sourceStart) + Double(clock.sourceEnd - clock.sourceStart) * progress
+    }
+    return (source ?? lock.withLock { Double(sourceFrames) }) / sampleRate
   }
   /// Independent of the DJ bass swap and the user's normal music mix.
   public func setNukeAmount(_ value: Float) {
@@ -677,7 +742,8 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
   }
 
   public func setMixTempoRatio(_ ratio: Double) {
-    mixPitch = -1200 * log2(min(1.08, max(0.92, ratio)))
+    let limits = MusicAlignmentCatalogue.tempoRatios
+    mixPitch = -1200 * log2(min(limits.upperBound, max(limits.lowerBound, ratio)))
     applyPitch()
   }
 
@@ -690,8 +756,17 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
 
   /// Sets module playback rate independently of the game clock.
   public func setTempoScale(_ value: Double) {
-    tempoLock.withLock { tempoScale = min(1.08, max(0.5, value)) }
+    setDJPlaybackRate(min(1.08, max(0.5, value)))
   }
+
+  public var playbackRate: Double { tempoLock.withLock { tempoScale } }
+
+  public func setTransitionTempo(_ ratio: Double, baseRate: Double) {
+    setDJPlaybackRate(baseRate * ratio)
+    setMixTempoRatio(ratio)
+  }
+
+  func setDJPlaybackRate(_ value: Double) { tempoLock.withLock { tempoScale = value } }
 
   public func setMuted(_ muted: Bool) {
     lock.lock()

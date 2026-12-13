@@ -10,6 +10,7 @@ struct MobileRecordDetail {
     let key: String
     var preview: CGImage?
     var previewSource: CGRect?
+    var hintMap: CGImage?
     var pack: MobileContentPack?
     var index: Int?
     var deck: LevelHintDeck?
@@ -125,14 +126,17 @@ extension MobileLibraryViewController {
         }
         let stage = min(max(0, detail.stage), deck.stages.count - 1)
         let level = arcadeStore.records.runs.last { $0.profileID == progressDisplayProfileID && recordKey($0) == key }?.level.title ?? deck.title
-        return MobileCareerArt.recordHintPage(level: level, deck: deck,
+        var page = MobileCareerArt.recordHintPage(level: level, deck: deck,
             stage: stage, solution: detail.solution != nil && detail.initial != nil,
-            playable: detail.pack != nil, preview: detail.preview != nil)
+            playable: detail.pack != nil, preview: detail.preview != nil || detail.hintMap != nil)
+        page.previewFitsImage = !deck.stages[stage].moves.isEmpty && detail.hintMap != nil
+        return page
     }
     func showRecordPreview(_ key: String) {
-        guard let detail = recordDetail, detail.key == key, let image = detail.preview else { canvas.preview = nil; return }
-        canvas.preview = image
-        canvas.previewSource = detail.previewSource
+        let detail = recordDetail.flatMap { $0.key == key ? $0 : nil }
+        let map = canvas.page.previewFitsImage ? detail?.hintMap : nil
+        canvas.preview = map ?? detail?.preview
+        canvas.previewSource = map == nil ? detail?.previewSource : nil
     }
     private func recordKey(_ run: ArcadeRun) -> String { (run.assisted ? "assisted|" : "direct|") + run.level.boardID }
 
@@ -159,6 +163,7 @@ extension MobileLibraryViewController {
                 let source = preview.sourceRect
                 self.recordDetail?.preview = image
                 self.recordDetail?.previewSource = CGRect(x: source.x, y: source.y, width: source.width, height: source.height)
+                self.recordDetail?.hintMap = teaching?.0.stages.last.flatMap { GameHintMapArt.image(image, stage: $0) }
             }
             self.recordDetail?.deck = teaching?.0
             self.recordDetail?.solution = teaching?.1

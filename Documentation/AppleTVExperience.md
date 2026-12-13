@@ -1,5 +1,8 @@
 # Apple TV experience
 
+The [Apple TV UX overhaul plan](AppleTVUXRoadmap.md) tracks upcoming work and
+its acceptance checks.
+
 The native tvOS app now opens the same frontend as iOS. The TV entry point calls
 `LemmingsMobileApplication`; the shared library and game controllers provide the
 features. TV adapts focus, remote/controller input and file transfer. It does not
@@ -19,9 +22,9 @@ target bundles `BuildInfo.json` in its final build phase, before signing. Each
 invocation gets its own identity, so a local rebuild can show its changes even
 when its version and build number are reused. The current target is 2.0 build 2.
 
-New players choose initials and a portrait on the shared profile screen. Returning
-players open Home, where **What's New** shows the bundled notes. Continue
-acknowledges the build in device defaults.
+Welcome offers Play with the default local profile and a separate Restore a save
+action. Initials and portrait are optional. Returning players open Home. About
+opens **What's New**, and Continue acknowledges the build in device defaults.
 
 Keep `Apps/UltimateLemmingsTV/BuildChanges.json` current with the changes since
 the previous distributed build. These are authored notes, not generated Git
@@ -38,14 +41,37 @@ VoiceOver and first-launch delivery still require a device check.
 ## Presentation and input
 
 The app uses the shared bitmap fonts, portraits, stone controls, native game
-renderers, HUD, pause overview and result pages. Native UIKit focus supplies a
-white outline over the exact bitmap action targets. Standard, Large and Extra
-Large menu sizes use 2x, 3x and 4x whole-pixel scales. Long pages scroll. Pause
-keeps Resume pinned. Transfer pages also scroll so Back remains reachable.
+renderers and HUD. Shallow stone sidewalls on buttons sit above recessed
+readouts and previews. UIKit focus raises the visual face and moves a small
+phosphor reflection onto it. The green underline marks a selection. Standard,
+Large and Extra Large menu sizes use whole-pixel scales. On long pages, Up and Down move between
+actions and passages of text inside the same view. A light line marks the
+focused passage. Settings keeps the category tabs and Back visible while the
+settings list scrolls. Pause keeps Resume visible while its content scrolls.
 
-Menus use native TV focus. Carousel left/right selects a level and Select opens
-it. Back returns through the shared navigation. The system keyboard supplies
-search, player names, playlist names and cloud linking codes.
+During play, aim over a HUD button to light its rim and move a reflection
+across the stone. The light follows one enabled control and stays within its
+artwork. Button glyphs, counters and input targets stay fixed. Reduce Motion
+holds the reflection still. Reduce Flashes uses a softer, steady rim. The
+software keyboard and service sheets use the system interface.
+
+| Screen | Navigation and action order |
+| --- | --- |
+| Startup, migration, profile and welcome | Migration and recovery use the shared menu. Play uses a local profile immediately. Restore a save opens Cloud saves and TV backup. Device linking and a game data licence retain their own actions. |
+| Home, Browse games and Quick play | Home features the selected session's next action. Browse games groups the games and keeps saved routes reachable. Quick play opens short games directly. Game Data keeps imports for missing games. Direct Home destinations use one return action. |
+| Level browser, catalogue, details and search | Left and Right choose a level on the carousel. The selected title, position and rescue target sit with the cover. Select activates the displayed Play or Resume action. Rank controls, Details, favourite and playlist actions sit below the carousel. Catalogue tools stay above the results. The system keyboard handles text entry. |
+| Journey, lessons, practice, collections and playlists | The current route and its progress stay with the play or resume action. Choosers, editors and lists scroll in place. Back restores the source selection and scroll position. |
+| Profile, records, Community and Hot Seat | Players can use the visible Edit action or hold a player to edit. The roster marks the host and selected guests. Choose a game leads to a paused Ready handover. Records, rankings and award details use the same reading flow. |
+| Settings, controller mappings, soundtrack and privacy | Settings categories remain fixed above the active page. Menu text size and reduced flashes lead Accessibility. Presentation and machine presets preview their changes before Apply. Language and other confirmations keep their own Back or Cancel actions. |
+| Ready, play, Pause and Game controls | Ready identifies the incoming player and keeps the previous checkpoint on Back. Back during play opens Pause. Back from Pause returns to paused planning. Resume or Play/Pause advances time. Game controls groups the existing tools. Back from a submenu restores its caller. |
+| Hints, controls help, inspection, results and replays | Longer text has native focus regions inside the page. Hint stages and replay moves keep their own actions. Failure offers Hint. A result action that passes the turn names the next player. Returning from result details restores the original focus. |
+| About, changes, support, original movies and transfers | Reading pages scroll without an extra text screen. A movie returns to its selector. Transfer screens present a QR code and the address while a connection is ready. |
+
+Earlier muted simulator checks covered first-profile focus, returning to Home,
+release notes and the final Gameplay setting. The current plan lists the new
+checks for Welcome, Browse games, Pause and recovery. Physical Siri Remote
+swipes, gamepads and VoiceOver still need device acceptance. The existing
+Classic crowd renderer has a reference pixel hash mismatch.
 
 Gameplay has no on-screen hamburger or Menu button on TV. Siri Remote Back and
 controller Options/Menu open the pause menu. The shared HUD omits both the bitmap
@@ -294,7 +320,7 @@ achievements cannot be reconstructed from completion marks alone.
 Small roster/session metadata uses UserDefaults. Larger files use TV Caches and
 can be purged. Shared cloud-library linking/recovery routes synchronise their
 supported progress and records. They do not yet back up complete checkpoint and
-collection files. Cloud saves now offers Back up TV saves and Restore TV saves
+collection files. Cloud saves offers Back up TV saves and Restore TV backup
 as an off-device file equivalent. The `.lemmingstv` archive keeps checkpoint,
 collection, playlist, learning, campaign and roster JSON plus applicable
 preferences. Restore stages files and retains the previous folders. The archive

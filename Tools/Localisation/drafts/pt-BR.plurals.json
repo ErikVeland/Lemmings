@@ -1,8 +1,4 @@
 {
-  "count.commands": {
-    "one": "%ld comando • Os atalhos se aplicam no contexto indicado. Esc fecha esta ajuda.",
-    "other": "%ld comandos • Os atalhos se aplicam no contexto indicado. Esc fecha esta ajuda."
-  },
   "count.lemmings": {
     "one": "%ld lemming",
     "other": "%ld lemmings"

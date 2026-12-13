@@ -15,16 +15,26 @@ builds keep sync off, and muted mechanical tests never start Apple transports.
 
 Devices on the same iCloud account discover the library automatically. No
 Game Center login, code, recovery file or manual sync action is needed.
+On a fresh installation, first-player setup accepts the restored profile and
+opens Home. An empty first sync leaves the starter player available for
+restoration on the next pass. If an older archive names an unused starter as
+its primary player, setup looks for saved progress, a Hot Seat roster or a
+customised profile.
 
-### Public device linking in 2.4
+### Device linking
 
-Open **Ultimate Lemmings → Cloud Saves…** on Mac or **Settings → Privacy →
-Cloud saves** on iPhone, iPad, Duo or Apple TV. Choose **Link device** on the
-first device. Choose **Enter code** on the second device, enter the 12-character
-code, then choose **Link device**. The code expires after ten minutes and works
-once. Both devices retain their existing player identities and progress.
-Incoming progress waits for a safe menu. Linking does not select a player,
-start gameplay or unpause a handover. Mid-level checkpoints remain local.
+1. On the device that has your progress, open **Cloud Saves…** from the Mac
+   app menu or **Settings → Privacy → Cloud saves** on iPhone, iPad, Duo or TV.
+2. Choose **Link device**.
+3. On the other device, open **Cloud saves**. On iPhone, iPad, Duo and TV,
+   you can open it from first-player setup.
+4. Choose **Enter code**.
+5. Enter the 12-character code.
+6. Choose **Link device**.
+
+The code expires after ten minutes and works once. Both devices retain their
+existing players and progress. Imports wait for a safe menu. The player
+chooses when to start a level or resume a handover.
 
 The public page has no shared tester join action. Existing tester credentials
 remain readable. A tester library displays its separate status and cannot
@@ -40,9 +50,8 @@ Public Mac packaging now requires a Developer ID profile with the shared
 CloudKit container and Production environment, independently of Game Center.
 The owner supplied a production Developer ID profile on 31 October. It grants
 the shared container and matches an installed signing certificate. Explicit and
-automatic profile checks pass. Management access now works. The 31 October
-schema export found `ULPrivateLibrary` in Development but absent from Production.
-Production schema deployment remains required. See the
+automatic profile checks pass. The 1 November production schema export
+includes `ULPrivateLibrary`. See the
 [2.4 sync release gates](ReleaseReadiness/2.4-build104/CloudSync.md).
 These source changes do not establish public iCloud availability.
 
@@ -82,7 +91,12 @@ paused handovers.
   Apple TV does not use the document-file provider.
 - The HTTPS service at `https://glasscode.academy/lemmings-api/cloud` stores
   encrypted snapshots when iCloud is unavailable and links devices on different
-  Apple accounts. A provider failure leaves the other provider usable.
+  Apple accounts. A fresh installation needs iCloud discovery or a device code
+  to find this encrypted copy.
+
+CloudKit and iCloud Drive discover keys independently. When iCloud Drive has no
+keys yet, it waits for CloudKit discovery before creating a library. A key error
+leaves that provider unavailable while a healthy provider can restore progress.
 
 The existing [Game Center progress service](GameCenterProgress.md) remains an
 additional bridge for the signed-in player's solo progress. It does not own

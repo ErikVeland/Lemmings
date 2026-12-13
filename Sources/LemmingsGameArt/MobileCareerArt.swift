@@ -11,14 +11,15 @@ public enum MobileCareerArt {
         return ClassicTitle(rawValue: conditions.gameID) == nil ? "" : L10n.text("Official")
     }
 
-    /// The player's identity comes first. Nothing online appears until they have one.
     public static func firstPlayer(initials: String, portrait: Int,
-                                   status: String, busy: Bool) -> GameFrontEnd.Page {
-        .init(title: L10n.text("Create profile"), subtitle: "",
-              rows: [.init("playerPortrait", L10n.text("Portrait: \(ArcadeProfile.portraitNames[portrait])"), enabled: !busy, portrait: portrait),
-                     .init("nameField", L10n.text("Initials: \(initials)_"), enabled: !busy)],
+                                   status: String, busy: Bool, television: Bool = false) -> GameFrontEnd.Page {
+        let portraitAction = GameFrontEnd.Action("playerPortrait", L10n.text("Portrait: \(ArcadeProfile.portraitNames[portrait])"), enabled: !busy, portrait: portrait)
+        let initialsAction = GameFrontEnd.Action("nameField", L10n.text("Initials: \(initials)_"), enabled: !busy)
+        let restore = GameFrontEnd.Action("cloudSaves", television ? L10n.text("Restore a save") : L10n.text("Cloud saves"), enabled: !busy)
+        return .init(title: television ? L10n.text("Welcome") : L10n.text("Create profile"), subtitle: "",
+              rows: television ? [initialsAction, portraitAction, restore] : [portraitAction, initialsAction, restore],
               details: status.isEmpty ? [] : [status],
-              footer: [.init("firstPlay", L10n.text("Play"), enabled: !busy && !initials.isEmpty, primary: true)])
+              footer: [.init("firstPlay", L10n.text("Play"), enabled: !busy && (television || !initials.isEmpty), primary: true)])
     }
 
     public static func players(_ profiles: MobileProfiles, subtitle: String, draft: String? = nil,

@@ -223,6 +223,18 @@ import GameController
         try check(preferences.stickVelocity(0.1) == 0, "Dead zone")
         try check(preferences.stickVelocity(-0.5) == -preferences.stickVelocity(0.5), "Symmetric curve")
         try check(abs(preferences.stickVelocity(0.3)) < abs(preferences.stickVelocity(0.9)) / 8, "Fine aim at centre")
+        let right = preferences.remoteVelocity(x: 0.1, y: 0, clicked: false)
+        let left = preferences.remoteVelocity(x: -0.1, y: 0, clicked: false)
+        let up = preferences.remoteVelocity(x: 0, y: 0.1, clicked: false)
+        let down = preferences.remoteVelocity(x: 0, y: -0.1, clicked: false)
+        try check(right.x > 0 && left.x == -right.x && up.y == -right.x && down.y == right.x,
+                  "Small remote deflections respond equally in all four screen directions")
+        try check(preferences.remoteVelocity(x: 0.03, y: 0, clicked: false).x == 0,
+                  "Remote touch filters stationary jitter")
+        let diagonal = preferences.remoteVelocity(x: 1, y: 1, clicked: true)
+        let cardinal = preferences.remoteVelocity(x: 1, y: 0, clicked: true)
+        try check(cardinal.x > 0 && abs(hypot(diagonal.x, diagonal.y) - cardinal.x) < 0.001,
+                  "Clickpad diagonals keep the cardinal speed")
         preferences.aimSensitivity = .infinity; preferences.deadZone = .nan
         try check(preferences.validated.aimSensitivity == 1 && preferences.validated.deadZone == 0.15, "Invalid preferences bounded")
         var seat = MobileHotSeat(host: "host", players: ["host", "guest"])!

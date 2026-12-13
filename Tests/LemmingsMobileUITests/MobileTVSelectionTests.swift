@@ -9,6 +9,28 @@ import LemmingsGameArt
 }
 
 @MainActor struct MobileTVSelectionTests {
+    @Test func homeAndFirstPlayExposeDistinctDestinations() throws {
+        let home = MobileHomeArt.page(continueAction: .init("resume", "Resume fixture"),
+            initials: "", television: true)
+        #expect(home.rows.map(\.id) == ["resume", "play", "shortGames", "hotSeat", "profile", "worldwide"])
+        #expect(home.rows.filter(\.primary).map(\.id) == ["resume"])
+
+        let welcome = MobileCareerArt.firstPlayer(initials: "", portrait: 0, status: "", busy: false, television: true)
+        let actions = welcome.rows + welcome.footer
+        #expect(actions.filter { $0.primary && $0.enabled }.map(\.id) == ["firstPlay"])
+        #expect(actions.contains { $0.id == "cloudSaves" && $0.enabled })
+    }
+
+    @Test func tvBackupIsSeparateFromDeviceLinkingAndRestoreDefaultsToCancel() {
+        let cloud = TVSharedMenuArt.cloud(CloudSyncArt.page(), restoring: false,
+            hasCode: false, enteringCode: false, busy: false)
+        #expect(cloud.rows.map(\.id) == ["syncMake", "syncEnter", "syncTVBackup", "syncTVRestore"])
+        let confirm = TVSharedMenuArt.cloud(cloud, restoring: true,
+            hasCode: false, enteringCode: false, busy: false)
+        #expect(confirm.footer.filter(\.primary).map(\.id) == ["syncTVRestoreCancel"])
+        #expect(confirm.backAction?.id == "syncTVRestoreCancel")
+    }
+
     @Test func firstPlayerKeepsFocusWhenTheWorldwideCountArrives() throws {
         let canvas = MobileMenuCanvas(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
         canvas.requiresNeutralActivation = true

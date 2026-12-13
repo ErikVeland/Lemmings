@@ -1,8 +1,4 @@
 {
-  "count.commands": {
-    "one": "%ld comando • Los atajos se aplican según el contexto indicado. Esc cierra esta guía.",
-    "other": "%ld comandos • Los atajos se aplican según el contexto indicado. Esc cierra esta guía."
-  },
   "count.lemmings": {
     "one": "%ld lemming",
     "other": "%ld lemmings"

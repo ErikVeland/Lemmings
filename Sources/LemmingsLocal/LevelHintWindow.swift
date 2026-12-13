@@ -129,6 +129,7 @@ import NxlvKit
             previous?.needsDisplay = true
             let final = self.revealedTier + 1 >= deck.stages.count
             next.title = final ? (solution != nil ? L10n.text("Show solution replay") : checking ? L10n.text("Checking solution...") : deck.checked ? L10n.text("All hints revealed") : L10n.text("All coaching shown"))
+                : deck.stages[self.revealedTier + 1].isFullSolution ? L10n.text("Show full solution")
                 : self.revealedTier == 1 ? (deck.checked ? L10n.text("Reveal opening moves") : L10n.text("Show practice tips"))
                 : (deck.checked ? L10n.text("Reveal the approach") : L10n.text("Make a small plan"))
             next.isEnabled = !final || solution != nil
@@ -288,35 +289,17 @@ import NxlvKit
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
-        let stage = deck.stages[tier]
-        guard let image, !stage.moves.isEmpty, stage.width > 0, stage.height > 0 else { return }
-        let scaleX = Double(image.width) / Double(stage.width)
-        let left = max(0, stage.moves.map(\.x).min()! - 100), right = min(stage.width, stage.moves.map(\.x).max()! + 100)
-        let crop = CGRect(x: Double(left) * scaleX, y: 0, width: Double(right - left) * scaleX, height: Double(image.height))
-        guard let cropped = image.cropping(to: crop) else { return }
+        guard let image, let context = NSGraphicsContext.current?.cgContext,
+              let map = GameHintMapArt.image(image, stage: deck.stages[tier]) else { return }
         let area = mapArea
         GameStyle.fill(area, .black, radius: 8)
-        let fit = min(area.width / CGFloat(right - left), area.height / CGFloat(stage.height))
-        let rect = CGRect(x: area.midX - CGFloat(right - left) * fit / 2, y: area.midY - CGFloat(stage.height) * fit / 2,
-                          width: CGFloat(right - left) * fit, height: CGFloat(stage.height) * fit)
-        NSImage(cgImage: cropped, size: rect.size).draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1,
-            respectFlipped: true, hints: [.interpolation: NSImageInterpolation.none.rawValue])
-        var labels: [CGPoint] = []
-        for (index, move) in stage.moves.enumerated() {
-            let point = CGPoint(x: rect.minX + CGFloat(move.x - left) * fit, y: rect.minY + CGFloat(move.y) * fit)
-            var label = CGPoint(x: point.x, y: max(area.minY + 15, point.y - 25))
-            while labels.contains(where: { hypot($0.x - label.x, $0.y - label.y) < 28 }) { label.x += 30 }
-            labels.append(label)
-            let line = NSBezierPath(); line.move(to: label); line.line(to: point)
-            GameStyle.gold.setStroke(); line.lineWidth = 2; line.stroke()
-            GameStyle.fill(CGRect(x: point.x - 3, y: point.y - 3, width: 6, height: 6), .white, radius: 3)
-            GameStyle.fill(CGRect(x: label.x - 13, y: label.y - 13, width: 26, height: 26), GameStyle.gold, radius: 13)
-            GameStyle.fill(CGRect(x: label.x - 11, y: label.y - 11, width: 22, height: 22), .black, radius: 11)
-            let caption = CGRect(x: label.x - 10, y: label.y - 8, width: 20, height: 18)
-            if let font = GameMenuArtwork.renderer() {
-                font.menuLine(String(index + 1), in: caption)
-            } else { GamePixelText.draw(String(index + 1), in: caption) }
-        }
+        let fit = min(area.width / CGFloat(map.width), area.height / CGFloat(map.height))
+        let size = CGSize(width: CGFloat(map.width) * fit, height: CGFloat(map.height) * fit)
+        let rect = CGRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height)
+        context.saveGState()
+        context.interpolationQuality = .none
+        GameStoneArt.drawImage(map, in: rect, context: context)
+        context.restoreGState()
     }
 }
 

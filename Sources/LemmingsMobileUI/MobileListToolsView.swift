@@ -10,6 +10,9 @@ import NxlvKit
         didSet { buttons.first { $0.accessibilityIdentifier == "listTools.search" }?.accessibilityValue = searchQuery.isEmpty ? nil : searchQuery }
     }
     var focusedID: String? { didSet { setNeedsDisplay() } }
+    #if os(tvOS)
+    private var nativeFocusedID: String?
+    #endif
     private var buttons: [UIButton] = []
     private var scale: CGFloat {
         #if os(tvOS)
@@ -51,6 +54,9 @@ import NxlvKit
             button.accessibilityTraits = action.id == "search" ? .searchField : .button
             if action.selected { button.accessibilityTraits.insert(.selected) }
             button.isEnabled = action.enabled
+            #if os(tvOS)
+            if !action.enabled { MobileTVFocusReflection.clear(on: button) }
+            #endif
             return button
         }
         previous.values.forEach { $0.removeFromSuperview() }
@@ -67,7 +73,18 @@ import NxlvKit
     }
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
-        GameListToolsArt.draw(toolsLayout, typography: MobileGameArt.typography, highlighted: focusedID, scale: scale, shape: MobileSystemRegions.controlShape(in: self), in: context)
+        #if os(tvOS)
+        let highlighted = nativeFocusedID
+        let fullButtonFocus = true
+        let reduceFlashes = MobileTVFocusReflection.reduceFlashes
+        #else
+        let highlighted = focusedID
+        let fullButtonFocus = false
+        let reduceFlashes = false
+        #endif
+        GameListToolsArt.draw(toolsLayout, typography: MobileGameArt.typography, highlighted: highlighted,
+            scale: scale, shape: MobileSystemRegions.controlShape(in: self), fullButtonFocus: fullButtonFocus,
+            reduceFlashes: reduceFlashes, in: context)
     }
     #if os(tvOS)
     override var preferredFocusEnvironments: [any UIFocusEnvironment] {
@@ -75,9 +92,13 @@ import NxlvKit
     }
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
-        if let button = context.nextFocusedView as? UIButton, buttons.contains(button) {
-            focusedID = button.accessibilityIdentifier?.replacingOccurrences(of: "listTools.", with: "")
-        }
+        let target = buttons.first { $0 === context.nextFocusedView }
+        if let button = target {
+            nativeFocusedID = button.accessibilityIdentifier?.replacingOccurrences(of: "listTools.", with: "")
+            focusedID = nativeFocusedID
+        } else { nativeFocusedID = nil }
+        MobileTVFocusReflection.update(in: self, target: target, context: context, coordinator: coordinator)
+        setNeedsDisplay()
     }
     #endif
 }

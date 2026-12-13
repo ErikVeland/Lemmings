@@ -56,12 +56,31 @@ public struct LevelHintCatalogue: Decodable, Sendable {
                 + rateNotes.joined(separator: "\n")
                 + L10n.text("\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker.")
             let openingText = instructions.isEmpty ? L10n.text("Let the lemmings walk. Watch the route before using skills.") : instructions.joined(separator: "\n")
+            let finalStage = completeSolution ?? .init(title: L10n.text("Opening moves"),
+                body: L10n.text("Examples from the start of a winning route:\n\n\(openingText)\(rateContext)"),
+                moves: opening, width: width, height: height)
             return LevelHintDeck(title: "\(rank) \(number) · \(title)", checked: true, stages: [
                 .init(title: L10n.text("A gentle nudge"), body: nudge),
                 .init(title: L10n.text("The approach"), body: approach),
-                .init(title: L10n.text("Opening moves"), body: L10n.text("Examples from the start of a winning route:\n\n\(openingText)\(rateContext)"),
-                      moves: opening, width: width, height: height)
+                finalStage
             ])
+        }
+
+        private var completeSolution: LevelHintDeck.Stage? {
+            // This exact Blizzard 3 replay wins with one rate change and one assignment.
+            guard fingerprint == "950850c1ea25f4faa14154fc9ccc7d36b9c94accda8eff4c6e048d5023bf4803",
+                  opening.count == 1, rates.count == 1, let move = opening.first, let rate = rates.first,
+                  move.skill == "digger", move.lemmingID == 0, !move.facingLeft, rate.value == 99, rate.tick < move.tick else { return nil }
+            let ticksPerSecond = 17
+            func seconds(_ tick: Int) -> String {
+                (Double(tick) / Double(ticksPerSecond)).formatted(.number.locale(L10n.interface.locale).precision(.fractionLength(2)))
+            }
+            let remaining = 6 * 60 - rate.tick / ticksPerSecond
+            let clock = "\(remaining / 60):\(String(format: "%02d", remaining % 60))"
+            let change = L10n.text("1. When the clock shows \(clock), set the release rate to \(rate.value). The replay does this at \(seconds(rate.tick)) seconds (after tick \(rate.tick)).")
+            let dig = L10n.text("2. At \(seconds(move.tick)) seconds (after tick \(move.tick)), give the first lemming \(SkillVocabulary.title(move.skill)) at marker 1, facing right.")
+            return .init(title: L10n.text("Full solution"), body: change + "\n\n" + dig,
+                         moves: opening, width: width, height: height, isFullSolution: true)
         }
     }
     public let schemaVersion: Int, engineFingerprint: String, levels: [Level]
@@ -95,8 +114,11 @@ public struct LevelHintDeck: Sendable {
         public let title: String, body: String
         public var moves: [LevelHintCatalogue.Move] = []
         public var width = 0, height = 0
-        public init(title: String, body: String, moves: [LevelHintCatalogue.Move] = [], width: Int = 0, height: Int = 0) {
+        public let isFullSolution: Bool
+        public init(title: String, body: String, moves: [LevelHintCatalogue.Move] = [], width: Int = 0, height: Int = 0,
+                    isFullSolution: Bool = false) {
             self.title = title; self.body = body; self.moves = moves; self.width = width; self.height = height
+            self.isFullSolution = isFullSolution
         }
     }
     public let title: String, checked: Bool, stages: [Stage]

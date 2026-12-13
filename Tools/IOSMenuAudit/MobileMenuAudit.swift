@@ -24,8 +24,9 @@ import NxlvKit
         let extraSkill = CommandLine.arguments.last == "--extra-skill"
         let roundedHUD = CommandLine.arguments.last == "--rounded-hud"
         let gridHUD = CommandLine.arguments.last == "--grid-hud"
+        let nativeArtwork = CommandLine.arguments.last == "--native-artwork"
         let bookHome = ["--book-home", "--book-home-flat"].contains(CommandLine.arguments.last ?? "")
-        let support = CommandLine.arguments.last == "--support"
+        let support = ["--support", "--support-purchases"].contains(CommandLine.arguments.last ?? "")
         let replayControls = CommandLine.arguments.last == "--replay-controls"
         let edgeToEdge = ["--edge-to-edge", "--scroll-obstructions"].contains(CommandLine.arguments.last ?? "")
         let duo = CommandLine.arguments.last == "--duo"
@@ -45,7 +46,7 @@ import NxlvKit
         let journeyHome = CommandLine.arguments.last == "--journey-home"
         let homeScenery = CommandLine.arguments.last == "--home-scenery"
         let regionalBrand = CommandLine.arguments.last == "--regional-brand"
-        guard CommandLine.arguments.count == (cloudSync || levelLoading || startup || firstPlayer || replayControls || edgeToEdge || duoRelease || previewFill || sharing || muteSetting || extraSkill || tableResult || roundedHUD || gridHUD || bookHome || support || duo || staticHome || hierarchy || pause || ghostSolution || solutionSwitch || skillPause || latestFixes || hotSeat || hotSeatHUD || hotSeatFlow || bundledGames || buildChanges || navigation || journeyHome || homeScenery || regionalBrand ? 5 : 4) else { throw Failure.invalidArguments }
+        guard CommandLine.arguments.count == (cloudSync || levelLoading || startup || firstPlayer || replayControls || edgeToEdge || duoRelease || previewFill || sharing || muteSetting || extraSkill || tableResult || roundedHUD || gridHUD || nativeArtwork || bookHome || support || duo || staticHome || hierarchy || pause || ghostSolution || solutionSwitch || skillPause || latestFixes || hotSeat || hotSeatHUD || hotSeatFlow || bundledGames || buildChanges || navigation || journeyHome || homeScenery || regionalBrand ? 5 : 4) else { throw Failure.invalidArguments }
         let artwork = URL(fileURLWithPath: CommandLine.arguments[1])
         let content = URL(fileURLWithPath: CommandLine.arguments[2])
         let output = URL(fileURLWithPath: CommandLine.arguments[3])
@@ -70,6 +71,10 @@ import NxlvKit
         if roundedHUD { try checkRoundedHUD(typography: typography, content: content, output: output); return }
         if gridHUD { try checkGridHUD(typography: typography, content: content, output: output); return }
         if bookHome { try checkBookHome(typography: typography, content: content, output: output); return }
+        if CommandLine.arguments.last == "--support-purchases" {
+            try checkSupportPurchases(typography: typography, output: output)
+            return
+        }
         if support { try checkSupport(typography: typography, output: output); return }
         if duo { try checkDuo(typography: typography, artwork: artwork, content: content, output: output); return }
         if staticHome { try checkStaticHome(typography: typography, output: output); return }
@@ -80,6 +85,11 @@ import NxlvKit
         if journeyHome { try checkNavigation(typography: typography, output: output, journeyHomeOnly: true); return }
         if skillPause { try checkSkillPause(typography: typography, output: output); return }
         let library = try ClassicMobileLibrary(directory: content)
+        if nativeArtwork {
+            let captures = try auditNativeArtwork(library: library, typography: typography, artwork: artwork, output: output)
+            print("PASS: \(captures.count) native artwork HUD captures; windowless and muted.")
+            return
+        }
         guard try library.checkpointLevelIdentifier(at: 0) == library.loadLevel(at: 0).session.levelIdentifier
         else { throw invalidTargets(line: #line) }
         if replayControls { try checkReplayControls(library: library, typography: typography, output: output); return }
@@ -580,9 +590,11 @@ import NxlvKit
             guard game.renderScale == 2, let image = MobileBitmapRenderer.image(bitmap) else { throw Failure.missingArtwork }
             for (pose, size) in [("landscape", MobileSize(width: 1194, height: 834)),
                                   ("portrait", MobileSize(width: 834, height: 1112)),
-                                  ("phone", MobileSize(width: 390, height: 844))] {
+                                  ("phone", MobileSize(width: 390, height: 844)),
+                                  ("tv", MobileSize(width: 1920, height: 1080))] {
                 let layout = MobileHUDLayout.make(container: size, safeArea: .init(top: 20, bottom: 20), hasRate: true,
-                    skillCount: game.snapshot.skills.count, supportsRewind: true)
+                    skillCount: game.snapshot.skills.count, supportsRewind: true,
+                    showsMenuButton: pose != "tv", television: pose == "tv")
                 for state in ["running", "paused", "review"] {
                     let context = try bitmapContext(size: CGSize(width: size.width, height: size.height))
                     context.setFillColor(CGColor(gray: 0, alpha: 1)); context.fill(CGRect(x: 0, y: 0, width: size.width, height: size.height))
@@ -595,9 +607,12 @@ import NxlvKit
                     RescueCelebration.draw(in: CGRect(origin: .zero, size: field.size), amount: state == "review" ? 1 : 0, context: context)
                     context.restoreGState()
                     let icons = game.snapshot.skills.indices.map { game.skillCursorFrame(control: $0).flatMap(MobileBitmapRenderer.image) }
+                    let authoredIcons = game.authoredSkillIcons?.compactMap(MobileBitmapRenderer.image)
+                    if source == .macintosh, authoredIcons?.count != icons.count { throw Failure.missingArtwork }
                     MobileHUDRenderer(layout: layout, snapshot: game.snapshot, selectedSkill: 7, paused: state != "running", speed: 1,
                         endRunArmed: false, panelImage: game.panelFrame.flatMap(MobileBitmapRenderer.image), typography: typography,
-                        counterStyle: .macintosh, skillIcons: icons, readOnly: state == "review").draw(in: context, bounds: CGRect(x: 0, y: 0, width: size.width, height: size.height))
+                        counterStyle: .macintosh, skillIcons: icons, authoredSkillIcons: authoredIcons,
+                        readOnly: state == "review").draw(in: context, bounds: CGRect(x: 0, y: 0, width: size.width, height: size.height))
                     if let minimap = layout.minimapFrame {
                         GameMinimapArt.draw(in: context, bounds: minimap, image: image, visible: cg(viewport.visibleLevelRect),
                             levelSize: CGSize(width: game.levelSize.width, height: game.levelSize.height), overlay: layout.portrait != nil)

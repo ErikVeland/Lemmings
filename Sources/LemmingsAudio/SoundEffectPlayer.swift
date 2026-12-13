@@ -382,7 +382,12 @@ public final class SoundEffectPlayer: @unchecked Sendable {
     let wasSuspended = outputSuspended
     outputSuspended = false
     endControls()
-    if wasSuspended { bufferedSource?.drain() }
+    if wasSuspended {
+      bufferedSource?.drain()
+    } else {
+      // An output change can discard buffers while the nodes still report playback.
+      bufferedSource?.stop()
+    }
     do { if !engine.isRunning { try engine.start() } }
     catch { suspendOutput(); throw error }
     bufferedSource?.start()

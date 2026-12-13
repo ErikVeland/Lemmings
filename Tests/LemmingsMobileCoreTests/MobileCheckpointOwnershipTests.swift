@@ -25,9 +25,11 @@ struct MobileCheckpointOwnershipTests {
         let url = root.appendingPathComponent("current.json"), queue = UUID()
         var saved = envelope(owner: "guest", scope: "hotseat.team", engine: engine)
         saved.journeyContext = .init(runID: queue, position: 3)
+        saved.levelTitle = "Saved level"
         try await MobileCheckpointStore(url: url).save(saved)
         let loaded = try #require(await MobileCheckpointStore(url: url).load(owner: "host", scope: "hotseat.team"))
         #expect(loaded.matchesJourney(runID: queue, position: 3, levelIdentifier: "level"))
+        #expect(loaded.levelTitle == "Saved level")
         #expect(!loaded.matchesJourney(runID: UUID(), position: 3, levelIdentifier: "level"))
         #expect(!loaded.matchesJourney(runID: queue, position: 2, levelIdentifier: "level"))
         #expect(!loaded.matchesJourney(runID: queue, position: 3, levelIdentifier: "changed"))
@@ -35,8 +37,10 @@ struct MobileCheckpointOwnershipTests {
         #expect(!saved.matchesJourney(runID: queue, position: 3, levelIdentifier: "level"))
         var legacy = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(saved)) as? [String: Any])
         legacy.removeValue(forKey: "journeyContext")
+        legacy.removeValue(forKey: "levelTitle")
         let older = try JSONDecoder().decode(MobileCheckpointEnvelope.self, from: JSONSerialization.data(withJSONObject: legacy))
         #expect(older.journeyContext == nil && older.matchesJourney(runID: queue, position: 3, levelIdentifier: "level"))
+        #expect(older.levelTitle == nil)
     }
     @Test func aBreakAndTheJourneyKeepIndependentCheckpointsForTheSameSeat() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

@@ -144,7 +144,9 @@ public struct ClassicDOSRewind: Codable, Sendable {
             }
         }
         let stateBytes = max(1, simulation.terrain.width * simulation.terrain.height * 2
-            + simulation.lemmings.count * MemoryLayout<ClassicDOSLemming>.stride + 4_096)
+            + simulation.lemmings.count * MemoryLayout<ClassicDOSLemming>.stride + 4_096
+            + (simulation.blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
+            + (simulation.canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride)
         let limit = max(1, min(maximumKeyframes + (usesRecentCache ? 5 : 0),
             RuntimeMemoryBudget.shared.snapshot().historyBytes / stateBytes))
         while keyframes.count > limit {
@@ -273,7 +275,11 @@ public struct ClassicDOSRewind: Codable, Sendable {
     /// Rough memory held by the history, for tuning the interval.
     public var estimatedMemoryBytes: Int {
         let terrain = simulation.terrain.width * simulation.terrain.height * 2
-        return keyframes.reduce(0) { $0 + terrain + $1.state.lemmings.count * MemoryLayout<ClassicDOSLemming>.stride + 4_096 }
+        return keyframes.reduce(0) { total, frame in
+            total + terrain + frame.state.lemmings.count * MemoryLayout<ClassicDOSLemming>.stride + 4_096
+                + (frame.state.blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
+                + (frame.state.canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
+        }
     }
 
     public var keyframeCount: Int { keyframes.count }

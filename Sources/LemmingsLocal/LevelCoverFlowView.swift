@@ -422,8 +422,9 @@ struct LevelCoverFlowItem: Equatable, Sendable {
             card.update(item: items[index], selected: index == selectedIndex)
             card.onPress = { [weak self, weak card] in
                 guard let self, let card else { return }
+                let wasSelected = card.tag == self.selectedIndex
                 self.selectItem(at: card.tag)
-                self.startSelectedItem()
+                if wasSelected { self.startSelectedItem() }
             }
             card.onMove = { [weak self] delta in _ = self?.moveSelection(delta) }
             card.onStart = { [weak self] in self?.startSelectedItem() }

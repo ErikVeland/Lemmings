@@ -1,4 +1,5 @@
 #if os(iOS) || os(tvOS)
+import LemmingsGameArt
 import UIKit
 
 extension UIControl.Event {
@@ -22,11 +23,23 @@ extension UIControl.Event {
 #if os(tvOS)
 /// Focus decorates the exact bitmap target without stretching the shipped artwork.
 @MainActor final class MobileFocusButton: MobileAccessibleFocusButton {
+    var drawsFocus = true
     var onSelectBegan: (() -> Void)?
     var onHold: (() -> Void)?
     private var holdTask: Task<Void, Never>?
     private var trackingSelect = false
     private var heldSelect = false
+
+    override var isHighlighted: Bool {
+        didSet { if drawsFocus && oldValue != isHighlighted { setNeedsDisplay() } }
+    }
+
+    override var isEnabled: Bool {
+        didSet {
+            if !isEnabled { MobileTVFocusReflection.clear(on: self) }
+            if drawsFocus && oldValue != isEnabled { setNeedsDisplay() }
+        }
+    }
 
     override func accessibilityActivate() -> Bool {
         guard isEnabled else { return false }
@@ -69,9 +82,23 @@ extension UIControl.Event {
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
         if !isFocused { holdTask?.cancel(); holdTask = nil; heldSelect = true }
-        layer.borderWidth = isFocused ? 2 : 0
-        layer.borderColor = UIColor.white.cgColor
+        if drawsFocus {
+            MobileTVFocusReflection.update(in: self, target: isEnabled && isFocused ? self : nil,
+                                           context: context, coordinator: coordinator)
+        }
+        setNeedsDisplay()
         transform = .identity
+    }
+
+    override func draw(_ rect: CGRect) {
+        super.draw(rect)
+        guard drawsFocus, let context = UIGraphicsGetCurrentContext() else { return }
+        let focused = isEnabled && isFocused
+        GameStoneArt.drawTVDepth(in: context, frame: bounds, raised: focused && !isHighlighted)
+        if focused {
+            GameStoneArt.drawFocus(in: context, frame: bounds, pixel: 1,
+                                   reduceFlashes: MobileTVFocusReflection.reduceFlashes)
+        }
     }
 }
 #else

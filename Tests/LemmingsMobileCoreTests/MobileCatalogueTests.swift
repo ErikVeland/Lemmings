@@ -1,4 +1,5 @@
 import Foundation
+import LemmingsAppCore
 import NxlvKit
 import Testing
 @testable import LemmingsMobileCore
@@ -22,6 +23,60 @@ struct MobileCatalogueTests {
                 == "release/ohYesMoreLemmings")
         let fan = try #require(catalogue.packs(in: .fan).first)
         #expect(catalogue.pack(forLevelIdentifier: "fan/\(fan.id)/abc/x.dat#1")?.id == fan.id)
+    }
+
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: ports.path), "Requires staged iOS game data"))
+    func starterPlaylistsResolveEveryHolidayRelease() throws {
+        let catalogue = MobileCatalogue(portsRoot: Self.ports)
+        let route = try #require(StarterPlaylistCatalogue.routes.first { $0.key == "holiday-fun" })
+        #expect(MobileStarterPlaylists.hasSources(for: route, in: catalogue))
+        let list = try MobileStarterPlaylists.playlist(for: route, portsRoot: Self.ports)
+        let library = MobileListLibrary(entries: list.entries, name: list.name, catalogue: catalogue, lazy: true)
+        #expect(library.levels.count == 40)
+        for (index, title) in zip([0, 4, 8, 24], [ClassicTitle.xmasLemmings1991, .xmasLemmings1992, .holidayLemmings1993, .holidayLemmings1994]) {
+            let level = try library.loadLevel(at: index)
+            #expect(level.session.levelIdentifier.hasPrefix(title.rawValue))
+        }
+    }
+
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: ports.path), "Requires staged iOS game data"))
+    func practicalJokesResolvesTheForumThreadLevels() throws {
+        let catalogue = MobileCatalogue(portsRoot: Self.ports)
+        let route = try #require(StarterPlaylistCatalogue.routes.first { $0.key == "practical-jokes" })
+        #expect(MobileStarterPlaylists.hasSources(for: route, in: catalogue))
+        let list = try MobileStarterPlaylists.playlist(for: route, portsRoot: Self.ports)
+        #expect(list.entries.map { $0.title?.trimmingCharacters(in: .whitespaces).lowercased() } == [
+            "easy when you know how", "compression method 1", "no problemming!", "higgledy piggledy",
+            "snow joke", "check your hints!", "surprise package?",
+        ])
+    }
+
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: ports.path), "Requires staged iOS game data"))
+    func creatorSpotlightsLaunchOriginalFanLevelsWithPackCredits() throws {
+        let catalogue = MobileCatalogue(portsRoot: Self.ports, fanFolders: [Self.packs])
+        let january = try #require(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2027, month: 1, day: 15)))
+        let issues = CreatorSpotlight.published(at: january)
+        #expect(issues.map(\.creator) == ["mobius", "namida"])
+        for issue in issues {
+            let entries = issue.levels.map {
+                MobileFavourites.Entry(pack: $0.packID, level: $0.key, sourceFingerprint: $0.archiveSHA256)
+            }
+            let library = MobileListLibrary(entries: entries, name: issue.title, catalogue: catalogue, singleRank: "Level")
+            #expect(library.levels.count == entries.count)
+            #expect(Set(library.levels.map(\.rank)) == ["Level"])
+            #expect(Set(library.levels.map(\.title)).count == entries.count)
+            for (index, entry) in entries.enumerated() {
+                let summary = try #require(library.levels.first { $0.index == index })
+                let pack = try #require(catalogue.pack(id: entry.pack))
+                #expect(summary.packName == pack.title)
+                #expect(summary.origin == .fanMade)
+                let level = try library.loadLevel(at: index)
+                #expect(level.session.levelIdentifier.hasSuffix("/" + entry.level))
+            }
+            let first = try #require(entries.first)
+            let changed = MobileFavourites.Entry(pack: first.pack, level: first.level, sourceFingerprint: "changed")
+            #expect(MobileListLibrary(entries: [changed], name: issue.title, catalogue: catalogue).levels.isEmpty)
+        }
     }
 
     @Test func everyOfficialLevelLoadsRendersAndTicks() throws {

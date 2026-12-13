@@ -36,13 +36,24 @@ import NxlvKit
             "The retargeted mix did not settle on one deck")
         player.stop()
         let paths = Set(catalogue.tracks.flatMap(\.variants).map(\.path))
-        for game in ["classic.cancan", "lemmings2.medieval", "lemmings3.classic1"] {
+        let timing = try unwrap(MusicTimingCatalogue.load(at: root))
+        let alignment = try unwrap(MusicAlignmentCatalogue.load(at: root))
+        for game in ["classic.cancan", "lemmings2.medieval", "lemmings3.shadow1"] {
             let legacy = AdaptiveDJPlayer()
             legacy.load(soundtracks: pools, catalogueRoot: root)
             legacy.setVolume(0)
             let originalVariant = try unwrap(catalogue.select(trackID: game, cycle: 0, availablePaths: paths))
             let source = root.appendingPathComponent(originalVariant.path)
-            try require(legacy.shuffle(from: source, scope: .sameTrack, identity: game, fallbackTrackID: game),
+            let outgoing = try unwrap(timing.entry(path: originalVariant.path))
+            let alternates = catalogue.shuffleCandidates(currentPath: originalVariant.path, scope: .sameTrack, availablePaths: paths)
+                .compactMap { timing.entry(path: $0.path) }
+            let position = try unwrap(stride(from: 0.3, to: outgoing.durationSeconds, by: 0.2).first { current in
+                alternates.contains {
+                    alignment.match(from: outgoing, to: $0, at: current, outgoingRate: 1, incomingNativeRate: 1, duration: 3) != nil
+                }
+            })
+            let clock = AdaptiveDJPlayer.SourceClock(url: source, rate: 1) { position }
+            try require(legacy.shuffle(from: source, scope: .sameTrack, identity: game, fallbackTrackID: game, sourceClock: clock),
                 "Ordinary soundtrack could not enter manual DJ: " + game)
             let selected = try unwrap(legacy.currentURL)
             let selectedPath = SoundtrackPlayer.cataloguePath(selected, root: root) ?? ""

@@ -50,6 +50,34 @@ Use `--limit` only with a separate `--output` path for experiments. Partial cata
 Do not change a review flag to stable without correcting and checking the beat and downbeat timestamps.
 Replacing only the displayed BPM does not repair a wrong bar phase or a half/double-time interpretation.
 
+## Match passages across versions
+
+`align.py` uses GenErik DJ's `MusicalSpectrumAnalyzer.swift` to measure pitch
+classes over time. The adapter uses the same analyser as GenErik DJ. This
+maintains a common definition of harmonic features across both projects.
+The game reads the generated passage map and does its mixing locally.
+
+The scan compares each documented pair of versions within a composition. It
+looks for the same notes and note changes over 6.4 seconds at different tempos.
+It can compare transposed versions. Overlapping windows confirm the position of
+the same passage. Stable beat grids can refine the position of an accepted
+match. The scan stops at the first traversal of a verified source loop.
+
+Use Python with NumPy, FFmpeg and the macOS Swift 6 toolchain. Keep the GenErik
+DJ source checkout beside this repository or supply its path with
+`--generik-dj`. The generated map records the analyser's SHA-256.
+
+```sh
+python3 Tools/MusicTiming/align.py
+cp Resources/Music/alignment.json Sources/Music/alignment.json
+zsh Scripts/run-music-timing-tests.sh
+zsh Scripts/run-adaptive-dj-playback-tests.sh "$PWD/Sources/Music"
+```
+
+The bundle contains the map for its catalogue. Its source hashes also work with
+the verified playback hashes in previously published soundtrack libraries.
+Use `--track` and a separate `--output` path for a partial scan.
+
 ## Rhythm-only pause
 
 `rhythm.py` creates two-bar drum loops for recordings with stable measured bars.

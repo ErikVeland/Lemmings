@@ -24,6 +24,34 @@ Resolve messages before measuring text or building input targets.
 Standalone compiler scripts include the same localisation source when they
 compile a subset of shared files.
 
+Schwizerdütsch (`gsw`) is a ninth, partial draft. It uses Zürich-leaning
+wording for common menus, settings and game controls. All eight plural
+messages have Swiss German forms. Other interface text falls back to English.
+See the [review checkpoint](../Tools/Localisation/drafts/gsw.review.json).
+
+## Release gate
+
+Run `python3 Tools/Localisation/catalogue.py --release` before packaging.
+The shared publication workflow, Mac release scripts and mobile Store
+packaging run this check. It compares the live source, English catalogue,
+drafts and bundled tables. It also checks the locale lists in the language
+picker and app bundles.
+
+The gate requires every translated text and plural form. It rejects
+English source copies, including case and punctuation changes. Record
+intentionally shared names, terms and control labels in `unchanged.json`.
+Record identical plural forms for established terms in `unchanged-plurals.json`.
+Entries marked as English fallbacks do not pass the gate.
+
+To list each missing key and English fallback, run
+`python3 Tools/Localisation/validate.py --report .build/localisation-tools/coverage.json`.
+
+The 26 November catalogue has 3,601 text keys and eight plural keys.
+All nine drafts cover the 41 new text keys. Eight drafts contain every
+text key. They still have 373–420 English fallbacks each. The Swiss German
+draft contains 253 text keys. These gaps block release. The gate checks
+coverage and consistency. Fluent speakers still need to review phrasing.
+
 ## Choosing a language
 
 Open **Settings > Gameplay** and choose **Language**. Select a language to
@@ -47,7 +75,7 @@ Preserve concurrent changes. Localisation changes are spread across commits,
 including `b2856b52` and `1ef4abe1`, rather than one isolated feature commit.
 Inspect the current checkout before resetting, staging or committing files.
 
-### Current checkpoint
+### Earlier translation checkpoints
 
 Eight translation locales share the current text catalogue and eight plural
 keys. Each locale has a structurally complete runtime table for testing.

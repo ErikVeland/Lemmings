@@ -27,9 +27,7 @@ public enum MobileResultAchievementsArt {
             one: "Rescue %ld lemming and clear the level.", other: "Rescue %ld lemmings and clear the level."), star: goals.stars >= 1 ? 1 : 0),
          Item(L10n.text("Extra rescue"), detail: L10n.plural("count.secondStarGoal", count: goals.extraSaved,
             one: "Save %ld lemming and clear the level to earn the second star.", other: "Save %ld lemmings and clear the level to earn the second star."), star: goals.stars >= 2 ? 1 : 0),
-         Item(L10n.text("Three-star rescue"), detail: goals.fullSaved.map { L10n.plural("count.thirdStarGoal", count: $0,
-            one: "Save %ld lemming and clear the level to earn the third star.", other: "Save %ld lemmings and clear the level to earn the third star.") }
-            ?? L10n.text("The maximum rescue target for this level is not established yet."), star: goals.fullSaved == nil ? 2 : goals.stars >= 3 ? 1 : 0)]
+         Item(L10n.text("Three-star rescue"), detail: goals.fullRescueDetail, star: goals.fullSaved == nil ? 2 : goals.stars >= 3 ? 1 : 0)]
     }
 
     public static func page(_ items: [Item]) -> GameFrontEnd.Page {

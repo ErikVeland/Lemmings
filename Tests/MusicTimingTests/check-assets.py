@@ -17,7 +17,31 @@ for row in timing['variants']:
         assert hashlib.file_digest(stream, 'sha256').hexdigest() == row['sourceSHA256'], row['path']
     if row['barStatus'] == 'estimated-stable':
         assert row['bpmStatus'] == 'estimated-stable' and row['barAgreement'] >= 0.9
-print('PASS all 495 source hashes, exact version joins and stable-bar eligibility')
+print('PASS all 694 source hashes, exact version joins and stable-bar eligibility')
+
+alignment = json.loads((ROOT / 'Resources/Music/alignment.json').read_text())
+timing_by_id = {row['variantID']: row for row in timing['variants']}
+track_by_id = {v['id']: track for track in catalogue['tracks'] for v in track['variants']}
+assert alignment['schemaVersion'] == 1
+assert alignment['sources'] == {key: timing_by_id[key]['sourceSHA256'] for key in alignment['sources']}
+seen = set()
+games = set()
+for pair in alignment['pairs']:
+    first, second = pair['first'], pair['second']
+    key = frozenset((first, second))
+    assert len(key) == 2 and key not in seen and key <= alignment['sources'].keys()
+    seen.add(key)
+    track = track_by_id[first]
+    assert track['id'] == track_by_id[second]['id']
+    assert -6 <= pair['semitones'] <= 6 and pair['sections']
+    games.add(track['game'])
+    for start, entry, end, exit, score in pair['sections']:
+        assert 0 <= start < end <= timing_by_id[first]['durationSeconds']
+        assert 0 <= entry < exit <= timing_by_id[second]['durationSeconds']
+        assert 0.64 <= (exit - entry) / (end - start) <= 1.56
+        assert 0.25 <= score <= 1
+assert {'classic', 'lemmings2', 'lemmings3'} <= games
+print(f'PASS {len(seen)} hash-bound same-composition pairs and passage bounds in all three games')
 
 spec = importlib.util.spec_from_file_location('package_music', ROOT / 'Tools/MusicCatalogue/package.py')
 package = importlib.util.module_from_spec(spec); spec.loader.exec_module(package)

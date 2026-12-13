@@ -144,6 +144,21 @@ for _ in 0..<80 { neoBefore.tick(); neoResumed.tick() }
 try require(neoResumed.simulation == neoBefore.simulation, "NeoLemmix replay restore diverged")
 try require(!neoResumed.usedRewind, "Exact NeoLemmix replay restore became assisted")
 
+let neoData = try JSONEncoder().encode(neoSaved)
+guard var legacyNeo = try JSONSerialization.jsonObject(with: neoData) as? [String: Any],
+      var legacyNeoRun = legacyNeo["neo"] as? [String: Any],
+      var legacyNeoState = legacyNeoRun["state"] as? [String: Any] else {
+    throw Failure(description: "NeoLemmix fixture needs a saved state")
+}
+try require(legacyNeoState.removeValue(forKey: "terrainContacts") != nil, "NeoLemmix fixture needs an edit")
+legacyNeoRun["state"] = legacyNeoState
+legacyNeo["neo"] = legacyNeoRun
+let neoFromLegacy = try neoSession()
+try neoFromLegacy.restore(JSONDecoder().decode(RunRecovery.self, from: JSONSerialization.data(withJSONObject: legacyNeo)))
+try require(neoFromLegacy.simulation.terrainContacts == neoSaved.neo?.state.terrainContacts,
+            "NeoLemmix legacy replay did not restore the contact")
+try require(!neoFromLegacy.usedRewind, "NeoLemmix legacy replay became assisted")
+
 // 6. A later build may use the retained state only when the source content is unchanged.
 var fallback = neoSaved
 var driftedInitial = fallback.neo!.initialState
