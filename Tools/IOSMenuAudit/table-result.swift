@@ -36,8 +36,20 @@ extension MenuAudit {
                         let run = ArcadeRun(profileID: "PLA", level: .init(id: "test", title: level.summary.title,
                             game: level.session.engineIdentifier, rules: "fixture", total: 10, required: 5),
                             saved: saved, didWin: won, skills: ["digger": 1], seconds: 42)
-                        let goals = TrolleyRescueGoals(run: run, maximum: .init())
+                        let maximum: TrolleyMaximum = switch state {
+                        case "win": .init(value: 10, status: .verified)
+                        case "partial": .init(value: 9, status: .record)
+                        default: .init()
+                        }
+                        let goals = TrolleyRescueGoals(run: run, maximum: maximum)
                         var items = MobileResultAchievementsArt.goals(goals)
+                        let expectedDetail = switch state {
+                        case "win": "Verified maximum\nSave 10 lemmings"
+                        case "partial": "Best-known rescue\nSave 9 lemmings"
+                        case "loss": "The maximum rescue target for this level is not established yet."
+                        default: "Save 10 lemmings"
+                        }
+                        guard items[2].detail.hasPrefix(expectedDetail) else { throw invalidTargets(line: #line) }
                         if won {
                             items += [.init("First clear", detail: "First clear of this level. Rescued \(saved); target 5."),
                                 .init("One skill type", detail: "Cleared the level using one skill type.")]

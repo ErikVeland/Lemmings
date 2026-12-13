@@ -43,7 +43,10 @@ def pack_name(track, variant):
              'x68000': 'Sharp X68000', 'fm-towns': 'FM Towns', 'pc-98': 'PC-98',
              'lynx': 'Atari Lynx', 'archimedes': 'Archimedes', 'nes': 'NES', 'snes': 'SNES',
              'master-system': 'Master System', 'game-boy': 'Game Boy', 'spectrum': 'ZX Spectrum',
-             'arcade': 'Arcade', 'mega-drive': 'Mega Drive', 'amiga': 'Amiga recordings'}
+             'arcade': 'Arcade', 'mega-drive': 'Mega Drive', 'amiga': 'Amiga recordings',
+             'game-gear': 'Game Gear', 'pc-engine': 'PC Engine CD', 'c64': 'Commodore 64',
+             'game-boy-color': 'Game Boy Color', 'playstation': 'PlayStation', 'saturn': 'Saturn',
+             'ps2': 'PlayStation 2', 'psp': 'PSP'}
     return 'port-' + variant['port'], names.get(variant['port'], variant['port'])
 
 

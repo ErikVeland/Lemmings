@@ -636,6 +636,18 @@ public final class ClassicMobileSession: MobileGameSession {
         }
     }
 
+    public func hintMapFrame() -> MobilePixelFrame? {
+        guard let renderedLevel else { return nil }
+        if let artworkProvider, artworkProvider.isEnabled, let frame = artworkProvider.scene(renderedLevel, simulation: levelInitial) {
+            return frame
+        }
+        if let nativeScene {
+            return try? .init(width: renderedLevel.width * 2, height: renderedLevel.height * 2, rgba: nativeScene.rgba(simulation: levelInitial))
+        }
+        let pixels = ClassicSceneFrame.rgba(renderedLevel, simulation: levelInitial, terrain: renderedLevel.rgba)
+        return try? .init(width: renderedLevel.width, height: renderedLevel.height, rgba: pixels)
+    }
+
     public func render(highlight: MobileTargetSelection?) throws -> MobilePixelFrame {
         let artworkRevision = artworkProvider?.revision ?? "native"
         if let cachedRender, cachedRender.selection == highlight, cachedRender.region == SceneRasterContext.viewport,

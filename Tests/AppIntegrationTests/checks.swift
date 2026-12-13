@@ -3500,7 +3500,7 @@ extension AppDelegate {
     try check(VerifiedSolution.validate(broken, initial: fresh) == nil,
       "Broken solution was accepted")
     let hintCampaigns: [(ClassicTitle, Int)] = [(.ohNoMoreLemmings, 0), (.xmasLemmings1991, 0),
-      (.xmasLemmings1992, 0), (.holidayLemmings1993, 0), (.holidayLemmings1994, 0),
+      (.xmasLemmings1992, 0), (.holidayLemmings1993, 0), (.holidayLemmings1993, 18), (.holidayLemmings1994, 0),
       (.ohYesMoreLemmings, 0), (.ohYesMoreLemmings, 17), (.ohYesMoreLemmings, 20), (.ohYesMoreLemmings, 30)]
     for (title, levelIndex) in hintCampaigns {
       guard let index = dataSets.firstIndex(where: { $0.set.title == title }) else {
@@ -3518,8 +3518,41 @@ extension AppDelegate {
       try check(isPaused && LevelHintWindow.shared.revealedTier == 0, "Campaign hints skipped the paused nudge")
       try verifyText(page, stage: checked.deck.stages[0])
       button("Reveal the approach", in: page)!.performClick(nil)
-      button("Reveal opening moves", in: page)!.performClick(nil)
+      let final = checked.deck.stages[2]
+      button(final.isFullSolution ? "Show full solution" : "Reveal opening moves", in: page)!.performClick(nil)
       try verifyText(page, stage: checked.deck.stages[2])
+      if title == .holidayLemmings1993 && levelIndex == 18 {
+        guard final.isFullSolution, let hintMap, let map = GameHintMapArt.image(hintMap, stage: final) else {
+          throw IntegrationFailure(message: "Missing marked solution for Blizzard 3")
+        }
+        var card = MobileCareerArt.recordHintPage(level: checked.title, deck: checked.deck, stage: 2,
+          solution: true, playable: true, preview: true)
+        card.previewFitsImage = true
+        for size in [CGSize(width: 320, height: 640), .init(width: 844, height: 390), .init(width: 834, height: 720), .init(width: 1920, height: 1080)] {
+          let television = size.width == 1920
+          let scale = television ? 2.0 : 1.0
+          let layout = GameFrontEnd.layout(card, width: size.width / scale, minimumHeight: size.height / scale)
+          try check(layout.board.contains(layout.preview) && card.previewAction == nil, "The hint map must be visible and passive")
+          for target in layout.targets {
+            try check(!layout.preview.intersects(target.frame)
+              && layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == target.action.id,
+              "A marked hint preview changed an action target")
+          }
+          let pixels = CGSize(width: size.width, height: ceil(layout.size.height * scale))
+          guard let image = ReplayFrameCapture.image(size: pixels, draw: {
+            guard let context = NSGraphicsContext.current?.cgContext else { return }
+            context.scaleBy(x: scale, y: scale)
+            GameFrontEnd.draw(card, layout: layout, typography: GameMenuTypography(interface: renderer.interface),
+              preview: map, highlighted: "recordPlay", fullButtonFocus: television, in: context)
+          }) else { throw IntegrationFailure(message: "Missing marked hint render") }
+          let path = URL(fileURLWithPath: ".build/hints/blizzard-03-\(Int(size.width)).png")
+          guard let destination = CGImageDestinationCreateWithURL(path as CFURL, "public.png" as CFString, 1, nil) else {
+            throw IntegrationFailure(message: "Missing marked hint render destination")
+          }
+          CGImageDestinationAddImage(destination, image, nil)
+          try check(CGImageDestinationFinalize(destination), "Cannot save marked hint render")
+        }
+      }
       try await Task.sleep(nanoseconds: 200_000_000)
       try capture(page, name: "family-\(title.rawValue)-\(levelIndex)")
       try check(session!.currentTick == tick, "Reading campaign hints advanced the run")

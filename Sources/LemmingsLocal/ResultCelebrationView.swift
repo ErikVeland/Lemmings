@@ -88,9 +88,7 @@ import NxlvKit
             switch index {
             case 0: goal = (L10n.text("Target met"), L10n.plural("count.rescueGoal", count: run.level.required, one: "Rescue %ld lemming and clear the level.", other: "Rescue %ld lemmings and clear the level."))
             case 1: goal = (L10n.text("Extra rescue"), L10n.plural("count.secondStarGoal", count: c.goals.extraSaved, one: "Save %ld lemming and clear the level to earn the second star.", other: "Save %ld lemmings and clear the level to earn the second star."))
-            default: goal = (L10n.text("Three-star rescue"), c.goals.fullSaved.map {
-                L10n.plural("count.thirdStarGoal", count: $0, one: "Save %ld lemming and clear the level to earn the third star.", other: "Save %ld lemmings and clear the level to earn the third star.")
-            } ?? L10n.text("The maximum rescue target for this level is not established yet."))
+            default: goal = (L10n.text("Three-star rescue"), c.goals.fullRescueDetail)
             }
             achievementTarget(goal.0, detail: goal.1,
                               in: CGRect(x: 460 + CGFloat(index * 166), y: 143 + resultSummaryOffset, width: 100, height: 92)) { [weak self] in
@@ -228,10 +226,14 @@ import NxlvKit
         text(L10n.text("\(c.goals.stars)/3 this run   -   \(c.bestStars)/3 personal best"), 80, 210, 960)
         let previous = report.previousBest
         let run = report.run
+        let fullRescueProgress = c.goals.fullSaved.map { target in
+            let progress = L10n.text("Save \(target). \(max(0, target - run.saved)) more to go.")
+            return c.goals.fullRescueEvidenceLabel.map { $0 + ". " + progress } ?? progress
+        } ?? L10n.text("No established target for this level yet.")
         var rows: [(String, String, Bool)] = [
             (L10n.text("Target met"), L10n.text("Rescue \(run.level.required) and clear the level. Saved \(run.saved)."), run.qualifies),
             (L10n.text("Extra rescue"), L10n.text("Save \(c.goals.extraSaved). \(max(0, c.goals.extraSaved - run.saved)) more to go."), c.goals.stars >= 2),
-            (L10n.text("Three-star rescue"), c.goals.fullSaved.map { L10n.text("Save \($0). \(max(0, $0 - run.saved)) more to go.") } ?? L10n.text("No established target for this level yet."), c.goals.stars == 3),
+            (L10n.text("Three-star rescue"), fullRescueProgress, c.goals.stars == 3),
             (L10n.text("One more home"), previous.map { L10n.text("Previous best \($0.saved). This run \(run.saved).") } ?? L10n.text("This run sets your first rescue record."), previous.map { run.saved > $0.saved } ?? false),
             (L10n.text("Less is more"), previous.map { L10n.text("Match \($0.saved) rescued with fewer than \($0.skillCount) skills.") } ?? L10n.text("Set a first record, then improve its skill count."), report.newSkillBest),
             (L10n.text("One trick"), L10n.text("Clear with one skill type. This run used \(run.skills.count)."), run.qualifies && run.skills.count == 1),

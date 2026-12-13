@@ -12,6 +12,22 @@ public struct TrolleyRescueGoals: Codable, Equatable, Sendable {
     public let fullRescueBasis: FullRescueBasis
     public let stars: Int
 
+    public var fullRescueEvidenceLabel: String? {
+        switch fullRescueBasis {
+        case .bestKnownRecord: return L10n.text("Best-known rescue")
+        case .verifiedMaximum: return L10n.text("Verified maximum")
+        case .everyoneHome, .unknown: return nil
+        }
+    }
+
+    public var fullRescueDetail: String {
+        guard let fullSaved else { return L10n.text("The maximum rescue target for this level is not established yet.") }
+        let condition = L10n.plural("count.thirdStarGoal", count: fullSaved,
+            one: "Save %ld lemming and clear the level to earn the third star.",
+            other: "Save %ld lemmings and clear the level to earn the third star.")
+        return fullRescueEvidenceLabel.map { $0 + "\n" + condition } ?? condition
+    }
+
     public init(run: ArcadeRun, maximum: TrolleyMaximum) {
         modelVersion = 1
         requiredSaved = run.level.required
