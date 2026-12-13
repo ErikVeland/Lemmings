@@ -1,5 +1,9 @@
 # Release notes
 
+## Upcoming 3.2
+
+- For 'Check your hints' you can now ...check your hints
+
 ## Current source and delivery queue
 
 The current source version is **2.7.6** (Mac build 115, iOS build 48, tvOS build 23).
@@ -9,9 +13,9 @@ The mobile build numbers record the last Ultimate Lemmings mobile candidates.
 
 ## Latest published Mac release
 
-[Mac 2.7.5 build 114](https://github.com/ErikVeland/Lemmings/releases/tag/v2.7.5)
-has full and slim notarised downloads for Intel and Apple silicon.
-Read the [2.7.5 release notes](ReleaseNotes-2.7.5-build114.md).
+[Mac 3.1.1 build 123](https://github.com/ErikVeland/Lemmings/releases/tag/v3.1.1)
+has full and slim notarised downloads for Apple silicon and Intel.
+[Read the release notes](https://github.com/ErikVeland/Lemmings/blob/v3.1.1/Documentation/ReleaseNotes-3.1.1-build123.md).
 
 ## Earlier notes
 
