@@ -58,16 +58,21 @@ public enum MobileCareerArt {
     }
 
     public static func savedHotSeats(_ profiles: MobileProfiles, sessions: [MobileHotSeat],
-                                     subtitle: String, backID: String) -> GameFrontEnd.Page {
+                                     subtitle: String, backID: String, activeID: String? = nil,
+                                     cleared: [String: Int] = [:]) -> GameFrontEnd.Page {
         var rows = sessions.map { seat -> GameFrontEnd.Action in
             let names = seat.players.map { id in
                 profiles.players.first { $0.id == id }?.name ?? L10n.text("Player")
             }.joined(separator: " + ")
             let date = seat.savedAt == .distantPast ? "" : "\n" + seat.savedAt.formatted(date: .abbreviated, time: .shortened)
-            return .init("seatResume." + seat.id, names + date)
+            let active = seat.id == activeID
+            let heading = active ? L10n.text("This Hot Seat") + "\n" + names : names
+            return .init("seatResume." + seat.id,
+                         heading + "\n" + SavedGoldenPathProgress.caption(cleared[seat.id]) + date,
+                         primary: active, selected: active)
         }
-        // The newest session is the likely choice. A new one is always available beside Back.
-        if !rows.isEmpty { rows[0].primary = true }
+        // With no active session, keep the newest first for focus, not as a saved selection.
+        if activeID == nil, !rows.isEmpty { rows[0].primary = true }
         return .init(title: L10n.text("Saved Hot Seats"), subtitle: subtitle, rows: rows,
             footer: [.init(backID, L10n.text("Back"), backNavigation: true), .init("seatFresh", L10n.text("New Hot Seat"))])
     }

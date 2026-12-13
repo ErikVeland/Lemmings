@@ -84,7 +84,9 @@ extension MobileLibraryViewController {
                 rebuild()
             }
         }
-        libraryCloud.onChange = { [weak self] in if self?.route == .cloudSaves { self?.rebuild() } }
+        libraryCloud.onChange = { [weak self] in
+            if self?.route == .cloudSaves || self?.route == .hotSeats { self?.rebuild() }
+        }
         libraryCloud.start()
     }
     func handleCloudSync(_ id: String) -> Bool {

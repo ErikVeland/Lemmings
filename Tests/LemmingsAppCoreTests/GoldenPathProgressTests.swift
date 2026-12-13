@@ -4,6 +4,18 @@ import NxlvKit
 import Testing
 
 struct GoldenPathProgressTests {
+    @Test func savedCardCountsOnlyWinsOnItsOwnPinnedQueue() throws {
+        let entries = try Self.entries(5)
+        let run = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
+            pool: .init(id: "learning-fixture", summary: "Fixture"), entries: Array(entries.prefix(4)), currentIndex: 3)
+        var wins = LearningJourneyProgress()
+        for index in [1, 2, 4] { wins.record(entries[index].identity, won: true) }
+        #expect(SavedGoldenPathProgress.cleared(run: run, progress: wins) == 2)
+        #expect(SavedGoldenPathProgress.cleared(run: run, progress: .init()) == 0)
+        #expect(SavedGoldenPathProgress.cleared(run: nil, progress: .init()) == nil)
+        #expect(run.currentIndex == 3)
+    }
+
     @Test func deferredAndLaterClearedSlotsDoNotAdvanceTheComparison() throws {
         let entries = try Self.entries(4)
         let route = try #require(GoldenPathRoute(manifestRevision: "route-1", entries: entries, rulesRevision: "rules-1"))

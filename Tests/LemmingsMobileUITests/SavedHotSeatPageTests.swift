@@ -19,12 +19,16 @@ struct SavedHotSeatPageTests {
             try #require(MobileHotSeat(host: host, players: [guest], id: "previous", savedAt: Date(timeIntervalSince1970: 1_700_000_000))),
             try #require(MobileHotSeat(host: host, players: [guest], id: "recent", savedAt: Date(timeIntervalSince1970: 1_710_000_000)))
         ])
-        let page = MobileCareerArt.savedHotSeats(profiles, sessions: store.savedSessions, subtitle: "", backID: "players")
+        let page = MobileCareerArt.savedHotSeats(profiles, sessions: store.savedSessions, subtitle: "", backID: "players",
+            activeID: "recent", cleared: ["recent": 71])
         #expect(page.rows.map(\.id) == ["seatResume.recent", "seatResume.previous"])
-        #expect(page.rows.allSatisfy { $0.title.hasPrefix("EKV + UVA\n") && $0.enabled })
+        #expect(page.rows.allSatisfy { $0.title.contains("EKV + UVA\n") && $0.enabled })
+        #expect(page.rows[0].title.contains("This Hot Seat") && page.rows[0].selected)
+        #expect(page.rows[0].title.contains("Levels cleared: 71"))
+        #expect(page.rows[1].title.contains("Unavailable") && !page.rows[1].selected)
         #expect(page.rows[0].title != page.rows[1].title)
         #expect(page.footer.first?.id == "players" && page.footer.first?.isBackNavigation == true)
-        // Choosing a session comes first: the newest is primary and a new session is one press away.
+        // Active identity is explicit; a new session is one press away.
         #expect(page.rows.filter(\.primary).map(\.id) == ["seatResume.recent"])
         #expect(page.footer.map(\.id) == ["players", "seatFresh"])
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

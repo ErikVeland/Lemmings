@@ -44,6 +44,13 @@ public struct MobileStorage: Sendable {
         (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 
+    /// Reads a saved document for a summary without recovering or changing any files.
+    public func readOnly<T: Codable>(_ type: T.Type, name: String) -> T? {
+        if let defaultsKey, let data = UserDefaults.standard.data(forKey: defaultsKey + "." + name),
+           let value = try? JSONDecoder().decode(type, from: data) { return value }
+        return decode(type, at: main(name)) ?? decode(type, at: backup(name))
+    }
+
     public func load<T: Codable>(_ type: T.Type, name: String) -> T? {
         if let defaultsKey, let data = UserDefaults.standard.data(forKey: defaultsKey + "." + name),
            let value = try? JSONDecoder().decode(type, from: data) { return value }

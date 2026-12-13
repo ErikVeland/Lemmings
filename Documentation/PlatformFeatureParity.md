@@ -2130,3 +2130,5 @@ restoration collection remains uncleared.
   apply through the Mac and shared iOS and Apple TV gameplay entry points.
 
 Golden Path result bars use total clears on the exact route, including clears after a gap. The next lesson and race comparison still use consecutive clears. A legacy public marker without a total does not supply a result bar.
+
+Saved Hot Seats distinguish the running session from archives and show Golden Path clears from each session’s own pinned queue when available. Mobile and TV hide only former sessions with explicit cloud retirement records and a matching surviving roster; they do not delete save files or change the Resume cursor.

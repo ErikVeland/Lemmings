@@ -196,6 +196,24 @@ public struct MobileHotSeatStore: Codable, Equatable, Sendable {
         saved.sorted { $0.savedAt == $1.savedAt ? $0.id < $1.id : $0.savedAt > $1.savedAt }
     }
 
+    /// Hide only explicitly merged archives with a known, matching survivor.
+    /// Never guess from roster, save date, or progress; the selected session stays visible.
+    public func visibleSessions(retiredInto: [String: String]) -> [MobileHotSeat] {
+        let sessions = [current].compactMap { $0 } + savedSessions.filter { $0.id != current?.id }
+        let byID = Dictionary(sessions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return sessions.filter { seat in
+            guard seat.id != current?.id, let first = retiredInto[seat.id] else { return true }
+            var target = first, visited = Set([seat.id])
+            while let next = retiredInto[target] {
+                guard visited.insert(target).inserted else { return true }
+                target = next
+            }
+            guard visited.insert(target).inserted, let survivor = byID[target],
+                  survivor.host == seat.host, Set(survivor.players) == Set(seat.players) else { return true }
+            return false
+        }
+    }
+
     @discardableResult
     public mutating func resume(id: String) -> MobileHotSeat? {
         guard let index = saved.firstIndex(where: { $0.id == id }) else { return nil }

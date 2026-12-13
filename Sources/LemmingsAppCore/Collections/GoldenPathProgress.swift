@@ -39,6 +39,26 @@ public struct GoldenPathRoute: Sendable {
     }
 }
 
+/// Summarises clears for a saved session, never its current slot.
+public enum SavedGoldenPathProgress {
+    public static func cleared(run: LevelSequenceRun?, progress: LearningJourneyProgress) -> Int? {
+        let entries: [LevelPlaylistEntry]
+        if let run, run.source == .playlist(LearningJourney.playlistID) {
+            entries = run.entries
+        } else if !progress.completed.isEmpty, let journey = LearningJourneyLibrary.journey {
+            entries = journey.lessons.map(\.entry)
+        } else {
+            return nil
+        }
+        return Set(entries.map(\.identity)).intersection(progress.completed).count
+    }
+
+    public static func caption(_ cleared: Int?) -> String {
+        let value = cleared.map { L10n.text("Levels cleared: \($0)") } ?? L10n.text("Unavailable")
+        return L10n.text("Golden Path") + "  " + value
+    }
+}
+
 public struct GoldenPathPosition: Codable, Equatable, Sendable {
     public let manifestRevision: String
     public let rulesRevision: String
