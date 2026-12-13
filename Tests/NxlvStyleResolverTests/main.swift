@@ -221,11 +221,23 @@ func testGeneratedAnimationsAndCurrentEffects(_ fixture: URL) throws {
         to: objects.appendingPathComponent("window.nxmo")
     )
     try touch(objects.appendingPathComponent("window.png"))
+    try write("""
+        EFFECT RECEIVER
+        TRIGGER_X 4
+        TRIGGER_Y 9
+        TRIGGER_WIDTH 8
+        TRIGGER_HEIGHT 4
+        $PRIMARY_ANIMATION
+          FRAMES 1
+        $END
+        """, to: objects.appendingPathComponent("receiver.nxmo"))
+    try touch(objects.appendingPathComponent("receiver.png"))
 
     let result = NxlvStyleResolver(stylesRootURL: styles).resolve(references: [
         NxlvStyleAssetReference(kind: .object, style: "current", piece: "pickup"),
         NxlvStyleAssetReference(kind: .object, style: "current", piece: "once"),
         NxlvStyleAssetReference(kind: .object, style: "current", piece: "window"),
+        NxlvStyleAssetReference(kind: .object, style: "current", piece: "receiver"),
     ])
     try expect(result.isComplete, "Generated animation metadata did not resolve: \(result.diagnostics)")
     let pickup = try result.assets.first { $0.reference.piece == "pickup" }
@@ -241,6 +253,10 @@ func testGeneratedAnimationsAndCurrentEffects(_ fixture: URL) throws {
         once.objectMetadata?.effect == .animationOnce,
         "ANIMATIONONCE was not retained as a current CE object effect."
     )
+    let receiver = try result.assets.first { $0.reference.piece == "receiver" }
+        .unwrap("The receiver object did not resolve.")
+    try expect(receiver.objectMetadata?.triggerWidth == 1 && receiver.objectMetadata?.triggerHeight == 1,
+               "A receiver must use a single point even when the style specifies a larger rectangle.")
     let window = try result.assets.first { $0.reference.piece == "window" }
         .unwrap("The entrance object did not resolve.")
     try expect(

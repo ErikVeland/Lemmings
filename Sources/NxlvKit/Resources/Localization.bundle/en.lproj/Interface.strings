@@ -174,7 +174,7 @@
 /* Sources/NxlvKit/TrolleyAffinity.swift:29 */
 "A balance of rescue, resource use and intervention." = "A balance of rescue, resource use and intervention.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2133 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2167 */
 "A bitmap context cannot decode the PNG graphic." = "A bitmap context cannot decode the PNG graphic.";
 
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/TOUGH.IFF:1 */
@@ -219,7 +219,7 @@
 /* Sources/LemmingsAppCore/Hints/LevelHints.swift:63 */
 "A gentle nudge" = "A gentle nudge";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1980 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2014 */
 "A graphic path escapes its resolved style directory." = "A graphic path escapes its resolved style directory.";
 
 /* Sources/NxlvKit/TrolleyAffinity.swift:35 */
@@ -2253,7 +2253,7 @@
 /* Sources/LemmingsGameArt/MobileAboutArt.swift:124 */
 "Dave Jones programmed the original Amiga game. Gary Timmons animated it, Scott Johnston drew the graphics, and Brian Johnston and Tim Wright wrote the music." = "Dave Jones programmed the original Amiga game. Gary Timmons animated it, Scott Johnston drew the graphics, and Brian Johnston and Tim Wright wrote the music.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2089 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2123 */
 "Decoded graphics exceed the {0}-pixel aggregate limit." = "Decoded graphics exceed the {0}-pixel aggregate limit.";
 
 /* Sources/LemmingsLocal/ControllerDevicePresentation.swift:74; Sources/LemmingsLocal/GameplayKeyboard.swift:771 */
@@ -3558,10 +3558,10 @@
 /* Sources/LemmingsLocal/SettingsWindow.swift:487 */
 "If another button has that action, the two bindings swap." = "If another button has that action, the two bindings swap.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2106 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2140 */
 "ImageIO cannot decode the PNG graphic." = "ImageIO cannot decode the PNG graphic.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2036 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2070 */
 "ImageIO cannot open the PNG graphic." = "ImageIO cannot open the PNG graphic.";
 
 /* Sources/NxlvKit/TrolleyAffinity.swift:8 */
@@ -5559,7 +5559,7 @@
 /* Sources/LemmingsLocal/main.swift:4995 */
 "No repeats" = "No repeats";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1962 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1996 */
 "No resolved {0} asset exists for '{1}:{2}'." = "No resolved {0} asset exists for '{1}:{2}'.";
 
 /* Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1818 */
@@ -8793,13 +8793,13 @@
 /* Sources/NxlvKit/ClassicAchievements.swift:38 */
 "The Original" = "The Original";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2078 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2112 */
 "The PNG exceeds the {0}-pixel decode limit." = "The PNG exceeds the {0}-pixel decode limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2066 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2100 */
 "The PNG exceeds the {0}-pixel dimension limit." = "The PNG exceeds the {0}-pixel dimension limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2057 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2091 */
 "The PNG has no valid image dimensions." = "The PNG has no valid image dimensions.";
 
 /* Sources/NxlvKit/Lemmings2Runtime.swift:348 */
@@ -8955,19 +8955,19 @@
 /* Sources/LemmingsMobileCore/MobileGameSession.swift:206 */
 "The game produced an invalid image." = "The game produced an invalid image.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2018 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2052 */
 "The graphic cannot be read." = "The graphic cannot be read.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2042 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2076 */
 "The graphic data is not PNG." = "The graphic data is not PNG.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2002; Sources/NxlvKit/NxlvRenderer.swift:2025 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2036; Sources/NxlvKit/NxlvRenderer.swift:2059 */
 "The graphic exceeds the {0}-byte file limit." = "The graphic exceeds the {0}-byte file limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2009 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2043 */
 "The graphic file attributes cannot be read." = "The graphic file attributes cannot be read.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1995 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2029 */
 "The graphic is not a regular file." = "The graphic is not a regular file.";
 
 /* Sources/LemmingsAppCore/Records/CloudLibraryTransport.swift:75 */
@@ -9177,7 +9177,7 @@
 /* Sources/NxlvKit/TrolleyPhilosophy.swift:108 */
 "The rescue requirement has been satisfied with precision." = "The rescue requirement has been satisfied with precision.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2218 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2252 */
 "The resized {0} exceeds the {1}-pixel limit." = "The resized {0} exceeds the {1}-pixel limit.";
 
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:72 */
@@ -9363,37 +9363,37 @@
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:105 */
 "The walk home felt shorter." = "The walk home felt shorter.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1920 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1954 */
 "The {0} INITIAL_FRAME is outside its animation strip and was clamped." = "The {0} INITIAL_FRAME is outside its animation strip and was clamped.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1805 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1839 */
 "The {0} contains an empty frame." = "The {0} contains an empty frame.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1844; Sources/NxlvKit/NxlvRenderer.swift:2833 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1878; Sources/NxlvKit/NxlvRenderer.swift:2867 */
 "The {0} does not have exactly one resolved graphic." = "The {0} does not have exactly one resolved graphic.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1766 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1800 */
 "The {0} frame count is not positive." = "The {0} frame count is not positive.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2458 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2492 */
 "The {0} has a negative trigger dimension." = "The {0} has a negative trigger dimension.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1831 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1865 */
 "The {0} has an invalid generated size." = "The {0} has an invalid generated size.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2293 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2327 */
 "The {0} has an invalid {1} value." = "The {0} has an invalid {1} value.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2320; Sources/NxlvKit/NxlvRenderer.swift:2345 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2354; Sources/NxlvKit/NxlvRenderer.swift:2379 */
 "The {0} has invalid {1} nine-slice margins." = "The {0} has invalid {1} nine-slice margins.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1784 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1818 */
 "The {0} horizontal strip has remainder pixels; integer frame division was used." = "The {0} horizontal strip has remainder pixels; integer frame division was used.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1776 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1810 */
 "The {0} horizontal strip is too short for its frame count." = "The {0} horizontal strip is too short for its frame count.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2282 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2316 */
 "The {0} ignores {1} because its metadata does not enable that resize axis." = "The {0} ignores {1} because its metadata does not enable that resize axis.";
 
 /* Sources/NxlvKit/NeoLemmixSimulation.swift:16 */
@@ -9402,13 +9402,13 @@
 /* Sources/NxlvKit/NeoLemmixSimulation.swift:718 */
 "The {0} skill count cannot be negative." = "The {0} skill count cannot be negative.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2468 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2502 */
 "The {0} trigger area exceeds the supported integer range." = "The {0} trigger area exceeds the supported integer range.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1799 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1833 */
 "The {0} vertical strip has remainder pixels; integer frame division was used." = "The {0} vertical strip has remainder pixels; integer frame division was used.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1791 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1825 */
 "The {0} vertical strip is too short for its frame count." = "The {0} vertical strip is too short for its frame count.";
 
 /* Sources/NxlvKit/ClassicDOSSimulation.swift:606 */
@@ -10866,7 +10866,7 @@
 /* Sources/NxlvKit/PlatformProfile.swift:39 */
 "sample bank" = "sample bank";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1639; Sources/NxlvKit/NxlvRenderer.swift:1646; Sources/NxlvKit/NxlvRenderer.swift:1665 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1647; Sources/NxlvKit/NxlvRenderer.swift:1654; Sources/NxlvKit/NxlvRenderer.swift:1673 */
 "secondary animation for object '{0}:{1}'" = "secondary animation for object '{0}:{1}'";
 
 /* Sources/NxlvKit/ClassicGraphics.swift:433 */

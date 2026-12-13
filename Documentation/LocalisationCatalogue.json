@@ -361,7 +361,7 @@
   "A bitmap context cannot decode the PNG graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2133"
+      "Sources/NxlvKit/NxlvRenderer.swift:2167"
     ]
   },
   "A brave attempt though it was, in order that the tribes survive, at least half of each tribe must be saved along with a full gold Talisman.": {
@@ -452,7 +452,7 @@
   "A graphic path escapes its resolved style directory.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1980"
+      "Sources/NxlvKit/NxlvRenderer.swift:2014"
     ]
   },
   "A high rescue rate, well above the minimum.": {
@@ -4977,7 +4977,7 @@
   "Decoded graphics exceed the {0}-pixel aggregate limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2089"
+      "Sources/NxlvKit/NxlvRenderer.swift:2123"
     ]
   },
   "Decrease / increase speed": {
@@ -7801,13 +7801,13 @@
   "ImageIO cannot decode the PNG graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2106"
+      "Sources/NxlvKit/NxlvRenderer.swift:2140"
     ]
   },
   "ImageIO cannot open the PNG graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2036"
+      "Sources/NxlvKit/NxlvRenderer.swift:2070"
     ]
   },
   "Immanuel Kant emphasised moral duty and respect for people. People must never be treated merely as tools.": {
@@ -12161,7 +12161,7 @@
   "No resolved {0} asset exists for '{1}:{2}'.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1962"
+      "Sources/NxlvKit/NxlvRenderer.swift:1996"
     ]
   },
   "No reviewed downloads": {
@@ -19263,19 +19263,19 @@
   "The PNG exceeds the {0}-pixel decode limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2078"
+      "Sources/NxlvKit/NxlvRenderer.swift:2112"
     ]
   },
   "The PNG exceeds the {0}-pixel dimension limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2066"
+      "Sources/NxlvKit/NxlvRenderer.swift:2100"
     ]
   },
   "The PNG has no valid image dimensions.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2057"
+      "Sources/NxlvKit/NxlvRenderer.swift:2091"
     ]
   },
   "The Planter terrain frames are required.": {
@@ -19596,32 +19596,32 @@
   "The graphic cannot be read.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2018"
+      "Sources/NxlvKit/NxlvRenderer.swift:2052"
     ]
   },
   "The graphic data is not PNG.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2042"
+      "Sources/NxlvKit/NxlvRenderer.swift:2076"
     ]
   },
   "The graphic exceeds the {0}-byte file limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2002",
-      "Sources/NxlvKit/NxlvRenderer.swift:2025"
+      "Sources/NxlvKit/NxlvRenderer.swift:2036",
+      "Sources/NxlvKit/NxlvRenderer.swift:2059"
     ]
   },
   "The graphic file attributes cannot be read.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2009"
+      "Sources/NxlvKit/NxlvRenderer.swift:2043"
     ]
   },
   "The graphic is not a regular file.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1995"
+      "Sources/NxlvKit/NxlvRenderer.swift:2029"
     ]
   },
   "The iCloud account changed. Existing saves were kept.": {
@@ -20049,7 +20049,7 @@
   "The resized {0} exceeds the {1}-pixel limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2218"
+      "Sources/NxlvKit/NxlvRenderer.swift:2252"
     ]
   },
   "The responsibility feels manageable.": {
@@ -20427,69 +20427,69 @@
   "The {0} INITIAL_FRAME is outside its animation strip and was clamped.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1920"
+      "Sources/NxlvKit/NxlvRenderer.swift:1954"
     ]
   },
   "The {0} contains an empty frame.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1805"
+      "Sources/NxlvKit/NxlvRenderer.swift:1839"
     ]
   },
   "The {0} does not have exactly one resolved graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1844",
-      "Sources/NxlvKit/NxlvRenderer.swift:2833"
+      "Sources/NxlvKit/NxlvRenderer.swift:1878",
+      "Sources/NxlvKit/NxlvRenderer.swift:2867"
     ]
   },
   "The {0} frame count is not positive.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1766"
+      "Sources/NxlvKit/NxlvRenderer.swift:1800"
     ]
   },
   "The {0} has a negative trigger dimension.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2458"
+      "Sources/NxlvKit/NxlvRenderer.swift:2492"
     ]
   },
   "The {0} has an invalid generated size.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1831"
+      "Sources/NxlvKit/NxlvRenderer.swift:1865"
     ]
   },
   "The {0} has an invalid {1} value.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2293"
+      "Sources/NxlvKit/NxlvRenderer.swift:2327"
     ]
   },
   "The {0} has invalid {1} nine-slice margins.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2320",
-      "Sources/NxlvKit/NxlvRenderer.swift:2345"
+      "Sources/NxlvKit/NxlvRenderer.swift:2354",
+      "Sources/NxlvKit/NxlvRenderer.swift:2379"
     ]
   },
   "The {0} horizontal strip has remainder pixels; integer frame division was used.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1784"
+      "Sources/NxlvKit/NxlvRenderer.swift:1818"
     ]
   },
   "The {0} horizontal strip is too short for its frame count.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1776"
+      "Sources/NxlvKit/NxlvRenderer.swift:1810"
     ]
   },
   "The {0} ignores {1} because its metadata does not enable that resize axis.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2282"
+      "Sources/NxlvKit/NxlvRenderer.swift:2316"
     ]
   },
   "The {0} mask has {1} bytes. It needs {2} bytes.": {
@@ -20507,19 +20507,19 @@
   "The {0} trigger area exceeds the supported integer range.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2468"
+      "Sources/NxlvKit/NxlvRenderer.swift:2502"
     ]
   },
   "The {0} vertical strip has remainder pixels; integer frame division was used.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1799"
+      "Sources/NxlvKit/NxlvRenderer.swift:1833"
     ]
   },
   "The {0} vertical strip is too short for its frame count.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1791"
+      "Sources/NxlvKit/NxlvRenderer.swift:1825"
     ]
   },
   "The {0}x{1} destruction mask has {2} bytes.": {
@@ -23614,9 +23614,9 @@
   "secondary animation for object '{0}:{1}'": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1639",
-      "Sources/NxlvKit/NxlvRenderer.swift:1646",
-      "Sources/NxlvKit/NxlvRenderer.swift:1665"
+      "Sources/NxlvKit/NxlvRenderer.swift:1647",
+      "Sources/NxlvKit/NxlvRenderer.swift:1654",
+      "Sources/NxlvKit/NxlvRenderer.swift:1673"
     ]
   },
   "section has {0} trailing bytes after four strips": {

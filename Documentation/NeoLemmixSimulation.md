@@ -25,6 +25,19 @@ text or binary assets.
 
 The engine uses lemming foot coordinates. A terrain pixel at the same `(x, y)` position supports a lemming.
 
+### Gadget triggers
+
+The renderer transforms the full trigger rectangle, including pixels outside
+the graphic. It applies rotation, horizontal flip, vertical flip and resize
+in that order. CE adds a foot offset of (4, 5) on rotation and 10 pixels
+on vertical flip. One-way arrows omit these offsets. A horizontal flip
+changes the direction of an entrance or splitter without moving its trigger.
+Entrances and receivers use a single trigger point.
+
+The [CE gadget metadata](https://github.com/Willicious/NeoLemmixCommunityEdition/blob/38d0449f87501798e78ac668a9494848f4aa9649/LemGadgetsMeta.pas#L509-L560)
+defines the transform. The [CE renderer](https://github.com/Willicious/NeoLemmixCommunityEdition/blob/38d0449f87501798e78ac668a9494848f4aa9649/LemRendering.pas#L1574-L1587)
+selects the direction exceptions. See the [Fiat Lem! replay results](LevelCollections.md#creator-spotlight).
+
 ## Implemented rules
 
 The phase-1 engine implements these fixed values and state transitions:

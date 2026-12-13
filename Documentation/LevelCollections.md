@@ -69,16 +69,39 @@ Import a NeoLemmix folder with the full styles to play the whole pack and
 Spotlight on that profile.
 
 The native check loaded, rendered and restored a checkpoint for all 80
-levels. Seventy-seven levels won with a matching replay version. Two more
-won on the current level data with replays from earlier revisions. The
-audit used JawaJuice's pack replays and MASTER-88's replay of Funhouse
+levels. All 80 replays won in both the standard engine and the Store
+build of the engine with full imported styles. Both runs produced the
+same rescue counts and frames. Of the 80 replays, 78 matched the level
+version and two came from earlier revisions.
+
+The audit used JawaJuice's pack replays and MASTER-88's replay of Funhouse
 Shmunhouse. If a replay met the rescue quota with lemmings still active,
 the audit used Nuke to finish the attempt. All 12 Spotlight levels won
 with matching replay versions.
 
-One replay missed the rescue quota. Impero 13, Honey, I Shrunk the Lems,
-saved 0 of the required 25 lemmings. See the [per-level verification record](ReleaseReadiness/FiatLem-verification.tsv)
+Impero 13, Honey, I Shrunk the Lems, rescued 25 of 25 on frame 3993.
+The crowd falls at x=946. The flipped fire trigger starts at x=949.
+
+All 72 matching versions with a recorded rescue frame reached the quota
+on that frame. Seven replays have no recorded frame. Crisis Management
+uses an older replay and reached the quota on frame 979 instead of 976.
+No skill assignment failed. Two replays contain position differences.
+In Rooftop Run, the first two assignments were two pixels higher than
+recorded. In Emeraldpunk 5047, all six were 40 pixels farther right.
+Both matched their recorded rescue frames. The cause of these differences
+is unconfirmed.
+
+See the [per-level verification record](ReleaseReadiness/FiatLem-verification.tsv)
 and the [replay thread](https://www.lemmingsforums.net/index.php?topic=6708.msg111364#msg111364).
+
+To repeat the check, set `LEMMINGS_FIAT_FULL_RESOURCES` to the folder that
+contains `NeoLemmix/levels/Fiat Lem!` and `NeoLemmix/styles`. Set
+`LEMMINGS_FIAT_REPLAYS` to the folder with the 80 matching `.nxrp` files.
+The test checks the file hashes against the verification record.
+
+```sh
+python3 Tools/UITestRunner/run.py swift test --filter FiatLemReplayTests
+```
 
 ## Personal collections
 
