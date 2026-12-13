@@ -49,12 +49,14 @@ verifying any of these on-device. See the [offscreen catalogue fixtures](../Arti
 
 ## Support navigation
 
-On iPhone and iPad, Leave a tip in About opens the same in-app Support page
-as the Home supporter action in Ultimate Lemmix. The page still uses StoreKit
-for purchases and restore. Back returns to the page the player came from.
-The direct iOS edition shows its existing support information in the app
-instead of opening the payment website on tap. Mac and Apple TV support
-routes are unchanged.
+On iPhone, iPad and Apple TV, Leave a tip in About opens the same in-app
+Support page as the Home supporter action in Ultimate Lemmix. iPhone and iPad
+offer StoreKit purchases and restore. Apple TV restores existing purchases and
+focuses Restore purchases when the page opens. Users make new purchases on
+iPhone or iPad. Back returns to the page the player came from and restores the
+previous scroll position and focus. The direct iOS edition shows its existing
+support information in the app instead of opening the payment website on tap.
+Mac and the direct Apple TV edition are unchanged.
 
 ## Adaptive rescue haze
 
@@ -204,8 +206,16 @@ import. Existing NeoLemmix checkpoints use their original pack and level IDs.
 A legacy starter checkpoint needs the original starter resources.
 
 The isolated runtime check opens all 120 levels and resolves their styles.
+The mobile library checks individual pieces in a partial Store style set.
+The tested Store resources resolve two of the 80 Fiat Lem! levels alone.
+The full style import resolves all 80. The Mac fixture also resolves all 80.
 Store-installed first play, controller input, and save and reopen on physical
 devices still need acceptance.
+
+## Contributor credits
+
+The shared About reader keeps the separate Game Designer and Playtester
+credit when the server or cache still has the earlier Playtesters list.
 
 ## Game Center and Weekly Rescue
 

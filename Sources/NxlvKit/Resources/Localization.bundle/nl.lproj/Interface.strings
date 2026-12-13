@@ -26,8 +26,10 @@
 ", selected" = ", geselecteerd";
 ", tap or hold" = ", tik of houd ingedrukt";
 ", tap twice or hold" = ", tik tweemaal of houd ingedrukt";
+"1. When the clock shows {0}, set the release rate to {1}. The replay does this at {2} seconds (after tick {3})." = "1. Zet de uitstroomsnelheid op {1} als de klok {0} aangeeft. In de herhaling gebeurt dit na {2} seconden (na stap {3}).";
 "100% CLUB" = "100%-CLUBLEDEN";
 "12-character code" = "Code van 12 tekens";
+"2. At {0} seconds (after tick {1}), give the first lemming {2} at marker 1, facing right." = "2. Geef de eerste lemming na {0} seconden (na stap {1}) de vaardigheid {2} bij markering 1 als hij naar rechts kijkt.";
 "2× Superzoom at cursor, 0.5× time" = "2× superzoom bij cursor, tijd op 0,5×";
 "2× Zoom at cursor" = "2× zoom bij cursor";
 "5 levels" = "5 levels om te spelen";
@@ -1010,6 +1012,7 @@
 "From L2 menu: practice / tribe map / introduction" = "Vanuit het L2-menu: oefenen / stammenkaart / introductie";
 "Full" = "Volledig";
 "Full rescue with no destructive skills or nuke." = "Iedereen redden zonder destructieve vaardigheden of een nuke.";
+"Full solution" = "Volledige oplossing";
 "Full studio CD-Audio arranged soundtrack and animated intro sequences." = "Volledige, door de studio gearrangeerde cd-audiosoundtrack en geanimeerde introductiescènes.";
 "Fun" = "Leuk";
 "Fun 1–5" = "Plezier 1–5";
@@ -2614,7 +2617,6 @@
 "Share link" = "Link delen";
 "Share my records" = "Mijn records delen";
 "Share playlist" = "Afspeellijst delen";
-"Shared campaign" = "Gedeelde campagne";
 "Shared campaign revisions conflict." = "De versies van de gedeelde campagne conflicteren.";
 "Shared play counts" = "Gedeelde spelaantallen";
 "Shared records removed" = "Gedeelde records verwijderd";

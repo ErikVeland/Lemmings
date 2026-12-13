@@ -26,8 +26,10 @@
 ", selected" = ", valgt";
 ", tap or hold" = ", trykk eller hold";
 ", tap twice or hold" = ", trykk to ganger eller hold";
+"1. When the clock shows {0}, set the release rate to {1}. The replay does this at {2} seconds (after tick {3})." = "1. Når klokken viser {0}, setter du utslippsfarten til {1}. I reprisen skjer dette etter {2} sekunder (etter steg {3}).";
 "100% CLUB" = "100 %-KLUBBEN";
 "12-character code" = "Kode på 12 tegn";
+"2. At {0} seconds (after tick {1}), give the first lemming {2} at marker 1, facing right." = "2. Etter {0} sekunder (etter steg {1}) gir du den første lemenen ferdigheten {2} ved merke 1 når den vender mot høyre.";
 "2× Superzoom at cursor, 0.5× time" = "2× superzoom ved markøren, 0,5× hastighet";
 "2× Zoom at cursor" = "2× zoom ved markøren";
 "5 levels" = "5 brett";
@@ -1010,6 +1012,7 @@
 "From L2 menu: practice / tribe map / introduction" = "Fra L2-menyen: øving / stammekart / introduksjon";
 "Full" = "Full";
 "Full rescue with no destructive skills or nuke." = "Full redning uten destruktive ferdigheter eller sprenging.";
+"Full solution" = "Full løsning";
 "Full studio CD-Audio arranged soundtrack and animated intro sequences." = "Fullt arrangert studio-lydspor på CD-lyd og animerte introsekvenser.";
 "Fun" = "Moro";
 "Fun 1–5" = "Moro, brett 1–5";
@@ -2614,7 +2617,6 @@
 "Share link" = "Del lenke";
 "Share my records" = "Del rekordene mine";
 "Share playlist" = "Del spillelisten";
-"Shared campaign" = "Delt kampanje";
 "Shared campaign revisions conflict." = "Versjonene av den delte kampanjen er i konflikt.";
 "Shared play counts" = "Delte antall spill";
 "Shared records removed" = "Delte rekorder fjernet";

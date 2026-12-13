@@ -26,8 +26,10 @@
 ", selected" = ", in uso";
 ", tap or hold" = ", tocca o tieni premuto";
 ", tap twice or hold" = ", tocca due volte o tieni premuto";
+"1. When the clock shows {0}, set the release rate to {1}. The replay does this at {2} seconds (after tick {3})." = "1. Quando il timer indica {0}, imposta la frequenza di uscita su {1}. Nel replay avviene a {2} secondi (dopo il tick {3}).";
 "100% CLUB" = "CLUB DEL 100%";
 "12-character code" = "Codice di 12 caratteri";
+"2. At {0} seconds (after tick {1}), give the first lemming {2} at marker 1, facing right." = "2. A {0} secondi (dopo il tick {1}), assegna {2} al primo lemming al segno 1 quando è rivolto a destra.";
 "2× Superzoom at cursor, 0.5× time" = "Superzoom 2× sul puntatore, tempo 0,5×";
 "2× Zoom at cursor" = "Zoom 2× sul puntatore";
 "5 levels" = "5 livelli";
@@ -1010,6 +1012,7 @@
 "From L2 menu: practice / tribe map / introduction" = "Dal menu L2: esercitazione / mappa delle tribù / introduzione";
 "Full" = "Completo";
 "Full rescue with no destructive skills or nuke." = "Salva tutti i lemming senza usare abilità distruttive né l’azione Fai esplodere tutti.";
+"Full solution" = "Soluzione completa";
 "Full studio CD-Audio arranged soundtrack and animated intro sequences." = "Colonna sonora completa in CD Audio, arrangiata in studio, e sequenze introduttive animate.";
 "Fun" = "Divertimento";
 "Fun 1–5" = "Divertimento 1–5";
@@ -2614,7 +2617,6 @@
 "Share link" = "Condividi link";
 "Share my records" = "Condividi i miei record";
 "Share playlist" = "Condividi playlist";
-"Shared campaign" = "Campagna condivisa";
 "Shared campaign revisions conflict." = "Le revisioni della campagna condivisa sono in conflitto.";
 "Shared play counts" = "Conteggi di gioco condivisi";
 "Shared records removed" = "Record condivisi rimossi";
