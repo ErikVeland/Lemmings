@@ -14,13 +14,15 @@ import AppKit
     public init() {}
 
     @discardableResult public func draw(seconds: Int, above anchor: CGPoint, zoom: CGFloat,
-        in context: CGContext) -> CGRect {
+        nukeActive: Bool = false, in context: CGContext) -> CGRect {
         guard seconds > 0, zoom.isFinite, zoom > 0,
             anchor.x.isFinite, anchor.y.isFinite else { return .null }
+        // One level pixel, at the same vertical scale as the lemming.
+        let bottom = anchor.y - (nukeActive ? zoom : 0)
         let size = 10 * zoom / 3
         let bitmapHeight = max(6, size)
         let bitmapFrame = CGRect(x: anchor.x - bitmapHeight * CGFloat(String(seconds).count) / 2,
-            y: anchor.y - bitmapHeight, width: bitmapHeight * CGFloat(String(seconds).count), height: bitmapHeight)
+            y: bottom - bitmapHeight, width: bitmapHeight * CGFloat(String(seconds).count), height: bitmapHeight)
         if GameLemmingsTypography.draw(String(seconds), in: bitmapFrame, height: bitmapHeight,
             palette: .monochrome, color: CGColor(gray: 1, alpha: 1), context: context) {
             return bitmapFrame
@@ -42,7 +44,7 @@ import AppKit
         }
         var ascent: CGFloat = 0, descent: CGFloat = 0, leading: CGFloat = 0
         let width = CGFloat(CTLineGetTypographicBounds(line, &ascent, &descent, &leading))
-        let frame = CGRect(x: anchor.x - width / 2, y: anchor.y - ascent - descent - leading,
+        let frame = CGRect(x: anchor.x - width / 2, y: bottom - ascent - descent - leading,
             width: width, height: ascent + descent + leading)
         context.saveGState()
         defer { context.restoreGState() }

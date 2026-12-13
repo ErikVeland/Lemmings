@@ -41,7 +41,7 @@ import UIKit
             let point = viewport.viewPoint(fromLevel: countdown.anchor)
             let anchor = CGPoint(x: point.x, y: point.y)
             renderer.draw(seconds: countdown.seconds, above: projection?(anchor) ?? anchor,
-                zoom: viewport.zoom, in: context)
+                zoom: viewport.zoom, nukeActive: countdown.nukeActive, in: context)
         }
     }
 }

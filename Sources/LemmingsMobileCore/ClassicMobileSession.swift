@@ -162,7 +162,7 @@ public final class ClassicMobileSession: MobileGameSession {
             if let artworkProvider, artworkProvider.isEnabled,
                let sprite = spriteHighlight(lemming) {
                 return .init(id: lemming.id, seconds: max(1, (ticks + ClassicDOSRules.ticksPerSecond - 1) / ClassicDOSRules.ticksPerSecond),
-                    anchor: .init(x: sprite.rect.x + sprite.rect.width / 2, y: sprite.rect.y))
+                    anchor: .init(x: sprite.rect.x + sprite.rect.width / 2, y: sprite.rect.y), nukeActive: simulation.isNuking)
             }
             guard let assets else { return nil }
             let pose = Self.pose(for: lemming.action)
@@ -180,7 +180,7 @@ public final class ClassicMobileSession: MobileGameSession {
                     y: Double(lemming.foot.y + animation.offsetY))
             }
             return .init(id: lemming.id,
-                seconds: max(1, (ticks + ClassicDOSRules.ticksPerSecond - 1) / ClassicDOSRules.ticksPerSecond), anchor: anchor)
+                seconds: max(1, (ticks + ClassicDOSRules.ticksPerSecond - 1) / ClassicDOSRules.ticksPerSecond), anchor: anchor, nukeActive: simulation.isNuking)
         }
     }
     public var explosions: [MobileExplosion] {
