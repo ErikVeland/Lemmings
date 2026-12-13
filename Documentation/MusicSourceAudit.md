@@ -148,6 +148,5 @@ lists both "Mind the Step" and "Tim 5". "Mind the Step" joins `classic.tim5`;
 tracks join classic compositions.
 
 These files are copyrighted soundtrack rips in the ignored source library.
-Their presence does not permit public distribution. Timing, rhythm and
-alignment data do not cover them yet. Library packs and the timing tests
-need a new analysis run.
+Their presence does not permit public distribution. The timing catalogue
+covers all 694 versions. The alignment catalogue has data for 326 sources.
