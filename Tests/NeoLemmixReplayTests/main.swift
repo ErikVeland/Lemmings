@@ -324,6 +324,43 @@ private func testCheckedPlayback() throws {
     try require(sourceMovedCompleted,
                 "CE-compatible playback treated repair coordinates as a precondition.")
 
+    try require(sourceMovedPlayback.sourceStateDivergences.count == 1,
+                "A stale position must remain visible in the diagnostics.")
+
+    for missing in [
+        replayText().replacingOccurrences(of: "P20.48", with: "N99"),
+        replayText().replacingOccurrences(of: "LEM_IDENTIFIER P20.48", with: "")
+            .replacingOccurrences(of: "LEM_INDEX 0", with: "LEM_INDEX 99")
+    ] {
+        let absent = try NxrpReplayDecoder.decode(missing).replay.unwrap("Missing target fixture failed.")
+        var source = try NxrpReplayPlayback(sourceCompatibleReplay: absent, level: level, renderedLevel: rendered)
+        let events = try source.step()
+        try require(events.contains(.spawnIntervalChanged(4)), "An absent target cancelled the interval change.")
+        try require(source.simulation.skills[.climber] == .finite(1), "An absent target spent a skill.")
+        try require(source.sourceAssignmentRejections.count == 1,
+                    "The replay lost the missing target diagnostic.")
+        let won = try source.runToSourceCutoff()
+        try require(won, "An absent target stopped CE playback.")
+        var strict = try NxrpReplayPlayback(replay: absent, level: level, renderedLevel: rendered)
+        do {
+            try strict.step()
+            throw TestFailure(description: "Strict verification accepted a missing target.")
+        } catch NxrpReplayPlaybackError.missingLemming(sequence: 0) {}
+        try require(strict.simulation.tickCount == 0, "Strict verification advanced a rejected frame.")
+    }
+
+    let sparseText = replayText().split(separator: "\n").filter {
+        !$0.contains("LEM_X") && !$0.contains("LEM_Y") && !$0.contains("LEM_DIR") && !$0.contains("SPAWNED")
+    }.joined(separator: "\n")
+    let sparse = try NxrpReplayDecoder.decode(sparseText).replay.unwrap("Sparse replay failed.")
+    var compatible = try NxrpReplayPlayback(sourceCompatibleReplay: sparse, level: level, renderedLevel: rendered)
+    let sparseEvents = try compatible.step()
+    try require(sparseEvents == firstEvents, "Missing repair fields changed CE playback.")
+    do {
+        _ = try NxrpReplayPlayback(replay: sparse, level: level, renderedLevel: rendered)
+        throw TestFailure(description: "Strict verification accepted missing repair fields.")
+    } catch NxrpReplayPlaybackError.incompleteReplay {}
+
     let rejectedSourceText = sourceText + """
 
     $ASSIGNMENT

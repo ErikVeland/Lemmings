@@ -255,7 +255,7 @@
 /* Sources/LemmingsGameArt/GameReleaseCopy.swift:13 */
 "A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist." = "A new playlist collects the saga's joke levels in release order. Missing levels stay visible in each playlist.";
 
-/* Sources/NxlvKit/NxrpReplayPlayback.swift:222 */
+/* Sources/NxlvKit/NxrpReplayPlayback.swift:216 */
 "A non-assigned result must contain a rejection reason." = "A non-assigned result must contain a rejection reason.";
 
 /* Sources/NxlvKit/NxlvRenderer.swift:920 */

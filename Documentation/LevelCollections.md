@@ -68,36 +68,56 @@ required styles. The Ultimate Lemmix Store profile has part of the style set.
 Import a NeoLemmix folder with the full styles to play the whole pack and
 Spotlight on that profile.
 
-The native check loaded, rendered and restored a checkpoint for all 80
-levels. All 80 replays won in both the standard engine and the Store
-build of the engine with full imported styles. Both runs produced the
-same rescue counts and frames. Of the 80 replays, 78 matched the level
-version and two came from earlier revisions.
+### Replay verification
 
-The audit used JawaJuice's pack replays and MASTER-88's replay of Funhouse
-Shmunhouse. If a replay met the rescue quota with lemmings still active,
-the audit used Nuke to finish the attempt. All 12 Spotlight levels won
-with matching replay versions.
+The standard engine and the Store engine with full imported styles reached
+all 80 rescue quotas. The current set uses 76 community replays and four
+[native regression recordings](../Tests/Fixtures/FiatLem). All 80 match the
+level ID and revision. No assignment failed or differed in position or
+direction. All 74 recorded rescue frames matched. Six community replays
+have no recorded rescue frame.
+
+The four native recordings use JawaJuice’s routes. The tests check each
+assignment and rescue frame against the current level. These recordings
+are local regression evidence. They do not independently establish CE parity.
+
+| Level | Revision | Saved / required | Rescue frame | Recording change |
+| --- | ---: | ---: | ---: | --- |
+| Scando 07, Rooftop Run | 13 | 59 / 59 | 6310 | Recorded the same inputs with current foot positions. |
+| Impero 07, Crisis Management | 24 | 46 / 46 | 979 | Assigned the Builder on frame 374 instead of 375. |
+| Impero 12, Emeraldpunk 5047 | 99 | 18 / 18 | 1802 | Recorded the same inputs with current foot positions. |
+| Impero 18, False Happiness | 46 | 69 / 69 | 1882 | Assigned the first Climber on frame 191 instead of 186. |
 
 Impero 13, Honey, I Shrunk the Lems, rescued 25 of 25 on frame 3993.
 The crowd falls at x=946. The flipped fire trigger starts at x=949.
 
-All 72 matching versions with a recorded rescue frame reached the quota
-on that frame. Seven replays have no recorded frame. Crisis Management
-uses an older replay and reached the quota on frame 979 instead of 976.
-No skill assignment failed. Two replays contain position differences.
-In Rooftop Run, the first two assignments were two pixels higher than
-recorded. In Emeraldpunk 5047, all six were 40 pixels farther right.
-Both matched their recorded rescue frames. The cause of these differences
-is unconfirmed.
+### Original community recordings
 
-See the [per-level verification record](ReleaseReadiness/FiatLem-verification.tsv)
-and the [replay thread](https://www.lemmingsforums.net/index.php?topic=6708.msg111364#msg111364).
+The [original verification record](ReleaseReadiness/FiatLem-verification.tsv)
+keeps the file hashes for [JawaJuice’s pack replays](https://www.lemmingsforums.net/index.php?topic=6708.msg111364#msg111364)
+and MASTER-88’s replay of Funhouse Shmunhouse. All 80 won, including the
+12 Spotlight levels. After the rescue quota, the check used Nuke if any
+lemmings were still active.
 
-To repeat the check, set `LEMMINGS_FIAT_FULL_RESOURCES` to the folder that
-contains `NeoLemmix/levels/Fiat Lem!` and `NeoLemmix/styles`. Set
-`LEMMINGS_FIAT_REPLAYS` to the folder with the 80 matching `.nxrp` files.
-The test checks the file hashes against the verification record.
+The original Crisis Management replay used revision 22 and recorded frame
+976. Revision 24 reached the quota on frame 979. False Happiness used
+revision 43 and had no recorded rescue frame. The public replay archives
+checked for these levels did not supply matching revisions.
+
+Two original files had stale assignment coordinates. Rooftop Run’s first
+two Builders stand at (108, 132) and (172, 142) on the current terrain,
+two pixels above the recorded positions. Emeraldpunk’s hatch releases at
+x=431. The first Basher walks right to x=470 by frame 110. The recording
+says x=430. The first six assignments share this 40-pixel offset. The last
+six match. Both replays reached their recorded rescue frames. The tests
+check the exact offsets in the originals and all positions in the new runs.
+
+### Repeat the replay checks
+
+Set `LEMMINGS_FIAT_FULL_RESOURCES` to the folder that contains
+`NeoLemmix/levels/Fiat Lem!` and `NeoLemmix/styles`. This enables the four
+strict tests. To also check the original 80 files, set `LEMMINGS_FIAT_REPLAYS`
+to the folder with the original `.nxrp` files.
 
 ```sh
 python3 Tools/UITestRunner/run.py swift test --filter FiatLemReplayTests

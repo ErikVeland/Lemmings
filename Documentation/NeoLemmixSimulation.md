@@ -20,6 +20,11 @@ text or binary assets.
   simulator rejects explicitly.
 - `NxrpReplayPlayback` checks the recorded level and live assignment state,
   applies source commands in CE frame order and checks the rescue frame.
+  In [CE playback mode](https://github.com/Willicious/NeoLemmixCommunityEdition/blob/38d0449f87501798e78ac668a9494848f4aa9649/LemGame.pas#L5963-L5995),
+  the identifier selects the lemming. The index applies only if the identifier
+  is absent. A missing target leaves the skill available and records a rejection.
+  Missing repair coordinates or spawn counts do not stop playback. Strict
+  verification still requires these fields and rejects mismatches.
 - `NeoLemmixSnapshot` contains the complete observable state and the events from the last tick.
 - `NeoLemmixSimulation` is `Codable`, `Equatable`, and `Sendable`. An encoded state continues deterministically after decoding.
 

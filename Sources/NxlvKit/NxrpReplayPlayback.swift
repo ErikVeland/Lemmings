@@ -91,9 +91,8 @@ public struct NxrpReplayPlayback: Codable, Equatable, Sendable {
         self.identifiers = names
     }
 
-    /// Loads an older source replay that has state checks but no recorded
-    /// completion frame. NeoLemmix matches these replays by level ID and uses
-    /// the recorded lemming index when no stable identifier is present.
+    /// CE matches the level ID and targets a lemming by identifier or legacy index.
+    /// Recorded positions, spawn counts and the completion frame are optional.
     public init(
         sourceCompatibleReplay replay: NxrpReplay,
         level: NxlvLevel,
@@ -104,13 +103,6 @@ public struct NxrpReplayPlayback: Codable, Equatable, Sendable {
         }
         guard replayID == levelID else {
             throw NxrpReplayIdentityError.differentLevel
-        }
-        let issues = replay.recordedCheckIssues().filter {
-            if case .missingCompletionFrame = $0 { return false }
-            return true
-        }
-        guard issues.isEmpty else {
-            throw NxrpReplayPlaybackError.incompleteReplay(issues)
         }
         guard replay.commands.allSatisfy({ $0.tick >= 0 && $0.tick < Int.max }) else {
             throw NxrpReplayPlaybackError.invalidFrame(
@@ -171,49 +163,51 @@ public struct NxrpReplayPlayback: Codable, Equatable, Sendable {
                         return sequence == item.sequence
                     }
                     return false
-                }), case let .assignment(_, name, x?, y?, direction?, _) = evidence else {
+                }), case let .assignment(_, name, x, y, direction, _) = evidence else {
                     throw NxrpReplayPlaybackError.missingLemming(sequence: item.sequence)
                 }
-                let lemmingID: Int
-                if let recordedName = name {
-                    guard let identifiedID = previewIdentifiers.first(where: {
-                        $0.value == recordedName
-                    })?.key else {
+                // CE ignores a missing target. A stale identifier must never
+                // redirect the skill to the lemming at the old index.
+                let target: Int?
+                if let name {
+                    target = previewIdentifiers.first(where: { $0.value == name })?.key
+                } else {
+                    target = recordedIndex
+                }
+                guard let lemmingID = target,
+                      let lemming = preview.lemmings.first(where: { $0.id == lemmingID }) else {
+                    if validatesRecordedState {
                         throw NxrpReplayPlaybackError.missingLemming(sequence: item.sequence)
                     }
-                    lemmingID = identifiedID
-                } else {
-                    lemmingID = recordedIndex
-                }
-                guard let lemming = preview.lemmings.first(where: { $0.id == lemmingID }) else {
-                    throw NxrpReplayPlaybackError.missingLemming(sequence: item.sequence)
-                }
-                if !validatesRecordedState,
-                   !lemming.isActive
-                    || lemming.position != NeoLemmixPoint(x: x, y: y)
-                    || lemming.direction != direction {
-                    sourceStateDivergences.append(NxrpSourceStateDivergence(
-                        sequence: item.sequence,
-                        expectedPosition: NeoLemmixPoint(x: x, y: y),
-                        actualPosition: lemming.position,
-                        expectedDirection: direction,
-                        actualDirection: lemming.direction,
-                        actualAction: lemming.action
+                    sourceAssignmentRejections.append(.rejected(
+                        lemmingID: recordedIndex, skill: skill, reason: .noSuchLemming
                     ))
+                    continue
                 }
-                guard !validatesRecordedState || (
-                    lemming.isActive
-                        && lemming.position == NeoLemmixPoint(x: x, y: y)
-                        && lemming.direction == direction
-                ) else {
-                    throw NxrpReplayPlaybackError.assignmentStateMismatch(
-                        sequence: item.sequence,
-                        expectedPosition: NeoLemmixPoint(x: x, y: y),
-                        actualPosition: lemming.position,
-                        expectedDirection: direction,
-                        actualDirection: lemming.direction,
-                        actualAction: lemming.action
-                    )
+                if let x, let y, let direction {
+                    let position = NeoLemmixPoint(x: x, y: y)
+                    if !lemming.isActive || lemming.position != position || lemming.direction != direction {
+                        if validatesRecordedState {
+                            throw NxrpReplayPlaybackError.assignmentStateMismatch(
+                                sequence: item.sequence,
+                                expectedPosition: position,
+                                actualPosition: lemming.position,
+                                expectedDirection: direction,
+                                actualDirection: lemming.direction,
+                                actualAction: lemming.action
+                            )
+                        }
+                        sourceStateDivergences.append(NxrpSourceStateDivergence(
+                            sequence: item.sequence,
+                            expectedPosition: position,
+                            actualPosition: lemming.position,
+                            expectedDirection: direction,
+                            actualDirection: lemming.direction,
+                            actualAction: lemming.action
+                        ))
+                    }
+                } else if validatesRecordedState {
+                    throw NxrpReplayPlaybackError.incompleteReplay([.missingAssignmentCheck(item.sequence)])
                 }
                 command = .assign(lemmingID: lemmingID, skill: skill)
                 let assignment = preview.assign(skill: skill, to: lemmingID)
@@ -226,7 +220,7 @@ public struct NxrpReplayPlayback: Codable, Equatable, Sendable {
                         reason: reason
                     )
                 }
-                if skill == .cloner, let clone = preview.lemmings.last,
+                if assignment.wasAssigned, skill == .cloner, let clone = preview.lemmings.last,
                    clone.cloneParentID == lemmingID {
                     previewIdentifiers[clone.id] = "C\(sourceFrame)"
                 }
@@ -234,7 +228,7 @@ public struct NxrpReplayPlayback: Codable, Equatable, Sendable {
                 guard let evidence = replay.commandEvidence.first(where: {
                     if case let .spawnInterval(sequence, _) = $0 { return sequence == item.sequence }
                     return false
-                }), case let .spawnInterval(_, spawned?) = evidence,
+                }), case let .spawnInterval(_, spawned) = evidence,
                     (!validatesRecordedState || spawned == simulation.lemmings.count) else {
                     throw NxrpReplayPlaybackError.spawnedCountMismatch(sequence: item.sequence)
                 }

@@ -524,7 +524,7 @@
   "A non-assigned result must contain a rejection reason.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxrpReplayPlayback.swift:222"
+      "Sources/NxlvKit/NxrpReplayPlayback.swift:216"
     ]
   },
   "A piece in terrain group '{0}' cannot be normalized safely.": {
