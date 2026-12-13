@@ -2,17 +2,21 @@
 
 import hashlib
 import json
-from pathlib import Path
+
+from neo_community import PREFIX as COMMUNITY_PREFIX, community_files
 
 STARTER_DIRECTORY = "NeoLemmix"
 PIN = "c6da61ae676225440f1aa70a82e1513bc7486379afd3eb2e650858a83161a05b"
 
 
-def verify_starter(files):
+def verify_starter(files, *, require_community=False):
     """Check the published pack and style inventory as a single pinned tree."""
+    included = {path: data for path, data in files.items() if path.startswith(COMMUNITY_PREFIX)}
+    if (included or require_community) and included != community_files():
+        raise ValueError("The bundled Fiat Lem! levels differ from the pinned release.")
     prefix = STARTER_DIRECTORY + "/"
     rows = sorted((path.removeprefix(prefix), hashlib.sha256(data).hexdigest())
-                  for path, data in files.items() if path.startswith(prefix))
+                  for path, data in files.items() if path.startswith(prefix) and not path.startswith(COMMUNITY_PREFIX))
     digest = hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
     if digest != PIN:
         raise ValueError("NeoLemmix starter resources differ from the pinned Store resource profile.")

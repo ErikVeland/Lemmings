@@ -1563,6 +1563,19 @@ private func testTeleporter() throws {
     try require(arrived.position == .init(x: 69, y: 48),
                 "A receiver did not resume walking from its trigger origin.")
 
+    let otherTeleporter = NeoLemmixZone(
+        id: 8, effect: .teleporter,
+        bounds: .init(x: 30, y: 39, width: 2, height: 4), pairing: teleporter.pairing
+    )
+    let otherReceiver = NeoLemmixZone(
+        id: 9, effect: .receiver,
+        bounds: .init(x: 46, y: 40, width: 1, height: 1), pairing: teleporter.pairing
+    )
+    var ordered = try walkingSimulation(zones: [otherTeleporter, otherReceiver, teleporter, receiver])
+    for _ in 0..<100 where ordered.lemmings.first?.action != .teleporting { ordered.tick() }
+    try require(ordered.lemmings.first?.teleportTargetZoneID == receiver.id,
+                "The first sender in range did not link to the next matching receiver in object order.")
+
     let earlierReceiver = NeoLemmixZone(
         id: 49,
         effect: .receiver,

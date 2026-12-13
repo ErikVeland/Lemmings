@@ -21,6 +21,14 @@ public enum NeoLemmixStarter {
         }
     }
 
+    public static func librarySource(in resources: URL? = Bundle.main.resourceURL) -> NeoLemmixLibrary.Source? {
+        root(in: resources).map { root in
+            .init(levelsRoot: root.appendingPathComponent("levels", isDirectory: true),
+                  stylesRoot: root.appendingPathComponent("styles", isDirectory: true),
+                  hasPartialStyles: true)
+        }
+    }
+
     public static func pack(in resources: URL? = Bundle.main.resourceURL) -> NeoLemmixLibrary.Pack? {
         guard let source = source(in: resources),
               let pack = NeoLemmixLibrary.discover([source]).first,

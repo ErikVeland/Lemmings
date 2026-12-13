@@ -77,7 +77,7 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Tools/AlternativeAssets"))
     if any(path.startswith("NeoLemmix/") for path in verified):
         from neo_starter import verify_starter
-        verify_starter(verified)
+        verify_starter(verified, require_community=not fixture)
     if os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1":
         from prepare_project_pixel import verify_packaged_font
         verify_packaged_font(verified)

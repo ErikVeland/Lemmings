@@ -72,8 +72,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var currentNeoStylesRoot: URL?
   /// The bundled CE packs come first, so a player's copy cannot replace them.
   private var neoLemmixSources: [NeoLemmixLibrary.Source] {
-    [AppDistribution.isStore ? NeoLemmixStarter.source() : nil,
-     try? BundledGameResources.neoLemmix(in: GameResources.bundle)].compactMap { $0 }
+    [(try? BundledGameResources.neoLemmix(in: GameResources.bundle))
+        ?? NeoLemmixStarter.librarySource(in: GameResources.resourceURL)].compactMap { $0 }
       + [neoLevelsDirectory.map { NeoLemmixLibrary.Source(levelsRoot: $0, stylesRoot: stylesDirectory) }]
         .compactMap { $0 }
   }
@@ -4474,13 +4474,35 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func openCreatorSpotlight(_ issue: CreatorSpotlight, from page: GameMenuPage) {
     cancelPendingLevelPreparation()
     let profile = ArcadeStore.shared.playingProfileID
+    guard issue.levels.contains(where: { $0.identity.engine == .neolemmix }) else {
+      resolveCreatorSpotlight(issue, from: page, profile: profile)
+      return
+    }
+
+    let discoveryTask = makeLevelBrowserDiscoveryTask()
+    levelBrowserDiscoveryTask = discoveryTask
+    let loading = GameScreen.shared.beginLoading(owner: window)
+    levelBrowserLoadTask = Task { [weak self, weak page] in
+      let discovery = await discoveryTask.value
+      GameScreen.shared.endLoading(loading)
+      guard !Task.isCancelled, let self else { return }
+      self.levelBrowserLoadTask = nil
+      self.levelBrowserDiscoveryTask = nil
+      guard let discovery, let page, GameScreen.shared.contains(page),
+            ArcadeStore.shared.playingProfileID == profile else { return }
+      self.rebuildLevelCatalogue(discovery)
+      self.resolveCreatorSpotlight(issue, from: page, profile: profile)
+    }
+  }
+
+  private func resolveCreatorSpotlight(_ issue: CreatorSpotlight, from page: GameMenuPage, profile: String) {
     refreshFanGroupPacks()
     ensureFanPacksResolved(forPackIDs: Set(issue.levels.map(\.identity.packID)),
                            title: issue.title, reloadResolved: true) { [weak self, weak page] _ in
       guard let self, let page, GameScreen.shared.contains(page),
             ArcadeStore.shared.playingProfileID == profile else { return }
       let entries = issue.levels.compactMap { level -> LevelPlaylistEntry? in
-        guard self.playlistSourceRevision(for: level.identity) == level.archiveSHA256 else { return nil }
+        guard self.playlistSourceRevision(for: level.identity) == level.sourceRevision else { return nil }
         return try? self.playlistEntry(for: level.identity)
       }
       guard !entries.isEmpty else {

@@ -48,17 +48,38 @@ Fan levels also need the Classic runtime from the game assets.
 
 In either product, open **Collections → Creator Spotlight**. Choose a
 creator and a level. Each level shows its original pack. The newest issue
-appears first, and earlier issues stay available. Ultimate Lemmix includes the matching source packs in its Store catalogue.
-Ultimate Lemmings uses the matching fan packs in its content library.
+appears first, and earlier issues stay available. Classic fan levels require
+their original archive. NeoLemmix levels require the same level revision and
+the styles that it uses.
 
 | Month | Creator | Levels | Original packs |
 | --- | --- | ---: | --- |
 | December 2026 | [namida](https://www.lemmingsforums.net/index.php?topic=1922.0) | 13 | Lemmings Plus DOS Project, Mild, Wimpy, Medi and Danger |
 | January 2027 | [mobius](https://www.lemmingsforums.net/index.php?topic=4045.0) | 10 | mobius1 and mobius05 |
+| February 2027 | [Pieuw & Dodochacalo](https://www.lemmingsforums.net/index.php?topic=6708.0) | 12 | Fiat Lem! |
 
 Add one dated issue per month to the shared spotlight catalogue. Select
-at least ten verified levels from a creator with a substantial body of
+at least ten verified levels from creators with a substantial body of
 published work. Keep earlier issues and their level references intact.
+
+Both products include all 80 Fiat Lem! levels. February features six levels
+by each creator across the four ranks. Ultimate Lemmings for Mac includes the
+required styles. The Ultimate Lemmix Store profile has part of the style set.
+Import a NeoLemmix folder with the full styles to play the whole pack and
+Spotlight on that profile.
+
+The native check loaded, rendered and restored a checkpoint for all 80
+levels. Seventy-five levels won with a matching replay version. Two more
+won on the current level data with replays from earlier revisions. The
+audit used JawaJuice's pack replays and MASTER-88's replay of Funhouse
+Shmunhouse. If a replay met the rescue quota with lemmings still active,
+the audit used Nuke to finish the attempt. All 12 Spotlight levels won
+with matching replay versions.
+
+Three levels did not reach the rescue quota with the available replays:
+Incipio 14, Architects of Fortune, and Impero 13 and 19, Honey, I Shrunk the
+Lems and Agemo's Trials. See the [per-level verification record](ReleaseReadiness/FiatLem-verification.tsv)
+and the [replay thread](https://www.lemmingsforums.net/index.php?topic=6708.msg111364#msg111364).
 
 ## Personal collections
 

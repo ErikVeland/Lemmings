@@ -81,9 +81,7 @@ struct MobileCatalogueTests {
         let issues = CreatorSpotlight.published(at: january)
         #expect(issues.map(\.creator) == ["mobius", "namida"])
         for issue in issues {
-            let entries = issue.levels.map {
-                MobileFavourites.Entry(pack: $0.packID, level: $0.key, sourceFingerprint: $0.archiveSHA256)
-            }
+            let entries = issue.levels.map(MobileFavourites.Entry.init(spotlight:))
             let library = MobileListLibrary(entries: entries, name: issue.title, catalogue: catalogue, singleRank: "Level")
             #expect(library.levels.count == entries.count)
             #expect(Set(library.levels.map(\.rank)) == ["Level"])

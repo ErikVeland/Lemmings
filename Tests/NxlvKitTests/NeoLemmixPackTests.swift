@@ -34,7 +34,7 @@ struct NeoLemmixPackTests {
           NAME Gentle
           FOLDER Gentle
         $END
-        $GROUP
+        $RANK
           NAME Quirky
           FOLDER Quirky
         $END

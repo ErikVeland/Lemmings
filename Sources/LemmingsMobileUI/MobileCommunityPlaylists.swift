@@ -35,7 +35,7 @@ struct MobileCommunityNeoSource: Sendable {
     let storage: MobileStorage
 
     func open() throws -> NeoLemmixMobileLibrary {
-        try NeoLemmixMobileLibrary(directory: directory, storage: storage, bundledStarter: bundled, isolatesProgress: true)
+        try NeoLemmixMobileLibrary(directory: directory, storage: storage, bundled: bundled, isolatesProgress: true)
     }
 
     func index(of entry: MobileFavourites.Entry, in library: NeoLemmixMobileLibrary) -> Int? {
@@ -48,8 +48,7 @@ struct MobileCommunityNeoSource: Sendable {
 extension MobileLibraryViewController {
     var communityNeoSource: MobileCommunityNeoSource? {
         guard let directory = neoLemmixDirectory else { return nil }
-        let bundled = configuration == .ultimateLemmix && directory != NeoLemmixStarter.root() ? NeoLemmixStarter.source() : nil
-        return .init(directory: directory, bundled: bundled, storage: storage)
+        return .init(directory: directory, bundled: bundledNeoLemmixSource, storage: storage)
     }
 
     nonisolated static func playlistLibrary(entries: [MobileFavourites.Entry], name: String, catalogue: MobileCatalogue,

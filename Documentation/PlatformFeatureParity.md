@@ -308,7 +308,7 @@ use removed APIs, and its integration hooks need helpers from the other app
 tests. The starter check ran in a scratch build that stubbed those parts.
 iOS and tvOS have SDK compile checks only. Physical-device acceptance is open.
 
-## Creator Spotlight · 30 November 2026
+## Creator Spotlight
 
 Both products use the same monthly archive and original pack credits. Mac,
 iPhone, iPad, Duo and Apple TV open each issue through **Collections →
@@ -326,6 +326,12 @@ controller routes remain available.
 
 Archive identity was verified against the Store catalogue. Physical device
 and App Store acceptance are recorded separately from source parity.
+
+The February 2027 joint Spotlight uses 12 NeoLemmix levels from Fiat Lem!
+on the same platforms. Each route checks the pack ID, level ID and source
+revision before launch. Both products include all 80 level files. The Store
+profile can use the player's NeoLemmix styles for pieces that it lacks.
+See the [pack and Spotlight details](LevelCollections.md#creator-spotlight).
 
 ## Gameplay haptics
 
