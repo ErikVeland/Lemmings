@@ -8,6 +8,36 @@ import XCTest
 @testable import LemmingsLocal
 
 final class DeviceMenuLayoutTests: XCTestCase {
+    @MainActor func testDesignerCreditSurvivesAnOlderContributorList() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent("Tools/Telemetry/contributors.md"), encoding: .utf8)
+        let role = "Game Designer and Playtester"
+        let name = "Uvasree Gnanasekar"
+        let section = "## \(role)\n\n\(name)\n\n"
+        XCTAssertTrue(source.contains(section))
+        let old = source.replacingOccurrences(of: section, with: "")
+            .replacingOccurrences(of: "## Playtesters\n", with: "## Playtesters\n\n\(name)\n")
+        XCTAssertEqual(AboutContent.paragraphs(markdown: old), AboutContent.paragraphs(markdown: source))
+        for product in ["Ultimate Lemmings", "Ultimate Lemmix"] {
+            let page = MobileAboutArt.page(productName: product, version: "3.2", build: nil,
+                showsLixCredits: product == "Ultimate Lemmix", content: .init(contributors: source),
+                section: .contributors, contributors: old)
+            let index = try XCTUnwrap(page.details.firstIndex(of: role))
+            XCTAssertTrue(page.detailHeadings.contains(index))
+            XCTAssertEqual(page.details[index + 1], name)
+            XCTAssertEqual(page.details.filter { $0 == name }.count, 1)
+            XCTAssertEqual(page.details[try XCTUnwrap(page.details.firstIndex(of: "Playtesters")) + 1], "Simon Raik-Allen")
+            for width in [320.0, 465, 834, 1920] {
+                let layout = GameFrontEnd.layout(page, width: width, minimumHeight: 568)
+                XCTAssertEqual(layout.details.count, page.details.count)
+                for target in layout.targets {
+                    XCTAssertEqual(layout.action(at: .init(x: target.frame.midX, y: target.frame.midY)), target.action.id)
+                }
+            }
+        }
+    }
+
     @MainActor func testMobileAboutCreditsKeepRolesLicencesAndBackNavigation() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()

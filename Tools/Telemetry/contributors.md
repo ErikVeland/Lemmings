@@ -4,6 +4,10 @@
 
 Erik Veland — Ultimate Lemmings 🏳️‍⚧️🇵🇸
 
+## Game Designer and Playtester
+
+Uvasree Gnanasekar
+
 ## Original games
 
 DMA Design and Psygnosis — Lemmings and its original artwork, music and game design
@@ -13,8 +17,6 @@ DMA Design and Psygnosis — Lemmings and its original artwork, music and game d
 Thank you to the players, testers, level authors and preservation projects that help keep Lemmings alive.
 
 ## Playtesters
-
-Uvasree Gnanasekar
 
 Simon Raik-Allen
 
