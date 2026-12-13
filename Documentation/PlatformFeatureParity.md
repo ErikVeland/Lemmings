@@ -2128,3 +2128,5 @@ restoration collection remains uncleared.
   skills and action conflicts from the eligibility checks. Lemmings 3 reports
   ground, existing tools, automatic tools and direction limits. These messages
   apply through the Mac and shared iOS and Apple TV gameplay entry points.
+
+Golden Path result bars use total clears on the exact route, including clears after a gap. The next lesson and race comparison still use consecutive clears. A legacy public marker without a total does not supply a result bar.

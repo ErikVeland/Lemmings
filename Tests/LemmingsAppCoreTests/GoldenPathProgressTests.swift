@@ -13,6 +13,7 @@ struct GoldenPathProgressTests {
         progress.record(entries[2].identity, won: true)
         let position = route.position(for: progress)
         #expect(position.consecutiveClears == 1)
+        #expect(position.totalClears == 2)
         #expect(position.firstUnclearedSlot == 2)
 
         progress.record(entries[1].identity, won: true)
@@ -48,6 +49,21 @@ struct GoldenPathProgressTests {
         let data = Data(#"{"manifestRevision":"route-1","rulesRevision":"rules-1","slotCount":4,"consecutiveClears":99}"#.utf8)
         #expect(throws: DecodingError.self) {
             try JSONDecoder().decode(GoldenPathPosition.self, from: data)
+        }
+    }
+
+    @Test func markerTotalIsOptionalButCannotContradictTheRoute() throws {
+        func decode(_ suffix: String) throws -> GoldenPathPosition {
+            let json = "{\"manifestRevision\":\"route-1\",\"rulesRevision\":\"rules-1\",\"slotCount\":295,\"consecutiveClears\":0" + suffix + "}"
+            return try JSONDecoder().decode(GoldenPathPosition.self, from: Data(json.utf8))
+        }
+        #expect(try decode("").totalClears == nil)
+        let published = try decode(",\"totalClears\":74")
+        #expect(published.totalClears == 74)
+        #expect(published.firstUnclearedSlot == 1)
+        #expect(try JSONDecoder().decode(GoldenPathPosition.self, from: JSONEncoder().encode(published)) == published)
+        for count in [-1, 296] {
+            #expect(throws: DecodingError.self) { try decode(",\"totalClears\":\(count)") }
         }
     }
 

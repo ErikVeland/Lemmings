@@ -5,9 +5,10 @@ import LemmingsGameArt
 import Testing
 
 @MainActor struct ResultProgressLayoutTests {
-    private func position(_ cleared: Int, manifest: String = "test-route") throws -> GoldenPathPosition {
+    private func position(_ cleared: Int, manifest: String = "test-route", total: Int? = nil) throws -> GoldenPathPosition {
+        let total = ",\"totalClears\":\(total ?? cleared)"
         let json = """
-        {"manifestRevision":"\(manifest)","rulesRevision":"classic-dos-v1","slotCount":100,"consecutiveClears":\(cleared)}
+        {"manifestRevision":"\(manifest)","rulesRevision":"classic-dos-v1","slotCount":100,"consecutiveClears":\(cleared)\(total)}
         """
         return try JSONDecoder().decode(GoldenPathPosition.self, from: Data(json.utf8))
     }
@@ -31,6 +32,27 @@ import Testing
         let incompatible = MobileResultProgress(cleared: local, marker: .current(otherRoute), hotSeat: false, counters: totals)
         #expect(incompatible.marker == nil)
         #expect(!incompatible.accessibilityText.contains("19/100"))
+    }
+
+    @Test func resultUsesTotalClearsForBothRowsEvenWhenTheFirstSlotIsUncleared() throws {
+        let local = try position(0, total: 18)
+        let published = GoldenPathMarker(id: UUID(), position: try position(0, total: 74), publishedAt: .now)
+        let panel = MobileResultProgress(cleared: local, marker: .current(published), hotSeat: true,
+                                         counters: .init(local: 27, global: 177_040))
+        #expect(panel.accessibilityText.contains("18/100"))
+        #expect(panel.accessibilityText.contains("74/100"))
+        #expect(!panel.accessibilityText.contains("0/100"))
+    }
+
+    @Test func aLegacyMarkerDoesNotShowItsPrefixAsTheTotal() throws {
+        let json = #"{"manifestRevision":"test-route","rulesRevision":"classic-dos-v1","slotCount":100,"consecutiveClears":19}"#
+        let legacy = try JSONDecoder().decode(GoldenPathPosition.self, from: Data(json.utf8))
+        let panel = MobileResultProgress(cleared: try position(8),
+            marker: .cached(.init(id: UUID(), position: legacy, publishedAt: .distantPast)),
+            hotSeat: true, counters: .init(local: 27, global: nil))
+        #expect(panel.accessibilityText.contains("Erik & Uva"))
+        #expect(panel.accessibilityText.contains("8/100"))
+        #expect(!panel.accessibilityText.contains("19/100"))
     }
 
     @Test func desktopColumnsShortenWidePanelAndTVFitsWithinTheDisplay() throws {

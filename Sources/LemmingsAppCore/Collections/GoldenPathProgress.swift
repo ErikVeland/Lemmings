@@ -29,8 +29,9 @@ public struct GoldenPathRoute: Sendable {
 
     /// The caller supplies the selected save's completion records for this pinned route.
     public func position(for progress: LearningJourneyProgress) -> GoldenPathPosition {
-        let count = levels.prefix { progress.completed.contains($0.identity) }.count
-        return GoldenPathPosition(route: self, consecutiveClears: count)
+        let total = levels.lazy.filter { progress.completed.contains($0.identity) }.count
+        let consecutive = levels.prefix { progress.completed.contains($0.identity) }.count
+        return GoldenPathPosition(route: self, consecutiveClears: consecutive, totalClears: total)
     }
 
     public func sharedPrefix(with other: Self) -> Int {
@@ -43,21 +44,24 @@ public struct GoldenPathPosition: Codable, Equatable, Sendable {
     public let rulesRevision: String
     public let slotCount: Int
     public let consecutiveClears: Int
+    /// Nil for markers published before the service recorded total clears.
+    public let totalClears: Int?
 
     /// Slots count from one. A finished route has no uncleared slot.
     public var firstUnclearedSlot: Int? {
         consecutiveClears < slotCount ? consecutiveClears + 1 : nil
     }
 
-    fileprivate init(route: GoldenPathRoute, consecutiveClears: Int) {
+    fileprivate init(route: GoldenPathRoute, consecutiveClears: Int, totalClears: Int) {
         manifestRevision = route.manifestRevision
         rulesRevision = route.rulesRevision
         slotCount = route.levels.count
         self.consecutiveClears = consecutiveClears
+        self.totalClears = totalClears
     }
 
     private enum CodingKeys: String, CodingKey {
-        case manifestRevision, rulesRevision, slotCount, consecutiveClears
+        case manifestRevision, rulesRevision, slotCount, consecutiveClears, totalClears
     }
 
     public init(from decoder: Decoder) throws {
@@ -66,9 +70,11 @@ public struct GoldenPathPosition: Codable, Equatable, Sendable {
         rulesRevision = try values.decode(String.self, forKey: .rulesRevision)
         slotCount = try values.decode(Int.self, forKey: .slotCount)
         consecutiveClears = try values.decode(Int.self, forKey: .consecutiveClears)
+        totalClears = try values.decodeIfPresent(Int.self, forKey: .totalClears)
         guard Self.validRevision(manifestRevision), Self.validRevision(rulesRevision),
               (1...LevelPlaylist.maximumEntries).contains(slotCount),
-              (0...slotCount).contains(consecutiveClears) else {
+              (0...slotCount).contains(consecutiveClears),
+              (consecutiveClears...slotCount).contains(totalClears ?? consecutiveClears) else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
                 debugDescription: "Invalid Golden Path position"))
         }
