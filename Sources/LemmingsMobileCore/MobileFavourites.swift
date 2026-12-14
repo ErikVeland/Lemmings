@@ -18,6 +18,14 @@ public struct MobileFavourites: Equatable, Sendable {
             communityReference = nil
         }
 
+        public init(spotlight level: CreatorSpotlight.Level) {
+            let identity = level.identity
+            let pack = identity.engine == .neolemmix
+                ? MobileCommunityPlaylistContent.neoPrefix + identity.packID
+                : String(identity.packID.dropFirst("fan:".count))
+            self.init(pack: pack, level: identity.levelID, sourceFingerprint: level.sourceRevision)
+        }
+
         public init(communityReference: CommunityPlaylist.Level) {
             pack = "community-reference/" + communityReference.identity.engine.rawValue + "/" + communityReference.identity.packID
             level = communityReference.identity.levelID

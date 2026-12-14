@@ -17,7 +17,7 @@ for row in timing['variants']:
         assert hashlib.file_digest(stream, 'sha256').hexdigest() == row['sourceSHA256'], row['path']
     if row['barStatus'] == 'estimated-stable':
         assert row['bpmStatus'] == 'estimated-stable' and row['barAgreement'] >= 0.9
-print('PASS all 495 source hashes, exact version joins and stable-bar eligibility')
+print('PASS all 694 source hashes, exact version joins and stable-bar eligibility')
 
 spec = importlib.util.spec_from_file_location('package_music', ROOT / 'Tools/MusicCatalogue/package.py')
 package = importlib.util.module_from_spec(spec); spec.loader.exec_module(package)

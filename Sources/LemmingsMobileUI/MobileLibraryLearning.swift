@@ -525,10 +525,9 @@ extension MobileLibraryViewController {
             return try library.loadLevel(at: number / 100 * 30 + number % 100 - 1, population: reserves)
         }
         if conditions.gameID == "neolemmix" {
-            guard let root = store?.resolvedDataDirectory(for: .neoLemmix) else { throw MobileSessionError.changedLevel }
-            let starter = configuration == .ultimateLemmix && root != NeoLemmixStarter.root()
-                ? NeoLemmixStarter.source() : nil
-            let library = try NeoLemmixMobileLibrary(directory: root, storage: isolated, bundledStarter: starter)
+            guard let root = neoLemmixDirectory else { throw MobileSessionError.changedLevel }
+            let library = try NeoLemmixMobileLibrary(directory: root, storage: isolated,
+                bundled: bundledNeoLemmixSource)
             guard let index = library.levels.indices.first(where: {
                 library.levelKey(at: $0).contains("/" + conditions.packID + "/" + conditions.levelID + "/")
             }) else { throw MobileSessionError.changedLevel }

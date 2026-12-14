@@ -1,6 +1,6 @@
 # Track catalogue
 
-495 playable versions across 210 track identities.
+694 playable versions across 348 track identities.
 
 Browse `Sources/Music/By Track`: game → role → track → port → source quality → original/remix.
 
@@ -88,6 +88,24 @@ Role: special
 | dos-opl2 | lossy-source | mandelsoft | Remixes/orig_special_music_mandelsoft/beastii.m4a |
 | amiga | native-module | original | lemmings_music_mod/beastII.mod |
 
+## classic.c64-ending — Ending
+
+Role: ending
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/11_Ending.mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/22_Ending (SID Stereo).mp3 |
+
+## classic.c64-tim-5 — Tim 5
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/10_Tim 5.mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/21_Tim 5 (SID Stereo).mp3 |
+
 ## classic.cancan — Can-Can
 
 Role: level
@@ -99,6 +117,8 @@ Role: level
 | master-system | chip-render | original | Lemmings-SMS/Lemmings - 02 - Can-Can (Galop Infernal).m4a |
 | arcade | chip-render | original | Lemmings_(Arcade)/01 Can-Can (Infernal Galop).m4a |
 | lynx | chip-render | original | Lemmings_(Atari_Lynx)/07 Can-Can.m4a |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/02_The Galop (Can-Can).mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/13_The Galop (Can-Can) (SID Stereo).mp3 |
 | fm-towns | chip-render | original | Lemmings_(FM_Towns)/07 Can-Can.m4a |
 | pc-98 | chip-render | original | Lemmings_(NEC_PC-9801)/07 Can-Can.m4a |
 | nes | chip-render | original | Lemmings_(NES)/02 Can-Can.m4a |
@@ -120,6 +140,8 @@ Role: level
 | snes | lossy-source | original | Lemmings (MP3)/12 Not As Complicated As it Looks.mp3 |
 | master-system | chip-render | original | Lemmings-SMS/Lemmings - 09 - (How Much Is) That Doggie In The Window.m4a |
 | lynx | chip-render | original | Lemmings_(Atari_Lynx)/12 That Doggie In The Window.m4a |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/08_How Much is That Doggie in the Window.mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/19_How Much is That Doggie in the Window (SID Stereo).mp3 |
 | fm-towns | chip-render | original | Lemmings_(FM_Towns)/12 That Doggie In The Window.m4a |
 | x68000 | chip-render | original | Lemmings_(Sharp_X68000)/12 That Doggie In The Window.m4a |
 | dos-opl2 | chip-render | original | Lemmings_Series_(IBM_PC_AT)/12 That Doggy In The Window.m4a |
@@ -135,6 +157,278 @@ Role: cue
 | --- | --- | --- | --- |
 | dos-opl2 | chip-render | original | Lemmings_Series_(IBM_PC_AT)/01 Let's Go.m4a |
 
+## classic.game-boy-color-bgm-01 — BGM 01
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/01 BGM #01.mp3 |
+
+## classic.game-boy-color-bgm-02 — BGM 02
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/02 BGM #02.mp3 |
+
+## classic.game-boy-color-bgm-03 — BGM 03
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/03 BGM #03.mp3 |
+
+## classic.game-boy-color-bgm-04 — BGM 04
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/04 BGM #04.mp3 |
+
+## classic.game-boy-color-bgm-05 — BGM 05
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/05 BGM #05.mp3 |
+
+## classic.game-boy-color-bgm-06 — BGM 06
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/06 BGM #06.mp3 |
+
+## classic.game-boy-color-bgm-07 — BGM 07
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/07 BGM #07.mp3 |
+
+## classic.game-boy-color-bgm-08 — BGM 08
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/08 BGM #08.mp3 |
+
+## classic.game-boy-color-bgm-09 — BGM 09
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/09 BGM #09.mp3 |
+
+## classic.game-boy-color-bgm-10 — BGM 10
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/10 BGM #10.mp3 |
+
+## classic.game-boy-color-bgm-11 — BGM 11
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/11 BGM #11.mp3 |
+
+## classic.game-boy-color-bgm-12 — BGM 12
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/12 BGM #12.mp3 |
+
+## classic.game-boy-color-bgm-13 — BGM 13
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/13 BGM #13.mp3 |
+
+## classic.game-boy-color-jingle-01 — Jingle 01
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/14 Jingle #01.mp3 |
+
+## classic.game-boy-color-jingle-02 — Jingle 02
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/15 Jingle #02.mp3 |
+
+## classic.game-boy-color-jingle-03 — Jingle 03
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-boy-color | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)/16 Jingle #03.mp3 |
+
+## classic.game-gear-failure — Failure
+
+Role: failure
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/01 Failure.mp3 |
+
+## classic.game-gear-track-02 — Track 02
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/02.mp3 |
+
+## classic.game-gear-track-03 — Track 03
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/03.mp3 |
+
+## classic.game-gear-track-04 — Track 04
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/04.mp3 |
+
+## classic.game-gear-track-05 — Track 05
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/05.mp3 |
+
+## classic.game-gear-track-06 — Track 06
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/06.mp3 |
+
+## classic.game-gear-track-07 — Track 07
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/07.mp3 |
+
+## classic.game-gear-track-08 — Track 08
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/08.mp3 |
+
+## classic.game-gear-track-09 — Track 09
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/09.mp3 |
+
+## classic.game-gear-track-10 — Track 10
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/10.mp3 |
+
+## classic.game-gear-track-11 — Track 11
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/11.mp3 |
+
+## classic.game-gear-track-12 — Track 12
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/12.mp3 |
+
+## classic.game-gear-track-13 — Track 13
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/13.mp3 |
+
+## classic.game-gear-track-16 — Track 16
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/16.mp3 |
+
+## classic.game-gear-track-17 — Track 17
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/17.mp3 |
+
+## classic.game-gear-track-18 — Track 18
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/18.mp3 |
+
+## classic.game-gear-track-19 — Track 19
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/19.mp3 |
+
+## classic.game-gear-track-20 — Track 20
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| game-gear | lossy-source | original | Lemmings_(Sega_Game_Gear)/20.mp3 |
+
 ## classic.intro — March of the Mods
 
 Role: menu
@@ -143,6 +437,8 @@ Role: menu
 | --- | --- | --- | --- |
 | arcade | chip-render | original | Lemmings_(Arcade)/02 March of the Mods (The Finnjenka Dance).m4a |
 | lynx | chip-render | original | Lemmings_(Atari_Lynx)/01 Intro.m4a |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/01_March of the Mods (Intro Theme).mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/12_March of the Mods (Intro Theme) (SID Stereo).mp3 |
 | fm-towns | chip-render | original | Lemmings_(FM_Towns)/01 Intro.m4a |
 | pc-98 | chip-render | original | Lemmings_(NEC_PC-9801)/01 Intro.m4a |
 | x68000 | chip-render | original | Lemmings_(Sharp_X68000)/01 Intro.m4a |
@@ -159,6 +455,8 @@ Role: level
 | master-system | chip-render | original | Lemmings-SMS/Lemmings - 03 - Lemming 1.m4a |
 | arcade | chip-render | original | Lemmings_(Arcade)/03 Lemming 1.m4a |
 | lynx | chip-render | original | Lemmings_(Atari_Lynx)/02 Lemming 1.m4a |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/03_Lemming 1 (Pachebel's Canon).mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/14_Lemming 1 (Pachebel's Canon) (SID Stereo).mp3 |
 | fm-towns | chip-render | original | Lemmings_(FM_Towns)/02 Lemming 1.m4a |
 | pc-98 | chip-render | original | Lemmings_(NEC_PC-9801)/02 Lemming 1.m4a |
 | x68000 | chip-render | original | Lemmings_(Sharp_X68000)/02 Lemming 1.m4a |
@@ -178,6 +476,8 @@ Role: level
 | master-system | chip-render | original | Lemmings-SMS/Lemmings - 05 - One Way Or Another.m4a |
 | arcade | chip-render | original | Lemmings_(Arcade)/06 Lemming 2.m4a |
 | lynx | chip-render | original | Lemmings_(Atari_Lynx)/03 Lemming 2.m4a |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/05_Miners and Climbers.mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/16_Miners and Climbers (SID Stereo).mp3 |
 | fm-towns | chip-render | original | Lemmings_(FM_Towns)/03 Lemming 2.m4a |
 | pc-98 | chip-render | original | Lemmings_(NEC_PC-9801)/03 Lemming 2.m4a |
 | x68000 | chip-render | original | Lemmings_(Sharp_X68000)/03 Lemming 2.m4a |
@@ -535,6 +835,302 @@ Role: menu
 | --- | --- | --- | --- |
 | nes | chip-render | original | Lemmings_(NES)/01 Title Screen.m4a |
 
+## classic.pc-engine-track-03 — Track 03
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_03.mp3 |
+
+## classic.pc-engine-track-04 — Track 04
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_04.mp3 |
+
+## classic.pc-engine-track-05 — Track 05
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_05.mp3 |
+
+## classic.pc-engine-track-06 — Track 06
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_06.mp3 |
+
+## classic.pc-engine-track-07 — Track 07
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_07.mp3 |
+
+## classic.pc-engine-track-08 — Track 08
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_08.mp3 |
+
+## classic.pc-engine-track-09 — Track 09
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_09.mp3 |
+
+## classic.pc-engine-track-10 — Track 10
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_10.mp3 |
+
+## classic.pc-engine-track-11 — Track 11
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_11.mp3 |
+
+## classic.pc-engine-track-12 — Track 12
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_12.mp3 |
+
+## classic.pc-engine-track-13 — Track 13
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_13.mp3 |
+
+## classic.pc-engine-track-14 — Track 14
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_14.mp3 |
+
+## classic.pc-engine-track-15 — Track 15
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_15.mp3 |
+
+## classic.pc-engine-track-16 — Track 16
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_16.mp3 |
+
+## classic.pc-engine-track-17 — Track 17
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_17.mp3 |
+
+## classic.pc-engine-track-18 — Track 18
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_18.mp3 |
+
+## classic.pc-engine-track-19 — Track 19
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_19.mp3 |
+
+## classic.pc-engine-track-20 — Track 20
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_20.mp3 |
+
+## classic.pc-engine-track-21 — Track 21
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_21.mp3 |
+
+## classic.pc-engine-track-22 — Track 22
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_22.mp3 |
+
+## classic.pc-engine-track-23 — Track 23
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_23.mp3 |
+
+## classic.pc-engine-track-24 — Track 24
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| pc-engine | lossy-source | original | Lemmings_(PC_Engine_CD)/SSCD2003_24.mp3 |
+
+## classic.playstation-track-02 — Track 02
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_02.mp3 |
+
+## classic.playstation-track-03 — Track 03
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_03.mp3 |
+
+## classic.playstation-track-04 — Track 04
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_04.mp3 |
+
+## classic.playstation-track-05 — Track 05
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_05.mp3 |
+
+## classic.playstation-track-06 — Track 06
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_06.mp3 |
+
+## classic.playstation-track-07 — Track 07
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_07.mp3 |
+
+## classic.playstation-track-08 — Track 08
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_08.mp3 |
+
+## classic.playstation-track-09 — Track 09
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_09.mp3 |
+
+## classic.playstation-track-10 — Track 10
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_10.mp3 |
+
+## classic.playstation-track-11 — Track 11
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_11.mp3 |
+
+## classic.playstation-track-12 — Track 12
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_12.mp3 |
+
+## classic.playstation-track-13 — Track 13
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_13.mp3 |
+
+## classic.playstation-track-14 — Track 14
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_14.mp3 |
+
+## classic.playstation-track-15 — Track 15
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_15.mp3 |
+
+## classic.playstation-track-16 — Track 16
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | Lemmings_and_Oh_No_More_Lemmings_(PlayStation)/SLUS-00760_16.mp3 |
+
 ## classic.snes-ending — Ending
 
 Role: ending
@@ -669,6 +1265,8 @@ Role: level
 | master-system | chip-render | original | Lemmings-SMS/Lemmings - 04 - Smile If You Love Lemmings.m4a |
 | arcade | chip-render | original | Lemmings_(Arcade)/05 Tim 2.m4a |
 | lynx | chip-render | original | Lemmings_(Atari_Lynx)/09 Tim 2.m4a |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/04_Smile if you Love Lemmings.mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/15_Smile if you Love Lemmings (SID Stereo).mp3 |
 | fm-towns | chip-render | original | Lemmings_(FM_Towns)/09 Tim 2.m4a |
 | pc-98 | chip-render | original | Lemmings_(NEC_PC-9801)/09 Tim 2.m4a |
 | nes | chip-render | original | Lemmings_(NES)/03 Tim 2.m4a |
@@ -691,6 +1289,8 @@ Role: level
 | master-system | chip-render | original | Lemmings-SMS/Lemmings - 07 - Lend A Helping Hand.m4a |
 | arcade | chip-render | original | Lemmings_(Arcade)/07 Tim 3.m4a |
 | lynx | chip-render | original | Lemmings_(Atari_Lynx)/10 Tim 3.m4a |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/07_Tim 3.mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/18_Tim 3 (SID Stereo).mp3 |
 | fm-towns | chip-render | original | Lemmings_(FM_Towns)/10 Tim 3.m4a |
 | pc-98 | chip-render | original | Lemmings_(NEC_PC-9801)/10 Tim 3.m4a |
 | nes | chip-render | original | Lemmings_(NES)/04 Tim 3.m4a |
@@ -732,6 +1332,8 @@ Role: level
 | master-system | chip-render | original | Lemmings-SMS/Lemmings - 08 - Mind The Step.m4a |
 | arcade | chip-render | original | Lemmings_(Arcade)/10 Tim 5.m4a |
 | lynx | chip-render | original | Lemmings_(Atari_Lynx)/13 Tim 5.m4a |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/09_Mind the Step.mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/20_Mind the Step (SID Stereo).mp3 |
 | fm-towns | chip-render | original | Lemmings_(FM_Towns)/13 Tim 5.m4a |
 | pc-98 | chip-render | original | Lemmings_(NEC_PC-9801)/12 Tim 5.m4a |
 | nes | chip-render | original | Lemmings_(NES)/05 Tim 5.m4a |
@@ -798,6 +1400,8 @@ Role: level
 | master-system | chip-render | original | Lemmings-SMS/Lemmings - 06 - Dance Of The Four Little Swans.m4a |
 | arcade | chip-render | original | Lemmings_(Arcade)/04 Allegro moderato (Swan Lake Act II No. 13 IV).m4a |
 | lynx | chip-render | original | Lemmings_(Atari_Lynx)/16 Dance Of The Four Little Swans.m4a |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/06_Dance of the Little Swans 64.mp3 |
+| c64 | lossy-source | original | Lemmings_(Commodore_64)/17_Dance of the Little Swans 64 (SID Stereo).mp3 |
 | fm-towns | chip-render | original | Lemmings_(FM_Towns)/16 Dance Of The Four Little Swans.m4a |
 | pc-98 | chip-render | original | Lemmings_(NEC_PC-9801)/15 Dance Of The Four Little Swans.m4a |
 | x68000 | chip-render | original | Lemmings_(Sharp_X68000)/16 Dance Of The Four Little Swans.m4a |
@@ -1421,6 +2025,182 @@ Role: level
 | dos-opl2 | chip-render | original | Lemmings_2_-_The_Tribes_(IBM_PC_AT)/16 Shadow Tribe.m4a |
 | amiga | native-module | original | lemmings_2_music_mod_tsyu/shadow.mod |
 
+## lemmings2.snes-beach — Beach Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/06 Beach Tribe.mp3 |
+
+## lemmings2.snes-cavelem — Cavelem Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/07 Cavelem Tribe.mp3 |
+
+## lemmings2.snes-circus — Circus Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/08 Circus Tribe.mp3 |
+
+## lemmings2.snes-classic — Classic Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/09 Classic Tribe.mp3 |
+
+## lemmings2.snes-egyptian — Egyptian Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/10 Egyptian Tribe.mp3 |
+
+## lemmings2.snes-highland — Highland Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/11 Highland Tribe.mp3 |
+
+## lemmings2.snes-let-s-go — Let's Go!
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/92 _Let's Go!_.mp3 |
+
+## lemmings2.snes-let-s-go-echo — Let's Go! (Echo)
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/92 _Let's Go!_ (Echo).mp3 |
+
+## lemmings2.snes-main-theme — Main Theme
+
+Role: menu
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/05 Main Theme.mp3 |
+
+## lemmings2.snes-medieval — Medieval Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/12 Medieval Tribe.mp3 |
+
+## lemmings2.snes-opening-story-part-1 — Opening Story (part 1)
+
+Role: intermission
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/02 Opening Story (part 1).mp3 |
+
+## lemmings2.snes-opening-story-part-2 — Opening Story (part 2)
+
+Role: intermission
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/03 Opening Story (part 2).mp3 |
+
+## lemmings2.snes-opening-story-part-3 — Opening Story (part 3)
+
+Role: intermission
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/04 Opening Story (part 3).mp3 |
+
+## lemmings2.snes-outdoor — Outdoor Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/13 Outdoors Tribe.mp3 |
+
+## lemmings2.snes-polar — Polar Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/14 Polar Tribe.mp3 |
+
+## lemmings2.snes-psygnosis-logo-part-1 — Psygnosis Logo (part 1)
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/01a Psygnosis Logo (part 1).mp3 |
+
+## lemmings2.snes-psygnosis-logo-part-2 — Psygnosis Logo (part 2)
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/01b Psygnosis Logo (part 2).mp3 |
+
+## lemmings2.snes-shadow — Shadow Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/15 Shadow Tribe.mp3 |
+
+## lemmings2.snes-space — Space Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/16 Space Tribe.mp3 |
+
+## lemmings2.snes-sports — Sports Tribe
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/17 Sports Tribe.mp3 |
+
+## lemmings2.snes-staff-roll — Staff Roll
+
+Role: credits
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/18 Staff Roll.mp3 |
+
+## lemmings2.snes-unused-song — Unused Song
+
+Role: bonus
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| snes | lossy-source | original | Lemmings_2_-_The_Tribes_(SNES)/91 Unused Song.mp3 |
+
 ## lemmings2.space — Space Tribe
 
 Role: level
@@ -1438,6 +2218,177 @@ Role: level
 | --- | --- | --- | --- |
 | dos-opl2 | chip-render | original | Lemmings_2_-_The_Tribes_(IBM_PC_AT)/18 Sports Tribe.m4a |
 | amiga | native-module | original | lemmings_2_music_mod_tsyu/sports.mod |
+
+## lemmings2006.crystal1 — Crystal 1
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/crystal1.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/CRYSTAL1.mp3 |
+
+## lemmings2006.crystal2 — Crystal 2
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/crystal2.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/CRYSTAL2.mp3 |
+
+## lemmings2006.crystal3 — Crystal 3
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/crystal3.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/CRYSTAL3.mp3 |
+
+## lemmings2006.earth1 — Earth 1
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/earth1.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/EARTH1.mp3 |
+
+## lemmings2006.earth2 — Earth 2
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/earth2.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/EARTH2.mp3 |
+
+## lemmings2006.earth3 — Earth 3
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/earth3.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/EARTH3.mp3 |
+
+## lemmings2006.egypt1 — Egypt 1
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/egypt1.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/EGYPT1.mp3 |
+
+## lemmings2006.egypt2 — Egypt 2
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/egypt2.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/EGYPT2.mp3 |
+
+## lemmings2006.egypt3 — Egypt 3
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/egypt3.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/EGYPT3.mp3 |
+
+## lemmings2006.hell1 — Hell 1
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/hell1.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/HELL1.mp3 |
+
+## lemmings2006.hell2 — Hell 2
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/hell2.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/HELL2.mp3 |
+
+## lemmings2006.hell3 — Hell 3
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/hell3.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/HELL3.mp3 |
+
+## lemmings2006.oldtune1 — Old Tune 1
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/oldtune1.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/OLDTUNE1.mp3 |
+
+## lemmings2006.oldtune2 — Old Tune 2
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/oldtune2.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/OLDTUNE2.mp3 |
+
+## lemmings2006.oldtune3 — Old Tune 3
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/oldtune3.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/OLDTUNE3.mp3 |
+
+## lemmings2006.roman1 — Roman 1
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/roman1.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/ROMAN1.mp3 |
+
+## lemmings2006.roman2 — Roman 2
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/roman2.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/ROMAN2.mp3 |
+
+## lemmings2006.roman3 — Roman 3
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/roman3.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/ROMAN3.mp3 |
+
+## lemmings2006.title — Title
+
+Role: menu
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| psp | lossy-source | original | Lemmings_(PSP)/title.mp3 |
+| ps2 | lossy-source | original | Lemmings_(PlayStation_2)/TITLE.mp3 |
 
 ## lemmings3.classic1 — Classic 1
 
@@ -1566,6 +2517,204 @@ Role: level
 | Port | Source quality | Remix | File |
 | --- | --- | --- | --- |
 | dos-opl3 | chip-render | original | Lemmings_3D_(PC)/31 Army 3.m4a |
+
+## lemmings3d.cd-track-02 — Track 02
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_02.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_02.mp3 |
+
+## lemmings3d.cd-track-03 — Track 03
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_03.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_03.mp3 |
+
+## lemmings3d.cd-track-04 — Track 04
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_04.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_04.mp3 |
+
+## lemmings3d.cd-track-05 — Track 05
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_05.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_05.mp3 |
+
+## lemmings3d.cd-track-06 — Track 06
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_06.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_06.mp3 |
+
+## lemmings3d.cd-track-07 — Track 07
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_07.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_07.mp3 |
+
+## lemmings3d.cd-track-08 — Track 08
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_08.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_08.mp3 |
+
+## lemmings3d.cd-track-09 — Track 09
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_09.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_09.mp3 |
+
+## lemmings3d.cd-track-10 — Track 10
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_10.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_10.mp3 |
+
+## lemmings3d.cd-track-11 — Track 11
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_11.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_11.mp3 |
+
+## lemmings3d.cd-track-12 — Track 12
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_12.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_12.mp3 |
+
+## lemmings3d.cd-track-13 — Track 13
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_13.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_13.mp3 |
+
+## lemmings3d.cd-track-14 — Track 14
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_14.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_14.mp3 |
+
+## lemmings3d.cd-track-15 — Track 15
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_15.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_15.mp3 |
+
+## lemmings3d.cd-track-16 — Track 16
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_16.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_16.mp3 |
+
+## lemmings3d.cd-track-17 — Track 17
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_17.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_17.mp3 |
+
+## lemmings3d.cd-track-18 — Track 18
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_18.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_18.mp3 |
+
+## lemmings3d.cd-track-19 — Track 19
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_19.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_19.mp3 |
+
+## lemmings3d.cd-track-20 — Track 20
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_20.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_20.mp3 |
+
+## lemmings3d.cd-track-21 — Track 21
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_21.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_21.mp3 |
+
+## lemmings3d.cd-track-22 — Track 22
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_22.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_22.mp3 |
+
+## lemmings3d.cd-track-23 — Track 23
+
+Role: level
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_23.mp3 |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_23.mp3 |
 
 ## lemmings3d.circus-1 — Circus 1
 
@@ -1774,6 +2923,22 @@ Role: menu
 | Port | Source quality | Remix | File |
 | --- | --- | --- | --- |
 | dos-opl3 | chip-render | original | Lemmings_3D_(PC)/01 Opening Title.m4a |
+
+## lemmings3d.playstation-track-24 — Track 24
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| playstation | lossy-source | original | 3D_Lemmings_(PlayStation)/SCUS-94601_24.mp3 |
+
+## lemmings3d.saturn-track-24 — Track 24
+
+Role: cue
+
+| Port | Source quality | Remix | File |
+| --- | --- | --- | --- |
+| saturn | lossy-source | original | 3D_Lemmings_(Sega_Saturn)/T-15013G_24.mp3 |
 
 ## lemmings3d.success — Success
 

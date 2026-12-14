@@ -83,6 +83,9 @@ if [[ -n "${ULTIMATE_LEMMIX_LOCAL_NEO_STYLES:-}" ]]; then
   [[ -d "$ULTIMATE_LEMMIX_LOCAL_NEO_STYLES" ]] || { print -u2 'Missing local NeoLemmix styles folder.'; exit 1; }
   ditto "$ULTIMATE_LEMMIX_LOCAL_NEO_STYLES" "$app/Contents/Resources/NeoLemmix/styles"
 fi
+if [[ -d "$app/Contents/Resources/NeoLemmix/styles/default" ]]; then
+  python3 -B "$project_dir/Tools/AlternativeAssets/neo_community.py" "$app/Contents/Resources"
+fi
 if [[ -n "${ULTIMATE_LEMMIX_LOCAL_REMIX_SOURCE:-}" ]]; then
   python3 -B "$project_dir/Tools/AlternativeAssets/prepare_local_remixes.py" \
     --source "$ULTIMATE_LEMMIX_LOCAL_REMIX_SOURCE" --output "$app/Contents/Resources"

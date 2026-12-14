@@ -38,7 +38,7 @@ import UIKit
         action.title = L10n.text("Support")
         return action
         #else
-        guard !products.isEmpty || hasCoffee || isSubscriber else { return nil }
+        // The Support destination can retry or restore even when products have not loaded.
         return GameSupport.purchaseAction(earned: hasCoffee, subscriber: isSubscriber)
         #endif
     }

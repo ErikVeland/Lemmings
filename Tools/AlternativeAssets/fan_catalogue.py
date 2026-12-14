@@ -10,6 +10,7 @@ FOLDERS = {"LevelPacks", "NeoLemmix", "FanRuntime"}
 
 
 def resources():
+    from neo_community import community_files
     data = (ROOT / "Resources/UltimateLemmix/FanCatalogue.zip").read_bytes()
     if hashlib.sha256(data).hexdigest() != "b454384f5483255fae4a69bbfee8d20fa3f980f52c90253130cb10dddb7cfd2a":
         raise ValueError("The fan catalogue differs from the approved archive.")
@@ -20,6 +21,7 @@ def resources():
         raise ValueError("The fan runtime differs from the verified offline assets.")
     with zipfile.ZipFile(io.BytesIO(runtime)) as archive:
         files.update({name: archive.read(name) for name in archive.namelist()})
+    files.update(community_files())
     return files
 
 

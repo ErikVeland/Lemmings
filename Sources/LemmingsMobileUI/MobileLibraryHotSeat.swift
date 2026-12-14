@@ -1,4 +1,5 @@
 #if os(iOS) || os(tvOS)
+import LemmingsAppCore
 import LemmingsGameArt
 import NxlvKit
 import LemmingsMobileCore
@@ -73,8 +74,20 @@ extension MobileLibraryViewController {
     }
 
     func savedHotSeatsPage(subtitle: String) -> GameFrontEnd.Page {
-        MobileCareerArt.savedHotSeats(profiles, sessions: hotSeats.savedSessions,
-            subtitle: subtitle, backID: savedSeatsBackID)
+        let sessions = hotSeats.visibleSessions(retiredInto: libraryCloud.retiredHotSeatTargets)
+        let cleared = sessions.reduce(into: [String: Int]()) { counts, seat in
+            let storage = MobileStorage.standard(profile: seat.scope)
+            var state = storage.readOnly(MobileLearningState.self, name: "learning") ?? .init()
+            if let snapshot = GameProgressPreferences.journeySession(profileID: seat.host, sessionID: seat.id) {
+                state.importJourneySession(snapshot)
+            }
+            state.resumeJourney()
+            let progress = GameProgressValue.mergeLearning(state.progress,
+                GameProgressPreferences.learning(profileID: seat.host, sessionID: seat.id))
+            counts[seat.id] = SavedGoldenPathProgress.cleared(run: state.run, progress: progress)
+        }
+        return MobileCareerArt.savedHotSeats(profiles, sessions: sessions, subtitle: subtitle,
+            backID: savedSeatsBackID, activeID: hotSeat?.id, cleared: cleared)
     }
 
     // MARK: - Actions
@@ -136,7 +149,8 @@ extension MobileLibraryViewController {
                 confirmingRestart = false
                 rebuild()
             } else if id.hasPrefix("seatResume.") {
-                guard resumeSharedSeat(String(id.dropFirst(11))) else { rebuild(); return true }
+                let saveID = String(id.dropFirst(11))
+                guard saveID == hotSeat?.id || resumeSharedSeat(saveID) else { rebuild(); return true }
                 hotSeatRoster = nil
                 leaveHotSeatPage()
             } else { return false }

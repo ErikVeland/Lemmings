@@ -158,6 +158,11 @@ import NxlvKit
             return left == right ? $0.id < $1.id : left > right
         }
     }
+    public func savedGoldenPathClearCount(_ seat: SavedHotSeat) -> Int? {
+        let session = GameProgressPreferences.journeySession(profileID: seat.host, sessionID: seat.id, defaults: defaults)
+        let progress = GameProgressPreferences.learning(profileID: seat.host, sessionID: seat.id, defaults: defaults)
+        return SavedGoldenPathProgress.cleared(run: session?.run, progress: progress)
+    }
     /// Includes the current campaign without transferring the device's selected mode.
     public var libraryHotSeats: [SavedHotSeat] {
         records.profiles.flatMap { savedSessionHistory(host: $0.id) }

@@ -619,6 +619,7 @@ public struct NeoLemmixConfiguration: Codable, Equatable, Sendable {
     public let zones: [NeoLemmixZone]
     public let preplacedLemmings: [NeoLemmixPreplacedLemming]
     public let skills: [NeoLemmixSkill: NeoLemmixSkillSupply]
+    fileprivate let receiversByTeleporter: [Int: NeoLemmixZone]
 
     public init(
         totalLemmings: Int,
@@ -729,6 +730,16 @@ public struct NeoLemmixConfiguration: Codable, Equatable, Sendable {
         self.zones = zones
         self.preplacedLemmings = preplacedLemmings
         self.skills = skills
+
+        var receivers: [Int: NeoLemmixZone] = [:]
+        for (index, teleporter) in zones.enumerated() where teleporter.effect == .teleporter {
+            // NeoLemmix searches forward from the sender, then wraps to the start.
+            let after = zones.suffix(from: index + 1)
+            let before = zones.prefix(upTo: index)
+            let matches: (NeoLemmixZone) -> Bool = { $0.effect == .receiver && $0.pairing == teleporter.pairing }
+            receivers[teleporter.id] = after.first(where: matches) ?? before.first(where: matches)
+        }
+        receiversByTeleporter = receivers
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -1103,6 +1114,8 @@ public struct NeoLemmixLemming: Codable, Equatable, Sendable, Identifiable {
     /// CE permanently excludes a lemming from skill-adder gadgets after its
     /// first Oh-No transition. Optional for older encoded recovery states.
     public var hasBeenOhNo: Bool?
+    var initialFall: Bool?
+    var walkerPositionAdjusted: Bool?
 
     public var isActive: Bool { action != .removed }
     public var hasSkillTargetPriority: Bool {
@@ -1284,11 +1297,15 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
     public private(set) var queuedCommands: [NeoLemmixReplayCommand]
     public private(set) var lastTickEvents: [NeoLemmixEvent]
 
+    private var assignedThisFrame: Bool?
     private var nextCommandSequence: UInt64
     private var nextLemmingID: Int
     private var nextEntranceCursor: Int
     private var entranceSpawnCounts: [Int]
     private var nextSpawnCountdown: Int
+    // CE lets the last trap or particle effect finish after population removal.
+    // Older checkpoints have no pending delay.
+    private var earliestFinishTick: Int?
     private var completionWasReported: Bool
     private var nukeCursor: Int
     private var nukeCountdown: Int
@@ -1327,7 +1344,9 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
     public var totalPopulation: Int { configuration.totalLemmings + clonedCount }
 
     public var isComplete: Bool {
-        (isNuking || originalLemmingsRemainingToRelease == 0) && !lemmings.contains(where: \.isActive)
+        (remainingTimeTicks == 0 || tickCount >= (earliestFinishTick ?? 0))
+            && (isNuking || originalLemmingsRemainingToRelease == 0)
+            && !lemmings.contains(where: \.isActive)
     }
 
     public var didWin: Bool { isComplete && savedCount >= configuration.requiredToSave }
@@ -1364,6 +1383,7 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
                 // seeds both fall counters at one before the first update.
                 lemming.fallDistance = 1
                 lemming.trueFallDistance = 1
+                lemming.initialFall = true
                 lemming.traits.remove(.blocker)
             } else if preplaced.traits.contains(.blocker)
                 && !initialLemmings.contains(where: {
@@ -1514,15 +1534,11 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
         lastTickEvents = []
         let nextTick = tickCount + 1
         processCommands(for: nextTick)
+        assignedThisFrame = nil
         tickCount = nextTick
 
         if let time = remainingTimeTicks {
             remainingTimeTicks = max(0, time - 1)
-            if remainingTimeTicks == 0 {
-                expireLevel()
-                reportCompletionIfNeeded()
-                return lastTickEvents
-            }
         }
 
         if !entrancesAreOpen, tickCount >= configuration.entranceOpenTick {
@@ -1539,6 +1555,8 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
         applyZombieInfection()
         updateGadgetAnimations()
         updateSecondaryAnimations()
+        // CE processes the last exit frame before the deadline closes.
+        if remainingTimeTicks == 0 { expireLevel() }
         reportCompletionIfNeeded()
         return lastTickEvents
     }
@@ -1635,28 +1653,13 @@ private extension NeoLemmixSimulation {
 
     func zoneTrigger(_ condition: NxlvAnimationTriggerCondition, zone: NeoLemmixZone) -> Bool {
         let disabled = disabledZoneIDs.contains(zone.id)
-        let locallyBusy = (gadgetBusyUntil?[zone.id] ?? 0) > tickCount
+        let busy = (gadgetBusyUntil?[zone.id] ?? 0) > tickCount
             || (gadgetAnimatingZoneIDs?.contains(zone.id) == true)
-        let pairedBusy: Bool
-        if let pairing = zone.pairing,
-           zone.effect == .teleporter || zone.effect == .receiver {
-            pairedBusy = configuration.zones.contains {
-                $0.id != zone.id && $0.pairing == pairing
-                    && ($0.effect == .teleporter || $0.effect == .receiver)
-                    && ((gadgetBusyUntil?[$0.id] ?? 0) > tickCount
-                        || gadgetAnimatingZoneIDs?.contains($0.id) == true)
-            }
-        } else {
-            pairedBusy = false
-        }
-        let busy = locallyBusy || pairedBusy
         let hasPair: Bool
-        if let pairing = zone.pairing, zone.effect == .teleporter {
-            hasPair = configuration.zones.contains { $0.effect == .receiver && $0.pairing == pairing }
-        } else if let pairing = zone.pairing, zone.effect == .receiver {
-            hasPair = configuration.zones.contains { $0.effect == .teleporter && $0.pairing == pairing }
-        } else {
-            hasPair = zone.effect != .teleporter && zone.effect != .receiver
+        switch zone.effect {
+        case .teleporter: hasPair = configuration.receiversByTeleporter[zone.id] != nil
+        case .receiver: hasPair = configuration.receiversByTeleporter.values.contains { $0.id == zone.id }
+        default: hasPair = true
         }
         let remaining = remainingZoneLemmingCounts?[zone.id]
         let exhausted = remaining == 0 || [
@@ -1771,11 +1774,7 @@ private extension NeoLemmixSimulation {
             let zoneID = zone.id
             let frameCount = max(1, zone.animationFrames ?? 1)
             let nextFrame = (gadgetAnimationFrames?[zoneID] ?? 1) + 1
-            if zone.effect == .teleporter,
-               let pairing = zone.pairing,
-               let receiver = configuration.zones.first(where: {
-                   $0.effect == .receiver && $0.pairing == pairing
-               }) {
+            if let receiver = configuration.receiversByTeleporter[zone.id] {
                 let transferFrame = zone.keyFrame.flatMap { $0 > 0 ? $0 : nil } ?? frameCount
                 if nextFrame == transferFrame,
                    let lemmingIndex = lemmings.firstIndex(where: {
@@ -1869,6 +1868,10 @@ private extension NeoLemmixSimulation {
             return .rejected(lemmingID: lemmingID, skill: skill, reason: rejection)
         }
 
+        guard assignedThisFrame != true else {
+            return .rejected(lemmingID: lemmingID, skill: skill, reason: .invalidCurrentAction)
+        }
+        assignedThisFrame = true
         switch skill {
         case .slider:
             lemming.traits.insert(.slider)
@@ -1884,11 +1887,26 @@ private extension NeoLemmixSimulation {
         case .disarmer:
             lemming.traits.insert(.disarmer)
         case .walker:
-            if lemming.action == .walking {
-                lemming.direction = lemming.direction.opposite
-            } else {
-                transition(&lemming, to: .walking)
+            let foot = lemming.position
+            let dx = lemming.direction.rawValue
+            if lemming.action == .building, terrain.isSolid(x: foot.x, y: foot.y - 1),
+               !terrain.isSolid(x: foot.x + dx, y: foot.y) {
+                lemming.position.y -= 1
             }
+            if lemming.action == .walking {
+                let field: NeoLemmixZoneEffect = dx > 0 ? .forceRight : .forceLeft
+                let force = blockerForcedDirection(id: lemming.id, position: foot,
+                    action: .walking, direction: lemming.direction.opposite)
+                if terrain.isSolid(x: foot.x, y: foot.y),
+                   force == lemming.direction || configuration.zones.contains(where: {
+                       $0.effect == field && triggerContains($0, foot)
+                   }) {
+                    lemming.position.x += dx
+                    lemming.walkerPositionAdjusted = true
+                }
+                lemming.direction = lemming.direction.opposite
+            }
+            transition(&lemming, to: .walking)
         case .jumper:
             transition(&lemming, to: .jumping)
         case .shimmier:
@@ -1984,8 +2002,7 @@ private extension NeoLemmixSimulation {
                 }
                 return .noCeiling
             }
-            return (terrain.isSolid(x: x, y: y - 9) || terrain.isSolid(x: x, y: y - 10))
-                ? nil : .noCeiling
+            return canCatchCeiling(lemming) ? nil : .noCeiling
         case .bomber, .stoner:
             return terminal.contains(lemming.action) || lemming.action == .drowning
                 ? .invalidCurrentAction : nil
@@ -1998,7 +2015,7 @@ private extension NeoLemmixSimulation {
             return allowed.contains(lemming.action) ? nil : .invalidCurrentAction
         case .platformer:
             let allowed = workActions.subtracting([.platforming])
-            return allowed.contains(lemming.action) ? nil : .invalidCurrentAction
+            return allowed.contains(lemming.action) && canPlatform(lemming) ? nil : .invalidCurrentAction
         case .stacker:
             let allowed = workActions.subtracting([.stacking])
             return allowed.contains(lemming.action) ? nil : .invalidCurrentAction
@@ -2038,6 +2055,30 @@ private extension NeoLemmixSimulation {
             ])
             return allowed.contains(lemming.action) ? nil : .invalidCurrentAction
         }
+    }
+
+    // Predict one movement frame without activating gadgets or changing the live state.
+    func canCatchCeiling(_ source: NeoLemmixLemming) -> Bool {
+        var preview = self
+        var next = source
+        next.animationFrame += 1
+        switch source.action {
+        case .climbing: preview.updateClimbing(&next)
+        case .sliding: preview.updateSliding(&next)
+        case .dehoisting: preview.updateDehoisting(&next)
+        default: return false
+        }
+        if next.isActive { preview.checkBounds(&next) }
+        if source.action == .climbing {
+            guard next.action == .sliding ||
+                (next.action == .falling && next.direction != source.direction) else { return false }
+            return terrain.isSolid(x: next.position.x, y: next.position.y - 9)
+                || terrain.isSolid(x: next.position.x, y: next.position.y - 8)
+        }
+        guard next.action != source.action, next.direction == source.direction,
+              !(source.action == .dehoisting && next.action == .sliding) else { return false }
+        return source.position.y <= terrain.height + 4
+            || !terrain.isSolid(x: source.position.x, y: terrain.height - 1)
     }
 
     func hasSupply(for skill: NeoLemmixSkill) -> Bool {
@@ -2085,6 +2126,9 @@ private extension NeoLemmixSimulation {
         clone.dehoistPinY = source.dehoistPinY
         clone.isStartingAction = source.isStartingAction
         clone.hasBeenOhNo = source.hasBeenOhNo
+        clone.initialFall = source.initialFall
+        clone.targetZoneID = source.targetZoneID
+        repairTurnedStroke(clone)
         nextLemmingID += 1
         clonedCount += 1
         lemmings.append(clone)
@@ -2104,6 +2148,7 @@ private extension NeoLemmixSimulation {
         )
         lemming.fallDistance = 1
         lemming.trueFallDistance = 1
+        lemming.initialFall = true
         lemmings.append(lemming)
         nextLemmingID += 1
         releasedCount += 1
@@ -2130,8 +2175,10 @@ private extension NeoLemmixSimulation {
             nukeCursor += 1
         }
         guard nukeCursor < lemmings.count else { return }
-        if lemmings[nukeCursor].bomberCountdown == nil,
-           ![.splatting, .exploding].contains(lemmings[nukeCursor].action) {
+        // CE checks the last slot even after removal. It retains the terminal action.
+        let candidate = lemmings[nukeCursor]
+        let action = candidate.renderOrderActionBeforeRemoval ?? candidate.action
+        if candidate.bomberCountdown == nil, ![.splatting, .exploding].contains(action) {
             lemmings[nukeCursor].bomberCountdown = NeoLemmixRules.bomberCountdownTicks
             lemmings[nukeCursor].pendingExplosionSkill = .bomber
         }
@@ -2169,6 +2216,7 @@ private extension NeoLemmixSimulation {
             && !terrain.isSolid(x: lemming.position.x, y: lemming.position.y)
             ? .falling : action
         guard old != target else { return }
+        lemming.initialFall = nil
         if target == .ohNo || target == .stoning {
             lemming.hasBeenOhNo = true
             lemming.traits.subtract([
@@ -2238,6 +2286,9 @@ private extension NeoLemmixSimulation {
         }
         if target != .lasering { lemming.laserHitPoint = nil }
         switch target {
+        case .exiting, .splatting, .vaporizing:
+            lemming.bomberCountdown = nil
+            lemming.pendingExplosionSkill = nil
         case .building, .platforming:
             lemming.bricksRemaining = 12
             lemming.placedBrick = nil
@@ -2284,6 +2335,9 @@ private extension NeoLemmixSimulation {
         guard lemming.isActive else { return }
         if reason == .saved { savedCount += 1 } else { lostCount += 1 }
         lemming.traits.remove(.blocker)
+        if reason == .exploded || reason == .stoned {
+            earliestFinishTick = max(earliestFinishTick ?? 0, tickCount + 51)
+        }
         lemming.removalReason = reason
         lemming.renderOrderActionBeforeRemoval = lemming.action
         lemming.action = .removed
@@ -2527,15 +2581,20 @@ private extension NeoLemmixSimulation {
         return result
     }
 
+    // CE clips trigger maps to the level. A fall can continue below the last row.
+    func triggerContains(_ zone: NeoLemmixZone, _ point: NeoLemmixPoint) -> Bool {
+        terrain.contains(x: point.x, y: point.y) && zone.bounds.contains(point)
+    }
+
     func isInWater(_ point: NeoLemmixPoint) -> Bool {
         configuration.zones.contains {
-            !disabledZoneIDs.contains($0.id) && $0.effect == .water && $0.bounds.contains(point)
+            !disabledZoneIDs.contains($0.id) && $0.effect == .water && triggerContains($0, point)
         }
     }
 
     func isInUpdraft(_ point: NeoLemmixPoint) -> Bool {
         configuration.zones.contains {
-            !disabledZoneIDs.contains($0.id) && $0.effect == .updraft && $0.bounds.contains(point)
+            !disabledZoneIDs.contains($0.id) && $0.effect == .updraft && triggerContains($0, point)
         }
     }
 
@@ -2545,7 +2604,7 @@ private extension NeoLemmixSimulation {
         oldAction: NeoLemmixAction,
         currentAction: NeoLemmixAction
     ) -> [NeoLemmixPoint] {
-        var result: [NeoLemmixPoint] = [start]
+        var result: [NeoLemmixPoint] = start == end ? [start] : []
         var current = start
         func moveHorizontal() {
             while current.x != end.x {
@@ -2641,7 +2700,7 @@ private extension NeoLemmixSimulation {
                     && (gadgetBusyUntil?[$0.id] ?? 0) <= tickCount
                     && (($0.effect != .animation && $0.effect != .animationOnce)
                         || gadgetAnimatingZoneIDs?.contains($0.id) != true)
-                    && $0.bounds.contains(point)
+                    && triggerContains($0, point)
             }
             if point == lemming.position,
                lemming.action == .falling,
@@ -2756,6 +2815,7 @@ private extension NeoLemmixSimulation {
                         if gadgetAnimatingZoneIDs == nil { gadgetAnimatingZoneIDs = [] }
                         gadgetAnimatingZoneIDs?.insert(zone.id)
                         if zone.effect == .oneShotTrap { disabledZoneIDs.insert(zone.id) }
+                        earliestFinishTick = max(earliestFinishTick ?? 0, tickCount + (zone.animationFrames ?? 1))
                         remove(&lemming, reason: .trapped)
                     }
                     return
@@ -2779,10 +2839,8 @@ private extension NeoLemmixSimulation {
                     transition(&lemming, to: .exiting)
                     return
                 case .teleporter:
-                    guard let pairing = zone.pairing,
-                          let receiver = configuration.zones.first(where: {
-                              $0.effect == .receiver && $0.pairing == pairing
-                          }) else { continue }
+                    guard let receiver = configuration.receiversByTeleporter[zone.id],
+                          (gadgetBusyUntil?[receiver.id] ?? 0) <= tickCount else { continue }
                     lemming.position = point
                     let returnAction = lemming.action
                     let returnAnimationFrame = lemming.animationFrame
@@ -2818,11 +2876,8 @@ private extension NeoLemmixSimulation {
                     if gadgetAnimatingZoneIDs == nil { gadgetAnimatingZoneIDs = [] }
                     gadgetAnimatingZoneIDs?.insert(zone.id)
                     let readyTick = tickCount + max(teleporterFrames, departure + receiverFrames)
-                    for paired in configuration.zones where
-                        (paired.effect == .teleporter || paired.effect == .receiver)
-                            && paired.pairing == pairing {
-                        gadgetBusyUntil?[paired.id] = readyTick
-                    }
+                    gadgetBusyUntil?[zone.id] = readyTick
+                    gadgetBusyUntil?[receiver.id] = readyTick
                     return
                 case .neutralizer:
                     if !lemming.traits.contains(.zombie) { lemming.traits.insert(.neutral) }
@@ -2856,7 +2911,10 @@ private extension NeoLemmixSimulation {
                     guard ![.blocking, .jumping].contains(lemming.action),
                           lemming.lastSplitterZoneID != zone.id else { continue }
                     let output = splitterDirections?[zone.id] ?? zone.direction ?? .right
-                    lemming.direction = output
+                    if lemming.direction != output {
+                        lemming.direction = output
+                        repairTurnedStroke(lemming)
+                    }
                     if splitterDirections == nil { splitterDirections = [:] }
                     splitterDirections?[zone.id] = output.opposite
                     lemming.lastSplitterZoneID = zone.id
@@ -2867,7 +2925,7 @@ private extension NeoLemmixSimulation {
         }
 
         let finalPosition = lemming.position
-        let finalZones = configuration.zones.filter { $0.bounds.contains(finalPosition) }
+        let finalZones = configuration.zones.filter { triggerContains($0, finalPosition) }
         if !finalZones.contains(where: { $0.effect == .splitter }) {
             lemming.lastSplitterZoneID = nil
         }
@@ -2892,6 +2950,7 @@ private extension NeoLemmixSimulation {
             if lemming.direction != forcedDirection
                 && ![.hoisting, .dehoisting].contains(lemming.action) {
                 lemming.direction = forcedDirection
+                repairTurnedStroke(lemming)
                 if [.climbing, .sliding].contains(lemming.action) {
                     lemming.position.x += forcedDirection.rawValue
                     if !lemming.isStartingAction { lemming.position.y += 1 }
@@ -3179,6 +3238,8 @@ private extension NeoLemmixSimulation {
         // frame has a four-frame cycle, but walking movement does not inspect
         // that value; folding the shared native frame at four skipped the
         // second half of every visible gait cycle.
+        let adjusted = lemming.walkerPositionAdjusted == true
+        lemming.walkerPositionAdjusted = nil
         lemming.animationFrame %= 8
         lemming.position.x += lemming.direction.rawValue
         var deltaY = findGroundPixel(x: lemming.position.x, y: lemming.position.y)
@@ -3196,7 +3257,7 @@ private extension NeoLemmixSimulation {
                 transition(&lemming, to: .climbing)
             } else {
                 lemming.direction = lemming.direction.opposite
-                lemming.position.x += lemming.direction.rawValue
+                if !adjusted { lemming.position.x += lemming.direction.rawValue }
             }
         } else if deltaY < -2 {
             lemming.position.y -= 2
@@ -3255,7 +3316,7 @@ private extension NeoLemmixSimulation {
             transition(&lemming, to: .floating)
             return nil
         }
-        if lemming.traits.contains(.glider), lemming.trueFallDistance > 8 {
+        if lemming.traits.contains(.glider), lemming.trueFallDistance > (lemming.initialFall == true ? 6 : 8) {
             transition(&lemming, to: .gliding)
             return nil
         }
@@ -3265,7 +3326,7 @@ private extension NeoLemmixSimulation {
         while moved < maximumMovement && !terrain.isSolid(x: lemming.position.x, y: lemming.position.y) {
             if moved > 0,
                lemming.traits.contains(.glider),
-               lemming.trueFallDistance > 8 {
+               lemming.trueFallDistance > (lemming.initialFall == true ? 6 : 8) {
                 transition(&lemming, to: .gliding)
                 return nil
             }
@@ -3285,10 +3346,10 @@ private extension NeoLemmixSimulation {
             let protected = lemming.traits.contains(.floater)
                 || lemming.traits.contains(.glider)
                 || configuration.zones.contains {
-                    $0.effect == .antiSplatPad && $0.bounds.contains(lemming.position)
+                    $0.effect == .antiSplatPad && triggerContains($0, lemming.position)
                 }
             let forcedSplat = configuration.zones.contains {
-                $0.effect == .splatPad && $0.bounds.contains(lemming.position)
+                $0.effect == .splatPad && triggerContains($0, lemming.position)
             }
             if !protected && (lemming.fallDistance > NeoLemmixRules.maximumSafeFallDistance
                 || forcedSplat) {
@@ -3301,8 +3362,8 @@ private extension NeoLemmixSimulation {
     }
 
     mutating func updateFloating(_ lemming: inout NeoLemmixLemming) {
-        let table = [3, 3, 3, 3, -1, 0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2]
-        if lemming.animationFrame > 17 { lemming.animationFrame = 9 }
+        let table = [3, 3, 3, 3, -1, 0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2]
+        if lemming.animationFrame >= 17 { lemming.animationFrame = 9 }
         var maximum = table[max(1, lemming.animationFrame) - 1]
         if isInUpdraft(lemming.position) { maximum -= 1 }
         let ground = max(0, findGroundPixel(x: lemming.position.x, y: lemming.position.y))
@@ -3314,31 +3375,81 @@ private extension NeoLemmixSimulation {
         }
     }
 
+    func gliderHeadClear(x: Int, y: Int) -> Bool {
+        (-1...1).contains { !terrain.isSolid(x: x + $0, y: y - 12) }
+    }
+
+    // A shallow overhang pushes a Glider down. A deep or closed wall turns it.
+    func gliderDrop(x: Int, y: Int, dx: Int) -> Int? {
+        for offset in 0...3 {
+            if !terrain.isSolid(x: x, y: y + offset) { return offset }
+            if terrain.isSolid(x: x - dx, y: y + offset) { return nil }
+        }
+        return nil
+    }
+
+    mutating func turnGliderInShaft(_ lemming: inout NeoLemmixLemming) {
+        lemming.position.x -= lemming.direction.rawValue
+        lemming.direction = lemming.direction.opposite
+        let foot = lemming.position
+        let dx = lemming.direction.rawValue
+        let x = foot.x + dx
+        let field: NeoLemmixZoneEffect = dx > 0 ? .forceLeft : .forceRight
+        let wall = findGroundPixel(x: x, y: foot.y) < -4
+            && gliderDrop(x: x, y: foot.y, dx: dx) == nil
+        guard wall || (1...3).allSatisfy({ offset in
+            let point = NeoLemmixPoint(x: x, y: foot.y + offset)
+            return terrain.isSolid(x: x, y: point.y)
+                || blockerForcedDirection(id: lemming.id, position: point, action: .gliding,
+                                          direction: lemming.direction) == lemming.direction.opposite
+                || configuration.zones.contains { $0.effect == field && triggerContains($0, point) }
+        }) else { return }
+        if isInUpdraft(foot) {
+            if !terrain.isSolid(x: foot.x, y: foot.y - 2) { lemming.position.y -= 1 }
+        } else if terrain.isSolid(x: foot.x, y: foot.y) {
+            transition(&lemming, to: .walking)
+        } else {
+            lemming.position.y += 1
+        }
+    }
+
     mutating func updateGliding(_ lemming: inout NeoLemmixLemming) {
-        let table = [3, 3, 3, 3, -1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-        if lemming.animationFrame > 17 { lemming.animationFrame = 9 }
+        let table = [3, 3, 3, 3, -1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+        if lemming.animationFrame >= 17 { lemming.animationFrame = 9 }
         var maximum = table[max(1, lemming.animationFrame) - 1]
-        if isInUpdraft(lemming.position) {
+        let dx = lemming.direction.rawValue
+        let start = lemming.position
+        if isInUpdraft(start) {
             maximum -= 1
-            if lemming.animationFrame >= 9 && lemming.animationFrame.isMultiple(of: 2) == false {
+            if lemming.animationFrame >= 9, !lemming.animationFrame.isMultiple(of: 2),
+               !terrain.isSolid(x: start.x + dx, y: start.y + maximum - 1),
+               gliderHeadClear(x: start.x, y: start.y - 1) {
                 maximum -= 1
             }
         }
-        lemming.position.x += lemming.direction.rawValue
+        lemming.position.x += dx
         if maximum < 0 { lemming.position.y += maximum }
-        let ground = findGroundPixel(x: lemming.position.x, y: lemming.position.y)
+        let x = lemming.position.x
+        let ground = findGroundPixel(x: x, y: lemming.position.y)
         if ground < -4 {
-            lemming.position.x -= lemming.direction.rawValue
-            lemming.direction = lemming.direction.opposite
-        } else if ground < 0 {
+            if let drop = gliderDrop(x: x, y: lemming.position.y, dx: dx) {
+                lemming.position.y += drop
+            } else {
+                turnGliderInShaft(&lemming)
+            }
+        } else if ground < 0 || (maximum > 0 && maximum > ground) {
             lemming.position.y += ground
             transition(&lemming, to: .walking)
         } else if maximum > 0 {
-            if maximum > ground {
-                lemming.position.y += ground
-                transition(&lemming, to: .walking)
-            } else {
-                lemming.position.y += maximum
+            lemming.position.y += maximum
+        } else if isInUpdraft(lemming.position) {
+            for _ in 0..<3 {
+                if gliderHeadClear(x: x, y: lemming.position.y) { break }
+                lemming.position.y += 1
+                if terrain.isSolid(x: x, y: lemming.position.y) {
+                    transition(&lemming, to: .walking)
+                    break
+                }
             }
         }
     }
@@ -3522,17 +3633,48 @@ private extension NeoLemmixSimulation {
         }
     }
 
+    func canPlatform(_ lemming: NeoLemmixLemming) -> Bool {
+        let direction = lemming.direction.rawValue
+        let addsPixel = (0...5).contains {
+            !terrain.isSolid(x: lemming.position.x + $0 * direction, y: lemming.position.y)
+        }
+        return addsPixel
+            && !terrain.isSolid(x: lemming.position.x + direction, y: lemming.position.y - 1)
+            && !terrain.isSolid(x: lemming.position.x + 2 * direction, y: lemming.position.y - 1)
+    }
+
+    mutating func layBrick(_ lemming: NeoLemmixLemming) {
+        let count = addBrick(
+            x: lemming.position.x,
+            y: lemming.position.y - (lemming.action == .building ? 1 : 0),
+            direction: lemming.direction,
+            length: 6,
+            shade: 12 - lemming.bricksRemaining
+        )
+        emitTerrainAdded(lemmingID: lemming.id, count: count)
+    }
+
+    // A turned worker needs the part of the current stroke behind its old position.
+    mutating func repairTurnedStroke(_ worker: NeoLemmixLemming) {
+        switch worker.action {
+        case .building, .platforming:
+            if worker.animationFrame >= 9 { layBrick(worker) }
+        case .mining:
+            guard (2...14).contains(worker.animationFrame) else { return }
+            var origin = worker
+            if worker.animationFrame >= 3 {
+                origin.position.x -= 2 * worker.direction.rawValue
+                origin.position.y -= 1
+            }
+            applyMinerMask(origin, frame: 1)
+        default: break
+        }
+    }
+
     mutating func updateBuilding(_ lemming: inout NeoLemmixLemming) {
         if lemming.animationFrame > 15 { lemming.animationFrame = 0 }
         if lemming.animationFrame == 9 {
-            let count = addBrick(
-                x: lemming.position.x,
-                y: lemming.position.y - 1,
-                direction: lemming.direction,
-                length: 6,
-                shade: 12 - lemming.bricksRemaining
-            )
-            emitTerrainAdded(lemmingID: lemming.id, count: count)
+            layBrick(lemming)
         } else if lemming.animationFrame == 10 && lemming.bricksRemaining <= 3 {
             lastTickEvents.append(.builderWarning(lemmingID: lemming.id))
         } else if lemming.animationFrame == 0 {
@@ -3578,26 +3720,10 @@ private extension NeoLemmixSimulation {
             return terrain.isSolid(x: x, y: lemming.position.y - 1)
                 || terrain.isSolid(x: x, y: lemming.position.y - 2)
         }
-        func canPlaceBrick() -> Bool {
-            let direction = lemming.direction.rawValue
-            let addsPixel = (0...5).contains {
-                !terrain.isSolid(x: lemming.position.x + $0 * direction, y: lemming.position.y)
-            }
-            return addsPixel
-                && !terrain.isSolid(x: lemming.position.x + direction, y: lemming.position.y - 1)
-                && !terrain.isSolid(x: lemming.position.x + 2 * direction, y: lemming.position.y - 1)
-        }
         if lemming.animationFrame > 15 { lemming.animationFrame = 0 }
         if lemming.animationFrame == 9 {
-            lemming.placedBrick = canPlaceBrick()
-            let count = addBrick(
-                x: lemming.position.x,
-                y: lemming.position.y,
-                direction: lemming.direction,
-                length: 6,
-                shade: 12 - lemming.bricksRemaining
-            )
-            emitTerrainAdded(lemmingID: lemming.id, count: count)
+            lemming.placedBrick = canPlatform(lemming)
+            layBrick(lemming)
         } else if lemming.animationFrame == 10 && lemming.bricksRemaining <= 3 {
             lastTickEvents.append(.builderWarning(lemmingID: lemming.id))
         } else if lemming.animationFrame == 15 {
@@ -4344,11 +4470,11 @@ private extension NeoLemmixSimulation {
             // CE checks force fields after each jumper microstep. A turn here
             // changes the direction of later steps in the same tick.
             if configuration.zones.contains(where: {
-                $0.effect == .forceLeft && $0.bounds.contains(lemming.position)
+                $0.effect == .forceLeft && triggerContains($0, lemming.position)
             }) {
                 lemming.direction = .left
             } else if configuration.zones.contains(where: {
-                $0.effect == .forceRight && $0.bounds.contains(lemming.position)
+                $0.effect == .forceRight && triggerContains($0, lemming.position)
             }) {
                 lemming.direction = .right
             }

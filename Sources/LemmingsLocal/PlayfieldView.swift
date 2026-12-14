@@ -2081,7 +2081,7 @@ struct ReticleFeedback {
     let seconds = max(1, (countdown + ClassicDOSRules.ticksPerSecond - 1) / ClassicDOSRules.ticksPerSecond)
     guard let context = NSGraphicsContext.current?.cgContext else { return }
     bombCountdownRenderer.draw(seconds: seconds, above: CGPoint(x: rect.midX, y: rect.minY),
-      zoom: viewport.zoom, in: context)
+      zoom: viewport.zoom, nukeActive: session?.isNuking == true, in: context)
   }
 
   private func drawCursor() {

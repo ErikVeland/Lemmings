@@ -81,7 +81,7 @@ def main():
     verified = {row["path"]: read_checked(args.source, row) for row in rows}
     if any(path.startswith("NeoLemmix/") for path in verified):
         from neo_starter import verify_starter
-        verify_starter(verified)
+        verify_starter(verified, require_community=not fixture)
     if os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1":
         from prepare_project_pixel import verify_packaged_font
         verify_packaged_font(verified)

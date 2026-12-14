@@ -46,6 +46,9 @@ import NxlvKit
             catch { stateReadFailed = true; state = .failed(L10n.text("Cloud sync state could not be read. Existing saves were kept.")) }
         }
     }
+    /// Explicit retirement records from the validated cloud archive.
+    public var retiredHotSeatTargets: [String: String] { stateReadFailed ? [:] : saved.archive.mergedSeats ?? [:] }
+
     public var status: String {
         switch state {
         case .idle: L10n.text("Cloud saves")

@@ -75,6 +75,28 @@ struct NeoLemmixLibraryTests {
         #expect(combined[1].stylesRoot(for: combined[1].pack.levels[0]) == player.stylesRoot)
     }
 
+    @Test("Incomplete bundled style pieces fall back to the player's styles")
+    func partialStyles() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let bundled = NeoLemmixLibrary.Source(
+            levelsRoot: root.appendingPathComponent("bundle/levels"),
+            stylesRoot: root.appendingPathComponent("bundle/styles"), hasPartialStyles: true)
+        let player = NeoLemmixLibrary.Source(
+            levelsRoot: root.appendingPathComponent("player/levels"),
+            stylesRoot: root.appendingPathComponent("player/styles"))
+        try write("", to: bundled.stylesRoot!.appendingPathComponent("dirt/terrain/other.png"))
+        try style("dirt", in: player.stylesRoot!)
+        let id = "x0000000000000001"
+        try pack("Release", title: "Fiat Lem!", levels: [(id, "dirt")], in: bundled.levelsRoot)
+
+        let pack = try #require(NeoLemmixLibrary.discover([bundled]).first)
+        #expect(pack.stylesRoots.isEmpty)
+        let found = try #require(NeoLemmixLibrary.discover([bundled, player]).first)
+        #expect(found.stylesRoots[id] == player.stylesRoot)
+        #expect(NeoLemmixLibrary.locate(packID: pack.pack.id, levelID: id, in: [bundled, player])?.stylesRoot
+                == player.stylesRoot)
+    }
+
     @Test("A saved run finds its level by IDs after its old path is gone")
     func locateByIDs() throws {
         defer { try? FileManager.default.removeItem(at: root) }

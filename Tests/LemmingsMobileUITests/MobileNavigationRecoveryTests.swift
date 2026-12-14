@@ -337,6 +337,30 @@ import LemmingsMobileCore
         }
     }
 
+    @Test func singlePaneResultsOpenThirdStarDetailsThroughAwards() async throws {
+        try await withGame { game in
+            let run = ArcadeRun(profileID: "fixture", level: .init(id: "fixture", title: "Fixture",
+                game: "lemmings3", rules: "fixture", total: 10, required: 1),
+                saved: 0, didWin: false, skills: [:], seconds: 0)
+            game.onResultAchievements = {
+                MobileResultAchievementsArt.goals(.init(run: run, maximum: .init(value: 8, status: .record)))
+            }
+            #expect(game.session.beginEndRun())
+            game.pausePlay(showControls: true)
+            #expect(game.overlayCanvas.page.rows.contains { $0.id == "resultAward" })
+            game.overlayCanvas.onAction?("resultAward")
+            for _ in 0..<2 {
+                let next = try #require(game.overlayCanvas.page.footer.first { $0.title == GameLocalisation.text("NEXT AWARD") })
+                game.overlayCanvas.onAction?(next.id)
+            }
+            #expect(game.overlayCanvas.page.title == GameLocalisation.text("Three-star rescue"))
+            #expect(game.overlayCanvas.page.details.first?.hasPrefix(GameLocalisation.text("Best-known rescue") + "\n") == true)
+            let back = try #require(game.overlayCanvas.page.footer.first)
+            game.overlayCanvas.onAction?(back.id)
+            #expect(game.overlayCanvas.page.result)
+        }
+    }
+
     @Test func recordSaveErrorsCanLeaveWithoutRetiringTheCheckpoint() async throws {
         try await withGame { game in
             var exit: MobileGameExitAction?

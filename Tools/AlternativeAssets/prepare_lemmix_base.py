@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import zipfile
+from neo_community import stage as stage_neo_community
 from neo_starter import starter_files, verify_starter
 from prepare_music import bundle_resources as soundtrack_resources
 from prepare_open_starter import resources as starter_resources
@@ -141,6 +142,7 @@ def prepare(output, alternatives, store=False):
     if not store and neo_source:
         for name, data in starter_files(Path(neo_source)).items():
             write(output / name, data)
+        stage_neo_community(output)
     elif not store:
         for name, data in starter_resources().items():
             write(output / 'Ports/ultimate_lemmix_starter' / name, data)
@@ -149,7 +151,7 @@ def prepare(output, alternatives, store=False):
     if store:
         from fan_catalogue import resources as fan_resources
         fans = fan_resources()
-        verify_starter(fans)
+        verify_starter(fans, require_community=True)
         for name, data in fans.items():
             write(output / name, data)
         from prepare_project_pixel import resources as pixel_resources

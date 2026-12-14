@@ -162,7 +162,7 @@ public final class ClassicMobileSession: MobileGameSession {
             if let artworkProvider, artworkProvider.isEnabled,
                let sprite = spriteHighlight(lemming) {
                 return .init(id: lemming.id, seconds: max(1, (ticks + ClassicDOSRules.ticksPerSecond - 1) / ClassicDOSRules.ticksPerSecond),
-                    anchor: .init(x: sprite.rect.x + sprite.rect.width / 2, y: sprite.rect.y))
+                    anchor: .init(x: sprite.rect.x + sprite.rect.width / 2, y: sprite.rect.y), nukeActive: simulation.isNuking)
             }
             guard let assets else { return nil }
             let pose = Self.pose(for: lemming.action)
@@ -180,7 +180,7 @@ public final class ClassicMobileSession: MobileGameSession {
                     y: Double(lemming.foot.y + animation.offsetY))
             }
             return .init(id: lemming.id,
-                seconds: max(1, (ticks + ClassicDOSRules.ticksPerSecond - 1) / ClassicDOSRules.ticksPerSecond), anchor: anchor)
+                seconds: max(1, (ticks + ClassicDOSRules.ticksPerSecond - 1) / ClassicDOSRules.ticksPerSecond), anchor: anchor, nukeActive: simulation.isNuking)
         }
     }
     public var explosions: [MobileExplosion] {
@@ -634,6 +634,18 @@ public final class ClassicMobileSession: MobileGameSession {
                 y: Int(sprite.rect.y * Double(scale)) - frame.padding,
                 into: &pixels, width: width, height: height)
         }
+    }
+
+    public func hintMapFrame() -> MobilePixelFrame? {
+        guard let renderedLevel else { return nil }
+        if let artworkProvider, artworkProvider.isEnabled, let frame = artworkProvider.scene(renderedLevel, simulation: levelInitial) {
+            return frame
+        }
+        if let nativeScene {
+            return try? .init(width: renderedLevel.width * 2, height: renderedLevel.height * 2, rgba: nativeScene.rgba(simulation: levelInitial))
+        }
+        let pixels = ClassicSceneFrame.rgba(renderedLevel, simulation: levelInitial, terrain: renderedLevel.rgba)
+        return try? .init(width: renderedLevel.width, height: renderedLevel.height, rgba: pixels)
     }
 
     public func render(highlight: MobileTargetSelection?) throws -> MobilePixelFrame {

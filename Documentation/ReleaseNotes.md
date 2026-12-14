@@ -1,17 +1,25 @@
 # Release notes
 
-## Current source and delivery queue
+## Upcoming 3.2
 
-The current source version is **2.7.6** (Mac build 115, iOS build 48, tvOS build 23).
-Read the [2.7.6 release notes](ReleaseNotes-2.7.6-build115.md).
-Version 2.7.6 is a release candidate; publication is recorded separately.
-The mobile build numbers record the last Ultimate Lemmings mobile candidates.
+- For 'Check your hints' you can now ...check your hints
+- The final hint shows when to change the release rate and where to assign the Digger.
+- Golden Path results count all cleared levels, including clears beyond a gap.
+- Hot Seat distinguishes active and retired saves.
+- The third star now tells you whether a rescue target is a verified maximum or the best known result.
+- February’s Creator Spotlight features 12 [Fiat Lem! levels](LevelCollections.md#creator-spotlight) by Pieuw and Dodochacalo.
+- NeoLemmix fixes cover cloned workers, one-pixel shafts, last-tick rescues and skill timing.
+- Duo players get clearer skill controls in monochrome.
+- In Ultimate Lemmix, the About screen opens Support. Apple TV can restore purchases.
+- Uvasree Gnanasekar has a separate Game Designer and Playtester credit.
+
+Version 3.2 is in testing. Each product keeps its own release version and build numbers.
 
 ## Latest published Mac release
 
-[Mac 2.7.5 build 114](https://github.com/ErikVeland/Lemmings/releases/tag/v2.7.5)
-has full and slim notarised downloads for Intel and Apple silicon.
-Read the [2.7.5 release notes](ReleaseNotes-2.7.5-build114.md).
+[Mac 3.1.1 build 123](https://github.com/ErikVeland/Lemmings/releases/tag/v3.1.1)
+has full and slim notarised downloads for Apple silicon and Intel.
+[Read the release notes](https://github.com/ErikVeland/Lemmings/blob/v3.1.1/Documentation/ReleaseNotes-3.1.1-build123.md).
 
 ## Earlier notes
 

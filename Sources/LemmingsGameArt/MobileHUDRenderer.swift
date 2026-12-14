@@ -458,7 +458,8 @@ public enum MobileHUDAction: Hashable, Sendable {
         return width >= 48 ? 14 : 12
     }
 
-    private func drawCompactCaption(_ name: String, in box: CGRect, textHeight: CGFloat? = nil, context: CGContext) {
+    private func drawCompactCaption(_ name: String, in box: CGRect, textHeight: CGFloat? = nil,
+                                    fitsBitmapCaption: Bool = false, context: CGContext) {
         let height = min(box.height, textHeight ?? captionHeight(for: box.width))
         guard box.width > 0, height > 0 else { return }
         let interface = typography?.interface ?? GameArtworkResources.menuInterface
@@ -467,7 +468,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             let line = GameTextLayout.truncated(name, width: width, font: font)
             if GameLemmingsTypography.draw(line, in: box, height: height, interface: interface, halo: true, context: context) { return }
         }
-        let line = GameTextLayout.truncated(name, width: box.width)
+        let line = fitsBitmapCaption ? name : GameTextLayout.truncated(name, width: box.width)
         GamePixelTypography.draw(line, in: box, context: context, typography: nil, maximumScale: 2,
             bitmapOnly: true, halo: true, monochrome: monochrome)
     }
@@ -491,8 +492,18 @@ public enum MobileHUDAction: Hashable, Sendable {
             return caption
         }
         let font = (typography?.interface ?? GameArtworkResources.menuInterface)?.font(.small)
-        let measuredWidth = font.map { GameTextLayout.width(of: name, font: $0) * textHeight / CGFloat($0.cellHeight) }
-            ?? CGFloat(GamePixelTypography.width(of: name))
+        let bitmapWidth = CGFloat(GamePixelTypography.width(of: name))
+        let measuredWidth: CGFloat
+        if monochrome {
+            // The monochrome HUD draws a different font. Keep a full caption at 1×
+            // if the 2× bitmap (including its halo) cannot fit inside the edge.
+            let bounds = GamePixelTypography.verticalBounds(of: name)
+            let fitsDouble = 2 * bitmapWidth + 2 <= width && 2 * CGFloat(bounds.bottom - bounds.top) <= height
+            measuredWidth = bitmapWidth * (fitsDouble ? 2 : 1)
+        } else {
+            measuredWidth = font.map { GameTextLayout.width(of: name, font: $0) * textHeight / CGFloat($0.cellHeight) }
+                ?? bitmapWidth
+        }
         let desiredWidth = min(width, ceil(measuredWidth) + 2)
         while caption.width < desiredWidth, caption.minY - 2 >= frame.minY + 36 {
             caption = clearBand(at: caption.minY - 2)
@@ -631,7 +642,8 @@ public enum MobileHUDAction: Hashable, Sendable {
             context.restoreGState()
             drawCompactCount(item, in: visibleFrame, context: context)
             drawCompactCaption(name, in: caption,
-                textHeight: duoCorners ? captionHeight(for: visibleFrame.width - 4) : nil, context: context)
+                textHeight: duoCorners ? captionHeight(for: visibleFrame.width - 4) : nil,
+                fitsBitmapCaption: monochrome && duoCorners, context: context)
         case .pause, .endRun:
             drawGlyphButton(item, context: context, pixel: 1)
         case .speed:
@@ -861,14 +873,18 @@ public enum MobileHUDAction: Hashable, Sendable {
 
     private func drawStoneSocket(_ frame: CGRect, selected: Bool, pixel: CGFloat,
                                  face: GamePlayButtonArt.Face, context: CGContext) {
+        // On a 1-bit Duo the rock pattern competes with the skill, especially
+        // when inverted. Let the selection rim change, not the reading surface.
+        let flatSkill = if case .skill = face { monochrome && duoCorners } else { false }
         if layout.portrait != nil {
             let group = controlGroup(containing: frame)
             let corners = cornerFlags(for: group)
             GameControlGroupArt.draw(in: context, frame: edgeFrame(frame), group: group, selected: selected, face: face,
-                monochrome: monochrome, ditheredRock: true,
+                monochrome: monochrome, ditheredRock: !flatSkill,
                 bottomLeft: corners.left, bottomRight: corners.right, screenEdges: duoCorners, screenRadius: screenRadius, cornerRadii: bitmapCorners)
         } else if monochrome {
             GameStoneArt.drawSocket(in: context, frame: frame, selected: selected, pixel: pixel, monochrome: true, shape: shape)
+            guard !flatSkill else { return }
             context.saveGState()
             defer { context.restoreGState() }
             context.addPath(shape.path(in: frame, inset: 4 * pixel))

@@ -158,7 +158,8 @@ import NxlvKit
     }
     func showSavedSessions(owner: NSWindow?) {
         let store = ArcadeStore.shared
-        let sessions = store.savedHotSeats
+        let active = store.libraryHotSeats.first { $0.id == store.hotSeatID }
+        let sessions = [active].compactMap { $0 } + store.savedHotSeats
         let page = GameMenuPage(title: L10n.text("Saved Hot Seats"))
         let carousel = LevelCoverFlowView(frame: page.body.bounds)
         carousel.autoresizingMask = [.width, .height]
@@ -180,9 +181,15 @@ import NxlvKit
             self?.showSession(owner: owner)
         }
         carousel.configure(items: sessions.map { saved in
-            LevelCoverFlowItem(id: saved.id, title: saved.players.compactMap { store.records.profile($0)?.initials }.joined(separator: " + "),
-                subtitle: L10n.text("Next turn: \((store.records.profile(saved.turn ?? saved.host)?.initials ?? L10n.text("LEM")))"),
-                detail: saved.savedAt.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? L10n.text("Shared campaign"))
+            let count = store.savedGoldenPathClearCount(saved)
+            let turn = store.records.profile(saved.turn ?? saved.host)?.initials ?? L10n.text("LEM")
+            let label = L10n.text("Next turn: \(turn)")
+            let date = saved.savedAt.map { $0.formatted(date: .abbreviated, time: .shortened) }
+            let detail = [SavedGoldenPathProgress.caption(count), date].compactMap { $0 }.joined(separator: "\n")
+            return LevelCoverFlowItem(id: saved.id,
+                title: saved.players.compactMap { store.records.profile($0)?.initials }.joined(separator: " + "),
+                subtitle: saved.id == store.hotSeatID ? L10n.text("This Hot Seat") + "  " + label : label,
+                detail: detail)
         }, reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         carousel.onStart = { [weak resume] _ in resume?.performClick(nil) }
         page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }

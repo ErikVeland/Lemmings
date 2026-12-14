@@ -35,6 +35,67 @@ COLLECTION_ALIASES = {
     'Shadow of the Beast I': 'beasti', 'Rondo Alla Turca': 'tim7'}
 
 
+# zophar.net MP3 packs, added 10 December 2026: folder -> (port, game, album page).
+ZOPHAR = {
+    'Lemmings_(Sega_Game_Gear)': ('game-gear', 'classic', 'https://www.zophar.net/music/sega-game-gear-sgc/lemmings'),
+    'Lemmings_(PC_Engine_CD)': ('pc-engine', 'classic', 'https://www.zophar.net/music/turbografx-16-hes/lemmings'),
+    'Lemmings_(Commodore_64)': ('c64', 'classic', 'https://www.zophar.net/music/commodore-64/lemmings'),
+    'Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)': ('game-boy-color', 'classic', 'https://www.zophar.net/music/gameboy-gbs/lemmings-oh-no-more-lemmings'),
+    'Lemmings_and_Oh_No_More_Lemmings_(PlayStation)': ('playstation', 'classic', 'https://www.zophar.net/music/playstation-psf/lemmings-oh-no-more-lemmings'),
+    '3D_Lemmings_(PlayStation)': ('playstation', 'lemmings3d', 'https://www.zophar.net/music/playstation-psf/3d-lemmings'),
+    '3D_Lemmings_(Sega_Saturn)': ('saturn', 'lemmings3d', 'https://www.zophar.net/music/sega-saturn-ssf/3d-lemmings'),
+    'Lemmings_2_-_The_Tribes_(SNES)': ('snes', 'lemmings2', 'https://www.zophar.net/music/nintendo-snes-spc/lemmings-2-the-tribes'),
+    'Lemmings_(PlayStation_2)': ('ps2', 'lemmings2006', 'https://www.zophar.net/music/playstation2-psf2/lemmings'),
+    'Lemmings_(PSP)': ('psp', 'lemmings2006', 'https://www.zophar.net/music/playstation-portable-psp/lemmings'),
+}
+ZOPHAR_NOTES = {
+    'Lemmings_(Commodore_64)': 'Named tracks map to classic compositions. "Tim 5" stays C64-specific because the pack also has "Mind the Step" (tim5). SID Stereo renders are extra versions.',
+    'Lemmings_2_-_The_Tribes_(SNES)': 'Named tribe themes stay port-specific, as for the Game Boy and Mega Drive ports.',
+    'Lemmings_(PlayStation_2)': 'Same file names as the PSP set; PS2 and PSP share compositions.',
+    'Lemmings_(PSP)': 'Same file names as the PS2 set; PS2 and PSP share compositions.',
+    '3D_Lemmings_(PlayStation)': 'Tracks 02-23 match the Saturn CD audio durations and share identities; composition names are unidentified.',
+    '3D_Lemmings_(Sega_Saturn)': 'Tracks 02-23 match the PlayStation CD audio durations and share identities; composition names are unidentified.',
+}
+C64_KEYS = {'March of the Mods (Intro Theme)': 'intro', 'The Galop (Can-Can)': 'cancan',
+    "Lemming 1 (Pachebel's Canon)": 'lemming1', 'Smile if you Love Lemmings': 'tim2',
+    'Miners and Climbers': 'lemming2', 'Dance of the Little Swans 64': 'tim8', 'Tim 3': 'tim3',
+    'How Much is That Doggie in the Window': 'doggie', 'Mind the Step': 'tim5',
+    'Tim 5': 'c64-tim-5', 'Ending': 'c64-ending'}
+
+
+def zophar_identity(folder, stem, duration):
+    """Return (key, title, role) for a zophar pack file. Never guess a classic theme from a number."""
+    port = ZOPHAR[folder][0]
+    number = re.search(r'(\d+)$', stem)
+    def unnamed(prefix):
+        n = number[1].zfill(2)
+        return f'{prefix}-track-{n}', f'Track {n}', 'level' if duration >= 60 else 'cue'
+    if folder == 'Lemmings_(Commodore_64)':
+        title = re.sub(r' \(SID Stereo\)$', '', re.sub(r'^\d+_', '', stem))
+        key = C64_KEYS[title]
+        return key, CLASSIC_TITLES.get(key, title), 'ending' if key == 'c64-ending' else 'menu' if key == 'intro' else 'level'
+    if folder == 'Lemmings_2_-_The_Tribes_(SNES)':
+        title = re.sub(r'^\d+[ab]? ', '', stem).replace('_', '').strip()
+        tribe = next((t for t in TRIBES if normal(title).startswith(t)), None)
+        if tribe: return 'snes-' + tribe, tribe.title() + ' Tribe', 'level'
+        role = ('cue' if 'logo' in title.lower() or "let's go" in title.lower() else 'intermission' if 'opening story' in title.lower()
+                else 'menu' if title == 'Main Theme' else 'credits' if title == 'Staff Roll' else 'bonus')
+        return 'snes-' + slug(title), title, role
+    if folder in {'Lemmings_(PlayStation_2)', 'Lemmings_(PSP)'}:
+        name = stem.lower()
+        if name == 'title': return 'title', 'Title', 'menu'
+        m = re.fullmatch(r'([a-z]+)(\d)', name)
+        return name, {'oldtune': 'Old Tune'}.get(m[1], m[1].title()) + ' ' + m[2], 'level'
+    if folder.startswith('3D_Lemmings'):
+        shared = number and 2 <= int(number[1]) <= 23
+        return unnamed('cd' if shared else port)
+    if folder == 'Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color)':
+        m = re.fullmatch(r'\d+ (BGM|Jingle) #(\d+)', stem)
+        kind = m[1].lower()
+        return f'game-boy-color-{kind}-{m[2]}', f'{m[1]} {m[2]}', 'level' if kind == 'bgm' else 'cue'
+    if stem.endswith('Failure'): return port + '-failure', 'Failure', 'failure'
+    return unnamed(port)
+
 
 def slug(value):
     return re.sub(r'[^a-z0-9]+', '-', value.lower()).strip('-')
@@ -81,6 +142,7 @@ def classify(path, music, source_override=None):
     port = next((v for k,v in PORTS.items() if k in folder), 'unknown')
     if folder.endswith('_mod') or folder.endswith('_mod_tsyu') or folder.startswith('CoLD SToRAGE'): port = 'amiga'
     game, role, key, confidence = 'classic', 'level', None, 'documented'
+    zophar_role = None
     quality, remix = ('native-module' if path.suffix=='.mod' else 'chip-render' if tags else 'lossy-source' if path.suffix=='.mp3' else 'unverified-source'), 'original'
     source_notes = tags[10] if len(tags)>10 else ''
     credits = tags[6] if len(tags)>6 else ''
@@ -114,6 +176,14 @@ def classify(path, music, source_override=None):
         port = 'master-system'
         key = next((v for k,v in COLLECTION_ALIASES.items() if normal(k)==normal(title)), None)
         evidence = 'Embedded GD3 titles, composer credits and level associations; https://www.smspower.org/Music/Lemmings-SMS . Readme header v1.03 conflicts with history v2.00; preserve source evidence.'
+    elif folder in ZOPHAR:
+        port, game, url = ZOPHAR[folder]
+        quality = 'lossy-source'
+        metadata = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration:format_tags','-of','json',str(path)]))['format']
+        credits = metadata.get('tags',{}).get('artist','')
+        source_notes = json.dumps(metadata.get('tags',{}),ensure_ascii=False,sort_keys=True)
+        key, title, zophar_role = zophar_identity(folder, path.stem, float(metadata['duration']))
+        evidence = url + ' — zophar.net MP3 pack. ' + ZOPHAR_NOTES.get(folder, 'Unnamed tracks keep port-specific identities until a listening check names the composition; tracks under 60 seconds are cues.')
     elif folder.startswith('CoLD SToRAGE'):
 
         quality = 'composer-recording'
@@ -189,6 +259,7 @@ def classify(path, music, source_override=None):
     elif 'sunsoft special' in title.lower(): role='special'
     # These were released as prototype/demo material, even where melodies recur.
     if game=='demo': role='demo'
+    if zophar_role: role=zophar_role; confidence='documented'
     if game=='classic' and key=='mariarti': canonical_title='Professor Mariarti'
     elif game=='classic' and key in CLASSIC_TITLES: canonical_title=CLASSIC_TITLES[key]
     elif game=='ohno' and re.fullmatch('tune[1-6]',key): canonical_title=OHNO[int(key[-1])-1]

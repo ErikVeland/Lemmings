@@ -40,7 +40,7 @@ print("PASS measured beats, tempo scaling, loops, pickups, complete bars and saf
 
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let timing = try MusicTimingCatalogue(data: data)
-require(timing.variants.count == 495, "Music timing omitted a playable version")
+require(timing.variants.count == 694, "Music timing omitted a playable version")
 require(timing.variants.allSatisfy { $0.beats.isEmpty || $0.durationSeconds > $0.beats.last! - 0.02 }, "Beat escaped source duration")
 var invalid = try JSONSerialization.jsonObject(with: data) as! [String: Any]
 var rows = invalid["variants"] as! [[String: Any]]

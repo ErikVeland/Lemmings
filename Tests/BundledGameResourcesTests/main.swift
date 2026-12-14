@@ -80,11 +80,13 @@ do {
                 $0.pathExtension.lowercased() == "nxlv"
             }
             let discoveredLevelCount = neoPacks.reduce(0) { $0 + $1.pack.levels.count }
-            check(neoPacks.count == 3 && discoveredLevelCount == 794
+            let fiat = neoPacks.first { $0.pack.title == "Fiat Lem!" }
+            check(fiat?.pack.author == "Pieuw & Dodochacalo" && fiat?.pack.levels.count == 80
+                  && fiat?.stylesRoots.count == 80, "Fiat Lem! must have 80 levels with bundled styles")
+            check(neoPacks.count == 4 && discoveredLevelCount == 874
                   && discoveredLevelCount == neoLevelFiles.count
-                  && neoManifest.levels == discoveredLevelCount
-                  && neoManifest.dmaStyleLevels == 719,
-                  "Embedded NeoLemmix CE files and manifest must report 794 levels and 719 ready levels")
+                  && neoManifest.levels == 794 && neoManifest.dmaStyleLevels == 719,
+                  "Embedded NeoLemmix must include the three CE packs and Fiat Lem!")
             var neoReady = 0
             for pack in neoPacks {
                 for level in pack.pack.levels {
@@ -96,7 +98,7 @@ do {
                     neoReady += 1
                 }
             }
-            check(neoReady == 719, "Expected 719 ready NeoLemmix levels, found \(neoReady)")
+            check(neoReady == 799, "Expected 799 ready NeoLemmix levels, found \(neoReady)")
             for name in ["Graphics", "Levels"] {
                 let fork = resources.appendingPathComponent("Ports/MacResourceForks/mac_extracted/Holiday_Lem93_94/Extras/X-Mas Demo '92/" + name + ".rsrc")
                 let bytes = try Data(contentsOf: fork)

@@ -9,6 +9,34 @@ struct MobileHotSeatTests {
         return value
     }
 
+    @Test func onlyProvenRetiredArchivesAreHiddenAndTheActiveIDStaysSelected() throws {
+        let active = try required(MobileHotSeat(host: "a", players: ["b"], id: "active"))
+        let retired = try required(MobileHotSeat(host: "a", players: ["b"], id: "retired"))
+        let separate = try required(MobileHotSeat(host: "a", players: ["b"], id: "separate"))
+        let wrongRoster = try required(MobileHotSeat(host: "a", players: ["c"], id: "different"))
+        let cycle = try required(MobileHotSeat(host: "a", players: ["b"], id: "cycle"))
+        var store = MobileHotSeatStore()
+        store.importLegacySessions([active, retired, separate, wrongRoster, cycle], activeScope: active.scope)
+        let rows = store.visibleSessions(retiredInto: ["retired": "intermediate", "intermediate": "active",
+                                                       "different": "active", "cycle": "cycle"])
+        #expect(rows.first?.id == "active")
+        #expect(Set(rows.map(\.id)) == ["active", "separate", "different", "cycle"])
+        #expect(store.savedSessions.contains { $0.id == "retired" })
+        #expect(store.current?.id == "active")
+    }
+
+    @Test func readingSavedProgressDoesNotMoveADamagedPrimaryFile() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let storage = MobileStorage(directory: root)
+        try storage.save([1, 2], name: "fixture")
+        let main = root.appendingPathComponent("fixture.json")
+        try Data("bad json".utf8).write(to: main)
+        #expect(storage.readOnly([Int].self, name: "fixture") == [1, 2])
+        #expect(try Data(contentsOf: main) == Data("bad json".utf8))
+    }
+
     @Test func oneProfileIsNotAHotSeat() {
         #expect(MobileHotSeat(host: "a", players: []) == nil)
         #expect(MobileHotSeat(host: "a", players: ["a"]) == nil)

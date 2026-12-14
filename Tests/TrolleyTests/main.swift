@@ -498,9 +498,17 @@ func testEngineFamilies() throws {
     let helpStore = ArcadeStore(file: helpFile)
     ArcadeStore.shared = helpStore
     defer { try? FileManager.default.removeItem(at: helpFile) }
-    for game in ["lemmings", "lemmings2", "lemmings3"] {
+    for (game, maximum, expectedDetail) in [
+        ("lemmings", evidence(60), "Verified maximum\nSave 60 lemmings"),
+        ("lemmings2", TrolleyMaximum(value: 58, status: .record, source: "Native test record",
+            date: Date(timeIntervalSince1970: 500), buildVersion: "test-1"), "Best-known rescue\nSave 58 lemmings"),
+        ("lemmings3", TrolleyMaximum(), "Save 60 lemmings"),
+        ("neolemmix", evidence(60), "Verified maximum\nSave 60 lemmings")
+    ] {
+        let c = conditions(game: game)
+        if maximum.isRescueTarget { try helpStore.acceptMaximum(maximum, conditions: c, assisted: false) }
         view.mode = .result
-        view.report = helpStore.record(run(60, c: conditions(game: game)))
+        view.report = helpStore.record(run(maximum.value ?? 60, c: c))
         try shot("achievement-\(game)-result")
         let resultLabels = (view.accessibilityChildren() ?? []).compactMap { ($0 as? GameAccessibleElement)?.accessibilityLabel() }
         try require(!resultLabels.contains(where: { $0.hasPrefix("Time ") || $0.hasPrefix("Zoom ") || $0.hasPrefix("Superzoom ") }),
@@ -513,6 +521,9 @@ func testEngineFamilies() throws {
             }
             try require(hint.rect.width >= 88 && hint.rect.height >= 88 && !hint.detail.isEmpty,
                         "Star help has an incomplete target or explanation")
+            if name == "Three-star rescue" {
+                try require(hint.detail.hasPrefix(expectedDetail), "Third-star help did not identify the rescue target for \(game)")
+            }
             let element = (view.accessibilityChildren() ?? []).compactMap { $0 as? GameAccessibleElement }
                 .first { $0.accessibilityRole() == .button && $0.accessibilityLabel() == name }!
             let frame = element.accessibilityFrame()
@@ -526,6 +537,15 @@ func testEngineFamilies() throws {
             try require(view.mode == .achievement && view.accessibilityLabel()?.contains(hint.detail) == true,
                         "Selecting a star did not explain its rescue target")
             try clickButton("Back to result")
+            try shot("achievement-\(game)-back")
+        }
+        if maximum.isRescueTarget {
+            view.page(.goals)
+            try shot("achievement-\(game)-level-goals")
+            let evidenceLabel = String(expectedDetail.prefix { !$0.isNewline })
+            try require(view.accessibilityLabel()?.contains(evidenceLabel) == true,
+                        "Level goals did not identify the third-star rescue target for \(game)")
+            view.back()
             try shot("achievement-\(game)-back")
         }
         if let hint = view.achievementHints.first(where: { $0.label.hasPrefix("NEW:") }) {

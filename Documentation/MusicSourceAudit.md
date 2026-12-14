@@ -119,3 +119,34 @@ and SHA-256 record. It copies only the selected recordings, preserves compositio
 identities and records creator credit in the catalogue and bundled notice.
 It runs only through the explicit local-build source option. This does not mark
 the earlier public-distribution audit as approved or publish a music pack.
+
+## zophar.net collections — 10 December 2026
+
+Ten MP3 packs from zophar.net fill collection gaps named above and in the
+[Lemmings Forums music thread](https://www.lemmingsforums.net/index.php?topic=7592.0).
+All 199 music files passed a full FFmpeg decode. Sound-effect files are
+excluded: Game Gear 14–15 and Game Boy Color 17–44. All new versions are
+`lossy-source`. The catalogue now has 694 versions in 348 identities.
+
+| Folder | Files | Port | Identity rule |
+| --- | ---: | --- | --- |
+| Lemmings_(Sega_Game_Gear) | 18 | game-gear | Unnamed; port-specific. Failure is a failure cue |
+| Lemmings_(PC_Engine_CD) | 22 | pc-engine | Unnamed CD audio; port-specific |
+| Lemmings_(Commodore_64) | 22 | c64 | Named; joins classic compositions. 11 SID Stereo renders |
+| Lemmings_and_Oh_No_More_Lemmings_(Game_Boy_Color) | 16 | game-boy-color | 13 BGM, 3 jingles; port-specific |
+| Lemmings_and_Oh_No_More_Lemmings_(PlayStation) | 15 | playstation | Unnamed; port-specific |
+| 3D_Lemmings_(PlayStation) | 23 | playstation | Tracks 02–23 share identities with Saturn |
+| 3D_Lemmings_(Sega_Saturn) | 23 | saturn | Tracks 02–23 share identities with PlayStation |
+| Lemmings_2_-_The_Tribes_(SNES) | 22 | snes | Named; port-specific tribe themes |
+| Lemmings_(PlayStation_2) | 19 | ps2 | Lemmings (2006); shares identities with PSP |
+| Lemmings_(PSP) | 19 | psp | Lemmings (2006); shares identities with PS2 |
+
+Unnamed tracks keep port-specific identities. A track number does not identify
+a classic composition. Unnamed tracks under 60 seconds are cues. The C64 pack
+lists both "Mind the Step" and "Tim 5". "Mind the Step" joins `classic.tim5`;
+"Tim 5" stays C64-specific. Listening checks are necessary before unnamed
+tracks join classic compositions.
+
+These files are copyrighted soundtrack rips in the ignored source library.
+Their presence does not permit public distribution. The timing catalogue
+covers all 694 versions. The alignment catalogue has data for 326 sources.

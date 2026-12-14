@@ -15,6 +15,10 @@ enum MobileSupportPolicy {
         #endif
     }
 
+    static func usesStoreSupportPage(storeBuild: Bool) -> Bool {
+        storeBuild
+    }
+
     static func settingsActions(usesTipPage: Bool) -> [GameFrontEnd.Action] {
         [MobileAboutArt.action] + MobileSettingsArt.aboutActions.filter {
             !usesTipPage || $0.id != "donate"
@@ -109,7 +113,7 @@ struct MobileSupportPage {
 
 extension MobileLibraryViewController {
     var isDeveloperTipRoute: Bool {
-        route == .developerTip || (route == .support && developerTip != nil)
+        route == .developerTip || (route == .support && developerTip != nil && !usesStoreSupportPage)
     }
 
     func activateDeveloperTip() {
@@ -133,7 +137,17 @@ extension MobileLibraryViewController {
 
     func handleDeveloperTip(_ id: String) -> Bool {
         if id == "aboutTip" {
-            showDeveloperTip()
+            #if os(iOS)
+            guard route == .about, game == nil else { return true }
+            openMobileSupport()
+            #else
+            if MobileResourceAccess.isStore {
+                guard route == .about, game == nil else { return true }
+                openMobileSupport()
+            } else {
+                showDeveloperTip()
+            }
+            #endif
             return true
         }
         guard id.hasPrefix("developerTip.") else { return false }

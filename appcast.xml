@@ -3,6 +3,31 @@
     <channel>
         <title>Ultimate Lemmings</title>
         <item>
+            <title>3.1.1</title>
+            <pubDate>Fri, 11 Dec 2026 10:20:10 +1000</pubDate>
+            <link>https://github.com/ErikVeland/Lemmings/releases</link>
+            <sparkle:version>123</sparkle:version>
+            <sparkle:shortVersionString>3.1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <description><![CDATA[<html><head><meta charset="utf-8"><style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif}h3{font-size:14px;margin:14px 0 4px}h4{font-size:13px;margin:10px 0 2px}ul{padding-left:18px;margin:4px 0}</style></head><body><!-- Release commit: 6b905fb8c1261dc6ee62b2f0ffb975ad44713b09 -->
+<p><b>Golden Path results.</b> When you finish a level, the result compares your journey with the Golden Path. It also counts the lemmings you saved on this Mac and worldwide. This works for Classic, NeoLemmix, Lemmings 2 and Lemmings 3, and in Hot Seat.</p>
+<p><b>Your level progress.</b> The level lists show the levels that you played and finished. Engine warnings show on their own line below your progress. The Lemmings 2 and Lemmings 3 lists update when you return from a level.</p>
+<p><b>Practical Jokes.</b> New in 3.1.1: a built-in playlist collects the joke levels from across the saga, in release order. Built-in playlists stay in the list when a level is missing. The missing level stays in its place, greyed out, with its rank, number and game.</p>
+<p><b>Music favourites.</b> New in 3.1.1: the DJ shuffle plays the tracks and versions that forum players chose as favourites more often. Every track stays in the mix.</p>
+<p>Translated level actions stay inside the window, also on short screens.</p>
+<p>Ultimate Lemmings runs on macOS 12.3 or later on Apple silicon and Intel.</p>
+<p>The <a href="https://github.com/ErikVeland/Lemmings/releases/download/v3.1.1/UltimateLemmings-3.1.1-build123-slim.zip">slim download</a> includes the main soundtrack. Download the optional soundtrack libraries from the game. The automatic update includes the full soundtrack.</p></body></html>
+]]></description>
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.1.1/UltimateLemmings-3.1.1-build123.zip" length="2077463639" type="application/octet-stream" sparkle:edSignature="NX5KUTYUwyKW8b3XMU0ej1436pUjENYfiJHbgs8fQCsLkTj5aY2RU32oXQiw5UMP1rEB1FQA3hzFhcwP+vYVBg=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.1.1/UltimateLemmings-build123-from122.delta" sparkle:deltaFrom="122" length="43249218" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="sz7kIba2BvhU8wVKtVhV/g976uMwB3SqBaeq7+iuWJ4a9wD1Zhv7LS/gmCXxpvyDMAWLtPe9pbbttqCGSFGSBA=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.1.1/UltimateLemmings-build123-from121.delta" sparkle:deltaFrom="121" length="43395874" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="ZO2xEX/asSJk3gp+wqhLqm7rZfHFHJngmuRTAWdebn70oY6v14FTtAYdDgjQI9+ZS6l1C7DAwhR/+PDWO46vBg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.1.1/UltimateLemmings-build123-from120.delta" sparkle:deltaFrom="120" length="44324978" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="X/aV7p/ZcQ4YTkb58Ohb+Eb2c0G6u6iSrTmgfwszbnExLj8FywbA+ZiOLqPnvC/gt0GH3gJrIZ22+BEnkYvUDg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.1.1/UltimateLemmings-build123-from118.delta" sparkle:deltaFrom="118" length="45358706" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="BzWmP9YOQEj4vMu3N0jTyxZXfHpiwawL+X9f+fqiohAvhuoOCXLe99iCJ4urdCQD28/AmnctvufJG/k8+PNZCQ=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.1.1/UltimateLemmings-build123-from117.delta" sparkle:deltaFrom="117" length="47316330" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="hDnKjoQ8om+6zu6EVgeeZlzxMOsnMQhJwu7sQzTnUdaU3MT3HbPok3BU+zzJqBVND6DsHf50tc9TSCVAJI8zAQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>3.1</title>
             <pubDate>Thu, 10 Dec 2026 12:18:15 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>

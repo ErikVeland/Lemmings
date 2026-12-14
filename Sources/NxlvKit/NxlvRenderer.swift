@@ -1584,6 +1584,14 @@ private struct NxlvRenderEngine {
       )
     }
 
+    // CE uses horizontal flips on entrances and splitters to select a
+    // direction. Their trigger coordinates stay fixed.
+    let flipHorizontal = gadget.flipHorizontal
+      && ![.entrance, .splitter, .pickupSkill, .portal].contains(metadata.effect)
+    let flipVertical = gadget.flipVertical
+      && ![.entrance, .pickupSkill, .updraft, .portal].contains(metadata.effect)
+    let rotate = gadget.rotate
+      && ![.entrance, .forceLeft, .forceRight, .pickupSkill, .updraft, .splitter, .portal].contains(metadata.effect)
     sourceFrames = recreatedFrames(sourceFrames, asset: asset)
 
     for index in sourceFrames.indices {
@@ -1598,8 +1606,8 @@ private struct NxlvRenderEngine {
     for sourceFrame in sourceFrames {
       guard let resizedFrame = resized(
         sourceFrame,
-        requestedWidth: gadget.width,
-        requestedHeight: gadget.height,
+        requestedWidth: rotate ? gadget.height : gadget.width,
+        requestedHeight: rotate ? gadget.width : gadget.height,
         axes: metadata.resizeAxes,
         defaultWidth: metadata.defaultWidth,
         defaultHeight: metadata.defaultHeight,
@@ -1609,15 +1617,15 @@ private struct NxlvRenderEngine {
       ) else { return nil }
       frames.append(transformed(
         resizedFrame,
-        rotate: gadget.rotate,
-        flipHorizontal: gadget.flipHorizontal,
-        flipVertical: gadget.flipVertical
+        rotate: rotate,
+        flipHorizontal: flipHorizontal,
+        flipVertical: flipVertical
       ))
     }
     guard frames.indices.contains(initialFrame) else { return nil }
     let plane = frames[initialFrame]
-    let primaryUntransformedWidth = gadget.rotate ? plane.height : plane.width
-    let primaryUntransformedHeight = gadget.rotate ? plane.width : plane.height
+    let primaryUntransformedWidth = rotate ? plane.height : plane.width
+    let primaryUntransformedHeight = rotate ? plane.width : plane.height
     let primaryOffset = transformedAnimationOffset(
       x: animation.offsetX,
       y: animation.offsetY,
@@ -1625,9 +1633,9 @@ private struct NxlvRenderEngine {
       layerHeight: primaryUntransformedHeight,
       primaryWidth: primaryUntransformedWidth,
       primaryHeight: primaryUntransformedHeight,
-      rotate: gadget.rotate,
-      flipHorizontal: gadget.flipHorizontal,
-      flipVertical: gadget.flipVertical
+      rotate: rotate,
+      flipHorizontal: flipHorizontal,
+      flipVertical: flipVertical
     )
     var secondaryAnimations: [PreparedGadgetAnimation] = []
     for secondary in metadata.animations where !secondary.isPrimary {
@@ -1666,14 +1674,14 @@ private struct NxlvRenderEngine {
         ) else { return nil }
         secondaryFrames.append(transformed(
           resizedFrame,
-          rotate: gadget.rotate,
-          flipHorizontal: gadget.flipHorizontal,
-          flipVertical: gadget.flipVertical
+          rotate: rotate,
+          flipHorizontal: flipHorizontal,
+          flipVertical: flipVertical
         ))
       }
       guard let first = secondaryFrames.first else { return nil }
-      let untransformedWidth = gadget.rotate ? first.height : first.width
-      let untransformedHeight = gadget.rotate ? first.width : first.height
+      let untransformedWidth = rotate ? first.height : first.width
+      let untransformedHeight = rotate ? first.width : first.height
       let offset = transformedAnimationOffset(
         x: secondary.offsetX,
         y: secondary.offsetY,
@@ -1681,9 +1689,9 @@ private struct NxlvRenderEngine {
         layerHeight: untransformedHeight,
         primaryWidth: primaryUntransformedWidth,
         primaryHeight: primaryUntransformedHeight,
-        rotate: gadget.rotate,
-        flipHorizontal: gadget.flipHorizontal,
-        flipVertical: gadget.flipVertical
+        rotate: rotate,
+        flipHorizontal: flipHorizontal,
+        flipVertical: flipVertical
       )
       secondaryAnimations.append(PreparedGadgetAnimation(
         name: secondary.name,
@@ -1705,35 +1713,61 @@ private struct NxlvRenderEngine {
     }
     let direction = transformedDirection(
       direction(for: metadata.effect),
-      rotate: gadget.rotate,
-      flipHorizontal: gadget.flipHorizontal,
-      flipVertical: gadget.flipVertical
+      rotate: rotate,
+      flipHorizontal: flipHorizontal,
+      flipVertical: flipVertical
     )
     let triggerDirection = self.direction(for: metadata.effect)
     var triggerWidth = metadata.triggerWidth
       ?? (triggerDirection == .none ? 0 : sourceFrames[initialFrame].width)
     var triggerHeight = metadata.triggerHeight
       ?? (triggerDirection == .none ? 0 : sourceFrames[initialFrame].height)
-    if metadata.resizeAxes.contains(.horizontal) {
-      triggerWidth += plane.width - sourceFrames[initialFrame].width
+    // CE transforms the full trigger before resizing. The sprite mask clips
+    // negative offsets and cannot represent trigger pixels outside the art.
+    var triggerX = metadata.triggerX ?? 0
+    var triggerY = metadata.triggerY ?? 0
+    let source = sourceFrames[initialFrame]
+    let adjustFeet = triggerDirection == .none
+    if rotate {
+      guard let right = checkedDifference(source.height, triggerY),
+            let left = checkedDifference(right, triggerHeight),
+            let x = checkedSum(left, adjustFeet ? 4 : 0),
+            let y = checkedSum(triggerX, adjustFeet ? 5 : 0) else { return nil }
+      triggerX = x
+      triggerY = y
+      swap(&triggerWidth, &triggerHeight)
     }
-    if metadata.resizeAxes.contains(.vertical) {
-      triggerHeight += plane.height - sourceFrames[initialFrame].height
+    if flipHorizontal {
+      let width = rotate ? source.height : source.width
+      guard let right = checkedDifference(width, triggerX),
+            let x = checkedDifference(right, triggerWidth) else { return nil }
+      triggerX = x
     }
-    // CE keeps trigger geometry in the gadget's untransformed coordinate
-    // system. FLIP_HORIZONTAL changes physics direction and visual drawing,
-    // but it does not mirror the trigger rectangle. Animation offsets are
-    // visual-only as well.
+    if flipVertical {
+      let height = rotate ? source.width : source.height
+      guard let bottom = checkedDifference(height, triggerY),
+            let top = checkedDifference(bottom, triggerHeight),
+            let y = checkedSum(top, adjustFeet ? 10 : 0) else { return nil }
+      triggerY = y
+    }
+    if metadata.resizeAxes.contains(rotate ? .vertical : .horizontal) {
+      triggerWidth += plane.width - (rotate ? source.height : source.width)
+    }
+    if metadata.resizeAxes.contains(rotate ? .horizontal : .vertical) {
+      triggerHeight += plane.height - (rotate ? source.width : source.height)
+    }
+    guard let localX = checkedDifference(triggerX, primaryOffset.x),
+          let localY = checkedDifference(triggerY, primaryOffset.y) else { return nil }
     let triggerBounds = triggerWidth > 0 && triggerHeight > 0 ? IntRect(
-      x: (metadata.triggerX ?? 0) - primaryOffset.x,
-      y: (metadata.triggerY ?? 0) - primaryOffset.y,
+      x: localX,
+      y: localY,
       width: triggerWidth,
       height: triggerHeight
     ) : nil
     let effect: NxlvObjectEffect
-    if gadget.flipHorizontal && metadata.effect == .forceLeft {
+    if flipHorizontal && metadata.effect == .forceLeft {
       effect = .forceRight
-    } else if gadget.flipHorizontal && metadata.effect == .forceRight {
+    } else if flipHorizontal && metadata.effect == .forceRight {
       effect = .forceLeft
     } else {
       effect = metadata.effect

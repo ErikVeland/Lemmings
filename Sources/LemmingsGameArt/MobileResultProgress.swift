@@ -38,11 +38,9 @@ public struct MobileResultProgress: Equatable, Sendable {
         let benchmark = GoldenPathComparisonText.playtesters
         var rows = [title]
         if let cleared {
-            rows.append(.init(player + "  " + "\(cleared.consecutiveClears)/\(cleared.slotCount)",
-                              position: cleared, palette: .gold))
+            rows.append(progressRow(player, position: cleared, palette: .gold))
             if let marker {
-                rows.append(.init(benchmark + "  " + "\(marker.consecutiveClears)/\(marker.slotCount)",
-                                  position: marker))
+                rows.append(progressRow(benchmark, position: marker))
                 if let markerDate {
                     rows.append(.init(L10n.text("Last published") + "  " + markerDate.formatted(.dateTime.day().month(.abbreviated).year())))
                 }
@@ -53,6 +51,15 @@ public struct MobileResultProgress: Equatable, Sendable {
             rows.append(.init(L10n.text("Journey is unavailable")))
         }
         return rows
+    }
+
+    private func progressRow(_ label: String, position: GoldenPathPosition,
+                             palette: GameMenuTypography.Palette = .blue) -> Row {
+        guard let count = position.totalClears else {
+            // A legacy marker contains no evidence of clears beyond its contiguous prefix.
+            return .init(label + "  " + L10n.text("Unavailable"), palette: palette)
+        }
+        return .init(label + "  " + "\(count)/\(position.slotCount)", position: position, palette: palette)
     }
 
     private var totalsRows: [Row] {
@@ -123,7 +130,7 @@ public struct MobileResultProgress: Equatable, Sendable {
             }
             if let position = row.position {
                 let track = CGRect(x: x, y: y + textHeight + 3, width: width, height: 6)
-                let fraction = CGFloat(position.consecutiveClears) / CGFloat(position.slotCount)
+                let fraction = CGFloat(position.totalClears ?? 0) / CGFloat(position.slotCount)
                 context.setFillColor(CGColor(red: 0.23, green: 0.23, blue: 0.27, alpha: 1))
                 context.fill(track)
                 context.setFillColor(row.palette == .gold
