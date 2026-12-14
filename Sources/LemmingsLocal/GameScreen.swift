@@ -31,16 +31,40 @@ import LemmingsGameArt
     }
 }
 
+@MainActor struct GameLoadingIntroBackdrop {
+    let reducesMotion: Bool
+    let startedAt: TimeInterval
+
+    init(reducesMotion: Bool, startedAt: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        self.reducesMotion = reducesMotion
+        self.startedAt = startedAt
+    }
+
+    func draw(in bounds: CGRect) {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        let reduced = reducesMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        GameLoadingIntroArt.drawBackdrop(in: bounds,
+            elapsed: reduced ? 0 : ProcessInfo.processInfo.systemUptime - startedAt, context: context)
+    }
+}
+
+@MainActor protocol GameLoadingIntroHost: AnyObject {
+    var loadingIntroBackdrop: GameLoadingIntroBackdrop? { get set }
+    var loadingIntroSurface: NSView { get }
+}
+
+extension GameLoadingIntroHost where Self: NSView {
+    var loadingIntroSurface: NSView { self }
+}
+
 @MainActor private final class GameLoadingIntroView: NSView {
-    private let reducesMotion: Bool
-    private let startedAt = ProcessInfo.processInfo.systemUptime
-    private var timer: Timer?
+    let backdrop: GameLoadingIntroBackdrop
 
     override var isFlipped: Bool { true }
     override var isOpaque: Bool { true }
 
-    init(frame: CGRect, reducesMotion: Bool) {
-        self.reducesMotion = reducesMotion
+    init(frame: CGRect, backdrop: GameLoadingIntroBackdrop) {
+        self.backdrop = backdrop
         super.init(frame: frame)
         autoresizingMask = [.width, .height]
         setAccessibilityElement(false)
@@ -49,27 +73,8 @@ import LemmingsGameArt
     required init?(coder: NSCoder) { nil }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        timer?.invalidate()
-        timer = nil
-        guard window != nil, !reducesMotion, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 24, repeats: true) { [weak self] timer in
-            guard let self else {
-                timer.invalidate()
-                return
-            }
-            MainActor.assumeIsolated {
-                if self.window?.isVisible == true { self.needsDisplay = true }
-            }
-        }
-    }
-
     override func draw(_ dirtyRect: NSRect) {
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
-        let reduced = reducesMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        GameLoadingIntroArt.draw(in: bounds, title: "", message: "",
-            elapsed: ProcessInfo.processInfo.systemUptime - startedAt, context: context, reducesMotion: reduced)
+        backdrop.draw(in: bounds)
     }
 }
 
@@ -135,14 +140,20 @@ import LemmingsGameArt
     private var loadingIntroTask: Task<Void, Never>?
     private var loadingIntroView: GameLoadingIntroView?
     private weak var loadingIntroPage: GameMenuPage?
+    private weak var loadingIntroHost: (any GameLoadingIntroHost)?
+    private weak var loadingIntroOwner: NSWindow?
+    private var loadingIntroBackdrop: GameLoadingIntroBackdrop?
+    private var loadingIntroTimer: Timer?
     private let loadingIntroMusic = GameLoadingIntroMusic()
-    private var isLoadingIntroMusicPlaying = false
+    private(set) var isLoadingIntroMusicPlaying = false
     var loadingIntroReducesMotion: (() -> Bool)?
     var loadingIntroMusicVolume: (() -> Double)?
     var loadingIntroMusicChanged: ((Bool) -> Void)?
+    var loadingIntroFallbackHost: ((NSWindow) -> (any GameLoadingIntroHost)?)?
 
     @discardableResult func beginLoading(owner: NSWindow, message: String = L10n.text("Loading..."),
-                                        gameLaunch _: Bool = false, introBehind page: GameMenuPage? = nil) -> UUID {
+                                        gameLaunch _: Bool = false, introBehind page: GameMenuPage? = nil,
+                                        showsIntro: Bool = true) -> UUID {
         clearLoading()
         let id = UUID()
         loadingID = id
@@ -170,25 +181,67 @@ import LemmingsGameArt
         }
         loadingView = indicator
         NSAccessibility.post(element: indicator, notification: .valueChanged)
+        if showsIntro { startLoadingIntro(id: id, owner: owner, behind: controllerPage(in: owner)) }
         return id
     }
-    private func startLoadingIntro(id: UUID, owner: NSWindow, behind page: GameMenuPage) {
+    private func startLoadingIntro(id: UUID, owner: NSWindow, behind page: NSView?) {
         let startedAt = DispatchTime.now()
         loadingIntroTask = Task { [weak self, weak owner, weak page] in
             do { try await GameLoadingIntroArt.waitForPresentation(since: startedAt) }
             catch { return }
-            guard let self, self.loadingID == id, let owner, let page,
-                  owner.isVisible, owner.attachedSheet == nil, self.controllerPage(in: owner) === page else { return }
-            let intro = GameLoadingIntroView(frame: page.bounds,
-                reducesMotion: self.loadingIntroReducesMotion?() == true
-                    || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
-            self.loadingIntroPage = page
-            page.setLoadingIntroBackground(intro)
-            self.loadingIntroView = intro
-            guard owner.isKeyWindow, NSApp.isActive, intro.window === owner,
-                  let volume = self.loadingIntroMusicVolume?(), self.loadingIntroMusic.play(volume: volume) else { return }
-            self.isLoadingIntroMusicPlaying = true
-            self.loadingIntroMusicChanged?(true)
+            guard let self, self.loadingID == id, let owner,
+                  self.controllerPage(in: owner) === page else { return }
+            let backdrop = GameLoadingIntroBackdrop(reducesMotion: self.loadingIntroReducesMotion?() == true)
+            if let menu = page as? GameMenuPage {
+                let intro = GameLoadingIntroView(frame: menu.bounds, backdrop: backdrop)
+                menu.setLoadingIntroBackground(intro)
+                self.loadingIntroPage = menu
+                self.loadingIntroView = intro
+            } else if let root = page ?? owner.contentView,
+                      let host = self.introHost(in: root) ?? (page == nil ? self.loadingIntroFallbackHost?(owner) : nil) {
+                host.loadingIntroBackdrop = backdrop
+                host.loadingIntroSurface.needsDisplay = true
+                self.loadingIntroHost = host
+            } else { return }
+            self.loadingIntroOwner = owner
+            self.loadingIntroBackdrop = backdrop
+            self.refreshLoadingIntroMusic()
+            guard !backdrop.reducesMotion, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+            let timer = Timer(timeInterval: 1.0 / 24, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.loadingIntroOwner?.isVisible == true, NSApp.isActive else { return }
+                    self.loadingIntroView?.needsDisplay = true
+                    self.loadingIntroHost?.loadingIntroSurface.needsDisplay = true
+                }
+            }
+            self.loadingIntroTimer = timer
+            RunLoop.main.add(timer, forMode: .common)
+        }
+    }
+
+    private func introHost(in view: NSView) -> (any GameLoadingIntroHost)? {
+        if let host = view as? any GameLoadingIntroHost { return host }
+        for child in view.subviews {
+            if let host = introHost(in: child) { return host }
+        }
+        return nil
+    }
+
+    func refreshLoadingIntroMusic() {
+        guard loadingID != nil, loadingIntroBackdrop != nil,
+              let owner = loadingIntroOwner, owner.isVisible, owner.isKeyWindow,
+              owner.attachedSheet == nil, NSApp.isActive,
+              let volume = loadingIntroMusicVolume?(), volume > 0 else {
+            stopLoadingIntroMusic()
+            return
+        }
+        if !isLoadingIntroMusicPlaying {
+            isLoadingIntroMusicPlaying = true
+            loadingIntroMusicChanged?(true)
+        }
+        guard loadingIntroMusic.play(volume: volume) else {
+            stopLoadingIntroMusic()
+            return
         }
     }
     func endLoading(_ id: UUID) {
@@ -204,10 +257,17 @@ import LemmingsGameArt
     func clearLoading() {
         loadingIntroTask?.cancel()
         loadingIntroTask = nil
+        loadingIntroTimer?.invalidate()
+        loadingIntroTimer = nil
         loadingIntroView?.removeFromSuperview()
         loadingIntroView = nil
         loadingIntroPage?.setLoadingIntroBackground(nil)
         loadingIntroPage = nil
+        loadingIntroHost?.loadingIntroBackdrop = nil
+        loadingIntroHost?.loadingIntroSurface.needsDisplay = true
+        loadingIntroHost = nil
+        loadingIntroOwner = nil
+        loadingIntroBackdrop = nil
         stopLoadingIntroMusic()
         if let loadingPage { loadingPage.setLoadingIndicator(nil) }
         else { loadingView?.removeFromSuperview() }
@@ -222,6 +282,13 @@ import LemmingsGameArt
     private init() {
         keyboardMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             self?.handleDialogKey(event) == true ? nil : event
+        }
+        for name in [NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification,
+                     NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification,
+                     NSWindow.didDeminiaturizeNotification, NSWindow.willMiniaturizeNotification] {
+            sheetObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshLoadingIntroMusic() }
+            })
         }
         for name in [NSWindow.willBeginSheetNotification, NSWindow.didEndSheetNotification] {
             sheetObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in

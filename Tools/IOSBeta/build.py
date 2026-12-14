@@ -45,13 +45,13 @@ def run(arguments, log=None, env=None):
 
 def source_manifest():
     files = [ROOT / "Package.swift", ROOT / "Package.resolved", ROOT / "Scripts/run-swift-tests.sh"]
-    for relative in ("Sources/NxlvKit", "Sources/LemmingsAppCore", "Sources/LemmingsAudio", "Sources/LemmingsGameArt", "Sources/LemmingsMobileCore", "Sources/LemmingsMobileUI", "Tools/IOSBeta", "Tools/IOSMenuAudit", "Tools/DeskClock"):
+    for relative in ("Sources/NxlvKit", "Sources/LemmingsAppCore", "Sources/LemmingsAudio", "Sources/LemmingsGameArt", "Sources/LemmingsMobileCore", "Sources/LemmingsMobileUI", "Tools/IOSBeta", "Tools/IOSMenuAudit", "Tools/DeskClock", "Tools/LoadingIntros"):
         files += [p for p in (ROOT / relative).rglob("*") if p.suffix in (".swift", ".py")]
     files += [p for app in ("Apps/UltimateLemmingsIOS", "Apps/DeskClockWidget") for p in (ROOT / app).rglob("*")
               if p.is_file() and p.suffix in (".swift", ".plist", ".xcprivacy", ".pbxproj", ".xcscheme", ".png", ".json", ".resolved", ".entitlements")
               and "xcuserdata" not in p.parts]
     from content import PARITY_RESOURCES
-    for name in (*PARITY_RESOURCES, "MenuArtwork"):
+    for name in (*PARITY_RESOURCES, "MenuArtwork", "LoadingIntros"):
         files += [p for p in (ROOT / "Resources" / name).rglob("*") if p.is_file()]
     result = {str(p.relative_to(ROOT)): digest(p) for p in sorted(set(files))}
     from artwork import FAMILIES, inputs, mac_root

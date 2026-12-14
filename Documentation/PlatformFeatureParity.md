@@ -291,12 +291,42 @@ and HUD targets. The HUD audit uses native Classic, Lemmings 2 and Lemmings 3
 artwork and a NeoLemmix layout fixture. Physical Siri Remote input and response
 still need a device check.
 
-## Loading intro
+## Loading intro · 14 December 2026
 
-Mac asset installation and mobile startup show animated pixel artwork after
-1.5 seconds. Mobile asset installation uses the same delay. Level loads keep
-the regular loading indicator. Reduced motion holds the artwork still. The
-intro ends when startup or installation finishes.
+Mac, iPhone, iPad, Duo and Apple TV use the shared cracktro artwork and original
+MOD collection during startup checks, resource installation and longer loading
+operations. The artwork appears after 1.5 seconds; completion never waits for
+that threshold or for the current track. Existing navigation and cancellation
+controls remain available over loading backdrops.
+
+Mac submits the initial loading surface before checking restored resources and
+scanning its Classic catalogue in background tasks. Menu and result surfaces draw
+the cracktro behind their controls, including the Classic CRT presentation.
+iOS and tvOS share the checking Home and the loading presentation controller.
+TV migration supplies the same effective music settings as the other routes.
+
+The 11 original MOD tunes and their unchanged credits are tracked in
+`Resources/LoadingIntros`. Three files omit non-audio song-title and sample-name
+labels that contained historical contact details; their sample and pattern bytes
+are preserved. The manifest records original and packaged hashes. Packaging
+verifies the collection and copies it into both products' app resources; widgets
+omit it. The player resolves modules from the active restored resources, the
+application bundle and the support/cache fallback. An older prepared mobile
+resource profile without the complete collection fails packaging rather than
+producing a silent intro.
+
+Intro playback respects music enablement, menu music, mute and volume. Normal
+music yields before the intro starts and resumes after it ends. App inactivity,
+audio interruptions and authentication suppress playback without extending the
+load. Reduced Motion, Reduced Flashes and static startup settings hold the
+artwork still without changing the selected audio settings.
+
+Focused checks cover module integrity and preserved music data, mobile package contents, restoration
+export and active-resource discovery. Swift tests decode every original MOD to
+in-memory audio samples; UIKit tests use fake playback to check loading/audio
+lifecycle without audible output. Native compilation and test results are recorded
+with the change's CI runs. Physical-device picture, input and audible playback
+acceptance remain separate from those checks.
 
 ## Home background reveal
 
@@ -425,17 +455,14 @@ Source review and whitespace checks pass. Native Swift tests, iOS/tvOS builds,
 rendered unavailable states and physical-device acceptance require the Apple
 build environment; they have not been run in this Linux workspace.
 
-## iOS level loading · 27 November 2026
+## Shared startup and level loading
 
-iPhone, iPad and Duo show Home as early as possible on a cold launch.
-While files and the catalogue are checked, the cracktro scenery plays behind
-the checking Home screen. It never delays the handoff to interactive Home.
-Reduce Motion, Reduce Flashes or Static Home Screen keeps this backdrop still.
-When preparing a level takes more than 550 ms, a pixel-art intro replaces the
-brief loading view. The level opens as soon as it is ready. Cancel returns to
-browsing without starting a new level. Reduce Motion or
-Reduce Flashes holds the artwork still. This iOS intro adds no music, original
-game assets, or third-party audio. It does not change Apple TV startup.
+The shared startup controller shows checking Home while resources and the
+catalogue are loaded on iPhone, iPad, Duo and Apple TV. A delayed cracktro plays
+behind the checking screen. The same visual/audio coordinator covers long level
+preparation and installation. Completion, cancellation and errors remove the
+intro and release its music ownership. See Loading intro above for the current
+MOD packaging and accessibility behaviour.
 
 
 ## Settings navigation · 25 November 2026
@@ -620,14 +647,14 @@ During installation, the full button reads **Importing resources**. If installat
 is still running after 1.5 seconds, the cracktro starts behind the menu and stops
 when installation ends.
 
-The cracktro uses the motion and music settings. It plays an available local
-MOD track if the player enables menu music.
+The cracktro uses the motion and music settings. It selects a bundled original
+MOD track when the player enables music and menu music.
 
 Mac, iPhone, iPad, Duo and Apple TV share the Amiga-style copper bars, bitmap
 sprites and scrolling checkerboard. On iOS and tvOS, app startup can also show
 the cracktro after 1.5 seconds. Its loading message cycles through one, two and
-three dots. Reduced motion holds the scene and shows three dots. Level loads
-use the standard loading feedback on all platforms.
+three dots. Reduced motion holds the scene and shows three dots. Longer level
+loads use the same cracktro alongside the existing loading and Back controls.
 
 Offscreen checks cover the fill, retry reset, Cancel target and import backdrop.
 Live playback and physical-device input still need checks.

@@ -108,6 +108,10 @@ def verify_resources(app, resources, platform, signatures_required=False):
         require(source.stat().st_size == row["bytes"] and digest(source) == row["sha256"],
                 f"Source resource changed: {relative}")
     verify_trusted_base_inventory(resources, rows)
+    sys.path.insert(0, str(ROOT / "Tools/LoadingIntros"))
+    from loading_intro_resources import verify_packaged as verify_loading_intros
+    verify_loading_intros({row["path"]: (resources / row["path"]).read_bytes()
+                           for row in rows if row["path"].startswith("LoadingIntros/")})
     sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
     from neo_starter import verify_starter
     from prepare_project_pixel import FONT_PREFIX, verify_packaged_font

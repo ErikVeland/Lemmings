@@ -565,7 +565,7 @@ import NxlvKit
             ?? root.deletingLastPathComponent().deletingLastPathComponent()
               .appendingPathComponent("Music/lemmings_2_music_mod_tsyu")
         music.loadLibrary(at: musicRoot)
-        music.setMuted(UserDefaults.standard.bool(forKey: progressKey + ".musicMuted"))
+        refreshMusicMute()
         sounds.setMuted(UserDefaults.standard.bool(forKey: progressKey + ".soundsMuted"))
         try sounds.start()
         NotificationCenter.default.addObserver(self,selector:#selector(windowLostFocus(_:)),
@@ -923,6 +923,13 @@ import NxlvKit
             try? music.resumeOutput(); dj.resumeOutput()
         }
     }
+    func refreshMusicMute() {
+        let muted = globallyMuted || audioSettings.music == .silent
+            || GameScreen.shared.isLoadingIntroMusicPlaying
+            || UserDefaults.standard.bool(forKey: progressKey + ".musicMuted")
+        music.setMuted(muted)
+        dj.setMuted(muted)
+    }
     func setAudioSettings(_ settings: ClassicSettings, muted: Bool) {
         ArcadeWindow.shared.arcadeView.onReadySound = { [weak self] in self?.playReadySound() }
         let musicChanged = !audioConfigured || audioSettings.music != settings.music
@@ -947,12 +954,11 @@ import NxlvKit
         }
         dj.setEnhancements(settings.musicStyle == .modern ? .modern : .faithful)
         dj.setVolume(settings.musicVolume)
-        dj.setMuted(muted || settings.music == .silent || UserDefaults.standard.bool(forKey: progressKey + ".musicMuted"))
         globallyMuted = muted
         music.setVolume(settings.musicVolume)
         sounds.setVolume(settings.soundVolume)
         sounds.setBottomFallSounds(settings.bottomFallSounds)
-        music.setMuted(muted || settings.music == .silent || UserDefaults.standard.bool(forKey: progressKey + ".musicMuted"))
+        refreshMusicMute()
         if music.usesModernPreset != (settings.musicStyle == .modern) {
             music.setEnhancements(settings.musicStyle == .modern ? .modern : .faithful)
         }

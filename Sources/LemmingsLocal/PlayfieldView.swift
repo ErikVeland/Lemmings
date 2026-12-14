@@ -112,7 +112,7 @@ struct ReticleFeedback {
   var nextChange: TimeInterval { max(successUntil, orangeUntil) }
 }
 
-@MainActor final class PlayfieldView: NSView, HotSeatGhostRendering {
+@MainActor final class PlayfieldView: NSView, HotSeatGhostRendering, GameLoadingIntroHost {
   private(set) var presentationRevision: UInt64 = 0
   override var needsDisplay: Bool {
     get { super.needsDisplay }
@@ -1013,7 +1013,25 @@ struct ReticleFeedback {
 
   // MARK: - Drawing
 
+  var loadingIntroBackdrop: GameLoadingIntroBackdrop? {
+    didSet {
+      if loadingIntroBackdrop != nil {
+        selectionEffect = nil
+        hdrFlashes.removeAll(keepingCapacity: true)
+        hdrOverlay?.setArrowGlints(nil, in: bounds)
+        hdrOverlay?.update([])
+        rescueDecoration.hideHaze()
+      }
+      needsDisplay = true
+    }
+  }
+
   override func draw(_ dirtyRect: NSRect) {
+    if let loadingIntroBackdrop {
+      loadingIntroBackdrop.draw(in: bounds)
+      if phase != .playing { drawOverlay() }
+      return
+    }
     selectionEffect = nil
     let obviousID = lemmingSelectionStyle == .obvious && phase == .playing && !GameCursor.gameplaySuppressed ? highlightedLemmingID : nil
     let obviousDirection = session?.lemmings.first(where: { $0.id == obviousID }).map { $0.facingLeft ? -1 : 1 } ?? 0
@@ -1180,6 +1198,10 @@ struct ReticleFeedback {
   }
 
   private func drawHomeBackdrop() {
+    if let loadingIntroBackdrop {
+      loadingIntroBackdrop.draw(in: bounds)
+      return
+    }
     guard let image = homeBackdropImage, let source = homeBackdropSource(at: homeBackdropElapsed) else { return }
     if menuMotionReduced { homeBackdropReveal = nil }
     let artwork = homeBackdropReveal?.frame(at: homeBackdropElapsed) ?? image

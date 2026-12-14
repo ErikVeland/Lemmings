@@ -22,8 +22,11 @@ def prepare_fixture(directory):
     sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
     from prepare_lemmix_base import prepare_about
     from prepare_open_starter import resources
+    sys.path.insert(0, str(ROOT / "Tools/LoadingIntros"))
+    from loading_intro_resources import resources as loading_intro_resources
 
     files = {"Ports/ultimate_lemmix_starter/" + name: data for name, data in resources().items()}
+    files.update(loading_intro_resources())
     bundle = ROOT / "Sources/NxlvKit/Resources/Localization.bundle"
     files.update({str(p.relative_to(bundle.parent)): p.read_bytes() for p in bundle.rglob("*") if p.is_file()})
     prepare_about(directory)
