@@ -273,7 +273,7 @@
 /* Sources/LemmingsAppCore/Collections/LevelPlaylistStore.swift:34 */
 "A playlist with this identity already exists." = "A playlist with this identity already exists.";
 
-/* Sources/NxlvKit/NeoLemmixSimulation.swift:1359 */
+/* Sources/NxlvKit/NeoLemmixSimulation.swift:1364 */
 "A preplaced lemming is outside the simulation terrain." = "A preplaced lemming is outside the simulation terrain.";
 
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:104 */
@@ -2634,7 +2634,7 @@
 /* Sources/NxlvKit/NeoLemmixSimulation.swift:659 */
 "Entrance IDs must be unique." = "Entrance IDs must be unique.";
 
-/* Sources/NxlvKit/NeoLemmixSimulation.swift:1353 */
+/* Sources/NxlvKit/NeoLemmixSimulation.swift:1358 */
 "Entrance {0} is outside the simulation terrain." = "Entrance {0} is outside the simulation terrain.";
 
 /* Sources/NxlvKit/TrolleyAffinity.swift:11 */

@@ -78,8 +78,8 @@ direction. All 74 recorded rescue frames matched. Six community replays
 have no recorded rescue frame.
 
 The four native recordings use JawaJuice’s routes. The tests check each
-assignment and rescue frame against the current level. These recordings
-are local regression evidence. They do not independently establish CE parity.
+assignment and rescue frame against the current level. NeoLemmix CE also
+played these four recordings in the independent check below.
 
 | Level | Revision | Saved / required | Rescue frame | Recording change |
 | --- | ---: | ---: | ---: | --- |
@@ -90,6 +90,37 @@ are local regression evidence. They do not independently establish CE parity.
 
 Impero 13, Honey, I Shrunk the Lems, rescued 25 of 25 on frame 3993.
 The crowd falls at x=946. The flipped fire trigger starts at x=949.
+CE saved one more lemming and finished with 26 on frame 4041.
+
+### Independent CE frame check
+
+NeoLemmix CE 1.2.0 passed all 80 current recordings in Mass Replay Check.
+The [reference table](ReleaseReadiness/FiatLem-CE-frames.tsv) identifies
+each input by level ID and replay SHA-256. The CE report confirmed each
+revision and run length. In 27 runs, CE continued past the rescue quota.
+Both the standard and Store builds matched the recorded fields on all
+229,359 physics ticks per product. This includes 2,327 ticks after quota.
+The Store check used its own level files with the full imported styles.
+
+The Windows executable ran under Wine in a muted, isolated virtual machine.
+Its SHA-256 was `58d2fccd31e20d5513ee8d2d5eafb6d368f847d8d2cb4a152efeedcb6d4eaf36`.
+A read-only QEMU observer recorded each update after CE processed gadgets.
+The reference digest uses CE data alone. The native test computes a separate
+SHA-256 over the same fields in tick order.
+
+- Check the population, release interval, hatch state, Nuke state and skill counts.
+- Check each lemming’s ID, foot position, direction, action, physics frame,
+  ascent, fall distances, countdown, bricks, traits and transport state.
+- Check the solid, steel and one-way masks. Reuse the mask digest until
+  the terrain changes.
+
+CE keeps separate artwork and physics frames. A Walker uses four physics
+frames. A Digger holds the first physics frame while its artwork advances.
+During teleportation, CE retains the previous action and sets a separate flag.
+
+The recordings assign 10 of the 21 skills. These checks cover the recorded
+routes and fields. They do not cover every skill interaction, internal gadget
+timer, rendered frame or physical device.
 
 ### Original community recordings
 
@@ -117,7 +148,9 @@ check the exact offsets in the originals and all positions in the new runs.
 Set `LEMMINGS_FIAT_FULL_RESOURCES` to the folder that contains
 `NeoLemmix/levels/Fiat Lem!` and `NeoLemmix/styles`. This enables the four
 strict tests. To also check the original 80 files, set `LEMMINGS_FIAT_REPLAYS`
-to the folder with the original `.nxrp` files.
+to the folder with the original `.nxrp` files. The same command then checks
+the current 80 recordings against the CE digests. It reads the four updated
+recordings from the repository.
 
 ```sh
 python3 Tools/UITestRunner/run.py swift test --filter FiatLemReplayTests

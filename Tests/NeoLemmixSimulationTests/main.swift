@@ -1865,6 +1865,8 @@ private func testCompletionPopulationBoundaries() throws {
                     "The active clone changed completion of the released population.")
         mixed.enqueue(.nuke)
         mixed.run(ticks: 120)
+        try require(mixed.activeLemmings.isEmpty, "The nuke left an active clone.")
+        mixed.run(ticks: 51)
         try require(mixed.isComplete && mixed.activeLemmings.isEmpty,
                     "A removed population did not complete.")
     }
@@ -1877,7 +1879,90 @@ private func testNukeAndCompletion() throws {
     try require(events.contains(.nukeStarted), "Nuke command was not processed.")
     try require(try lemming(simulation).bomberCountdown != nil, "Nuke did not arm the lemming.")
     simulation.run(ticks: 110)
+    try require(simulation.activeLemmings.isEmpty && !simulation.isComplete,
+                "The nuke must remove the lemming before the particles finish.")
+    simulation.run(ticks: 51)
     try require(simulation.isComplete, "Nuked level did not complete.")
+
+    let exit = NeoLemmixZone(id: 1, effect: .exit, bounds: .init(x: 23, y: 48, width: 1, height: 1))
+    var evacuating = try walkingSimulation(zones: [exit])
+    evacuating.enqueue(.nuke)
+    evacuating.tick()
+    try require(evacuating.lemmings[0].bomberCountdown == 84, "The nuke did not start before the exit.")
+    evacuating.tick()
+    let exiting = evacuating.lemmings[0]
+    try require(exiting.action == .exiting && exiting.bomberCountdown == nil && exiting.pendingExplosionSkill == nil,
+                "The exit did not cancel the nuke countdown.")
+
+    let pair = [20, 90].map { NeoLemmixPreplacedLemming(position: .init(x: $0, y: 48)) }
+    var trailing = try NeoLemmixSimulation(
+        terrain: terrain(), configuration: configuration(total: 2, preplaced: pair)
+    )
+    trailing.tick()
+    try require(trailing.assign(skill: .bomber, to: 1).wasAssigned, "Cannot arm the last lemming.")
+    trailing.run(ticks: 20)
+    try require(trailing.lemmings[1].removalReason == .exploded, "The last lemming did not explode.")
+    trailing.enqueue(.nuke)
+    trailing.run(ticks: 2)
+    try require(trailing.lemmings[0].bomberCountdown == 83 && trailing.lemmings[1].bomberCountdown == nil,
+                "The nuke armed an exploded lemming in the last slot.")
+}
+
+private func testCECompletionDelays() throws {
+    for skill in [NeoLemmixSkill.bomber, .stoner] {
+        var simulation = try walkingSimulation()
+        try require(simulation.assign(skill: skill, to: 0).wasAssigned, "Cannot start the particle test.")
+        for _ in 0..<30 where !simulation.activeLemmings.isEmpty { simulation.tick() }
+        try require(simulation.activeLemmings.isEmpty && !simulation.isComplete,
+                    "The level ended on the particle trigger tick.")
+        let data = try JSONEncoder().encode(simulation)
+        var resumed = try JSONDecoder().decode(NeoLemmixSimulation.self, from: data)
+        resumed.run(ticks: 50)
+        try require(!resumed.isComplete, "The level ended before the last particle tick.")
+        try require(resumed.tick().contains(.completed(didWin: true)) && resumed.tick().isEmpty,
+                    "The level must finish once on particle tick 51.")
+    }
+    let trap = NeoLemmixZone(id: 0, effect: .trap, bounds: .init(x: 21, y: 48, width: 1, height: 1),
+                             animationFrames: 4)
+    var trapped = try walkingSimulation(zones: [trap])
+    trapped.run(ticks: 3)
+    try require(!trapped.isComplete && trapped.activeLemmings.isEmpty, "The trap ended the level early.")
+    trapped.tick()
+    try require(trapped.isComplete && trapped.tickCount == 5, "The trap delayed completion too long.")
+}
+
+private func testCETriggerMapBoundary() throws {
+    for row in [159, 160] {
+        let water = NeoLemmixZone(id: 1, effect: .water, bounds: .init(x: 0, y: row, width: 128, height: 16))
+        var s = try walkingSimulation(terrain: terrain(height: 160, floorY: nil), zones: [water],
+                                      traits: [.floater], position: .init(x: 20, y: 100))
+        for _ in 0..<50 where s.lemmings[0].position.y < 159 { s.tick() }
+        if row == 159 {
+            try require(s.lemmings[0].action == .drowning && s.lemmings[0].position.y == 159,
+                        "Water must trigger on the last row.")
+        } else {
+            try require(s.lemmings[0].action == .floating, "Water triggered below the level.")
+            s.run(ticks: 6)
+            try require(s.lemmings[0].removalReason == .fellOut, "The Floater did not fall out of the level.")
+        }
+    }
+}
+
+private func testCEAirborneCycle() throws {
+    let updraft = NeoLemmixZone(id: 0, effect: .updraft, bounds: .init(x: 0, y: 0, width: 128, height: 160))
+    for trait in [NeoLemmixTrait.glider, .floater] {
+        var s = try walkingSimulation(terrain: terrain(height: 160, floorY: 150), zones: [updraft],
+                                      traits: [trait], position: .init(x: 20, y: 30))
+        for _ in 0..<16 where s.lemmings[0].action == .falling { s.tick() }
+        s.run(ticks: 16)
+        let y = s.lemmings[0].position.y
+        try require(s.lemmings[0].animationFrame == 16, "The first airborne cycle ended early.")
+        s.tick()
+        try require(s.lemmings[0].animationFrame == 9, "The airborne cycle must resume at frame 9.")
+        s.tick()
+        try require(s.lemmings[0].position.y == y + (trait == .glider ? -1 : 2),
+                    "The updraft changed the vertical speed after the first cycle.")
+    }
 }
 
 private func testCEAssignments() throws {
@@ -2041,6 +2126,9 @@ private func testCEExitDeadline() throws {
 }
 
 private let tests: [(String, () throws -> Void)] = [
+    ("CE trigger map boundary", testCETriggerMapBoundary),
+    ("CE airborne cycle", testCEAirborneCycle),
+    ("CE completion delays", testCECompletionDelays),
     ("CE assignments", testCEAssignments),
     ("CE turned workers", testCETurnedWorkers),
     ("CE Glider and Slider", testCEGliderAndSlider),

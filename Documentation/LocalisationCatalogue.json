@@ -560,7 +560,7 @@
   "A preplaced lemming is outside the simulation terrain.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NeoLemmixSimulation.swift:1359"
+      "Sources/NxlvKit/NeoLemmixSimulation.swift:1364"
     ]
   },
   "A promising beginning.": {
@@ -5815,7 +5815,7 @@
   "Entrance {0} is outside the simulation terrain.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NeoLemmixSimulation.swift:1353"
+      "Sources/NxlvKit/NeoLemmixSimulation.swift:1358"
     ]
   },
   "Epicurus valued freedom from pain and anxiety. Simple pleasures, friendship and moderation support a good life.": {

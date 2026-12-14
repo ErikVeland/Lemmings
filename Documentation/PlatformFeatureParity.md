@@ -341,6 +341,9 @@ The February 2027 joint Spotlight uses 12 NeoLemmix levels from Fiat Lem!
 on the same platforms. Each route checks the pack ID, level ID and source
 revision before launch. Both products include all 80 level files. The Store
 profile can use the player's NeoLemmix styles for pieces that it lacks.
+Both engine builds matched the [CE frame check](LevelCollections.md#independent-ce-frame-check)
+for all 80 current replays. This check used the shared simulation on Mac.
+Physical-device acceptance remains separate.
 See the [pack and Spotlight details](LevelCollections.md#creator-spotlight).
 
 ## Gameplay haptics

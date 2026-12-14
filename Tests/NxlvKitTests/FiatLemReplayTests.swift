@@ -5,8 +5,20 @@ import Testing
 
 @Suite("Fiat Lem! source replays")
 struct FiatLemReplayTests {
-    private let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent()
+
+    func replayIndex(in directories: [URL]) throws -> [String: URL] {
+        var files: [String: URL] = [:]
+        for directory in directories {
+            for url in try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+                where url.pathExtension.lowercased() == "nxrp" {
+                let hash = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
+                files[hash] = url
+            }
+        }
+        return files
+    }
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["LEMMINGS_FIAT_FULL_RESOURCES"] != nil),
           arguments: ["Scando-07", "Impero-07", "Impero-12", "Impero-18"])
@@ -56,12 +68,7 @@ struct FiatLemReplayTests {
         try #require(rows.count == 20)
         let pack = try #require(NeoLemmixPackLibrary.discover(in: root.appendingPathComponent("levels/Fiat Lem!")).first)
         let resolver = NxlvStyleResolver(stylesRootURL: root.appendingPathComponent("styles"))
-        var files: [String: URL] = [:]
-        for url in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-            where url.pathExtension.lowercased() == "nxrp" {
-            let hash = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
-            files[hash] = url
-        }
+        let files = try replayIndex(in: [folder])
 
         var checked = Set<String>()
         for row in rows {
