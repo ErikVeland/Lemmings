@@ -13,7 +13,13 @@ public final class GameMenuTypography {
     public typealias Face = ClassicMacUserInterface.Face
 
     public let interface: ClassicMacUserInterface
-    public let menuLogo: CGImage?
+    private let standardLogo: CGImage?
+    public var menuMark: GameMenuLogo.Mark? {
+        GameMenuLogo.menuMark() ?? standardLogo.map {
+            GameMenuLogo.Mark(image: $0, originalWidth: interface.logo.map { CGFloat($0.width) } ?? GameMenuLogo.logicalSize(of: $0).width)
+        }
+    }
+    public var menuLogo: CGImage? { menuMark?.image }
     public let homeLogos: GameHomeLogoArt
     private var glyphs: [String: CGImage] = [:]
     private struct CounterSocket {
@@ -37,7 +43,7 @@ public final class GameMenuTypography {
 
     public init(interface: ClassicMacUserInterface, homeLogos: GameHomeLogoArt = .bundled) {
         self.interface = interface
-        menuLogo = GameMenuLogo.productImage ?? interface.logo.flatMap { GameMenuLogo.image(for: $0) }
+        standardLogo = GameMenuLogo.productImage ?? interface.logo.flatMap { GameMenuLogo.image(for: $0) }
         self.homeLogos = homeLogos
     }
 

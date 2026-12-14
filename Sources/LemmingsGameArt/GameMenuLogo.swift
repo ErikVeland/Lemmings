@@ -19,6 +19,109 @@ public enum GameMenuLogo {
         return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }()
 
+    public struct Mark {
+        public let image: CGImage
+        public let originalWidth: CGFloat
+    }
+
+    static func decemberFamily(at date: Date, timeZone: TimeZone = .current) -> String? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let parts = calendar.dateComponents([.month, .day], from: date)
+        guard parts.month == 12, let day = parts.day else { return nil }
+        // Keep the Top Shelf mix stable across redraws and devices.
+        return day.isMultiple(of: 5) ? "holiday" : "xmas"
+    }
+
+    private final class SeasonalCache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var key = ""
+        private var value: Mark?
+
+        func mark(family: String) -> Mark? {
+            lock.lock()
+            defer { lock.unlock() }
+            let next = GameResources.revision + "/" + family
+            if key != next {
+                key = next
+                if let productImage {
+                    value = decoratedProduct.map { Mark(image: $0, originalWidth: logicalSize(of: productImage).width) }
+                } else {
+                    value = seasonalArtwork(family) ?? seasonalArtwork(family == "xmas" ? "holiday" : "xmas")
+                }
+            }
+            return value
+        }
+    }
+    private static let seasonal = SeasonalCache()
+
+    static func seasonalArtwork(_ family: String) -> Mark? {
+        guard let directory = GameResources.directory("MacArtwork/" + family),
+              let artwork = try? ClassicMacArtwork(directory: directory),
+              let logo = ClassicMacUserInterface(artwork: artwork)?.logo,
+              let rendered = image(for: logo, layer: .combined, seasonal: true) else { return nil }
+        return Mark(image: rendered, originalWidth: logicalSize(of: rendered).width)
+    }
+
+    public static func menuMark(at date: Date = Date()) -> Mark? {
+        #if os(macOS) || os(iOS)
+        guard let family = decemberFamily(at: date) else { return nil }
+        return seasonal.mark(family: family)
+        #else
+        return nil
+        #endif
+    }
+
+    private static let decoratedProduct = bundledProductImage.flatMap(winterMark)
+
+    // Keep the Store wordmark independent of imported artwork.
+    static func winterMark(_ original: CGImage) -> CGImage? {
+        guard let context = CGContext(data: nil, width: original.width, height: original.height,
+            bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.draw(original, in: CGRect(x: 0, y: 0, width: original.width, height: original.height))
+        context.translateBy(x: 0, y: CGFloat(original.height))
+        context.scaleBy(x: CGFloat(original.width) / 2172, y: -CGFloat(original.height) / 724)
+        context.setLineCap(.round)
+        context.setLineJoin(.round)
+        for (x, y, radius): (CGFloat, CGFloat, CGFloat) in [(911, 155, 48), (1254, 90, 33), (1997, 133, 49)] {
+            context.saveGState()
+            context.translateBy(x: x, y: y)
+            context.scaleBy(x: radius, y: radius)
+            for _ in 0..<6 {
+                context.move(to: .zero)
+                context.addLine(to: CGPoint(x: 0, y: -1))
+                context.move(to: CGPoint(x: -0.26, y: -0.77))
+                context.addLine(to: CGPoint(x: 0, y: -0.52))
+                context.addLine(to: CGPoint(x: 0.26, y: -0.77))
+                context.rotate(by: .pi / 3)
+            }
+            context.setStrokeColor(red: 0.89, green: 0.98, blue: 1, alpha: 1)
+            context.setLineWidth(0.15)
+            context.strokePath()
+            context.restoreGState()
+        }
+        context.move(to: CGPoint(x: 1516, y: 240))
+        context.addCurve(to: CGPoint(x: 1744, y: 135), control1: CGPoint(x: 1556, y: 46), control2: CGPoint(x: 1664, y: 14))
+        context.addQuadCurve(to: CGPoint(x: 1660, y: 116), control: CGPoint(x: 1694, y: 119))
+        context.addLine(to: CGPoint(x: 1696, y: 194))
+        context.closePath()
+        context.setFillColor(red: 0.92, green: 0.06, blue: 0.09, alpha: 1)
+        context.setStrokeColor(red: 0.31, green: 0.02, blue: 0.05, alpha: 1)
+        context.setLineWidth(10)
+        context.drawPath(using: .fillStroke)
+        context.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+        context.setStrokeColor(red: 0.45, green: 0.68, blue: 0.79, alpha: 1)
+        context.setLineWidth(7)
+        context.addEllipse(in: CGRect(x: 1711, y: 105, width: 64, height: 64))
+        context.translateBy(x: 1605, y: 216)
+        context.rotate(by: -0.25)
+        context.addPath(CGPath(roundedRect: CGRect(x: -110, y: -23, width: 220, height: 52),
+            cornerWidth: 24, cornerHeight: 24, transform: nil))
+        context.drawPath(using: .fillStroke)
+        return context.makeImage()
+    }
+
     public static let resolutionScale: CGFloat = 2
     public enum Layer { case combined, lemmings, ultimate }
 
@@ -49,7 +152,7 @@ public enum GameMenuLogo {
 
     /// Export aligned transparent surfaces for platforms with layered app icons.
     public static func image(for logo: ClassicMacArtwork.Frame, letteringURL: URL? = nil,
-                             layer: Layer) -> CGImage? {
+                             layer: Layer, seasonal: Bool = false) -> CGImage? {
         guard let provider = CGDataProvider(data: logo.rgba as CFData),
               let original = CGImage(width: logo.width, height: logo.height,
                 bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: logo.width * 4,
@@ -71,7 +174,7 @@ public enum GameMenuLogo {
         let width = (242 * scale).rounded()
         let wordHeight = (width * CGFloat(lettering.height) / CGFloat(lettering.width)).rounded()
         let angle = 4 * CGFloat.pi / 180
-        let anchor = CGPoint(x: (55 * scale).rounded(), y: CGFloat(logo.height) - (50 * scale).rounded())
+        let anchor = CGPoint(x: ((seasonal ? -35 : 55) * scale).rounded(), y: CGFloat(logo.height) - (50 * scale).rounded())
         // The visual centre of “ima” crosses the L stalk, independent of badge size.
         let wordRect = CGRect(x: -width * 0.59, y: -wordHeight / 2, width: width, height: wordHeight)
         let badgeBounds = wordRect.applying(CGAffineTransform(rotationAngle: angle))

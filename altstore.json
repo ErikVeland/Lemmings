@@ -20,11 +20,11 @@
       "versions": [
         {
           "version": "3.2",
-          "buildVersion": "130",
-          "date": "2026-12-14T01:21:08Z",
-          "localizedDescription": "Play 80 Fiat Lem! levels with imported NeoLemmix styles. This update fixes replay timing, Golden Path results and Hot Seat save labels.",
-          "downloadURL": "https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-3.2-ios/UltimateLemmixIOS.ipa",
-          "size": 75449376,
+          "buildVersion": "131",
+          "date": "2026-12-14T02:07:45Z",
+          "localizedDescription": "Play 80 Fiat Lem! levels with imported NeoLemmix styles. This update fixes replay timing, Golden Path results and Hot Seat save labels. Build 131 fixes a crash when audio effects stop during a transition.",
+          "downloadURL": "https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-3.2-build131-ios/UltimateLemmixIOS.ipa",
+          "size": 75450690,
           "minOSVersion": "16.0"
         },
         {
