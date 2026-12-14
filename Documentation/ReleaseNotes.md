@@ -1,6 +1,14 @@
 # Release notes
-The current source version is **3.2** (Mac build 124, iOS build 48, tvOS build 23).
+The current source version is **3.2.1** (Mac build 125, iOS build 48, tvOS build 23).
 
+
+## [3.2.1 build 125](ReleaseNotes-3.2.1-build125.md)
+
+Golden Path keeps your music playing when you retry a solo lesson.
+When the next lesson uses a different track, the music changes smoothly.
+Hot Seat stays quiet until the next player selects Ready.
+
+The Christmas logo appears throughout December.
 
 ## [3.2 build 124](ReleaseNotes-3.2-build124.md)
 
@@ -15,7 +23,7 @@ The current source version is **3.2** (Mac build 124, iOS build 48, tvOS build 2
 - In Ultimate Lemmix, the About screen opens Support. Apple TV can restore purchases.
 - Uvasree Gnanasekar has a separate Game Designer and Playtester credit.
 
-Version 3.2 is in testing. Each product keeps its own release version and build numbers.
+Each product keeps its own release version and build numbers.
 
 ## Latest published Mac release
 
