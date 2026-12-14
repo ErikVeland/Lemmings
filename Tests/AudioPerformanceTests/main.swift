@@ -375,6 +375,7 @@ extension BufferedAudioSource {
         let engine = AVAudioEngine()
         for node in nodes { engine.attach(node) }
         queue.sync {
+            playbackEngine = engine
             running = true
             let batch = batches[0]
             batch.pending = nodes.count
@@ -399,3 +400,26 @@ for count in [1, 4] {
     }.checkDetachedCompletion()
 }
 print("PASS detached mono and spatial callbacks, stale completions and queued stops")
+
+
+extension BufferedAudioSource {
+    func checkReleasedEngine() {
+        queue.sync {
+            autoreleasepool {
+                let engine = AVAudioEngine()
+                engine.attach(nodes[0])
+                playbackEngine = engine
+                running = true
+                batches[0].pending = 1
+            }
+            precondition(playbackEngine == nil)
+            consume(batches[0], token: generation, submitted: DispatchTime.now().uptimeNanoseconds)
+            precondition(!running && statistics.refills == 0)
+        }
+    }
+}
+BufferedAudioSource(label: "test.owner-release",
+    format: AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!) { _, _, _ in
+    preconditionFailure("A released engine requested more samples")
+}.checkReleasedEngine()
+print("PASS queued playback completion after engine release")

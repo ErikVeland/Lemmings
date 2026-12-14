@@ -53,8 +53,10 @@ final class BufferedAudioSource: @unchecked Sendable {
   }
 
   // A queued completion can outlive the owner of the audio graph.
+  private weak var playbackEngine: AVAudioEngine?
+
   private func attachedEngine() -> AVAudioEngine? {
-    guard let engine = nodes.first?.engine,
+    guard let engine = playbackEngine,
           nodes.allSatisfy({ $0.engine === engine }) else { return nil }
     return engine
   }
@@ -68,6 +70,7 @@ final class BufferedAudioSource: @unchecked Sendable {
   /// Call after starting the engine. Never hold the synthesis lock.
   func start() {
     queue.sync {
+      playbackEngine = nodes.first?.engine
       guard let engine = attachedEngine() else { invalidatePlayback(); return }
       defer { withExtendedLifetime(engine) {} }
       guard !running || !nodes.allSatisfy(\.isPlaying) else { return }
