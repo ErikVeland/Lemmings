@@ -1,7 +1,9 @@
 # Ultimate Lemmix release history
 
-The current source version is **3.2** (Mac build 131, iOS build 131, tvOS build 131).
-Read the [3.2 release notes](ReleaseNotes-UltimateLemmix-3.2-build131.md).
+The current source version is **3.2.1** (Mac build 132, iOS build 132, tvOS build 132).
+Read the [3.2.1 release notes](ReleaseNotes-UltimateLemmix-3.2.1-build132.md).
+
+Previous release: [3.2 release notes](ReleaseNotes-UltimateLemmix-3.2-build131.md).
 
 The 3.1.1 candidate is for Mac, iPhone, iPad, Duo and Apple TV. On 11 December
 2026 it was waiting for App Store review on every platform. iOS 3.1 build 126
