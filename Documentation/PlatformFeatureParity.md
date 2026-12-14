@@ -1,5 +1,15 @@
 # Cross-platform feature parity
 
+## 3.2.1 December logos
+
+Mac, iPhone, iPad and Duo use the local date for the Home logo from
+1 to 31 December. The original artwork uses Xmas Lemmings and switches
+to Holiday Lemmings 1994 every fifth day. If one is missing, the other
+takes its place. If neither is available, the usual logo remains.
+Ultimate Lemmix adds a cap and snowflakes to its own logo unless the
+player has restored original artwork. Apple TV keeps its existing
+Top Shelf schedule through 6 January.
+
 ## 3.2 release checks, 14 December 2026
 
 Ultimate Lemmings for Mac and Ultimate Lemmix for Mac, iPhone, iPad, Duo

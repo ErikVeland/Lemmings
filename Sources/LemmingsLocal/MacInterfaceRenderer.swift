@@ -121,13 +121,12 @@ import NxlvKit
   enum Palette: String { case blue, green, monochrome }
 
   let interface: ClassicMacUserInterface
-  private let menuLogo: NSImage?
-  private lazy var counterTypography = GameMenuTypography(interface: interface)
+  private lazy var menuTypography = GameMenuTypography(interface: interface)
   private var cache: [String: NSImage] = [:]
 
   func drawCounter(_ text: String, in box: CGRect, panelScale: CGFloat) -> Bool {
     guard let context = NSGraphicsContext.current?.cgContext else { return false }
-    return counterTypography.drawCounter(text, in: box, panelScale: panelScale, context: context)
+    return menuTypography.drawCounter(text, in: box, panelScale: panelScale, context: context)
   }
   private var lines: [String: (NSImage, CGRect, Int)] = [:]
   private var lineOrder: [String] = []
@@ -136,9 +135,6 @@ import NxlvKit
 
   init(interface: ClassicMacUserInterface) {
     self.interface = interface
-    menuLogo = (GameMenuLogo.productImage ?? interface.logo.flatMap { GameMenuLogo.image(for: $0) }).map {
-      NSImage(cgImage: $0, size: GameMenuLogo.logicalSize(of: $0))
-    }
   }
 
   func font(_ face: ClassicMacUserInterface.Face) -> ClassicMacUserInterface.Font? {
@@ -272,10 +268,10 @@ import NxlvKit
   func drawLogo(
     centerX: CGFloat, top: CGFloat, maximumWidth: CGFloat, maximumHeight: CGFloat
   ) -> CGFloat {
-    guard let image = menuLogo, image.size.width > 0, image.size.height > 0
-    else { return 0 }
+    guard let mark = menuTypography.menuMark else { return 0 }
+    let image = NSImage(cgImage: mark.image, size: GameMenuLogo.logicalSize(of: mark.image))
     let frame = GameMenuLogo.frame(canvasSize: image.size,
-      originalWidth: CGFloat(interface.logo?.width ?? Int(image.size.width)),
+      originalWidth: mark.originalWidth,
       in: CGRect(x: centerX - maximumWidth / 2, y: top, width: maximumWidth, height: maximumHeight),
       topAligned: true)
     image.draw(
@@ -286,8 +282,8 @@ import NxlvKit
   }
 
   var logoAspect: CGFloat? {
-    guard let image = menuLogo, image.size.width > 0 else { return nil }
-    return image.size.height / image.size.width
+    guard let image = menuTypography.menuLogo, image.width > 0 else { return nil }
+    return CGFloat(image.height) / CGFloat(image.width)
   }
 
   static func menuText(_ value: String) -> String { GameMenuTypography.menuText(value) }
