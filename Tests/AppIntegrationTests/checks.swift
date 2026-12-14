@@ -2627,8 +2627,10 @@ extension AppDelegate {
     let sharedRun = arcadeRunID, sharedID = store.hotSeatID
     returnToLibrary()
     try check(menuRecovery?.runID == sharedRun && menuRecovery?.tick == 0
-      && playfield.overlayLines.first == LearningJourney.startTitle.uppercased(),
-      "Fresh Hot Seat attempt was lost or replaced the Golden Path action")
+      && homeMenuItems().first?.action == .resume && playfield.overlayLines.first?.hasPrefix("RESUME") == true,
+      "Home did not offer the fresh Hot Seat attempt first")
+    try check(playMenuItems().contains { $0.action == .fullQuest },
+      "The Play menu lost Golden Path after a Hot Seat save")
     guard let sharedResume = homeMenuItems().firstIndex(where: { $0.action == .resume }) else {
       throw IntegrationFailure(message: "Fresh Hot Seat omitted Resume level")
     }
@@ -3317,7 +3319,14 @@ extension AppDelegate {
       }
       let expected = ghost.playback.solution.replay.expected!
       button("Play", in: ghost.page)!.performClick(nil)
-      for _ in 0..<min(338, expected.ticks) { ghost.advance() }
+      func playTicks(_ count: Int) {
+        let start = ProcessInfo.processInfo.systemUptime
+        for index in 0...count {
+          if ghost.playback.session.isComplete { break }
+          ghost.advance(at: start + Double(index) / Double(ClassicDOSRules.ticksPerSecond))
+        }
+      }
+      playTicks(min(338, expected.ticks))
       try capture(ghost.page, name: "solution-playing-\(mode)")
       button("Pause", in: ghost.page)!.performClick(nil)
       guard let replayViewport = ghost.page.enclosingScrollView,
@@ -3361,7 +3370,7 @@ extension AppDelegate {
       try choose("Goal", from: "Options")
       let freeX = ghost.field.viewport.scrollX
       button("Play", in: ghost.page)!.performClick(nil)
-      ghost.advance()
+      playTicks(2)
       try check(ghost.field.viewport.scrollX == freeX, "Automatic tracking overrode the free camera")
       button("Pause", in: ghost.page)!.performClick(nil)
       try choose("Entrance", from: "Options")
@@ -3414,7 +3423,7 @@ extension AppDelegate {
       ghost.advance()
       try check(ghost.playback.session.currentTick == stoppedTick, "Ghost pause did not stop playback")
       button("Play", in: ghost.page)!.performClick(nil)
-      for _ in 0..<expected.ticks where !ghost.playback.session.isComplete { ghost.advance() }
+      playTicks(expected.ticks)
       try check(ghost.playback.session.isComplete && ghost.playback.session.simulation.didWin,
         "Ghost did not complete its winning solution")
       try check(ClassicDOSReplayRecorder.stateHash(of: ghost.playback.session.simulation) == expected.stateHash,
@@ -3571,7 +3580,7 @@ extension AppDelegate {
     for deck in catalogue.levels.map(\.deck) + [longDeck] {
       LevelHintWindow.shared.show(deck, owner: window)
       let page = LevelHintWindow.shared.page!
-      for tier in 0..<3 {
+      for tier in deck.stages.indices {
         try verifyText(page, stage: deck.stages[tier], expectedBody: deck.presentation(at: tier).body)
         try check(page.accessibilityLabel() == deck.evidenceTitle, "Hint header hid its evidence")
         if deck.title == longDeck.title && tier == 0 {
@@ -3585,10 +3594,14 @@ extension AppDelegate {
           window.firstResponder?.keyDown(with: end)
           try check(scroll.contentView.bounds.minY > 0, "Keyboard could not scroll the hint text")
         }
-        if tier < 2 {
-          let title = tier == 0 ? (deck.checked ? "Reveal the approach" : "Make a small plan")
-            : (deck.checked ? "Reveal opening moves" : "Show practice tips")
-          button(title, in: page)!.performClick(nil)
+        if tier + 1 < deck.stages.count {
+          let title: InterfaceMessage = deck.stages[tier + 1].isFullSolution ? "Show full solution"
+            : tier == 1 ? (deck.checked ? "Reveal opening moves" : "Show practice tips")
+            : (deck.checked ? "Reveal the approach" : "Make a small plan")
+          guard let next = button(L10n.text(title), in: page), next.isEnabled else {
+            throw IntegrationFailure(message: "Cannot select ‘\(title)’ for \(deck.title) at stage \(tier + 1)")
+          }
+          next.performClick(nil)
         }
       }
       GameScreen.shared.dismissAll()
@@ -5438,15 +5451,16 @@ extension AppDelegate {
       playlistStoreCache = (arcade.records.activeProfileID, store); sequencePlaylistStore = store
       try check(try recoveryStore.latest(profileID: arcade.playingProfileID, hotSeatID: arcade.hotSeatID) == nil,
         "The journey transition fixture inherited an unrelated checkpoint")
-      try check(homeMenuItems().contains { if case .resumeSequence = $0.action { return true }; return false },
-        "A saved journey without a checkpoint did not expose Resume")
+      let resume = homeMenuItems().first
+      try check(resume?.action == .fullQuest && resume?.title == MobileHomeArt.journeyAction(run: run).title.uppercased(),
+        "Home did not show the saved journey and its position without a checkpoint")
       if !hotSeat {
         renderScreen()
         let image = ReplayFrameCapture.image(size: playfield.bounds.size) { ReplayFrameCapture.draw(playfield, in: playfield.bounds) }
         try NSBitmapImageRep(cgImage: image!).representation(using: .png, properties: [:])!.write(
           to: URL(fileURLWithPath: ".build/journey-resume-menu.png"))
       }
-      if hotSeat { startActiveSequence() } else { resumeHomeSequence() }
+      if hotSeat { startActiveSequence() } else { resumeHomeSequence(journeyOnly: true) }
       for _ in 0..<3000 where levelBrowserLoadTask != nil || playlistFanLoadTask != nil || levelBrowserLaunchTask != nil { try await Task.sleep(nanoseconds: 10_000_000) }
       try check(sequencePlayingIdentity == entries[0].identity, "The completed official lesson did not start")
       try check(continueActiveSequence(completed: entries[0].identity, runID: run.id), "The completion action was rejected")
@@ -6412,7 +6426,7 @@ extension AppDelegate {
     }
     try capture("new-session", chooser)
     let choices = buttons(chooser)
-    try check(Set(choices.map(\.title)) == Set(["Back", "New solo", "New Hot Seat"])
+    try check(Set(choices.map(\.title)) == Set(["Back", "Main menu", "New solo", "New Hot Seat"])
       && window.firstResponder === chooser.controllerBackButton,
       "Session choice lost its actions or safe keyboard focus")
     for button in choices {
@@ -6495,14 +6509,27 @@ extension AppDelegate {
     }
     try check(rosterView.bounds.contains(savedSeats.localFrame) && savedSeats.accessibilityPerformPress(),
       "Saved Hot Seats has an invalid input target")
-    try capture("saved-hot-seats", GameScreen.shared.controllerPage(in: window)!)
+    guard let history = GameScreen.shared.controllerPage(in: window) as? GameMenuPage,
+          let seats = history.body.subviews.compactMap({ $0 as? LevelCoverFlowView }).first else {
+      throw IntegrationFailure(message: "The saved Hot Seat list is missing")
+    }
+    for index in arcade.libraryHotSeats.indices {
+      seats.selectItem(at: index)
+      if seats.selectedItem?.id == oldHotSeat { break }
+    }
+    try check(seats.selectedItem?.id == oldHotSeat, "The original Hot Seat is missing from history")
+    try capture("saved-hot-seats", history)
     try press("Resume")
     try check(arcade.hotSeatID == oldHotSeat && arcade.playingProfileID == guest.id,
       "Saved Hot Seats did not resume the selected roster and next turn")
     _ = arcade.resumeHotSeat(id: sharedID!)
     GameScreen.shared.dismissAll()
     presentPlaylistLibrary()
-    try capture("saved-playlists", GameScreen.shared.controllerPage(in: window)!)
+    try await waitForLaunch()
+    guard let library = GameScreen.shared.controllerPage(in: window) else {
+      throw IntegrationFailure(message: "The playlist library did not open after loading the fan packs")
+    }
+    try capture("saved-playlists", library)
     activatePlaylistLibraryItem("playlist:resume:" + solo.id.uuidString)
     try press("Resume solo"); try await waitForLaunch()
     try check(store.activeRun?.id == solo.id && !arcade.hotSeatIsActive
@@ -7292,6 +7319,11 @@ extension AppDelegate {
   }
 
   fileprivate func testSeasonalMusic() throws {
+    let previous = (session, needsAttemptMusic, sequencePlayingIdentity, levelMusic, startedMusicIdentity, settings.music)
+    defer { (session, needsAttemptMusic, sequencePlayingIdentity, levelMusic, startedMusicIdentity, settings.music) = previous }
+    session = FinalTickSession(win: false, finalTick: 1000)
+    needsAttemptMusic = false
+    sequencePlayingIdentity = nil
     loadSoundtracks()
     guard let recordingName = soundtrackLibrary.keys.sorted().first else {
       throw IntegrationFailure(message: "The seasonal fixture needs bundled recordings")
@@ -7328,8 +7360,6 @@ extension AppDelegate {
       fanPlaying = oldFan
       currentNxlvURL = oldURL
       phase = oldPhase
-      settings.music = .amigaModules
-      levelMusic = nil
       suspendCurrentEngine()
     }
     fanPlaying = false
@@ -7347,7 +7377,7 @@ extension AppDelegate {
         settings.music = source
         playMusicForCurrentLevel()
         let url = dj.isPlaying ? dj.currentURL : soundtrack.isPlaying ? soundtrack.currentURL : music.currentURL
-        try check(url != nil && isChristmas(url!) == SoundtrackPlayer.isSeasonal(title), "wrong seasonal music for \(title), \(source)")
+        try check(url != nil && isChristmas(url!) == SoundtrackPlayer.isSeasonal(title), "Unexpected seasonal track for \(title), \(source). Got \(url?.lastPathComponent ?? "none")")
       }
     }
     fanPlaying = true
@@ -8327,7 +8357,7 @@ private actor ContentBrowserArtworkFixture {
     for _ in 0..<10 where selectedCard == nil {
         _ = navigator.handle(.focusUnassigned(-1), in: page)
         if let button = navigator.selected as? NSButton,
-           button !== primary, button !== page.controllerBackButton,
+           button.isDescendant(of: carousel),
            button.tag != carousel.selectedIndex { selectedCard = button }
     }
     guard let selectedCard else {
