@@ -30,5 +30,5 @@ for target in LemmingsMobileCoreTests LemmingsMobileUITests; do
     DYLD_LIBRARY_PATH="$native_developer/Platforms/MacOSX.platform/Developer/usr/lib" \
     "$project_dir/.build/platform-parity/ParityTests.app/Contents/MacOS/ParityTests" \
     --test-bundle-path "$bin_dir/$target.xctest/Contents/MacOS/$target" --testing-library swift-testing --filter \
-    'DecemberLogoTests|PlatformParityClosureTests|MobilePresentationParity|MobileTouchSelectionTests|MobilePrecisionSelectionTests|MobileExtraSkillTests|MobileRewindTests'
+    'MobileMusicContextTests|DecemberLogoTests|PlatformParityClosureTests|MobilePresentationParity|MobileTouchSelectionTests|MobilePrecisionSelectionTests|MobileExtraSkillTests|MobileRewindTests'
 done

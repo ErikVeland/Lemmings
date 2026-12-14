@@ -16,6 +16,7 @@ import AVFAudio
     private var playing: String?
     private var usingRecording = false
     private var usingDJ = false
+    private var journeyAttempt: UUID?
     private var paused = true
     private var resultComplete = false
     private var inactive = false
@@ -305,6 +306,7 @@ import AVFAudio
         }
         let key = attemptID.uuidString + "|" + soundtrack
         guard resultFade.owner != attemptID, playing != key else { return }
+        journeyAttempt = context.isLearningJourney ? attemptID : nil
         resultFade.retire()
         resultTransitionTask?.cancel()
         resultTransitionTask = nil
@@ -512,8 +514,9 @@ import AVFAudio
                 }
             }
         }
-        if snapshot.isComplete { resultFade.begin(attempt: attemptID) }
-        guard usingDJ, resultFade.owner == nil else { return }
+        defer { if snapshot.isComplete { resultFade.begin(attempt: attemptID) } }
+        guard usingDJ, resultFade.owner == nil,
+              !snapshot.isComplete || (snapshot.didWin && journeyAttempt == attemptID) else { return }
         dj.updateTelemetry(.init(releasedCount: snapshot.released, totalCount: snapshot.total,
             savedCount: snapshot.saved, requiredCount: snapshot.required, releaseRate: snapshot.releaseRate ?? 50,
             remainingSeconds: snapshot.remainingSeconds, isNuking: snapshot.isEndingRun,
@@ -580,6 +583,19 @@ import AVFAudio
         }
         inactive = false; applyOutputState()
     }
+    func transferJourney(from old: UUID, to next: UUID) {
+        guard journeyAttempt == old, playing?.hasPrefix(old.uuidString + "|") == true else {
+            retireAttempt(old)
+            return
+        }
+        suspend(attemptID: old)
+        resultFade.continuePlayback()
+        resultComplete = false
+        journeyAttempt = next
+        // Reserve the decks until Ready selects the lesson's arrangement.
+        playing = next.uuidString + "|"
+    }
+
     func retireAttempt(_ attempt: UUID) {
         if playing?.hasPrefix(attempt.uuidString + "|") == true { stop() }
     }
@@ -590,6 +606,7 @@ import AVFAudio
         releaseMenuAudio()
         resultTransitionTask?.cancel(); resultTransitionTask = nil
         module.stop(); recordings.stop(); dj.stop()
+        journeyAttempt = nil
         playing = nil; lastTrack = nil; currentTrackTitle = nil; currentSoundtrackName = nil; resultComplete = false
         lastPitchCents = nil
         nukeMood.reset(); failureMusic = FailureMusicTransition(); connectFailureMusic()

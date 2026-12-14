@@ -2920,7 +2920,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }
             next.onExit = { [weak self, weak next] action in
                 guard let self, let next, self.game === next else { return }
-                MobileMusic.shared.retireAttempt(next.runID)
+                if !next.keepsJourneyMusic(for: action) { MobileMusic.shared.retireAttempt(next.runID) }
                 switch action {
                 case .library, .menu, .easyPuzzles, .doneEasyPuzzles, .returnFromJourneyBreak:
                     if isJourneyBreak, let learningRun,
@@ -3012,7 +3012,14 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 }
             }
             let previous = game
-            if let previous { next.inheritSolution(from: previous) }
+            if let previous {
+                next.inheritSolution(from: previous)
+                if let journey = previous.soloJourney, journey == next.soloJourney, checkpoint == nil {
+                    MobileMusic.shared.transferJourney(from: previous.runID, to: next.runID)
+                } else {
+                    MobileMusic.shared.retireAttempt(previous.runID)
+                }
+            }
             #if os(iOS)
             if let deskClock, deskClock.reason == .tent {
                 next.setDeskClockVisible(true)

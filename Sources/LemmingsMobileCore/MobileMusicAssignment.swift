@@ -3,6 +3,16 @@ import NxlvKit
 
 /// A saved journey uses its position in the full score, including revisits.
 public struct MobileMusicContext: Sendable {
+    public struct SoloJourney: Equatable, Sendable {
+        let runID: UUID
+        let profileID: String
+    }
+
+    public func soloJourney(runID: UUID?, profileID: String, hotSeat: Bool) -> SoloJourney? {
+        guard isLearningJourney, !hotSeat, let runID else { return nil }
+        return SoloJourney(runID: runID, profileID: profileID)
+    }
+
     public var scorePosition: Int?
     public var titles: [String]
     public var isFan: Bool
