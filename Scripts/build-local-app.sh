@@ -50,16 +50,20 @@ sparkle_framework="$(SPARKLE_FRAMEWORK_PATH="${SPARKLE_FRAMEWORK_PATH:-}" \
   LEMMINGS_BUILD_ROOT="$build_dir/dependencies" \
   zsh "$project_dir/Scripts/ensure-sparkle.sh")"
 
+# The compiler checks source and output hashes before it reuses a stage.
+# Keep signed bundles and resource staging in the individual build folders.
+compiler_dir="${LEMMINGS_COMPILER_CACHE:-$build_dir}"
+compiler_dir="${compiler_dir:A}"
 shared_modules=(LemmingsMobileCore LemmingsGameArt LemmingsAudio LemmingsAppCore LemmingsTVCore)
 library_inputs=()
 executable_inputs=()
 for architecture in "${architectures[@]}"; do
-  architecture_dir="$build_dir/$architecture"
+  architecture_dir="$compiler_dir/$architecture"
   module_dir="$architecture_dir/modules"
   mkdir -p "$module_dir"
   target="$architecture-apple-macosx$deployment_target"
   zsh "$project_dir/Scripts/build-mac-sources.sh" --edition ultimate-lemmings \
-    --build-dir "$build_dir" --target "$target" --optimization="$swift_optimization" \
+    --build-dir "$compiler_dir" --target "$target" --optimization="$swift_optimization" \
     --sparkle-framework "$sparkle_framework"
 
   library_inputs+=("$architecture_dir/libNxlvKit.dylib")
@@ -76,7 +80,7 @@ else
   lipo -create "${library_inputs[@]}" -output "$contents_dir/Frameworks/libNxlvKit.dylib"
   for module in "${shared_modules[@]}"; do
     slices=()
-    for architecture in "${architectures[@]}"; do slices+=("$build_dir/$architecture/lib$module.dylib"); done
+    for architecture in "${architectures[@]}"; do slices+=("$compiler_dir/$architecture/lib$module.dylib"); done
     lipo -create "${slices[@]}" -output "$contents_dir/Frameworks/lib$module.dylib"
   done
   lipo -create "${executable_inputs[@]}" -output "$contents_dir/MacOS/LemmingsLocal"
@@ -88,10 +92,10 @@ if [[ -n "${LEMMINGS_TELEMETRY_URL:-}" ]]; then
 fi
 rsync -a --delete "$sparkle_framework" "$contents_dir/Frameworks/"
 zsh "$project_dir/Scripts/build-app-icon.sh" "$contents_dir/Resources/AppIcon.icns"
-zsh "$project_dir/Scripts/index-fan-levels.sh" "$build_dir/$(uname -m)"
+zsh "$project_dir/Scripts/index-fan-levels.sh" "$compiler_dir/$(uname -m)"
 zsh "$project_dir/Scripts/bundle-game-data.sh" "$contents_dir/Resources" all
 
-ULTIMATE_LEMMIX_STORE=0 zsh "$project_dir/Scripts/build-desk-clock-mac-widget.sh" "$app_dir" "$build_dir" "${architectures[@]}"
+ULTIMATE_LEMMIX_STORE=0 zsh "$project_dir/Scripts/build-desk-clock-mac-widget.sh" "$app_dir" "$compiler_dir" "${architectures[@]}"
 
 # Seal the finished bundle after resources are copied. Capability builds use
 # an Apple identity and matching provisioning profile.
