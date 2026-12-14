@@ -6076,8 +6076,8 @@ extension AppDelegate {
       if completionCarousel.selectedItem?.id == completedIdentity.levelID { break }
     }
     try check(completionCarousel.selectedItem?.id == completedIdentity.levelID
-      && completionCarousel.selectedItem?.detail.contains("✓") == true,
-      "NeoLemmix browser did not show the completion mark for its stable identity: "
+      && completionCarousel.selectedItem?.detail.contains(LevelPersonalProgress.finished.label) == true,
+      "NeoLemmix browser did not show the finish for its stable identity: "
         + (completionCarousel.selectedItem?.detail ?? "no selected item"))
     GameScreen.shared.dismissAll()
     func key(_ code: UInt16, _ text: String) -> NSEvent {
