@@ -313,6 +313,7 @@ extension SettingsWindow {
             try assertArtwork(false, "Gameplay preset is missing")
             return
         }
+        let soundtrackVariety = current.djIncludesOtherSoundtracks
         try assertArtwork(experience.titleOfSelectedItem == "Modern", "Modern preset was not selected")
         experience.selectItem(withTitle: "Original")
         experienceChanged(experience)
@@ -324,7 +325,7 @@ extension SettingsWindow {
         experienceChanged(experience)
         try assertArtwork(current.modernControlsEnabled && current.variableSpeedEnabled && current.hdEffectsEnabled
             && current.confinePointer && SequelArtworkPreference.enabled == artwork && variableSpeedCheck?.isEnabled == true
-            && !current.fullScreenHDRFlashes && !current.djIncludesOtherSoundtracks
+            && !current.fullScreenHDRFlashes && current.djIncludesOtherSoundtracks == soundtrackVariety
             && experience.titleOfSelectedItem == "Modern",
             "Modern presentation changed controls or enabled dramatic effects")
         variableSpeedCheck!.performClick(nil)
