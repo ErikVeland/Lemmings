@@ -195,8 +195,7 @@ final class LanguagePickerTests: XCTestCase {
                 GameScreen.shared.dismissAll()
                 GameLocalisation.setLanguage(choice)
                 XCTAssertEqual(ReleaseWelcome.subtitle, GameLocalisation.text("Pull up a chair. We've got a level to finish."))
-                let expectedHeading = AppDistribution.isStore
-                    ? GameLocalisation.text("Game Data") : GameLocalisation.text("Terrain and artwork")
+                let expectedHeading = GameLocalisation.text("Golden Path results")
                 XCTAssertEqual(ReleaseWelcome.sections.first?.0, expectedHeading)
                 if choice != .english {
                     XCTAssertNotEqual(GameLocalisation.text("Continue"), "Continue")
