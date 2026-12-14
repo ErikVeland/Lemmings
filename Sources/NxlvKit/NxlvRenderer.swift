@@ -1720,12 +1720,13 @@ private struct NxlvRenderEngine {
     if metadata.resizeAxes.contains(.vertical) {
       triggerHeight += plane.height - sourceFrames[initialFrame].height
     }
-    // CE keeps trigger geometry in the gadget's untransformed coordinate
-    // system. FLIP_HORIZONTAL changes physics direction and visual drawing,
-    // but it does not mirror the trigger rectangle. Animation offsets are
-    // visual-only as well.
+    var triggerX = metadata.triggerX ?? 0
+    if metadata.effect == .fire && gadget.flipHorizontal {
+      // A flipped flamethrower mirrors its full hitbox, including any overhang.
+      triggerX = primaryUntransformedWidth - triggerX - triggerWidth
+    }
     let triggerBounds = triggerWidth > 0 && triggerHeight > 0 ? IntRect(
-      x: (metadata.triggerX ?? 0) - primaryOffset.x,
+      x: triggerX - primaryOffset.x,
       y: (metadata.triggerY ?? 0) - primaryOffset.y,
       width: triggerWidth,
       height: triggerHeight

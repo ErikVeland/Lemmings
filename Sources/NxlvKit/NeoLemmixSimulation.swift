@@ -619,6 +619,7 @@ public struct NeoLemmixConfiguration: Codable, Equatable, Sendable {
     public let zones: [NeoLemmixZone]
     public let preplacedLemmings: [NeoLemmixPreplacedLemming]
     public let skills: [NeoLemmixSkill: NeoLemmixSkillSupply]
+    fileprivate let receiversByTeleporter: [Int: NeoLemmixZone]
 
     public init(
         totalLemmings: Int,
@@ -729,6 +730,16 @@ public struct NeoLemmixConfiguration: Codable, Equatable, Sendable {
         self.zones = zones
         self.preplacedLemmings = preplacedLemmings
         self.skills = skills
+
+        var receivers: [Int: NeoLemmixZone] = [:]
+        for (index, teleporter) in zones.enumerated() where teleporter.effect == .teleporter {
+            // NeoLemmix searches forward from the sender, then wraps to the start.
+            let after = zones.suffix(from: index + 1)
+            let before = zones.prefix(upTo: index)
+            let matches: (NeoLemmixZone) -> Bool = { $0.effect == .receiver && $0.pairing == teleporter.pairing }
+            receivers[teleporter.id] = after.first(where: matches) ?? before.first(where: matches)
+        }
+        receiversByTeleporter = receivers
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -1635,28 +1646,13 @@ private extension NeoLemmixSimulation {
 
     func zoneTrigger(_ condition: NxlvAnimationTriggerCondition, zone: NeoLemmixZone) -> Bool {
         let disabled = disabledZoneIDs.contains(zone.id)
-        let locallyBusy = (gadgetBusyUntil?[zone.id] ?? 0) > tickCount
+        let busy = (gadgetBusyUntil?[zone.id] ?? 0) > tickCount
             || (gadgetAnimatingZoneIDs?.contains(zone.id) == true)
-        let pairedBusy: Bool
-        if let pairing = zone.pairing,
-           zone.effect == .teleporter || zone.effect == .receiver {
-            pairedBusy = configuration.zones.contains {
-                $0.id != zone.id && $0.pairing == pairing
-                    && ($0.effect == .teleporter || $0.effect == .receiver)
-                    && ((gadgetBusyUntil?[$0.id] ?? 0) > tickCount
-                        || gadgetAnimatingZoneIDs?.contains($0.id) == true)
-            }
-        } else {
-            pairedBusy = false
-        }
-        let busy = locallyBusy || pairedBusy
         let hasPair: Bool
-        if let pairing = zone.pairing, zone.effect == .teleporter {
-            hasPair = configuration.zones.contains { $0.effect == .receiver && $0.pairing == pairing }
-        } else if let pairing = zone.pairing, zone.effect == .receiver {
-            hasPair = configuration.zones.contains { $0.effect == .teleporter && $0.pairing == pairing }
-        } else {
-            hasPair = zone.effect != .teleporter && zone.effect != .receiver
+        switch zone.effect {
+        case .teleporter: hasPair = configuration.receiversByTeleporter[zone.id] != nil
+        case .receiver: hasPair = configuration.receiversByTeleporter.values.contains { $0.id == zone.id }
+        default: hasPair = true
         }
         let remaining = remainingZoneLemmingCounts?[zone.id]
         let exhausted = remaining == 0 || [
@@ -1771,11 +1767,7 @@ private extension NeoLemmixSimulation {
             let zoneID = zone.id
             let frameCount = max(1, zone.animationFrames ?? 1)
             let nextFrame = (gadgetAnimationFrames?[zoneID] ?? 1) + 1
-            if zone.effect == .teleporter,
-               let pairing = zone.pairing,
-               let receiver = configuration.zones.first(where: {
-                   $0.effect == .receiver && $0.pairing == pairing
-               }) {
+            if let receiver = configuration.receiversByTeleporter[zone.id] {
                 let transferFrame = zone.keyFrame.flatMap { $0 > 0 ? $0 : nil } ?? frameCount
                 if nextFrame == transferFrame,
                    let lemmingIndex = lemmings.firstIndex(where: {
@@ -2545,7 +2537,9 @@ private extension NeoLemmixSimulation {
         oldAction: NeoLemmixAction,
         currentAction: NeoLemmixAction
     ) -> [NeoLemmixPoint] {
-        var result: [NeoLemmixPoint] = [start]
+        // A moving lemming checks only the pixels it enters.
+        guard start != end else { return [start] }
+        var result: [NeoLemmixPoint] = []
         var current = start
         func moveHorizontal() {
             while current.x != end.x {
@@ -2779,10 +2773,8 @@ private extension NeoLemmixSimulation {
                     transition(&lemming, to: .exiting)
                     return
                 case .teleporter:
-                    guard let pairing = zone.pairing,
-                          let receiver = configuration.zones.first(where: {
-                              $0.effect == .receiver && $0.pairing == pairing
-                          }) else { continue }
+                    guard let receiver = configuration.receiversByTeleporter[zone.id],
+                          (gadgetBusyUntil?[receiver.id] ?? 0) <= tickCount else { continue }
                     lemming.position = point
                     let returnAction = lemming.action
                     let returnAnimationFrame = lemming.animationFrame
@@ -2818,11 +2810,8 @@ private extension NeoLemmixSimulation {
                     if gadgetAnimatingZoneIDs == nil { gadgetAnimatingZoneIDs = [] }
                     gadgetAnimatingZoneIDs?.insert(zone.id)
                     let readyTick = tickCount + max(teleporterFrames, departure + receiverFrames)
-                    for paired in configuration.zones where
-                        (paired.effect == .teleporter || paired.effect == .receiver)
-                            && paired.pairing == pairing {
-                        gadgetBusyUntil?[paired.id] = readyTick
-                    }
+                    gadgetBusyUntil?[zone.id] = readyTick
+                    gadgetBusyUntil?[receiver.id] = readyTick
                     return
                 case .neutralizer:
                     if !lemming.traits.contains(.zombie) { lemming.traits.insert(.neutral) }
@@ -2892,6 +2881,9 @@ private extension NeoLemmixSimulation {
             if lemming.direction != forcedDirection
                 && ![.hoisting, .dehoisting].contains(lemming.action) {
                 lemming.direction = forcedDirection
+                if lemming.animationFrame >= 9 && [.building, .platforming].contains(lemming.action) {
+                    layConstructiveBrick(for: lemming)
+                }
                 if [.climbing, .sliding].contains(lemming.action) {
                     lemming.position.x += forcedDirection.rawValue
                     if !lemming.isStartingAction { lemming.position.y += 1 }
@@ -3522,17 +3514,21 @@ private extension NeoLemmixSimulation {
         }
     }
 
+    private mutating func layConstructiveBrick(for lemming: NeoLemmixLemming) {
+        let count = addBrick(
+            x: lemming.position.x,
+            y: lemming.position.y - (lemming.action == .building ? 1 : 0),
+            direction: lemming.direction,
+            length: 6,
+            shade: 12 - lemming.bricksRemaining
+        )
+        emitTerrainAdded(lemmingID: lemming.id, count: count)
+    }
+
     mutating func updateBuilding(_ lemming: inout NeoLemmixLemming) {
         if lemming.animationFrame > 15 { lemming.animationFrame = 0 }
         if lemming.animationFrame == 9 {
-            let count = addBrick(
-                x: lemming.position.x,
-                y: lemming.position.y - 1,
-                direction: lemming.direction,
-                length: 6,
-                shade: 12 - lemming.bricksRemaining
-            )
-            emitTerrainAdded(lemmingID: lemming.id, count: count)
+            layConstructiveBrick(for: lemming)
         } else if lemming.animationFrame == 10 && lemming.bricksRemaining <= 3 {
             lastTickEvents.append(.builderWarning(lemmingID: lemming.id))
         } else if lemming.animationFrame == 0 {
@@ -3590,14 +3586,7 @@ private extension NeoLemmixSimulation {
         if lemming.animationFrame > 15 { lemming.animationFrame = 0 }
         if lemming.animationFrame == 9 {
             lemming.placedBrick = canPlaceBrick()
-            let count = addBrick(
-                x: lemming.position.x,
-                y: lemming.position.y,
-                direction: lemming.direction,
-                length: 6,
-                shade: 12 - lemming.bricksRemaining
-            )
-            emitTerrainAdded(lemmingID: lemming.id, count: count)
+            layConstructiveBrick(for: lemming)
         } else if lemming.animationFrame == 10 && lemming.bricksRemaining <= 3 {
             lastTickEvents.append(.builderWarning(lemmingID: lemming.id))
         } else if lemming.animationFrame == 15 {

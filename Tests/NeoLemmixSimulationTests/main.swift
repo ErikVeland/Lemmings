@@ -814,6 +814,15 @@ private func testSwimmingAndHazards() throws {
     try require(try lemming(trapped).removalReason == .trapped, "Trap did not catch a lemming.")
     try require(trapped.disabledZoneIDs.contains(13), "One-shot trap remained enabled.")
 
+    let departingTrap = NeoLemmixZone(
+        id: 15,
+        effect: .trap,
+        bounds: NeoLemmixRect(x: 20, y: 48, width: 1, height: 1)
+    )
+    let departed = try walkingSimulation(zones: [departingTrap])
+    try require(try lemming(departed).position.x == 21 && lemming(departed).isActive,
+                "A trap caught a lemming leaving its trigger area.")
+
     let repeatingTrap = NeoLemmixZone(
         id: 14,
         effect: .trap,
@@ -1483,6 +1492,25 @@ private func testForceFieldsAndSplitter() throws {
     try require(try lemming(forced).direction == .right,
                 "A right force field did not turn a left-facing lemming.")
 
+    let builders = [
+        NeoLemmixPreplacedLemming(position: .init(x: 20, y: 48)),
+        NeoLemmixPreplacedLemming(position: .init(x: 40, y: 48), direction: .left),
+    ]
+    var turningBuilder = try NeoLemmixSimulation(
+        terrain: terrain(),
+        configuration: configuration(total: 2, preplaced: builders)
+    )
+    turningBuilder.tick()
+    try require(turningBuilder.assign(skill: .builder, to: 0).wasAssigned,
+                "The builder could not start before the blocker check.")
+    turningBuilder.run(ticks: 12)
+    try require(turningBuilder.assign(skill: .blocker, to: 1).wasAssigned,
+                "The blocker could not turn the builder.")
+    turningBuilder.tick()
+    try require(try lemming(turningBuilder).direction == .left
+                && turningBuilder.terrain.isSolid(x: 16, y: 47),
+                "The builder turned without placing a brick in its new direction.")
+
     let jumpForce = NeoLemmixZone(
         id: 42,
         effect: .forceRight,
@@ -1562,6 +1590,19 @@ private func testTeleporter() throws {
                 "A receiver did not return control after its animation delay.")
     try require(arrived.position == .init(x: 69, y: 48),
                 "A receiver did not resume walking from its trigger origin.")
+
+    let otherTeleporter = NeoLemmixZone(
+        id: 8, effect: .teleporter,
+        bounds: .init(x: 30, y: 39, width: 2, height: 4), pairing: teleporter.pairing
+    )
+    let otherReceiver = NeoLemmixZone(
+        id: 9, effect: .receiver,
+        bounds: .init(x: 46, y: 40, width: 1, height: 1), pairing: teleporter.pairing
+    )
+    var ordered = try walkingSimulation(zones: [otherTeleporter, otherReceiver, teleporter, receiver])
+    for _ in 0..<100 where ordered.lemmings.first?.action != .teleporting { ordered.tick() }
+    try require(ordered.lemmings.first?.teleportTargetZoneID == receiver.id,
+                "The first sender in range did not link to the next matching receiver in object order.")
 
     let earlierReceiver = NeoLemmixZone(
         id: 49,

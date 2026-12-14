@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import zipfile
+from neo_community import stage as stage_neo_community
 from neo_starter import starter_files
 from prepare_open_starter import resources as starter_resources
 
@@ -126,6 +127,7 @@ def prepare(output, alternatives, store=False):
     if neo_source:
         for name, data in starter_files(Path(neo_source)).items():
             write(output / name, data)
+        stage_neo_community(output)
     elif store:
         raise ValueError('Set ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES to the pinned NeoLemmix Store resources.')
     else:

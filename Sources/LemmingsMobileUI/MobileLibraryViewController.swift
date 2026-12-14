@@ -154,6 +154,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         store?.resolvedDataDirectory(for: .neoLemmix)
             ?? (configuration == .ultimateLemmix ? NeoLemmixStarter.root() : nil)
     }
+    var bundledNeoLemmixSource: NeoLemmixLibrary.Source? {
+        (try? BundledGameResources.neoLemmix(in: GameResources.bundle))
+            ?? NeoLemmixStarter.librarySource(in: GameResources.resourceURL)
+    }
     private var selectedImportKind: MobileGameDataKind = .classic
     private var importingResources = false
     private var restoringResources = false
@@ -2116,10 +2120,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             return
         }
         let progressStorage = storage
-        let bundledStarter = configuration == .ultimateLemmix && directory != NeoLemmixStarter.root()
-            ? NeoLemmixStarter.source() : nil
+        let bundled = bundledNeoLemmixSource
         openLibrary({
-            try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage, bundledStarter: bundledStarter)
+            try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage, bundled: bundled)
         }) { [self] opened in
             guard let loaded = opened as? NeoLemmixMobileLibrary else { navigate(.data); return }
             let restoredIndex = checkpoint.flatMap { saved in
@@ -2144,7 +2147,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             browserShown = false
             let progressStorage = storage
             previewLoader = MobileMenuPreviewLoader {
-                try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage, bundledStarter: bundledStarter)
+                try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage, bundled: bundled)
             }
             if requestedIndex == nil, checkpoint == nil, starterRoot == nil {
                 openLevelCatalogue(back: .home)

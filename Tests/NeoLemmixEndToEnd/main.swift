@@ -94,6 +94,23 @@ private func buildStyles(at root: URL) throws {
         $END
         """,
         to: style.appendingPathComponent("objects/door.nxmo"))
+
+    try writePNG(
+        width: 16, height: 16,
+        rgba: solidBlock(width: 16, height: 16, red: 210, green: 80, blue: 20),
+        to: style.appendingPathComponent("objects/flame.png"))
+    try write(
+        """
+        EFFECT FIRE
+        TRIGGER_X -1
+        TRIGGER_Y 10
+        TRIGGER_WIDTH 8
+        TRIGGER_HEIGHT 5
+        $PRIMARY_ANIMATION
+          FRAMES 1
+        $END
+        """,
+        to: style.appendingPathComponent("objects/flame.nxmo"))
 }
 
 private let levelText = """
@@ -125,6 +142,19 @@ private let levelText = """
       PIECE door
       X 150
       Y 60
+    $END
+    $GADGET
+      STYLE testpack
+      PIECE flame
+      X 70
+      Y 20
+    $END
+    $GADGET
+      STYLE testpack
+      PIECE flame
+      X 90
+      Y 20
+      FLIP_HORIZONTAL
     $END
     """
 
@@ -170,6 +200,11 @@ do {
     print(
         "PASS render — \(rendered.width)x\(rendered.height),"
             + " \(solidCount) solid pixels, \(rendered.gadgets.count) gadgets")
+
+    let flames = rendered.gadgets.filter { $0.effect == .fire }
+    try require(flames.map(\.triggerX) == [69, 99]
+                && flames.allSatisfy { $0.triggerY == 30 && $0.triggerWidth == 8 && $0.triggerHeight == 5 },
+                "The mirrored fire trigger lost its position or size.")
 
     let allSkills = NxlvLevel(text: levelText.replacingOccurrences(
         of: "BASHER 5", with: "FENCER 1\n      LASERER 1"))!

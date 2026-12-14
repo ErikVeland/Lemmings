@@ -5868,17 +5868,44 @@ extension AppDelegate {
     let library = NeoLemmixLibrary.discover(neoLemmixSources)
     rebuildLevelCatalogue(LevelBrowserDiscovery(
       classic: [], neoLemmix: library,
-      lemmings2Root: nil, lemmings2: [], lemmings3Root: nil, lemmings3: []))
+      lemmings2Root: nil, lemmings2: [], lemmings3Root: nil, lemmings3: [],
+      nativeProgress: nativeBrowserProgressSnapshot(lemmings2Root: nil, lemmings3Root: nil),
+      tribesCatalogue: nil, chroniclesCatalogue: nil))
     let neoPacks = levelCatalogue.packs.filter { $0.engine == .neolemmix }
     let entries = neoPacks.flatMap(\.levels)
-    try check(neoPacks.count == 3 && entries.count == 788
+    try check(neoPacks.count == 4 && entries.count == 874
       && entries.filter { $0.availability == .unavailable }.count == 75,
       "Bundled NeoLemmix catalogue lost packs or community-style availability")
 
-    guard let pack = library.first(where: { $0.pack.title == "Lemmings Redux" }),
-          let level = pack.pack.levels.first(where: { pack.stylesRoot(for: $0) != nil }) else {
-      throw IntegrationFailure(message: "No ready bundled Redux level")
+    guard let february = Calendar(identifier: .gregorian).date(
+            from: DateComponents(year: 2027, month: 2, day: 15)),
+          let issue = CreatorSpotlight.published(at: february).first,
+          let pack = library.first(where: { $0.pack.title == "Fiat Lem!" }),
+          let first = issue.levels.first,
+          let level = pack.pack.levels.first(where: { $0.levelID == first.identity.levelID }) else {
+      throw IntegrationFailure(message: "The February Spotlight did not resolve Fiat Lem!")
     }
+    let spotlightEntries = try issue.levels.map { entry in
+      try check(playlistSourceRevision(for: entry.identity) == entry.sourceRevision,
+        "A Spotlight level has a different source revision")
+      return try playlistEntry(for: entry.identity)
+    }
+    try check(spotlightEntries.count == 12 && spotlightEntries.allSatisfy { $0.packNameSnapshot == "Fiat Lem!" },
+      "The February Spotlight lost a level or its pack credit")
+    func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
+    presentLevelCollection(spotlightEntries, recent: false, profile: ArcadeStore.shared.playingProfileID, spotlight: issue)
+    guard let page = GameScreen.shared.controllerPage(in: window),
+          let carousel = descendants(page).compactMap({ $0 as? LevelCoverFlowView }).first,
+          let play = descendants(page).compactMap({ $0 as? NSButton }).first(where: { $0.title == L10n.text("Play") }) else {
+      throw IntegrationFailure(message: "The February Spotlight browser did not open")
+    }
+    for index in spotlightEntries.indices {
+      carousel.selectItem(at: index)
+      try check(carousel.selectedItem?.subtitle.contains("Fiat Lem!") == true && play.isEnabled,
+        "A February Spotlight entry lost its pack credit or Play target")
+    }
+    GameScreen.shared.dismiss(page)
+
     let identity = LevelCatalogueIdentity(engine: .neolemmix, packID: pack.pack.id, levelID: level.levelID)
     try check(loadNxlv(level.url, stylesDirectory: pack.stylesRoot(for: level),
       catalogueIdentity: identity, packName: pack.pack.title), "Bundled NeoLemmix level did not start")
@@ -5898,7 +5925,7 @@ extension AppDelegate {
     try check((session as? NeoLemmixSession)?.simulation == live.simulation && phase == .playing && isPaused,
       "A bundled NeoLemmix run did not restore after its saved path was removed")
     try recoveryStore.clear(disk.runID)
-    print("PASS bundled NeoLemmix packs: no folder prompt, 788 levels, 75 need community styles, restore by stable IDs")
+    print("PASS bundled NeoLemmix packs: 874 levels, 12 Fiat Lem! Spotlight routes, restore by stable IDs")
   }
 
   fileprivate func testFanPackContinuation() async throws {
@@ -5944,7 +5971,9 @@ extension AppDelegate {
     let discovery = LevelBrowserDiscovery(
       classic: [], neoLemmixRoot: root,
       neoLemmix: NeoLemmixLibrary.discover([.init(levelsRoot: root, stylesRoot: bundledStyles)]),
-      lemmings2Root: nil, lemmings2: [], lemmings3Root: nil, lemmings3: [])
+      lemmings2Root: nil, lemmings2: [], lemmings3Root: nil, lemmings3: [],
+      nativeProgress: nativeBrowserProgressSnapshot(lemmings2Root: nil, lemmings3Root: nil),
+      tribesCatalogue: nil, chroniclesCatalogue: nil)
     let oldStyles = stylesDirectory
     let oldRoot = neoLevelsDirectory
     defer { stylesDirectory = oldStyles; neoLevelsDirectory = oldRoot }
@@ -6009,8 +6038,13 @@ extension AppDelegate {
       .compactMap({ $0 as? LevelCoverFlowView }).first else {
       throw IntegrationFailure(message: "NeoLemmix completion browser was not presented")
     }
-    try check(completionCarousel.selectedItem?.detail.contains("✓") == true,
-      "NeoLemmix browser did not show the completion mark for its stable identity: "
+    for index in pack.levels.indices {
+      completionCarousel.selectItem(at: index)
+      if completionCarousel.selectedItem?.id == completedIdentity.levelID { break }
+    }
+    try check(completionCarousel.selectedItem?.id == completedIdentity.levelID
+      && completionCarousel.selectedItem?.detail.contains(LevelPersonalProgress.finished.label) == true,
+      "NeoLemmix browser did not show the finish for its stable identity: "
         + (completionCarousel.selectedItem?.detail ?? "no selected item"))
     GameScreen.shared.dismissAll()
     func key(_ code: UInt16, _ text: String) -> NSEvent {
@@ -7875,7 +7909,7 @@ private actor ContentBrowserArtworkFixture {
     try Data("after".utf8).write(to: archive, options: .atomic)
     try check(!FanLevelLibrary.archiveMatches(archive, fingerprint: archiveFingerprint),
       "A changed fan archive kept its previous identity")
-    try check(FanLevelLibrary.catalogueStatus(archive) == .unverified,
+    try check(LevelVerificationPolicy.classicFan(archive: archive) == .unverified,
       "An imported archive was labelled Playable without corpus evidence")
 
     let artworkKeys = (0..<7).map { "level-\($0):revision-1" }
@@ -8599,7 +8633,7 @@ extension AppDelegate {
       guard let issuePage = GameScreen.shared.controllerPage(in: window), issuePage !== archive,
             let carousel = descendants(issuePage).compactMap({ $0 as? LevelCoverFlowView }).first,
             let play = descendants(issuePage).compactMap({ $0 as? NSButton }).first(where: { $0.title == "Play" }) else {
-        throw IntegrationFailure(message: "The spotlight did not open a playable collection. Installed: \(issue.levels.map { levelBrowserFanPacks[$0.identity.packID] != nil }). Resolved: \(issue.levels.map { playlistSourceRevision(for: $0.identity) == $0.archiveSHA256 }).")
+        throw IntegrationFailure(message: "The spotlight did not open a playable collection. Installed: \(issue.levels.map { levelBrowserFanPacks[$0.identity.packID] != nil }). Resolved: \(issue.levels.map { playlistSourceRevision(for: $0.identity) == $0.sourceRevision }).")
       }
       for (index, level) in issue.levels.enumerated() {
         carousel.selectItem(at: index)
