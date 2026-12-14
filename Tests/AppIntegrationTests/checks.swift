@@ -4232,7 +4232,7 @@ extension AppDelegate {
     defer { defaults.removePersistentDomain(forName: suite) }
     let fresh = ClassicSettings()
     try check(fresh.modernControlsEnabled && fresh.controllerEnabled && fresh.pauseOnInterruption
-      && !fresh.fullScreenHDRFlashes && !fresh.djIncludesOtherSoundtracks,
+      && !fresh.fullScreenHDRFlashes && fresh.djIncludesOtherSoundtracks && fresh.djShuffleScope == .sameTrack,
       "Fresh settings must retain safe controls with restrained presentation")
     var existing = ClassicSettings(graphics: .amiga, music: .silent, musicVolume: 0.25)
     existing.controllerMappings = ["a": "b", "b": "a"]
@@ -4269,7 +4269,7 @@ extension AppDelegate {
     try check(settings == original, "Original presentation and independent controls did not survive restoration")
     setExperiencePreset(true)
     try check(settings.experiencePreset == .modern && settings.hdEffectsEnabled
-      && !settings.fullScreenHDRFlashes && !settings.djIncludesOtherSoundtracks
+      && !settings.fullScreenHDRFlashes && settings.djIncludesOtherSoundtracks == existing.djIncludesOtherSoundtracks
       && settings.graphics == .amiga && settings.music == .silent && settings.musicVolume == 0.25
       && settings.controllerMappings == existing.controllerMappings && settings.controllerSwapSticks
       && SequelArtworkPreference.enabled == artwork,
@@ -4893,13 +4893,19 @@ extension AppDelegate {
     window.setContentSize(CGSize(width: 900, height: 620))
     window.contentView?.layoutSubtreeIfNeeded()
     renderScreen()
+    let previousPlay = homeShowsPlay
+    let previousChoice = launchChoice
+    defer { homeShowsPlay = previousPlay; launchChoice = previousChoice }
+    showHomePlay(false)
+    try check(homeMenuItems().contains { $0.action == .play }, "Home omitted Play")
+    showHomePlay(true)
     let expectedFamilies = HomeContentFamily.allCases.map {
       $0.displayName.uppercased()
     }
     let familyLines = Array(playfield.overlayLines.suffix(expectedFamilies.count))
-    try check(zip(familyLines, expectedFamilies).allSatisfy { line, family in
+    try check(familyLines.count == expectedFamilies.count && zip(familyLines, expectedFamilies).allSatisfy { line, family in
       line.uppercased().hasPrefix(family)
-    }, "The home screen did not show the seven content families in order")
+    }, "Play did not show all content families in order")
     let routedFamilies = homeMenuItems().compactMap { item -> HomeContentFamily? in
       if case let .browse(family) = item.action { return family }
       return nil
@@ -4912,7 +4918,7 @@ extension AppDelegate {
     }) else {
       throw IntegrationFailure(message: "The home screen omitted the all-level run")
     }
-    try check(allLemmings.title == L10n.text("START JOURNEY"),
+    try check(allLemmings.title == LearningJourney.startTitle.uppercased(),
       "A fresh player did not get the Start Journey action")
     guard let journey = LearningJourneyLibrary.journey, journey.lessons.count >= 2 else {
       throw IntegrationFailure(message: "The home screen fixture has no journey lessons")
@@ -4924,7 +4930,7 @@ extension AppDelegate {
     try store.startRun(run, hotSeatID: nil)
     try store.recordLearningWin(runID: run.id, level: run.currentEntry.identity)
     try check(homeMenuItems().contains { item in
-      if case .fullQuest = item.action { return item.title == L10n.text("Resume journey (1/2)").uppercased() }
+      if case .fullQuest = item.action { return item.title == L10n.text("Resume \(LearningJourney.title) (1/2)").uppercased() }
       return false
     }, "A returning player did not get Resume Journey with the saved position")
     renderScreen()
@@ -4937,13 +4943,12 @@ extension AppDelegate {
     let capture = URL(fileURLWithPath: ".build/home-screen-settings-minimum.png")
     try FileManager.default.createDirectory(at: capture.deletingLastPathComponent(), withIntermediateDirectories: true)
     try bitmap.representation(using: .png, properties: [:])!.write(to: capture)
-    let controls = playfield.accessibilityChildren()?.compactMap { $0 as? GameAccessibleElement } ?? []
-    guard let settings = controls.first(where: { $0.accessibilityLabel() == "Settings" }) else {
-      throw IntegrationFailure(message: "The real home screen omitted the Settings gear")
-    }
-    let settingsFrame = settings.localFrame
-    guard let collections = controls.first(where: { $0.accessibilityLabel() == L10n.text("Playlists") }) else {
-      throw IntegrationFailure(message: "Home omitted the Collections / Playlists footer")
+    let topSelection = playfield.overlayHighlight
+    playfield.overlayHighlight = playfield.overlayLines.count + 1
+    playfield.cacheDisplay(in: playfield.bounds, to: bitmap)
+    let footer = playfield.accessibilityChildren()?.compactMap { $0 as? GameAccessibleElement } ?? []
+    guard let collections = footer.first(where: { $0.accessibilityLabel() == L10n.text("Collections") }) else {
+      throw IntegrationFailure(message: "Play omitted the Collections footer")
     }
     let previousPlaylistsAction = playfield.onPlaylists
     var collectionsOpened = 0
@@ -4952,7 +4957,16 @@ extension AppDelegate {
       "The collection footer lost its accessible action")
     playfield.handleClick(at: CGPoint(x: collections.localFrame.midX, y: collections.localFrame.midY))
     playfield.onPlaylists = previousPlaylistsAction
+    showHomePlay(false)
+    showHomePlay(true)
+    playfield.overlayHighlight = topSelection
+    playfield.cacheDisplay(in: playfield.bounds, to: bitmap)
     try check(collectionsOpened == 2, "Collection footer mouse and accessibility actions diverged")
+    let controls = playfield.accessibilityChildren()?.compactMap { $0 as? GameAccessibleElement } ?? []
+    guard let settings = controls.first(where: { $0.accessibilityLabel() == "Settings" }) else {
+      throw IntegrationFailure(message: "The real home screen omitted the Settings gear")
+    }
+    let settingsFrame = settings.localFrame
     try check(settingsFrame.width >= 44 && settingsFrame.height >= 28
       && playfield.bounds.contains(settingsFrame),
       "The home Settings control lost its full-size input target")
@@ -5026,7 +5040,7 @@ extension AppDelegate {
     try check(playfield.accessibilityChildren()?.compactMap { $0 as? GameAccessibleElement }
       .contains(where: { $0.accessibilityLabel()?.contains("1.7") == true }) != true,
       "The update reminder appeared outside the home screen")
-    print("PASS seven home content families and the Settings control use distinct targets")
+    print("PASS all Play content families and the Settings control use distinct targets")
   }
   fileprivate func testSequelReleaseStatus() async throws {
     if window == nil { buildInterface() }
@@ -7191,6 +7205,13 @@ extension AppDelegate {
     return .remix(name: name)
   }
   fileprivate func testMusicTransitions() throws {
+    let previous = (session, phase, needsAttemptMusic, startedMusicIdentity, levelMusic)
+    defer { (session, phase, needsAttemptMusic, startedMusicIdentity, levelMusic) = previous }
+    session = FinalTickSession(win: false, finalTick: 1000)
+    phase = .playing
+    needsAttemptMusic = false
+    startedMusicIdentity = nil
+    levelMusic = nil
     isPaused = false; userPausedMusic = false
     playfield.startCountdown.cancel(); music.stop(); soundtrack.stop(); dj.stop()
     settings.music = .silent
@@ -7453,8 +7474,15 @@ extension AppDelegate {
     try check(forwardedSpeedClick?.0 == 42 && forwardedSpeedClick?.1 == 2,
       "CRT speed button lost the native double-click count or timestamp")
     var presses = 0
+    let originalButton = panel.onButton
+    let originalScroll = panel.onMinimapScroll
+    defer { panel.onButton = originalButton; panel.onMinimapScroll = originalScroll }
+    let controls = panel.accessibleControls(owner: panel).compactMap { $0 as? GameAccessibleElement }
+    guard let rate = controls.first(where: { $0.accessibilityLabel() == L10n.text("Decrease release rate") }) else {
+      throw IntegrationFailure(message: "The CRT panel has no release rate control")
+    }
     panel.onButton = { if $0 == .rateDown { presses += 1 } }
-    tubeClick(CGPoint(x: 16, y: speedBounds.midY + 320))
+    tubeClick(CGPoint(x: rate.localFrame.midX, y: rate.localFrame.midY + 320))
     try await Task.sleep(nanoseconds: 450_000_000)
     try check(presses >= 3, "detached CRT panel did not repeat a held rate button")
     crtView.onMouseUp?()
@@ -7468,11 +7496,21 @@ extension AppDelegate {
     tubeClick(CGPoint(x: map.midX, y: map.midY + 320))
     try check(scrolled != nil, "CRT minimap click did not scroll")
     scrolled = nil
-    crtView.onMouseDragged?(CGPoint(x: panel.timeline.frame.midX, y: panel.timeline.frame.midY + 320))
-    try check(scrolled == nil, "CRT timeline drag moved the minimap")
     crtView.onMouseDragged?(CGPoint(x: map.midX + 1, y: map.midY + 320))
     try check(scrolled != nil, "CRT minimap drag did not scroll")
+    let timelinePoint = CGPoint(x: panel.timeline.frame.midX, y: panel.timeline.frame.midY + 320)
+    scrolled = nil
+    crtView.onMouseDragged?(timelinePoint)
+    try check(scrolled != nil, "The minimap lost its drag outside the map")
     crtView.onMouseUp?()
+    let originalTimeline = panel.timeline.perform
+    defer { panel.timeline.perform = originalTimeline }
+    panel.timeline.perform = { _ in }
+    scrolled = nil
+    tubeClick(timelinePoint)
+    crtView.onMouseDragged?(CGPoint(x: map.midX, y: map.midY + 320))
+    crtView.onMouseUp?()
+    try check(scrolled == nil, "CRT timeline drag moved the minimap")
     settings.display = .flat
     applyDisplayMode()
     print("PASS CRT dimensions, shader coordinates, held rate, release and minimap drag")
@@ -7493,23 +7531,36 @@ extension AppDelegate {
     updated.music = .amigaModules
     updated.musicVolume = 0
     apply(updated)
+    if dataSets.isEmpty { loadContent() }
+    playFirstLevel()
+    try check(session?.isComplete == false, "The vinyl retry needs a live level")
+    playfield.startCountdown.cancel()
     levelMusic = nil
-    if session == nil { levelChanged() }
     phase = .playing
+    isPaused = false
+    needsAttemptMusic = false
     startedMusicIdentity = nil
     playMusicForCurrentLevel()
     try check(music.isOutputRunning && music.currentURL != nil, "No module played before the vinyl retry")
     let tune = music.currentURL
-    retry()
-    try check(music.isVinylBraking, "R did not brake the music like a record")
+    brakeMusicForRetry()
+    try check(music.isVinylBraking, "The vinyl brake did not start")
+    releaseMusicAfterRetry()
     // Level loading can hold the main actor, so wait on the ramp, not a fixed time.
     // The brake takes 0.45 seconds and the release 0.3 seconds.
     let braked = try await waitUntil(1) { music.vinylRate < 0.7 }
     try check(braked, "The brake did not lower the pitch")
     let released = try await waitUntil(2) { !music.isVinylBraking && music.vinylRate == 1 && music.isOutputRunning }
     try check(released, "The next attempt did not release the record to full speed")
-    try check(music.currentURL == tune, "A retry changed the tune")
-    print("PASS R brakes the music like a record and the retry releases it")
+    try check(music.currentURL == tune, "The vinyl ramp changed the tune")
+    retry()
+    try check(needsAttemptMusic && !music.isOutputRunning, "The retry played music before Ready")
+    playfield.startCountdown.cancel()
+    isPaused = false
+    step()
+    try check(!needsAttemptMusic && music.isOutputRunning && music.currentURL == tune,
+        "The retry did not resume the selected tune after Ready")
+    print("PASS vinyl brake and release, silent retry and music after Ready")
   }
 
   fileprivate func testInterruptedFade() async throws {
@@ -7668,6 +7719,9 @@ extension AppDelegate {
     try check(session.assign(skillIndex: skill, to: ids[0]) == nil, "Target fixture could not assign the first climber")
     try check(session.assignmentState(skillIndex: skill, to: ids[0]) == .alreadyAssigned,
         "An existing permanent skill was not distinguished from an invalid assignment")
+    try check(view.lemming(at: point) == nil && !session.canAssign(skillIndex: skill, to: ids[1]),
+        "The pointer offered a second NeoLemmix assignment in one frame")
+    session.tick()
     try check(view.lemming(at: point)?.id == ids[1], "An ineligible overlapping lemming blocked an eligible neighbour")
     try check(view.lemming(at: CGPoint(x: 50, y: 43))?.id == ids[1], "Sprite-edge allowance was not applied")
     try check(view.lemming(at: CGPoint(x: 65, y: 43)) == nil, "Pointer reached a distant lemming")
@@ -10784,7 +10838,13 @@ extension AppDelegate {
       try check(abs(row[index].1.minX - row[index - 1].1.maxX - 16) < 1, "End-of-level row has a navigation hole")
     }
   }
-  try check(view.pageContentHeight - (footerY + 48) <= 51, "End-of-level panel reserves space below its actions")
+  let bottomInset = view.pageContentHeight - (footerY + 48)
+  if view.mode == .result {
+    try check(bottomInset == 52 && controls.contains { abs($0.1.maxY - (footerY + 48)) < 0.5 },
+      "The result footer lost its action row or status margin")
+  } else {
+    try check(bottomInset == 38, "The reward footer changed its bottom margin")
+  }
   if view.mode == .earnedRewards {
     let lastReason = elements.filter { entry in view.savedEarnedRewards.contains { $0.reason == entry.accessibilityLabel() } }.map { logical($0.localFrame).maxY }.max()!
     try check(footerY - lastReason <= 78, "Reward actions are detached from their content")
