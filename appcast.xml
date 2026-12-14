@@ -3,6 +3,28 @@
     <channel>
         <title>Ultimate Lemmings</title>
         <item>
+            <title>3.2</title>
+            <pubDate>Mon, 14 Dec 2026 12:24:50 +1000</pubDate>
+            <link>https://github.com/ErikVeland/Lemmings/releases</link>
+            <sparkle:version>124</sparkle:version>
+            <sparkle:shortVersionString>3.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <description><![CDATA[<html><head><meta charset="utf-8"><style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif}h3{font-size:14px;margin:14px 0 4px}h4{font-size:13px;margin:10px 0 2px}ul{padding-left:18px;margin:4px 0}</style></head><body><!-- Release commit: b279a06db78a588996bd37c9344d80239682cc32 -->
+<p><b>Fiat Lem!</b> Play 80 levels by Pieuw and Dodochacalo. The February Creator Spotlight features 12 of them.</p>
+<p><b>NeoLemmix physics.</b> Floaters and Gliders now follow the CE movement cycle. Water stops at the level boundary. Nuke countdowns and final explosions follow CE timing. Both engines matched all 80 Fiat Lem! replays.</p>
+<p><b>Hints and results.</b> The final hint shows when to change the release rate and where to assign the Digger. Golden Path results count every cleared level. The third star distinguishes a verified maximum from the best known rescue.</p>
+<p><b>Hot Seat.</b> The save list distinguishes active and retired games.</p></body></html>
+]]></description>
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2/UltimateLemmings-3.2-build124.zip" length="2077834514" type="application/octet-stream" sparkle:edSignature="3q0+Dml+4jaJiuL2zuJEnQXI+5FWWix/1tOmUoziovdIK/DK24FoChkEO2ClctyiyXCoMYvIlNNyDsbVIeyBAA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2/UltimateLemmings-build124-from123.delta" sparkle:deltaFrom="123" length="46624938" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="Y5nd1CxYYq/sDkzOYdNzGVqPotyPgAhWfmuv1k/rqAFsoPwjijL/P+mJvr3JnMtlnUs84uIwz/Wed7QUpPD0BQ=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2/UltimateLemmings-build124-from122.delta" sparkle:deltaFrom="122" length="46482450" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="i5DSdIxOqryjgf7rgY1xsydSExCsHuTtB7IRAhOo4w1CTV1eKI8hU5AQsS3LVSz5vjLkveQoFY4dOcGh7HiXDQ=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2/UltimateLemmings-build124-from121.delta" sparkle:deltaFrom="121" length="44105998" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="K+Nj65+rG84y4N6xLEU14uDQ6/lNhiYuQcSObJFZf88yE0UoWsv129Gp3NNroaQ5boLI5vajLNo36ZwTIclUDA=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2/UltimateLemmings-build124-from120.delta" sparkle:deltaFrom="120" length="44883850" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="PbFkSPPu8IYVEJCjfNh1mAo6muWwKqgYqC3+14TN5w/leJE3l3r7eTifl7I8Eefn7EHGfLNu36Oz0Iy9FKE5Ag=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2/UltimateLemmings-build124-from118.delta" sparkle:deltaFrom="118" length="45896850" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="BKj5857oDwqmb1cUp1SYNQVfLMrEJD+dAnNRq5XzAGTlhVqQpCAfAh+fFw5WWjGcn8nqZPe6XXaseFGE+RKnCQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>3.1.1</title>
             <pubDate>Fri, 11 Dec 2026 10:20:10 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
