@@ -430,6 +430,15 @@ extension AdaptiveDJPlayer {
       && player.openingHoldForTest == initialHold,
     "A symlink alias restarted its already playing tune or renewed the opening hold")
 
+  let beforeRetry = initialDeck?.sourceSeconds ?? 0
+  player.suspendOutput(immediately: true)
+  try require(player.startLevel(url: assigned, identity: "solo-retry") && !player.isPlaying,
+    "A pending retry played before Ready")
+  player.resumeOutput()
+  try require(player.activeDeckForTest === initialDeck && player.isPlaying
+    && (player.activeDeckForTest?.sourceSeconds ?? 0) >= beforeRetry,
+    "Ready restarted the same lesson track")
+
   // A quiet level must not move the music.
   let quiet = Telemetry(
     releasedCount: 10, totalCount: 10, savedCount: 0, requiredCount: 5,

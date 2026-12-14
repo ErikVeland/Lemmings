@@ -58,8 +58,8 @@ enum LixSoundtrack {
 
   @MainActor @discardableResult
   static func start(player: any LixSoundtrackPlaying, resources: URL?, position: Int,
-    identity: String, menu: Bool = false, preferRemixes: Bool = false) -> Bool {
-    player.stop()
+    identity: String, menu: Bool = false, preferRemixes: Bool = false, continuingJourney: Bool = false) -> Bool {
+    if !continuingJourney { player.stop() }
     guard let resources,
       let selected = selection(roots: [resources.appendingPathComponent("Music"),
         resources.appendingPathComponent("AlternativeAssets/Music")], position: position, menu: menu, preferRemixes: preferRemixes) else { return false }

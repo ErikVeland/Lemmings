@@ -145,6 +145,21 @@ extension SoundEffectPlayer {
         precondition((1024..<1984).allSatisfy { abs(recentSamples[$0] - 0.18) < 0.00001 })
         precondition(recentSamples[2047] == 0, "Effect endpoint did not fade out")
         silence()
+        let source = (0..<1088).map { Float($0 % 17) / 32 }
+        voices[0] = Voice(samples: source, isActive: true, gain: 0.5, distanceGain: 0.75)
+        level = 0.25
+        let start = recentSampleLimit - 317
+        fillVoice(0, buffers: buffers, frames: 1024, sampleTime: Double(start))
+        for frame in 0..<1024 {
+            let slot = (start + frame) % recentSampleLimit
+            let history = source[frame] * 0.5 * 0.75
+            precondition(recentSamplePositions[slot] == Int64(start + frame))
+            precondition(recentSamples[slot] == history && output.floatChannelData![0][frame] == history * 0.25)
+        }
+        precondition(voices[0].position == 1024 && voices[0].lastSample == recentSamples[(start + 1023) % recentSampleLimit])
+        fillVoice(0, buffers: buffers, frames: 64, sampleTime: Double(start + 1024))
+        precondition(output.floatChannelData![0][63] == 0 && voices[0].position == 1088)
+        silence()
         let begin = DispatchTime.now().uptimeNanoseconds
         for block in 0..<100 {
             for index in voices.indices { fillVoice(index, buffers: buffers, frames: 1024, sampleTime: Double((block + 2) * 1024)) }
@@ -329,7 +344,9 @@ extension SoundEffectPlayer {
         }
         let elapsed = ProcessInfo.processInfo.systemUptime - began
         controlLock.unlock()
-        precondition(energy > 1 && elapsed < 0.1, "Effect output waited for a control lock")
+        print("Mixed 8192 frames under control contention in \(elapsed * 1000) ms with energy \(energy)")
+        precondition(energy > 1, "The effect chorus was silent")
+        precondition(elapsed < 0.1, "The effect chorus exceeded the 100 ms render budget")
         bufferedSource?.drain()
         library[.explode] = tone
         setNukeActive(true)

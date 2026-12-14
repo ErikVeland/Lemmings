@@ -1,8 +1,22 @@
+import Foundation
 import NxlvKit
 import Testing
 @testable import LemmingsMobileCore
 
 struct MobileMusicContextTests {
+    @Test func onlyTheSameSoloJourneyCanKeepItsMusic() throws {
+        let run = UUID()
+        let first = MobileMusicContext(scorePosition: 0, isLearningJourney: true)
+        let next = MobileMusicContext(scorePosition: 1, isFan: true, isLearningJourney: true)
+        let owner = try #require(first.soloJourney(runID: run, profileID: "a", hotSeat: false))
+        #expect(owner == next.soloJourney(runID: run, profileID: "a", hotSeat: false))
+        #expect(owner != next.soloJourney(runID: UUID(), profileID: "a", hotSeat: false))
+        #expect(owner != next.soloJourney(runID: run, profileID: "b", hotSeat: false))
+        #expect(next.soloJourney(runID: run, profileID: "a", hotSeat: true) == nil)
+        #expect(first.soloJourney(runID: nil, profileID: "a", hotSeat: false) == nil)
+        #expect(MobileMusicContext().soloJourney(runID: run, profileID: "a", hotSeat: false) == nil)
+    }
+
     @Test func sequelTribesPlayTheirOwnOpeningScoreBeforeTheWiderRotation() {
         let l2Opening = MobileMusicAssignment.sequel(identifier: "lemmings2/fixture", index: 10)
         let l2Next = MobileMusicAssignment.sequel(identifier: "lemmings2/fixture", index: 11)

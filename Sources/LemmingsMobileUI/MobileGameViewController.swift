@@ -1505,13 +1505,22 @@ typealias MobileGameControllerBase = UIViewController
         }
     }
 
-    private func suspendAudio() {
+    var soloJourney: MobileMusicContext.SoloJourney? {
+        musicContext.soloJourney(runID: journeyContext.runID, profileID: settingsProfileID, hotSeat: turn != nil)
+    }
+
+    func keepsJourneyMusic(for action: MobileGameExitAction) -> Bool {
+        soloJourney != nil && (action == .retry || action == .next)
+    }
+
+    private func suspendAudio(keepingMusic: Bool = false) {
         cancelSeek()
         (session as? Lemmings2MobileSession)?.releasePointerInput()
         playfieldView.suspendVisualEffects()
         hud.cancelHeldControls()
         setRewindHeld(false)
         effects.suspend()
+        guard !keepingMusic else { return }
         MobileMusic.shared.suspend(attemptID: runID)
         audio.suspend()
     }
@@ -2028,12 +2037,13 @@ typealias MobileGameControllerBase = UIViewController
             if action == .library || action == .menu { leaveKeepingCheckpoint(action) }
             return
         }
-        if action == .retry { MobileMusic.shared.vinylStop() }
+        let keepMusic = keepsJourneyMusic(for: action)
+        if action == .retry && !keepMusic { MobileMusic.shared.vinylStop() }
         transitionInFlight = true
         celebrationTask?.cancel(); celebrationTask = nil
         displayUpdatesSuspended = true
         updateDisplayLinkState()
-        suspendAudio()
+        suspendAudio(keepingMusic: keepMusic)
         effects.stop()
         if action == .library || action == .menu { MobileMusic.shared.retireAttempt(runID) }
         Task { [self] in

@@ -454,60 +454,87 @@ public final class SoundEffectPlayer: @unchecked Sendable {
     if workerHistoryMix.count < frames { workerHistoryMix = [Float](repeating: 0, count: frames) }
     let rewindGain: Float = voice.rewindSequence == nil ? 1 : 1 / Float(max(1, rewindRenderCount))
     var reverseTail: Float?
-    for frame in 0..<frames {
-      var sample: Float = 0
-      var sourceSample: Float = 0
-      var historySample: Float = 0
-      if !muted && voice.isActive {
-        let position = Int(voice.position)
-        if position >= voice.samples.count && voice.rescueLayers.isEmpty { voice.isActive = false }
-        if position < voice.samples.count {
-          let next = min(position + 1, voice.samples.count - 1)
-          sourceSample = voice.samples[position] + (voice.samples[next] - voice.samples[position]) * Float(voice.position - Double(position))
-          // Short edge fades suppress clicks from sample truncation and voice stealing.
-          if voice.rewindSequence == nil {
-            sourceSample *= Float(min(1, max(0, (Double(voice.samples.count - 1) - voice.position) / (64 * voice.increment))))
+    // A full block at the source rate needs no interpolation or edge fade.
+    let offset = Int(voice.position)
+    let direct = frames > 0 && voice.increment == 1 && voice.position == Double(offset)
+      && voice.rewindSequence == nil && voice.rescueLayers.isEmpty && voice.transitionRemaining == 0
+      && offset >= 0 && voice.samples.count - offset >= frames + 64 && buffers.count == 1
+    let mono = direct ? buffers[0].mData?.assumingMemoryBound(to: Float.self) : nil
+    if let output = mono {
+      let volume = Float(gain), level = voice.gain, distance = voice.distanceGain
+      voice.samples.withUnsafeBufferPointer { samples in
+        workerHistoryMix.withUnsafeMutableBufferPointer { history in
+          for frame in 0..<frames {
+            let source = samples[offset + frame]
+            output[frame] = source * volume * level * distance
+            history[frame] = source * level * distance
           }
-          sample = sourceSample * Float(gain) * voice.gain * voice.distanceGain * rewindGain
-          historySample = sourceSample * voice.gain * voice.distanceGain
-          voice.position += voice.increment
         }
-        for index in voice.rescueLayers.indices {
-          let position = Int(voice.rescueLayers[index].position)
-          guard position < voice.rescueLayers[index].samples.count else { continue }
-          let next = min(position + 1, voice.rescueLayers[index].samples.count - 1)
-          let layerSample = voice.rescueLayers[index].samples[position]
-            + (voice.rescueLayers[index].samples[next] - voice.rescueLayers[index].samples[position])
-            * Float(voice.rescueLayers[index].position - Double(position))
-          sample += layerSample * Float(gain) * voice.rescueLayers[index].gain * voice.rescueLayers[index].distanceGain
-          historySample += layerSample * voice.rescueLayers[index].gain * voice.rescueLayers[index].distanceGain
-          voice.rescueLayers[index].position += voice.rescueLayers[index].increment
+      }
+      voice.position += Double(frames)
+      voice.lastSample = workerHistoryMix[frames - 1]
+    } else {
+      for frame in 0..<frames {
+        var sample: Float = 0
+        var sourceSample: Float = 0
+        var historySample: Float = 0
+        if !muted && voice.isActive {
+          let position = Int(voice.position)
+          if position >= voice.samples.count && voice.rescueLayers.isEmpty { voice.isActive = false }
+          if position < voice.samples.count {
+            let next = min(position + 1, voice.samples.count - 1)
+            sourceSample = voice.samples[position] + (voice.samples[next] - voice.samples[position]) * Float(voice.position - Double(position))
+            // Short edge fades suppress clicks from sample truncation and voice stealing.
+            if voice.rewindSequence == nil {
+              sourceSample *= Float(min(1, max(0, (Double(voice.samples.count - 1) - voice.position) / (64 * voice.increment))))
+            }
+            sample = sourceSample * Float(gain) * voice.gain * voice.distanceGain * rewindGain
+            historySample = sourceSample * voice.gain * voice.distanceGain
+            voice.position += voice.increment
+          }
+          for index in voice.rescueLayers.indices {
+            let position = Int(voice.rescueLayers[index].position)
+            guard position < voice.rescueLayers[index].samples.count else { continue }
+            let next = min(position + 1, voice.rescueLayers[index].samples.count - 1)
+            let layerSample = voice.rescueLayers[index].samples[position]
+              + (voice.rescueLayers[index].samples[next] - voice.rescueLayers[index].samples[position])
+              * Float(voice.rescueLayers[index].position - Double(position))
+            sample += layerSample * Float(gain) * voice.rescueLayers[index].gain * voice.rescueLayers[index].distanceGain
+            historySample += layerSample * voice.rescueLayers[index].gain * voice.rescueLayers[index].distanceGain
+            voice.rescueLayers[index].position += voice.rescueLayers[index].increment
+          }
+
         }
+        if voice.transitionRemaining > 0 {
+          let weight = Float(voice.transitionRemaining) / 64
+          historySample = historySample * (1 - weight) + voice.transitionFrom * weight
+          sample = historySample * Float(gain)
+          voice.transitionRemaining -= 1
+        }
+        voice.lastSample = historySample
+        for buffer in buffers { buffer.mData?.assumingMemoryBound(to: Float.self)[frame] = sample }
+        if voice.rewindSequence != nil { reverseTail = sourceSample }
 
+        // Rewind output must never feed the history it will reverse next.
+        guard rewindRenderCount == 0, voice.rewindSequence == nil else { continue }
+        workerHistoryMix[frame] = historySample
       }
-      if voice.transitionRemaining > 0 {
-        let weight = Float(voice.transitionRemaining) / 64
-        historySample = historySample * (1 - weight) + voice.transitionFrom * weight
-        sample = historySample * Float(gain)
-        voice.transitionRemaining -= 1
-      }
-      voice.lastSample = historySample
-      for buffer in buffers { buffer.mData?.assumingMemoryBound(to: Float.self)[frame] = sample }
-      if voice.rewindSequence != nil { reverseTail = sourceSample }
-
-      // Rewind output must never feed the history it will reverse next.
-      guard rewindRenderCount == 0, voice.rewindSequence == nil else { continue }
-      workerHistoryMix[frame] = historySample
     }
     historyLock.lock()
     if let reverseTail { lastRewindSample = reverseTail }
     if voice.rewindSequence != nil {
       rewindHistoryHead = voice.rewindHead - VinylBackspin.distance(frames: voice.position, sampleRate: sampleRate)
     } else if rewindRenderCount == 0 {
-      for frame in 0..<frames {
-        let position = start + Int64(frame)
-        let slot = Int((position % Int64(recentSampleLimit) + Int64(recentSampleLimit)) % Int64(recentSampleLimit))
-        recentSamples[slot] += workerHistoryMix[frame]
+      var slot = Int(start % Int64(recentSampleLimit))
+      if slot < 0 { slot += recentSampleLimit }
+      recentSamples.withUnsafeMutableBufferPointer { recent in
+        workerHistoryMix.withUnsafeBufferPointer { history in
+          for frame in 0..<frames {
+            recent[slot] += history[frame]
+            slot += 1
+            if slot == recent.count { slot = 0 }
+          }
+        }
       }
     }
     historyLock.unlock()

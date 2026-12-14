@@ -5707,8 +5707,10 @@ extension AppDelegate {
       && music.sourceSeconds >= beforeLegacyWin,
       "The first journey win suppressed celebration or restarted its legacy tune")
     finishDJToLegacyMusicHandoff()
+    resultMusic.begin(attempt: arcadeRunID)
     let beforeRetry = music.sourceSeconds
     retry()
+    try check(resultMusic.owner == nil, "Retry kept the previous result filter")
     try check(sequencePlayingIdentity == first && music.isOutputRunning
       && sameFile(music.currentURL, openingTrack)
       && music.sourceSeconds >= beforeRetry && !music.isVinylBraking,
@@ -5791,10 +5793,15 @@ extension AppDelegate {
     let freshHotSeat = arcade.hotSeatID, runBeforePrompt = store.activeRun
     presentLearningJourney()
     try await waitForLaunch()
-    try check(GameScreen.shared.controllerPage(in: window) == nil
+    guard let map = GameScreen.shared.controllerPage(in: window) as? GameMenuPage else {
+      throw IntegrationFailure(message: "The new Hot Seat did not open the Journey Map")
+    }
+    try check(buttons(map).contains { $0.title == LearningJourney.startTitle }
+      && !buttons(map).contains { $0.title == "Resume" || $0.title == "Continue" }
       && store.resumableLearningJourney(hotSeatID: freshHotSeat) == nil
       && arcade.hotSeatID == freshHotSeat && store.activeRun == runBeforePrompt,
       "A new Hot Seat map offered or activated an unrelated Solo journey")
+    map.controllerBackButton.performClick(nil)
     guard let savedJourney = store.resumableLearningJourney(hotSeatID: nil) else {
       throw IntegrationFailure(message: "Explicit saved-run browsing lost the Solo journey")
     }
@@ -5813,12 +5820,8 @@ extension AppDelegate {
     try check(arcade.records == profileRecords && store.learningProgress.completed.contains(first),
       "A new Hot Seat erased profile scores, achievements or saved learning history")
     GameScreen.shared.dismissAll()
+    arcade.endHotSeat()
     startLearningEntries(journey.lessons.map(\.entry), in: store)
-    guard let soloChooser = GameScreen.shared.controllerPage(in: window) as? GameMenuPage,
-          let newSolo = buttons(soloChooser).first(where: { $0.title == "New solo" }) else {
-      throw IntegrationFailure(message: "The new owner did not offer an explicit Solo session")
-    }
-    newSolo.performClick(nil)
     try await waitForLaunch()
     try check(store.activeRun?.currentEntry.identity == first
       && sequencePlayingIdentity == first && !arcade.hotSeatIsActive
@@ -5832,18 +5835,13 @@ extension AppDelegate {
     arcade.prepareHotSeat()
     try check(arcade.startNewHotSeat(), "The explicit Hot Seat owner could not start")
     startLearningEntries(journey.lessons.map(\.entry), in: store)
-    guard let chooser = GameScreen.shared.controllerPage(in: window) as? GameMenuPage,
-          let newHotSeat = buttons(chooser).first(where: { $0.title == "New Hot Seat" }) else {
-      throw IntegrationFailure(message: "The new owner did not offer an explicit Hot Seat session")
-    }
-    newHotSeat.performClick(nil)
     try await waitForLaunch()
     let ready = GameScreen.shared.controllerPage(in: window)
     try check(arcade.hotSeatIsActive && store.activeRunHotSeatID == arcade.hotSeatID
       && sequencePlayingIdentity == first
       && artworkLevel?.title == entries[0].levelNameSnapshot
       && store.activeRun?.entries.count == journey.lessons.count
-      && isPaused
+      && isPaused && needsAttemptMusic && !music.isOutputRunning && !soundtrack.isPlaying && !dj.isPlaying
       && store.savedRuns.contains(where: { $0.run.id == soloID })
       && ready.map { buttons($0).contains(where: { $0.title.hasPrefix("Ready,") }) } == true,
       "New Hot Seat did not start the learning journey or show Ready")
