@@ -58,6 +58,16 @@ def select(catalogue, predicate):
     return dict(catalogue, tracks=tracks)
 
 
+def published_catalogue(catalogue, timing):
+    approved = json.loads((ROOT / 'Tools/MusicCatalogue/published.json').read_bytes())
+    selected = select(catalogue, lambda t, v: v['path'] in approved)
+    hashes = {row['variantID']: row['sourceSHA256'] for row in timing['variants']}
+    files = [v for track in selected['tracks'] for v in track['variants']]
+    if not approved or len(files) != len(approved) or {v['path']: hashes.get(v['id']) for v in files} != approved:
+        raise ValueError('Check the published music paths and source hashes.')
+    return selected
+
+
 def metadata(catalogue, timing):
     identities = {v['id'] for t in catalogue['tracks'] for v in t['variants']}
     result = {'Music/catalogue.json': encoded(catalogue), 'Music/timing.json': encoded(dict(timing,
@@ -269,6 +279,8 @@ def main():
     catalogue = json.loads((ROOT / 'Resources/Music/catalogue.json').read_text())
     timing = json.loads((ROOT / 'Resources/Music/timing.json').read_text())
     if args.command == 'playback': return playback(args.output)
+    if os.environ.get('LEMMINGS_PUBLIC_MUSIC') == '1':
+        catalogue = published_catalogue(catalogue, timing)
     if args.command == 'packs': build_packs(args.source, catalogue, timing, args.output, args.base_url)
     else: bundle(args.source, catalogue, timing, args.output, args.scope, args.game, args.libraries,
                  preserve_recording_profiles=args.preserve_recording_profiles)
