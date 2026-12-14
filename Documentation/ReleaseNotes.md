@@ -1,8 +1,8 @@
 # Release notes
 
-## Upcoming 3.2
+## [3.2 build 124](ReleaseNotes-3.2-build124.md)
 
-- For 'Check your hints' you can now ...check your hints
+- You can check hints before you start a level.
 - The final hint shows when to change the release rate and where to assign the Digger.
 - Golden Path results count all cleared levels, including clears beyond a gap.
 - Hot Seat distinguishes active and retired saves.
