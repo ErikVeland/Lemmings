@@ -9119,6 +9119,7 @@ Task { @MainActor in
     try subject.testHandoverMusicRouting()
     let musicL2 = try Lemmings2PlayWindow(root: BundledGameResources.lemmings2(),
       selection: .init(tribe: 0, level: 0), recordsCampaignProgress: false)
+    try musicL2.testCollectionVisitAndRetry()
     try musicL2.testInitialMusicRouting(); musicL2.stop(); musicL2.close()
     let musicL3 = try Lemmings3PlayWindow(root: BundledGameResources.lemmings3(),
       selection: .init(tribe: .classic, level: 0), recordsCampaignProgress: false)
@@ -10656,6 +10657,7 @@ extension AppDelegate {
     music.stop(); soundtrack.stop(); dj.stop()
     print("PASS music source changes retain user/interruption pause and resume the selected source")
     let l2 = try Lemmings2PlayWindow(root: BundledGameResources.lemmings2(), selection: .init(tribe: 0, level: 0), recordsCampaignProgress: false)
+    try l2.testCollectionVisitAndRetry()
     try l2.testInitialMusicRouting(); l2.stop(); l2.close()
     let l3 = try Lemmings3PlayWindow(root: BundledGameResources.lemmings3(), selection: .init(tribe: .classic, level: 0), recordsCampaignProgress: false)
     try l3.testInitialMusicRouting(); l3.stop(); l3.close()
