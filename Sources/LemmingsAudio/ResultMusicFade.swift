@@ -70,12 +70,17 @@ import Foundation
     }
 
     /// Stops the muffled track, then restores the bus for whoever plays next.
-    public func retire() {
+    public func retire() { finish(stopPlayback: true) }
+
+    /// Release the result treatment before the next solo lesson takes over the same decks.
+    public func continuePlayback() { finish(stopPlayback: false) }
+
+    private func finish(stopPlayback: Bool) {
         guard owner != nil else { return }
         task?.cancel()
         task = nil
         owner = nil
-        stop()
+        if stopPlayback { stop() }
         filter(0)
         gain(1)
     }
