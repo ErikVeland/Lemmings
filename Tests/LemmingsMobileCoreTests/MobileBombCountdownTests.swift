@@ -72,6 +72,7 @@ struct MobileBombCountdownTests {
                     let countdown = try #require(game.bombCountdowns.first)
                     #expect(countdown.id == lemming.id)
                     #expect(countdown.seconds == digit)
+                    #expect(countdown.nukeActive == nuke)
                     #expect(abs(countdown.anchor.x - (sprite.rect.x + sprite.rect.width / 2)) < 0.001)
                     #expect(countdown.anchor.y == sprite.rect.y)
                     // Digits are supplied separately and do not enlarge the scene pixels.

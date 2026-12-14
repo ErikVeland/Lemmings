@@ -455,8 +455,8 @@ public enum NxlvStyleMetadataDecoder {
         let triggerHeight: Int?
         switch effect {
         case .entrance, .receiver:
-            triggerWidth = decodedTriggerWidth ?? 1
-            triggerHeight = decodedTriggerHeight ?? 1
+            triggerWidth = 1
+            triggerHeight = 1
         case .none, .background, .paint:
             triggerWidth = 0
             triggerHeight = 0

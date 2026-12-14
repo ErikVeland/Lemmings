@@ -115,8 +115,13 @@ typealias MobileGameControllerBase = UIViewController
         }
     }
 
+    private var resultAchievementDetails: [(title: String, detail: String)] {
+        let goals = onResultAchievements?().filter { $0.star != nil } ?? []
+        return resultAchievements + goals.map { ($0.title, $0.detail) }
+    }
+
     private func showResultAchievement() {
-        let awards = resultAchievements
+        let awards = resultAchievementDetails
         guard !awards.isEmpty else { return }
         achievementIndex %= awards.count
         let award = awards[achievementIndex]
@@ -161,7 +166,7 @@ typealias MobileGameControllerBase = UIViewController
     private func updateResultAchievements() {
         achievementTask?.cancel(); achievementTask = nil
         guard !showsSplitResult else { return }
-        let awards = resultAchievements
+        let awards = resultAchievementDetails
         guard !awards.isEmpty else { return }
         achievementIndex = 0
         overlayCanvas.actionHelp = ["resultAward": L10n.text("View awards from this attempt.")]
@@ -3072,7 +3077,8 @@ typealias MobileGameControllerBase = UIViewController
             usedBonusSkill: session.bonusSkillID != nil)
     }
 
-    func showOverlay(title: String, actions: [(String, () -> Void)], results: Bool = false, pauseOverview: Bool = false) {
+    func showOverlay(title: String, actions: [(String, () -> Void)], results: Bool = false, pauseOverview: Bool = false,
+                     customPage: GameFrontEnd.Page? = nil, previewImage: CGImage? = nil) {
         hintRequestID = UUID()
         replayExportRequestID = UUID()
         inspectionHover.isHidden = true
@@ -3118,13 +3124,13 @@ typealias MobileGameControllerBase = UIViewController
         let heading = completed ? (snapshot.didWin ? L10n.text("Level complete") : L10n.text("Try again")) : (ready ? (turn?.ownerName ?? title) : title)
         let subtitle = summary.caption
         let wasHidden = overlay.isHidden
-        overlayCanvas.page = .init(title: heading, subtitle: subtitle,
+        overlayCanvas.page = customPage ?? .init(title: heading, subtitle: subtitle,
                                    details: (ready && turn == nil ? [] : [summary.title]) + details,
                                    footer: actions.enumerated().map { .init(String($0.offset), $0.element.0, enabled: $0.element.0 != levelSkipTitle || canSpendLevelSkip,
                                        primary: $0.offset == 0,
                                        backNavigation: completed && isJourneyBreak && $0.offset == 1 ? true : nil) },
                                    preview: ready || completed, footerColumns: completed && isJourneyBreak ? 3 : nil)
-        if !(ready && turn == nil) && !completed { overlayCanvas.page.detailTitles = [0] }
+        if customPage == nil, !(ready && turn == nil), !completed { overlayCanvas.page.detailTitles = [0] }
         overlayCanvas.page.result = completed
         if completed {
             overlayCanvas.page.resultProgress = onResultProgress?()
@@ -3152,7 +3158,10 @@ typealias MobileGameControllerBase = UIViewController
         overlay.panGestureRecognizer.isEnabled = isPause && actions.count == 1
         #endif
         overlay.setContentOffset(.zero, animated: false)
-        if let frame = latestFrame {
+        if let previewImage {
+            overlayCanvas.preview = previewImage
+            overlayCanvas.previewSource = nil
+        } else if let frame = latestFrame {
             overlayCanvas.preview = MobileBitmapRenderer.image(frame)
             overlayCanvas.previewSource = menuPreviewSource(frame: frame)
         }
@@ -3240,13 +3249,13 @@ typealias MobileGameControllerBase = UIViewController
     }
 
     func showCustomOverlay(title: String, details: [String], reading: Bool = false, list: Bool = false,
-                           headings: Set<Int> = [], actions: [(String, () -> Void)]) {
-        showOverlay(title: title, actions: actions)
+                           headings: Set<Int> = [], previewImage: CGImage? = nil, actions: [(String, () -> Void)]) {
         var page = GameFrontEnd.Page(title: title, details: details,
-            footer: actions.enumerated().map { .init(String($0.offset), $0.element.0, primary: $0.offset == 0) })
+            footer: actions.enumerated().map { .init(String($0.offset), $0.element.0, primary: $0.offset == 0) },
+            preview: previewImage != nil)
+        page.previewFitsImage = previewImage != nil
         page.reading = reading; page.listDetails = list; page.detailHeadings = headings
-        overlayCanvas.page = page
-        layoutOverlay()
+        showOverlay(title: title, actions: actions, customPage: page, previewImage: previewImage)
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {

@@ -81,6 +81,21 @@ def resource_signatures(app, required=False):
     return generated, records
 
 
+def verify_trusted_base_inventory(resources, rows):
+    """Check the inventory used by the runtime importer, not just its own checksum."""
+    name = "ultimate-lemmix-data-inventory.json"
+    manifest = json.loads((resources / name).read_text())
+    require(manifest["schemaVersion"] == 1 and manifest["kind"] == "ultimate-lemmix-trusted-base-data",
+            "Wrong trusted base inventory format.")
+    expected = {row["path"]: row for row in rows if row["path"] != name}
+    actual = {row["path"]: row for row in manifest["files"]}
+    require(len(expected) == len(rows) - 1 and len(actual) == len(manifest["files"]),
+            "Missing inventory in package or duplicate resource paths.")
+    require(actual.keys() == expected.keys(), "Trusted base inventory does not cover packaged data.")
+    for path in sorted(expected):
+        require(actual[path] == expected[path], f"Trusted base inventory differs: {path}")
+
+
 def verify_resources(app, resources, platform, signatures_required=False):
     manifest = json.loads((resources / "ultimate-lemmix-mobile-resources.json").read_text())
     require(manifest["kind"] == "ultimate-lemmix-full-game-mobile-resources", "Wrong resource manifest kind.")
@@ -92,6 +107,7 @@ def verify_resources(app, resources, platform, signatures_required=False):
         require(source.is_file() and not source.is_symlink(), f"Missing source resource: {relative}")
         require(source.stat().st_size == row["bytes"] and digest(source) == row["sha256"],
                 f"Source resource changed: {relative}")
+    verify_trusted_base_inventory(resources, rows)
     sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
     from neo_starter import verify_starter
     from prepare_project_pixel import FONT_PREFIX, verify_packaged_font

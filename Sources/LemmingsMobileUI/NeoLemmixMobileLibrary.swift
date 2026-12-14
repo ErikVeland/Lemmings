@@ -59,15 +59,18 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         return levels.indices.contains(progress.currentIndex) ? progress.currentIndex : 0
     }
 
-    init(directory: URL, storage: MobileStorage, bundledStarter: NeoLemmixLibrary.Source? = nil, isolatesProgress: Bool = false) throws {
+    init(directory: URL, storage: MobileStorage, bundled: NeoLemmixLibrary.Source? = nil, isolatesProgress: Bool = false) throws {
         self.directory = directory
         self.storage = storage
         self.isolatesProgress = isolatesProgress
         progress = isolatesProgress ? Progress() : storage.load(Progress.self, name: "neolemmix-library") ?? Progress()
         let source = NeoLemmixLibrary.Source(
             levelsRoot: MobileNeoLemmixDataLayout.levelsRoot(in: directory),
-            stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: directory))
-        let resolvedPacks = NeoLemmixLibrary.discover([bundledStarter, source].compactMap { $0 })
+            stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: directory),
+            hasPartialStyles: NeoLemmixStarter.root(in: directory.deletingLastPathComponent())?.standardizedFileURL
+                == directory.standardizedFileURL)
+        let sources = [bundled, bundled?.levelsRoot == source.levelsRoot ? nil : source].compactMap { $0 }
+        let resolvedPacks = NeoLemmixLibrary.discover(sources)
         var entries: [Entry] = []
         var packs: [[MobileLevelSummary]] = []
         for resolvedPack in resolvedPacks {

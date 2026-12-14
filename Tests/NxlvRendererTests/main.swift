@@ -582,7 +582,123 @@ func testTriggerOutsideGraphic(_ styles: URL) throws {
              "A trigger row outside the graphic was clipped.")
   let flipped = try unwrap(output.gadgets.dropFirst().first, "The flipped trigger gadget was omitted.")
   try expect(flipped.triggerX == 0 && flipped.triggerY == 5,
-             "A visual flip incorrectly mirrored the trigger rectangle.")
+             "A horizontal flip moved a full-width trigger.")
+}
+
+func testCEFireTriggerTransforms(_ styles: URL) throws {
+  // Honey, I Shrunk the Lems uses a trigger that extends one pixel past the sprite.
+  let objects = styles.appendingPathComponent("test/objects")
+  try writePNG(width: 80, height: 20, pixels: Array(repeating: .red, count: 1600),
+               to: objects.appendingPathComponent("fire.png"))
+  try write("""
+    EFFECT FIRE
+    RESIZE_HORIZONTAL
+    TRIGGER_X -1
+    TRIGGER_Y 14
+    TRIGGER_WIDTH 65
+    TRIGGER_HEIGHT 5
+    $PRIMARY_ANIMATION
+      FRAMES 1
+    $END
+    """, to: objects.appendingPathComponent("fire.nxmo"))
+  let fixture = try level("""
+    TITLE CE fire
+    WIDTH 1024
+    HEIGHT 160
+    LEMMINGS 2
+    SAVE_REQUIREMENT 1
+    $LEMMING
+      X 946
+      Y 124
+    $END
+    $LEMMING
+      X 949
+      Y 124
+    $END
+    $GADGET
+      STYLE test
+      PIECE fire
+      X 933
+      Y 124
+      FLIP_HORIZONTAL
+      NO_OVERWRITE
+    $END
+    $GADGET
+      STYLE test
+      PIECE fire
+      X 0
+      Y 0
+      HEIGHT 90
+      ROTATE
+      FLIP_HORIZONTAL
+      FLIP_VERTICAL
+    $END
+    """)
+  let output = try unwrap(render(fixture, styles: styles).renderedLevel, "The fire fixture did not render.")
+  var simulation = try NeoLemmixSimulation(level: fixture, renderedLevel: output)
+  let zones = simulation.configuration.zones
+  try expect(zones.count == 2, "The fixture needs two fire zones.")
+  try expect(zones[0].bounds == NeoLemmixRect(x: 949, y: 138, width: 65, height: 5),
+             "The flipped fire trigger must keep the pixel outside the graphic.")
+  try expect(zones[1].bounds == NeoLemmixRect(x: 10, y: 21, width: 5, height: 75),
+             "Apply CE rotation, foot offsets and flips before resizing the trigger.")
+  simulation.run(ticks: 7)
+  try expect(simulation.lemmings.map { $0.action } == [.falling, .vaporizing],
+             "The fall at x=946 must clear the fire. The fall at x=949 must hit it.")
+}
+
+func testCEEntranceAndSplitterFlips(_ styles: URL) throws {
+  let objects = styles.appendingPathComponent("test/objects")
+  try writePNG(width: 4, height: 2, pixels: Array(repeating: .green, count: 8),
+               to: objects.appendingPathComponent("window.png"))
+  try write("""
+    EFFECT ENTRANCE
+    TRIGGER_X 1
+    TRIGGER_Y 0
+    $PRIMARY_ANIMATION
+      FRAMES 1
+    $END
+    """, to: objects.appendingPathComponent("window.nxmo"))
+  try writePNG(width: 4, height: 2, pixels: Array(repeating: .green, count: 8),
+               to: objects.appendingPathComponent("splitter.png"))
+  try write("""
+    EFFECT SPLITTER
+    TRIGGER_X 1
+    TRIGGER_Y 0
+    TRIGGER_WIDTH 1
+    TRIGGER_HEIGHT 1
+    $PRIMARY_ANIMATION
+      FRAMES 1
+    $END
+    """, to: objects.appendingPathComponent("splitter.nxmo"))
+  let fixture = try level("""
+    TITLE CE entrance
+    WIDTH 32
+    HEIGHT 32
+    LEMMINGS 1
+    $GADGET
+      STYLE test
+      PIECE window
+      X 10
+      Y 4
+      FLIP_HORIZONTAL
+    $END
+    $GADGET
+      STYLE test
+      PIECE splitter
+      X 20
+      Y 4
+      FLIP_HORIZONTAL
+    $END
+    """)
+  let output = try unwrap(render(fixture, styles: styles).renderedLevel, "The entrance did not render.")
+  let config = try NeoLemmixConfiguration(level: fixture, renderedLevel: output)
+  let entrance = try unwrap(config.entrances.first, "The level needs an entrance.")
+  try expect(entrance.position == NeoLemmixPoint(x: 11, y: 4) && entrance.direction == .left,
+             "A flipped entrance must face left and keep its spawn point.")
+  let splitter = try unwrap(config.zones.first, "The level needs a splitter.")
+  try expect(splitter.bounds.x == 21 && splitter.direction == .left,
+             "A flipped splitter must face left and keep its trigger point.")
 }
 
 func testPaintClipsToTerrain(_ styles: URL) throws {
@@ -1849,6 +1965,8 @@ struct NxlvRendererTests {
     try testLiveTerrainDecals(styles)
     try testTerrainDecalFlags(styles)
     try testTriggerOutsideGraphic(styles)
+    try testCEFireTriggerTransforms(styles)
+    try testCEEntranceAndSplitterFlips(styles)
     try testPNGAndPathLimits(fixture)
     try testLiveTerrainSceneFrame(styles)
     try testLiveButtonAndLockedExitStates(styles)

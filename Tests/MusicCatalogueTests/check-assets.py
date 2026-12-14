@@ -12,7 +12,7 @@ actual={p.relative_to(MUSIC).as_posix() for p in MUSIC.rglob('*') if p.is_file()
 source_only={v['sourcePath'] for v in variants}-known
 actual-=source_only
 assert known==actual, (known-actual,actual-known)
-links=list((MUSIC/'By Track').rglob('*'))
+links=[p for p in (MUSIC/'By Track').rglob('*') if p.name != '.DS_Store']
 assert all(p.exists() for p in links), 'Broken browsing link'
 assert {p.resolve() for p in links if p.is_symlink()} >= {MUSIC/p for p in known}
 assert all(p.is_symlink() for p in links if p.is_file()), 'Browsing view duplicates audio'

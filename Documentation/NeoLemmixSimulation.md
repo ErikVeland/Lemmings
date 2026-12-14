@@ -20,10 +20,28 @@ text or binary assets.
   simulator rejects explicitly.
 - `NxrpReplayPlayback` checks the recorded level and live assignment state,
   applies source commands in CE frame order and checks the rescue frame.
+  In [CE playback mode](https://github.com/Willicious/NeoLemmixCommunityEdition/blob/38d0449f87501798e78ac668a9494848f4aa9649/LemGame.pas#L5963-L5995),
+  the identifier selects the lemming. The index applies only if the identifier
+  is absent. A missing target leaves the skill available and records a rejection.
+  Missing repair coordinates or spawn counts do not stop playback. Strict
+  verification still requires these fields and rejects mismatches.
 - `NeoLemmixSnapshot` contains the complete observable state and the events from the last tick.
 - `NeoLemmixSimulation` is `Codable`, `Equatable`, and `Sendable`. An encoded state continues deterministically after decoding.
 
 The engine uses lemming foot coordinates. A terrain pixel at the same `(x, y)` position supports a lemming.
+
+### Gadget triggers
+
+The renderer transforms the full trigger rectangle, including pixels outside
+the graphic. It applies rotation, horizontal flip, vertical flip and resize
+in that order. CE adds a foot offset of (4, 5) on rotation and 10 pixels
+on vertical flip. One-way arrows omit these offsets. A horizontal flip
+changes the direction of an entrance or splitter without moving its trigger.
+Entrances and receivers use a single trigger point.
+
+The [CE gadget metadata](https://github.com/Willicious/NeoLemmixCommunityEdition/blob/38d0449f87501798e78ac668a9494848f4aa9649/LemGadgetsMeta.pas#L509-L560)
+defines the transform. The [CE renderer](https://github.com/Willicious/NeoLemmixCommunityEdition/blob/38d0449f87501798e78ac668a9494848f4aa9649/LemRendering.pas#L1574-L1587)
+selects the direction exceptions. See the [Fiat Lem! replay results](LevelCollections.md#creator-spotlight).
 
 ## Implemented rules
 
@@ -125,12 +143,20 @@ on frame 0 after the opening cycle.
 
 ## Compatibility boundary
 
-The current NeoLemmix 12.14 and CE 1.2.0 contract is closed by the strict
-794-level source corpus, the 160-route Redux replay corpus, an independent CE
-terminal-state manifest, and live CE pixel captures for all 21 current skills.
-The final-state comparison matches every scalar, lemming, gadget and terrain
-field in all 160 records. The selected visual matrix matches all 68 frames with
-zero mutually visible RGB differences across seven style families.
+NeoLemmix remains in Beta. The September comparison matched all fields in
+160 Redux terminal states. Of those routes, 158 had the exact level version.
+The visual checks covered 68 selected frames. These results apply to those
+runs only. See the [reference comparison](NeoLemmixFinalStateOracle.md#verified-corpus).
+
+The 3.2 tests check one successful assignment per frame across direct and
+queued inputs. They also check rejection without inventory loss, mirrored
+brick and Miner strokes, forced turns, Walker cancellation, wall transitions,
+Glider shaft movement and the last exit frame. A rejected strict replay frame
+leaves the command queue unchanged. Older saved states can omit the new flags.
+
+The [Fiat Lem! results](LevelCollections.md#creator-spotlight) record native
+replay outcomes. A replay win does not establish CE behaviour for every
+solution. A new comparison with live CE remains open.
 
 Legacy `.nxrp` formats remain outside the current section-based replay contract.
 The legacy LVL Superlemming marker remains a separate Classic-family format

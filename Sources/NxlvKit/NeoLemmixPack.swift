@@ -202,7 +202,7 @@ public enum NeoLemmixPackLibrary {
                 guard url.pathExtension.caseInsensitiveCompare("nxlv") == .orderedSame,
                       fileExists(url) else { throw NeoLemmixPackError.unreadable(line.value) }
                 levels.append((url, groups))
-            case let .section(section) where section.keyword == "group":
+            case let .section(section) where section.keyword == "group" || section.keyword == "rank":
                 guard let folder = section.trimmedLine("folder"), !folder.isEmpty else {
                     throw NeoLemmixPackError.unreadable(relativeManifest)
                 }

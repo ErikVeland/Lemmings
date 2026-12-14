@@ -405,17 +405,15 @@ private func testOverlappingBlockerForcePrecedence() throws {
     for (positions, expected): ([Int], NeoLemmixDirection) in [
         ([22, 30], .left), ([30, 22], .right),
     ] {
-        let preplaced = (positions + [26]).map {
-            NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: $0, y: 48))
+        let preplaced = (positions + [26]).enumerated().map { index, x in
+            NeoLemmixPreplacedLemming(position: .init(x: x, y: 48), traits: index == 0 ? [.blocker] : [])
         }
         var simulation = try NeoLemmixSimulation(
             terrain: terrain(),
             configuration: configuration(total: 3, preplaced: preplaced)
         )
-        for id in 0..<2 {
-            try require(simulation.assign(skill: .blocker, to: id).wasAssigned,
-                        "Overlapping force-lobe Blocker assignment failed.")
-        }
+        try require(simulation.assign(skill: .blocker, to: 1).wasAssigned,
+                    "Overlapping force-lobe Blocker assignment failed.")
         simulation.tick()
         try require(try lemming(simulation, id: 2).direction == expected,
                     "The last matching Blocker force did not take precedence.")
@@ -463,15 +461,14 @@ private func testBlockerAndConstructiveSkills() throws {
     )
 
     let builderPair = [
-        NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: 30, y: 48), direction: .right),
+        NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: 30, y: 48), direction: .right, traits: [.blocker]),
         NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: 28, y: 48), direction: .right),
     ]
     var blockerBuilder = try NeoLemmixSimulation(
         terrain: terrain(),
         configuration: configuration(total: 2, preplaced: builderPair)
     )
-    try require(blockerBuilder.assign(skill: .blocker, to: 0).wasAssigned,
-                "The Builder-exception Blocker assignment failed.")
+    try require(blockerBuilder.lemmings[0].action == .blocking, "Preplaced Blocker setup failed.")
     try require(blockerBuilder.assign(skill: .builder, to: 1).wasAssigned,
                 "The Builder-exception Builder assignment failed.")
     blockerBuilder.tick()
@@ -479,28 +476,26 @@ private func testBlockerAndConstructiveSkills() throws {
                 "A newly building lemming was turned by the middle of its Blocker field.")
 
     let lobeOverlapPair = [
-        NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: 30, y: 48), direction: .right),
+        NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: 30, y: 48), direction: .right, traits: [.blocker]),
         NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: 22, y: 48), direction: .right),
     ]
     var lobeOverlap = try NeoLemmixSimulation(
         terrain: terrain(),
         configuration: configuration(total: 2, preplaced: lobeOverlapPair)
     )
-    try require(lobeOverlap.assign(skill: .blocker, to: 0).wasAssigned,
-                "The first lobe-overlap Blocker assignment failed.")
+    try require(lobeOverlap.lemmings[0].action == .blocking, "Preplaced Blocker setup failed.")
     try require(lobeOverlap.assign(skill: .blocker, to: 1).wasAssigned,
                 "A force lobe incorrectly counted as the central Blocker overlap band.")
 
     let ohNoPair = [
-        NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: 30, y: 48), direction: .right),
+        NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: 30, y: 48), direction: .right, traits: [.blocker]),
         NeoLemmixPreplacedLemming(position: NeoLemmixPoint(x: 24, y: 48), direction: .right),
     ]
     var ohNoBlocker = try NeoLemmixSimulation(
         terrain: terrain(),
         configuration: configuration(total: 2, preplaced: ohNoPair)
     )
-    try require(ohNoBlocker.assign(skill: .blocker, to: 0).wasAssigned,
-                "The Oh-No Blocker assignment failed.")
+    try require(ohNoBlocker.lemmings[0].action == .blocking, "Preplaced Blocker setup failed.")
     try require(ohNoBlocker.assign(skill: .bomber, to: 0).wasAssigned,
                 "The Blocker Bomber assignment failed.")
     ohNoBlocker.tick()
@@ -1563,6 +1558,19 @@ private func testTeleporter() throws {
     try require(arrived.position == .init(x: 69, y: 48),
                 "A receiver did not resume walking from its trigger origin.")
 
+    let otherTeleporter = NeoLemmixZone(
+        id: 8, effect: .teleporter,
+        bounds: .init(x: 30, y: 39, width: 2, height: 4), pairing: teleporter.pairing
+    )
+    let otherReceiver = NeoLemmixZone(
+        id: 9, effect: .receiver,
+        bounds: .init(x: 46, y: 40, width: 1, height: 1), pairing: teleporter.pairing
+    )
+    var ordered = try walkingSimulation(zones: [otherTeleporter, otherReceiver, teleporter, receiver])
+    for _ in 0..<100 where ordered.lemmings.first?.action != .teleporting { ordered.tick() }
+    try require(ordered.lemmings.first?.teleportTargetZoneID == receiver.id,
+                "The first sender in range did not link to the next matching receiver in object order.")
+
     let earlierReceiver = NeoLemmixZone(
         id: 49,
         effect: .receiver,
@@ -1857,6 +1865,8 @@ private func testCompletionPopulationBoundaries() throws {
                     "The active clone changed completion of the released population.")
         mixed.enqueue(.nuke)
         mixed.run(ticks: 120)
+        try require(mixed.activeLemmings.isEmpty, "The nuke left an active clone.")
+        mixed.run(ticks: 51)
         try require(mixed.isComplete && mixed.activeLemmings.isEmpty,
                     "A removed population did not complete.")
     }
@@ -1869,10 +1879,263 @@ private func testNukeAndCompletion() throws {
     try require(events.contains(.nukeStarted), "Nuke command was not processed.")
     try require(try lemming(simulation).bomberCountdown != nil, "Nuke did not arm the lemming.")
     simulation.run(ticks: 110)
+    try require(simulation.activeLemmings.isEmpty && !simulation.isComplete,
+                "The nuke must remove the lemming before the particles finish.")
+    simulation.run(ticks: 51)
     try require(simulation.isComplete, "Nuked level did not complete.")
+
+    let exit = NeoLemmixZone(id: 1, effect: .exit, bounds: .init(x: 23, y: 48, width: 1, height: 1))
+    var evacuating = try walkingSimulation(zones: [exit])
+    evacuating.enqueue(.nuke)
+    evacuating.tick()
+    try require(evacuating.lemmings[0].bomberCountdown == 84, "The nuke did not start before the exit.")
+    evacuating.tick()
+    let exiting = evacuating.lemmings[0]
+    try require(exiting.action == .exiting && exiting.bomberCountdown == nil && exiting.pendingExplosionSkill == nil,
+                "The exit did not cancel the nuke countdown.")
+
+    let pair = [20, 90].map { NeoLemmixPreplacedLemming(position: .init(x: $0, y: 48)) }
+    var trailing = try NeoLemmixSimulation(
+        terrain: terrain(), configuration: configuration(total: 2, preplaced: pair)
+    )
+    trailing.tick()
+    try require(trailing.assign(skill: .bomber, to: 1).wasAssigned, "Cannot arm the last lemming.")
+    trailing.run(ticks: 20)
+    try require(trailing.lemmings[1].removalReason == .exploded, "The last lemming did not explode.")
+    trailing.enqueue(.nuke)
+    trailing.run(ticks: 2)
+    try require(trailing.lemmings[0].bomberCountdown == 83 && trailing.lemmings[1].bomberCountdown == nil,
+                "The nuke armed an exploded lemming in the last slot.")
+}
+
+private func testCECompletionDelays() throws {
+    for skill in [NeoLemmixSkill.bomber, .stoner] {
+        var simulation = try walkingSimulation()
+        try require(simulation.assign(skill: skill, to: 0).wasAssigned, "Cannot start the particle test.")
+        for _ in 0..<30 where !simulation.activeLemmings.isEmpty { simulation.tick() }
+        try require(simulation.activeLemmings.isEmpty && !simulation.isComplete,
+                    "The level ended on the particle trigger tick.")
+        let data = try JSONEncoder().encode(simulation)
+        var resumed = try JSONDecoder().decode(NeoLemmixSimulation.self, from: data)
+        resumed.run(ticks: 50)
+        try require(!resumed.isComplete, "The level ended before the last particle tick.")
+        try require(resumed.tick().contains(.completed(didWin: true)) && resumed.tick().isEmpty,
+                    "The level must finish once on particle tick 51.")
+    }
+    let trap = NeoLemmixZone(id: 0, effect: .trap, bounds: .init(x: 21, y: 48, width: 1, height: 1),
+                             animationFrames: 4)
+    var trapped = try walkingSimulation(zones: [trap])
+    trapped.run(ticks: 3)
+    try require(!trapped.isComplete && trapped.activeLemmings.isEmpty, "The trap ended the level early.")
+    trapped.tick()
+    try require(trapped.isComplete && trapped.tickCount == 5, "The trap delayed completion too long.")
+}
+
+private func testCETriggerMapBoundary() throws {
+    for row in [159, 160] {
+        let water = NeoLemmixZone(id: 1, effect: .water, bounds: .init(x: 0, y: row, width: 128, height: 16))
+        var s = try walkingSimulation(terrain: terrain(height: 160, floorY: nil), zones: [water],
+                                      traits: [.floater], position: .init(x: 20, y: 100))
+        for _ in 0..<50 where s.lemmings[0].position.y < 159 { s.tick() }
+        if row == 159 {
+            try require(s.lemmings[0].action == .drowning && s.lemmings[0].position.y == 159,
+                        "Water must trigger on the last row.")
+        } else {
+            try require(s.lemmings[0].action == .floating, "Water triggered below the level.")
+            s.run(ticks: 6)
+            try require(s.lemmings[0].removalReason == .fellOut, "The Floater did not fall out of the level.")
+        }
+    }
+}
+
+private func testCEAirborneCycle() throws {
+    let updraft = NeoLemmixZone(id: 0, effect: .updraft, bounds: .init(x: 0, y: 0, width: 128, height: 160))
+    for trait in [NeoLemmixTrait.glider, .floater] {
+        var s = try walkingSimulation(terrain: terrain(height: 160, floorY: 150), zones: [updraft],
+                                      traits: [trait], position: .init(x: 20, y: 30))
+        for _ in 0..<16 where s.lemmings[0].action == .falling { s.tick() }
+        s.run(ticks: 16)
+        let y = s.lemmings[0].position.y
+        try require(s.lemmings[0].animationFrame == 16, "The first airborne cycle ended early.")
+        s.tick()
+        try require(s.lemmings[0].animationFrame == 9, "The airborne cycle must resume at frame 9.")
+        s.tick()
+        try require(s.lemmings[0].position.y == y + (trait == .glider ? -1 : 2),
+                    "The updraft changed the vertical speed after the first cycle.")
+    }
+}
+
+private func testCEAssignments() throws {
+    var s = try walkingSimulation()
+    let supply = s.skills
+    try require(!s.assign(skill: .platformer, to: 0).wasAssigned && s.skills == supply,
+                "A Platformer spent a skill on solid ground.")
+    try require(s.assign(skill: .climber, to: 0).wasAssigned, "A rejection used the frame.")
+    var restored = try JSONDecoder().decode(NeoLemmixSimulation.self, from: JSONEncoder().encode(s))
+    try require(!restored.assign(skill: .floater, to: 0).wasAssigned, "Two skills used one frame.")
+    restored.enqueue(.assign(lemmingID: 0, skill: .floater))
+    restored.tick()
+    try require(!restored.lemmings[0].traits.contains(.floater), "A queued command bypassed the frame limit.")
+    try require(restored.assign(skill: .floater, to: 0).wasAssigned, "The next frame rejected a skill.")
+
+    var ledge = try terrain(floorY: nil)
+    for x in 0...21 { ledge.setSolid(true, x: x, y: 48) }
+    for distance in 1...2 {
+        var blocked = ledge
+        blocked.setSolid(true, x: 21 + distance, y: 47)
+        var p = try walkingSimulation(terrain: blocked)
+        try require(!p.assign(skill: .platformer, to: 0).wasAssigned, "Platformer ignored headroom.")
+    }
+    var b = try walkingSimulation(terrain: ledge)
+    try require(b.assign(skill: .builder, to: 0).wasAssigned, "Builder setup failed.")
+    b.run(ticks: 9)
+    try require(b.assign(skill: .walker, to: 0).wasAssigned && b.lemmings[0].position.y == 47,
+                "Walker missed the new brick.")
+    let field = NeoLemmixZone(id: 0, effect: .forceRight, bounds: .init(x: 21, y: 48, width: 1, height: 1))
+    var w = try walkingSimulation(zones: [field])
+    try require(w.assign(skill: .walker, to: 0).wasAssigned, "Walker setup failed.")
+    w.tick()
+    try require(w.lemmings[0].position.x == 21 && w.lemmings[0].direction == .right,
+                "Walker escaped a one-pixel force field.")
+}
+
+private func testCETurnedWorkers() throws {
+    for direction in [NeoLemmixDirection.left, .right] {
+        let dx = direction.rawValue
+        for skill in [NeoLemmixSkill.builder, .platformer] {
+            let y = skill == .builder ? 47 : 48
+            let ground = try terrain(floorY: nil, extraSolid: [.init(x: 60, y: 48)])
+            var s = try NeoLemmixSimulation(terrain: ground, configuration: configuration(
+                preplaced: [.init(position: .init(x: 60, y: 48), direction: direction)]))
+            try require(s.assign(skill: skill, to: 0).wasAssigned, "Construction setup failed.")
+            for frame in [8, 9, 15] {
+                s.run(ticks: frame - s.tickCount)
+                var copy = s
+                try require(copy.assign(skill: .cloner, to: 0).wasAssigned, "Clone failed.")
+                for n in 1...5 {
+                    try require(copy.terrain.isSolid(x: s.lemmings[0].position.x - n * dx, y: y) == (frame >= 9),
+                                "Incorrect reverse brick at frame \(frame).")
+                }
+            }
+        }
+        var ground = try terrain(floorY: nil)
+        for x in 0..<128 {
+            for y in 48...60 { ground.setSolid(true, x: x, y: y) }
+        }
+        var miner = try NeoLemmixSimulation(terrain: ground, configuration: configuration(
+            preplaced: [.init(position: .init(x: 60, y: 48), direction: direction)]))
+        try require(miner.assign(skill: .miner, to: 0).wasAssigned, "Miner setup failed.")
+        for frame in [1, 2, 3, 14, 15] {
+            miner.run(ticks: frame - miner.tickCount)
+            var copy = miner
+            try require(copy.assign(skill: .cloner, to: 0).wasAssigned, "Miner clone failed.")
+            let reach = frame == 2 ? 7 : (3...14).contains(frame) ? 3 : 0
+            for n in 1...8 {
+                try require(copy.terrain.isSolid(x: 60 - n * dx, y: 48) == (n > reach),
+                            "Incorrect reverse Miner mask at frame \(frame).")
+            }
+        }
+    }
+}
+
+private func testCEGliderAndSlider() throws {
+    var shaft = try terrain(floorY: 80)
+    for y in 0..<80 {
+        for x in [19, 21] { shaft.setSolid(true, x: x, y: y) }
+    }
+    var g = try walkingSimulation(terrain: shaft, traits: [.glider], position: .init(x: 20, y: 10))
+    g.run(ticks: 2)
+    try require(g.lemmings[0].action == .gliding && g.lemmings[0].position.y == 16,
+                "The initial Glider opened late.")
+    g.run(ticks: 4)
+    try require(g.lemmings[0].position == .init(x: 20, y: 20), "The Glider stalled in a shaft.")
+    var wall = try terrain(floorY: nil)
+    for x in 0...21 { wall.setSolid(true, x: x, y: 48) }
+    for y in 49..<80 { wall.setSolid(true, x: 21, y: y) }
+    var slider = try walkingSimulation(terrain: wall, traits: [.slider])
+    slider.run(ticks: 9)
+    try require(slider.lemmings[0].action == .sliding && !slider.assign(skill: .shimmier, to: 0).wasAssigned,
+                "A Slider became a Shimmier on a continuous wall.")
+}
+
+private func testCEForcedTurns() throws {
+    for skill in [NeoLemmixSkill.builder, .platformer] {
+        var floor = try terrain()
+        if skill == .platformer { floor.setSolid(false, x: 61, y: 48) }
+        let pair = [NeoLemmixPreplacedLemming(position: .init(x: 60, y: 48)),
+                    NeoLemmixPreplacedLemming(position: .init(x: 73, y: 48), direction: .left)]
+        var s = try NeoLemmixSimulation(terrain: floor, configuration: configuration(total: 2, preplaced: pair))
+        try require(s.assign(skill: skill, to: 0).wasAssigned, "Worker setup failed.")
+        s.run(ticks: 8)
+        try require(s.assign(skill: .blocker, to: 1).wasAssigned, "Late Blocker setup failed.")
+        s.tick()
+        try require(s.lemmings[0].direction == .left, "The Blocker did not turn the worker.")
+        if skill == .builder {
+            try require(s.terrain.isSolid(x: 55, y: 47), "A turned Builder missed the reverse brick.")
+        } else {
+            try require(s.terrain.isSolid(x: 61, y: 48), "A Platformer missed the forward brick.")
+        }
+    }
+    var ground = try terrain()
+    for y in 49...54 {
+        for x in 0..<128 { ground.setSolid(true, x: x, y: y) }
+    }
+    let field = NeoLemmixZone(id: 0, effect: .forceLeft, bounds: .init(x: 60, y: 48, width: 4, height: 4))
+    var m = try NeoLemmixSimulation(terrain: ground, configuration: configuration(
+        zones: [field], preplaced: [.init(position: .init(x: 60, y: 48))]))
+    try require(m.assign(skill: .miner, to: 0).wasAssigned, "Miner setup failed.")
+    m.run(ticks: 2)
+    try require(m.lemmings[0].direction == .right, "A field turned the Miner before frame 3.")
+    m.tick()
+    try require(m.lemmings[0].direction == .left && !m.terrain.isSolid(x: 57, y: 48)
+                && m.terrain.isSolid(x: 56, y: 48), "The field missed the offset Miner cut.")
+}
+
+private func testCECeilingTransition() throws {
+    var wall = try terrain(extraSolid: [.init(x: 21, y: 40)])
+    for y in 20...47 { wall.setSolid(true, x: 22, y: y) }
+    var s = try walkingSimulation(terrain: wall, traits: [.climber])
+    s.tick()
+    let before = s
+    try require(s.lemmings[0].action == .climbing && !s.assign(skill: .shimmier, to: 0).wasAssigned,
+                "The Climber caught the ceiling one frame early.")
+    try require(s.lemmings == before.lemmings && s.terrain == before.terrain, "The preview changed the level.")
+    s.tick()
+    try require(s.assign(skill: .shimmier, to: 0).wasAssigned && s.lemmings[0].action == .shimmying
+                && s.lemmings[0].direction == .left, "The Climber missed the ceiling transition.")
+}
+
+private func testCETriggerDeparture() throws {
+    let fire = NeoLemmixZone(id: 0, effect: .fire, bounds: .init(x: 20, y: 48, width: 1, height: 1))
+    let walker = try walkingSimulation(zones: [fire])
+    try require(try lemming(walker).action == .walking, "A Walker hit fire on the pixel it left.")
+    var worker = try NeoLemmixSimulation(terrain: terrain(), configuration: configuration(zones: [fire]))
+    try require(worker.assign(skill: .builder, to: 0).wasAssigned, "The Builder could not start.")
+    worker.tick()
+    try require(try lemming(worker).action == .vaporizing, "A stationary Builder missed the fire.")
+}
+
+private func testCEExitDeadline() throws {
+    for x in 28...30 {
+        let exit = NeoLemmixZone(id: 0, effect: .exit, bounds: .init(x: x, y: 48, width: 1, height: 1))
+        var s = try NeoLemmixSimulation(terrain: terrain(), configuration: configuration(
+            required: 1, zones: [exit], timeLimitTicks: 17))
+        s.run(ticks: 18)
+        try require(s.didWin == (x <= 29) && s.isComplete, "Incorrect deadline result for exit x=\(x).")
+    }
 }
 
 private let tests: [(String, () throws -> Void)] = [
+    ("CE trigger map boundary", testCETriggerMapBoundary),
+    ("CE airborne cycle", testCEAirborneCycle),
+    ("CE completion delays", testCECompletionDelays),
+    ("CE assignments", testCEAssignments),
+    ("CE turned workers", testCETurnedWorkers),
+    ("CE Glider and Slider", testCEGliderAndSlider),
+    ("CE forced turns", testCEForcedTurns),
+    ("CE ceiling transition", testCECeilingTransition),
+    ("CE trigger departure", testCETriggerDeparture),
+    ("CE exit deadline", testCEExitDeadline),
     ("rules and spawn timing", testRulesAndSpawnTiming),
     ("multiple entrance order", testMultipleEntranceOrder),
     ("CE lemming render order", testRenderOrder),

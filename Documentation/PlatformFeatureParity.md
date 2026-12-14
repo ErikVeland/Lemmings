@@ -47,6 +47,17 @@ renders and SDK tests do not establish physical VoiceOver, hardware controller
 navigation or Siri Remote focus. Use an isolated player and saved session when
 verifying any of these on-device. See the [offscreen catalogue fixtures](../Artifacts/CatalogueProgress/README.md).
 
+## Support navigation
+
+On iPhone, iPad and Apple TV, Leave a tip in About opens the same in-app
+Support page as the Home supporter action in Ultimate Lemmix. iPhone and iPad
+offer StoreKit purchases and restore. Apple TV restores existing purchases and
+focuses Restore purchases when the page opens. Users make new purchases on
+iPhone or iPad. Back returns to the page the player came from and restores the
+previous scroll position and focus. The direct iOS edition shows its existing
+support information in the app instead of opening the payment website on tap.
+Mac and the direct Apple TV edition are unchanged.
+
 ## Adaptive rescue haze
 
 Classic, supported NeoLemmix, Lemmings 2 and Lemmings 3 share the rescue cue.
@@ -195,8 +206,16 @@ import. Existing NeoLemmix checkpoints use their original pack and level IDs.
 A legacy starter checkpoint needs the original starter resources.
 
 The isolated runtime check opens all 120 levels and resolves their styles.
+The mobile library checks individual pieces in a partial Store style set.
+The tested Store resources resolve two of the 80 Fiat Lem! levels alone.
+The full style import resolves all 80. The Mac fixture also resolves all 80.
 Store-installed first play, controller input, and save and reopen on physical
 devices still need acceptance.
+
+## Contributor credits
+
+The shared About reader keeps the separate Game Designer and Playtester
+credit when the server or cache still has the earlier Playtesters list.
 
 ## Game Center and Weekly Rescue
 
@@ -299,7 +318,7 @@ use removed APIs, and its integration hooks need helpers from the other app
 tests. The starter check ran in a scratch build that stubbed those parts.
 iOS and tvOS have SDK compile checks only. Physical-device acceptance is open.
 
-## Creator Spotlight · 30 November 2026
+## Creator Spotlight
 
 Both products use the same monthly archive and original pack credits. Mac,
 iPhone, iPad, Duo and Apple TV open each issue through **Collections →
@@ -317,6 +336,15 @@ controller routes remain available.
 
 Archive identity was verified against the Store catalogue. Physical device
 and App Store acceptance are recorded separately from source parity.
+
+The February 2027 joint Spotlight uses 12 NeoLemmix levels from Fiat Lem!
+on the same platforms. Each route checks the pack ID, level ID and source
+revision before launch. Both products include all 80 level files. The Store
+profile can use the player's NeoLemmix styles for pieces that it lacks.
+Both engine builds matched the [CE frame check](LevelCollections.md#independent-ce-frame-check)
+for all 80 current replays. This check used the shared simulation on Mac.
+Physical-device acceptance remains separate.
+See the [pack and Spotlight details](LevelCollections.md#creator-spotlight).
 
 ## Gameplay haptics
 
@@ -416,10 +444,20 @@ touch, Duo pose changes, VoiceOver and Siri Remote acceptance remain open.
 | Recognise Undo after ending a run | The shared pixel arrow fits inside the existing control on Mac and the shared touch and TV HUD. Native Mac L2 uses the same arrow and accessible action name over its Nuke target while its pre-nuke state can be restored. | The rounded HUD audit renders and checks hit targets during Undo. Check the visual state and input on physical devices. |
 | Open or reposition the Duo | iOS scene geometry and reserved-region updates invalidate the current layout. Home forgets the two cached book panes when the hinge is flat, a different hinge divides the display, or the safe area or cutouts make the cached panes invalid. | The windowless regression covers same-size book-to-flat, missing hinge data, tabletop and new cutouts. The sideways simulator repro remains open for hardware acceptance. |
 | Hear the Mac result and find its actions | The result announcement reports the attempt. Details opens and announces the level leaderboard. The rendered, accessible actions expose Replay when available across Classic, L2, L3 and supported fan content. | The offscreen result test checks the summary and Replay availability and activation across the three original games. Live VoiceOver has owner sign-off. |
+| Read the third-star target | The star detail names the evidence when a target uses a best-known rescue or a verified maximum. Mac shows it in star help and Level goals. iPhone, iPad and Apple TV show it in Awards, as does Duo in single-pane mode. Duo split results show it in the goals pane. | Offscreen Mac and shared bitmap checks cover the labels and input targets. The single-pane navigation test typechecks for iOS and tvOS. Physical-device interaction remains open. |
 | Read or hear a replay's recorded moves | Replay skill history uses each engine’s elapsed game time. A single backward step shows hundredths of a second when needed. On Mac the playfield reports the rewind distance. Touch and Apple TV also report their current rewind speed. Mac solution replay buttons expose their current action names separately from keyboard help. Touch and TV update the spoken skill history when it changes. | Checks cover clock conversion, the Mac bitmap panel and the shared UIKit history when seeking. Physical VoiceOver and Siri Remote navigation have owner sign-off. |
 | Navigate a solution replay | Mac places play, move jumps, speed and a marked timeline under the Classic solution playfield. Options provides precise stepping and camera controls. iPhone, iPad, Duo and Apple TV use their existing replay controls for playback, speed, rewind and move jumps. | Offscreen Mac checks cover four window sizes, seek, restart, focus and return to the paused attempt. The continuous timeline is available on Mac. NeoLemmix and the sequels use action or movie replay viewers where available. |
 
 The [UX checklist](UXRedesign.md) lists the repeatable checks and the remaining device observations.
+
+### Blizzard 3 hints · 13 December 2026
+
+The third hint for Holiday Lemmings ’93 **Check Your Hints!** gives the
+release-rate clock cue and pins the Digger assignment on the level map. Mac,
+iPhone, iPad, Duo and Apple TV share the checked timing and marker renderer.
+The in-game and Records hint pages on touch and TV both show the marker.
+The native replay saved all 80 lemmings for each tick at 5:54 on the clock.
+Physical-device checks for the marked hint remain open.
 
 ## First profile, Home and gameplay HUD — 24 November 2026
 
@@ -2128,3 +2166,7 @@ restoration collection remains uncleared.
   skills and action conflicts from the eligibility checks. Lemmings 3 reports
   ground, existing tools, automatic tools and direction limits. These messages
   apply through the Mac and shared iOS and Apple TV gameplay entry points.
+
+Golden Path result bars use total clears on the exact route, including clears after a gap. The next lesson and race comparison still use consecutive clears. A legacy public marker without a total does not supply a result bar.
+
+Saved Hot Seats distinguish the running session from archives and show Golden Path clears from each session’s own pinned queue when available. Mobile and TV hide only former sessions with explicit cloud retirement records and a matching surviving roster; they do not delete save files or change the Resume cursor.

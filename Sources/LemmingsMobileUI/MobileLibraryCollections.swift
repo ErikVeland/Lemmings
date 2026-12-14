@@ -171,9 +171,7 @@ extension MobileLibraryViewController {
             guard route == .creatorSpotlights, !loading,
                   let month = Int(id.dropFirst("spotlight.".count)),
                   let issue = CreatorSpotlight.published().first(where: { $0.month == month }) else { return true }
-            let entries = issue.levels.map {
-                MobileFavourites.Entry(pack: $0.packID, level: $0.key, sourceFingerprint: $0.archiveSHA256)
-            }
+            let entries = issue.levels.map(MobileFavourites.Entry.init(spotlight:))
             openList(entries, name: issue.title, back: .creatorSpotlights, singleRank: L10n.text("Level"))
         case "shortGames": openShortGames()
         case "shortPlay": playShortGame()
@@ -405,7 +403,7 @@ extension MobileLibraryViewController {
                 rebuild()
                 return
             }
-            if isPortable, list.entryIndices != Array(entries.indices) {
+            if isPortable, back != .creatorSpotlights, list.entryIndices != Array(entries.indices) {
                 notice = L10n.text("Matching game data unavailable")
                 rebuild()
                 return

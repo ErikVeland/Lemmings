@@ -79,6 +79,7 @@ for name, digest in hashes.items():
 NEOSOUNDS
     rsync -a --delete --exclude=.DS_Store \
       "$project_dir/Content/NeoLemmix/" "$resources_dir/NeoLemmix/"
+    python3 "$project_dir/Tools/AlternativeAssets/neo_community.py" "$resources_dir"
     rsync "${copy_options[@]}" --delete --delete-excluded \
       "$project_dir/Sources/Ports/" "$resources_dir/Ports/"
     zsh "$project_dir/Scripts/prepare-holiday-data.sh" "$resources_dir"

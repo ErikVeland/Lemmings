@@ -32,16 +32,29 @@ These styles are conversions of the original assets that the owner approved on
   `Resources/NeoLemmix/`. The build stops when the manifest is missing.
 - The bundle adds about 25 MB.
 
+### Fiat Lem!
+
+Both products include the 80 levels from Pieuw and Dodochacalo's
+[12 December 2026 update](https://www.lemmingsforums.net/index.php?topic=6708.msg111360#msg111360).
+The original archive is in `Resources/CommunityPacks/fiat-lem.zip`.
+The packager checks its SHA-256 and copies the level data and manifests.
+The levels keep their original pack identity, author credits and rank order.
+
+Ultimate Lemmings uses its bundled DMA styles for all four ranks. Ultimate
+Lemmix retains its pinned Store style inventory. Its NeoLemmix library
+checks for each required style piece and uses imported styles where needed.
+The imported copy of a pack cannot replace the bundled level files.
+
 ## App behavior
 
 - `BundledGameResources.neoLemmix(in:)` returns the bundled levels and styles.
 - `NeoLemmixLibrary.discover` lists the bundled source first, then the player
   folder from **Add NeoLemmix Packs…**. A later pack with the same pack ID does
   not appear.
-- Each level gets the first styles root that has every style it names. The
-  level source's own styles come first. This check reads only the level: 2.1 s
-  for the bundle, against 20.5 s for full piece resolution. Full resolution
-  still runs when the level starts.
+- The library tries the level source's styles first, then the other style
+  folders. For a full style inventory, it checks the style names. For the
+  partial Store inventory, it checks the pieces too. Starting a level always
+  checks all required pieces.
 - A level without a styles root shows as **Unavailable**. Starting it explains
   that it needs community styles.
 - The home NeoLemmix entry opens the browser without a folder prompt.
@@ -55,23 +68,24 @@ These styles are conversions of the original assets that the owner approved on
 
 ## Measured content
 
-CE `levels.nxmi` manifests list 788 of the 794 level files.
+The Mac bundle includes 794 CE levels and the 80 Fiat Lem! levels.
 
 | Pack | Levels | Ready with DMA styles |
 | --- | --- | --- |
 | Lemmings Redux | 160 | 156 |
 | NeoLemmix Introduction Pack | 120 | 65 |
-| Original Lemmings | 508 | 492 |
-| Total | 788 | 713 |
+| Original Lemmings | 514 | 498 |
+| Fiat Lem! | 80 | 80 |
+| Total | 874 | 799 |
 
 ## Tests
 
 - `NeoLemmixLibraryTests`: bundled priority, duplicate pack IDs, per-level
   styles roots and lookup by IDs.
-- `BundledGameResourcesTests`: 26 styles, the licence, 3 packs, 788 levels, and
-  713 ready levels that each resolve fully.
-- `AppIntegrationTests` (`TEST_SCOPE=neo-pack`): no folder prompt, 75
-  unavailable levels, and restore by IDs after the saved path is removed.
+- `BundledGameResourcesTests`: 26 styles, the licence, four packs and all 799
+  ready levels.
+- `AppIntegrationTests` (`TEST_SCOPE=neo-pack`): all 12 Spotlight routes,
+  original pack credits and checkpoint restore by pack and level ID.
 
 ## Original scope limits
 

@@ -83,8 +83,9 @@ public struct MobileBombCountdown: Equatable, Sendable {
     public let seconds: Int
     /// Centre of the sprite's top edge, in level coordinates.
     public let anchor: MobilePoint
-    public init(id: Int, seconds: Int, anchor: MobilePoint) {
-        self.id = id; self.seconds = seconds; self.anchor = anchor
+    public let nukeActive: Bool
+    public init(id: Int, seconds: Int, anchor: MobilePoint, nukeActive: Bool = false) {
+        self.id = id; self.seconds = seconds; self.anchor = anchor; self.nukeActive = nukeActive
     }
 }
 

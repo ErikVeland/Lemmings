@@ -42,7 +42,12 @@ Changes at the same simulation tick show only the final rate. Repeated rates are
 These details stay hidden in the first two tiers.
 
 Opening moves are examples. Timing, release rate and changes to the terrain can affect them.
-The third tier does not reveal the complete solution. Reopening the page starts with the nudge again.
+Holiday Lemmings ’93 Blizzard 3, **Check Your Hints!**, gives the full winning
+route in tier three. It gives the countdown reading and exact replay timing for
+the release-rate change. A map marks the only Digger assignment. Mac, iPhone,
+iPad, Duo and Apple TV use the same recorded position. The solution follows the
+Holiday campaign’s exact level identity.
+Reopening the page starts with the nudge again.
 Return and repeated F1 presses do not reveal another tier.
 
 All hint text and map numbers use the same bitmap font as the game menus.

@@ -95,6 +95,13 @@ with those styles. The bundle carries CE `License.txt` next to the levels.
 list. CC BY-NC 4.0 does not permit commercial use. A paid release needs
 separate permission from the CE authors.
 
+## Fiat Lem! level pack
+
+Pieuw and Dodochacalo created Fiat Lem! The bundle uses the level files and
+manifests from their 12 December 2026 forum attachment. The pack retains its
+original title and author credits.
+[Original release](https://www.lemmingsforums.net/index.php?topic=6708.0).
+
 ## Lix alternative resources
 
 The optional preparation tools use Lix revision

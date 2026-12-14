@@ -26,8 +26,10 @@
 ", selected" = ", seleccionat";
 ", tap or hold" = ", toca o mantén premut";
 ", tap twice or hold" = ", toca dues vegades o mantén premut";
+"1. When the clock shows {0}, set the release rate to {1}. The replay does this at {2} seconds (after tick {3})." = "1. Quan el rellotge indiqui {0}, posa la freqüència de sortida a {1}. La repetició ho fa als {2} segons (després del tic {3}).";
 "100% CLUB" = "CLUB DEL 100%";
 "12-character code" = "Codi de 12 caràcters";
+"2. At {0} seconds (after tick {1}), give the first lemming {2} at marker 1, facing right." = "2. Als {0} segons (després del tic {1}), assigna {2} al primer lèmming a la marca 1, quan miri cap a la dreta.";
 "2× Superzoom at cursor, 0.5× time" = "Superzoom 2× al punter, temps 0,5×";
 "2× Zoom at cursor" = "Ampliació 2× al punter";
 "5 levels" = "5 nivells";
@@ -1010,6 +1012,7 @@
 "From L2 menu: practice / tribe map / introduction" = "Des del menú de L2: pràctica / mapa de tribus / introducció";
 "Full" = "Complet";
 "Full rescue with no destructive skills or nuke." = "Rescat complet sense habilitats destructives ni detonació.";
+"Full solution" = "Solució completa";
 "Full studio CD-Audio arranged soundtrack and animated intro sequences." = "Banda sonora arranjada en estudi en CD d’àudio i seqüències d’introducció animades.";
 "Fun" = "Diversió";
 "Fun 1–5" = "Diversió 1–5";
@@ -2614,7 +2617,6 @@
 "Share link" = "Comparteix l’enllaç";
 "Share my records" = "Comparteix els meus rècords";
 "Share playlist" = "Comparteix la llista";
-"Shared campaign" = "Campanya compartida";
 "Shared campaign revisions conflict." = "Hi ha revisions de la campanya compartida que entren en conflicte.";
 "Shared play counts" = "Recomptes de joc compartits";
 "Shared records removed" = "Rècords compartits eliminats";

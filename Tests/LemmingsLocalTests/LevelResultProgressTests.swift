@@ -21,7 +21,7 @@ final class LevelResultProgressTests: XCTestCase {
         solo.record(entries[0].identity, won: true)
         var seat = solo
         seat.record(entries[1].identity, won: true)
-        // The third clear does not count until the gap immediately ahead is cleared.
+        // The third clear counts in the bar, but does not advance the route cursor.
         seat.record(entries[3].identity, won: true)
         try GameProgressPreferences.saveLearning(solo, profileID: "fixture-player", defaults: storage.defaults)
         try GameProgressPreferences.saveLearning(seat, profileID: "fixture-player", sessionID: "fixture-seat", defaults: storage.defaults)
@@ -30,6 +30,10 @@ final class LevelResultProgressTests: XCTestCase {
                                                         defaults: storage.defaults).consecutiveClears, 1)
         XCTAssertEqual(ArcadeWindow.scopedResultPosition(route: route, profileID: "fixture-partner", hotSeatID: "fixture-seat",
                                                         defaults: storage.defaults).consecutiveClears, 2)
+        XCTAssertEqual(ArcadeWindow.scopedResultPosition(route: route, profileID: "fixture-player", hotSeatID: nil,
+                                                        defaults: storage.defaults).totalClears, 1)
+        XCTAssertEqual(ArcadeWindow.scopedResultPosition(route: route, profileID: "fixture-partner", hotSeatID: "fixture-seat",
+                                                        defaults: storage.defaults).totalClears, 3)
         XCTAssertEqual(ArcadeWindow.scopedResultPosition(route: route, profileID: "fixture-player", hotSeatID: "other-seat",
                                                         defaults: storage.defaults).consecutiveClears, 0)
     }
@@ -41,7 +45,7 @@ final class LevelResultProgressTests: XCTestCase {
         let store = ArcadeStore(storage: storage, bundledProofs: nil)
         ArcadeStore.shared = store
         defer { ArcadeStore.shared = previous; storage.removeTemporaryFiles() }
-        let fixture = "{\"manifestRevision\":\"fixture\",\"rulesRevision\":\"classic-dos-v1\",\"slotCount\":100,\"consecutiveClears\":17}"
+        let fixture = "{\"manifestRevision\":\"fixture\",\"rulesRevision\":\"classic-dos-v1\",\"slotCount\":100,\"consecutiveClears\":0,\"totalClears\":17}"
         let position = try JSONDecoder().decode(GoldenPathPosition.self, from: Data(fixture.utf8))
         let available = MobileResultProgress(cleared: position,
             marker: .cached(.init(id: UUID(), position: position, publishedAt: Date(timeIntervalSince1970: 1_700_000_000))),

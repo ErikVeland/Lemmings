@@ -1,25 +1,25 @@
 # Release notes
 
-## Current source and delivery queue
+## Upcoming 3.2
 
-The current source version is **3.1.1** (Mac build 123, iOS build 48, tvOS build 23).
-Read the [3.1.1 release notes](ReleaseNotes-3.1.1-build123.md).
-Publication and store delivery have separate records.
+- For 'Check your hints' you can now ...check your hints
+- The final hint shows when to change the release rate and where to assign the Digger.
+- Golden Path results count all cleared levels, including clears beyond a gap.
+- Hot Seat distinguishes active and retired saves.
+- The third star now tells you whether a rescue target is a verified maximum or the best known result.
+- February’s Creator Spotlight features 12 [Fiat Lem! levels](LevelCollections.md#creator-spotlight) by Pieuw and Dodochacalo.
+- NeoLemmix fixes cover cloned workers, one-pixel shafts, last-tick rescues and skill timing.
+- Duo players get clearer skill controls in monochrome.
+- In Ultimate Lemmix, the About screen opens Support. Apple TV can restore purchases.
+- Uvasree Gnanasekar has a separate Game Designer and Playtester credit.
 
-The iOS and tvOS build numbers record the last Ultimate Lemmings mobile candidates.
+Version 3.2 is in testing. Each product keeps its own release version and build numbers.
 
 ## Latest published Mac release
 
-Mac 3.1 build 122 has full and slim notarised downloads for Apple silicon and
-Intel. [Download 3.1](https://github.com/ErikVeland/Lemmings/releases/tag/v3.1)
-See the [Mac delivery receipt](ReleaseReadiness/3.1/MacDelivery.json).
-
-Earlier Mac releases include [3.0.1 build 121](https://github.com/ErikVeland/Lemmings/releases/tag/v3.0.1),
-[3.0 build 120](https://github.com/ErikVeland/Lemmings/releases/tag/v3.0),
-[2.9 build 118](https://github.com/ErikVeland/Lemmings/releases/tag/v2.9),
-[2.8.1 build 117](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8.1),
-[2.8 build 116](https://github.com/ErikVeland/Lemmings/releases/tag/v2.8) and
-[2.7.5 build 114](https://github.com/ErikVeland/Lemmings/releases/tag/v2.7.5).
+[Mac 3.1.1 build 123](https://github.com/ErikVeland/Lemmings/releases/tag/v3.1.1)
+has full and slim notarised downloads for Apple silicon and Intel.
+[Read the release notes](https://github.com/ErikVeland/Lemmings/blob/v3.1.1/Documentation/ReleaseNotes-3.1.1-build123.md).
 
 ## Earlier notes
 

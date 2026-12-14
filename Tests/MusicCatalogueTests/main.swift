@@ -6,7 +6,7 @@ func require(_ condition: @autoclosure () -> Bool, _ message: String) {
 let root = URL(fileURLWithPath: CommandLine.arguments[1])
 let catalogue = try SoundtrackCatalogue(data: Data(contentsOf: root.appendingPathComponent("Resources/Music/catalogue.json")))
 let paths = Set(catalogue.tracks.flatMap(\.variants).map(\.path))
-require(paths.count == 495, "A source version was omitted or duplicated")
+require(paths.count == 694, "A source version was omitted or duplicated")
 func pick(_ id: String, _ cycle: Int = 0, _ port: String = "amiga") -> SoundtrackCatalogue.Variant? {
     catalogue.select(trackID: id, cycle: cycle, preferredPort: port, availablePaths: paths)
 }
@@ -52,7 +52,7 @@ for track in catalogue.tracks {
         require(FileManager.default.fileExists(atPath: root.appendingPathComponent("Sources/Music/" + variant.path).path), "Missing source: \(variant.path)")
     }
 }
-print("PASS 495 versions, authentic first cycles, deterministic alternates, same-tune fallback, special roles, port-safe cues and source coverage")
+print("PASS 694 versions, authentic first cycles, deterministic alternates, same-tune fallback, special roles, port-safe cues and source coverage")
 
 let ordinaryIDs = Set(catalogue.tracks.filter {
     $0.role == "level" && $0.variants.contains { $0.confidence == "documented" }

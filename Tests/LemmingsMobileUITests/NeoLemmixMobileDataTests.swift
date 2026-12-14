@@ -1,4 +1,5 @@
 import Foundation
+import LemmingsAppCore
 import LemmingsGameArt
 import NxlvKit
 import Testing
@@ -32,6 +33,42 @@ struct NeoLemmixMobileDataTests {
         }
         #expect(!FileManager.default.fileExists(atPath: store.root.path))
     }
+
+    #if os(iOS) || os(tvOS)
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["LEMMINGS_FIAT_FULL_RESOURCES"] != nil))
+    func fiatLemSpotlightKeepsTheOriginalLevelRoutes() throws {
+        let resources = URL(fileURLWithPath: try #require(ProcessInfo.processInfo.environment["LEMMINGS_FIAT_FULL_RESOURCES"]))
+        let directory = resources.appendingPathComponent("NeoLemmix")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = MobileCommunityNeoSource(directory: directory, bundled: nil, storage: .init(directory: root))
+        let february = try #require(Calendar(identifier: .gregorian).date(
+            from: DateComponents(year: 2027, month: 2, day: 15)))
+        let issue = try #require(CreatorSpotlight.published(at: february).first)
+        let entries = issue.levels.map(MobileFavourites.Entry.init(spotlight:))
+        let catalogue = MobileCatalogue(portsRoot: root, fanFolders: [])
+        let library = MobileLibraryViewController.playlistLibrary(entries: entries, name: issue.title,
+            catalogue: catalogue, neo: source, lazy: false, singleRank: "Level")
+
+        #expect(library.levels.count == 12)
+        for level in library.levels {
+            #expect(level.packName == "Fiat Lem!")
+            let content = try library.loadLevel(at: level.index)
+            let frame = try content.session.render(highlight: nil)
+            #expect(frame.width > 0 && frame.height > 0)
+            content.session.tick()
+            let checkpoint = try content.session.checkpointPayload()
+            let restored = try library.loadLevel(at: level.index).session
+            try restored.restoreCheckpointPayload(checkpoint)
+            #expect(restored.snapshot == content.session.snapshot)
+        }
+
+        let entry = try #require(entries.first)
+        let changed = MobileFavourites.Entry(pack: entry.pack, level: entry.level, sourceFingerprint: "changed")
+        #expect(MobileLibraryViewController.playlistLibrary(entries: [changed], name: issue.title,
+            catalogue: catalogue, neo: source, lazy: false).levels.isEmpty)
+    }
+    #endif
 
     @MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["LEMMINGS_MOBILE_BUNDLED_RESOURCES"] != nil))
     func fanPanelPreservesTargetsAcrossSpeedAndTimeChanges() throws {

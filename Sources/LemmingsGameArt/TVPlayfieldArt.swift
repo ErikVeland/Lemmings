@@ -31,7 +31,8 @@ import NxlvKit
         if let image { MobileBitmapRenderer.draw(image, viewport: game.viewport, in: context) }
         for fuse in game.session.bombCountdowns {
             let anchor = game.viewport.viewPoint(fromLevel: fuse.anchor)
-            countdown.draw(seconds: fuse.seconds, above: CGPoint(x: anchor.x, y: anchor.y), zoom: game.viewport.zoom, in: context)
+            countdown.draw(seconds: fuse.seconds, above: CGPoint(x: anchor.x, y: anchor.y), zoom: game.viewport.zoom,
+                nukeActive: fuse.nukeActive, in: context)
         }
         drawTarget(game, context: context)
         if let number = game.startNumber {

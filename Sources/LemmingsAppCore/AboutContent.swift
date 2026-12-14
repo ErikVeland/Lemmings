@@ -128,6 +128,17 @@ public struct AboutContent: Sendable {
             }
         }
         flush()
+        // Cached and hosted credits can still list Uvasree under Playtesters.
+        if paragraphs.first?.text == "Contributors",
+           let original = paragraphs.firstIndex(where: { $0.heading && $0.text == "Original games" }),
+           let testers = paragraphs.firstIndex(where: { $0.heading && $0.text == "Playtesters" }),
+           original < testers, paragraphs.indices.contains(testers + 1),
+           paragraphs[testers + 1].text == "Uvasree Gnanasekar",
+           !paragraphs.contains(where: { $0.heading && $0.text == "Game Designer and Playtester" }) {
+            let designer = paragraphs.remove(at: testers + 1)
+            let role = Paragraph(text: "Game Designer and Playtester", heading: true, title: false, bullet: false)
+            paragraphs.insert(contentsOf: [role, designer], at: original)
+        }
         return paragraphs
     }
 }
