@@ -1,5 +1,22 @@
 # Cross-platform feature parity
 
+## 3.2.1 Golden Path music
+
+On Mac, solo retries keep the current track position. The outgoing track
+continues while the next lesson loads. A different track starts a crossfade.
+The result filter clears when the next attempt takes over the decks.
+
+On iPhone, iPad, Duo and Apple TV, the shared controller keeps the music
+during loading only for a solo retry or the next lesson. The new controller
+must match the journey and profile. It parks the decks until play resumes.
+Hot Seat waits for Ready. Lix and Traditional Remixes use the position in
+the full journey, including when a run starts with a later lesson.
+
+The muted Mac checks cover the Classic to fan transition, interrupted
+crossfades, result cleanup and a silent Hot Seat handover. The mobile tests
+check journey and profile ownership. SDK checks cover compilation. Physical
+devices, audio interruptions on hardware and listening remain unverified.
+
 ## 3.2.1 December logos
 
 Mac, iPhone, iPad and Duo use the local date for the Home logo from
@@ -495,7 +512,7 @@ Physical-device checks for the marked hint remain open.
 | First play | Save the local initials and portrait, then offer participation if the service is configured and the player has no saved choice. Either answer continues. The original game or open starter depends on the product and available assets. | An isolated Mac profile and consent page accepted initials and declined sharing with an offline transport. Reopening the stores retained both choices. Mobile profile controls were rendered at phone, iPad, Duo and TV sizes. |
 | Inspect a moving level | Status fields occupy measured slots. The release-rate controls govern emergence. The transport displays the current simulation multiplier. | Classic, L2 and L3 engine-backed before/after renders. Four count snapshots per engine had identical after-rectangles. A one-skill NeoLemmix Redux level ran to tick 100 with unchanged control targets at three sizes. |
 | Read the Mac gameplay counters | The flat Classic and NeoLemmix decks give the bitmap counters more height. The row doubles in size when all fields fit. | Offscreen renders check the Classic strip at 900 and 2120 points. Pointer checks cover the pause, rate and speed targets. |
-| Finish an attempt | The outgoing music moves into a muffled result room over 0.6 seconds and holds until the player leaves. A new attempt waits for live play. Results effects have their own output. | Muted ownership, hold and cancellation checks. Device listening is open. See [Audio coverage](AudioCoverage.md). |
+| Finish an attempt | The outgoing music moves into a muffled result room over 0.6 seconds and holds until the player leaves. A new attempt waits for live play except for solo Golden Path continuity as described above. Results effects have their own output. | Muted ownership, hold and cancellation checks. Device listening is open. See [Audio coverage](AudioCoverage.md). |
 
 The shipping Apple TV entry point uses the shared mobile frontend. TV controller bindings, focus layout and handover tests run without a physical remote. The optional controller that accepts custom TV source folders has its own menus. Mobile hardware, VoiceOver, full app launches and audible quality need separate acceptance. See [the redesign evidence](UXRedesign.md#implementation-and-verification--24-november-2026).
 

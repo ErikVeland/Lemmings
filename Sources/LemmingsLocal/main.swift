@@ -1727,7 +1727,19 @@ let achievementProgressKey = "ClassicAchievementProgress"
     openNativeL2()
   }
 
-  private func suspendCurrentEngine(savesProgress: Bool = true) {
+  private func stopAttemptMusic() {
+    resultMusic.retire()
+    legacyMusicHandoffTask?.cancel()
+    legacyMusicHandoffTask = nil
+    legacyMusicHandoffPosition = nil
+    legacyMusicHandoffReversing = false
+    music.stop()
+    soundtrack.stop()
+    dj.stop()
+    startedMusicIdentity = nil
+  }
+
+  private func suspendCurrentEngine(savesProgress: Bool = true, keepingJourneyMusic: Bool = false) {
     stopMenuWorkForGameplay()
     LevelHintWindow.shared.clearSolution()
     panel.handlePointerUp()
@@ -1738,15 +1750,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     nativeL3Window?.stop()
     nativeL2Window = nil
     nativeL3Window = nil
-    resultMusic.retire()
-    legacyMusicHandoffTask?.cancel()
-    legacyMusicHandoffTask = nil
-    legacyMusicHandoffPosition = nil
-    legacyMusicHandoffReversing = false
-    music.stop()
-    soundtrack.stop()
-    dj.stop()
-    startedMusicIdentity = nil
+    if !keepingJourneyMusic { stopAttemptMusic() }
     effects.stop()
     haptics.reset()
     accumulator = 0
@@ -2024,7 +2028,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     prepareLibrary(preservingMusic: preservingMusic, resumeMusic: !preservingMusic)
   }
 
-  private func prepareLibrary(preservingMusic: Bool, resumeMusic: Bool) {
+  private func prepareLibrary(preservingMusic: Bool, resumeMusic: Bool, keepingJourneyMusic: Bool = false) {
     launchChoice = 0
     handoverRetry = nil
     let wasSequenceActive = sequenceIsActive
@@ -2036,7 +2040,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     fanScreen = .off
     fanPlaying = false
     fanQueue = []
-    suspendCurrentEngine(savesProgress: !wasSequenceActive)
+    suspendCurrentEngine(savesProgress: !wasSequenceActive, keepingJourneyMusic: keepingJourneyMusic)
     activeTitle = nil
     currentNxlvURL = nil
     currentNeoStylesRoot = nil
@@ -5871,6 +5875,17 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
   }
 
+  private var soloJourneyMusic: Bool {
+    !ArcadeStore.shared.hotSeatIsActive && !restoringCheckpoint
+      && !audioMuted && !userPausedMusic && !audioIsSleeping && settings.music != .silent && settings.musicVolume > 0
+  }
+
+  private func prepareLessonChange(runID: UUID?) {
+    let keep = runID != nil && runID == sequencePlaylistStore?.activeRun?.id && soloJourneyMusic
+      && sequencePlaylistStore?.activeRun?.source == .playlist(LearningJourney.playlistID)
+    prepareLibrary(preservingMusic: true, resumeMusic: false, keepingJourneyMusic: keep)
+  }
+
   private var isLearningJourneyActive: Bool {
     sequencePlayingIdentity != nil
       && sequencePlaylistStore?.activeRunHotSeatID == ArcadeStore.shared.hotSeatID
@@ -6121,8 +6136,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
             l2Progress.merge(store.activeRunL2Progress, uniquingKeysWith: { _, current in current })
           }
           try self.saveBeforeSessionChange()
-          self.prepareLibrary(preservingMusic: run.source == .playlist(LearningJourney.playlistID),
-            resumeMusic: false)
+          let journey = run.source == .playlist(LearningJourney.playlistID)
+          self.prepareLibrary(preservingMusic: journey, resumeMusic: false,
+            keepingJourneyMusic: journey && !hotSeat && self.soloJourneyMusic && self.sequencePlayingIdentity == nil)
           if reusesJourneySession || continuesSelectedSession {
             // Map and revisit actions retain this roster, turn and session identity.
           } else if hotSeat {
@@ -7466,7 +7482,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     saveRunCheckpoint(immediately: true, waitForDisk: false)
     retainBrowserForReturn()
     browserPlayingIdentity = identity; browserResume = nil
-    if sequelIsActive || fanPlaying || fanScreen != .off { prepareLibrary(preservingMusic: true) }
+    if sequelIsActive || fanPlaying || fanScreen != .off { prepareLessonChange(runID: sequenceRunID) }
     else { GameScreen.shared.dismissAll() }
     if sequenceRunID == nil {
       setSequencePlayingIdentity(nil)
@@ -7474,6 +7490,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     gamePicker.selectItem(at: dataSetIndex)
     if !reusesCampaign {
+      let suppressed = suppressLibraryTheme
+      if sequenceRunID != nil { suppressLibraryTheme = true }
+      defer { suppressLibraryTheme = suppressed }
       do {
         try applyDataSetSelection(
           at: dataSetIndex,
@@ -7532,7 +7551,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let previousLaunchMode = launchMode
     retainBrowserForReturn()
     browserPlayingIdentity = identity; browserResume = nil
-    prepareLibrary(preservingMusic: true)
+    prepareLessonChange(runID: sequenceRunID)
     if sequenceRunID == nil {
       setSequencePlayingIdentity(nil)
       sequencePlaylistStore = nil
@@ -8459,7 +8478,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         retainBrowserForReturn()
         browserPlayingIdentity = catalogueIdentity; browserResume = nil
       }
-      prepareLibrary(preservingMusic: false, resumeMusic: false)
+      prepareLessonChange(runID: sequenceIdentity == nil ? nil : sequencePlaylistStore?.activeRun?.id)
       weeklyPlaying = weeklyRound
       flow = nil
       loadedFlowProgressKey = nil
@@ -8619,6 +8638,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     accumulator = 0
     playfield.startCountdown.cancel()
     if !restoringCheckpoint { playfield.startCountdown.arm() }
+    let keepMusic = isLearningJourneyActive && soloJourneyMusic
     userPausedMusic = false
     isPaused = playfield.startCountdown.isActive
     panel.isPaused = isPaused
@@ -8642,14 +8662,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
     panel.terrainImage = playfield.levelImage
     syncPanelViewport()
     updateStatus()
-    resultMusic.retire()
-    legacyMusicHandoffTask?.cancel()
-    legacyMusicHandoffTask = nil
-    legacyMusicHandoffPosition = nil
-    legacyMusicHandoffReversing = false
-    music.stop(); soundtrack.stop(); dj.stop()
-    startedMusicIdentity = nil
-    needsAttemptMusic = true
+    if keepMusic && (music.isOutputRunning || soundtrack.isPlaying || dj.isPlaying) {
+      resultMusic.continuePlayback()
+      needsAttemptMusic = false
+      playMusicForCurrentLevel(continuingJourney: true)
+    } else {
+      stopAttemptMusic()
+      needsAttemptMusic = true
+    }
   }
 
   // MARK: - The game shell
@@ -9900,7 +9920,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func updateDJTelemetry(_ telemetry: AdaptiveDJEngine.Telemetry) {
-    guard !telemetry.isComplete, activeMusic != .silent, activeMusic == .adaptiveDJ || isLearningJourneyActive else { return }
+    guard resultMusic.owner == nil, !needsAttemptMusic,
+      !telemetry.isComplete || (telemetry.didWin && isLearningJourneyActive),
+      activeMusic != .silent, activeMusic == .adaptiveDJ || isLearningJourneyActive else { return }
     if isLearningJourneyActive, !dj.isPlaying,
        RescueCelebration.isSecured(saved: telemetry.savedCount, required: telemetry.requiredCount,
                                   isComplete: telemetry.isComplete, didWin: telemetry.didWin) {
@@ -9915,7 +9937,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   /// The original cycles through its tunes as the campaign advances.
-  private func playMusicForCurrentLevel() {
+  private func playMusicForCurrentLevel(continuingJourney: Bool = false) {
     guard !preparingLaunch, !sequelIsActive else { return }
     if settings.music == .silent {
       if !showsMainMenu, phase == .playing, !needsAttemptMusic, session?.isComplete == false {
@@ -9931,8 +9953,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
       startedMusicIdentity = nil
       return
     }
-    if showsMainMenu { resultMusic.retire(); playMenuTheme(); return }
-    guard phase == .playing, !needsAttemptMusic, session?.isComplete == false else { return }
+    if !continuingJourney && showsMainMenu { resultMusic.retire(); playMenuTheme(); return }
+    guard continuingJourney || phase == .playing, !needsAttemptMusic, session?.isComplete == false else { return }
     let identity = arcadeRunID.uuidString + String(describing: activeMusic)
     guard startedMusicIdentity != identity else { return }
     startedMusicIdentity = identity
@@ -9954,8 +9976,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     if activeMusic == .remix(name: "Lix") || activeMusic == .remix(name: "Traditional Remixes"),
       LixSoundtrack.start(player: dj, resources: Bundle.main.resourceURL,
-        position: max(0, picker.indexOfSelectedItem), identity: identity,
-        preferRemixes: activeMusic == .remix(name: "Traditional Remixes")) {
+        position: position, identity: identity,
+        preferRemixes: activeMusic == .remix(name: "Traditional Remixes"), continuingJourney: continuingJourney) {
       music.stop(); soundtrack.stop()
       return
     }
@@ -9963,7 +9985,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       if playLearningJourneyMusic(assignedName: assignedName, game: game, position: position) { return }
       if AppDistribution.isStore,
         LixSoundtrack.start(player: dj, resources: Bundle.main.resourceURL,
-          position: position, identity: identity, preferRemixes: true) {
+          position: position, identity: identity, preferRemixes: true, continuingJourney: continuingJourney) {
         music.stop(); soundtrack.stop()
         return
       }
@@ -10221,7 +10243,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
             guard let self, self.arcadeRunID == runID, self.isLearningJourneyActive,
               self.startedMusicIdentity == nil, !self.dj.isPlaying,
               self.music.isOutputRunning || self.soundtrack.isPlaying else { return }
-            self.playMusicForCurrentLevel()
+            self.playMusicForCurrentLevel(continuingJourney: true)
           }
           return
         }

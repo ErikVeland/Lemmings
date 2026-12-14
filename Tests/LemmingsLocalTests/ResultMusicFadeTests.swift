@@ -3,6 +3,24 @@ import LemmingsAudio
 import XCTest
 
 @MainActor final class ResultMusicFadeTests: XCTestCase {
+    func testSoloContinuationCancelsTheFadeWithoutStoppingTheTrack() async throws {
+        var gains: [Float] = []
+        var filters: [Float] = []
+        var stops = 0
+        let fade = ResultMusicFade(gain: { gains.append($0) }, filter: { filters.append($0) }, stop: { stops += 1 })
+        fade.begin(attempt: UUID())
+        try await Task.sleep(nanoseconds: 80_000_000)
+        XCTAssertFalse(gains.isEmpty)
+        fade.continuePlayback()
+        let count = gains.count
+        try await Task.sleep(nanoseconds: 80_000_000)
+        XCTAssertNil(fade.owner)
+        XCTAssertEqual(stops, 0)
+        XCTAssertEqual(gains.count, count)
+        XCTAssertEqual(gains.last, 1)
+        XCTAssertEqual(filters.last, 0)
+    }
+
     func testFinishingOnceAndRetiringBeforeAnotherTrackStarts() async throws {
         var gains: [Float] = []
         var filters: [Float] = []
