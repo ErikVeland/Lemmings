@@ -1,0 +1,66 @@
+{
+  "product": "Ultimate Lemmings",
+  "version": "3.2",
+  "build": 124,
+  "sourceCommit": "b279a06db78a588996bd37c9344d80239682cc32",
+  "release": "https://github.com/ErikVeland/Lemmings/releases/tag/v3.2",
+  "publishedUTC": "2026-12-14T03:13:24Z",
+  "sparkleFeed": "https://raw.githubusercontent.com/ErikVeland/Lemmings/main/appcast.xml",
+  "sparkleFeedCommit": "29a339f693bf1665026a79e63676b94ffdbe3f23",
+  "notarisation": {
+    "standard": "f137f2e1-e790-424a-8b61-d965aee40e90",
+    "slim": "c912201f-3348-4984-9cc2-e97bbb11dc77"
+  },
+  "verified": [
+    "Both archives passed Developer ID, notarisation, stapling and Gatekeeper checks.",
+    "All seven public asset digests and sizes match the local files. The public feed matches the signed feed.",
+    "Sparkle update files cover builds 118, 120, 121, 122 and 123.",
+    "All 80 Fiat Lem! replays matched the measured CE fields across 229,359 ticks per product with imported styles.",
+    "294 rescue proofs and 315 rescue records passed verification.",
+    "Offscreen NeoLemmix pack and recovery tests passed. The optimized audio checks and music integration tests passed."
+  ],
+  "limits": [
+    "The packaging script skipped gates 6 and 7. We ran engine and offscreen integration checks separately. Foreground launch and focus checks remain unverified.",
+    "The broad integration run expects Golden Path music before Ready. The handover check expects silence until Ready. The continuity check failed.",
+    "The debug audio benchmark missed its 100 ms target. The optimized run passed the same threshold.",
+    "Sparkle reported broad permissions on 28 music files. Their modes match build 123.",
+    "Device and hosted service acceptance remain open."
+  ],
+  "assets": [
+    {
+      "name": "UltimateLemmings-3.2-build124-slim.zip",
+      "bytes": 293763632,
+      "sha256": "292ec837c131ff0ca320c3ec3d4c372586673b5d0b16b038e9ff1472b0e251e9"
+    },
+    {
+      "name": "UltimateLemmings-3.2-build124.zip",
+      "bytes": 2077834514,
+      "sha256": "0c4896357eebe1db228c32050ab97b7d95f88526102c400381ad46bcb749260a"
+    },
+    {
+      "name": "UltimateLemmings-build124-from118.delta",
+      "bytes": 45896850,
+      "sha256": "0ff0c9455f252db27da0af3b623513440e9f75182b3b07d549bcd6630b7b8ba1"
+    },
+    {
+      "name": "UltimateLemmings-build124-from120.delta",
+      "bytes": 44883850,
+      "sha256": "e90b3e1ddc5c2ee26b656fd55bffa3d925d347f032ccb2149ac86b058d55094f"
+    },
+    {
+      "name": "UltimateLemmings-build124-from121.delta",
+      "bytes": 44105998,
+      "sha256": "45ce0bcb08dca87429cd9f8bf7d2792e354cb19636ba3e277985b465719c3775"
+    },
+    {
+      "name": "UltimateLemmings-build124-from122.delta",
+      "bytes": 46482450,
+      "sha256": "347f52eb307aaf386f28fde0932229d15fce974e0ed63f0e38291c3bf504a238"
+    },
+    {
+      "name": "UltimateLemmings-build124-from123.delta",
+      "bytes": 46624938,
+      "sha256": "00a8ba6ffd29b8950b80aff65babe1035ee466fc44023f8d9fa10fc0fa8c51f5"
+    }
+  ]
+}
