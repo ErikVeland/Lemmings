@@ -52,9 +52,24 @@ final class BufferedAudioSource: @unchecked Sendable {
     batches = (0..<depth).map { _ in Batch(format: format, count: count, frames: frames) }
   }
 
+  // A queued completion can outlive the owner of the audio graph.
+  private func attachedEngine() -> AVAudioEngine? {
+    guard let engine = nodes.first?.engine,
+          nodes.allSatisfy({ $0.engine === engine }) else { return nil }
+    return engine
+  }
+
+  private func invalidatePlayback() {
+    running = false
+    generation &+= 1
+    publishPosition()
+  }
+
   /// Call after starting the engine. Never hold the synthesis lock.
   func start() {
     queue.sync {
+      guard let engine = attachedEngine() else { invalidatePlayback(); return }
+      defer { withExtendedLifetime(engine) {} }
       guard !running || !nodes.allSatisfy(\.isPlaying) else { return }
       if running { for node in nodes { node.stop() } }
       generation &+= 1
@@ -77,11 +92,12 @@ final class BufferedAudioSource: @unchecked Sendable {
   }
 
   private func stopOnQueue() {
-    lastPlayedFrame = currentPlayedFrame()
-    running = false
-    generation &+= 1
-    for node in nodes { node.stop() }
-    publishPosition()
+    guard let engine = attachedEngine() else { invalidatePlayback(); return }
+    withExtendedLifetime(engine) {
+      lastPlayedFrame = currentPlayedFrame()
+      invalidatePlayback()
+      for node in nodes { node.stop() }
+    }
   }
 
   func drain() { queue.sync {} }
@@ -116,21 +132,26 @@ final class BufferedAudioSource: @unchecked Sendable {
         guard let self else { return }
         let submitted = DispatchTime.now().uptimeNanoseconds
         self.queue.async { [weak self] in
-          guard let self, self.running, self.generation == token else { return }
-          self.statistics.recordQueueWait(since: submitted, reserveSeconds: Double(self.frames * (self.depth - 1)) / self.format.sampleRate)
-          batch.pending -= 1
-          // All spatial nodes must release their buffer before any buffer is reused.
-          if batch.pending == 0 {
-            if let time = self.nodes[0].lastRenderTime,
-               time.isSampleTimeValid || time.isHostTimeValid,
-               let played = self.nodes[0].playerTime(forNodeTime: time) {
-              self.statistics.observeReserve(frames: max(0, self.nextFrame - self.startFrame - played.sampleTime))
-            }
-            self.publishPosition()
-            self.schedule(batch, token: token)
-          }
+          guard let self else { return }
+          self.consume(batch, token: token, submitted: submitted)
         }
       }
+    }
+  }
+
+  private func consume(_ batch: Batch, token: Int, submitted: UInt64) {
+    guard running, generation == token else { return }
+    statistics.recordQueueWait(since: submitted, reserveSeconds: Double(frames * (depth - 1)) / format.sampleRate)
+    batch.pending -= 1
+    guard batch.pending == 0 else { return }
+    guard let engine = attachedEngine() else { invalidatePlayback(); return }
+    withExtendedLifetime(engine) {
+      if let time = nodes[0].lastRenderTime, time.isSampleTimeValid || time.isHostTimeValid,
+         let played = nodes[0].playerTime(forNodeTime: time) {
+        statistics.observeReserve(frames: max(0, nextFrame - startFrame - played.sampleTime))
+      }
+      publishPosition()
+      schedule(batch, token: token)
     }
   }
 }
