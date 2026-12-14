@@ -3,10 +3,10 @@
 ## Ultimate Lemmix 3.2, 14 December 2026
 
 The [AltStore Classic source](https://raw.githubusercontent.com/ErikVeland/Lemmings/main/altstore.json)
-offers [build 130](https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-3.2-ios/UltimateLemmixIOS.ipa)
+offers [build 131](https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-3.2-build131-ios/UltimateLemmixIOS.ipa)
 for iOS 16 or later. The public download matches the signed IPA submitted
 to Apple. Both the app and widget are unencrypted. The IPA contains
-75,449,376 bytes. Its SHA-256 is `f38ffec987acfed99698b2ed60e003bb848eb021252117ab24b9616822035295`.
+75,450,690 bytes. Its SHA-256 is `e9600ed7d5ddc0f21899eae36bac153311fb6056dbf908f76253c433030abf54`.
 
 The source retains previous versions. Device installation, re-signing,
 refresh and updates remain unverified. The listing does not establish

@@ -706,10 +706,11 @@ public struct GameFrontEnd {
             GameTextLayout.draw(L10n.text("Levels"), in: heading, typography: typography, face: .large,
                                palette: .green, context: context)
         }
-        if page.home, let image = typography.menuLogo {
+        if page.home, let mark = typography.menuMark {
+            let image = mark.image
             let size = GameMenuLogo.logicalSize(of: image)
             let frame = GameMenuLogo.frame(canvasSize: size,
-                originalWidth: typography.interface.logo.map { CGFloat($0.width) } ?? size.width,
+                originalWidth: mark.originalWidth,
                 in: layout.heading, wholeNumberScale: false)
             GameStoneArt.drawImage(image, in: frame, context: context)
         } else if !page.titleRuns.isEmpty {
