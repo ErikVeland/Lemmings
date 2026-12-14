@@ -10,10 +10,12 @@ sdk="$developer_dir/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
 mkdir -p "$build_dir/ModuleCache"
 export LEMMINGS_TEST_AUDIO=muted
 export LEMMINGS_TEST_WINDOWS=offscreen
-"$compiler" -swift-version 6 -sdk "$sdk" -target "$architecture-apple-macosx12.3" \
-  -parse-as-library -module-cache-path "$build_dir/ModuleCache" \
-  -I "$candidate/$architecture/modules" -L "$candidate/Ultimate Lemmix.app/Contents/Frameworks" -lNxlvKit \
-  -Xlinker -rpath -Xlinker "$candidate/Ultimate Lemmix.app/Contents/Frameworks" \
-  "$project_dir/Sources/LemmingsLocal/LixSoundtrack.swift" \
-  "$project_dir/Tests/LixSoundtrackTests/main.swift" -o "$build_dir/tests"
-"$build_dir/tests" "$candidate/Ultimate Lemmix.app/Contents/Resources"
+for module in LemmingsLocal LemmingsAudio; do
+  "$compiler" -swift-version 6 -sdk "$sdk" -target "$architecture-apple-macosx12.3" \
+    -parse-as-library -module-cache-path "$build_dir/ModuleCache" \
+    -I "$candidate/$architecture/modules" -L "$candidate/Ultimate Lemmix.app/Contents/Frameworks" -lNxlvKit \
+    -Xlinker -rpath -Xlinker "$candidate/Ultimate Lemmix.app/Contents/Frameworks" \
+    "$project_dir/Sources/$module/LixSoundtrack.swift" \
+    "$project_dir/Tests/LixSoundtrackTests/main.swift" -o "$build_dir/tests"
+  python3 "$project_dir/Tools/UITestRunner/run.py" "$build_dir/tests" "$candidate/Ultimate Lemmix.app/Contents/Resources"
+done

@@ -40,8 +40,14 @@ import NxlvKit
     let player = FakeLixPlayer()
     precondition(LixSoundtrack.start(player: player, resources: resources, position: 1,
       identity: "sequel-with-no-original-music"))
-    precondition(player.stopped == 1 && player.loaded["Lix"]?.count == 6)
+    precondition(player.stopped == 1 && player.loaded["Lix"]?.count == 8)
     precondition(player.trackID == "lix.beach-and-sailboats")
+    precondition(LixSoundtrack.start(player: player, resources: resources, position: 1,
+      identity: "solo-retry", continuingJourney: true))
+    precondition(player.stopped == 1 && player.trackID == "lix.beach-and-sailboats")
+    precondition(LixSoundtrack.start(player: player, resources: resources, position: 0,
+      identity: "solo-next", continuingJourney: true))
+    precondition(player.stopped == 1 && player.trackID == level.trackID)
     precondition(!LixSoundtrack.start(player: player, resources: nil, position: 0, identity: "missing"))
     precondition(player.stopped == 2)
     print("PASS Lix soundtrack selection, role boundaries, missing media and injected sequel player. No audio played.")

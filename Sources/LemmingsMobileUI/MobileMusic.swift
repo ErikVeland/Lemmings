@@ -180,7 +180,8 @@ import AVFAudio
 
     private func playLix(index: Int, identity: String, menu: Bool = false) -> Bool {
         guard LixSoundtrack.start(player: dj, resources: Bundle.main.resourceURL,
-            position: index, identity: identity, menu: menu, preferRemixes: soundtrack != "Lix") else { return false }
+            position: index, identity: identity, menu: menu, preferRemixes: soundtrack != "Lix",
+            continuingJourney: !menu && journeyAttempt != nil && usingDJ) else { return false }
         module.stop(); recordings.stop()
         usingDJ = true; usingRecording = false; playing = identity
         dj.onTrackChange = { [weak self] _ in self?.announce(self?.dj.currentURL, soundtrack: self?.dj.currentURL?.path.contains("Traditional Remixes/") == true ? "Traditional Remixes" : "Lix") }
