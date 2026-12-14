@@ -1,0 +1,47 @@
+{
+  "product": "Ultimate Lemmix",
+  "version": "3.2",
+  "build": 130,
+  "sourceCommit": "69ee5671e754353a232194dbab8d4e1995020e60",
+  "engineFingerprint": "7a2366c9bea7817c9578851199bda77da12dd09a44ec9dd5c7e943466eb52189",
+  "acceptance": "Physical devices and hosted services remain unverified.",
+  "IOS": {
+    "checkedAt": "2026-12-14T11:15:39.428855+10:00",
+    "platform": "IOS",
+    "build": "130",
+    "versionID": "12990ed6-6553-4545-90c9-07fd30033512",
+    "buildID": "ea6654c8-c1e4-4830-ab5c-7b2ffa36a0cc",
+    "reviewSubmissionID": "b51293ad-e1fa-4c1e-8d80-328d90f885a7",
+    "state": "WAITING_FOR_REVIEW",
+    "reviewState": "WAITING_FOR_REVIEW",
+    "processing": "VALID",
+    "sha256": "f38ffec987acfed99698b2ed60e003bb848eb021252117ab24b9616822035295",
+    "bytes": 75449376,
+    "releaseType": "AFTER_APPROVAL"
+  },
+  "TV_OS": {
+    "checkedAt": "2026-12-14T11:20:00.625338+10:00",
+    "platform": "TV_OS",
+    "build": "130",
+    "versionID": "a729d2ac-c919-47b0-9173-89a2b213f613",
+    "buildID": "c9b3b5d8-0e00-44a8-8755-c95f0dcfa9f5",
+    "reviewSubmissionID": "db6086e4-7013-431b-bf8f-72a35088e910",
+    "state": "WAITING_FOR_REVIEW",
+    "reviewState": "WAITING_FOR_REVIEW",
+    "processing": "VALID",
+    "sha256": "4929192fbc829473ee141e563b45b59f6c188ff57c05bb4cb4097e126cfebd94",
+    "bytes": 66451746,
+    "releaseType": "AFTER_APPROVAL"
+  },
+  "MAC_OS": {
+    "checkedAt": "2026-12-14T11:18:32.449290+10:00",
+    "platform": "MAC_OS",
+    "build": "130",
+    "buildID": "e2a9fcb0-47e4-4997-b346-214cd6965c47",
+    "processing": "VALID",
+    "sha256": "187d341e4bddbad2228a5d235bcdc1745b711cfe72def6486bf1dc77b0e2ec74",
+    "bytes": 61536305,
+    "state": "STAGED",
+    "previousVersion": "3.1.1 remains in the review queue."
+  }
+}
