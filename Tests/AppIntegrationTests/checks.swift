@@ -916,8 +916,12 @@ extension AppDelegate {
     keyboard.controllerAction(.help)
     try check(keyboard.controllerMenuRoot != nil && keyboard.controllerIsAvailable(applicationActive: true), "Controller help sheet became unreachable")
     try await Task.sleep(nanoseconds: 500_000_000)
-    keyboard.controllerMenuAction(.focusUnassigned(-1))
+    for _ in 0..<12 {
+      if (keyboard.focusedControllerControl as? NSButton)?.title == L10n.text("Level hints") { break }
+      keyboard.controllerMenuAction(.focusUnassigned(1))
+    }
     let helpSelection = (keyboard.focusedControllerControl as? NSButton)?.title ?? "none"
+    try check(helpSelection == L10n.text("Level hints"), "The controller could not reach Level hints")
     keyboard.controllerMenuAction(.assign)
     try await Task.sleep(nanoseconds: 500_000_000)
     try check(LevelHintWindow.shared.page != nil, "Controller could not select the hints button in controls help; selected \(helpSelection), sheet remains \(host.attachedSheet != nil)")
@@ -4177,7 +4181,7 @@ extension AppDelegate {
     speedControl.variableEnabled = true; speedControl.reset(at: 100)
     lastStepTime = 100; accumulator = 0
     for (index, rate) in [2, 3, 5, 10, 25].enumerated() {
-      let time = 101 + Double(index) * 2
+      let time = 100 + Double(index) * 1.25
       if index == 0 { speedControl.newLevel(); speedControl.tap(at: time) }
       else { speedControl.step(1, at: time) }
       step(at: time + 0.25)
@@ -7545,11 +7549,9 @@ extension AppDelegate {
     let tune = music.currentURL
     brakeMusicForRetry()
     try check(music.isVinylBraking, "The vinyl brake did not start")
-    releaseMusicAfterRetry()
-    // Level loading can hold the main actor, so wait on the ramp, not a fixed time.
-    // The brake takes 0.45 seconds and the release 0.3 seconds.
-    let braked = try await waitUntil(1) { music.vinylRate < 0.7 }
+    let braked = try await waitUntil(2) { !music.isVinylBraking && music.vinylRate < 0.7 }
     try check(braked, "The brake did not lower the pitch")
+    releaseMusicAfterRetry()
     let released = try await waitUntil(2) { !music.isVinylBraking && music.vinylRate == 1 && music.isOutputRunning }
     try check(released, "The next attempt did not release the record to full speed")
     try check(music.currentURL == tune, "The vinyl ramp changed the tune")
