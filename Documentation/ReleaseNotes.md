@@ -1,4 +1,6 @@
 # Release notes
+The current source version is **3.2** (Mac build 124, iOS build 48, tvOS build 23).
+
 
 ## [3.2 build 124](ReleaseNotes-3.2-build124.md)
 
