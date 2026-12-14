@@ -369,3 +369,33 @@ callbackEffects.onPlay = { [weak callbackEffects] _, _, _ in callbackEffects?.se
 callbackEffects.play(.builderWarning)
 precondition(callbackEffects.volume == 0.5, "Replay callback did not run synchronously outside the effects lock")
 print("PASS synchronous replay capture can re-enter effect controls without blocking synthesis")
+
+extension BufferedAudioSource {
+    func checkDetachedCompletion() {
+        let engine = AVAudioEngine()
+        for node in nodes { engine.attach(node) }
+        queue.sync {
+            running = true
+            let batch = batches[0]
+            batch.pending = nodes.count
+            let token = generation
+            let now = DispatchTime.now().uptimeNanoseconds
+            consume(batch, token: token - 1, submitted: now)
+            precondition(batch.pending == nodes.count)
+            engine.detach(nodes[0])
+            for _ in nodes { consume(batch, token: token, submitted: now) }
+            precondition(!running && generation != token && statistics.refills == 0)
+        }
+        stopAfterPausingEngine()
+        drain()
+        start()
+        precondition(diagnostics.starts == 0)
+    }
+}
+for count in [1, 4] {
+    let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
+    BufferedAudioSource(label: "test.detached", format: format, count: count) { _, _, _ in
+        preconditionFailure("A detached node requested more samples")
+    }.checkDetachedCompletion()
+}
+print("PASS detached mono and spatial callbacks, stale completions and queued stops")

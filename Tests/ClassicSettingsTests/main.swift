@@ -373,8 +373,18 @@ private func testHDEffectsPreference() throws {
     let restoredControllerChoice = try JSONDecoder().decode(ClassicSettings.self, from: JSONEncoder().encode(controllerChoice))
     try require(restoredControllerChoice == controllerChoice,
         "Controller settings did not round trip")
-    try require(defaults.hdEffectsEnabled && !defaults.fullScreenHDRFlashes && !defaults.djIncludesOtherSoundtracks,
-        "New players must start with light effects and their selected soundtrack")
+    try require(defaults.hdEffectsEnabled && !defaults.fullScreenHDRFlashes && defaults.djIncludesOtherSoundtracks && defaults.djShuffleScope == .sameTrack,
+        "New players must start with light effects and same-track DJ variety")
+    for variety in [true, false] {
+        var choice = ClassicSettings(djIncludesOtherSoundtracks: variety)
+        for modern in [false, true] {
+            choice.applyExperiencePreset(modern: modern)
+            let saved = try JSONEncoder().encode(choice)
+            let restored = try JSONDecoder().decode(ClassicSettings.self, from: saved)
+            try require(restored.djIncludesOtherSoundtracks == variety,
+                "Changing the presentation preset changed the saved DJ choice")
+        }
+    }
     let legacy = try JSONDecoder().decode(ClassicSettings.self, from: Data("{\"fullScreenHDRFlashes\":false,\"musicVolume\":0.25}".utf8))
     try require(legacy.hdEffectsEnabled && !legacy.fullScreenHDRFlashes && legacy.musicVolume == 0.25,
         "Migration must retain a saved explosion choice and unrelated settings")
@@ -393,7 +403,7 @@ private func testHDEffectsPreference() throws {
     experience.unlockAllClassicLevels = true
     experience.applyExperiencePreset(modern: false)
     try require(experience.pauseOnInterruption && experience.modernControlsEnabled && experience.variableSpeedEnabled && experience.controllerEnabled && !experience.hdEffectsEnabled
-      && experience.confinePointer && !experience.fullScreenHDRFlashes && !experience.djIncludesOtherSoundtracks && experience.favorApproachingLemmings,
+      && experience.confinePointer && !experience.fullScreenHDRFlashes && experience.djIncludesOtherSoundtracks && experience.favorApproachingLemmings,
       "Original presentation changed independent controls or assistance")
     try require(experience.musicStyle == .faithful, "OG did not restore faithful music")
     try require(experience.graphics == .amiga && experience.musicVolume == 0.25 && experience.soundVolume == 0.4,

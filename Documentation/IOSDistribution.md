@@ -1,6 +1,20 @@
 # iOS distribution
 
-Updated 4 November 2026, Brisbane. Mac 2.4.1 build 105 was published on
+## Ultimate Lemmix 3.2, 14 December 2026
+
+The [AltStore Classic source](https://raw.githubusercontent.com/ErikVeland/Lemmings/main/altstore.json)
+offers [build 130](https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-3.2-ios/UltimateLemmixIOS.ipa)
+for iOS 16 or later. The public download matches the signed IPA submitted
+to Apple. Both the app and widget are unencrypted. The IPA contains
+75,449,376 bytes. Its SHA-256 is `f38ffec987acfed99698b2ed60e003bb848eb021252117ab24b9616822035295`.
+
+The source retains previous versions. Device installation, re-signing,
+refresh and updates remain unverified. The listing does not establish
+acceptance by another catalogue or marketplace.
+
+## Historical Ultimate Lemmings mobile releases
+
+Mac 2.4.1 build 105 was published on
 3 November. iOS 2.4.1 build 44 and tvOS 2.4.1 build 19 were uploaded to Apple
 on 4 November with stable Xcode 27.1 and production CloudKit profiles. Apple
 accepted both uploads. Both builds are Waiting for Review in TestFlight. iOS
@@ -26,7 +40,7 @@ All channels in this register are priority 4 in the
 onboarding and cut their releases in that order. Pending store work must not
 delay the higher-priority platforms.
 
-## Current AltStore Classic release
+## Legacy Ultimate Lemmings release
 
 AltStore Classic offers **2.4 build 39**, published on 1 November. The live
 [source](https://raw.githubusercontent.com/ErikVeland/Lemmings/main/altstore.json)

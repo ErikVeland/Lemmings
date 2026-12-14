@@ -1,5 +1,23 @@
 # Cross-platform feature parity
 
+## 3.2 release checks, 14 December 2026
+
+Ultimate Lemmings for Mac and Ultimate Lemmix for Mac, iPhone, iPad, Duo
+and Apple TV share the same engine sources. The 47 shared platform tests
+and four offscreen rendering tests passed. The iOS package serves iPhone,
+iPad and Duo.
+
+All 80 Fiat Lem! level files match by path and SHA-256 across the two Mac
+editions and the iOS and tvOS packages. Ultimate Lemmix needs imported
+styles for the full pack. The [CE comparison](LevelCollections.md#independent-ce-frame-check)
+covers 229,359 ticks in each product with all required styles available.
+The recordings assign 10 of 21 skills.
+
+The replay comparison covers the recorded fields and routes. It does not
+test each device. Physical touch, Duo hinges, remote focus, controllers,
+VoiceOver, cloud handoff and sustained TV effects still need device or
+service checks.
+
 ## Personal level progress and engine verification
 
 Mac, iPhone, iPad, Duo and the shipped Apple TV front end share the level

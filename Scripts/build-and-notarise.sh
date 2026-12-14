@@ -296,6 +296,7 @@ python3 "$project_dir/Tools/ReleaseReadiness/release_notes.py" \
 
 build_app() {
   local source_dir="$1" output_dir="$2" capabilities="$3"
+  export LEMMINGS_PUBLIC_MUSIC=1
   export MUSIC_BUNDLE="${4:-full}"
   # Both worktrees share one encoder cache, keyed by source content.
   export MUSIC_AAC_CACHE="${MUSIC_AAC_CACHE:-$project_dir/.build/music-aac}"
