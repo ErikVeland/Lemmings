@@ -1,47 +1,48 @@
 {
   "product": "Ultimate Lemmix",
   "version": "3.2",
-  "build": 130,
-  "sourceCommit": "69ee5671e754353a232194dbab8d4e1995020e60",
+  "build": 131,
+  "sourceCommit": "2e4a56455e227094f814010309762c7386271c93",
   "engineFingerprint": "7a2366c9bea7817c9578851199bda77da12dd09a44ec9dd5c7e943466eb52189",
   "acceptance": "Physical devices and hosted services remain unverified.",
   "IOS": {
-    "checkedAt": "2026-12-14T11:15:39.428855+10:00",
+    "checkedAt": "2026-12-14T12:09:14.615382+10:00",
     "platform": "IOS",
-    "build": "130",
+    "build": "131",
+    "buildID": "0a9b0051-cb77-46e2-bc8f-aaf317e70118",
+    "processing": "VALID",
     "versionID": "12990ed6-6553-4545-90c9-07fd30033512",
-    "buildID": "ea6654c8-c1e4-4830-ab5c-7b2ffa36a0cc",
-    "reviewSubmissionID": "b51293ad-e1fa-4c1e-8d80-328d90f885a7",
+    "reviewSubmissionID": "56b94714-f6f6-42c2-b786-e174bbbb8253",
     "state": "WAITING_FOR_REVIEW",
     "reviewState": "WAITING_FOR_REVIEW",
-    "processing": "VALID",
-    "sha256": "f38ffec987acfed99698b2ed60e003bb848eb021252117ab24b9616822035295",
-    "bytes": 75449376,
-    "releaseType": "AFTER_APPROVAL"
+    "releaseType": "AFTER_APPROVAL",
+    "sha256": "e9600ed7d5ddc0f21899eae36bac153311fb6056dbf908f76253c433030abf54",
+    "bytes": 75450690
   },
   "TV_OS": {
-    "checkedAt": "2026-12-14T11:20:00.625338+10:00",
+    "checkedAt": "2026-12-14T12:12:30.799206+10:00",
     "platform": "TV_OS",
-    "build": "130",
+    "build": "131",
+    "buildID": "393aa0e1-3c9e-496d-b388-2430e1dad31a",
+    "processing": "VALID",
     "versionID": "a729d2ac-c919-47b0-9173-89a2b213f613",
-    "buildID": "c9b3b5d8-0e00-44a8-8755-c95f0dcfa9f5",
-    "reviewSubmissionID": "db6086e4-7013-431b-bf8f-72a35088e910",
+    "reviewSubmissionID": "6c32df0a-a89b-4167-9f73-5161b32e0696",
     "state": "WAITING_FOR_REVIEW",
     "reviewState": "WAITING_FOR_REVIEW",
-    "processing": "VALID",
-    "sha256": "4929192fbc829473ee141e563b45b59f6c188ff57c05bb4cb4097e126cfebd94",
-    "bytes": 66451746,
-    "releaseType": "AFTER_APPROVAL"
+    "releaseType": "AFTER_APPROVAL",
+    "sha256": "d0536d1773e80c8fd5ef17e2a6e1e574a39177f4a9126f8266d64d8418ac899d",
+    "bytes": 66454238
   },
   "MAC_OS": {
-    "checkedAt": "2026-12-14T11:18:32.449290+10:00",
+    "checkedAt": "2026-12-14T12:12:07.869377+10:00",
     "platform": "MAC_OS",
-    "build": "130",
-    "buildID": "e2a9fcb0-47e4-4997-b346-214cd6965c47",
+    "build": "131",
+    "buildID": "a8602cb9-6065-4455-b0b7-7201780d5532",
     "processing": "VALID",
-    "sha256": "187d341e4bddbad2228a5d235bcdc1745b711cfe72def6486bf1dc77b0e2ec74",
-    "bytes": 61536305,
     "state": "STAGED",
-    "previousVersion": "3.1.1 remains in the review queue."
-  }
+    "previousVersion": "3.1.1 remains in the review queue.",
+    "sha256": "625e88585a4ad3f83848e802b345fa73c7f5e0aa4694fe2bc3fad6329a060583",
+    "bytes": 61536845
+  },
+  "supersedesBuild": 130
 }
