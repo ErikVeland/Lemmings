@@ -36,7 +36,7 @@ class IOSSourceGateTests(unittest.TestCase):
             fixture.mkdir()
             gate.prepare_fixture(fixture)
             manifest = json.loads((fixture / "ultimate-lemmix-mobile-resources.json").read_text())
-            self.assertTrue(all(row["path"].startswith(("Ports/ultimate_lemmix_starter/", "Localization.bundle/", "About/")) for row in manifest["files"]))
+            self.assertTrue(all(row["path"].startswith(("Ports/ultimate_lemmix_starter/", "Localization.bundle/", "About/", "LoadingIntros/")) for row in manifest["files"]))
             about_files = {"About/Heritage.md", "About/Contributors.md", "About/VersionHistory.md"}
             self.assertEqual({row["path"] for row in manifest["files"] if row["path"].startswith("About/")}, about_files)
             self.assertEqual((fixture / "About/Heritage.md").read_bytes(), (gate.ROOT / "Resources/About/Heritage.md").read_bytes())

@@ -1,0 +1,195 @@
+name: Cracktro loading
+
+on:
+    pull_request:
+        paths:
+            - .github/workflows/cracktro.yml
+            - Apps/UltimateLemmixSupport/**
+            - Resources/LoadingIntros/**
+            - Scripts/bundle-game-data.sh
+            - Scripts/check-apple-ui-sdk.sh
+            - Sources/LemmingsAppCore/**
+            - Sources/LemmingsAudio/**
+            - Sources/LemmingsGameArt/**
+            - Sources/LemmingsLocal/**
+            - Sources/LemmingsMobileCore/**
+            - Sources/LemmingsMobileUI/**
+            - Tests/LemmingsAppCoreTests/GameLoadingIntroModulesTests.swift
+            - Tests/LemmingsMobileUITests/MobileLoadingIntroTests.swift
+            - Tools/AlternativeAssets/**
+            - Tools/IOSBeta/**
+            - Tools/LoadingIntros/**
+            - Tools/OwnedResources/**
+            - Tools/Publication/ios_source_gate.py
+            - Tools/Publication/mac_store.py
+            - Tools/Publication/mobile_store.py
+            - Tools/Publication/test_ios_source_gate.py
+    push:
+        branches: [main]
+        paths:
+            - .github/workflows/cracktro.yml
+            - Apps/UltimateLemmixSupport/**
+            - Resources/LoadingIntros/**
+            - Scripts/bundle-game-data.sh
+            - Scripts/check-apple-ui-sdk.sh
+            - Sources/LemmingsAppCore/**
+            - Sources/LemmingsAudio/**
+            - Sources/LemmingsGameArt/**
+            - Sources/LemmingsLocal/**
+            - Sources/LemmingsMobileCore/**
+            - Sources/LemmingsMobileUI/**
+            - Tests/LemmingsAppCoreTests/GameLoadingIntroModulesTests.swift
+            - Tests/LemmingsMobileUITests/MobileLoadingIntroTests.swift
+            - Tools/AlternativeAssets/**
+            - Tools/IOSBeta/**
+            - Tools/LoadingIntros/**
+            - Tools/OwnedResources/**
+            - Tools/Publication/ios_source_gate.py
+            - Tools/Publication/mac_store.py
+            - Tools/Publication/mobile_store.py
+            - Tools/Publication/test_ios_source_gate.py
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: cracktro-${{ github.ref }}
+    cancel-in-progress: true
+
+env:
+    LEMMINGS_TEST_AUDIO: muted
+    LEMMINGS_TEST_WINDOWS: offscreen
+
+jobs:
+    resources:
+        name: MOD collection and packaging
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@v5
+            - name: Verify intro modules and mobile package copies
+              run: python3 -m unittest discover -s Tools/LoadingIntros -p 'test_loading_intro_resources.py' -v
+            - name: Verify restoration export preserves intro modules
+              run: python3 -m unittest discover -s Tools/OwnedResources -p 'test_export.py' -v
+            - name: Verify source fixtures carry the original intro collection
+              run: python3 -m unittest discover -s Tools/Publication -p 'test_ios_source_gate.py' -v
+
+    macos-build:
+        name: macOS application compilation
+        runs-on: xcode-27
+        timeout-minutes: 45
+        steps:
+            - uses: actions/checkout@v5
+            - name: Select Xcode
+              run: sudo xcode-select -s /Applications/Xcode_27.2.app
+            - name: Regenerate the canonical localisation catalogue
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  python3 Tools/Localisation/catalogue.py 2>&1 | tee "$RUNNER_TEMP/cracktro-localisation.log"
+            - name: Compile the native application without launching it
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  swift build -c debug --product LemmingsLocal 2>&1 | tee "$RUNNER_TEMP/cracktro-macos-build.log"
+            - name: Retain compilation diagnostics
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cracktro-macos-compilation
+                  path: |
+                      ${{ runner.temp }}/cracktro-macos-build.log
+                      ${{ runner.temp }}/cracktro-localisation.log
+                  if-no-files-found: ignore
+                  retention-days: 7
+            - name: Retain generated localisation files
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cracktro-localisation
+                  path: |
+                      Sources/NxlvKit/Resources/Localization.bundle/en.lproj/Interface.strings
+                      Sources/NxlvKit/Resources/Localization.bundle/en.lproj/Interface.stringsdict
+                      Documentation/LocalisationCatalogue.json
+                  if-no-files-found: error
+                  retention-days: 7
+
+    apple-sdk:
+        name: ${{ matrix.platform }} modules and loading test compilation
+        runs-on: xcode-27
+        timeout-minutes: 45
+        strategy:
+            fail-fast: false
+            matrix:
+                platform: [ios, tvos]
+                include:
+                    - platform: ios
+                      sdk: iphonesimulator
+                      target: arm64-apple-ios16.0-simulator
+                    - platform: tvos
+                      sdk: appletvsimulator
+                      target: arm64-apple-tvos16.0-simulator
+        steps:
+            - uses: actions/checkout@v5
+            - name: Select Xcode
+              run: sudo xcode-select -s /Applications/Xcode_27.2.app
+            - name: Install the SDK source scanner
+              shell: bash
+              run: |
+                  if ! command -v rg >/dev/null 2>&1; then
+                      brew install ripgrep
+                  fi
+            - name: Prepare an isolated product checkout
+              shell: bash
+              env:
+                  CRACKTRO_PLATFORM: ${{ matrix.platform }}
+              run: |
+                  set -euo pipefail
+                  sdk_checkout="$RUNNER_TEMP/cracktro-$CRACKTRO_PLATFORM"
+                  git fetch --no-tags origin refs/heads/release/ultimate-lemmix:refs/remotes/origin/release/ultimate-lemmix
+                  git worktree add --detach "$sdk_checkout" HEAD
+                  git show refs/remotes/origin/release/ultimate-lemmix:Product.json > "$sdk_checkout/Product.json"
+                  python3 "$sdk_checkout/Tools/Publication/publication.py" --root "$sdk_checkout" guard ultimate-lemmix
+                  printf 'CRACKTRO_SDK_CHECKOUT=%s\n' "$sdk_checkout" >> "$GITHUB_ENV"
+                  printf 'APPLE_UI_SDK_BUILD_DIR=%s\n' "$RUNNER_TEMP/cracktro-sdk-$CRACKTRO_PLATFORM" >> "$GITHUB_ENV"
+            - name: Compile shared modules and app entry points
+              shell: bash
+              env:
+                  CRACKTRO_PLATFORM: ${{ matrix.platform }}
+              run: |
+                  set -euo pipefail
+                  cd "$CRACKTRO_SDK_CHECKOUT"
+                  zsh Scripts/check-apple-ui-sdk.sh "$CRACKTRO_PLATFORM" 2>&1 | tee "$RUNNER_TEMP/cracktro-$CRACKTRO_PLATFORM-sdk.log"
+            - name: Typecheck loading lifecycle tests without launching a simulator
+              shell: bash
+              env:
+                  CRACKTRO_PLATFORM: ${{ matrix.platform }}
+                  CRACKTRO_SDK: ${{ matrix.sdk }}
+                  CRACKTRO_TARGET: ${{ matrix.target }}
+              run: |
+                  set -euo pipefail
+                  cd "$CRACKTRO_SDK_CHECKOUT"
+                  developer_dir="$(xcode-select -p)"
+                  sdk_path="$(xcrun --sdk "$CRACKTRO_SDK" --show-sdk-path)"
+                  platform_dir="$(xcrun --sdk "$CRACKTRO_SDK" --show-sdk-platform-path)/Developer"
+                  swiftc -swift-version 6 -parse-as-library -DULTIMATE_LEMMIX_STORE \
+                      -target "$CRACKTRO_TARGET" -sdk "$sdk_path" \
+                      -module-cache-path "$APPLE_UI_SDK_BUILD_DIR/ModuleCache" \
+                      -I "$APPLE_UI_SDK_BUILD_DIR/Modules" \
+                      -load-plugin-library "$developer_dir/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing/libTestingMacros.dylib" \
+                      -F "$platform_dir/Library/Frameworks" -I "$platform_dir/usr/lib" \
+                      -module-name CracktroLifecycleTests -typecheck \
+                      Tests/LemmingsMobileUITests/MobileLoadingIntroTests.swift \
+                      2>&1 | tee "$RUNNER_TEMP/cracktro-$CRACKTRO_PLATFORM-tests.log"
+            - name: Retain compilation diagnostics
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cracktro-${{ matrix.platform }}-compilation
+                  path: |
+                      ${{ runner.temp }}/cracktro-${{ matrix.platform }}-sdk.log
+                      ${{ runner.temp }}/cracktro-${{ matrix.platform }}-tests.log
+                      ${{ runner.temp }}/cracktro-sdk-${{ matrix.platform }}/inputs.json
+                  if-no-files-found: ignore
+                  retention-days: 7

@@ -22,6 +22,9 @@ def copy_into_app(app, scope="full"):
     target = app / "Music"
     if target.is_symlink():
         raise ValueError("Music destination must not be a link.")
+    sys.path.insert(0, str(ROOT / "Tools/LoadingIntros"))
+    from loading_intro_resources import copy_into as copy_loading_intros
+    copy_loading_intros(app)
     source = ROOT / "Sources/Music"
     if not source.is_dir():
         raise ValueError("Music sources are missing. Restore Sources/Music before building the iOS app.")

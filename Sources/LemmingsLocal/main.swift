@@ -28,6 +28,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   private let launchStartedAt = ProcessInfo.processInfo.systemUptime
   private var preparingLaunch = false
+  private var launchContentReady = false
+  private var launchLoadingID: UUID?
+  private var launchTask: Task<Void, Never>?
   private static let firstProfileKey = "FirstLaunchProfileCompleteV1"
   private weak var firstProfilePage: ArcadeView?
 
@@ -754,7 +757,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     guard !cloudQuitPending else { return .terminateLater }
     cloudQuitPending = true
     cloudQuitStatusID = GameScreen.shared.beginLoading(owner: window,
-      message: L10n.text("Syncing iCloud..."))
+      message: L10n.text("Syncing iCloud..."), showsIntro: false)
     let sync = Task { await libraryCloud.syncForLifecycle() }
     let deadline = Task {
       try? await Task.sleep(nanoseconds: 3_000_000_000)
@@ -779,6 +782,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   func applicationWillTerminate(_ notification: Notification) {
+    launchTask?.cancel()
+    GameScreen.shared.clearLoading()
     saveRunCheckpoint(immediately: true); ClassicRouteRecorder.flush(); ArcadeStore.shared.flushPendingSaves()
     UserResourceAccess.shared.stopAll()
   }
@@ -911,6 +916,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   func applicationDidFinishLaunching(_ notification: Notification) {
     if AppDistribution.isStore { _ = DeveloperTipService.shared }
     preparingLaunch = true
+    launchContentReady = false
     migrateStandaloneSaves()
     let needsFirstProfile = Self.needsFirstProfile(in: .current())
     traceLaunch("begin")
@@ -923,9 +929,38 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
       supportEntitlements.start()
     }
-    if let installed = try? AppDistribution.ownedResourceLibrary.refreshBaseIfNeeded() {
-      try? GameResources.activate(bundleURL: installed.bundleURL)
+    buildLaunchMenu()
+    buildInterface()
+    restoreSettings()
+    launchLoadingID = GameScreen.shared.beginLoading(owner: window,
+      message: L10n.text("Checking game files"), gameLaunch: true)
+    window.contentView?.layoutSubtreeIfNeeded()
+    window.makeKeyAndOrderFront(nil)
+    window.contentView?.displayIfNeeded()
+    CATransaction.flush()
+    traceLaunch("opening-screen-visible")
+    #if APP_INTEGRATION_TESTS
+    let permitsLaunchFullScreen = ProcessInfo.processInfo.environment["LEMMINGS_TEST_WINDOWS"] == "foreground"
+    #else
+    let permitsLaunchFullScreen = true
+    #endif
+    if permitsLaunchFullScreen && !window.styleMask.contains(.fullScreen) {
+      launchingFullScreen = true
+      traceLaunch("fullscreen-requested")
+      window.toggleFullScreen(nil)
     }
+    let resourceLibrary = AppDistribution.ownedResourceLibrary
+    launchTask = Task { [weak self] in
+      let installed = await Task.detached(priority: .userInitiated) {
+        try? resourceLibrary.refreshBaseIfNeeded()
+      }.value
+      guard let self, !Task.isCancelled else { return }
+      if let installed { try? GameResources.activate(bundleURL: installed.bundleURL) }
+      await completeApplicationLaunch(needsFirstProfile: needsFirstProfile)
+    }
+  }
+
+  private func completeApplicationLaunch(needsFirstProfile: Bool) async {
     AppDistribution.publishDeskClockArtwork()
     // Start scheduled update checks without waiting for the menu action.
     updates.onChange = { [weak self] in
@@ -940,10 +975,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
       self.playfield.needsDisplay = true
     }
     updates.start()
-    buildMenu()
     NotificationCenter.default.addObserver(self, selector: #selector(interfaceLanguageChanged),
                                           name: L10n.languageDidChange, object: nil)
-    buildInterface()
     startCloudProgress()
     #if compiler(>=6.2)
     if #available(macOS 26, *), AppDistribution.isStore {
@@ -959,7 +992,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
     AnonymousTelemetry.shared.onSharingChanged = { HostedRankings.shared.countSharingChanged() }
     HostedRankings.shared.countSharingChanged()
     traceLaunch("interface")
-    installKeyboardShortcuts()
     NotificationCenter.default.addObserver(self, selector: #selector(resumeAudioOutput),
       name: .AVAudioEngineConfigurationChange, object: nil)
     NotificationCenter.default.addObserver(self, selector: #selector(musicLibrariesChanged), name: MusicLibrary.changed, object: nil)
@@ -979,7 +1011,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if let saved = UserDefaults.standard.string(forKey: neoLevelsPathKey) {
       neoLevelsDirectory = URL(fileURLWithPath: saved, isDirectory: true)
     }
-    restoreSettings()
     AnonymousTelemetry.shared.recordActiveDay()
     if GameResources.file("MacArtwork/lemmings/manifest.json") != nil,
       !UserDefaults.standard.bool(forKey: "PreferMacArtworkV1") {
@@ -1017,28 +1048,17 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
     traceLaunch("audio-prepared")
     FanLevelLibrary.Progress.seedBundledCounts()
-    loadContent()
+    await loadContentForLaunch()
+    guard !Task.isCancelled else { return }
+    installKeyboardShortcuts()
     traceLaunch("content")
     startFanUpdates()
     startTimer()
     if needsFirstProfile { presentFirstProfile() }
-    // Present the completed opening screen before asking AppKit for full screen.
-    // A full-screen transition does not replace ordering the window.
-    window.contentView?.layoutSubtreeIfNeeded()
-    window.makeKeyAndOrderFront(nil)
-    window.contentView?.displayIfNeeded()
-    CATransaction.flush()
-    traceLaunch("opening-screen-visible")
-    #if APP_INTEGRATION_TESTS
-    let permitsLaunchFullScreen = ProcessInfo.processInfo.environment["LEMMINGS_TEST_WINDOWS"] == "foreground"
-    #else
-    let permitsLaunchFullScreen = true
-    #endif
-    if permitsLaunchFullScreen && !window.styleMask.contains(.fullScreen) {
-      launchingFullScreen = true
-      traceLaunch("fullscreen-requested")
-      window.toggleFullScreen(nil)
-    }
+    if let launchLoadingID { GameScreen.shared.endLoading(launchLoadingID) }
+    launchLoadingID = nil
+    launchContentReady = true
+    launchTask = nil
     if let index = CommandLine.arguments.firstIndex(of: "--native-l2") {
       let path = index + 1 < CommandLine.arguments.count ? CommandLine.arguments[index + 1] : nil
       openNativeL2(path.flatMap { $0.hasPrefix("--") ? nil : URL(fileURLWithPath: $0) })
@@ -1047,12 +1067,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
       let path = index + 1 < CommandLine.arguments.count ? CommandLine.arguments[index + 1] : nil
       openNativeL3(path.flatMap { $0.hasPrefix("--") ? nil : URL(fileURLWithPath: $0) })
     }
-    // Return to AppKit before starting playback. Submit the visible menu first.
     DispatchQueue.main.async { [weak self] in self?.finishLaunchPresentation() }
   }
 
   private func finishLaunchPresentation() {
-    guard preparingLaunch, !launchingFullScreen, window.isVisible else { return }
+    guard preparingLaunch, launchContentReady, !launchingFullScreen, window.isVisible else { return }
     window.contentView?.displayIfNeeded()
     CATransaction.flush()
     traceLaunch("first-frame")
@@ -1137,6 +1156,17 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   // MARK: - Interface
+
+  private func buildLaunchMenu() {
+    let mainMenu = NSMenu()
+    let appItem = NSMenuItem()
+    let appMenu = NSMenu()
+    appMenu.addItem(withTitle: L10n.text("Quit \(AppDistribution.name)"),
+      action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    appItem.submenu = appMenu
+    mainMenu.addItem(appItem)
+    NSApplication.shared.mainMenu = mainMenu
+  }
 
   private func buildMenu() {
     let mainMenu = NSMenu()
@@ -1282,6 +1312,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   @objc private func interfaceLanguageChanged() {
+    guard launchContentReady else {
+      buildLaunchMenu()
+      window.contentView?.needsDisplay = true
+      return
+    }
     buildMenu()
     rebuildNavigationMenus()
     updateStatus()
@@ -1660,17 +1695,20 @@ let achievementProgressKey = "ClassicAchievementProgress"
     playfield.favorBuilders = settings.favorBuilders
   }
 
+  private var backgroundMusicVolume: Double {
+    GameScreen.shared.isLoadingIntroMusicPlaying ? 0 : settings.musicVolume
+  }
+
   private func applyAudioSettings() {
-    GameScreen.shared.stopLoadingIntroMusic()
     if music.usesModernPreset != (settings.musicStyle == .modern) {
       music.setEnhancements(settings.musicStyle == .modern ? .modern : .faithful)
     }
     dj.setEnhancements(settings.musicStyle == .modern ? .modern : .faithful)
     if legacyMusicHandoffPosition != nil { applyLegacyMusicHandoffLevels() }
     else {
-      music.setVolume(settings.musicVolume)
-      soundtrack.setVolume(settings.musicVolume)
-      dj.setVolume(settings.musicVolume)
+      music.setVolume(backgroundMusicVolume)
+      soundtrack.setVolume(backgroundMusicVolume)
+      dj.setVolume(backgroundMusicVolume)
     }
     effects.setVolume(settings.soundVolume)
     effects.setBottomFallSounds(settings.bottomFallSounds)
@@ -1692,6 +1730,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       else { self.effects.play(.ready) }
     }
     if userPausedMusic && isPaused { applyUserMusicPause() }
+    GameScreen.shared.refreshLoadingIntroMusic()
   }
 
   @objc private func requestDeskClockCalendar(_ sender: NSMenuItem) {
@@ -2347,18 +2386,26 @@ let achievementProgressKey = "ClassicAchievementProgress"
       guard let self else { return true }
       return self.settings.reduceMotion || self.settings.reduceFlashes
     }
+    GameScreen.shared.loadingIntroFallbackHost = { [weak self] owner in
+      guard let self, owner === self.window, !self.sequelIsActive else { return nil }
+      return self.playfield
+    }
     GameScreen.shared.loadingIntroMusicVolume = { [weak self] in
-      guard let self, self.showsMainMenu, !self.sequelIsActive, !self.audioIsSleeping,
+      guard let self, !self.audioIsSleeping,
             !self.audioMuted, !self.userPausedMusic, self.settings.music != .silent,
             self.settings.menuMusic else { return 0 }
       return self.settings.musicVolume
     }
-    GameScreen.shared.loadingIntroMusicChanged = { [weak self] playing in
+    GameScreen.shared.loadingIntroMusicChanged = { [weak self] _ in
       guard let self else { return }
-      let volume = playing ? 0 : self.settings.musicVolume
-      self.music.setVolume(volume)
-      self.soundtrack.setVolume(volume)
-      self.dj.setVolume(volume)
+      if self.legacyMusicHandoffPosition != nil { self.applyLegacyMusicHandoffLevels() }
+      else {
+        self.music.setVolume(self.backgroundMusicVolume)
+        self.soundtrack.setVolume(self.backgroundMusicVolume)
+        self.dj.setVolume(self.backgroundMusicVolume)
+      }
+      self.nativeL2Window?.refreshMusicMute()
+      self.nativeL3Window?.refreshMusicMute()
     }
     GameScreen.shared.onPresent = { [weak self] in
       self?.pointerCapture.reset()
@@ -2449,6 +2496,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       catch { self.setStatus(L10n.text("Audio unavailable: \(error.localizedDescription)")) }
       do { try self.nativeL3Window?.resumeAudioOutput() }
       catch { self.setStatus(L10n.text("Audio unavailable: \(error.localizedDescription)")) }
+      GameScreen.shared.refreshLoadingIntroMusic()
     }
   }
 
@@ -2712,7 +2760,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   /**
    * Returns true for a repeated official release, but never for a scanned pack.
    */
-  private static func shouldSkipDetectedDataSet(
+  nonisolated private static func shouldSkipDetectedDataSet(
     kind: ClassicDataSet.Kind,
     title: ClassicTitle?,
     identifierKey: String,
@@ -2745,7 +2793,12 @@ let achievementProgressKey = "ClassicAchievementProgress"
       in: dataSets.map { (title: $0.set.title, kind: $0.set.kind) })
   }
 
-  private func loadContent() {
+  private struct LaunchContent: Sendable {
+    let dataSets: [(set: ClassicDataSet, directory: URL)]
+    let problems: [String]
+  }
+
+  private func contentDirectories() -> [URL] {
     // Accept the older single-directory preference so nothing is lost.
     var directories = gameDirectories
     if directories.isEmpty, let legacy = contentDirectory {
@@ -2759,16 +2812,12 @@ let achievementProgressKey = "ClassicAchievementProgress"
         directories.append(directory)
       }
     }
-    guard !directories.isEmpty || AppDistribution.isStore else {
-      showLibraryWithoutClassicData(
-        L10n.text("Add a game folder, or open a .nxlv level."))
-      return
-    }
+    return directories
+  }
 
+  nonisolated private static func discoverContent(directories: [URL], starter: URL?, portsRoot: URL?) -> LaunchContent {
     // A folder is identified rather than assumed, so any title in this
     // format loads without a hand-written order table.
-    dataSets = []
-    dataSetIdentityCache = [:]
     var problems: [String] = []
     var loaded: [(offset: Int, set: ClassicDataSet, directory: URL)] = []
     var loadedOfficialKeys: Set<String> = []
@@ -2800,17 +2849,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
       let right = rhs.set.title?.canonOrder ?? Int.max
       return left == right ? lhs.offset < rhs.offset : left < right
     }
-    dataSets = loaded.map { ($0.set, $0.directory) }
-    if AppDistribution.isStore, NeoLemmixStarter.root() == nil,
-      let starter = GameStarterContent.directory(),
-      let dataSet = try? GameStarterContent.dataSet(in: starter) {
+    var dataSets = loaded.map { ($0.set, $0.directory) }
+    if let starter, let dataSet = try? GameStarterContent.dataSet(in: starter) {
       dataSets.insert((dataSet, starter), at: 0)
     }
 
     // The port-exclusive pack is built from levels held in memory rather than
     // scanned from a folder, so it is appended after the scan instead of being
     // discovered by it. Each rank resolves artwork from its source release.
-    if let root = GameResources.resourceURL?.appendingPathComponent("Ports", isDirectory: true) {
+    if let root = portsRoot {
       let amigaRoot = root.appendingPathComponent("amiga_extracted", isDirectory: true)
       if let pack = try? PortExclusivePack.dataSet(amigaRoot: amigaRoot, portsRoot: root),
         pack.campaign.levels.count > 0 {
@@ -2818,6 +2865,41 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
     }
 
+    return LaunchContent(dataSets: dataSets, problems: problems)
+  }
+
+  private func loadContentForLaunch() async {
+    let directories = contentDirectories()
+    guard !directories.isEmpty || AppDistribution.isStore else {
+      buildMenu()
+      showLibraryWithoutClassicData(L10n.text("Add a game folder, or open a .nxlv level."))
+      return
+    }
+    let starter = AppDistribution.isStore && NeoLemmixStarter.root() == nil ? GameStarterContent.directory() : nil
+    let portsRoot = GameResources.resourceURL?.appendingPathComponent("Ports", isDirectory: true)
+    let discovered = await Task.detached(priority: .userInitiated) {
+      Self.discoverContent(directories: directories, starter: starter, portsRoot: portsRoot)
+    }.value
+    guard !Task.isCancelled else { return }
+    buildMenu()
+    applyDiscoveredContent(discovered)
+  }
+
+  private func loadContent() {
+    let directories = contentDirectories()
+    guard !directories.isEmpty || AppDistribution.isStore else {
+      showLibraryWithoutClassicData(L10n.text("Add a game folder, or open a .nxlv level."))
+      return
+    }
+    let starter = AppDistribution.isStore && NeoLemmixStarter.root() == nil ? GameStarterContent.directory() : nil
+    let portsRoot = GameResources.resourceURL?.appendingPathComponent("Ports", isDirectory: true)
+    applyDiscoveredContent(Self.discoverContent(directories: directories, starter: starter, portsRoot: portsRoot))
+  }
+
+  private func applyDiscoveredContent(_ content: LaunchContent) {
+    dataSets = content.dataSets
+    dataSetIdentityCache = [:]
+    let problems = content.problems
     gamePicker.removeAllItems()
     for entry in dataSets {
       gamePicker.addItem(
@@ -9897,7 +9979,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if dj.shuffle(from: source, scope: scope, identity: startedMusicIdentity ?? arcadeRunID.uuidString,
         fallbackTrackID: game + "." + source.deletingPathExtension().lastPathComponent.lowercased()) {
       fadeLegacyMusicIntoDJ()
-    } else { dj.setVolume(settings.musicVolume) }
+    } else { dj.setVolume(backgroundMusicVolume) }
   }
 
   /// Describes the level to the mix, so it can decide when to move.
@@ -10137,10 +10219,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
         if legacyIsPlaying {
           if !handoffInProgress || legacyMusicHandoffReversing { fadeLegacyMusicIntoDJ() }
         }
-        else { music.stop(); soundtrack.stop(); dj.setVolume(settings.musicVolume) }
+        else { music.stop(); soundtrack.stop(); dj.setVolume(backgroundMusicVolume) }
         return true
       }
-      if legacyIsPlaying && !handoffInProgress { dj.setVolume(settings.musicVolume) }
+      if legacyIsPlaying && !handoffInProgress { dj.setVolume(backgroundMusicVolume) }
     }
 
     var selected: URL?
@@ -10177,13 +10259,13 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let legacyIsPlaying = music.isOutputRunning || soundtrack.isPlaying
     if legacyIsPlaying && !dj.isPlaying { dj.setVolume(0) }
     guard dj.startLevel(url: selected, identity: identity) else {
-      if legacyIsPlaying && !handoffInProgress { dj.setVolume(settings.musicVolume) }
+      if legacyIsPlaying && !handoffInProgress { dj.setVolume(backgroundMusicVolume) }
       return false
     }
     if legacyIsPlaying {
       if !handoffInProgress || legacyMusicHandoffReversing { fadeLegacyMusicIntoDJ() }
     }
-    else { music.stop(); soundtrack.stop(); dj.setVolume(settings.musicVolume) }
+    else { music.stop(); soundtrack.stop(); dj.setVolume(backgroundMusicVolume) }
     return true
   }
 
@@ -10194,7 +10276,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     legacyMusicHandoffReversing = false
     music.stop()
     soundtrack.stop()
-    dj.setVolume(settings.musicVolume)
+    dj.setVolume(backgroundMusicVolume)
   }
 
   private func finishDJToLegacyMusicHandoff() {
@@ -10203,16 +10285,16 @@ let achievementProgressKey = "ClassicAchievementProgress"
     legacyMusicHandoffPosition = nil
     legacyMusicHandoffReversing = false
     dj.stop()
-    music.setVolume(settings.musicVolume)
-    soundtrack.setVolume(settings.musicVolume)
+    music.setVolume(backgroundMusicVolume)
+    soundtrack.setVolume(backgroundMusicVolume)
   }
 
   private func applyLegacyMusicHandoffLevels() {
     guard let position = legacyMusicHandoffPosition else { return }
-    let outgoing = settings.musicVolume * cos(position * .pi / 2)
+    let outgoing = backgroundMusicVolume * cos(position * .pi / 2)
     music.setVolume(outgoing)
     soundtrack.setVolume(outgoing)
-    dj.setVolume(settings.musicVolume * sin(position * .pi / 2))
+    dj.setVolume(backgroundMusicVolume * sin(position * .pi / 2))
   }
 
   private func fadeLegacyMusicIntoDJ() {
