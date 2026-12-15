@@ -15,7 +15,7 @@ from store_resources import ROOT, collect, convert, encoded, media_rights, safe_
 OUTPUT = ROOT / '.build/ultimate-lemmix-mobile-resources'
 MANIFEST = 'mobile-resources-manifest.json'
 FOLDERS = ('AlternativeAssets', 'Music', 'Licences', 'Provenance', 'Integration', 'OpenStarter',
-           'Fonts', 'Progression', 'Hints', 'Trolley', 'GameCenter')
+           'Fonts', 'Progression', 'Hints', 'Trolley', 'GameCenter', 'LoadingIntros')
 
 
 def resources():

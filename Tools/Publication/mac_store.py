@@ -178,11 +178,13 @@ def inputs():
                   "Tools/AlternativeAssets/prepare_music.py", "Resources/AlternativeAssets/music-sources.json",
                   "Resources/UltimateLemmix/alternative-resource-source.json",
                   "Resources/UltimateLemmix/AppIcon/UltimateLemmix.png", "Resources/UltimateLemmix/AppIcon/README.md",
+                  "Tools/LoadingIntros/loading_intro_resources.py",
                   "Tools/TrolleyVerification/catalogue.py", "Tools/TrolleyVerification/presentation-files.json",
                   "Tools/TrolleyVerification/legacy-presentation-hashes.json",
                   "Apps/DeskClockWidget/DeskClockWidget.swift", "Apps/DeskClockWidget/Mac/Info.plist",
                   "Resources/UltimateLemmix/Info.plist", "Resources/UltimateLemmix/AppStore.entitlements",
                   "Resources/UltimateLemmix/DeskClockMacWidget.entitlements", "Resources/Publishing/ultimate-lemmix.json"))
+    paths.update(str(path.relative_to(ROOT)) for path in (ROOT / "Resources/LoadingIntros").iterdir() if path.is_file())
     return {name: digest(ROOT / name) for name in sorted(paths)}
 
 

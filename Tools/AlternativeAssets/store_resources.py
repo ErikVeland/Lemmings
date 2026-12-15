@@ -214,6 +214,10 @@ def media_rights(files):
     if 'Provenance/ultimate-lemmix-icon.json' in files:
         licences.append({'scope': 'Ultimate Lemmix app icon and platform icon catalogues',
                          'licence': 'Project artwork', 'notice': 'Licences/Ultimate-Lemmix-icon.md'})
+    if 'LoadingIntros/manifest.json' in files:
+        licences.append({'scope': 'LoadingIntros', 'licence': 'Original composers; see individual credits',
+                         'notice': 'LoadingIntros/Cracktro credits.md',
+                         'provenance': 'LoadingIntros/manifest.json'})
     return {'mediaLicence': 'mixed' if len(licences) > 1 else 'CC0-1.0', 'mediaLicences': licences}
 
 

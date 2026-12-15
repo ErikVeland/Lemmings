@@ -14,7 +14,7 @@ import cursors
 
 MANIFEST = '.owned-resource-export.json'
 FAMILIES = {'Ports', 'MacArtwork', 'AmigaArtwork', 'NeoLemmix', 'Music', 'Sounds', 'LevelPacks',
-            'About', 'MenuArtwork', 'MacMusic', 'Localization.bundle', 'Cursors'}
+            'About', 'MenuArtwork', 'MacMusic', 'LoadingIntros', 'Localization.bundle', 'Cursors'}
 PROTECTED = {'Hints', 'Progression', 'Trolley', 'GameCenter', 'AlternativeAssets', 'Provenance',
              'Licences', 'OpenStarter', 'Integration', 'AppIcon.icns', 'AppIcon.png',
              'PrivacyInfo.xcprivacy', 'store-resources-manifest.json', 'personal-preview-resources.json',

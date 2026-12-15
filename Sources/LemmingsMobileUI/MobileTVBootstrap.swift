@@ -26,6 +26,11 @@ import UIKit
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
+        scrollView.backgroundColor = .clear
+        scrollView.isOpaque = false
+        canvas.backgroundColor = .clear
+        canvas.isOpaque = false
+        canvas.usesMenuBackdrop = true
         view.addSubview(scrollView)
         scrollView.addSubview(canvas)
         canvas.onAction = { [weak self] id in
@@ -49,9 +54,9 @@ import UIKit
         guard !migrating else { return }
         migrating = true
         canvas.page = .init(title: L10n.text("Lemmings"), subtitle: L10n.text("Loading..."))
-        loadingIntro.start(in: view, configuration: configuration, message: L10n.text("Loading..."),
-                           reduceMotion: UIAccessibility.isReduceMotionEnabled) { [weak self] in
-            self?.migrating == true
+        loadingIntro.start(in: view, configuration: configuration, message: "", behind: scrollView,
+                           settings: { MobileSettings.current(from: .standard) }) { [weak self] in
+            self?.migrating == true && self?.content == nil
         }
         Task { [weak self] in
             guard let self else { return }
@@ -76,13 +81,19 @@ import UIKit
         }
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        loadingIntro.resume()
+    }
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        loadingIntro.stop()
+        loadingIntro.suspend()
     }
 
     private func openLibrary() {
         guard content == nil else { return }
+        loadingIntro.stop(restoreMenuMusic: false)
         let library = MobileLibraryViewController(configuration: configuration)
         library.catalogue = catalogue
         if let resourceNotice { library.notice = resourceNotice }

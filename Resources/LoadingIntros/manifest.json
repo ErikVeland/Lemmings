@@ -1,0 +1,157 @@
+{
+  "files": [
+    {
+      "name": "4-Mat - Anarchymenu 01.mod",
+      "bytes": 14636,
+      "sha256": "7f9ba58906d4097431fca0c591fc0f13889d3df77540c739d4b72f7dbdb3cfd6",
+      "credit": "https://demozoo.org/productions/131536/",
+      "originalSHA256": "7f9ba58906d4097431fca0c591fc0f13889d3df77540c739d4b72f7dbdb3cfd6",
+      "musicalDataSHA256": "2eba54b5c580152fba1098113d8297414e2464945dcbf6f6fc512ff3f9ca7669"
+    },
+    {
+      "name": "4-Mat - Driving.mod",
+      "bytes": 27598,
+      "sha256": "c25810cade84e9eddc346b0a9617c1c57622e57cd46174cd1564bc8a00fd9175",
+      "credit": "https://demozoo.org/productions/22443/",
+      "originalSHA256": "c25810cade84e9eddc346b0a9617c1c57622e57cd46174cd1564bc8a00fd9175",
+      "musicalDataSHA256": "1a0b88dcb7b4f494cdc0ad3ef74d0a393f675bc0dbe0866b7dd1246ceeba300a"
+    },
+    {
+      "name": "4-Mat - Starworx.mod",
+      "bytes": 17814,
+      "sha256": "6a1049858e6e6e1811b91e7c30ed3340c180fb031d7810b10aafa2d71ae04678",
+      "credit": "https://demozoo.org/music/2325/",
+      "originalSHA256": "86f5b22c58eb3c2023c1c9e3d3832749aff9efe6d41f3846aca972eb3f0e99e4",
+      "musicalDataSHA256": "a6329ccc2fe46aad718db912f1228ec124073209ae52c6fd93d0855769632859",
+      "sanitisedMetadata": {
+        "title": "Starworx",
+        "composer": "4-Mat"
+      }
+    },
+    {
+      "name": "Groo - Quodlibet.mod",
+      "bytes": 12426,
+      "sha256": "f04828c4326c42da16f6ae786fb7c36b9a3db94a169c2ff97bac0486056a51e3",
+      "credit": "https://demozoo.org/productions/243544/",
+      "originalSHA256": "f04828c4326c42da16f6ae786fb7c36b9a3db94a169c2ff97bac0486056a51e3",
+      "musicalDataSHA256": "98b6c814a9001ae43661609e14337dd5679534abeae3c42c82fe0d8e049cddd2"
+    },
+    {
+      "name": "Heatbeat - Matkamies.mod",
+      "bytes": 9456,
+      "sha256": "c6cae23637dfdfd638514647d3aa9a28bb5e46b411e42d143841176ee958d6ee",
+      "credit": "https://demozoo.org/productions/120159/",
+      "originalSHA256": "c6cae23637dfdfd638514647d3aa9a28bb5e46b411e42d143841176ee958d6ee",
+      "musicalDataSHA256": "7a4f158b6804c207ed4e2fbac6444c67fcad5034bca74ebac6fab4d0d1602109"
+    },
+    {
+      "name": "Mel O'Dee - Scales of Joy.mod",
+      "bytes": 16702,
+      "sha256": "e41eed495e9562e21584c430ed6a71186a71485cf37efcb6a9c7a273aae42b40",
+      "credit": "https://demozoo.org/music/372/",
+      "originalSHA256": "ab8c21fc0759f6afd33f619ba998396a89386b609ad7a1d849b71c3d60cfa85f",
+      "musicalDataSHA256": "36f2914bdc52144b8aa5e6ba006fe29f4c841db1aa240a837fdf735e5672393b",
+      "sanitisedMetadata": {
+        "title": "Scales of Joy",
+        "composer": "Mel O'Dee"
+      }
+    },
+    {
+      "name": "Monty - Blitz.mod",
+      "bytes": 22002,
+      "sha256": "fe191612a62191353844162d729477038492e40ec26429f5b2f239be9dfaa44a",
+      "credit": "https://www.stashofcode.fr/sources-intros-cracktros-sur-amiga/",
+      "originalSHA256": "fe191612a62191353844162d729477038492e40ec26429f5b2f239be9dfaa44a",
+      "musicalDataSHA256": "8cf0acad66fb78e3d00680ae9ee6e8d2e66324312a5de58b91e022be74a4968a"
+    },
+    {
+      "name": "Monty - Hold of Fame.mod",
+      "bytes": 19944,
+      "sha256": "1dc1d6366a7ce89f4f83f6b5396cb91feb0be7fc8e3b57af1b9362fbc94780ee",
+      "credit": "https://www.stashofcode.fr/sources-intros-cracktros-sur-amiga/",
+      "originalSHA256": "1dc1d6366a7ce89f4f83f6b5396cb91feb0be7fc8e3b57af1b9362fbc94780ee",
+      "musicalDataSHA256": "d98787d29991274c150cf58eb6ad6cbe5ac9bd3b51beaeee8d1ce8727b3eb7eb"
+    },
+    {
+      "name": "Monty - Track He Hit.mod",
+      "bytes": 14900,
+      "sha256": "1e32d27421dcef1b84bb3e56e793ff64975c00df33992c6c481e0cdfa3e81efe",
+      "credit": "https://www.amigamusiccollection.com/thelist",
+      "originalSHA256": "f02ff9fb6c32da7976c52a0ca7ca3c3fa9c2b9763bdea595c79aa0ee20d2d80b",
+      "musicalDataSHA256": "5b601fd826811ddd02b0c8fae1c04957cdad943e974210e27761dc4a569ff0fd",
+      "sanitisedMetadata": {
+        "title": "Track He Hit",
+        "composer": "Monty"
+      }
+    },
+    {
+      "name": "Sun - Skidtro 1.mod",
+      "bytes": 19084,
+      "sha256": "f16216de814700d44cfcb63a36049f4e01126bb417842ad84b130d0da05fe99a",
+      "credit": "https://demozoo.org/productions/183942/",
+      "originalSHA256": "f16216de814700d44cfcb63a36049f4e01126bb417842ad84b130d0da05fe99a",
+      "musicalDataSHA256": "e31bfd9f3b2e6e2e4e48359819f9dd2794e0d1b247195afc33fee1ac76850b15"
+    },
+    {
+      "name": "Timeless - Paradox Crack 04.mod",
+      "bytes": 49936,
+      "sha256": "af72e54820112915b29bb6330c5ebe012386cd926cf5557cb9df1c3a05557b4b",
+      "credit": "https://janeway.exotica.org.uk/release.php?id=9606",
+      "originalSHA256": "af72e54820112915b29bb6330c5ebe012386cd926cf5557cb9df1c3a05557b4b",
+      "musicalDataSHA256": "f22dc287c11965f5a87a09596270fa861208352110cbd4b0c5de6bb0d34d1d7d"
+    }
+  ],
+  "schemaVersion": 1,
+  "kind": "original-amiga-cracktro-modules",
+  "source": {
+    "release": "v2.7.1",
+    "url": "https://github.com/ErikVeland/Lemmings/releases/download/v2.7.1/UltimateLemmings-2.7.1-build113-slim.zip",
+    "archiveSHA256": "14ac736527b2e896e8a921b236a2a7bfb98f9dac70f4d8ca04ee1c494c76ab29",
+    "archiveDirectory": "Ultimate Lemmings.app/Contents/Resources/LoadingIntros/",
+    "restoredBytesUnchanged": false,
+    "musicalDataUnchanged": true
+  },
+  "credits": {
+    "name": "Cracktro credits.md",
+    "bytes": 1992,
+    "sha256": "079df4feee13da8e226c5e52ee649db989e03a4af3850703dba1469d7ee5abd4"
+  },
+  "metadataSanitisation": {
+    "reason": "Remove embedded third-party contact details from non-audio text fields.",
+    "method": "Use the track title in the 20-byte song-title field and composer attribution in the first 22-byte sample-name field; clear the other 30 sample names.",
+    "allowedFields": [
+      {
+        "name": "songTitle",
+        "offset": 0,
+        "length": 20
+      },
+      {
+        "name": "sampleName",
+        "offset": 20,
+        "length": 22,
+        "stride": 30,
+        "count": 31
+      }
+    ],
+    "files": [
+      {
+        "name": "4-Mat - Starworx.mod",
+        "changedMetadataBytes": 144,
+        "nonMetadataBytesChanged": 0
+      },
+      {
+        "name": "Mel O'Dee - Scales of Joy.mod",
+        "changedMetadataBytes": 417,
+        "nonMetadataBytesChanged": 0
+      },
+      {
+        "name": "Monty - Track He Hit.mod",
+        "changedMetadataBytes": 195,
+        "nonMetadataBytesChanged": 0
+      }
+    ],
+    "musicalDataHashMethod": "SHA-256 of the complete MOD after zeroing the song-title and all 31 sample-name fields.",
+    "patternSampleAndTimingBytesUnchanged": true,
+    "filenamesAndOriginalCreditsUnchanged": true
+  }
+}

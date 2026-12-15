@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import zipfile
 from neo_community import stage as stage_neo_community
 from neo_starter import starter_files, verify_starter
@@ -138,6 +139,9 @@ def prepare(output, alternatives, store=False):
     prepare_game_center(output / 'GameCenter')
     subprocess.run(['python3', ROOT / 'Tools/TrolleyVerification/catalogue.py', 'bundle', output / 'Trolley'], check=True)
     prepare_about(output)
+    sys.path.insert(0, str(ROOT / 'Tools/LoadingIntros'))
+    from loading_intro_resources import copy_into as copy_loading_intros
+    copy_loading_intros(output)
     neo_source = os.environ.get('ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES')
     if not store and neo_source:
         for name, data in starter_files(Path(neo_source)).items():
