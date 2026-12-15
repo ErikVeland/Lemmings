@@ -39,6 +39,16 @@ class ExportSafetyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             export.verify(output)
 
+    def test_loading_intro_modules_and_credits_survive_export(self):
+        module = self.put('LoadingIntros/intro.mod', b'owned tracker data')
+        credits = self.put('LoadingIntros/Cracktro credits.md', b'original creator credits')
+        output = self.root / 'export'
+        record = export.export(self.source, output)
+        self.assertEqual({row['path'] for row in record['files']}, {
+            'LoadingIntros/intro.mod', 'LoadingIntros/Cracktro credits.md'})
+        self.assertEqual((output / 'LoadingIntros/intro.mod').read_bytes(), module.read_bytes())
+        self.assertEqual((output / 'LoadingIntros/Cracktro credits.md').read_bytes(), credits.read_bytes())
+
     def test_standalone_code_and_unknown_families_are_rejected(self):
         for name, data in [('Ports/run.sh', b'echo'), ('Ports/disguised.dat', b'MZ executable'),
                            ('Ports/amiga', b'\0\0\x03\xf3hunk'), ('Unknown/data.dat', b'data')]:

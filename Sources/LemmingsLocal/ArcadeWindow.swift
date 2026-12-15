@@ -206,7 +206,8 @@ import NxlvKit
 }
 
 /// Results lead with the rescue. Records and details are separate game pages.
-@MainActor final class ArcadeView: NSView, GameDialogCustomNavigation {
+@MainActor final class ArcadeView: NSView, GameDialogCustomNavigation, GameLoadingIntroHost {
+    var loadingIntroBackdrop: GameLoadingIntroBackdrop? { didSet { needsDisplay = true } }
     enum Mode { case result, resultReview, profiles, records, awards, details, goals, career, hotSeat, achievement, earnedRewards }
     var worldwideSaved: Int? { didSet { needsDisplay = true } }
     enum BoardScope { case level, career, worldwide }
@@ -480,7 +481,9 @@ import NxlvKit
     override func draw(_ dirtyRect: NSRect) {
         if fontRevision != GameResources.revision { useArtwork(GameArtworkResources.originalArtwork) }
         NSColor.black.setFill(); bounds.fill(); buttons = []; disabledButtons = []; primaryButtonIndex = nil; accessibleText = []; achievementHints = []
-        if let background {
+        if let loadingIntroBackdrop {
+            loadingIntroBackdrop.draw(in: bounds)
+        } else if let background {
             let image = NSImage(cgImage: background, size: CGSize(width: background.width, height: background.height))
             let fit = max(bounds.width / image.size.width, bounds.height / image.size.height)
             let size = CGSize(width: image.size.width * fit, height: image.size.height * fit)
@@ -491,8 +494,10 @@ import NxlvKit
         let transform = NSAffineTransform(); transform.translateX(by: offset.x, yBy: offset.y)
         transform.scale(by: scale); transform.concat()
         let panel = CGRect(x: 44, y: 20, width: 1032, height: pageContentHeight - 44)
-        GameStyle.fill(panel, NSColor.black.withAlphaComponent(0.94))
-        GameMenuFrame.draw(panel)
+        if loadingIntroBackdrop == nil {
+            GameStyle.fill(panel, NSColor.black.withAlphaComponent(0.94))
+            GameMenuFrame.draw(panel)
+        }
         if mode == .result, report?.run.qualifies == true, let context = NSGraphicsContext.current?.cgContext {
             RescueCelebration.draw(in: panel.insetBy(dx: 3, dy: 3), amount: 1, context: context)
         }

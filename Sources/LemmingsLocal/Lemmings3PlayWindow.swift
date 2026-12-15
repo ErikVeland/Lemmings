@@ -1065,6 +1065,12 @@ import NxlvKit
             try? music.resumeOutput(); dj.resumeOutput()
         }
     }
+    func refreshMusicMute() {
+        let muted = movieMusicMuted || audioSettings.music == .silent
+            || GameScreen.shared.isLoadingIntroMusicPlaying
+        music.setMuted(muted)
+        dj.setMuted(muted)
+    }
     func setAudioSettings(_ settings: ClassicSettings, muted: Bool) {
         ArcadeWindow.shared.arcadeView.onReadySound = { [weak self] in self?.playReadySound() }
         let sourceChanged = !audioConfigured || audioSettings.music != settings.music
@@ -1084,8 +1090,7 @@ import NxlvKit
         music.setVolume(settings.musicVolume)
         dj.setEnhancements(settings.musicStyle == .modern ? .modern : .faithful)
         dj.setVolume(settings.musicVolume)
-        dj.setMuted(muted || settings.music == .silent)
-        music.setMuted(muted || settings.music == .silent)
+        refreshMusicMute()
         if music.usesModernPreset != (settings.musicStyle == .modern) {
             music.setEnhancements(settings.musicStyle == .modern ? .modern : .faithful)
         }

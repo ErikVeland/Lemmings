@@ -4,6 +4,7 @@
 /Sources/Ports/
 /Sources/lemmings_*/
 *.mod
+!/Resources/LoadingIntros/*.mod
 *.ipf
 *.adf
 *.dms

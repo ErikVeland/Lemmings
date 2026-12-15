@@ -1,8 +1,8 @@
 # Release notes
-The current source version is **3.2.1** (Mac build 125, iOS build 48, tvOS build 23).
+The current source version is **3.2.1** (Mac build 126, iOS build 48, tvOS build 23).
 
 
-## [3.2.1 build 125](ReleaseNotes-3.2.1-build125.md)
+## [3.2.1 build 126](ReleaseNotes-3.2.1-build126.md)
 
 Golden Path keeps your music playing when you retry a solo lesson.
 When the next lesson uses a different track, the music changes smoothly.

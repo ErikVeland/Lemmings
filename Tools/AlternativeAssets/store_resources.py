@@ -239,6 +239,10 @@ def media_rights(files):
     if shared_font_notice in files:
         licences.append({'scope': 'Fonts/LixInterface', 'licence': 'Ultimate Lemmings shared pixel font',
                          'notice': shared_font_notice})
+    if 'LoadingIntros/manifest.json' in files:
+        licences.append({'scope': 'LoadingIntros', 'licence': 'Original composers; see individual credits',
+                         'notice': 'LoadingIntros/Cracktro credits.md',
+                         'provenance': 'LoadingIntros/manifest.json'})
     if 'Provenance/project-icon-source.json' in files:
         licences.append({'scope': 'Project app icon and derived platform icon catalogues',
                          'licence': 'Rights review required; not CC0',
