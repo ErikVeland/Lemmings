@@ -3,6 +3,27 @@
     <channel>
         <title>Ultimate Lemmings</title>
         <item>
+            <title>3.2.1</title>
+            <pubDate>Tue, 15 Dec 2026 10:39:20 +1000</pubDate>
+            <link>https://github.com/ErikVeland/Lemmings/releases</link>
+            <sparkle:version>126</sparkle:version>
+            <sparkle:shortVersionString>3.2.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <description><![CDATA[<html><head><meta charset="utf-8"><style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif}h3{font-size:14px;margin:14px 0 4px}h4{font-size:13px;margin:10px 0 2px}ul{padding-left:18px;margin:4px 0}</style></head><body><!-- Release commit: fcbd5a89ecb1c7a20623385f26c96039c954bbe0 -->
+<p>Golden Path keeps your music playing when you retry a solo lesson. When the next lesson uses a different track, the music changes smoothly. Hot Seat stays quiet until the next player selects Ready.</p>
+<p>The Christmas logo appears throughout December.</p>
+<p>The Amiga-style loading intro returns with 11 original MOD tracks. Enable music and menu music to hear them.</p></body></html>
+]]></description>
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2.1/UltimateLemmings-3.2.1-build126.zip" length="2077992062" type="application/octet-stream" sparkle:edSignature="3ZsYq6Js6OpYx/9w4tNZOhzlxS4yW2qtGc7V6ibNf+JgY8hF1mCvXJ0tC+FnK60YyQ3mkU+HBk5/EPe5GT+RAA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2.1/UltimateLemmings-build126-from124.delta" sparkle:deltaFrom="124" length="2147814" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="1Mhzmai5UerSQKFjg1Gj2X23ZHKEbl//ETdKVMGEa7roPyx6bU0KWvo1NbNMT17ZhJjpcHIeDG0OvSvn5z+IBQ=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2.1/UltimateLemmings-build126-from123.delta" sparkle:deltaFrom="123" length="47129286" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="TcLICc/tW7nl71lhnK65LnOzw7TiONnjkfnjpYrXxBHnhd6C0I2QL0LPKuuD3c0QSYggQPqt0UVdkuqVAcnADg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2.1/UltimateLemmings-build126-from122.delta" sparkle:deltaFrom="122" length="46923722" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="KzdGuhrdOPQgN2Yf56w8O1/t4cXjdTdGU+thk/Q8xMscV/vhOSoW3NPbF1JPFuPVjncC520K5/UfXS6/ikv+Ag=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2.1/UltimateLemmings-build126-from121.delta" sparkle:deltaFrom="121" length="44445918" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="7oGQkYUNiYjlqNXsMJo7Z+4oOOidKQxTa+h4SA/urGFO+dhYUYziLZpqOK3bllyWWTcbmtXgsIYt9EmCIEpSDQ=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2.1/UltimateLemmings-build126-from120.delta" sparkle:deltaFrom="120" length="45203774" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="n3+AHmWwdnCG3+0MuYmFQ2JhpLSmQKyZ0rSXyjys+lZwV8AeepqcUYfa2XfDvslayDkNChKs7K3bqpq1FquDAw=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>3.2</title>
             <pubDate>Mon, 14 Dec 2026 12:24:50 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
