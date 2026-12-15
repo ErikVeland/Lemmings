@@ -19,6 +19,15 @@
       "category": "games",
       "versions": [
         {
+          "version": "3.2.1",
+          "buildVersion": "133",
+          "date": "2026-12-15T00:33:35Z",
+          "localizedDescription": "The Amiga-style loading intro returns with 11 original MOD tracks. Golden Path keeps the music playing when you retry a solo lesson. Hot Seat waits for Ready. The Christmas logo appears throughout December.",
+          "downloadURL": "https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-3.2.1-build133-ios/UltimateLemmixIOS.ipa",
+          "size": 75610824,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "3.2",
           "buildVersion": "131",
           "date": "2026-12-14T02:07:45Z",
