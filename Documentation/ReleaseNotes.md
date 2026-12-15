@@ -27,9 +27,19 @@ Each product keeps its own release version and build numbers.
 
 ## Latest published Mac release
 
-[Mac 3.1.1 build 123](https://github.com/ErikVeland/Lemmings/releases/tag/v3.1.1)
-has full and slim notarised downloads for Apple silicon and Intel.
-[Read the release notes](https://github.com/ErikVeland/Lemmings/blob/v3.1.1/Documentation/ReleaseNotes-3.1.1-build123.md).
+[Ultimate Lemmings 3.2.1 build 126](https://github.com/ErikVeland/Lemmings/releases/tag/v3.2.1)
+includes the loading intro and 11 original MOD tracks from [PR #122](https://github.com/ErikVeland/Lemmings/pull/122).
+[Read the release notes](https://github.com/ErikVeland/Lemmings/blob/v3.2.1/Documentation/ReleaseNotes-3.2.1-build126.md).
+
+Both notarised downloads support Apple silicon and Intel. Sparkle offers the
+full archive and updates from builds 120 through 124. The
+[Homebrew cask](https://github.com/ErikVeland/homebrew-lemmings/blob/b40d07eb5c54d60f1e5925f9f3d674a0d99d7db6/Casks/ultimate-lemmings.rb)
+installs the Slim archive. Homebrew installed the public download in an
+isolated directory. Gatekeeper accepted the installed app.
+
+The release checks verified the signatures, package contents and checksums.
+The release policy skipped test suites and launch checks for this build
+because it had no engine changes.
 
 ## Earlier notes
 
