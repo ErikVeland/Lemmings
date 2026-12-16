@@ -28,10 +28,8 @@ manifest remain archival metadata; do not advance them or submit Lemmings builds
 to App Store Connect. Keep the Lemmings Sparkle feed and Mac release tags
 independent from Lemmix store releases.
 
-Ultimate Lemmings retains its 2.4.3 candidate: Mac 107, iOS 46 and tvOS 21.
-Ultimate Lemmix retains its documented 2.4.2 build 108 candidate on all platforms.
-These values describe candidate metadata. They do not claim a new release.
-Future releases can advance independently while using matching shared code.
+Read the version and build numbers from the product manifest at the candidate
+revision. A working branch name does not set the version in a signed app.
 
 The existing iOS and tvOS Xcode projects remain separate. Mac builds retain
 separate app names, bundle identifiers, resource packagers and signing inputs.
@@ -80,7 +78,7 @@ Set `ULTIMATE_LEMMIX_LOCAL_CONTENT` to the checkout's `Content` folder for curre
 fan and NeoLemmix levels. Set `ULTIMATE_LEMMIX_LOCAL_NEO_STYLES` to the local
 NeoLemmix styles folder when those levels need community artwork.
 These optional inputs apply to the personal Mac test build, not public releases.
-The packager always generates and verifies the three starter levels.
+Check the starter inventory against the selected product revision.
 The Lemmix logo and character default remain independent of the supplied levels.
 
 ## Product builds
@@ -91,6 +89,21 @@ its absolute path. Keep the archive outside Git. The expected SHA-256 is
 `5b573f15a6f3905670c6fa399f0bcd2012c40a7f6c2e5ce33db88b4bb0895a6b`.
 The publication wrapper checks the file before it starts Xcode. The build
 phase still validates the full resource manifest.
+
+The unsigned iOS Store check can reproduce the offline runtime when the
+runner has no configured archive. Run the following command from the shared
+source checkout to reproduce it locally.
+
+```sh
+python3 Tools/Publication/prepare_store_runtime.py .build/FanRuntime.zip
+```
+
+The tool reads the verified v2 archive and the bundled character archive.
+It selects the files in `Tools/Publication/store-runtime-files.json` and checks
+the original ZIP digest before replacing the destination. CI uses a temporary
+file. An explicit runtime path must pass the same check. The Store launch
+test uses the pinned product catalogue. The candidate inventory check
+separately verifies all 874 NeoLemmix levels and 17 sequel packs.
 
 Run commands from the matching product working folder. These commands build
 local products. They do not upload or publish them.

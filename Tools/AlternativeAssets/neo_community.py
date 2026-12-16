@@ -62,6 +62,15 @@ def fiat_files():
     return files
 
 
+def character_files():
+    """Read the verified character sets for lemmings and pickup icons."""
+    sprites = CHARACTERS.read_bytes()
+    if hashlib.sha256(sprites).hexdigest() != CHARACTERS_SHA256:
+        raise ValueError("The NeoLemmix character archive failed verification.")
+    with zipfile.ZipFile(io.BytesIO(sprites)) as archive:
+        return {name: archive.read(name) for name in archive.namelist()}
+
+
 def community_files(*, include_fiat=True):
     """Read only the NeoLemmix subtree of the verified game data."""
     with zipfile.ZipFile(game_archive()) as archive:
@@ -76,12 +85,7 @@ def community_files(*, include_fiat=True):
     expected = PACKS if include_fiat else {k: v for k, v in PACKS.items() if k != "Fiat Lem!"}
     if levels != expected or len(styles) != 70:
         raise ValueError("The NeoLemmix release catalogue is incomplete.")
-    # Some themes use separate character sets for lemmings and pickup icons.
-    sprites = CHARACTERS.read_bytes()
-    if hashlib.sha256(sprites).hexdigest() != CHARACTERS_SHA256:
-        raise ValueError("The NeoLemmix character archive failed verification.")
-    with zipfile.ZipFile(io.BytesIO(sprites)) as archive:
-        files.update({name: archive.read(name) for name in archive.namelist()})
+    files.update(character_files())
     manifest = "NeoLemmix/manifest.json"
     metadata = json.loads(files[manifest])
     sounds = metadata["soundSHA256"]

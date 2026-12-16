@@ -18,6 +18,7 @@ concurrency:
 
 env:
   LEMMINGS_TEST_AUDIO: muted
+  LEMMINGS_TEST_WINDOWS: offscreen
   IOS_SOURCE_GATE_ONLY: "1"
   IOS_MUSIC_SCOPE: main
 
@@ -65,7 +66,7 @@ jobs:
       - name: Run iOS layout and lifecycle tests
         run: |
           result_bundle="$RUNNER_TEMP/ios-${{ matrix.device }}.xcresult"
-          python3 Tools/Publication/ios_source_gate.py ui \
+          python3 Tools/UITestRunner/run.py python3 Tools/Publication/ios_source_gate.py ui \
             --device "${{ steps.simulator.outputs.id }}" --result-bundle "$result_bundle"
 
       - name: Retain iOS test diagnostics
@@ -127,16 +128,22 @@ jobs:
       - name: Check the verified starter and run the Store cases
         env:
           DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+          LEMMINGS_V2_ASSET_ARCHIVE: ${{ vars.LEMMINGS_V2_ASSET_ARCHIVE }}
           ULTIMATE_LEMMIX_FAN_RUNTIME: ${{ vars.ULTIMATE_LEMMIX_FAN_RUNTIME }}
         run: |
+          set -eo pipefail
+          if [[ -z "$ULTIMATE_LEMMIX_FAN_RUNTIME" ]]; then
+            export ULTIMATE_LEMMIX_FAN_RUNTIME="$RUNNER_TEMP/FanRuntime.zip"
+            python3 candidate/Tools/Publication/prepare_store_runtime.py "$ULTIMATE_LEMMIX_FAN_RUNTIME" \
+              2>&1 | tee -a "$RUNNER_TEMP/Store-inventory.log"
+          fi
+          runner="$PWD/candidate/Tools/UITestRunner/run.py"
           cd "$STORE_PRODUCT"
           python3 Tools/Publication/ios_source_gate.py project --store
-          test -f "$ULTIMATE_LEMMIX_FAN_RUNTIME" || { echo 'Set ULTIMATE_LEMMIX_FAN_RUNTIME to the pinned FanRuntime.zip on this runner.' >&2; exit 1; }
-          set -o pipefail
           (cd Tools/Publication && python3 -m unittest -v test_ios_source_gate ios_store_integration) 2>&1 | tee -a "$RUNNER_TEMP/Store-inventory.log"
-          device="$(xcrun simctl create "Store-$GITHUB_RUN_ID" com.apple.CoreSimulator.SimDeviceType.iPhone-17e com.apple.CoreSimulator.SimRuntime.iOS-27-0)"
+          device="$(xcrun simctl create "Store-$GITHUB_RUN_ID" com.apple.CoreSimulator.SimDeviceType.iPhone-17e)"
           trap 'xcrun simctl delete "$device"' EXIT
-          python3 Tools/Publication/ios_source_gate.py ui --store --device "$device" \
+          python3 "$runner" python3 Tools/Publication/ios_source_gate.py ui --store --device "$device" \
             --result-bundle "$RUNNER_TEMP/Store.xcresult" 2>&1 | tee "$RUNNER_TEMP/Store-launch.log"
 
       - name: Retain Store launch and test results
