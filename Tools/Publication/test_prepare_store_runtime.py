@@ -1,11 +1,41 @@
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
 
 import prepare_store_runtime as runtime
+import ios_source_gate as gate
+
+
+class StoreWorkflowTests(unittest.TestCase):
+    def test_only_the_selected_checkout_runs_the_ui_runner(self):
+        # Both checkouts use the same file lock. A second runner cannot acquire it.
+        workflow = (runtime.ROOT / ".github/workflows/ios-1.3.yml").read_text()
+        self.assertNotIn("Tools/UITestRunner/run.py", workflow)
+        self.assertIn("prepare_store_runtime.py", workflow)
+        for store in (False, True):
+            edition = "ultimate-lemmix" if store else "ultimate-lemmings"
+            profile = gate.load_manifest(gate.ROOT)["editions"][edition]["platforms"]["ios"]
+            args = ["gate", "ui", "--device", "phone", "--result-bundle", "case.xcresult"]
+            if store:
+                args.append("--store")
+            with self.subTest(edition=edition), patch.object(sys, "argv", args), \
+                 patch.object(gate, "project_for", return_value=(edition, profile)), \
+                 patch.object(gate, "preflight_runtime", return_value=Path("/runtime.zip")), \
+                 patch.object(gate, "prepare_fixture"), patch.dict(gate.os.environ), \
+                 patch.object(gate.subprocess, "run") as run:
+                run.return_value.returncode = 7
+                self.assertEqual(gate.main(), 7)
+                run.assert_called_once()
+                command = run.call_args.args[0]
+                self.assertEqual(command[:3], [sys.executable, "Tools/UITestRunner/run.py", "xcodebuild"])
+                self.assertEqual(run.call_args.kwargs["cwd"], gate.ROOT)
+                env = run.call_args.kwargs["env"]
+                self.assertEqual(env["LEMMINGS_TEST_WINDOWS"], "offscreen")
+                self.assertEqual(env["LEMMINGS_TEST_AUDIO"], "muted")
 
 
 class StoreRuntimeTests(unittest.TestCase):
