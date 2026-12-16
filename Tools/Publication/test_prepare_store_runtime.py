@@ -14,7 +14,11 @@ class StoreWorkflowTests(unittest.TestCase):
     def test_only_the_selected_checkout_runs_the_ui_runner(self):
         # Both checkouts use the same file lock. A second runner cannot acquire it.
         workflow = (runtime.ROOT / ".github/workflows/ios-1.3.yml").read_text()
-        self.assertNotIn("Tools/UITestRunner/run.py", workflow)
+        launches = [line.strip() for line in workflow.splitlines() if "ios_source_gate.py ui " in line]
+        self.assertEqual(len(launches), 2)
+        for invocation in launches:
+            self.assertTrue(invocation.startswith("python3 Tools/Publication/ios_source_gate.py ui "))
+        self.assertIn("cp candidate/Tools/UITestRunner/run.py product/Tools/UITestRunner/", workflow)
         self.assertIn("prepare_store_runtime.py", workflow)
         for store in (False, True):
             edition = "ultimate-lemmix" if store else "ultimate-lemmings"

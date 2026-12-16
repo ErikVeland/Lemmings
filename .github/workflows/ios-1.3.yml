@@ -109,8 +109,10 @@ jobs:
             cp -R candidate/Sources product/
             cp -R candidate/Apps/SharedAppleMobile product/Apps/
             cp candidate/Tools/Publication/{publication,release_evidence,ios_source_gate,test_ios_source_gate,ios_store_integration}.py product/Tools/Publication/
+            cp candidate/Tools/UITestRunner/run.py product/Tools/UITestRunner/
             echo "STORE_PRODUCT=product" >> "$GITHUB_ENV"
           fi
+          python3 -m unittest discover -s candidate/Tools/UITestRunner -v
 
       - name: Verify the candidate NeoLemmix levels, characters and sequel packs
         env:
