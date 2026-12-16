@@ -63,10 +63,9 @@ at least ten verified levels from creators with a substantial body of
 published work. Keep earlier issues and their level references intact.
 
 Both products include all 80 Fiat Lem! levels. February features six levels
-by each creator across the four ranks. Ultimate Lemmings for Mac includes the
-required styles. The Ultimate Lemmix Store profile has part of the style set.
-Import a NeoLemmix folder with the full styles to play the whole pack and
-Spotlight on that profile.
+by each creator across the four ranks. The [current package inputs](NeoLemmixBundling.md)
+include the required styles for both products. Older Store builds with
+missing graphics can use an imported NeoLemmix folder with the full styles.
 
 ### Replay verification
 

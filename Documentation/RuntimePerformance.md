@@ -10,16 +10,35 @@ player keeps its previous start order. The initial reserve still covers
 With 24 voices, the last player could finish a block 21.5 ms after the
 first. Waiting for every player left as few as 124 frames in reserve.
 The first player now requests a refill. The last releases the storage.
-Three spare blocks cost 144 KiB for 24 mono voices. They add no startup
-delay. The worker checks the previous reserve after it queues the refill.
+The worker checks the previous reserve after it queues the refill.
 
-Two muted Mac runs each used 12 concurrent compiler jobs. The test delayed
-the worker by 18 ms every 12 blocks. The longest gap fell from 614 frames
-to one. The minimum reserve was 124 frames in one run and 146 in the other.
-The first cue after start and resume, the 24, 12 and 24 voice bursts and
-the rewind checks passed. Keep the strict limit of fewer than 512 quiet
-frames and require a positive reserve. Device wake, output changes and
-audible playback still need checks.
+In two muted Mac runs with 12 concurrent compiler jobs, three spare
+blocks reduced the longest gap from 614 frames to one. With two more SDK
+checks running, a later test recorded a 141-frame gap, one empty reserve
+and 23 late callbacks. The device can consume part of the next block
+before the worker receives the completion.
+
+The first completion now adds one block to multi-voice playback. The
+worker keeps three other blocks available for slower voices. The four
+extra blocks cost 192 KiB for 24 mono voices. After startup, an effect
+can take up to 11.6 ms longer to reach the mixer. A single player keeps
+the original depth. The completion uses the audio queue's interactive
+priority even when a lower-priority thread submits it.
+
+One delayed fill could also block the other 23 completions in the bank.
+A serial worker now fills effects buffers in sample order. The playback
+queue continues to process completions. Only that queue can publish
+samples. A restart waits for old writes and discards their replies.
+The diagnostics include the wait for the fill worker and the wait to
+schedule its reply. A regression test holds a fill while the playback
+queue processes another request.
+
+Delay the worker by 18 ms every 12 blocks. Check the first cue after
+start and resume, the first and last voices, and bursts with 24, 12
+and 24 voices. Require fewer than 512 quiet frames, a positive reserve
+and zero failed or late refills. The queue and refill deadlines stay at
+three blocks (34.83 ms). Device wake, output changes and audible playback
+still need checks.
 
 ## Owner release confirmation — 1 November 2026
 

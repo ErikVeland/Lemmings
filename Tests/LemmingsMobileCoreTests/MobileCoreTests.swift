@@ -576,6 +576,87 @@ struct MobileCoreTests {
         }
     }
 
+    @Test(arguments: ["lemmings2", "lemmings3", "neolemmix"])
+    @MainActor func pausedStepsReplayAssignmentsUntilPlayOrAnAcceptedEdit(engine: String) throws {
+        func makeSession() throws -> any MobileGameSession {
+            switch engine {
+            case "lemmings2":
+                return Lemmings2MobileSession(runtime: try Self.lemmings2Runtime(), engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            case "lemmings3":
+                return Lemmings3MobileSession(runtime: try Self.lemmings3Runtime(), engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            default:
+                var terrain = try NeoLemmixTerrain(width: 256, height: 64)
+                for x in 0..<256 { terrain.setSolid(true, x: x, y: 48) }
+                let simulation = try NeoLemmixSimulation(terrain: terrain, configuration: .init(
+                    totalLemmings: 1, requiredToSave: 1, spawnInterval: 30, entrances: [],
+                    zones: [.init(id: 0, effect: .exit, bounds: .init(x: 160, y: 43, width: 12, height: 7))],
+                    preplacedLemmings: [.init(position: .init(x: 30, y: 48))], skills: [.builder: .finite(2)]))
+                return NeoLemmixMobileSession(simulation: simulation, controls: [.builder], engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            }
+        }
+
+        let game = try makeSession()
+        let control = engine == "lemmings3" ? 2 : 0
+        for _ in 0..<80 where !game.targetCandidates(for: control).contains(where: { $0.assignment == .eligible }) {
+            game.tick()
+        }
+        let target = try #require(game.targetCandidates(for: control).first { $0.assignment == .eligible })
+        game.tick()
+        game.tick()
+        let tick = game.snapshot.tick
+        if engine == "neolemmix" { #expect(game.adjustReleaseRate(by: 1)) }
+        try #require(game.assign(control: control, to: target.id))
+        let assigned = game.snapshot
+        let recorded = try #require(try game.actionCapture())
+        let hash = try recorded.final.hash()
+
+        let seek = try #require(game.prepareSeek(to: tick - 1))
+        while try !seek.advance(seconds: 0) {}
+        #expect(game.assignedSkillCount == 0)
+        #expect(try game.actionCapture()?.commands.isEmpty == true)
+        let earlier = try game.checkpointPayload()
+        #expect(!game.assign(control: control, to: -1))
+        #expect(game.stepBackward())
+        #expect(game.stepForward())
+        #expect(game.stepForward())
+        #expect(game.snapshot == assigned)
+        let replayed = try #require(try game.actionCapture())
+        #expect(try replayed.final.hash() == hash)
+        #expect(replayed.commands.map(\.action) == recorded.commands.map(\.action))
+        #expect(game.assignedSkillCount == 1 && game.usedRewind)
+
+        let reopened = try makeSession()
+        try reopened.restoreCheckpointPayload(game.checkpointPayload())
+        #expect(reopened.snapshot == assigned)
+        #expect(reopened.stepBackward())
+        reopened.resumeFromCurrentTick()
+        #expect(reopened.stepForward())
+        #expect(reopened.assignedSkillCount == 0)
+        if engine != "lemmings3" {
+            let beforeNuke = reopened.snapshot
+            try #require(reopened.beginEndRun())
+            let ending = reopened.snapshot
+            #expect(reopened.stepBackward())
+            #expect(reopened.stepForward())
+            #expect(reopened.snapshot == ending && reopened.nukeCount == 1)
+            #expect(reopened.undoEndRun())
+            #expect(reopened.snapshot == beforeNuke && reopened.undoCount == 1)
+        }
+
+        #expect(game.stepBackward())
+        try game.restoreCheckpointPayload(earlier)
+        #expect(game.stepForward())
+        #expect(game.assignedSkillCount == 0)
+        try #require(game.assign(control: control, to: target.id))
+        #expect(game.stepBackward())
+        try #require(game.assign(control: control, to: target.id))
+        #expect(game.stepForward())
+        #expect(try game.actionCapture()?.commands.map(\.tick) == [tick - 1])
+    }
+
     @Test(arguments: ["classic", "lemmings2", "lemmings3", "neolemmix"])
     @MainActor func liveAttemptScoreSurvivesCheckpointTransferAndRewind(engine: String) async throws {
         func makeSession() throws -> any MobileGameSession {
@@ -1218,6 +1299,9 @@ struct MobileCoreTests {
         for _ in 0..<40 { upward.tick() }
         let upwardFrame = try upward.render(highlight: nil)
         let checkpoint = try upward.checkpointPayload()
+        #expect(upward.rewind(seconds: 41 / upward.ticksPerSecond))
+        for _ in 0..<41 { try #require(upward.stepForward()) }
+        #expect(try upward.render(highlight: nil) == upwardFrame)
         let restored = makeSession()
         try restored.restoreCheckpointPayload(checkpoint)
         #expect(try restored.render(highlight: nil) == upwardFrame)

@@ -258,8 +258,12 @@ import CoreImage.CIFilterBuiltins
         isAccessibilityElement = true
         accessibilityIdentifier = "game.playfield"
         accessibilityLabel = L10n.text("Game playfield")
+        #if os(tvOS)
+        accessibilityHint = GameplayControlTip.assignment.text(for: .remote)
+        #else
         accessibilityHint = L10n.text("Tap to assign. Hold, then slide left or right to browse lemmings. While holding, drag a second finger to pan. Lift the first finger to assign. Drag to pan. Pinch to zoom.")
         accessibilityTraits = .allowsDirectInteraction
+        #endif
     }
 
     required init(coder: NSCoder) { fatalError("init(coder:) is unavailable") }

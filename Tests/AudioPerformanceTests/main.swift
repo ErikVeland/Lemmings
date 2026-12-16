@@ -224,7 +224,8 @@ extension BufferedAudioSource {
         // Count this wait in the render budget. Allow only the current block in flight.
         let rendered = Int(engine.manualRenderingSampleTime) / frames
         let deadline = ProcessInfo.processInfo.systemUptime + 0.1
-        while diagnostics.refills < depth + rendered - 1 {
+        let steadyDepth = nodes.count > 1 ? depth + 1 : depth
+        while diagnostics.refills < steadyDepth + rendered - 1 {
             precondition(ProcessInfo.processInfo.systemUptime < deadline, "Missing refill at block \(rendered)")
             Thread.sleep(forTimeInterval: 0.0001)
         }
@@ -346,6 +347,12 @@ extension SoundEffectPlayer {
             bufferedSource?.drain()
         }
         let warmRefills = source.diagnostics.refills
+        let queued = source.unconsumedBlockCount()
+        guard queued == 5 else {
+            print("FAIL expected five effects blocks after warmup. Found \(queued).")
+            exit(1)
+        }
+        print("PASS spatial playback keeps a block for the device render quantum")
         controlLock.lock()
         let began = ProcessInfo.processInfo.systemUptime
         var energy = 0.0
@@ -406,11 +413,17 @@ precondition(callbackEffects.volume == 0.5, "Replay callback did not run synchro
 print("PASS synchronous replay capture can re-enter effect controls without blocking synthesis")
 
 extension BufferedAudioSource {
+    func unconsumedBlockCount() -> Int {
+        queue.sync { batches.filter { $0.pending == nodes.count }.count }
+    }
+
     func checkStaggeredEffects() {
         queue.sync {
-            // One player consumes the startup blocks. The other still owns all four.
+            // The first callback must schedule the replacement and the extra
+            // block. Slower voices can still own all four startup blocks.
             let initial = batches.prefix(depth)
             for batch in initial { batch.pending = nodes.count }
+            refillsDue = 1
             for batch in initial.dropLast() {
                 guard let free = replacement(afterConsuming: batch) else {
                     preconditionFailure("The leading voice waited for the delayed voice")
@@ -418,6 +431,12 @@ extension BufferedAudioSource {
                 precondition(!initial.contains { $0 === free }, "A delayed voice lost its samples")
                 precondition(free.pending == 0, "A pending refill reused a busy buffer")
                 free.pending = nodes.count
+                if batch === initial.first {
+                    guard let extra = takeReplacement() else { preconditionFailure("Missing device block") }
+                    precondition(extra !== free && extra.pending == 0)
+                    extra.pending = nodes.count
+                }
+                precondition(takeReplacement() == nil, "The device block was queued twice")
             }
             precondition(replacement(afterConsuming: initial.last!) == nil)
             precondition(refillsDue == 1, "A full pool lost the refill request")
@@ -465,6 +484,52 @@ private func checkOfflineEffectClock() throws {
     print("PASS offline effects count source frames from the start of playback")
 }
 try checkOfflineEffectClock()
+
+extension BufferedAudioSource {
+    func signalWorker(_ ready: DispatchSemaphore) {
+        queue.async { ready.signal() }
+    }
+}
+
+private func checkCompletionsDuringSynthesis() throws {
+    let engine = AVAudioEngine()
+    let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+    let filling = DispatchSemaphore(value: 0)
+    let release = DispatchSemaphore(value: 0)
+    let source = BufferedAudioSource(label: "test.slow-fill", format: format, count: 2) { index, buffer, frame in
+        if index == 0 && frame == 4 * 512 {
+            filling.signal()
+            _ = release.wait(timeout: .now() + 2)
+        }
+        buffer.floatChannelData![0].update(repeating: 0, count: Int(buffer.frameLength))
+    }
+    for node in source.nodes {
+        engine.attach(node)
+        engine.connect(node, to: engine.mainMixerNode, format: format)
+    }
+    try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 512)
+    try engine.start()
+    defer { source.stop(); engine.stop(); engine.disableManualRenderingMode() }
+    source.start()
+    let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 512)!
+    for _ in 0..<2 {
+        let status = try engine.renderOffline(512, to: output)
+        precondition(status == .success)
+    }
+    precondition(filling.wait(timeout: .now() + 1) == .success)
+    let ready = DispatchSemaphore(value: 0)
+    source.signalWorker(ready)
+    let responsive = ready.wait(timeout: .now() + 0.1) == .success
+    release.signal()
+    source.drain()
+    guard responsive else {
+        print("FAIL a slow fill blocked effects completions")
+        exit(1)
+    }
+    precondition(source.unconsumedBlockCount() == 5)
+    print("PASS effects completions continue while a fill is blocked")
+}
+try checkCompletionsDuringSynthesis()
 
 extension BufferedAudioSource {
     func checkDetachedCompletion() {

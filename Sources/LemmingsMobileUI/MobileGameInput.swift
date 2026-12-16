@@ -40,7 +40,9 @@ extension MobileGameViewController {
             case .assign: title = L10n.text("Assign skill")
             case .repeatAssignment: title = L10n.text("Repeat last skill")
             case .centre(let entrance): title = entrance ? L10n.text("Entrance") : L10n.text("Exit")
-            case .rate(let direction): title = direction < 0 ? L10n.text("Decrease release rate") : L10n.text("Increase release rate")
+            case .rate(let direction):
+                guard !session.isReadOnly, session.snapshot.canAdjustReleaseRate else { return nil }
+                title = direction < 0 ? L10n.text("Decrease release rate") : L10n.text("Increase release rate")
             case .speed: title = L10n.text("Fast speed")
             case .speedStep(let direction): title = direction < 0 ? L10n.text("Decrease speed") : L10n.text("Increase speed")
             case .speedReset: title = L10n.text("Reset speed")
@@ -557,7 +559,7 @@ extension MobileGameViewController {
             guard let self else { return general }
             return general + MobileSettingsArt.controllerHelp(self.gameSettings.classic,
                 device: self.inputAdapter.controllerDevice, television: television,
-                rewind: self.session.supportsRewind, hasRate: self.session.snapshot.releaseRate != nil, readOnly: self.session.isReadOnly)
+                rewind: self.session.supportsRewind, hasRate: self.session.snapshot.canAdjustReleaseRate, readOnly: self.session.isReadOnly)
         }
         showCustomOverlay(title: L10n.text("Controls"), details: details(), reading: true, list: true, actions: actions)
         refreshControllerPage = { [weak self] in

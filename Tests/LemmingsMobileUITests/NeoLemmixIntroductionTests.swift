@@ -84,6 +84,35 @@ struct NeoLemmixIntroductionTests {
         #expect(destination(pack("other", ["one", "three"]), wins, saved: ids[0]) == .play(0))
     }
 
+    @Test func coldIntroductionMenuMatchesTheBundledLessonOrder() async throws {
+        let resources = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: resources) }
+        let root = resources.appendingPathComponent("NeoLemmix")
+        let pack = root.appendingPathComponent("levels/" + NeoLemmixStarter.directoryName)
+        try FileManager.default.createDirectory(at: pack, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("styles/default"), withIntermediateDirectories: true)
+        try Data().write(to: root.appendingPathComponent("License.txt"))
+        try "TITLE \(NeoLemmixStarter.title)\n".write(to: pack.appendingPathComponent("info.nxmi"), atomically: true, encoding: .utf8)
+        try "LEVEL b.nxlv\nLEVEL a.nxlv\n".write(to: pack.appendingPathComponent("levels.nxmi"), atomically: true, encoding: .utf8)
+        for name in ["a", "b"] {
+            let level = "TITLE \(name)\nWIDTH 160\nHEIGHT 80\nLEMMINGS 1\nSAVE_REQUIREMENT 1\n"
+            try level.write(to: pack.appendingPathComponent(name + ".nxlv"), atomically: true, encoding: .utf8)
+        }
+        #expect(NeoLemmixStarter.menuTitle(for: nil) == GameLocalisation.text("Introduction"))
+        let source = try #require(NeoLemmixStarter.librarySource(in: resources))
+        let discovered = NeoLemmixLibrary.discover([source])
+        let desktop = try #require(NeoLemmixStarter.bundledPack(in: discovered, resources: resources))
+        let loaded = await NeoLemmixMobileLibrary.Introduction.loadBundled(in: resources)
+        let mobile = try #require(loaded)
+        #expect(desktop.pack == mobile.pack)
+        let ids = mobile.pack.levels.map { LevelCatalogueIdentity(engine: .neolemmix, packID: mobile.pack.id, levelID: $0.levelID) }
+        let next = mobile.destination(wins: [ids[0]], checkpoint: nil)
+        #expect(next == .play(1))
+        #expect(NeoLemmixStarter.menuTitle(for: next) == NeoLemmixStarter.Destination.play(1).title)
+        #expect(mobile.destination(wins: [], checkpoint: nil) == .play(0))
+        #expect(mobile.destination(wins: Set(ids), checkpoint: nil) == .browse)
+    }
+
     @Test func optionalGuideKeepsDirectPlayAndLibraryAvailableAtAllSizes() throws {
         let stage = try #require(lesson("Choose a skill.").stage(for: .touch))
         for scale: CGFloat in [1, 2] {

@@ -249,12 +249,9 @@ enum PanelButton: Equatable {
     if !minimapContentFrame.isEmpty, onMinimapPosition != nil {
       let map = accessibleElements.element(id: "level-map", owner: owner, label: L10n.text("Level map"),
                                            frame: transform(minimapFrame))
-      map.setAccessibilityRole(.slider)
-      map.readNumber = { [weak self] in Double(self?.visibleLevelRect.midX ?? 0) }
-      map.adjustValue = { [weak self] direction in
-        guard let self else { return }
-        onMinimapPosition?(GameMinimapArt.adjustedCentre(in: visibleLevelRect, levelSize: levelSize, direction: direction))
-      }
+      map.configureLevelMap(geometry: { [weak self] in
+        self.map { ($0.visibleLevelRect, $0.levelSize) }
+      }, seek: { [weak self] in self?.onMinimapPosition?($0) })
       result.append(map)
     }
     return result + timeline.accessibleControls(owner: owner, transform: transform)

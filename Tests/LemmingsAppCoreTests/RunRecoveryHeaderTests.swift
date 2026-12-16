@@ -16,7 +16,9 @@ struct RunRecoveryHeaderTests {
         let storage = try AppStorage.temporary(named: "header-lock")
         defer { storage.removeTemporaryFiles() }
         let store = RunRecoveryStore(storage: storage)
-        let run = recovery(seat: "seat")
+        var run = recovery(seat: "seat")
+        run.neoPackID = "intro"
+        run.neoLevelID = "lesson-two"
         let url = store.directory.appendingPathComponent(run.runID.uuidString + ".json")
         let file = RunRecoveryFile(url: url)
         try file.save(run)
@@ -26,6 +28,7 @@ struct RunRecoveryHeaderTests {
         try #require(flock(descriptor, LOCK_EX | LOCK_NB) == 0)
         let header = try #require(try store.latestHeader(profileID: run.profileID, hotSeatID: "seat"))
         #expect(header == RunRecoveryFile.Header(run))
+        #expect(header.neoPackID == "intro" && header.neoLevelID == "lesson-two")
         #expect(try store.latestHeader(profileID: run.profileID) == nil)
         #expect(try store.latestHeader(profileID: "other", hotSeatID: "seat") == nil)
         #expect(throws: RunRecoveryError.busy) { try store.load(header, profileID: "owner", hotSeatID: "seat") }

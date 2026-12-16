@@ -17,6 +17,38 @@ private func retainedReplayInputs<Input>(_ inputs: [Input], through tick: Int, i
     return Array(inputs.prefix(lower))
 }
 
+// Only applied inputs belong in checkpoints and shared replays. Keep later moves
+// in memory while the player steps through a paused attempt.
+private struct PausedInputHistory<Input> {
+    private(set) var applied: [Input]
+    private var future: [Input] = []
+
+    init(_ applied: [Input] = []) { self.applied = applied }
+
+    mutating func append(_ input: Input) {
+        discardFuture()
+        applied.append(input)
+    }
+
+    mutating func discardFuture() {
+        if !future.isEmpty { future.removeAll() }
+    }
+
+    mutating func rewind(to retained: [Input]) {
+        future.append(contentsOf: applied.dropFirst(retained.count).reversed())
+        applied = retained
+    }
+
+    func commands(at tick: Int, inputTick: (Input) -> Int) -> [Input] {
+        Array(future.reversed().prefix { inputTick($0) == tick })
+    }
+
+    mutating func didReplay(_ commands: [Input]) {
+        applied.append(contentsOf: commands)
+        future.removeLast(commands.count)
+    }
+}
+
 // Retain recent samples densely and spread the remaining budget across older play.
 // Only cache entries are discarded; the complete input log remains authoritative.
 private func trimRewindFrames<Frame>(_ frames: inout [Frame], limit: Int, tick: (Frame) -> Int) {
@@ -146,7 +178,8 @@ public final class Lemmings2MobileSession: MobileGameSession {
         return explosionTimeline.bursts.map { MobileExplosion($0, at: runtime.tick) }
     }
     private var beforeEndRun: Lemmings2Runtime?
-    private var inputs: [Input] = []
+    private var history = PausedInputHistory<Input>()
+    private var inputs: [Input] { history.applied }
     private var rewindFrames: [(tick: Int, runtime: Lemmings2Runtime, beforeEndRun: Lemmings2Runtime?, inputCount: Int)] = []
     private var pointerAim: (x: Int, y: Int, held: Bool)?
     private let onCompletion: ((Lemmings2Runtime) -> Void)?
@@ -173,7 +206,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
     }
     @discardableResult public func grantExtraSkill(_ choice: MobileExtraSkillChoice) -> Bool {
         guard extraSkillChoices.contains(choice), runtime.grantBonusSkill(slot: choice.control) else { return false }
-        inputs.append(.bonusSkill(tick: runtime.tick, control: choice.control))
+        history.append(.bonusSkill(tick: runtime.tick, control: choice.control))
         bonusSkillID = choice.skillID
         return true
     }
@@ -254,7 +287,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
            oldActive == active, (!active || (oldX == x && oldY == y)) { return }
         if !active && !isFanActive { return }
         runtime.setFan(x: x, y: y, active: active)
-        inputs.append(.fan(tick: runtime.tick, x: x, y: y, active: active))
+        history.append(.fan(tick: runtime.tick, x: x, y: y, active: active))
     }
 
     public func setAim(at point: MobilePoint, held: Bool) {
@@ -264,15 +297,15 @@ public final class Lemmings2MobileSession: MobileGameSession {
         guard pointerAim?.x != x || pointerAim?.y != y || pointerAim?.held != held else { return }
         pointerAim = (x, y, held)
         runtime.setAim(x: x, y: y, held: held)
-        inputs.append(.aim(tick: runtime.tick, x: x, y: y, held: held))
+        history.append(.aim(tick: runtime.tick, x: x, y: y, held: held))
     }
 
     @discardableResult public func interact(at point: MobilePoint) -> Bool {
         guard !runtime.isComplete, !runtime.isNuking, point.x.isFinite, point.y.isFinite else { return false }
         let x = Int(min(levelSize.width - 1, max(0, point.x)))
         let y = Int(min(levelSize.height - 1, max(0, point.y)))
-        if runtime.moveMachine(x: x, y: y) { inputs.append(.machine(tick: runtime.tick, x: x, y: y)) }
-        else if runtime.releaseChain(x: x, y: y) { inputs.append(.chain(tick: runtime.tick, x: x, y: y)) }
+        if runtime.moveMachine(x: x, y: y) { history.append(.machine(tick: runtime.tick, x: x, y: y)) }
+        else if runtime.releaseChain(x: x, y: y) { history.append(.chain(tick: runtime.tick, x: x, y: y)) }
         else { return false }
         appendSoundRequests(runtime.drainSoundEvents())
         return true
@@ -282,7 +315,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
         guard pointerAim != nil || isFanActive else { return }
         runtime.releasePointerInput()
         pointerAim = nil
-        inputs.append(.releasePointer(tick: runtime.tick))
+        history.append(.releasePointer(tick: runtime.tick))
     }
 
     public var isSimulationComplete: Bool { runtime.isComplete }
@@ -309,6 +342,11 @@ public final class Lemmings2MobileSession: MobileGameSession {
     }
 
     public func tick() {
+        resumeFromCurrentTick()
+        advanceSimulation()
+    }
+
+    private func advanceSimulation() {
         runtime.step()
         appendSoundRequests(runtime.drainSoundEvents())
         explosionTimeline.update(tick: runtime.tick, bursts: PixelExplosion.lemmings2(runtime))
@@ -368,7 +406,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
     public func assign(control: Int, to target: Int) -> Bool {
         guard runtime.assign(slot: control, to: target) else { return false }
         appendSoundRequests(runtime.drainSoundEvents())
-        inputs.append(.assign(tick: runtime.tick, control: control, target: target))
+        history.append(.assign(tick: runtime.tick, control: control, target: target))
         spriteFeedback.assigned(to: target, tick: runtime.tick)
         return true
     }
@@ -391,7 +429,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
         beforeEndRun = runtime
         runtime.nuke()
         appendSoundRequests(runtime.drainSoundEvents())
-        inputs.append(.endRun(tick: runtime.tick))
+        history.append(.endRun(tick: runtime.tick))
         nukeCount += 1
         return true
     }
@@ -407,7 +445,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
         pointerAim = nil
         self.beforeEndRun = nil
         if let index = inputs.lastIndex(where: { if case .endRun = $0 { true } else { false } }) {
-            inputs.removeSubrange(index...)
+            history = PausedInputHistory(Array(inputs[..<index]))
         }
         pointerAim = nil
         usedRewind = true
@@ -486,7 +524,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
         spriteFeedback.reset()
         pointerAim = nil
         didNotifyCompletion = false
-        inputs = checkpoint.inputs
+        history = PausedInputHistory(checkpoint.inputs)
         beforeEndRun = restoredBeforeEndRun
         rewindCount = checkpoint.rewindCount ?? 0
         usedRewind = checkpoint.usedRewind ?? false
@@ -515,11 +553,25 @@ public final class Lemmings2MobileSession: MobileGameSession {
     @discardableResult
     public func stepForward() -> Bool {
         guard !runtime.isComplete else { return false }
-        tick()
+        let next = runtime.tick + 1
+        let commands = history.commands(at: next, inputTick: inputTick)
+        guard !commands.isEmpty else { advanceSimulation(); return true }
+        guard let restored = try? replay(inputs: commands, through: next, base: runtime,
+                                         beforeEndRun: beforeEndRun) else { return false }
+        (runtime, beforeEndRun) = restored
+        _ = runtime.drainSoundEvents()
+        for command in commands {
+            switch command {
+            case let .aim(_, x, y, held): pointerAim = (x, y, held)
+            case .releasePointer: pointerAim = nil
+            default: break
+            }
+        }
+        history.didReplay(commands)
         return true
     }
 
-    public func resumeFromCurrentTick() {}
+    public func resumeFromCurrentTick() { history.discardFuture() }
 
     public func prepareSeek(to tick: Int, backwardSteps: Int) -> MobileSeekOperation? {
         guard tick >= 0, tick < runtime.tick else { return nil }
@@ -564,7 +616,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
         }
             self.runtime = restored
             self.rewindFrames.removeAll { $0.tick > tick }
-            self.inputs = retainedInputs
+            self.history.rewind(to: retainedInputs)
             self.beforeEndRun = restoredBeforeEndRun
             self.explosionTimeline.reset()
             self.spriteFeedback.reset()
@@ -585,7 +637,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
                 base: frame?.runtime, beforeEndRun: frame?.beforeEndRun, inputIndex: frame?.inputCount ?? 0)
             runtime = restored
             rewindFrames.removeAll { $0.tick > tick }
-            inputs = retainedInputs
+            history.rewind(to: retainedInputs)
             beforeEndRun = restoredBeforeEndRun
             explosionTimeline.reset()
             spriteFeedback.reset()
@@ -766,7 +818,8 @@ public final class Lemmings3MobileSession: MobileGameSession {
         explosionTimeline.update(tick: runtime.tick, bursts: PixelExplosion.lemmings3(runtime))
         return explosionTimeline.bursts.map { MobileExplosion($0, at: runtime.tick) }
     }
-    private var inputs: [Input] = []
+    private var history = PausedInputHistory<Input>()
+    private var inputs: [Input] { history.applied }
     private var rewindFrames: [(tick: Int, runtime: Lemmings3Runtime, inputCount: Int)] = []
     private let onCompletion: ((Lemmings3Runtime) -> Void)?
     private var didNotifyCompletion = false
@@ -792,7 +845,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
         guard extraSkillChoices.contains(choice), let target = choice.target,
               let tool = runtime.lemmings.first(where: { $0.id == target })?.tool,
               runtime.grantBonusTool(to: target) else { return false }
-        inputs.append(.init(tick: runtime.tick, action: "bonusTool", target: target, tool: tool.rawValue))
+        history.append(.init(tick: runtime.tick, action: "bonusTool", target: target, tool: tool.rawValue))
         bonusSkillID = choice.skillID
         return true
     }
@@ -882,6 +935,11 @@ public final class Lemmings3MobileSession: MobileGameSession {
     }
 
     public func tick() {
+        resumeFromCurrentTick()
+        advanceSimulation()
+    }
+
+    private func advanceSimulation() {
         let before = Lemmings3SoundCue.Snapshot(runtime)
         runtime.step()
         soundCues += Lemmings3SoundCue.positionedCues(before: before, after: .init(runtime))
@@ -977,7 +1035,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
         soundCues += Lemmings3SoundCue.positionedCues(before: before, after: .init(runtime))
         // A tool use follows the facing direction. Recording it keeps the shared action format exact.
         let facing = action == .use ? lemming.map { ($0.direction > 0 ? Lemmings3Runtime.Direction.right : .left).rawValue } : nil
-        inputs.append(Input(tick: runtime.tick, action: action.rawValue, target: target, direction: facing,
+        history.append(Input(tick: runtime.tick, action: action.rawValue, target: target, direction: facing,
             tool: action == .use ? lemming?.tool?.rawValue : nil))
         return true
     }
@@ -997,7 +1055,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
                 at: .init(x: Double(lemming.x), y: Double(lemming.y))))
         }
         soundCues += Lemmings3SoundCue.positionedCues(before: before, after: .init(runtime))
-        inputs.append(Input(tick: runtime.tick, action: Lemmings3Runtime.Action.use.rawValue,
+        history.append(Input(tick: runtime.tick, action: Lemmings3Runtime.Action.use.rawValue,
                             target: target, direction: direction.rawValue, tool: lemming?.tool?.rawValue))
         return true
     }
@@ -1013,7 +1071,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
     public func beginEndRun() -> Bool {
         guard !runtime.isComplete else { return false }
         let before = Lemmings3SoundCue.Snapshot(runtime)
-        inputs.append(Input(tick: runtime.tick, action: "abort", target: nil))
+        history.append(Input(tick: runtime.tick, action: "abort", target: nil))
         runtime.abort()
         soundCues += Lemmings3SoundCue.positionedCues(before: before, after: .init(runtime))
         return true
@@ -1084,7 +1142,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
         soundCues.removeAll(keepingCapacity: true)
         explosionTimeline.reset()
         spriteFeedback.reset()
-        inputs = checkpoint.inputs
+        history = PausedInputHistory(checkpoint.inputs)
         didNotifyCompletion = false
         rewindCount = checkpoint.rewindCount ?? 0
         usedRewind = checkpoint.usedRewind ?? false
@@ -1109,11 +1167,16 @@ public final class Lemmings3MobileSession: MobileGameSession {
     @discardableResult
     public func stepForward() -> Bool {
         guard !runtime.isComplete else { return false }
-        tick()
+        let next = runtime.tick + 1
+        let commands = history.commands(at: next, inputTick: { $0.tick })
+        guard !commands.isEmpty else { advanceSimulation(); return true }
+        guard let restored = try? replay(inputs: commands, through: next, base: runtime) else { return false }
+        runtime = restored
+        history.didReplay(commands)
         return true
     }
 
-    public func resumeFromCurrentTick() {}
+    public func resumeFromCurrentTick() { history.discardFuture() }
 
     public func prepareSeek(to tick: Int, backwardSteps: Int) -> MobileSeekOperation? {
         guard tick >= 0, tick < runtime.tick else { return nil }
@@ -1157,7 +1220,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
         }
             self.runtime = restored
             self.rewindFrames.removeAll { $0.tick > tick }
-            self.inputs = retainedInputs
+            self.history.rewind(to: retainedInputs)
             self.explosionTimeline.reset()
             self.spriteFeedback.reset()
             self.didNotifyCompletion = false
@@ -1176,7 +1239,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
                 inputIndex: frame?.inputCount ?? 0)
             runtime = restored
             rewindFrames.removeAll { $0.tick > tick }
-            inputs = retainedInputs
+            history.rewind(to: retainedInputs)
             explosionTimeline.reset()
             spriteFeedback.reset()
             didNotifyCompletion = false
@@ -1335,7 +1398,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     private var simulation: NeoLemmixSimulation
     private var simulationBeforeNuke: NeoLemmixSimulation?
     private var requestedSpawnInterval: Int?
-    private var inputs: [Input] = []
+    private var history = PausedInputHistory<Input>()
+    private var inputs: [Input] { history.applied }
     private var rewindFrames: [(tick: Int, simulation: NeoLemmixSimulation, beforeNuke: NeoLemmixSimulation?, requestedInterval: Int?, inputCount: Int)] = []
     private var soundCues: [PositionedSoundCue] = []
     private var didNotifyCompletion = false
@@ -1361,7 +1425,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     @discardableResult public func grantExtraSkill(_ choice: MobileExtraSkillChoice) -> Bool {
         guard extraSkillChoices.contains(choice), controls.indices.contains(choice.control),
               simulation.grantBonusSkill(controls[choice.control]) else { return false }
-        inputs.append(.bonusSkill(tick: simulation.tickCount, skill: controls[choice.control]))
+        history.append(.bonusSkill(tick: simulation.tickCount, skill: controls[choice.control]))
         bonusSkillID = choice.skillID
         return true
     }
@@ -1411,6 +1475,9 @@ public final class NeoLemmixMobileSession: MobileGameSession {
 
     public var snapshot: MobileGameSnapshot {
         let state = simulation.snapshot()
+        let interval = requestedSpawnInterval ?? state.spawnInterval
+        let fixed = simulation.configuration.spawnIntervalLocked
+            || simulation.configuration.spawnInterval == NeoLemmixRules.minimumSpawnInterval
         let skillStates = controls.map { skill -> MobileSkillState in
             switch state.skills[skill] ?? .finite(0) {
             case let .finite(count): MobileSkillState(name: skill.rawValue.capitalized, count: count)
@@ -1424,7 +1491,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             saved: state.savedCount,
             required: simulation.configuration.requiredToSave,
             remainingSeconds: state.remainingTimeTicks.map { max(0, $0 / NeoLemmixRules.ticksPerSecond) },
-            releaseRate: max(1, min(99, (53 - state.spawnInterval) * 2)),
+            releaseRate: max(1, min(99, (53 - interval) * 2)),
+            releaseRateLimit: fixed ? .locked : (interval == NeoLemmixRules.minimumSpawnInterval ? .maximum : nil),
             isComplete: state.isComplete,
             didWin: state.didWin,
             isEndingRun: state.isNuking || simulationBeforeNuke != nil,
@@ -1439,6 +1507,11 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     }
 
     public func tick() {
+        resumeFromCurrentTick()
+        advanceSimulation()
+    }
+
+    private func advanceSimulation() {
         let events = simulation.tick()
         appendSoundCues(for: events)
         requestedSpawnInterval = simulation.spawnInterval
@@ -1510,7 +1583,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         guard candidate.assign(skill: skill, to: target).wasAssigned else { return false }
         simulation = candidate
         appendSoundCues(for: simulation.lastTickEvents)
-        inputs.append(.assign(tick: simulation.tickCount, skill: skill, target: target))
+        history.append(.assign(tick: simulation.tickCount, skill: skill, target: target))
         spriteFeedback.assigned(to: target, tick: simulation.tickCount)
         return true
     }
@@ -1541,7 +1614,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         guard next != current else { return false }
         requestedSpawnInterval = next
         simulation.enqueue(.setSpawnInterval(next))
-        inputs.append(.spawnInterval(tick: simulation.tickCount, value: next))
+        history.append(.spawnInterval(tick: simulation.tickCount, value: next))
         return true
     }
 
@@ -1550,7 +1623,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
               (NeoLemmixRules.minimumSpawnInterval...simulation.configuration.spawnInterval).contains(value) else { return false }
         requestedSpawnInterval = value
         simulation.enqueue(.setSpawnInterval(value))
-        inputs.append(.spawnInterval(tick: simulation.tickCount, value: value))
+        history.append(.spawnInterval(tick: simulation.tickCount, value: value))
         return true
     }
 
@@ -1559,7 +1632,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         guard !simulation.isComplete, !simulation.isNuking, simulationBeforeNuke == nil else { return false }
         simulationBeforeNuke = simulation
         simulation.enqueue(.nuke)
-        inputs.append(.nuke(tick: simulation.tickCount))
+        history.append(.nuke(tick: simulation.tickCount))
         nukeCount += 1
         return true
     }
@@ -1577,11 +1650,11 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         simulation = simulationBeforeNuke
         self.simulationBeforeNuke = nil
         if case .nuke = inputs.last {
-            inputs.removeLast()
+            history = PausedInputHistory(Array(inputs.dropLast()))
         } else if historyBaseBeforeNuke != nil {
             historyBase = simulation
             historyBaseBeforeNuke = nil
-            inputs = []
+            history = PausedInputHistory()
             historyBaseRequestedInterval = restoredRequestedInterval
         }
         requestedSpawnInterval = restoredRequestedInterval
@@ -1695,7 +1768,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             historyBaseRequestedInterval = checkpoint.historyBaseRequestedInterval
             simulation = restored
             simulationBeforeNuke = restoredBeforeNuke
-            inputs = checkpointInputs
+            history = PausedInputHistory(checkpointInputs)
             requestedSpawnInterval = checkpoint.requestedSpawnInterval ?? restoredRequestedInterval
         } else {
             // Older checkpoints retained only the current state, so rewind begins here.
@@ -1704,7 +1777,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             historyBaseRequestedInterval = checkpoint.requestedSpawnInterval
             simulation = checkpoint.simulation
             simulationBeforeNuke = checkpoint.simulationBeforeNuke
-            inputs = []
+            history = PausedInputHistory()
             requestedSpawnInterval = checkpoint.requestedSpawnInterval ?? checkpoint.simulation.snapshot().spawnInterval
         }
         didNotifyCompletion = false
@@ -1750,11 +1823,17 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     @discardableResult
     public func stepForward() -> Bool {
         guard !simulation.isComplete else { return false }
-        tick()
+        let next = simulation.tickCount + 1
+        let commands = history.commands(at: next, inputTick: inputTick)
+        guard !commands.isEmpty else { advanceSimulation(); return true }
+        guard let restored = try? replay(inputs: commands, from: simulation, beforeNuke: simulationBeforeNuke,
+                                         requestedInterval: requestedSpawnInterval, through: next) else { return false }
+        (simulation, simulationBeforeNuke, requestedSpawnInterval) = restored
+        history.didReplay(commands)
         return true
     }
 
-    public func resumeFromCurrentTick() {}
+    public func resumeFromCurrentTick() { history.discardFuture() }
 
     public var earliestRewindTick: Int { historyBase.tickCount }
 
@@ -1806,7 +1885,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             self.rewindFrames.removeAll { $0.tick > tick }
             self.simulationBeforeNuke = restoredBeforeNuke
             self.requestedSpawnInterval = requestedInterval
-            self.inputs = retainedInputs
+            self.history.rewind(to: retainedInputs)
             self.didNotifyCompletion = false
             self.usedRewind = true
             self.rewindCount += max(1, backwardSteps)
@@ -1830,7 +1909,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             rewindFrames.removeAll { $0.tick > tick }
             simulationBeforeNuke = restoredBeforeNuke
             requestedSpawnInterval = restoredRequestedInterval
-            inputs = retainedInputs
+            history.rewind(to: retainedInputs)
             didNotifyCompletion = false
             usedRewind = true
             rewindCount += 1

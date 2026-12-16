@@ -25,11 +25,31 @@ public enum GameMinimapArt {
                        y: min(1, max(0, (point.y - content.minY) / content.height)) * levelSize.height)
     }
 
-    public static func adjustedCentre(in visible: CGRect, levelSize: CGSize, direction: CGFloat) -> CGPoint {
-        if visible.width >= levelSize.width, visible.height < levelSize.height {
-            return CGPoint(x: visible.midX, y: min(levelSize.height, max(0, visible.midY + direction * visible.height / 2)))
+    public enum AdjustmentAxis { case horizontal, vertical }
+
+    public static func adjustmentAxis(in visible: CGRect, levelSize: CGSize) -> AdjustmentAxis? {
+        guard !visible.isEmpty, levelSize.width > 0, levelSize.height > 0 else { return nil }
+        if visible.width < levelSize.width { return .horizontal }
+        return visible.height < levelSize.height ? .vertical : nil
+    }
+
+    public static func adjustmentValue(in visible: CGRect, levelSize: CGSize) -> CGFloat? {
+        switch adjustmentAxis(in: visible, levelSize: levelSize) {
+        case .horizontal: visible.midX
+        case .vertical: visible.midY
+        case nil: nil
         }
-        return CGPoint(x: min(levelSize.width, max(0, visible.midX + direction * visible.width / 2)), y: visible.midY)
+    }
+
+    public static func adjustedCentre(in visible: CGRect, levelSize: CGSize, direction: CGFloat) -> CGPoint {
+        switch adjustmentAxis(in: visible, levelSize: levelSize) {
+        case .vertical:
+            return CGPoint(x: visible.midX, y: min(levelSize.height, max(0, visible.midY + direction * visible.height / 2)))
+        case .horizontal:
+            return CGPoint(x: min(levelSize.width, max(0, visible.midX + direction * visible.width / 2)), y: visible.midY)
+        case nil:
+            return CGPoint(x: visible.midX, y: visible.midY)
+        }
     }
 
     public static func draw(in context: CGContext, bounds: CGRect, image: CGImage?, visible: CGRect, levelSize: CGSize, overlay: Bool = false,

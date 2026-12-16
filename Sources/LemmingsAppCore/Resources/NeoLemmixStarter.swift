@@ -61,10 +61,18 @@ public enum NeoLemmixStarter {
     }
 
     public static func openingPack(in resources: URL? = Bundle.main.resourceURL) -> NeoLemmixLibrary.Pack? {
-        guard let source = source(in: resources),
-              let pack = NeoLemmixLibrary.discover([source]).first,
-              pack.pack.title == title else { return nil }
-        return pack
+        guard let source = source(in: resources) else { return nil }
+        return bundledPack(in: NeoLemmixLibrary.discover([source]), resources: resources)
+    }
+
+    public static func bundledPack(in packs: [NeoLemmixLibrary.Pack],
+                                   resources: URL? = Bundle.main.resourceURL) -> NeoLemmixLibrary.Pack? {
+        guard let root = source(in: resources)?.levelsRoot.resolvingSymlinksInPath().standardizedFileURL else { return nil }
+        return packs.first { $0.pack.title == title && $0.pack.rootURL.path == root.path }
+    }
+
+    public static func menuTitle(for destination: Destination?) -> String {
+        destination?.title ?? L10n.text("Introduction")
     }
 
     public static func pack(in resources: URL? = Bundle.main.resourceURL) -> NeoLemmixLibrary.Pack? {

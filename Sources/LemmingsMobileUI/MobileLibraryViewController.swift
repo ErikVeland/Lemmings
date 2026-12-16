@@ -239,6 +239,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var draftPortrait = 0
     var guideFirstRescue = false
     var introductionPack: NeoLemmixMobileLibrary.Introduction?
+    var requestedIntroduction = false
     var storage: MobileStorage { .standard(profile: profiles.active.id) }
     lazy var favourites = MobileFavourites.load(from: storage, legacy: profiles.active.id == MobileProfiles.defaultID)
     lazy var recents = MobileRecents.load(from: storage, legacy: profiles.active.id == MobileProfiles.defaultID)

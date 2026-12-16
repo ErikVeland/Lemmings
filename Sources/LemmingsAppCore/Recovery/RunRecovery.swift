@@ -259,6 +259,8 @@ public final class RunRecoveryFile {
         public let profileID: String
         public let hotSeatID: String?
         public let sequence: SequenceRunRecovery?
+        public let neoPackID: String?
+        public let neoLevelID: String?
         public let savedAt: Date
         fileprivate let tick: Int
         fileprivate let stateHash: String
@@ -270,6 +272,8 @@ public final class RunRecoveryFile {
             profileID = run.profileID
             hotSeatID = run.hotSeatID
             sequence = run.sequence
+            neoPackID = run.neoPackID
+            neoLevelID = run.neoLevelID
             savedAt = run.savedAt
             tick = run.tick
             stateHash = run.stateHash
@@ -585,7 +589,7 @@ public final class RunRecoveryStore: @unchecked Sendable {
         return (runs, firstError)
     }
 
-    /// Home needs only the owner and date. Check the full engine state on Resume.
+    /// Home reads the owner, date and lesson identity. Check the full engine state on Resume.
     public func latestHeader(profileID: String, hotSeatID: String? = nil) throws -> RunRecoveryFile.Header? {
         try queue.sync {
             let result = try candidates(profileIDs: [profileID], hotSeatID: hotSeatID, sequence: nil)

@@ -153,6 +153,8 @@ public struct MobileExtraSkillChoice: Equatable, Sendable {
 }
 
 public struct MobileGameSnapshot: Codable, Equatable, Sendable {
+    public enum ReleaseRateLimit: String, Codable, Sendable { case locked, maximum }
+
     public let tick: Int
     public let released: Int
     public let total: Int
@@ -160,6 +162,9 @@ public struct MobileGameSnapshot: Codable, Equatable, Sendable {
     public let required: Int
     public let remainingSeconds: Int?
     public let releaseRate: Int?
+    public let releaseRateLimit: ReleaseRateLimit?
+    public var canAdjustReleaseRate: Bool { releaseRate != nil && releaseRateLimit != .locked }
+    public var atMaximumReleaseRate: Bool { releaseRateLimit == .maximum || releaseRate == 99 }
     public let isComplete: Bool
     public let didWin: Bool
     public let isEndingRun: Bool
@@ -174,6 +179,7 @@ public struct MobileGameSnapshot: Codable, Equatable, Sendable {
         required: Int,
         remainingSeconds: Int?,
         releaseRate: Int?,
+        releaseRateLimit: ReleaseRateLimit? = nil,
         isComplete: Bool,
         didWin: Bool,
         isEndingRun: Bool,
@@ -187,6 +193,7 @@ public struct MobileGameSnapshot: Codable, Equatable, Sendable {
         self.required = required
         self.remainingSeconds = remainingSeconds
         self.releaseRate = releaseRate
+        self.releaseRateLimit = releaseRateLimit
         self.isComplete = isComplete
         self.didWin = didWin
         self.isEndingRun = isEndingRun

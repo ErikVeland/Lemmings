@@ -43,9 +43,17 @@ cloud sync and StoreKit still need device or service checks.
   End Run waits for a decision. Cancel restores the previous pause state.
   A controller swap shows both changes before Apply. The pause menu keeps
   Resume visible at 100%, 125% and 150% text size.
+  On Lemmings 2, Lemmings 3 and NeoLemmix, stepping forward while paused
+  restores later commands. Play or an accepted edit clears them. A saved
+  checkpoint contains only the commands through its current tick.
+- **Accessible controls.** The level map reports its centre along the
+  scrolling axis. When both axes scroll, adjustment moves horizontally.
+  A fully visible map has no adjustment. Apple TV gives a remote hint.
+  Mobile and TV show a locked NeoLemmix rate without offering a change.
 - **NeoLemmix.** The catalogue checks each level against one complete
   style source. Guided play offers the next unfinished lesson or a saved
-  attempt. Replay opens a separate lesson choice. On Mac, the frame
+  attempt. The menu shows Introduction until it knows the lesson order.
+  Replay opens a separate lesson choice. On Mac, the frame
   controls retain up to 30 keyframes within a memory limit. A new action
   or a return to play discards later moves. Counts include preplaced
   lemmings, clones and lemmings in transit. Paused interval edits accumulate.
@@ -63,7 +71,8 @@ before platform sign-off. The first-rescue study still needs participants.
 ## Audio reserve under load
 
 Mac, iPhone, iPad, Duo and Apple TV share the effects worker. Its first
-completion requests a refill. The TV effects budget stays unchanged.
+completion requests a refill and one extra block for multi-voice playback.
+The TV effects budget stays unchanged.
 The [timing checks](RuntimePerformance.md) used muted Mac playback with
 concurrent compiler jobs. The shared module compiled for the iOS and tvOS
 simulator targets. Device wake, output changes and audible playback still

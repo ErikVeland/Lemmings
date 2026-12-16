@@ -8,8 +8,8 @@ import LemmingsAppCore
 /// The level overview with its current camera window.
 @MainActor final class MobileMinimapView: UIView {
     var image: CGImage? { didSet { if oldValue !== image { setNeedsDisplay() } } }
-    var visible = CGRect.zero { didSet { if oldValue != visible { setNeedsDisplay() } } }
-    var levelSize = CGSize.zero { didSet { if oldValue != levelSize { setNeedsDisplay() } } }
+    var visible = CGRect.zero { didSet { if oldValue != visible { updateMap() } } }
+    var levelSize = CGSize.zero { didSet { if oldValue != levelSize { updateMap() } } }
     var actors: [MobilePoint] = [] { didSet { if oldValue != actors { setNeedsDisplay() } } }
     var overlay = false { didSet { if oldValue != overlay { setNeedsDisplay() } } }
     var trailingBorder = true { didSet { if oldValue != trailingBorder { setNeedsDisplay() } } }
@@ -29,7 +29,7 @@ import LemmingsAppCore
         contentMode = .redraw
         isAccessibilityElement = true
         accessibilityLabel = L10n.text("Level map")
-        accessibilityTraits = .adjustable
+        accessibilityTraits = .staticText
     }
 
     required init?(coder: NSCoder) { nil }
@@ -56,9 +56,16 @@ import LemmingsAppCore
             context.fill(CGRect(x: floor(x), y: floor(y), width: 1, height: 1))
         }
     }
+    private func updateMap() {
+        let value = GameMinimapArt.adjustmentValue(in: visible, levelSize: levelSize)
+        accessibilityTraits = value == nil ? .staticText : .adjustable
+        accessibilityValue = value.map { String(Int($0.rounded())) }
+        setNeedsDisplay()
+    }
     override func accessibilityIncrement() { seek(1) }
     override func accessibilityDecrement() { seek(-1) }
     private func seek(_ direction: CGFloat) {
+        guard GameMinimapArt.adjustmentAxis(in: visible, levelSize: levelSize) != nil else { return }
         onSeek?(GameMinimapArt.adjustedCentre(in: visible, levelSize: levelSize, direction: direction))
     }
 }
@@ -334,6 +341,7 @@ import LemmingsAppCore
             || previousSnapshot?.total != snapshot.total || previousSnapshot?.required != snapshot.required
             || previousSnapshot?.remainingSeconds != snapshot.remainingSeconds
             || previousSnapshot?.releaseRate != snapshot.releaseRate
+            || previousSnapshot?.releaseRateLimit != snapshot.releaseRateLimit
             || previousSnapshot?.isComplete != snapshot.isComplete || previousSnapshot?.didWin != snapshot.didWin
             || previousSnapshot?.isEndingRun != snapshot.isEndingRun
             || (previousSnapshot?.tick == 0) != (snapshot.tick == 0)
@@ -431,6 +439,7 @@ import LemmingsAppCore
             button.accessibilityTraits = item.action == .skill(selectedSkill) || item.action == .speedTier(speed)
                 ? [.button, .selected] : .button
             button.isEnabled = isEnabled(item.action)
+            if case .releaseRate = item.action { updateRateAccessibility(button) }
             button.accessibilityElementsHidden = readOnly && !button.isEnabled
         }
         if layoutChanged || previousSkill != selectedSkill, let button = buttons.first(where: { $0.accessibilityTraits.contains(.selected) }),
@@ -444,12 +453,12 @@ import LemmingsAppCore
     }
 
     @objc private func toggleRateValue(_ gesture: UITapGestureRecognizer) {
-        guard gesture.state == .ended, !readOnly else { return }
-        onRateDoubleTap?(snapshot?.releaseRate == 99)
+        guard gesture.state == .ended, !readOnly, let snapshot, snapshot.canAdjustReleaseRate else { return }
+        onRateDoubleTap?(snapshot.atMaximumReleaseRate)
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        guard gestureRecognizer === rateValueTap, !readOnly,
+        guard gestureRecognizer === rateValueTap, !readOnly, snapshot?.canAdjustReleaseRate == true,
               let frame = layout?.portrait?.rateValue else { return false }
         return frame.contains(touch.location(in: self))
     }
@@ -568,7 +577,7 @@ import LemmingsAppCore
             button.onEffect = { [weak self] effect in
                 switch effect {
                 case .activate:
-                    if case .releaseRate = item.action { rateStartedAtMaximum = self?.snapshot?.releaseRate == 99 }
+                    if case .releaseRate = item.action { rateStartedAtMaximum = self?.snapshot?.atMaximumReleaseRate == true }
                     self?.onAction?(item.action)
                 case let .step(count): self?.onStepBatch?(item.action, count)
                 case .doubleTap: self?.onRateDoubleTap?(rateStartedAtMaximum)
@@ -579,12 +588,6 @@ import LemmingsAppCore
                 }
             }
             button.onAccessiblePress = { [weak self] in self?.onAction?(item.action) }
-            if case .releaseRate = item.action {
-                button.accessibilityHint = L10n.text("Actions include minimum or maximum release rate.")
-                button.accessibilityCustomActions = [UIAccessibilityCustomAction(name: L10n.text("Toggle minimum or maximum release rate")) { [weak self] _ in
-                    self?.onRateDoubleTap?(self?.snapshot?.releaseRate == 99); return true
-                }]
-            }
             addSubview(button)
             return button
         }
@@ -592,6 +595,22 @@ import LemmingsAppCore
             button.cancelPress()
             button.removeFromSuperview()
         }
+    }
+
+    private func updateRateAccessibility(_ button: UIButton) {
+        guard button.isEnabled else {
+            button.accessibilityTraits.insert(.notEnabled)
+            button.accessibilityHint = nil
+            button.accessibilityCustomActions = nil
+            return
+        }
+        guard button.accessibilityCustomActions == nil else { return }
+        button.accessibilityHint = L10n.text("Actions include minimum or maximum release rate.")
+        button.accessibilityCustomActions = [UIAccessibilityCustomAction(name: L10n.text("Toggle minimum or maximum release rate")) { [weak self] _ in
+            guard let self, !readOnly, let snapshot, snapshot.canAdjustReleaseRate, let onRateDoubleTap else { return false }
+            onRateDoubleTap(snapshot.atMaximumReleaseRate)
+            return true
+        }]
     }
 
     func cancelHeldControls() {
@@ -634,7 +653,8 @@ import LemmingsAppCore
 
     private func isEnabled(_ action: MobileHUDAction) -> Bool {
         switch action {
-        case .skill, .releaseRate, .endRun: return !readOnly
+        case .releaseRate: return !readOnly && snapshot?.canAdjustReleaseRate == true
+        case .skill, .endRun: return !readOnly
         case .step: return paused
         case .rewind, .stepBackward: return (snapshot?.tick ?? 0) > 0
         default: return true

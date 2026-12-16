@@ -54,9 +54,18 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         }
     }
 
-    struct Introduction {
+    struct Introduction: Sendable {
         let pack: NeoLemmixPack
         let unavailable: Set<String>
+
+        static func loadBundled(in resources: URL? = Bundle.main.resourceURL) async -> Self? {
+            await Task.detached(priority: .utility) {
+                guard let intro = NeoLemmixStarter.openingPack(in: resources) else { return nil as Self? }
+                let missing = intro.pack.levels.filter { intro.stylesRoot(for: $0) == nil }
+                return Self(pack: intro.pack, unavailable: Set(missing.map(\.levelID)))
+            }.value
+        }
+
         func destination(wins: Set<LevelCatalogueIdentity>,
                          checkpoint: MobileCheckpointEnvelope?) -> NeoLemmixStarter.Destination {
             let saved = checkpoint.flatMap { checkpoint -> LevelCatalogueIdentity? in

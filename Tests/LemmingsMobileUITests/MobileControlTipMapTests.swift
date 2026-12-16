@@ -4,6 +4,16 @@ import LemmingsGameArt
 @testable import LemmingsMobileCore
 
 final class MobileControlTipMapTests: XCTestCase {
+    func testMapReportsTheCentreOnItsAdjustmentAxis() {
+        let level = CGSize(width: 1000, height: 600)
+        let tall = CGRect(x: 0, y: 100, width: 1000, height: 200)
+        let wide = CGRect(x: 100, y: 0, width: 300, height: 600)
+        XCTAssertEqual(GameMinimapArt.adjustmentValue(in: tall, levelSize: level), 200)
+        XCTAssertEqual(GameMinimapArt.adjustmentValue(in: wide, levelSize: level), 250)
+        XCTAssertEqual(GameMinimapArt.adjustedCentre(in: wide, levelSize: level, direction: 1).x, 400)
+        XCTAssertNil(GameMinimapArt.adjustmentValue(in: CGRect(origin: .zero, size: level), levelSize: level))
+    }
+
     func testMapCoordinatesMoveBothCameraAxesAndClampAtEveryEdge() throws {
         let level = CGSize(width: 1000, height: 600)
         let verticalOnly = GameMinimapArt.adjustedCentre(in: CGRect(x: 0, y: 100, width: 1000, height: 200),

@@ -2,6 +2,26 @@ import AppKit
 import LemmingsGameArt
 import NxlvKit
 
+extension GameAccessibleElement {
+    func configureLevelMap(geometry: @escaping () -> (CGRect, CGSize)?, seek: @escaping (CGPoint) -> Void) {
+        guard let (visible, size) = geometry(), GameMinimapArt.adjustmentAxis(in: visible, levelSize: size) != nil else {
+            setAccessibilityRole(.staticText)
+            readNumber = nil
+            adjustValue = nil
+            return
+        }
+        setAccessibilityRole(.slider)
+        readNumber = {
+            guard let (visible, size) = geometry() else { return 0 }
+            return Double(GameMinimapArt.adjustmentValue(in: visible, levelSize: size) ?? 0)
+        }
+        adjustValue = { direction in
+            guard let (visible, size) = geometry() else { return }
+            seek(GameMinimapArt.adjustedCentre(in: visible, levelSize: size, direction: direction))
+        }
+    }
+}
+
 /// The same timeline buttons and hit regions serve all three game panels.
 @MainActor final class TimelinePanelControls {
     enum Action: Int, CaseIterable {
@@ -195,12 +215,9 @@ import NxlvKit
         var controls = actions
         if !mapFrame.isEmpty, onMap != nil, mapSize.width > 0 {
             let element = accessibility.element(id: "map", owner: owner, label: L10n.text("Level map"), frame: transform(mapFrame))
-            element.setAccessibilityRole(.slider)
-            element.adjustValue = { [weak self] direction in
-                guard let self else { return }
-                onMap?(GameMinimapArt.adjustedCentre(in: visibleMapRect, levelSize: mapSize, direction: direction))
-            }
-            element.readNumber = { [weak self] in Double(self?.visibleMapRect.midX ?? 0) }
+            element.configureLevelMap(geometry: { [weak self] in
+                self.map { ($0.visibleMapRect, $0.mapSize) }
+            }, seek: { [weak self] in self?.onMap?($0) })
             controls.append(element)
         }
         return controls + tierButtons.map { tier, rect in

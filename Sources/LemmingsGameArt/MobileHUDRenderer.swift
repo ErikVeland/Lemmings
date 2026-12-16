@@ -761,7 +761,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             drawStoneSocket(frame, selected: false, pixel: pixel, face: delta < 0 ? .rateDown : .rateUp, context: context)
         }
         context.saveGState()
-        if !monochrome { context.setAlpha(readOnly ? 0.35 : 1) }
+        if !snapshot.canAdjustReleaseRate || (readOnly && !monochrome) { context.setAlpha(0.35) }
         drawGameLabel(delta < 0 ? "-" : "+", in: GameStoneArt.well(contentFrame(frame), pixel: pixel), context: context)
         context.restoreGState()
     }

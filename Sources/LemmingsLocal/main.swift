@@ -592,6 +592,20 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
   }
 
+  private func resumeMenuCheckpoint() {
+    do {
+      guard let header = menuRecoveryHeader,
+            let checkpoint = try recoveryStore.load(header, profileID: ArcadeStore.shared.playingProfileID,
+                                                     hotSeatID: ArcadeStore.shared.hotSeatID) else {
+        throw RunRecoveryError.changed
+      }
+      restoreRun(checkpoint)
+    } catch {
+      renderScreen()
+      GameScreen.shared.message(L10n.text("Cannot read saved run"), detail: error.localizedDescription)
+    }
+  }
+
   @objc private func resumeSavedRun() {
     guard allowNavigationAwayFromSequence() else { return }
     saveRunCheckpoint(immediately: true)
@@ -3653,6 +3667,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
           self.preparedLevelBrowserDiscovery = discovery
         }
         self.neoCatalogueTotal = discovery.neoLemmix.reduce(0) { $0 + $1.pack.levels.count }
+        if self.shouldOfferNeoStarter, self.introductionPack == nil {
+          self.introductionPack = NeoLemmixStarter.bundledPack(in: discovery.neoLemmix)
+        }
         if self.flow?.screen == .title { self.renderScreen() }
       }
     }
@@ -3765,23 +3782,26 @@ let achievementProgressKey = "ClassicAchievementProgress"
     return pack
   }
 
+  private func introductionDestination(_ intro: NeoLemmixLibrary.Pack) -> NeoLemmixStarter.Destination {
+    let store = ArcadeStore.shared
+    let saved = menuRecoveryHeader.flatMap { checkpoint -> LevelCatalogueIdentity? in
+      guard checkpoint.profileID == store.playingProfileID, checkpoint.hotSeatID == store.hotSeatID,
+            checkpoint.sequence == nil, checkpoint.neoPackID == intro.pack.id,
+            let id = checkpoint.neoLevelID else { return nil }
+      return .init(engine: .neolemmix, packID: intro.pack.id, levelID: id)
+    }
+    return NeoLemmixStarter.destination(in: intro.pack,
+      wins: store.records.clearedNeoLemmixLevels(profileID: store.playingProfileID), saved: saved,
+      available: { intro.stylesRoot(for: $0) != nil })
+  }
+
   private func openIntroduction(_ intro: NeoLemmixLibrary.Pack, guided: Bool, browse: Bool) {
     let pack = registerNeoPack(intro)
     let others = levelCatalogue.packs.filter { $0.engine != .neolemmix || $0.id != pack.id }
     levelCatalogue = LevelCatalogue(revision: Self.levelCatalogueRevision, packs: others + [pack])
-    let store = ArcadeStore.shared
-    let saved = menuRecovery.flatMap { checkpoint -> LevelCatalogueIdentity? in
-      guard checkpoint.profileID == store.playingProfileID, checkpoint.hotSeatID == store.hotSeatID,
-            checkpoint.sequence == nil, checkpoint.neoPackID == pack.id,
-            let id = checkpoint.neoLevelID else { return nil }
-      return .init(engine: .neolemmix, packID: pack.id, levelID: id)
-    }
-    let destination = NeoLemmixStarter.destination(in: intro.pack,
-      wins: store.records.clearedNeoLemmixLevels(profileID: store.playingProfileID), saved: saved,
-      available: { intro.stylesRoot(for: $0) != nil })
-    switch browse ? .browse : destination {
+    switch browse ? .browse : introductionDestination(intro) {
     case .resume:
-      if let checkpoint = menuRecovery { restoreRun(checkpoint) }
+      resumeMenuCheckpoint()
     case .browse:
       presentLevelBrowser(for: pack)
     case .play(let index):
@@ -3792,7 +3812,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         presentLevelBrowser(for: pack)
         return
       }
-      if guided, !store.hotSeatIsActive { presentLevelHints(guided: true) }
+      if guided, !ArcadeStore.shared.hotSeatIsActive { presentLevelHints(guided: true) }
     }
   }
 
@@ -7979,13 +7999,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let journey = store?.resumableLearningJourney(hotSeatID: ArcadeStore.shared.hotSeatID)?.run
     var items = [HomeMenuItem(title: MobileHomeArt.journeyAction(run: journey).title.uppercased(), action: .fullQuest)]
     if shouldOfferNeoStarter {
-      let store = ArcadeStore.shared
-      let destination = introductionPack.map { pack in
-        NeoLemmixStarter.destination(in: pack.pack,
-          wins: store.records.clearedNeoLemmixLevels(profileID: store.playingProfileID),
-          available: { pack.stylesRoot(for: $0) != nil })
-      }
-      items.append(HomeMenuItem(title: destination?.title ?? L10n.text("Play Introduction"), action: .neoStarter))
+      let destination = introductionPack.map { introductionDestination($0) }
+      items.append(HomeMenuItem(title: NeoLemmixStarter.menuTitle(for: destination), action: .neoStarter))
       if destination != .browse {
         items.append(HomeMenuItem(title: L10n.text("Replay a lesson"), action: .neoReplay))
       }
@@ -9205,17 +9220,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       case .resumeSequence:
         resumeHomeSequence()
       case .resume:
-        do {
-          guard let header = menuRecoveryHeader,
-                let checkpoint = try recoveryStore.load(header, profileID: ArcadeStore.shared.playingProfileID,
-                                                         hotSeatID: ArcadeStore.shared.hotSeatID) else {
-            throw RunRecoveryError.changed
-          }
-          restoreRun(checkpoint)
-        } catch {
-          renderScreen()
-          GameScreen.shared.message(L10n.text("Cannot read saved run"), detail: error.localizedDescription)
-        }
+        resumeMenuCheckpoint()
       case .fullQuest:
         if (try? playlistStore().resumableLearningJourney(hotSeatID: ArcadeStore.shared.hotSeatID)) != nil {
           resumeHomeSequence(journeyOnly: true)

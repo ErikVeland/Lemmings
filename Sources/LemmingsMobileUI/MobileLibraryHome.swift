@@ -53,13 +53,24 @@ extension MobileLibraryViewController {
         case let .resume(candidate):
             candidate.actionID == "journey" ? journey : resume.first { $0.id == candidate.actionID }
         case .startJourney: journey
-        case .none: firstPlayerStarterRoot == nil ? nil : .init("neoStarter", introductionDestination.title)
+        case .none: firstPlayerStarterRoot == nil ? nil : .init("neoStarter", NeoLemmixStarter.menuTitle(for: introductionDestination))
         }
         return HomeContinuations(journey: journey, resume: resume, continueAction: continueAction)
     }
 
-    private var introductionDestination: NeoLemmixStarter.Destination {
-        guard let introductionPack else { return .play(0) }
+    private var introductionDestination: NeoLemmixStarter.Destination? {
+        guard let introductionPack else {
+            if !requestedIntroduction {
+                requestedIntroduction = true
+                Task { [weak self] in
+                    guard let intro = await NeoLemmixMobileLibrary.Introduction.loadBundled(),
+                          let self, self.introductionPack == nil else { return }
+                    self.introductionPack = intro
+                    if self.game == nil, self.route == .home || self.route == .play { self.rebuild() }
+                }
+            }
+            return nil
+        }
         let wins = arcadeStore.records.clearedNeoLemmixLevels(profileID: hotSeat?.turn ?? profiles.activeID)
         let saved = pendingCheckpoint.flatMap { checkpointMatchesSession($0) ? $0 : nil }
         return introductionPack.destination(wins: wins, checkpoint: saved)
@@ -71,7 +82,7 @@ extension MobileLibraryViewController {
         var lessons: [GameFrontEnd.Action] = []
         if firstPlayerStarterRoot != nil {
             let destination = introductionDestination
-            lessons.append(.init("neoStarter", destination.title))
+            lessons.append(.init("neoStarter", NeoLemmixStarter.menuTitle(for: destination)))
             if destination != .browse { lessons.append(.init("neoReplay", L10n.text("Replay a lesson"))) }
         }
         return lessons + MobileFamily.allCases.map { family in
