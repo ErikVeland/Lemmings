@@ -40,6 +40,15 @@ and zero failed or late refills. The queue and refill deadlines stay at
 three blocks (34.83 ms). Device wake, output changes and audible playback
 still need checks.
 
+Five consecutive muted Mac trials with 12 concurrent compiler jobs
+each kept a positive reserve. The longest quiet run was one frame.
+The minimum reserve was 83 frames. The longest wait was 27.72 ms
+and the longest fill was 27.31 ms. No wait or fill missed the deadline.
+The separate time to schedule a bank reached 36.52 ms on a resumed
+first cue. That cue retained 328 frames. Check the margin on slower
+devices. The diagnostic log records whether the longest wait occurred
+on completion, before synthesis or on delivery.
+
 ## Owner release confirmation — 1 November 2026
 
 The owner confirmed that all release checks are complete and green. This closes
