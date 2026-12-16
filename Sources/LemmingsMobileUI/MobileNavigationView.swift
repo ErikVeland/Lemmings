@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import UIKit
 import LemmingsGameArt
 import NxlvKit
@@ -31,7 +31,7 @@ import NxlvKit
     private var headingHeight: CGFloat { headingTitle == nil ? 0 : 48 }
     var focusedID: String? {
         didSet {
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             for button in buttons { button.isSelectedState = button.accessibilityIdentifier == focusedID }
             #endif
         }
@@ -86,7 +86,7 @@ import NxlvKit
             button.title = action.title
             button.accessibilityIdentifier = action.id
             button.isEnabled = isUserInteractionEnabled
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             button.isSelectedState = action.id == focusedID
             #endif
             button.onPress = { [weak self] in
@@ -102,8 +102,8 @@ import NxlvKit
         super.layoutSubviews()
         let targets = navigationLayout.targets
         heading.frame = CGRect(x: 16, y: 0, width: max(0, bounds.width - 32), height: headingHeight)
-        #if os(iOS)
-        if #available(iOS 26.0, *) {
+        #if os(iOS) || os(visionOS)
+        if #available(iOS 26.0, visionOS 26.0, *) {
             let top = screenEdge == .top
             let bottom = screenEdge == .bottom
             let corners = UICornerConfiguration.corners(topLeftRadius: top ? .containerConcentric() : nil, topRightRadius: nil,
@@ -116,8 +116,8 @@ import NxlvKit
         for target in targets {
             guard let button = buttons.first(where: { $0.accessibilityIdentifier == target.action.id }) else { continue }
             button.frame = target.frame.offsetBy(dx: 0, dy: headingHeight)
-            #if os(iOS)
-            if #available(iOS 26.0, *) {
+            #if os(iOS) || os(visionOS)
+            if #available(iOS 26.0, visionOS 26.0, *) {
                 let inset = targets.first?.frame.minX ?? 0
                 let first = abs(target.frame.minX - inset) < 0.01
                 let last = abs(target.frame.maxX - (bounds.width - inset)) < 0.01

@@ -52,6 +52,10 @@ text key. They still have 373–420 English fallbacks each. The Swiss German
 draft contains 253 text keys. These gaps block release. The gate checks
 coverage and consistency. Fluent speakers still need to review phrasing.
 
+The visionOS 1.1 build 6 candidate passes the release gate with 3,674
+text and plural keys. Its Swiss German draft covers the shared interface.
+Fluent-speaker review and headset acceptance remain open.
+
 ## Choosing a language
 
 Open **Settings > Gameplay** and choose **Language**. Select a language to

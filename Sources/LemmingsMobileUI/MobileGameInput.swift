@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsMobileCore
 import LemmingsGameArt
@@ -233,6 +233,9 @@ extension MobileGameViewController {
         case .pan(let x, let y): panInput(dx: Double(x) * 40, dy: Double(y) * 40)
         case .centre(let entrance):
             let point = entrance ? session.entrancePoint : session.goalPoint
+            #if os(visionOS)
+            spatialCameraPoint = point
+            #endif
             var viewport = playfieldView.gameViewport
             viewport.origin = MobilePoint(x: point.x - viewport.visibleLevelSize.width / 2,
                                           y: point.y - viewport.visibleLevelSize.height / 2)

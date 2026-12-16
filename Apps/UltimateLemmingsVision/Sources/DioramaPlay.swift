@@ -5,6 +5,7 @@ import LemmingsAppCore
 import LemmingsGameArt
 import Observation
 import LemmingsMobileCore
+import LemmingsMobileUI
 import NxlvKit
 
 @MainActor
@@ -19,9 +20,7 @@ final class DioramaPlay {
     static let title = "Lemmings Dioramas"
     #endif
 
-    enum PointerTool: String, CaseIterable {
-        case fan, aim, machine
-    }
+    typealias PointerTool = MobileSpatialGame.PointerTool
 
     struct SavedRun: Codable {
         let libraryID: String
@@ -59,6 +58,7 @@ final class DioramaPlay {
     private var importedHUDArtwork: DioramaHUDArtwork?
     private var ownedHUDArtwork: DioramaHUDArtwork?
     private var ownedLibraries: [DioramaLibrary] = []
+    private var ownedContentID: String?
     private var folderLibraries: [DioramaLibrary] = []
     @ObservationIgnored private var music: AVAudioPlayer?
     private(set) var hudMap: CGImage?
@@ -77,28 +77,78 @@ final class DioramaPlay {
         didSet { updateMusic() }
     }
 
+    let sharedGame: MobileSpatialGame?
+    @ObservationIgnored private var sharedRevision = -1
+    @ObservationIgnored private var sharedCameraPoint: MobilePoint?
+    private(set) var sharedInputEnabled = false
+    private(set) var sharedGameClosed = false
+
+    init(sharedGame: MobileSpatialGame? = nil) {
+        self.sharedGame = sharedGame
+        if let sharedGame, let content = sharedGame.content {
+            sound = false
+            activate(content, libraryID: "")
+        }
+    }
+
+    func synchronizeSharedGame() {
+        guard let sharedGame else { return }
+        if !sharedGame.isMounted, session != nil {
+            session = nil
+            snapshot = nil
+            sharedGameClosed = true
+            revision += 1
+            return
+        }
+        if let point = sharedGame.cameraPoint, point != sharedCameraPoint, let session {
+            sharedCameraPoint = point
+            section = DioramaSection.index(at: point, size: session.levelSize)
+        }
+        let running = sharedGame.isRunning
+        let acceptsInput = sharedGame.canControl
+        guard sharedRevision != sharedGame.revision || paused == running || sharedInputEnabled != acceptsInput else { return }
+        sharedInputEnabled = acceptsInput
+        sharedRevision = sharedGame.revision
+        let current = session?.snapshot
+        if current?.tick != snapshot?.tick {
+            tickStartedAt = ProcessInfo.processInfo.systemUptime
+            tickSpeed = sharedGame.speed.multiplier
+        }
+        if selectedSkill != sharedGame.selectedSkill {
+            selectedSkill = sharedGame.selectedSkill
+            selectedActor = nil
+            choices = []
+            directionChoices = []
+        }
+        if !sharedGame.isChoosingToolDirection { directionChoices = [] }
+        if !acceptsInput {
+            pointerTool = nil
+            pointerHeld = false
+            choices = []
+            selectedActor = nil
+        }
+        gameSpeed = sharedGame.speed
+        paused = !running
+        snapshot = current
+        revision += 1
+    }
+
+    private func handleShared(_ action: MobileHUDAction) -> Bool {
+        guard let sharedGame else { return false }
+        sharedGame.handle(action)
+        synchronizeSharedGame()
+        return true
+    }
+
     var usesLemmixArtwork: Bool {
         Self.isLemmix && (activeLibraryID == DioramaLibrary.workshop.id || macHUDArtwork == nil)
     }
 
-    private var ownedLibrary: OwnedResourceLibrary? {
-        guard let resources = Bundle.main.resourceURL else { return nil }
-        return OwnedResourceLibrary(root: storage.directory.appendingPathComponent("Owned Assets", isDirectory: true),
-                                    bundledResources: resources)
-    }
-
-    func restoreOwnedAssets(_ url: URL) async throws {
-        guard let library = ownedLibrary else { throw CocoaError(.fileNoSuchFile) }
-        let installation = try await Task.detached(priority: .userInitiated) {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            return try library.install(directory: url)
-        }.value
-        try activateOwnedAssets(installation)
-    }
-
-    private func activateOwnedAssets(_ installation: OwnedResourceLibrary.Installation) throws {
-        try GameResources.activate(bundleURL: installation.bundleURL)
+    func refreshOwnedLibraries() {
+        guard Self.isLemmix,
+              let installation = MobileResourceAccess.library?.installedInstallation(),
+              installation.contentID != ownedContentID else { return }
+        ownedContentID = installation.contentID
         ownedLibraries = DioramaLibrary.load(folder: installation.resourcesDirectory, storage: storage)
         let artwork = installation.resourcesDirectory.appendingPathComponent("MacArtwork/lemmings", isDirectory: true)
         ownedHUDArtwork = DioramaHUDArtwork(try? ClassicMacArtwork(directory: artwork))
@@ -113,14 +163,7 @@ final class DioramaPlay {
     var canResume: Bool { storage.load(SavedRun.self, name: "diorama-checkpoint") != nil }
 
     func restoreLibrary() async {
-        if Self.isLemmix, let library = ownedLibrary {
-            do {
-                let installed = try await Task.detached(priority: .userInitiated) {
-                    try library.refreshBaseIfNeeded()
-                }.value
-                if let installed { try activateOwnedAssets(installed) }
-            } catch { message = error.localizedDescription }
-        }
+        refreshOwnedLibraries()
         guard let bookmark = storage.load(Data.self, name: "diorama-import") else { return }
         var stale = false
         do {
@@ -179,6 +222,7 @@ final class DioramaPlay {
         if Self.isLemmix {
             if libraryID == DioramaLibrary.workshop.id { macHUDArtwork = nil }
             else if ownedLibraries.contains(where: { $0.id == libraryID }) { macHUDArtwork = ownedHUDArtwork }
+            else if sharedGame != nil { macHUDArtwork = DioramaHUDArtwork(GameArtworkResources.originalArtwork) }
             else { macHUDArtwork = importedHUDArtwork }
         }
         runID = UUID()
@@ -195,18 +239,15 @@ final class DioramaPlay {
         rejection = nil
         choices = []
         directionChoices = []
-        let columns = DioramaSection.columns(width: Int(content.session.levelSize.width))
-        let rows = DioramaSection.rows(height: Int(content.session.levelSize.height))
-        let x = min(columns - 1, max(0, Int(content.session.entrancePoint.x) / DioramaSection.horizontalStride))
-        let y = min(rows - 1, max(0, Int(content.session.entrancePoint.y) / DioramaSection.verticalStride))
-        section = y * columns + x
+        section = DioramaSection.index(at: sharedGame?.cameraPoint ?? content.session.entrancePoint,
+                                       size: content.session.levelSize)
         pointer = content.session.entrancePoint
         refresh()
         prepareMusic()
     }
 
     private func prepareMusic() {
-        guard Self.isLemmix else { return }
+        guard Self.isLemmix, sharedGame == nil else { return }
         music?.stop()
         music = nil
         guard ProcessInfo.processInfo.environment["LEMMINGS_TEST_AUDIO"] != "muted",
@@ -225,11 +266,17 @@ final class DioramaPlay {
     }
 
     func retry() {
+        if let sharedGame {
+            sharedGame.retry()
+            synchronizeSharedGame()
+            return
+        }
         guard let summary, let library = libraries.first(where: { $0.id == activeLibraryID }) else { return }
         open(library, index: summary.index)
     }
 
     func save() {
+        guard sharedGame == nil else { return }
         guard let session else { return }
         do {
             try storage.save(SavedRun(libraryID: activeLibraryID, index: session.levelIndex, levelKey: session.levelIdentifier,
@@ -267,7 +314,7 @@ final class DioramaPlay {
     }
 
     func startClock() {
-        guard clockTask == nil else { return }
+        guard sharedGame == nil, clockTask == nil else { return }
         clockTask = Task { @MainActor [weak self] in
             let clock = ContinuousClock()
             var prior = clock.now
@@ -290,7 +337,7 @@ final class DioramaPlay {
     }
 
     func tick() {
-        guard !paused, let session, !session.isSimulationComplete else { return }
+        guard sharedGame == nil, !paused, let session, !session.isSimulationComplete else { return }
         session.tick()
         tickStartedAt = ProcessInfo.processInfo.systemUptime
         tickSpeed = gameSpeed.target
@@ -299,6 +346,7 @@ final class DioramaPlay {
     }
 
     func togglePlay() {
+        if handleShared(.pause) { return }
         guard let session, !session.isSimulationComplete else { return }
         if !paused {
             pause()
@@ -312,6 +360,12 @@ final class DioramaPlay {
     }
 
     func pause() {
+        if let sharedGame {
+            releasePointer()
+            sharedGame.pause()
+            synchronizeSharedGame()
+            return
+        }
         releasePointer()
         paused = true
     }
@@ -329,6 +383,14 @@ final class DioramaPlay {
     }
 
     func movePointer(to point: MobilePoint, held: Bool) {
+        if let sharedGame {
+            guard sharedGame.canControl, let pointerTool else { return }
+            pointer = point
+            pointerHeld = held
+            sharedGame.move(pointerTool, to: point, held: held)
+            synchronizeSharedGame()
+            return
+        }
         guard let tool = pointerTool, let sequel = session as? Lemmings2MobileSession else { return }
         pointer = .init(x: min(sequel.levelSize.width - 1, max(0, point.x)),
                         y: min(sequel.levelSize.height - 1, max(0, point.y)))
@@ -347,11 +409,17 @@ final class DioramaPlay {
     }
 
     private func releasePointer() {
+        if let sharedGame {
+            sharedGame.releasePointer()
+            pointerHeld = false
+            return
+        }
         if let sequel = session as? Lemmings2MobileSession { sequel.releasePointerInput() }
         pointerHeld = false
     }
 
     func step(forward: Bool) {
+        if handleShared(forward ? .step : .stepBackward) { return }
         guard let session else { return }
         paused = true
         directionChoices = []
@@ -363,6 +431,7 @@ final class DioramaPlay {
     }
 
     func rewind() {
+        if handleShared(.rewind) { return }
         guard let session else { return }
         pause()
         choices = []
@@ -373,32 +442,46 @@ final class DioramaPlay {
     }
 
     func changeReleaseRate(by amount: Int) {
+        if handleShared(.releaseRate(amount)) { return }
         guard session?.adjustReleaseRate(by: amount) == true else { return }
         refresh()
     }
 
     func showSection(at point: CGPoint) {
         guard let session else { return }
+        let point = MobilePoint(x: point.x, y: point.y)
+        section = DioramaSection.index(at: point, size: session.levelSize)
+        sharedGame?.centre(at: point)
+    }
+
+    func showSection(_ index: Int) {
+        guard let session else { return }
+        section = index
+        let bounds = DioramaSection(width: Int(session.levelSize.width),
+            height: Int(session.levelSize.height), index: index)
         let columns = DioramaSection.columns(width: Int(session.levelSize.width))
-        let rows = DioramaSection.rows(height: Int(session.levelSize.height))
-        let x = min(columns - 1, max(0, Int(point.x) / DioramaSection.horizontalStride))
-        let y = min(rows - 1, max(0, Int(point.y) / DioramaSection.verticalStride))
-        section = y * columns + x
+        let point = MobilePoint(x: Double(max(bounds.x, index % columns * DioramaSection.horizontalStride)),
+            y: Double(max(bounds.y, index / columns * DioramaSection.verticalStride)))
+        sharedGame?.centre(at: point)
     }
 
     func setSpeed(_ rate: Double) {
+        if handleShared(.speedTier(rate)) { return }
         gameSpeed.select(rate, at: ProcessInfo.processInfo.systemUptime)
     }
 
     func toggleSpeed() {
+        if handleShared(.speed) { return }
         gameSpeed.tap(at: ProcessInfo.processInfo.systemUptime, absorbRapidClicks: false)
     }
 
     func changeSpeed(by step: Int) {
+        if handleShared(.speedStep(step)) { return }
         gameSpeed.step(step, at: ProcessInfo.processInfo.systemUptime)
     }
 
     func endRun() {
+        if handleShared(.endRun) { return }
         guard let session, let state = snapshot else { return }
         switch nukeGesture.click(canUndo: state.isEndingRun, time: ProcessInfo.processInfo.systemUptime, interval: 0.5) {
         case .none: return
@@ -409,6 +492,11 @@ final class DioramaPlay {
     }
 
     func chooseSkill(_ index: Int) {
+        if sharedGame != nil {
+            selectPointer(nil)
+            _ = handleShared(.skill(index))
+            return
+        }
         guard let snapshot, snapshot.skills.indices.contains(index), snapshot.skills[index].hasSupply else { return }
         selectPointer(nil)
         selectedSkill = index
@@ -437,7 +525,8 @@ final class DioramaPlay {
     }
 
     func inspectTargets() {
-        paused = true
+        guard sharedGame?.canControl != false else { return }
+        pause()
         choices = visibleCandidates.sorted {
             ($0.point.x, $0.point.y, $0.id) < ($1.point.x, $1.point.y, $1.id)
         }.map(\.id)
@@ -446,13 +535,13 @@ final class DioramaPlay {
     }
 
     func hit(_ id: Int) {
-        guard selectedSkill != nil else { return }
+        guard sharedGame?.canControl != false, selectedSkill != nil else { return }
         guard let target = candidates.first(where: { $0.id == id }) else { return }
         let nearby = visibleCandidates.filter {
             abs($0.point.x - target.point.x) < 13 && abs($0.point.y - target.point.y) < 13
         }.sorted { ($0.point.x, $0.id) < ($1.point.x, $1.id) }
         if nearby.count > 1 {
-            paused = true
+            pause()
             choices = nearby.map(\.id)
             selectedActor = id
             revision += 1
@@ -465,6 +554,20 @@ final class DioramaPlay {
     }
 
     func assign(_ id: Int) {
+        if let sharedGame {
+            guard sharedGame.canControl, let session else { return }
+            let assigned = sharedGame.target(id)
+            synchronizeSharedGame()
+            if sharedGame.isChoosingToolDirection, let chronicles = session as? Lemmings3MobileSession {
+                selectedActor = id
+                directionChoices = Lemmings3Runtime.Direction.allCases.filter {
+                    chronicles.toolUseRejection(to: id, direction: $0) == nil
+                }
+            } else if assigned {
+                accepted(id)
+            }
+            return
+        }
         guard let session, let control = selectedSkill else { return }
         if let sequel = session as? Lemmings3MobileSession,
            Lemmings3Runtime.Action.allCases[control] == .use {
@@ -482,6 +585,12 @@ final class DioramaPlay {
     }
 
     func use(_ direction: Lemmings3Runtime.Direction) {
+        if let sharedGame {
+            let acceptedDirection = sharedGame.use(direction)
+            synchronizeSharedGame()
+            if acceptedDirection, let selectedActor { accepted(selectedActor) }
+            return
+        }
         guard let id = selectedActor, let sequel = session as? Lemmings3MobileSession else { return }
         if sequel.useTool(direction: direction, to: id) { accepted(id) }
         else { rejection = sequel.toolUseRejection(to: id, direction: direction) ?? L10n.text("Tool unavailable.") }
@@ -555,9 +664,10 @@ final class DioramaPlay {
         let next = session?.snapshot
         if let next, let snapshot, next.tick < snapshot.tick { soundHistory.removeAll(keepingCapacity: true) }
         snapshot = next
+        revision += 1
+        guard sharedGame == nil else { return }
         soundCues = session?.drainSoundCues() ?? []
         soundCues += session?.drainLemmings2SoundRequests().compactMap(Self.spatialSound) ?? []
-        revision += 1
         if !soundCues.isEmpty {
             soundHistory.append((revision, soundCues))
             if soundHistory.count > 12 { soundHistory.removeFirst() }

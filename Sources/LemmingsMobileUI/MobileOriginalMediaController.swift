@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import AVFoundation
 import LemmingsAudio
 import LemmingsAppCore
@@ -77,7 +77,7 @@ import UIKit
             CGRect(x: $0.frame.x, y: $0.frame.y, width: $0.frame.width, height: $0.frame.height)
         } : []
         var scrollFrame = region
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if view.bounds.height > view.bounds.width && view.bounds.width < 600
             && !MobileSystemRegions.read(in: view).contains(where: { $0.kind == .division }) {
             scrollFrame.origin.y = view.bounds.minY

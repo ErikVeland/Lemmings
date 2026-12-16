@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsAudio
 import NxlvKit
@@ -205,6 +205,111 @@ typealias MobileGameControllerBase = UIViewController
     private let turn: MobileGameTurn?
     private let playerProfile: MobileProfile
 
+    #if os(visionOS)
+    var makeSpatialPlayfield: ((MobileSpatialGame) -> UIViewController)?
+    private var spatialPlayfield: UIViewController?
+    private let spatialPlayfieldPreference = "VisionSpatialPlayfield"
+    private(set) var spatialRevision = 0
+    var spatialCameraPoint: MobilePoint?
+    private var spatialAssignmentGeneration = 0
+    private lazy var hasSpatialTerrain = session.dioramaTerrain != nil
+
+    var hasMountedSpatialPlayfield: Bool { spatialPlayfield != nil }
+
+    var acceptsSpatialInput: Bool {
+        spatialPlayfield != nil && viewIsVisible && !deskClockVisible && overlay.isHidden
+            && lifecycle.isForeground && !lifecycle.isInterrupted && playState.canEdit
+    }
+    var spatialRunning: Bool { acceptsSpatialInput && !paused && !countdown.isActive }
+
+    private func updateSpatialPlayfield() {
+        let enabled = UserDefaults.standard.object(forKey: spatialPlayfieldPreference) as? Bool ?? true
+        if enabled, spatialPlayfield == nil, let makeSpatialPlayfield, hasSpatialTerrain {
+            let renderer = makeSpatialPlayfield(MobileSpatialGame(self))
+            spatialPlayfield = renderer
+            addChild(renderer)
+            renderer.view.frame = playfieldView.frame
+            view.insertSubview(renderer.view, aboveSubview: playfieldView)
+            renderer.didMove(toParent: self)
+        } else if !enabled, let renderer = spatialPlayfield {
+            renderer.willMove(toParent: nil)
+            renderer.view.removeFromSuperview()
+            renderer.removeFromParent()
+            spatialPlayfield = nil
+        }
+        spatialPlayfield?.view.isHidden = !overlay.isHidden
+        spatialPlayfield?.view.isUserInteractionEnabled = overlay.isHidden
+        spatialPlayfield?.view.accessibilityElementsHidden = !overlay.isHidden
+        playfieldView.isHidden = spatialPlayfield != nil
+    }
+
+    private func appendSpatialPresentationAction() {
+        guard makeSpatialPlayfield != nil, hasSpatialTerrain else { return }
+        let enabled = spatialPlayfield != nil
+        let index = overlayActions.count
+        overlayActions.append { [weak self] in
+            guard let self else { return }
+            UserDefaults.standard.set(!enabled, forKey: spatialPlayfieldPreference)
+            updateSpatialPlayfield()
+            pausePlay(showControls: true)
+        }
+        overlayCanvas.page.footer.append(.init(String(index),
+            enabled ? L10n.text("Flat playfield") : L10n.text("3D playfield")))
+        overlayCanvas.page.footer[overlayCanvas.page.footer.count - 1].group = .preferences
+    }
+
+    func spatialTarget(_ id: Int) -> Bool {
+        guard acceptsSpatialInput, !session.isReadOnly, !isChoosingToolDirection,
+              let target = session.targetCandidates(for: selectedControl).first(where: { $0.id == id }) else { return false }
+        guard target.assignment == .eligible else {
+            showAssignmentRejection(session.assignmentRejection(control: selectedControl, to: id))
+            return false
+        }
+        cancelSeek()
+        let before = spatialAssignmentGeneration
+        spatialReleasePointer()
+        previewPoint = nil
+        highlightedTarget = .init(id: target.id, point: target.point, state: target.assignment)
+        performCommand(.assign)
+        let assigned = before != spatialAssignmentGeneration
+        if assigned { saveCheckpoint(reason: .periodic) }
+        return assigned
+    }
+
+    func spatialTool(_ tool: MobileSpatialGame.PointerTool, at point: MobilePoint, held: Bool) {
+        guard acceptsSpatialInput, !session.isReadOnly, !isChoosingToolDirection,
+              let tribes = session as? Lemmings2MobileSession else { return }
+        let location = playfieldView.gameViewport.viewPoint(fromLevel: point)
+        switch tool {
+        case .fan:
+            if !fanMode { fanMode = true }
+            updateFan(at: location, active: held)
+        case .aim:
+            fanMode = false
+            updateL2Aim(at: location, held: held)
+        case .machine:
+            guard !held, tribes.interact(at: point) else { return }
+            effects.update(session: session, viewport: playfieldView.gameViewport)
+            saveCheckpoint(reason: .periodic)
+        }
+        renderCurrentFrame(force: true)
+        updateHUD()
+    }
+
+    func spatialReleasePointer() {
+        (session as? Lemmings2MobileSession)?.releasePointerInput()
+        fanMode = false
+    }
+
+    func spatialCentre(at point: MobilePoint) {
+        var viewport = playfieldView.gameViewport
+        viewport.centre(on: point)
+        playfieldView.stopAutomaticFitting()
+        playfieldView.gameViewport = viewport
+        spatialCameraPoint = point
+    }
+    #endif
+
     let playfieldView: MobilePlayfieldView
     let hud = MobileHUDView()
     private let touchLoupe = MobileTouchLoupe()
@@ -264,7 +369,7 @@ typealias MobileGameControllerBase = UIViewController
     private var leaveRequestID = UUID()
     var playState = MobilePlayState()
     var paused: Bool { playState.isPaused }
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     /// What the Desk Clock trigger sees. A paused Hot Seat turn counts as a handover.
     var deskClockScreen: DeskClockScreen {
         if session.isReadOnly { return .replay }
@@ -279,7 +384,13 @@ typealias MobileGameControllerBase = UIViewController
     var hintRequestID = UUID()
     var replayExportRequestID = UUID()
     var lastAssignmentControl: Int?
-    var lastInputAssignment: MobileTargetSelection?
+    var lastInputAssignment: MobileTargetSelection? {
+        didSet {
+            #if os(visionOS)
+            if lastInputAssignment != nil { spatialAssignmentGeneration &+= 1 }
+            #endif
+        }
+    }
     var previewPoint: MobilePoint?
     var previewInput: MobileTargetInput = .touch
     var hoverAimActive = false
@@ -403,6 +514,9 @@ typealias MobileGameControllerBase = UIViewController
         inputSpeed.setCruise(fastSpeed)
         session.applySettings(settings.classic)
         let camera = restoredCheckpoint?.camera
+        #if os(visionOS)
+        spatialCameraPoint = camera?.spatialFocus ?? camera?.origin
+        #endif
         let viewport = MobileViewport(
             levelSize: session.levelSize,
             viewSize: MobileSize(width: 1, height: 1),
@@ -440,6 +554,9 @@ typealias MobileGameControllerBase = UIViewController
             self?.menuBackGesture?.isEnabled = self?.overlay.isHidden == false
             #endif
             if let self, self.overlay.isHidden { self.clearSplitResult() }
+            #if os(visionOS)
+            self?.updateSpatialPlayfield()
+            #endif
             #if os(tvOS)
             self?.updateTVInputRouting()
             #endif
@@ -449,6 +566,9 @@ typealias MobileGameControllerBase = UIViewController
         #endif
         view.backgroundColor = .black
         view.addSubview(playfieldView)
+        #if os(visionOS)
+        updateSpatialPlayfield()
+        #endif
         view.addSubview(hud)
         view.addSubview(touchLoupe)
         view.addSubview(inspectionHover)
@@ -677,6 +797,9 @@ typealias MobileGameControllerBase = UIViewController
             pausePlay(showControls: true)
         }
         playfieldView.frame = Self.cgRect(layout.interface.playfieldFrame)
+        #if os(visionOS)
+        spatialPlayfield?.view.frame = playfieldView.frame
+        #endif
         playfieldView.blockedInputFrames = layout.reservedRegions.map { playfieldView.convert(Self.cgRect($0.frame), from: view) }
         layoutSolutionSelector()
         layoutReplayMoves(layout: layout)
@@ -1368,6 +1491,9 @@ typealias MobileGameControllerBase = UIViewController
 
     func centreFromMap(_ point: CGPoint) {
         guard overlay.isHidden else { return }
+        #if os(visionOS)
+        spatialCameraPoint = MobilePoint(x: point.x, y: point.y)
+        #endif
         var viewport = playfieldView.gameViewport
         viewport.centre(on: MobilePoint(x: point.x, y: point.y))
         showControlTip(.map)
@@ -1656,6 +1782,9 @@ typealias MobileGameControllerBase = UIViewController
             overlayActions.append(onOriginalMovies)
             overlayCanvas.page.footer.append(.init(String(movieAction), L10n.text("Original movies")))
         }
+        #if os(visionOS)
+        appendSpatialPresentationAction()
+        #endif
         let settingsAction = overlayActions.count
         overlayActions.append { [weak self] in self?.showInGameSettings() }
         overlayCanvas.page.footer.append(.init(String(settingsAction), L10n.text("SETTINGS")))
@@ -2235,6 +2364,11 @@ typealias MobileGameControllerBase = UIViewController
 
     private func makeCheckpoint() throws -> Task<MobileCheckpointEnvelope, Error> {
         let viewport = playfieldView.gameViewport
+        #if os(visionOS)
+        let camera = MobileCameraState(origin: viewport.origin, zoom: viewport.zoom, spatialFocus: spatialCameraPoint)
+        #else
+        let camera = MobileCameraState(origin: viewport.origin, zoom: viewport.zoom)
+        #endif
         let payload = try session.prepareCheckpointPayload()
         let metadata = MobileCheckpointEnvelope(
             runID: runID,
@@ -2245,7 +2379,7 @@ typealias MobileGameControllerBase = UIViewController
             levelFingerprint: session.levelFingerprint,
             tick: session.snapshot.tick,
             selectedControl: selectedControl,
-            camera: MobileCameraState(origin: viewport.origin, zoom: viewport.zoom),
+            camera: camera,
             payload: Data(),
             scope: turn?.scope,
             owner: turn?.owner ?? soloOwnerID,
@@ -2381,15 +2515,20 @@ typealias MobileGameControllerBase = UIViewController
             reduceFlashes: UIAccessibility.isReduceMotionEnabled,
             constrainedDevice: MobileDevicePerformance.constrained
         )
-        framePacing.setMaximumFramesPerSecond(min(budget.framesPerSecond, view.window?.screen.maximumFramesPerSecond ?? 60))
+        #if os(visionOS)
+        let displayFPS = 60
+        #else
+        let displayFPS = view.window?.screen.maximumFramesPerSecond ?? 60
+        #endif
+        framePacing.setMaximumFramesPerSecond(min(budget.framesPerSecond, displayFPS))
         let framesPerSecond = framePacing.framesPerSecond
         effects.setVoiceLimit(budget.audioVoiceLimit)
         appliedFrameRate = framesPerSecond
         MobileDevicePerformance.update(framesPerSecond: framesPerSecond)
         displayLink?.preferredFrameRateRange = CAFrameRateRange(
-            minimum: Float(min(60, view.window?.screen.maximumFramesPerSecond ?? 60)),
-            maximum: Float(min(60, view.window?.screen.maximumFramesPerSecond ?? 60)),
-            preferred: Float(min(60, view.window?.screen.maximumFramesPerSecond ?? 60))
+            minimum: Float(min(60, displayFPS)),
+            maximum: Float(min(60, displayFPS)),
+            preferred: Float(min(60, displayFPS))
         )
         let speedCatchUp = Int(ceil(
             session.ticksPerSecond * (inputSpeed.selectableSteps.max() ?? 1) / Double(max(1, framesPerSecond)) * 2
@@ -2435,6 +2574,9 @@ typealias MobileGameControllerBase = UIViewController
     }
 
     func updateHUD(layout: MobileHUDLayout? = nil, snapshot: MobileGameSnapshot? = nil, candidates: [MobileTargetCandidate]? = nil) {
+        #if os(visionOS)
+        spatialRevision += 1
+        #endif
         #if os(tvOS)
         if pollingController { controllerHUDPending = true; return }
         #endif
@@ -2657,6 +2799,9 @@ typealias MobileGameControllerBase = UIViewController
             if !solution { replay.hotSeatGhosts = session.hotSeatGhosts }
             let player = MobileGameViewController(summary: summary, session: replay,
                 checkpointStore: checkpointStore, restoredCheckpoint: nil, turn: turn, settingsProfileID: settingsProfileID)
+            #if os(visionOS)
+            player.makeSpatialPlayfield = makeSpatialPlayfield
+            #endif
             player.musicContext = musicContext
             if solution {
                 if let classic = session as? ClassicMobileSession {
@@ -3379,7 +3524,7 @@ typealias MobileGameControllerBase = UIViewController
         globalNavigation.secondaryTitle = horizontalSettings || playState.phase == .ready || session.snapshot.isComplete
             || overlayCanvas.page.pause != nil ? nil : L10n.text("Pause menu")
         #endif
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let staticHeading = MobileSystemRegions.isFoldable(in: view)
             && view.bounds.height > view.bounds.width && !horizontalSettings
         globalNavigation.headingTitle = staticHeading ? overlayCanvas.staticHeadingTitle : nil
@@ -3430,7 +3575,7 @@ typealias MobileGameControllerBase = UIViewController
             view.bringSubviewToFront(settingsTabs)
         }
         var scrollFrame = region
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let extendsPortraitViewport = view.bounds.height > view.bounds.width
             && view.bounds.width < 600 && achievementScroll.isHidden
             && !MobileSystemRegions.read(in: view).contains { $0.kind == .division }

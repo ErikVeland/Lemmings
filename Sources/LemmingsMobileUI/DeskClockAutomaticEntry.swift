@@ -1,4 +1,4 @@
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import LemmingsMobileCore
 import UIKit
 
@@ -55,7 +55,7 @@ import UIKit
     func observePose(in view: UIView) {
         guard !observedViews.contains(view) else { return }
         observedViews.add(view)
-        #if compiler(>=6.3)
+        #if os(iOS) && compiler(>=6.3)
         if #available(iOS 27.1, *) {
             view.addInteraction(UIHingeInteraction { [weak self, weak view] _, update in
                 guard let self else { return }

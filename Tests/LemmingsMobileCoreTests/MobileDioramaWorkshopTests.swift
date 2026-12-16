@@ -1,3 +1,4 @@
+import Foundation
 import LemmingsMobileCore
 import NxlvKit
 import XCTest
@@ -89,6 +90,16 @@ final class MobileDioramaWorkshopTests: XCTestCase {
         let opened = game.dioramaProps
         XCTAssertEqual(opened.first { $0.kind == .exit }?.gate?.phase, .open)
         XCTAssertEqual(opened.first { $0.kind == .button }?.button?.phase, .pressed)
+        let capture = try XCTUnwrap(game.actionCapture())
+        let document = try JSONEncoder().encode(MobileActionReplayDocument(session: game, capture: capture))
+        let replay = try MobileActionReplaySession(document: document, source: try open())
+        XCTAssertTrue(replay.isReadOnly)
+        XCTAssertEqual(replay.dioramaProps, closed)
+        XCTAssertTrue(replay.seekReplay(to: game.snapshot.tick))
+        XCTAssertEqual(replay.dioramaProps, opened)
+        XCTAssertEqual(replay.dioramaActors, game.dioramaActors)
+        XCTAssertEqual(replay.dioramaTerrain?.solid, game.dioramaTerrain?.solid)
+
         let checkpoint = try game.checkpointPayload()
         let restored = try open()
         try restored.restoreCheckpointPayload(checkpoint)

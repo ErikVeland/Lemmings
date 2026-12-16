@@ -1,7 +1,7 @@
-#if os(macOS) || os(iOS)
+#if os(macOS) || os(iOS) || os(visionOS)
 import Foundation
 @preconcurrency import GameKit
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 public typealias GameProgressAuthenticationController = UIViewController
 #else

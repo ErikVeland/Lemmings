@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsMobileCore
 import LemmingsGameArt
 import UIKit
@@ -65,7 +65,7 @@ import UIKit
     static func contentInsets(in view: UIView) -> UIEdgeInsets {
         guard isFoldable(in: view) else { return view.safeAreaInsets }
         // Keep the fixed rows full width; vertical clearance protects their content.
-        if #available(iOS 26.0, tvOS 26.0, *) {
+        if #available(iOS 26.0, tvOS 26.0, visionOS 26.0, *) {
             let corners = view.edgeInsets(for: .safeArea(cornerAdaptation: .vertical))
             return UIEdgeInsets(top: corners.top, left: 0, bottom: corners.bottom, right: 0)
         }
@@ -185,7 +185,7 @@ import UIKit
         guard isFoldable(in: view) else { return [] }
         let bounds = view.bounds
         var radii = GameControlCornerRadii(topLeft: 20, topRight: 20, bottomLeft: 20, bottomRight: 20)
-        if #available(iOS 26.0, tvOS 26.0, *) {
+        if #available(iOS 26.0, tvOS 26.0, visionOS 26.0, *) {
             radii = GameControlCornerRadii(topLeft: view.effectiveRadius(corner: .topLeft),
                 topRight: view.effectiveRadius(corner: .topRight),
                 bottomLeft: view.effectiveRadius(corner: .bottomLeft),
@@ -225,7 +225,7 @@ import UIKit
     private static func horizontalCornerClearance(in view: UIView) -> UIEdgeInsets {
         var left: CGFloat = 20
         var right: CGFloat = 20
-        if #available(iOS 26.0, tvOS 26.0, *) {
+        if #available(iOS 26.0, tvOS 26.0, visionOS 26.0, *) {
             let corners = view.edgeInsets(for: .safeArea(cornerAdaptation: .horizontal))
             left = max(left, corners.left)
             right = max(right, corners.right)

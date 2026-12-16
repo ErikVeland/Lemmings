@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsGameArt
 import LemmingsMobileCore
@@ -100,7 +100,7 @@ extension MobileLibraryViewController {
         searchField.text = ""
         navigate(.players)
         canvas.focusAction("nameField")
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         searchField.becomeFirstResponder()
         #endif
     }

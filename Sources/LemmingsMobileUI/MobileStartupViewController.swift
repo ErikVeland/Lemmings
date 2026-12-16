@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsGameArt
 import LemmingsMobileCore
@@ -8,6 +8,9 @@ import UIKit
 /// Keep disk-backed controllers and services out of the system's first-frame path.
 @MainActor final class MobileStartupViewController: UIViewController {
     private let configuration: LemmingsMobileConfiguration
+    #if os(visionOS)
+    var makeSpatialPlayfield: ((MobileSpatialGame) -> UIViewController)?
+    #endif
     init(configuration: LemmingsMobileConfiguration = .current) {
         self.configuration = configuration
         super.init(nibName: nil, bundle: nil)
@@ -20,7 +23,7 @@ import UIKit
     private var startupTask: Task<Void, Never>?
     nonisolated(unsafe) private var firstFrameLink: CADisplayLink?
     private var hasSubmittedFrame = false
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private var pendingDeskClock = false
     #endif
 
@@ -103,6 +106,9 @@ import UIKit
             let controller = MobileLibraryViewController(configuration: configuration)
             controller.catalogue = catalogue
             if let resourceNotice { controller.notice = resourceNotice }
+            #if os(visionOS)
+            controller.makeSpatialPlayfield = makeSpatialPlayfield
+            #endif
             #endif
             addChild(controller)
             controller.view.frame = view.bounds
@@ -113,7 +119,7 @@ import UIKit
             hourglass.removeFromSuperview()
             setNeedsFocusUpdate()
             updateFocusIfNeeded()
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             if pendingDeskClock { openDeskClock() }
             #endif
         }
@@ -124,7 +130,7 @@ import UIKit
         loadingIntro.stop()
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     func openDeskClock() {
         guard let library = content as? MobileLibraryViewController else {
             pendingDeskClock = true

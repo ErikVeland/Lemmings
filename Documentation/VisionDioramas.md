@@ -1,70 +1,73 @@
 # Vision Pro dioramas
 
-The visionOS app opens the original Workshop puzzles and imports supported
-player-provided game folders. It asks the shared sessions to run the game.
-RealityKit draws the same run as a tabletop miniature.
+Ultimate Lemmix Vision and Ultimate Lemmings Vision open the shared mobile
+Home and game interface. The game window can display the live attempt as a
+diorama or a flat playfield. A table in mixed immersion can display the same
+attempt. The Workshop remains available from its own window.
 
 The [approved woodland textile reference](VisualDirection.md) sets the
-visual target for future diorama artwork, characters and animation. The
-implementation notes below describe the renderer as it stands.
+visual target for diorama artwork, characters and animation. The rendering
+notes below describe the current implementation.
 
 ## Ultimate Lemmix Vision
 
-The separate Ultimate Lemmix Vision target ships with two authored Workshop
-puzzles. It uses a gold-wool puppet, Lix interface artwork, and project-made
-sound effects. The bundled score is *Meadow Sunrise* by Minim and mobius.
-The asset check pins the Lix input and checks every copied file. The public
-bundle excludes original campaigns, sprites, score, and Macintosh artwork.
+The public build uses the verified mobile resource profile. It includes three
+starter puzzles, Lix interface artwork and the Workshop. The Workshop uses the
+gold-wool puppet and the score *Meadow Sunrise* by Minim and mobius. Players
+can restore compatible campaigns, sprites and music from their own files.
 [Lix licence and credits](AlternativeAssets.md)
 
-Build with `Apps/UltimateLemmixVision/build.sh`. The wrapper applies the
-existing Store artwork flag to the app and its packages.
-Set `LEMMIX_VISION_ASSETS` to a prepared alternative resource folder.
-The default is `.build/approved-alternative-resources`.
+Build with `Apps/UltimateLemmixVision/build.sh`. To use an existing verified
+mobile resource profile, set `LEMMIX_VISION_MOBILE_RESOURCES` to its directory.
+Otherwise, the wrapper prepares a profile from `LEMMIX_VISION_ASSETS`. The
+default source is `.build/approved-alternative-resources`. Use the same
+approved pixel font input as the iPhone and iPad build.
 
 ### Restore owned assets
 
-1. Put a prepared preservation asset folder in Files.
+1. Put the prepared asset folder in Files.
 2. Open Ultimate Lemmix Vision.
-3. Select **Restore Original Assets**.
-4. Select the folder.
-5. Open an imported campaign.
+3. Open **Settings**, then **Game Data**.
+4. Select **Restore Original Assets**.
+5. Select the asset folder.
+6. Open an imported campaign.
 
-The shared installer validates the data and stores it outside the app bundle.
-It retains the previous active import if validation fails. Imported campaigns
-use the original HUD when the import includes Macintosh artwork. The Workshop
-continues to use the Lemmix presentation. The Vision edition has a separate
-bundle identifier and save profile.
+The installer retains the existing Vision import directory. It keeps the
+previous active import if validation fails. The Workshop reads installed
+assets and still opens bookmarked game folders.
 
-## Run the app
+## Play on Vision Pro
+
+1. Open **Play** in the game window.
+2. Choose a level.
+3. Select a skill.
+4. Look at a figure and pinch to assign the skill.
+5. Select **Place on Table** to move the live attempt onto a detected table.
+
+Use the minimap to choose another section. Spatial Options also offers section
+and position controls. If figures overlap, choose the target in the paused
+picker. Lemmings 2 has Fan, Aim and Machine tools. Lemmings 3 prompts for a
+direction when the selected tool needs one.
+
+Use the game window for hints, settings, Hot Seat handovers and results.
+Ready still requires the incoming player. Closing the table pauses the current
+attempt. Select **Flat playfield** in the pause menu to use the bitmap view.
+
+The shared controller saves the current run with its player and session.
+Resume from Home to reopen the saved attempt at its Ready screen. The
+Workshop keeps its separate **Resume Saved Run** action for older Workshop
+and imported-folder attempts.
+
+## Local preservation target
 
 1. Open `Apps/UltimateLemmingsVision/UltimateLemmingsVision.xcodeproj` in Xcode.
-2. Select the UltimateLemmingsVision scheme and a visionOS destination.
-3. Run the app.
-4. Open a Workshop level or select **Import Game Folder**.
-5. Select **Place on Table** to use a detected table in mixed immersion.
-6. Select **Play on Stand** to use a movable volume.
+2. Select the UltimateLemmingsVision scheme.
+3. Select a visionOS destination.
+4. Run the app.
+5. Open **Game Data** to import supported player-owned files.
 
-An imported folder can contain Classic data, a `Ports` directory,
-`LevelPacks`, Lemmings 2 or Lemmings 3 data, or NeoLemmix levels with their
-styles. The app keeps a local bookmark for the folder. The Workshop requires
-no imported data. This app target has its own identifier and build. It has no
-distribution configuration.
-
-## Play and save
-
-Select a skill on the stone dock. Look at a figure and pinch. When figures
-overlap, select the intended lemming in the paused target picker. The picker
-has Previous, Next and Assign controls. The Route control describes landmarks
-and nearby terrain. Play, step and target selection also have keyboard
-shortcuts. The Options control contains size, angle, audio, save and retry
-controls. Lemmings 2 also has Fan, Aim and Machine controls. Use a spatial
-gesture or the dock to move and hold those tools.
-
-**Save** writes the current native checkpoint to the Vision profile.
-**Resume Saved Run** finds the level by its identity and checks its fingerprint
-before reopening the checkpoint. Checkpoints require the original import.
-Use the section menu to move through wide or tall levels.
+Open **Workshop** to use the authored spatial puzzles. The local target keeps
+its separate app identity and save container.
 
 ## Spatial Mac HUD
 

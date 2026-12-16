@@ -1,5 +1,5 @@
 import Foundation
-#if canImport(EventKit) && (os(iOS) || os(macOS))
+#if canImport(EventKit) && (os(iOS) || os(macOS) || os(visionOS))
 import EventKit
 #endif
 
@@ -52,7 +52,7 @@ public enum DeskClockEvents {
     }
 }
 
-#if canImport(EventKit) && (os(iOS) || os(macOS))
+#if canImport(EventKit) && (os(iOS) || os(macOS) || os(visionOS))
 /// Reads the calendar with EventKit. Every `nextEvent(now:)` runs a fresh predicate query, so a
 /// `.EKEventStoreChanged` notification needs no observer: the next call already sees the change.
 /// `EKEventStore` is not `Sendable`, but the store is a `let` and EventKit documents it as thread safe.
@@ -71,21 +71,23 @@ public final class EventKitDeskClockSource: DeskClockEventSource, @unchecked Sen
     /// Only full access, or the older `authorized`, may read events. Write-only access counts as denied.
     static func access(for status: EKAuthorizationStatus) -> DeskClockCalendarAccess {
         if status == .notDetermined { return .notDetermined }
-        if #available(iOS 17, macOS 14, *) {
+        if #available(iOS 17, macOS 14, visionOS 1, *) {
             return status == .fullAccess ? .granted : .denied
         }
         return status == .authorized ? .granted : .denied
     }
 
     public func requestAccess() async -> Bool {
-        if #available(iOS 17, macOS 14, *) {
+        if #available(iOS 17, macOS 14, visionOS 1, *) {
             return (try? await store.requestFullAccessToEvents()) ?? false
         }
+        #if os(iOS) || os(macOS)
         return await withCheckedContinuation { continuation in
             store.requestAccess(to: .event) { granted, _ in
                 continuation.resume(returning: granted)
             }
         }
+        #endif
     }
 
     /**

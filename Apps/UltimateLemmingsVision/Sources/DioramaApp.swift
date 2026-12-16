@@ -1,14 +1,21 @@
 import LemmingsMobileCore
+import LemmingsMobileUI
 import RealityKit
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 @main
 struct DioramaApp: App {
     @State private var play = DioramaPlay()
-
+    @State private var gameTable: DioramaPlay?
     var body: some SwiftUI.Scene {
         WindowGroup {
+            MainGameWindow(gameTable: $gameTable)
+        }
+        .defaultSize(width: 1060, height: 760)
+
+        WindowGroup(id: "diorama-workshop") {
             DioramaLibraryView(play: play)
         }
         .defaultSize(width: 900, height: 680)
@@ -23,6 +30,101 @@ struct DioramaApp: App {
             DioramaView(play: play, onTable: true)
         }
         .immersionStyle(selection: .constant(.mixed), in: .mixed)
+
+        ImmersiveSpace(id: "game-table") {
+            if let gameTable {
+                GameTable(play: gameTable, active: $gameTable)
+            }
+        }
+        .immersionStyle(selection: .constant(.mixed), in: .mixed)
+    }
+}
+
+private struct MainGameWindow: View {
+    @Binding var gameTable: DioramaPlay?
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.openImmersiveSpace) private var openImmersiveSpace
+
+    var body: some View {
+        GameWindow { game in
+            let renderer = DioramaPlay(sharedGame: game)
+            if gameTable?.tabletop == true {
+                renderer.tabletop = true
+                Task { @MainActor in
+                    if game.isMounted { gameTable = renderer }
+                }
+            }
+            return UIHostingController(rootView: WindowPlayfield(play: renderer, placeOnTable: {
+                await placeOnTable(renderer)
+            }))
+        }
+        .ornament(attachmentAnchor: .scene(.top), contentAlignment: .bottom) {
+            Button("Workshop", systemImage: "hammer") { openWindow(id: "diorama-workshop") }
+                .buttonStyle(.bordered)
+                .glassBackgroundEffect()
+        }
+    }
+
+    private func placeOnTable(_ renderer: DioramaPlay) async {
+        guard gameTable == nil, renderer.sharedGame?.canControl == true else { return }
+        renderer.pause()
+        gameTable = renderer
+        if await openImmersiveSpace(id: "game-table") == .opened {
+            renderer.tabletop = true
+        } else {
+            gameTable = nil
+        }
+    }
+}
+
+private struct GameTable: View {
+    let play: DioramaPlay
+    @Binding var active: DioramaPlay?
+    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+
+    var body: some View {
+        DioramaView(play: play, onTable: true)
+            .onChange(of: play.sharedGameClosed) { _, closed in
+                guard closed else { return }
+                Task {
+                    guard active === play else { return }
+                    await dismissImmersiveSpace()
+                }
+            }
+            .onDisappear { active = nil }
+    }
+}
+
+private struct GameWindow: UIViewControllerRepresentable {
+    let makePlayfield: (MobileSpatialGame) -> UIViewController
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        LemmingsMobileApplication.makeSpatialRootViewController(makePlayfield: makePlayfield)
+    }
+
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+private struct WindowPlayfield: View {
+    let play: DioramaPlay
+    let placeOnTable: () async -> Void
+    @State private var showControls = false
+    @State private var showRoute = false
+
+    var body: some View {
+        let controls = DioramaDock(play: play, detailsOnly: true, usesSharedDirections: false,
+                                   showControls: $showControls, showRoute: $showRoute)
+        Group {
+            if play.tabletop { Color.clear }
+            else { DioramaView(play: play, onTable: false, showsDock: false) }
+        }
+        .overlay(alignment: .topTrailing) {
+            controls.windowActions { Task { await placeOnTable() } }
+                .padding(12)
+        }
+        .overlay(alignment: .bottom) {
+            if !play.tabletop { controls.padding(.bottom, 8) }
+        }
     }
 }
 
@@ -33,13 +135,12 @@ private struct DioramaLibraryView: View {
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
     @State private var importing = false
-    @State private var restoring = false
-    @State private var importingOwnedAssets = false
     @State private var selection: String? = DioramaLibrary.workshop.id
     @State private var search = ""
     @State private var restored = false
     @State private var showStandInLibrary = false
     @State private var mountedRun: UUID?
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         Group {
@@ -75,13 +176,8 @@ private struct DioramaLibraryView: View {
             do { try play.importFolder(result.get()) }
             catch { play.message = error.localizedDescription }
         }
-        .fileImporter(isPresented: $restoring, allowedContentTypes: [.folder, .applicationBundle]) { result in
-            Task {
-                importingOwnedAssets = true
-                defer { importingOwnedAssets = false }
-                do { try await play.restoreOwnedAssets(result.get()) }
-                catch { play.message = error.localizedDescription }
-            }
+        .onChange(of: phase) { _, phase in
+            if phase == .active { play.refreshOwnedLibraries() }
         }
         .task {
             guard !restored else { return }
@@ -102,10 +198,6 @@ private struct DioramaLibraryView: View {
             .navigationTitle(DioramaPlay.title)
             .toolbar {
                 Button("Import Game Folder") { importing = true }
-                if DioramaPlay.isLemmix {
-                    Button("Restore Original Assets") { restoring = true }
-                        .disabled(importingOwnedAssets)
-                }
             }
         } detail: {
             if let library = play.libraries.first(where: { $0.id == selection }) {
@@ -172,6 +264,7 @@ private struct DioramaLibraryView: View {
 private struct DioramaView: View {
     let play: DioramaPlay
     let onTable: Bool
+    var showsDock = true
     var onTerrainMounted: ((UUID) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
@@ -183,7 +276,20 @@ private struct DioramaView: View {
     @State private var reportedRun: UUID?
 
     var body: some View {
+        if showsDock {
+            realityView(in: nil)
+        } else {
+            GeometryReader3D { geometry in
+                realityView(in: geometry)
+            }
+        }
+    }
+
+    private func realityView(in geometry: GeometryProxy3D?) -> some View {
         RealityView { content, attachments in
+            if let geometry {
+                scene.windowBounds = content.convert(geometry.frame(in: .local), from: .local, to: .scene)
+            }
             let parent: Entity
             if onTable {
                 let anchor = AnchorEntity(.plane(.horizontal, classification: .table, minimumBounds: [0.45, 0.25]))
@@ -202,20 +308,26 @@ private struct DioramaView: View {
             updateSubscription?.cancel()
             updateSubscription = content.subscribe(to: SceneEvents.Update.self) { [weak scene = scene, room] event in
                 guard let scene else { return }
+                play.synchronizeSharedGame()
                 scene.advance(deltaTime: event.deltaTime, syncing: play, onTable: onTable)
                 if onTable { room.update(scene: scene, deltaTime: Float(event.deltaTime)) }
             }
             mountConsole(attachments)
             updateScene()
-        } update: { _, attachments in
+        } update: { content, attachments in
+            if let geometry {
+                scene.windowBounds = content.convert(geometry.frame(in: .local), from: .local, to: .scene)
+            }
             mountConsole(attachments)
             updateScene()
         } attachments: {
-            Attachment(id: "controls") {
-                DioramaDock(play: play, showControls: $showControls, showRoute: $showRoute)
-            }
-            Attachment(id: "control-details") {
-                DioramaDock(play: play, detailsOnly: true, showControls: $showControls, showRoute: $showRoute)
+            if showsDock {
+                Attachment(id: "controls") {
+                    DioramaDock(play: play, showControls: $showControls, showRoute: $showRoute)
+                }
+                Attachment(id: "control-details") {
+                    DioramaDock(play: play, detailsOnly: true, showControls: $showControls, showRoute: $showRoute)
+                }
             }
         }
         .gesture(SpatialTapGesture().targetedToAnyEntity().onEnded { value in
@@ -235,7 +347,9 @@ private struct DioramaView: View {
             }
             .onEnded { value in
                 let local = value.convert(value.location3D, from: .local, to: scene.field)
-                if let point = scene.levelPoint(local) { play.movePointer(to: point, held: false) }
+                if let point = scene.levelPoint(local) ?? (play.pointerHeld ? play.pointer : nil) {
+                    play.movePointer(to: point, held: false)
+                }
             })
         .onChange(of: phase) { _, phase in
             if phase != .active { play.pause() }
@@ -247,13 +361,14 @@ private struct DioramaView: View {
             if onTable {
                 play.tabletop = false
                 play.pause()
-            } else if !play.tabletop {
+            } else if play.sharedGame == nil, !play.tabletop {
                 play.pause()
             }
         }
     }
 
     private func updateScene() {
+        play.synchronizeSharedGame()
         scene.update(play, onTable: onTable, reducedEffects: reduceMotion)
         guard let onTerrainMounted, let mountedRun = scene.mountedTerrainRun, reportedRun != mountedRun else { return }
         Task { @MainActor in

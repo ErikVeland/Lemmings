@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsGameArt
 import LemmingsMobileCore
 import NxlvKit
@@ -69,7 +69,7 @@ import UIKit
         super.init(frame: frame)
         backgroundColor = .clear
         clipsToBounds = false
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let pan = UIPanGestureRecognizer(target: self, action: #selector(panned(_:)))
         addGestureRecognizer(pan)
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped(_:))))
