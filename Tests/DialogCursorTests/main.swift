@@ -3,6 +3,18 @@ import AppKit
 @MainActor final class GameMenuPage: NSView {
     var onHorizontalNavigation: ((Int) -> Void)?
     var controllerInitialControl: NSView?
+    weak var sidebar: NSView?
+    func isSidebarControl(_ control: NSView) -> Bool { control === sidebar }
+}
+
+@MainActor final class GameScreen {
+    static let shared = GameScreen()
+    weak var page: GameMenuPage?
+    func pageForNavigationRoot(_ root: NSView) -> NSView? { page }
+}
+
+@MainActor final class GameSearchField: NSSearchField {
+    var onConfirm: (() -> Void)?
 }
 
 private final class FlippedRoot: NSView {
@@ -61,6 +73,11 @@ private final class SystemPointerGroup: NSView, GameSystemCursorRegion {}
     check(ordered.count == 3 && ordered[0] === buttons[1]
         && ordered[1] === buttons[0] && ordered[2] === buttons[2],
         "Nearby controls did not keep a stable left-to-right row order")
+    let page = GameMenuPage()
+    page.sidebar = buttons[2]
+    GameScreen.shared.page = page
+    check(navigation.controls(in: root).first === buttons[2], "The sidebar lost its first focus position")
+    GameScreen.shared.page = nil
     buttons[1].isEnabled = false
     check(navigation.controls(in: root).count == 2, "A disabled control remained in the focus order")
     buttons[1].isEnabled = true

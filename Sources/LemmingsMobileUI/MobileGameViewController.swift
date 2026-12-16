@@ -685,13 +685,15 @@ typealias MobileGameControllerBase = UIViewController
             print(L10n.text("[MobileHUD] mode=\(mode) bounds=\(view.bounds) safeInsets=\(insets) controls=\(layout.interface.controlsFrame) reserved=\(layout.reservedRegions)"))
         }
 #endif
-        if lastHUDLayout != nil, layoutChanged {
-            cancelPendingL3ToolDirection()
+        if let previous = lastHUDLayout, layoutChanged {
             hud.cancelHeldControls()
-            playfieldView.cancelInteraction(clearHover: true)
-            previewPoint = nil
-            highlightedTarget = nil
-            touchLoupe.isHidden = true
+            if !layout.preservesPlayfieldInput(from: previous) {
+                cancelPendingL3ToolDirection()
+                playfieldView.cancelInteraction(clearHover: true)
+                previewPoint = nil
+                highlightedTarget = nil
+                touchLoupe.isHidden = true
+            }
         }
         lastHUDLayout = layout
         // A layout transition changes the viewport, never the session or its Ready boundary.

@@ -32,19 +32,10 @@ func compact<T: Encodable>(_ value: T) throws -> Data {
 }
 func fileHash(_ url: URL) throws -> String { try hash(Data(contentsOf: url)) }
 func assetHash(_ root: URL) throws -> String {
-    // Match live sequel identity even when the build folder is a symlink.
-    let root = root.resolvingSymlinksInPath().standardizedFileURL
-    let excluded = Set(["sav", "mp4", "m4a", "wav", "ogg", "mp3", "mod", "mid", "png", "jpg"])
-    guard let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles]) else {
-        throw SequelDataError.invalid("Cannot enumerate \(root.path)")
+    guard let raw = ClassicSourceRevision.directory(root) else {
+        throw SequelDataError.invalid("Cannot read the asset folder at \(root.path).")
     }
-    var hashes: [String: String] = [:]
-    for case let file as URL in files where !excluded.contains(file.pathExtension.lowercased()) {
-        if try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true {
-            hashes[String(file.path.dropFirst(root.path.count))] = try fileHash(file)
-        }
-    }
-    return try hash(compact(hashes))
+    return OwnedContentIdentity.canonicalDirectoryRevision(raw: raw)
 }
 let sourceFiles = try FileManager.default.contentsOfDirectory(at: project.appendingPathComponent("Sources/NxlvKit"), includingPropertiesForKeys: nil)
 // The packager and verifier use one source-selection policy.

@@ -23,7 +23,9 @@ swiftc -swift-version 6 -O -target "$(uname -m)-apple-macos12.3" -parse-as-libra
   -Xlinker -install_name -Xlinker @rpath/libNxlvKit.dylib -o "$build_dir/libNxlvKit.dylib" Sources/NxlvKit/*.swift
 swiftc -swift-version 6 -O -warnings-as-errors -target "$(uname -m)-apple-macos12.3" \
   -I "$build_dir/modules" -L "$build_dir" -lNxlvKit -Xlinker -rpath -Xlinker "$build_dir" \
-  -o "$build_dir/audit" Tools/Lemmings3Completion/Replay.swift Tools/TrolleyVerification/main.swift
+  -o "$build_dir/audit" Tools/Lemmings3Completion/Replay.swift \
+  Sources/LemmingsAppCore/Collections/ClassicSourceRevision.swift \
+  Sources/LemmingsAppCore/Import/OwnedContentIdentity.swift Tools/TrolleyVerification/main.swift
 if [[ "$engine_before" != "$(python3 Tools/TrolleyVerification/catalogue.py fingerprint)" ]]; then
   echo "Engine sources changed during compilation. Run the audit again." >&2
   exit 1

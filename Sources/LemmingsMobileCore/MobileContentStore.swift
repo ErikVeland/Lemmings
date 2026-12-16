@@ -526,7 +526,7 @@ public struct MobileContentStore: Sendable {
         let stylesRoot = MobileNeoLemmixDataLayout.stylesRoot(in: directory)
         let packs = try NeoLemmixPackLibrary.discover(in: levelsRoot)
         guard !packs.isEmpty else { throw MobileContentStoreError.invalidData(.neoLemmix) }
-        let resolver = NxlvStyleResolver(stylesRootURL: stylesRoot)
+        let resolver = NxlvStyleResolver.forStagedImport(stylesRootURL: stylesRoot)
         let renderer = NxlvRenderer()
         var validatedSpriteThemes = Set<String>()
         var supportedLevelCount = 0

@@ -1,10 +1,19 @@
 import CryptoKit
 import Foundation
+import LemmingsAppCore
 import NxlvKit
 
 @MainActor final class ArcadeStore {
   static let shared = ArcadeStore()
-  func progressKey(_ key: String) -> String { "FanLibraryTests." + key }
+  struct Records {
+    let activeProfileID = "FanLibraryTests-" + UUID().uuidString
+  }
+  let records = Records()
+  var hotSeatID: String?
+  func progressKey(_ key: String) -> String {
+    if let hotSeatID { return "HotSeat.\(hotSeatID).\(key)" }
+    return LemmingsAppCore.ArcadeStore.progressKey(key, profileID: records.activeProfileID)
+  }
 }
 func check(_ value: Bool, _ text: String) {
   guard value else { FileHandle.standardError.write(Data("FAIL \(text)\n".utf8)); exit(1) }
@@ -49,6 +58,12 @@ check(FanLevelLibrary.Progress.identifier(pack: installedPack, label: "Shared")
   "same-named catalogue packs keep separate level progress identities")
 check(FanLevelLibrary.Progress.passedCount(for: [installedPack]) == 1,
   "home progress excludes passes from removed fan packs")
+ArcadeStore.shared.hotSeatID = UUID().uuidString
+check(FanLevelLibrary.Progress.passedCount(for: [installedPack]) == 0,
+  "a new Hot Seat session starts without the solo player's passes")
+ArcadeStore.shared.hotSeatID = nil
+check(FanLevelLibrary.Progress.passedCount(for: [installedPack]) == 1,
+  "leaving Hot Seat restores the solo player's passes")
 check(FanLevelLibrary.Progress.passedCount(for: []) == 0,
   "home progress excludes every pass when no fan packs are installed")
 let legacyPass = FanLevelLibrary.Progress.legacyIdentifier(

@@ -108,7 +108,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsAppCore/Records/ResultAwards.swift:26",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3409"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3411"
     ]
   },
   "+1 {0}": {
@@ -121,7 +121,7 @@
   "+1 {0}. Bonus skill used.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1791"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1793"
     ]
   },
   "+{0} SUPERZOOM": {
@@ -494,7 +494,7 @@
   "A matching asset resolves outside the selected styles root.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:2090"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:2102"
     ]
   },
   "A neighbour remembers their favourite biscuit.": {
@@ -1188,37 +1188,37 @@
   "Alias '{0}' has conflicting {1} redirects.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1237"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1249"
     ]
   },
   "Alias resolution contains a cycle at '{0}'.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1202"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1214"
     ]
   },
   "Alias resolution exceeded the {0}-redirect limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1189"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1201"
     ]
   },
   "Alias {0} contains an unsafe path component.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1450"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1462"
     ]
   },
   "Alias {0} must contain one style identifier for a {1} redirect.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1435"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1447"
     ]
   },
   "Alias {0} must use STYLE:PIECE or :PIECE for a {1} redirect.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1419"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1431"
     ]
   },
   "All": {
@@ -1396,13 +1396,13 @@
   "An alias ${0} section has no FROM field.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1342"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1354"
     ]
   },
   "An alias ${0} section has no TO field.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1354"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1366"
     ]
   },
   "An assigned or unassigned lemming enters teleporting state.": {
@@ -1519,8 +1519,8 @@
     "references": [
       "Sources/LemmingsLocal/main.swift:10698",
       "Sources/LemmingsLocal/main.swift:5990",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1719",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2019"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1721",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2021"
     ]
   },
   "App menus": {
@@ -1680,7 +1680,7 @@
   "Assign {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2587"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2589"
     ]
   },
   "Assigned music unavailable: {0}": {
@@ -1757,7 +1757,7 @@
   "Audio suspended": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3172"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3174"
     ]
   },
   "Audio unavailable: {0}": {
@@ -1835,17 +1835,17 @@
       "Sources/LemmingsMobileUI/MobileGameHints.swift:59",
       "Sources/LemmingsMobileUI/MobileGameInput.swift:548",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:129",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1627",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1636",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1646",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1757",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1777",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1985",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1990",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1995",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2045",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2195",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2734",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1629",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1638",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1648",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1759",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1779",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1987",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1992",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1997",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2047",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2197",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2736",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:582",
       "Sources/LemmingsMobileUI/MobileLevelBrowserView.swift:69",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2504",
@@ -1946,7 +1946,7 @@
       "Sources/LemmingsGameArt/MobileExtraSkillArt.swift:7",
       "Sources/LemmingsLocal/ExtraSkillMac.swift:16",
       "Sources/LemmingsLocal/ResultPerkAwards.swift:34",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1776"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1778"
     ]
   },
   "BONUS SKILL USED": {
@@ -1958,7 +1958,7 @@
   "BONUS SKILL ×{0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1767"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1769"
     ]
   },
   "BONUS: {0}": {
@@ -2078,7 +2078,7 @@
       "Sources/LemmingsMobileUI/MobileDeveloperTipPages.swift:40",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:149",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:154",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2006",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2008",
       "Sources/LemmingsMobileUI/MobileLemmixOptions.swift:146",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:119",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:127",
@@ -2144,7 +2144,7 @@
     "references": [
       "Sources/LemmingsLocal/LearningJourneyMenu.swift:44",
       "Sources/LemmingsLocal/main.swift:10692",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2009",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2011",
       "Sources/LemmingsMobileUI/MobileLevelDestination.swift:11"
     ]
   },
@@ -2157,8 +2157,8 @@
       "Sources/LemmingsLocal/LevelHintWindow.swift:109",
       "Sources/LemmingsLocal/main.swift:1922",
       "Sources/LemmingsLocal/main.swift:1998",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1636",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1646"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1638",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1648"
     ]
   },
   "Back to result": {
@@ -2171,19 +2171,19 @@
   "Background graphic '{0}:{1}' is ambiguous.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1777"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1789"
     ]
   },
   "Background graphic '{0}:{1}' is missing.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1776"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1788"
     ]
   },
   "Background metadata '{0}:{1}' is ambiguous.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1792"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1804"
     ]
   },
   "Balanced preservation, resource use and intervention in this solution.": {
@@ -2444,9 +2444,9 @@
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:471",
       "Sources/LemmingsLocal/main.swift:10571",
       "Sources/LemmingsMobileCore/MobilePauseSummary.swift:66",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1965",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1966",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3220",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1967",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1968",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3222",
       "Sources/LemmingsMobileUI/MobileRecordsPages.swift:353"
     ]
   },
@@ -2660,9 +2660,9 @@
     "references": [
       "Sources/LemmingsGameArt/GameFrontEnd.swift:71",
       "Sources/LemmingsMobileUI/MobileGameHints.swift:113",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1056",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1859",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2160",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1058",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1861",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2162",
       "Sources/LemmingsMobileUI/MobileMenuCanvas.swift:593",
       "Sources/LemmingsMobileUI/MobileReplayExport.swift:17",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:121"
@@ -2804,8 +2804,8 @@
   "CONTROLS HELP": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1647",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1842",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1649",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1844",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:50"
     ]
   },
@@ -2973,13 +2973,13 @@
   "Cannot read directory '{0}'.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1924"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1936"
     ]
   },
   "Cannot read metadata '{0}'.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:2067"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:2079"
     ]
   },
   "Cannot read saved run": {
@@ -3105,7 +3105,7 @@
       "Sources/LemmingsGameArt/WeeklyRescueArt.swift:26",
       "Sources/LemmingsLocal/main.swift:10737",
       "Sources/LemmingsLocal/main.swift:10883",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2001"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2003"
     ]
   },
   "Challenging": {
@@ -3246,7 +3246,7 @@
   "Choose": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/GameControls.swift:320"
+      "Sources/LemmingsLocal/GameControls.swift:325"
     ]
   },
   "Choose 1× in Game controls to reset speed.": {
@@ -4997,7 +4997,7 @@
       "Sources/LemmingsLocal/GameplayKeyboard.swift:781",
       "Sources/LemmingsLocal/SettingsWindow.swift:737",
       "Sources/LemmingsMobileUI/MobileGameInput.swift:34",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2595"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2597"
     ]
   },
   "DJ uses other soundtracks": {
@@ -5200,7 +5200,7 @@
       "Sources/LemmingsLocal/main.swift:4411",
       "Sources/LemmingsLocal/main.swift:4773",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:162",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2033",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2035",
       "Sources/LemmingsMobileUI/MobileLevelBrowserView.swift:77",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1288",
       "Sources/LemmingsMobileUI/MobileRecordsPages.swift:108",
@@ -5354,7 +5354,7 @@
     "references": [
       "Sources/LemmingsLocal/main.swift:10685",
       "Sources/LemmingsLocal/main.swift:10718",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2014"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2016"
     ]
   },
   "Double-tap − / +": {
@@ -5517,7 +5517,7 @@
   "END RUN": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1057",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1059",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:122",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:86"
     ]
@@ -5741,7 +5741,7 @@
   "Eligible lemming {0} of {1}. Skill: {2}.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2555"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2557"
     ]
   },
   "Enable HD effects": {
@@ -5809,7 +5809,7 @@
   "End run?": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1055",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1057",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:120"
     ]
   },
@@ -6213,7 +6213,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1646",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1845",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1847",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:58"
     ]
   },
@@ -6354,7 +6354,7 @@
     "references": [
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2641",
       "Sources/LemmingsLocal/main.swift:9699",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1489"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1491"
     ]
   },
   "Fan Lemmings": {
@@ -6846,7 +6846,7 @@
   "GAME CONTROLS": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1640"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1642"
     ]
   },
   "GARY TIMMONS": {
@@ -7031,7 +7031,7 @@
   "Game resumed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1927"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1929"
     ]
   },
   "Game speed {0}": {
@@ -7154,7 +7154,7 @@
       "Sources/LemmingsGameArt/MobileSolutionSelectorArt.swift:76",
       "Sources/LemmingsLocal/SolutionSwitchView.swift:12",
       "Sources/LemmingsLocal/SolutionSwitchView.swift:23",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1689",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1691",
       "Sources/LemmingsMobileUI/MobileSolutionSwitchView.swift:60"
     ]
   },
@@ -7236,7 +7236,7 @@
   "Graphics": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2602"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2604"
     ]
   },
   "Grenade": {
@@ -7315,8 +7315,8 @@
   "HINT": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1638",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1840"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1640",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1842"
     ]
   },
   "HINT {0} OF {1}": {
@@ -7359,7 +7359,7 @@
   "HOT SEAT WAS NOT SAVED": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2104"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2106"
     ]
   },
   "HOT SEAT: {0}": {
@@ -7810,7 +7810,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:140",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1677"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1679"
     ]
   },
   "Hot Seat starts": {
@@ -7822,7 +7822,7 @@
   "Hot Seat was not saved": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2102"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2104"
     ]
   },
   "Hot Seat: {0}": {
@@ -7902,7 +7902,7 @@
   "INSPECT LEMMINGS": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1670"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1672"
     ]
   },
   "INTRO SEQUENCE": {
@@ -8636,7 +8636,7 @@
     "kind": "text",
     "references": [
       "Sources/NxlvKit/NxlvLevel.swift:580",
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1470",
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1482",
       "Sources/NxlvKit/NxlvStyleResolver.swift:623"
     ]
   },
@@ -9006,7 +9006,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:11",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1898"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1900"
     ]
   },
   "Keep pausing?": {
@@ -9450,7 +9450,7 @@
   "LATER": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2025"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2027"
     ]
   },
   "LATER ACTIONS": {
@@ -9560,7 +9560,7 @@
   "LEVEL COMPLETE\n{0} SAVED": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1973"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1975"
     ]
   },
   "LEVEL CONTROLS": {
@@ -9578,7 +9578,7 @@
   "LEVEL ENDED\n{0} SAVED": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1974"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1976"
     ]
   },
   "LEVEL LEADERBOARD": {
@@ -9629,11 +9629,11 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/GameFrontEnd.swift:71",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1545",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2791",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3165",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1547",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2793",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3167",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:582",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:702",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:704",
       "Sources/LemmingsMobileUI/MobileReplayExport.swift:73"
     ]
   },
@@ -9831,7 +9831,7 @@
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:298",
       "Sources/LemmingsLocal/KeyboardCommandsView.swift:19",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2554",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2556",
       "Sources/LemmingsMobileUI/MobileHUDView.swift:702"
     ]
   },
@@ -9862,19 +9862,19 @@
   "Lemming sprite '{0}' is ambiguous.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1851"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1863"
     ]
   },
   "Lemming sprite set '{0}' has multiple scheme.nxmi files.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1869"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1881"
     ]
   },
   "Lemming sprite set '{0}' has no PNG graphics.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1837"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1849"
     ]
   },
   "Lemming {0}": {
@@ -10118,7 +10118,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:9070",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3229",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3231",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:254",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:280"
     ]
@@ -10277,7 +10277,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:113",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3409"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3411"
     ]
   },
   "Level starts": {
@@ -11156,13 +11156,13 @@
   "Metadata exceeds the {0}-byte limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:2042"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:2054"
     ]
   },
   "Metadata is not valid UTF-8 or Windows-1252 text.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:2058"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:2070"
     ]
   },
   "Miner": {
@@ -11479,13 +11479,13 @@
   "Music muted": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3171"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3173"
     ]
   },
   "Music off": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3171"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3173"
     ]
   },
   "Music output interrupted. Previous track continues.": {
@@ -11497,7 +11497,7 @@
   "Music paused": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3173"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3175"
     ]
   },
   "Music style": {
@@ -11516,7 +11516,7 @@
   "Music: beat only": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3173"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3175"
     ]
   },
   "Mute": {
@@ -11605,14 +11605,14 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1574",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1988",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1990",
       "Sources/LemmingsMobileUI/MobileLevelDestination.swift:9"
     ]
   },
   "NEXT MOVE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1708"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1710"
     ]
   },
   "NO DATA": {
@@ -11808,7 +11808,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:111",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3410",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3412",
       "Sources/LemmingsMobileUI/MobileRecordsPages.swift:349"
     ]
   },
@@ -11816,7 +11816,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:112",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3411",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3413",
       "Sources/LemmingsMobileUI/MobileRecordsPages.swift:350"
     ]
   },
@@ -11829,8 +11829,8 @@
   "New time record": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3225",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3227"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3227",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3229"
     ]
   },
   "New time record  {0}:{1}": {
@@ -11890,7 +11890,7 @@
   "Next eligible lemming": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2579",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2581",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:216",
       "Sources/LemmingsTVUI/TVPlayfieldView.swift:33"
     ]
@@ -11962,7 +11962,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:10685",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2016"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2018"
     ]
   },
   "Next rewards": {
@@ -12334,7 +12334,7 @@
   "No time limit": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3219",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3221",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1274"
     ]
   },
@@ -12636,31 +12636,31 @@
   "Object animation '{0}' contains an unsafe path component.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1703"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1715"
     ]
   },
   "Object animation graphic '{0}.png' is ambiguous.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1730"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1742"
     ]
   },
   "Object animation graphic '{0}.png' is missing.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1729"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1741"
     ]
   },
   "Object metadata '{0}:{1}' is ambiguous.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1665"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1677"
     ]
   },
   "Object metadata '{0}:{1}' is missing.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1664"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1676"
     ]
   },
   "Object type {0} is not yet supported by the native preview.": {
@@ -13078,7 +13078,7 @@
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1615",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1618",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1631",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1697",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1699",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1310",
       "Sources/LemmingsMobileUI/MobileOriginalMediaController.swift:94",
       "Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:24"
@@ -13247,8 +13247,8 @@
     "references": [
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1081",
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:1224",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1634",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1643",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1636",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1645",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:45"
     ]
   },
@@ -13299,8 +13299,8 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/main.swift:7946",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1635",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1645",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1637",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1647",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:391",
       "Sources/LemmingsMobileUI/MobileLevelBrowserView.swift:80"
     ]
@@ -13396,7 +13396,7 @@
   "PREVIOUS MOVE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1707"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1709"
     ]
   },
   "PRIMARY BUTTON: ASSIGN  /  MENU: PAUSE": {
@@ -13624,7 +13624,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/GameplayKeyboard.swift:775",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3452"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3454"
     ]
   },
   "Pause on interruption": {
@@ -13665,7 +13665,7 @@
       "Sources/LemmingsGameArt/MobileTurnArt.swift:17",
       "Sources/LemmingsLocal/GamePauseMenu.swift:51",
       "Sources/LemmingsLocal/OriginalMoviePlayer.swift:93",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:702",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:704",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:197",
       "Sources/LemmingsTVUI/TVPlayfieldView.swift:71"
     ]
@@ -14443,7 +14443,7 @@
   "Previous eligible lemming": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2576",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2578",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:216",
       "Sources/LemmingsTVUI/TVPlayfieldView.swift:34"
     ]
@@ -14799,8 +14799,8 @@
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2097",
       "Sources/LemmingsLocal/ReplayWindow.swift:349",
       "Sources/LemmingsLocal/TrolleyResultView.swift:44",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1635",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1645"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1637",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1647"
     ]
   },
   "REPLAY  ": {
@@ -14825,9 +14825,9 @@
   "RESTART LEVEL": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1639",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1841",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1860",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1641",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1843",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1862",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:85"
     ]
   },
@@ -14843,8 +14843,8 @@
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1566",
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1573",
       "Sources/LemmingsLocal/PlayfieldView.swift:1383",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1635",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1645",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1637",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1647",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:135",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:72"
     ]
@@ -14858,8 +14858,8 @@
   "RETRY": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1989",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1994"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1991",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1996"
     ]
   },
   "RETRY LEVEL": {
@@ -14940,7 +14940,7 @@
   "RUN WAS NOT CLOSED": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2116"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2118"
     ]
   },
   "RUNNER": {
@@ -15509,7 +15509,7 @@
   "Replay resumed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1927"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1929"
     ]
   },
   "Replay section ${0} is not recognised.": {
@@ -15717,7 +15717,7 @@
   "Restart level?": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1858"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1860"
     ]
   },
   "Restart replay": {
@@ -15834,7 +15834,7 @@
     "references": [
       "Sources/LemmingsLocal/main.swift:10684",
       "Sources/LemmingsMobileCore/MobileLearning.swift:156",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2005"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2007"
     ]
   },
   "Resume journey - {0}": {
@@ -15952,8 +15952,8 @@
       "Sources/LemmingsLocal/ResultLayout.swift:71",
       "Sources/LemmingsLocal/main.swift:10745",
       "Sources/LemmingsMobileUI/MobileGameInput.swift:32",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1999",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2008",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2001",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2010",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:199",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:265",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:284"
@@ -16237,7 +16237,7 @@
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:299",
       "Sources/LemmingsLocal/KeyboardCommandsView.swift:20",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2554",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2556",
       "Sources/LemmingsMobileUI/MobileHUDView.swift:703"
     ]
   },
@@ -16367,7 +16367,7 @@
   "Run was not closed": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2114"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2116"
     ]
   },
   "Runner": {
@@ -16406,8 +16406,8 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/ReplayWindow.swift:285",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2253",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2672"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2255",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2674"
     ]
   },
   "SAVE {0}": {
@@ -16437,7 +16437,7 @@
   "SAVING...": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2160"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2162"
     ]
   },
   "SCOOPER": {
@@ -16455,26 +16455,26 @@
   "SETTINGS": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1701",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1703",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:49"
     ]
   },
   "SFX muted": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3174"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3176"
     ]
   },
   "SFX off": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3174"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3176"
     ]
   },
   "SFX {0}%": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3174"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3176"
     ]
   },
   "SH": {
@@ -16553,7 +16553,7 @@
   "SKILL MODE": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1845",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1847",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:58"
     ]
   },
@@ -16838,7 +16838,7 @@
   "Save Lemmings run": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2203"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2205"
     ]
   },
   "Save a copy": {
@@ -17034,7 +17034,7 @@
   "Saved {0}/{1}   Goal {2}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3226"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3228"
     ]
   },
   "Saved: {0}": {
@@ -17124,7 +17124,7 @@
     "references": [
       "Sources/LemmingsGameArt/FanLevelLibraryArt.swift:29",
       "Sources/LemmingsLocal/FanLevelGroupPage.swift:8",
-      "Sources/LemmingsLocal/GameControls.swift:574",
+      "Sources/LemmingsLocal/GameControls.swift:579",
       "Sources/LemmingsLocal/KeyboardCommandsView.swift:70",
       "Sources/LemmingsLocal/main.swift:11720",
       "Sources/LemmingsLocal/main.swift:11793",
@@ -17370,7 +17370,7 @@
   "Settings sections": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/GameControls.swift:370"
+      "Sources/LemmingsLocal/GameControls.swift:375"
     ]
   },
   "Settings…": {
@@ -17769,7 +17769,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:10",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1896"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1898"
     ]
   },
   "Skill targeting": {
@@ -17835,13 +17835,13 @@
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:409",
       "Sources/LemmingsLocal/GamePauseMenu.swift:18",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1727"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1729"
     ]
   },
   "Skip could not be returned": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1756"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1758"
     ]
   },
   "Skip level ({0})": {
@@ -17849,13 +17849,13 @@
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:409",
       "Sources/LemmingsLocal/GamePauseMenu.swift:20",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1728"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1730"
     ]
   },
   "Skip was not saved": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1743"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1745"
     ]
   },
   "Skips": {
@@ -18141,7 +18141,7 @@
     "references": [
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:182",
       "Sources/LemmingsGameArt/MobileHUDRenderer.swift:220",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1659",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1661",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:71",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:222"
     ]
@@ -18480,49 +18480,49 @@
   "Style '{0}' has multiple case-insensitive alias.nxmi files.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1293"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1305"
     ]
   },
   "Style '{0}' has multiple case-insensitive matches while loading aliases.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1274"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1286"
     ]
   },
   "Style '{0}' has multiple case-insensitive matches.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1066"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1078"
     ]
   },
   "Style '{0}' has multiple theme metadata files.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1544"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1556"
     ]
   },
   "Style '{0}' has multiple {1} directories.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1901"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1913"
     ]
   },
   "Style '{0}' has no theme metadata file.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1543"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1555"
     ]
   },
   "Style '{0}' has no {1} directory.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1900"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1912"
     ]
   },
   "Style '{0}' is missing.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1065"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1077"
     ]
   },
   "Subscribe · {0} per month": {
@@ -18870,7 +18870,7 @@
     "references": [
       "Sources/LemmingsGameArt/GameRecoveryArt.swift:8",
       "Sources/LemmingsLocal/ResultCelebrationView.swift:75",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2040",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2042",
       "Sources/LemmingsMobileUI/MobileReplayExport.swift:71",
       "Sources/LemmingsMobileUI/MobileReplayExport.swift:81"
     ]
@@ -18914,8 +18914,8 @@
       "Sources/LemmingsLocal/Lemmings3PlayWindow.swift:1942",
       "Sources/LemmingsLocal/main.swift:10700",
       "Sources/LemmingsLocal/main.swift:6250",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1719",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2022"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1721",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2024"
     ]
   },
   "Take a breather": {
@@ -19112,13 +19112,13 @@
   "Terrain graphic '{0}:{1}' is ambiguous.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1586"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1598"
     ]
   },
   "Terrain graphic '{0}:{1}' is missing.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1585"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1597"
     ]
   },
   "Terrain group '{0}' cannot use WIDTH or HEIGHT.": {
@@ -19166,7 +19166,7 @@
   "Terrain metadata '{0}:{1}' is ambiguous.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1605"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1617"
     ]
   },
   "Thank you for the coffee.": {
@@ -19210,7 +19210,7 @@
   "That lemming cannot use this action now.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1273"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1275"
     ]
   },
   "That player is no longer saved.": {
@@ -20418,7 +20418,7 @@
   "The selected NeoLemmix styles root is not a directory.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1016"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1028"
     ]
   },
   "The selected archive changed. Open Level Select and choose the level again.": {
@@ -20546,7 +20546,7 @@
   "The style reference contains an unsafe path component.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvStyleResolver.swift:1033"
+      "Sources/NxlvKit/NxlvStyleResolver.swift:1045"
     ]
   },
   "The style resolution contains duplicate assets for '{0}:{1}'.": {
@@ -21571,7 +21571,7 @@
   "Time ": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3226"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3228"
     ]
   },
   "Time and actions": {
@@ -21592,7 +21592,7 @@
     "references": [
       "Sources/LemmingsLocal/main.swift:9161",
       "Sources/LemmingsLocal/main.swift:9831",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3219",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3221",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1274"
     ]
   },
@@ -21831,7 +21831,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/ArcadeWindow.swift:370",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3229",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3231",
       "Sources/LemmingsMobileUI/MobileSupportPurchases.swift:69",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:254"
     ]
@@ -21882,7 +21882,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:11",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1897"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:1899"
     ]
   },
   "Turn off auto-follow": {
@@ -22933,7 +22933,7 @@
       "Sources/LemmingsLocal/main.swift:10917",
       "Sources/LemmingsLocal/main.swift:10918",
       "Sources/LemmingsLocal/main.swift:8846",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2000",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2002",
       "Sources/LemmingsMobileUI/MobileRankings.swift:107",
       "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:42",
       "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:94"
@@ -23855,7 +23855,7 @@
   "selected skill": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2540"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2542"
     ]
   },
   "silent": {
@@ -24117,7 +24117,7 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:300",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:380",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:418",
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3218",
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:3220",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1273",
       "Sources/LemmingsMobileUI/MobileRecordsPages.swift:92"
     ]
@@ -24200,7 +24200,7 @@
   "{0} eligible lemmings. Skill: {1}.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2558"
+      "Sources/LemmingsMobileUI/MobileGameViewController.swift:2560"
     ]
   },
   "{0} has invalid size {1}x{2}.": {

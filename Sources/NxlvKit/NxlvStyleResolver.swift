@@ -838,6 +838,14 @@ public struct NxlvStyleResolver {
     public let stylesRootURL: URL
     public let maximumMetadataBytes: Int
     public let maximumAliasDepth: Int
+    private var inventory: NxlvStyleInventory?
+
+    /// Use one resolver for the immutable files in a single staged import.
+    public static func forStagedImport(stylesRootURL: URL) -> Self {
+        var resolver = Self(stylesRootURL: stylesRootURL)
+        resolver.inventory = NxlvStyleInventory(stylesRootURL)
+        return resolver
+    }
 
     public init(
         stylesRootURL: URL,
@@ -857,6 +865,7 @@ public struct NxlvStyleResolver {
             maximumAliasDepth: maximumAliasDepth,
             diagnostics: scan.diagnostics
         )
+        engine.inventory = inventory
         return engine.resolve(references: scan.references)
     }
 
@@ -869,11 +878,12 @@ public struct NxlvStyleResolver {
             maximumAliasDepth: maximumAliasDepth,
             diagnostics: []
         )
+        engine.inventory = inventory
         return engine.resolve(references: references)
     }
 }
 
-/// One catalogue scan owns each index. A new scan or launch reads the files again.
+/// Each catalogue scan or import owns its index. A new operation reads the files again.
 final class NxlvStyleInventory {
     let root: URL
     fileprivate var directories: [URL: StyleDirectory] = [:]
@@ -887,6 +897,7 @@ final class NxlvStyleInventory {
         var engine = ResolutionEngine(stylesRootURL: root, maximumMetadataBytes: resolver.maximumMetadataBytes,
                                       maximumAliasDepth: resolver.maximumAliasDepth, diagnostics: [])
         engine.inventory = self
+        engine.checkAvailabilityOnly = true
         return engine.resolve(references: references).diagnostics.first { $0.severity == .error }
     }
 }
@@ -990,6 +1001,7 @@ private struct ResolutionEngine {
     var aliasRules: [AliasRule] = []
     var loadedAliasStyles: Set<String> = []
     var inventory: NxlvStyleInventory?
+    var checkAvailabilityOnly = false
 
     init(
         stylesRootURL: URL,
@@ -1050,7 +1062,7 @@ private struct ResolutionEngine {
             // Resolve aliases in level order before reusing a physical piece.
             let piece = NxlvStyleAssetReference(kind: resolvedReference.kind, style: resolvedReference.style,
                                                 piece: resolvedReference.piece)
-            if inventory?.verified.contains(piece) == true { continue }
+            if checkAvailabilityOnly && inventory?.verified.contains(piece) == true { continue }
             let diagnosticCount = diagnostics.count
 
             let styleMatches = safeDirectories(
@@ -1074,7 +1086,7 @@ private struct ResolutionEngine {
                 aliasDefaultWidth: aliasResolution.defaultWidth,
                 aliasDefaultHeight: aliasResolution.defaultHeight
             ) {
-                if let inventory {
+                if checkAvailabilityOnly, let inventory {
                     if diagnostics.count == diagnosticCount { inventory.verified.insert(piece) }
                 } else {
                     assets.append(asset)
