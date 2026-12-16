@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsMobileCore
 import UIKit
@@ -18,7 +18,7 @@ extension MobileLibraryViewController {
         }
         adapter.onMenuMove = { [weak self] delta in
             guard let self else { return }
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             self.deskClockEntry.noteInput()
             #endif
             if self.browserShown {
@@ -42,7 +42,7 @@ extension MobileLibraryViewController {
                 return
             }
             #endif
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             self.deskClockEntry.noteInput()
             #endif
             if let focused = self.globalNavigation.focusedID { self.globalNavigation.activate(focused) }
@@ -52,14 +52,14 @@ extension MobileLibraryViewController {
         canvas.onPageChanged = { [weak adapter] in adapter?.reset() }
         adapter.onMenuScroll = { [weak self] delta in
             guard let self else { return }
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             self.deskClockEntry.noteInput()
             #endif
             self.canvas.scrollInput(delta: delta)
         }
         adapter.onMenuBack = { [weak self] in
             guard let self else { return }
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             self.deskClockEntry.noteInput()
             #endif
             self.goBack()

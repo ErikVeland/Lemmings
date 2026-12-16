@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsGameArt
 import LemmingsMobileCore
 import UIKit
@@ -30,7 +30,7 @@ import UIKit
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        contentScaleFactor = max(1, window?.screen.scale ?? traitCollection.displayScale)
+        contentScaleFactor = max(1, traitCollection.displayScale > 0 ? traitCollection.displayScale : traitCollection.displayScale)
         setNeedsDisplay()
     }
 

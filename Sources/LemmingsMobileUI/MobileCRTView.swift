@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsGameArt
 import LemmingsMobileCore
 import MetalKit
@@ -76,7 +76,12 @@ import UIKit
         updateDrawableBudget()
     }
     private func updateDrawableBudget() {
-        var scale = MobileDevicePerformance.constrained ? CGFloat(1) : (window?.screen.scale ?? contentScaleFactor)
+        #if os(visionOS)
+        let displayScale = traitCollection.displayScale
+        #else
+        let displayScale = window?.screen.scale ?? contentScaleFactor
+        #endif
+        var scale = MobileDevicePerformance.constrained ? CGFloat(1) : displayScale
         if !MobileDevicePerformance.presentation.enhancedEffectsAllowed { scale = min(1, scale) }
         #if os(tvOS)
         scale = MobileDevicePerformance.presentation.televisionPlayfieldScale(nativeScale: Double(scale))
@@ -194,8 +199,12 @@ import UIKit
         uniform.vignette = tubeSettings.vignette
         uniform.pixelAspect = tubeSettings.pixelAspect
         uniform.colorLevels = tubeSettings.colorLevels
+        #if os(visionOS)
+        uniform.hdrHeadroom = 1
+        #else
         uniform.hdrHeadroom = settings.hdEffectsEnabled && !MobileDevicePerformance.constrained
             ? Float(max(1, min(8, window?.screen.currentEDRHeadroom ?? 1))) : 1
+        #endif
 #if os(iOS)
         (layer as? CAMetalLayer)?.wantsExtendedDynamicRangeContent = settings.hdEffectsEnabled && uniform.hdrHeadroom > 1
 #endif

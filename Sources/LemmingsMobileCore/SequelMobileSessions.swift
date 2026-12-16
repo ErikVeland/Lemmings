@@ -1404,6 +1404,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             levelIdentifier: levelIdentifier, levelIndex: levelIndex, levelFingerprint: levelFingerprint,
             renderer: renderer, ghostRenderer: ghostRenderer, gadgetSounds: gadgetSounds, soundDirectory: soundDirectory)
         copy.spriteProvider = spriteProvider
+        copy.dioramaArtwork = dioramaArtwork
         copy.applySettings(spriteFeedback.settings)
         return copy
     }

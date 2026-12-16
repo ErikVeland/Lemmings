@@ -5,10 +5,12 @@ import Foundation
 public struct MobileCameraState: Codable, Equatable, Sendable {
     public let origin: MobilePoint
     public let zoom: Double
+    public let spatialFocus: MobilePoint?
 
-    public init(origin: MobilePoint, zoom: Double) {
+    public init(origin: MobilePoint, zoom: Double, spatialFocus: MobilePoint? = nil) {
         self.origin = origin
         self.zoom = zoom
+        self.spatialFocus = spatialFocus
     }
 }
 
@@ -101,6 +103,7 @@ public struct MobileCheckpointEnvelope: Codable, Equatable, Sendable {
               (0..<1_000).contains(selectedControl),
               camera.origin.x.isFinite,
               camera.origin.y.isFinite,
+              camera.spatialFocus.map({ $0.x.isFinite && $0.y.isFinite }) ?? true,
               camera.zoom.isFinite,
               camera.zoom > 0,
               savedAt.timeIntervalSinceReferenceDate.isFinite,

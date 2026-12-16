@@ -35,6 +35,11 @@
     "reason": "Stable identifier"
   },
   {
+    "file": "Sources/LemmingsLocal/main.swift",
+    "source": "playlist:promoted-source",
+    "reason": "Stable identifier"
+  },
+  {
     "file": "Sources/NxlvKit/ArcadeLevelDecoder.swift",
     "source": "Arcade Stage 1",
     "reason": "Original catalogue level title"

@@ -76,6 +76,16 @@ public final class MobileActionReplaySession: MobileGameSession {
     public var levelIndex: Int { native.levelIndex }
     public var levelFingerprint: String { native.levelFingerprint }
     public var levelSize: MobileSize { native.levelSize }
+    public var dioramaTerrain: MobileDioramaTerrain? { native.dioramaTerrain }
+    public var dioramaActors: [MobileDioramaActor] { native.dioramaActors }
+    public var dioramaProps: [MobileDioramaProp] { native.dioramaProps }
+    public func dioramaProps(in area: MobileRect) -> [MobileDioramaProp] { native.dioramaProps(in: area) }
+    public var dioramaDynamics: MobileDioramaDynamics { native.dioramaDynamics }
+    public var dioramaHazardContacts: [LemmingHazardContact] { native.dioramaHazardContacts }
+    public var dioramaTerrainContacts: [LemmingTerrainContact] { native.dioramaTerrainContacts }
+    public var dioramaWarpCues: [LemmingWarpCue] { native.dioramaWarpCues }
+    public var dioramaGadgetCues: [LemmingGadgetCue] { native.dioramaGadgetCues }
+    public var dioramaUndersideClearance: Int { native.dioramaUndersideClearance }
     public var initialCameraOrigin: MobilePoint { native.initialCameraOrigin }
     public var entrancePoint: MobilePoint { native.entrancePoint }
     public var goalPoint: MobilePoint { native.goalPoint }

@@ -20,7 +20,7 @@
 		2493FC0869411ABB304B2D67 /* DioramaWarpRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6795EDBAE8054E8EB7FA43B /* DioramaWarpRig.swift */; };
 		2F1B90F71BE7D7A2686C4DC8 /* DioramaFanRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD6072E15056A5C536EB1ECB /* DioramaFanRig.swift */; };
 		2F27A60F3F7B65DAA6B27B00 /* DioramaHazardRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6D574B4DF7AD0660DA7AC23 /* DioramaHazardRig.swift */; };
-		30EC3F2040735DC1B36B3B58 /* NxlvKit in Frameworks */ = {isa = PBXBuildFile; productRef = 51D1E51E72DDAABF9917779A /* NxlvKit */; };
+		30EC3F2040735DC1B36B3B58 /* LemmingsMobileUI in Frameworks */ = {isa = PBXBuildFile; productRef = 630DEB3C80C77F863E15DA01 /* LemmingsMobileUI */; };
 		335696F1EC40A284E16D7E1C /* DioramaCanopyRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1283F4ACBF8E0BBA3E872089 /* DioramaCanopyRig.swift */; };
 		3772AB79A9EF338E0487718C /* DioramaPuppetTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B2616D23580FF15B5BB1F6 /* DioramaPuppetTools.swift */; };
 		3A3700990D0C2F724873A4F1 /* DioramaChroniclesRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F7321572DB9EE5FBAE6AED /* DioramaChroniclesRig.swift */; };
@@ -54,8 +54,9 @@
 		970DD6FF06CAF6F49C5CB031 /* DioramaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3E700C137C118E9AAB58F0 /* DioramaApp.swift */; };
 		989C06E638E6E7912D17AF7C /* DioramaMechanismRig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EF73CB83C75FD337B102A20 /* DioramaMechanismRig.swift */; };
 		9ACDBC02B7B585D9D08C1E3B /* DioramaLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB7C86909D039BA3E74C6B6 /* DioramaLibrary.swift */; };
-		9C8C96BD8340A17977ABB86C /* LemmingsGameArt in Frameworks */ = {isa = PBXBuildFile; productRef = EF57B48114951DA659C4F56B /* LemmingsGameArt */; };
+		9C8C96BD8340A17977ABB86C /* NxlvKit in Frameworks */ = {isa = PBXBuildFile; productRef = 51D1E51E72DDAABF9917779A /* NxlvKit */; };
 		9DC184413F1E1986831081FF /* HUDStoneNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = 463133BA0627831D114E5805 /* HUDStoneNormal.png */; };
+		9EF5FD7868F0496522948AAB /* LemmingsGameArt in Frameworks */ = {isa = PBXBuildFile; productRef = EF57B48114951DA659C4F56B /* LemmingsGameArt */; };
 		A63AC392C9077DF610166773 /* DioramaLiveRope.swift in Sources */ = {isa = PBXBuildFile; fileRef = 242F9F6A930385FB2469AE7E /* DioramaLiveRope.swift */; };
 		AA18C3A7053FE08EAB8D38CA /* Strata.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B830FD13DB596586862B03F0 /* Strata.jpg */; };
 		AE539688F60300FF09E5A54F /* DioramaObjectModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B86CFCD09146F06144B5CFA /* DioramaObjectModels.swift */; };
@@ -77,6 +78,7 @@
 		D8C9CBC9CC9DABB2FE92303E /* StrataRoughness.png in Resources */ = {isa = PBXBuildFile; fileRef = 6A92D5590AE376B4434B9D97 /* StrataRoughness.png */; };
 		D93D3443CBE1E2114525F6F2 /* Twill.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 379A9496A069A4DCD3E52436 /* Twill.jpg */; };
 		D9D6DEEDCF864CCBE0320ACD /* DioramaChroniclesTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E34045D25092993BEAA917 /* DioramaChroniclesTools.swift */; };
+		E648AF7A6E072B021ED352F2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 17868627F4BB984399000146 /* PrivacyInfo.xcprivacy */; };
 		F1EAB50F0F52BE59C03FE075 /* FaceCotton.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BBBBB217C09620DF145BCA5C /* FaceCotton.jpg */; };
 		F381FA7569E41D190013A6FB /* DioramaClothSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 454D45059317C801FD5EF8A7 /* DioramaClothSurface.swift */; };
 		F673AD042BC676328C73D196 /* TwillNormal.png in Resources */ = {isa = PBXBuildFile; fileRef = DB733E35170C940EEF0764B2 /* TwillNormal.png */; };
@@ -91,6 +93,7 @@
 		1283F4ACBF8E0BBA3E872089 /* DioramaCanopyRig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaCanopyRig.swift; sourceTree = "<group>"; };
 		129BC9D4A6C70538AB4315E7 /* Moss.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = Moss.jpg; sourceTree = "<group>"; };
 		15A02E18253E3992803987C3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		17868627F4BB984399000146 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		17E8352EC54E0621BBAF134E /* DioramaTraversalRig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaTraversalRig.swift; sourceTree = "<group>"; };
 		1C3DDB96581C0794E415DFB3 /* TrouserCotton.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = TrouserCotton.jpg; sourceTree = "<group>"; };
 		22472255AD551C62DA28CA09 /* DioramaCraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DioramaCraft.swift; sourceTree = "<group>"; };
@@ -163,8 +166,9 @@
 				21B6253622AB27DEB953350D /* LemmingsDiorama in Frameworks */,
 				8AE096E0E0F21A5523BDE7FA /* LemmingsAppCore in Frameworks */,
 				C6A52D216DA9721EF44C1CB0 /* LemmingsMobileCore in Frameworks */,
-				30EC3F2040735DC1B36B3B58 /* NxlvKit in Frameworks */,
-				9C8C96BD8340A17977ABB86C /* LemmingsGameArt in Frameworks */,
+				30EC3F2040735DC1B36B3B58 /* LemmingsMobileUI in Frameworks */,
+				9C8C96BD8340A17977ABB86C /* NxlvKit in Frameworks */,
+				9EF5FD7868F0496522948AAB /* LemmingsGameArt in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -177,6 +181,7 @@
 				15A02E18253E3992803987C3 /* Assets.xcassets */,
 				D4C42D11162C04DF144904ED /* Packages */,
 				E10F34DE60753BCA379E6C12 /* Sources */,
+				F3F67BBAD17AC1DF23BCEC56 /* UltimateLemmixIOS */,
 				90211C3175A2C17508F7813E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -280,6 +285,15 @@
 			path = ../UltimateLemmingsVision/Sources;
 			sourceTree = "<group>";
 		};
+		F3F67BBAD17AC1DF23BCEC56 /* UltimateLemmixIOS */ = {
+			isa = PBXGroup;
+			children = (
+				17868627F4BB984399000146 /* PrivacyInfo.xcprivacy */,
+			);
+			name = UltimateLemmixIOS;
+			path = ../UltimateLemmixIOS;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -290,7 +304,7 @@
 				AE6C4CF705D82438BE8C8E26 /* Sources */,
 				7C49D413D6AF0F3F327B9BAE /* Resources */,
 				20CED1C85227333BB3C5C5E9 /* Frameworks */,
-				6D702157E646384814642358 /* Install verified Lemmix Vision resources */,
+				A4116B24F919D5AB13EF5C53 /* Install verified Lemmix mobile resources */,
 			);
 			buildRules = (
 			);
@@ -301,6 +315,7 @@
 				4A67F9A1570F56068E156413 /* LemmingsDiorama */,
 				215F9CB2FD15FA3FB91AF030 /* LemmingsAppCore */,
 				9C589D10751A1FD74C832EDC /* LemmingsMobileCore */,
+				630DEB3C80C77F863E15DA01 /* LemmingsMobileUI */,
 				51D1E51E72DDAABF9917779A /* NxlvKit */,
 				EF57B48114951DA659C4F56B /* LemmingsGameArt */,
 			);
@@ -361,6 +376,7 @@
 				1015203D07DD6C1A6E182E57 /* OliveYarn.jpg in Resources */,
 				5189BF1015C0948AF2BEBAD2 /* OliveYarnNormal.png in Resources */,
 				651826D1FE616543C5EA7DCB /* OliveYarnRoughness.png in Resources */,
+				E648AF7A6E072B021ED352F2 /* PrivacyInfo.xcprivacy in Resources */,
 				700AB741399CEBDCD6E7EBCA /* Sandstone.jpg in Resources */,
 				021259EE55D74113072882EA /* SandstoneNormal.png in Resources */,
 				AA18C3A7053FE08EAB8D38CA /* Strata.jpg in Resources */,
@@ -377,7 +393,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		6D702157E646384814642358 /* Install verified Lemmix Vision resources */ = {
+		A4116B24F919D5AB13EF5C53 /* Install verified Lemmix mobile resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -387,14 +403,14 @@
 			);
 			inputPaths = (
 			);
-			name = "Install verified Lemmix Vision resources";
+			name = "Install verified Lemmix mobile resources";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\npython3 \"$SRCROOT/copy_resources.py\" \"$LEMMIX_VISION_ASSETS\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\n";
+			shellScript = "set -eu\npython3 \"$SRCROOT/copy_resources.py\" \"$LEMMIX_VISION_MOBILE_RESOURCES\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -509,7 +525,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CURRENT_PROJECT_VERSION = 5;
+				CODE_SIGN_ENTITLEMENTS = UltimateLemmixVision.entitlements;
+				CURRENT_PROJECT_VERSION = 6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Ultimate Lemmix";
@@ -518,7 +535,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = academy.glasscode.ultimatelemmix.vision;
 				PRODUCT_NAME = UltimateLemmixVision;
 				SDKROOT = xros;
@@ -533,7 +550,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CURRENT_PROJECT_VERSION = 5;
+				CODE_SIGN_ENTITLEMENTS = UltimateLemmixVision.entitlements;
+				CURRENT_PROJECT_VERSION = 6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Ultimate Lemmix";
@@ -542,7 +560,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = academy.glasscode.ultimatelemmix.vision;
 				PRODUCT_NAME = UltimateLemmixVision;
 				SDKROOT = xros;
@@ -657,6 +675,10 @@
 		51D1E51E72DDAABF9917779A /* NxlvKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = NxlvKit;
+		};
+		630DEB3C80C77F863E15DA01 /* LemmingsMobileUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LemmingsMobileUI;
 		};
 		9C589D10751A1FD74C832EDC /* LemmingsMobileCore */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsMobileCore
 import NxlvKit
@@ -11,7 +11,7 @@ extension MobileLibraryViewController {
     }
 
     func configureLibraryCloud() {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         cloudProgress.isEnabled = { [weak self] in self?.libraryCloud.enabled == true }
         #endif
         libraryCloud.canImport = { [weak self] in

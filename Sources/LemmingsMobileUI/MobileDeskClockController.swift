@@ -1,10 +1,12 @@
-                                                            #if os(iOS)
+#if os(iOS) || os(visionOS)
 import GameController
 import LemmingsGameArt
 import LemmingsMobileCore
 import NxlvKit
 import UIKit
+#if os(iOS)
 import WidgetKit
+#endif
 
 /// Why the clock opened. Only the player's own choices may ask for calendar access.
 enum DeskClockReason: Sendable {
@@ -57,7 +59,11 @@ enum DeskClockReason: Sendable {
          setIdleTimerDisabled: @escaping @MainActor (Bool) -> Void = { UIApplication.shared.isIdleTimerDisabled = $0 },
          regions: @escaping @MainActor (UIView) -> [MobileReservedRegion] = { MobileSystemRegions.layoutObstructions(in: $0) },
          voiceOverRunning: @escaping @MainActor () -> Bool = { UIAccessibility.isVoiceOverRunning },
-         reloadWidgets: @escaping @MainActor () -> Void = { WidgetCenter.shared.reloadAllTimelines() }) {
+         reloadWidgets: @escaping @MainActor () -> Void = {
+             #if os(iOS)
+             WidgetCenter.shared.reloadAllTimelines()
+             #endif
+         }) {
         self.reason = reason
         self.events = events
         eventReader = DeskClockEventReader(source: events)
@@ -74,8 +80,10 @@ enum DeskClockReason: Sendable {
     }
 
     required init?(coder: NSCoder) { nil }
+    #if os(iOS)
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
+    #endif
 
     private var settings: DeskClockSettings { MobileSettings.load(from: defaults).deskClock }
 

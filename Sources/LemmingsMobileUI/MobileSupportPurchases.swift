@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsGameArt
 import NxlvKit
 import StoreKit
@@ -10,7 +10,7 @@ import UIKit
     private var products: [String: Product] = [:]
     private var isBusy = false
     private var status = ""
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private var pendingOffer: Offer?
     #endif
     var onChange: (() -> Void)?
@@ -20,7 +20,7 @@ import UIKit
     init() {
         entitlements.onChange = { [weak self] in
             guard let self else { return }
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             if self.pendingOffer == .coffee && self.hasCoffee || self.pendingOffer == .monthly && self.isSubscriber {
                 self.pendingOffer = nil
                 self.status = ""
@@ -42,7 +42,7 @@ import UIKit
             .init("support.restore", L10n.text("Restore purchases"), enabled: !isBusy)
         ]
         let postcard = SupportPostcard()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if let coffee = products[Offer.coffee.id], !hasCoffee {
             rows.append(.init("support.coffee", L10n.text("Buy a coffee · \(coffee.displayPrice)"),
                               enabled: !isBusy, primary: true))
@@ -81,7 +81,7 @@ import UIKit
         return page
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     func load() async {
         guard begin() else { return }
         defer { end() }
@@ -102,12 +102,21 @@ import UIKit
         if products.isEmpty { status = L10n.text("Support purchases are unavailable in the App Store.") }
     }
 
-    func buy(action: String) async {
+    func buy(action: String, from presenter: UIViewController) async {
         let offer: Offer = action == "support.coffee" ? .coffee : .monthly
         guard let product = products[offer.id], !(offer == .coffee ? hasCoffee : isSubscriber), begin() else { return }
         defer { end() }
         do {
-            switch try await product.purchase() {
+            #if os(visionOS)
+            guard let scene = presenter.viewIfLoaded?.window?.windowScene else {
+                status = L10n.text("Support purchases are unavailable in the App Store.")
+                return
+            }
+            let purchase = try await product.purchase(confirmIn: scene)
+            #else
+            let purchase = try await product.purchase()
+            #endif
+            switch purchase {
             case let .success(.verified(transaction)):
                 await entitlements.refresh()
                 await transaction.finish()

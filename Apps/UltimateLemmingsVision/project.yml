@@ -26,6 +26,8 @@ targets:
       - package: LemmingsNativePort
         product: LemmingsMobileCore
       - package: LemmingsNativePort
+        product: LemmingsMobileUI
+      - package: LemmingsNativePort
         product: NxlvKit
       - package: LemmingsNativePort
         product: LemmingsGameArt

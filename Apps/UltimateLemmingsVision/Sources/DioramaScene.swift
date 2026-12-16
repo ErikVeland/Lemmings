@@ -143,12 +143,28 @@ final class DioramaScene {
         }
     }
 
+    var windowBounds: BoundingBox?
+
+    private func positionStage(scale desiredScale: Float, yaw: Float, onTable: Bool) {
+        if let bounds = windowBounds, let section = visibleSection,
+           bounds.extents.x > 0, bounds.extents.y > 0 {
+            let width = (Float(section.width) + 24) * abs(cos(yaw)) + 68 * abs(sin(yaw))
+            let height = Float(section.height) + 40
+            let scale = min(desiredScale, bounds.extents.x * 0.9 / width, bounds.extents.y * 0.85 / height)
+            stage.scale = .init(repeating: scale)
+            stage.position = [bounds.center.x, bounds.center.y - 10 * scale, 0]
+        } else {
+            stage.scale = .init(repeating: desiredScale)
+            stage.position.y = onTable ? tabletopLift * desiredScale : -0.13
+        }
+        stage.orientation = .init(angle: yaw, axis: [0, 1, 0])
+    }
+
     func update(_ play: DioramaPlay, onTable: Bool, reducedEffects: Bool) {
+        root.isEnabled = play.session != nil
         console.root.isEnabled = play.session != nil
         if !console.isViewAnchored { console.root.position = [0, -0.235, 0.24] }
-        stage.scale = .init(repeating: 0.00225 * play.scale)
-        stage.orientation = .init(angle: play.yaw, axis: [0, 1, 0])
-        stage.position.y = onTable ? tabletopLift * stage.scale.y : -0.13
+        positionStage(scale: 0.00225 * play.scale, yaw: play.yaw, onTable: onTable)
         guard let session = play.session else { return }
         let isPlaying = !play.paused
         guard run != play.runID || previousSection != play.section || previousRevision != play.revision
@@ -222,7 +238,9 @@ final class DioramaScene {
             field.addChild(gadgetEffects.root)
             field.position = [-Float(width) / 2, Float(height) / 2, 0]
         }
-        if onTable { stage.position.y = tabletopLift * stage.scale.y }
+        if pageChanged {
+            positionStage(scale: 0.00225 * play.scale, yaw: play.yaw, onTable: onTable)
+        }
         toolSurface.isEnabled = play.pointerTool != nil
         pointer.isEnabled = toolSurface.isEnabled && play.pointerTool != .fan && section.contains(play.pointer)
         pointer.position = [Float(play.pointer.x) - Float(left), Float(top) - Float(play.pointer.y), 5.3]

@@ -20,6 +20,25 @@ struct MobileCheckpointIndexTests {
               camera: .init(origin: .init(x: 0, y: 0), zoom: 1), payload: Data())
     }
 
+    @Test func spatialCameraSurvivesReopeningAndReadingOlderCheckpoints() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("run.json")
+        let legacy = checkpoint("pack/one", index: 0)
+        #expect(try JSONDecoder().decode(MobileCameraState.self,
+            from: Data(#"{"origin":{"x":0,"y":0},"zoom":1}"#.utf8)).spatialFocus == nil)
+        let camera = MobileCameraState(origin: legacy.camera.origin, zoom: legacy.camera.zoom,
+            spatialFocus: .init(x: 642, y: 192))
+        let saved = MobileCheckpointEnvelope(runID: legacy.runID, engine: legacy.engine,
+            engineFingerprint: legacy.engineFingerprint, levelIdentifier: legacy.levelIdentifier,
+            levelIndex: legacy.levelIndex, levelFingerprint: legacy.levelFingerprint, tick: 0,
+            selectedControl: 0, camera: camera, payload: Data([1]))
+        try await MobileCheckpointStore(url: url).save(saved)
+        let reopened = try #require(try await MobileCheckpointStore(url: url).load())
+        #expect(reopened.camera == camera)
+        #expect(reopened.runID == saved.runID)
+    }
+
     @Test func movedLevelsResumeByIdentityIncludingAnOldIndexBeyondTheEnd() throws {
         let library = ReorderedCheckpointLibrary(["retained-a", "retained-b"])
         #expect(try library.checkpointLevelIndex(for: checkpoint("retained-a", index: 1)) == 0)

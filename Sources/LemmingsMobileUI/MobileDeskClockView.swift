@@ -1,4 +1,4 @@
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import LemmingsGameArt
 import LemmingsAppCore
 import LemmingsMobileCore

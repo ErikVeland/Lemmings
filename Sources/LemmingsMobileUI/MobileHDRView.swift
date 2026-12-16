@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsGameArt
 import LemmingsMobileCore
 import MetalKit
@@ -94,7 +94,11 @@ import UIKit
         glintRect = glints == nil ? .null : rect; glintClip = glints == nil ? .null : clip
     }
 
+    #if os(visionOS)
+    private var currentHeadroom: Float { 1 }
+    #else
     private var currentHeadroom: Float { Float(min(8, max(1, window?.screen.currentEDRHeadroom ?? 1))) }
+    #endif
 
     private var showsGlints: Bool {
 #if os(iOS)
@@ -130,8 +134,13 @@ import UIKit
         let onlyGlints = !speed.isAnimating(now: now) && pops.bursts.isEmpty && cores.isEmpty
         if onlyGlints, !glintMoved, glintTexture != nil, paintedGlintHeadroom == currentHeadroom { return }
         lastPaint = now
+        #if os(visionOS)
+        let nativeScale = traitCollection.displayScale
+        #else
+        let nativeScale = window?.screen.scale ?? 1
+        #endif
         let scale = CGFloat(budget.overlayRenderScale(width: Double(bounds.width), height: Double(bounds.height),
-                                                     nativeScale: Double(min(2, window?.screen.scale ?? 1))))
+                                                     nativeScale: Double(min(2, nativeScale))))
         let pixelLimit: CGFloat = MobileDevicePerformance.constrained ? 180_000 : 720_000
         let renderScale = min(scale, sqrt(pixelLimit / max(1, bounds.width * bounds.height)))
         let size = CGSize(width: max(1, floor(bounds.width * renderScale)), height: max(1, floor(bounds.height * renderScale)))

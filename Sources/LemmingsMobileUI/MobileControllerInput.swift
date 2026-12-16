@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import GameController
 import LemmingsMobileCore
 
@@ -63,7 +63,7 @@ import LemmingsMobileCore
             bind(pad.buttonY, to: .skill(1))
             bind(pad.leftShoulder, to: .target(-1))
             bind(pad.rightShoulder, to: .target(1))
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             bind(pad.buttonA, to: .assign)
             bind(pad.buttonB, to: .pause)
             bind(pad.buttonMenu, to: .pause)

@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import Foundation
 import LemmingsMobileCore
 import NxlvKit
@@ -18,7 +18,17 @@ public enum LemmingsMobileConfiguration: Equatable, Sendable {
 }
 
 public enum LemmingsMobileApplication {
-    #if os(iOS)
+    #if os(visionOS)
+    @MainActor public static func makeSpatialRootViewController(
+        makePlayfield: @escaping (MobileSpatialGame) -> UIViewController
+    ) -> UIViewController {
+        let startup = MobileStartupViewController(configuration: .current)
+        startup.makeSpatialPlayfield = makePlayfield
+        return startup
+    }
+    #endif
+
+    #if os(iOS) || os(visionOS)
     @MainActor public static func openDeskClock(in root: UIViewController?) {
         if let startup = root as? MobileStartupViewController {
             startup.openDeskClock()

@@ -1,5 +1,6 @@
 import LemmingsGameArt
 import LemmingsMobileCore
+import LemmingsMobileUI
 import NxlvKit
 import SwiftUI
 
@@ -12,9 +13,11 @@ struct DioramaDock: View {
 
     let play: DioramaPlay
     var detailsOnly = false
+    var usesSharedDirections = true
     @Binding var showControls: Bool
     @Binding var showRoute: Bool
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
 
     var body: some View {
         if let state = play.snapshot, let session = play.session {
@@ -88,7 +91,7 @@ struct DioramaDock: View {
                         .frame(width: control.rect.width, height: control.rect.height)
                 }
                 .buttonStyle(DesktopTouchStyle())
-                .disabled(!control.enabled)
+                .disabled(!control.enabled || (play.sharedGame != nil && !play.sharedInputEnabled))
                 .offset(x: control.rect.minX, y: control.rect.minY)
                 .accessibilityLabel(control.label)
                 .accessibilityValue(control.value)
@@ -437,10 +440,12 @@ struct DioramaDock: View {
     }
 
     @ViewBuilder private func details(_ session: any MobileGameSession) -> some View {
-        if showControls || showRoute || !play.directionChoices.isEmpty || !play.choices.isEmpty
-            || play.pointerTool != nil || play.rejection != nil {
+        if play.tabletop, play.sharedGame != nil, !play.sharedInputEnabled {
+            Button(L10n.text("Back"), systemImage: "rectangle") { Task { await dismissImmersiveSpace() } }
+        } else if showControls || showRoute || (usesSharedDirections && !play.directionChoices.isEmpty)
+            || !play.choices.isEmpty || play.pointerTool != nil || play.rejection != nil {
             VStack(spacing: 5) {
-                if !play.directionChoices.isEmpty { directions }
+                if usesSharedDirections, !play.directionChoices.isEmpty { directions }
                 else if !play.choices.isEmpty { candidates }
                 if let rejection = play.rejection { Text(rejection).font(.callout) }
                 if showRoute { Text(play.describeRoute()).frame(maxWidth: 380) }
@@ -472,7 +477,7 @@ struct DioramaDock: View {
             if count > 1 {
                     Menu("Section \(play.section + 1) / \(count)") {
                         ForEach(0..<count, id: \.self) { index in
-                            Button("Section \(index + 1)") { play.section = index }
+                            Button("Section \(index + 1)") { play.showSection(index) }
                         }
                     }
             }
@@ -554,9 +559,29 @@ struct DioramaDock: View {
                 Button("Turn Right") { play.yaw -= .pi / 12 }
                 Button("Face Front") { play.yaw = 0 }
             }
-            Button(play.sound ? "Mute" : "Sound On") { play.sound.toggle() }
-            Button("Save", action: play.save)
-            Button("Retry", action: play.retry)
+            if let sharedGame = play.sharedGame {
+                if play.tabletop {
+                    Button(L10n.text("Close")) { Task { await dismissImmersiveSpace() } }
+                }
+                Button(L10n.text("Game menu")) { sharedGame.handle(.menu) }
+            } else {
+                Button(play.sound ? "Mute" : "Sound On") { play.sound.toggle() }
+                Button("Save", action: play.save)
+                Button("Retry", action: play.retry)
+            }
+        }
+    }
+
+    func windowActions(placeOnTable: @escaping () -> Void) -> some View {
+        HStack {
+            glyph(.settings, L10n.text("Options"), selected: showControls) { showControls.toggle() }
+            Button(action: placeOnTable) {
+                Image(systemName: "viewin.ar")
+                    .frame(width: 32, height: 27)
+            }
+            .buttonStyle(DioramaStoneStyle(selected: play.tabletop))
+            .accessibilityLabel(MobileSpatialGame.placeOnTableTitle)
+            .disabled(play.tabletop)
         }
     }
 

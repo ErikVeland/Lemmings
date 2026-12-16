@@ -25,6 +25,14 @@ struct DioramaSection {
         max(1, (max(0, height - maximumHeight) + verticalStride - 1) / verticalStride + 1)
     }
 
+    static func index(at point: MobilePoint, size: MobileSize) -> Int {
+        let columns = columns(width: Int(size.width))
+        let rows = rows(height: Int(size.height))
+        let column = min(columns - 1, max(0, Int(point.x) / horizontalStride))
+        let row = min(rows - 1, max(0, Int(point.y) / verticalStride))
+        return row * columns + column
+    }
+
     init(width: Int, height: Int, index: Int) {
         let columns = Self.columns(width: width)
         let row = min(max(0, index / columns), Self.rows(height: height) - 1)

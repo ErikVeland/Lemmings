@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsGameArt
 import LemmingsMobileCore
@@ -186,6 +186,9 @@ extension MobileLibraryViewController {
             let store = MobileCheckpointStore(url: FileManager.default.temporaryDirectory.appendingPathComponent("solution-replay-" + UUID().uuidString))
             let player = MobileGameViewController(summary: content.summary, session: session, checkpointStore: store, restoredCheckpoint: nil,
                 settingsProfileID: settingsProfileID)
+            #if os(visionOS)
+            player.makeSpatialPlayfield = makeSpatialPlayfield
+            #endif
             player.modalPresentationStyle = .fullScreen
             present(player, animated: false)
         } catch { notice = error.localizedDescription; rebuild() }

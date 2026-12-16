@@ -1948,19 +1948,47 @@ backup transfer remain separate acceptance checks.
 
 ## visionOS dioramas
 
-The separate visionOS target reads the shared Classic, Lemmings 2, Lemmings 3
-and NeoLemmix sessions. It builds the live diorama from terrain and actors and
-uses the same skill assignment and checkpoint interfaces. The two original
-Workshop levels cover digging, building and native checkpoint restoration.
-The spatial dock offers sections, skill targeting, pause, stepping and a local
-save. See [Vision Pro dioramas](VisionDioramas.md) for the graphics pipeline,
-current rendering limits and headset acceptance.
+Both visionOS targets open the shared mobile Home and game interface. The
+window supports the same library, import, profile, collection and journey
+flows as iPhone and iPad. It also shares Hot Seat, hints, results, records,
+replay controls and save recovery. The four playable session adapters cover
+Classic, Lemmings 2, Lemmings 3 and supported NeoLemmix levels.
 
-Ultimate Lemmix Vision has a separate app target and save profile. The public
-bundle provides the Workshop, Lix interface art, and a dedicated Lemmix puppet.
-The shared owned-resource installer restores private campaigns and Macintosh
-artwork. The unsigned device and simulator builds pass the public asset check.
-Physical headset import and input remain open.
+The game window uses the diorama when the session supplies spatial terrain.
+The pause menu can switch to the flat renderer. Place on Table opens the
+same attempt in mixed immersion. The shared controller owns the clock,
+skill assignments, checkpoint and result. Its Ready screen gates spatial
+input during a turn handover. Reviews, settings, game data and results use
+the game window. Simulated replays can use the same diorama. Recorded movies
+keep their flat camera.
+
+Ultimate Lemmix Vision uses its separate app identity and the verified public
+mobile resource profile. It includes the starter levels and the Workshop.
+Restore Original Assets uses the shared installer and the existing Vision
+resource directory. Workshop keeps its earlier local checkpoint and folder
+bookmark. New game runs use the standard player and session save flow.
+Checkpoints can store the current spatial section. Older checkpoints still
+reopen through the same compatibility checks.
+
+Duo hinge controls and the Desk Clock widget stay on their supported devices.
+The visionOS window uses SDR for the flat CRT and HDR overlay paths. Sound,
+Hot Seat and checkpoint handling share the mobile implementation. The
+headset still needs acceptance for gaze and pinch targets, spatial tools,
+comfort, room anchoring, and Ready and result transitions while the table
+is open. The signed app also needs Game Center and iCloud acceptance,
+including offline/reconnect and import between Vision Pro and another device.
+
+Unsigned device builds passed for both editions. The Store profile copied
+2,303 verified resources. The iOS and tvOS SDK checks passed. In the
+headless visionOS simulator, first launch created a player and opened a
+starter level with the tabletop control. The full simulator capture
+showed the launch surface. Window framing still needs headset acceptance.
+Headless tests covered diorama state, native replay, checkpoint reopen,
+and offline Hot Seat and library sync fixtures. Current Trolley certificates
+need a fresh engine receipt. The localisation release gate passed for
+version 1.1 build 6.
+
+See [Vision Pro dioramas](VisionDioramas.md) for setup and rendering limits.
 
 The stand and tabletop HUD face the player with the flat HUD artwork and
 original input targets. A recessed 4 mm stone backing gives the controls

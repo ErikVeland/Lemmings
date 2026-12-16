@@ -10,6 +10,13 @@ public enum MobileResourceAccess {
     public static var library: OwnedResourceLibrary? {
         guard let resources = Bundle.main.resourceURL,
               let support = FileManager.default.urls(for: MobileStorage.localDirectory, in: .userDomainMask).first else { return nil }
+        #if os(visionOS)
+        if isStore {
+            let root = MobileStorage.standard(profile: "_lemmix-vision-dioramas").directory
+                .appendingPathComponent("Owned Assets", isDirectory: true)
+            return OwnedResourceLibrary(root: root, bundledResources: resources)
+        }
+        #endif
         let name = isStore ? "Ultimate Lemmix" : "Ultimate Lemmings"
         return OwnedResourceLibrary(root: support.appendingPathComponent(name + "/ResourceBundles", isDirectory: true),
                                     bundledResources: resources)

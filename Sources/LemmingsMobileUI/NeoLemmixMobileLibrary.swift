@@ -170,6 +170,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
                 if !preview { self?.record(result, key: identifier, at: index) }
             }
         session.spriteProvider = renderer.spriteHighlight
+        session.dioramaArtwork = rendered.terrainRGBA
         return MobileLevelContent(summary: entry.summary, session: session)
     }
 
