@@ -13,6 +13,7 @@ RECEIPT = "ultimate-lemmix-resource-receipt.json"
 FOLDERS = {"AlternativeAssets", "Fonts", "Music", "Licences", "Provenance", "Integration",
            "Localization.bundle", "About", "GameCenter", "Hints", "Progression", "Trolley", "Ports", "MenuArtwork", "NeoLemmix", "LoadingIntros"}
 WIDGET_FOLDERS = {"AlternativeAssets", "Fonts", "Licences", "Provenance"}
+FOLDERS.add("SequelFanPacks")
 
 
 def checked_path(name):
@@ -82,6 +83,11 @@ def main():
     if any(path.startswith("NeoLemmix/") for path in verified):
         from neo_starter import verify_starter
         verify_starter(verified, require_community=not fixture)
+    elif os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1":
+        raise ValueError("The release is missing the NeoLemmix catalogue.")
+    if not fixture:
+        from sequel_packs import verify_packaged as verify_sequel_packs
+        verify_sequel_packs(verified)
     if os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1":
         from prepare_project_pixel import verify_packaged_font
         verify_packaged_font(verified)

@@ -409,7 +409,7 @@ public struct Lemmings2Runtime: Sendable {
                 entrances.append(Rect(x: placed.x - 16 + offset.0, y: placed.y - 16 + offset.1, width: 1, height: 1))
             case 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15: break
             default:
-                throw SequelDataError.invalid(L10n.text("Object type \(object.type) is not yet supported by the native preview."))
+                throw SequelDataError.unavailableLevel(L10n.text("Object type \(object.type) is not yet supported by the native preview."))
             }
         }
         // L2.RKO 18e8–19ad replaces map tiles with ordinary object graphics.
@@ -442,7 +442,7 @@ public struct Lemmings2Runtime: Sendable {
         let skills = try practiceSkills ?? level.skills.map { slot -> Skill in
             if slot.count == 0 { return .unused }
             guard let skill = Skill(rawValue: slot.identifier) else {
-                throw SequelDataError.invalid(L10n.text("Skill \(slot.identifier) is not yet supported by the native preview."))
+                throw SequelDataError.unavailableLevel(L10n.text("Skill \(slot.identifier) is not yet supported by the native preview."))
             }
             return skill
         }

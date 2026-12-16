@@ -24,12 +24,11 @@
 "+{0} extra" = "+{0} zusätzlich";
 ", / .: Step back / forward" = ", / .: Schritt zurück / vor";
 ", selected" = ", ausgewählt";
-", tap or hold" = ", tippen oder halten";
-", tap twice or hold" = ", zweimal tippen oder halten";
 "1. When the clock shows {0}, set the release rate to {1}. The replay does this at {2} seconds (after tick {3})." = "1. Wenn die Uhr {0} zeigt, stelle die Auslassrate auf {1}. In der Wiederholung passiert das nach {2} Sekunden (nach Takt {3}).";
 "100% CLUB" = "CLUB DER HUNDERTPROZENTIGEN";
 "12-character code" = "12-stelliger Code";
 "2. At {0} seconds (after tick {1}), give the first lemming {2} at marker 1, facing right." = "2. Weise dem ersten Lemming nach {0} Sekunden (nach Takt {1}) an Markierung 1 die Fähigkeit {2} zu, wenn er nach rechts schaut.";
+"200 Hot Seats saved. Resume one or export your progress." = "200 Hot Seats gespeichert. Setze eines davon fort oder exportiere deinen Fortschritt.";
 "2× Superzoom at cursor, 0.5× time" = "2× Superzoom am Zeiger, 0,5× Zeit";
 "2× Zoom at cursor" = "2× Zoom am Zeiger";
 "5 levels" = "5 Level";
@@ -168,11 +167,13 @@
 "Add Fan Level Folder…" = "Fan-Level-Ordner hinzufügen …";
 "Add Game…" = "Spiel hinzufügen…";
 "Add NeoLemmix Packs…" = "NeoLemmix-Pakete hinzufügen …";
+"Add NeoLemmix styles." = "Füge NeoLemmix-Stile hinzu.";
 "Add a fireball, shockwave, smoke and flash to nuclear explosions. HDR displays add brightness. Requires HD effects." = "Ergänzt Atombombenexplosionen um Feuerball, Druckwelle, Rauch und Blitz. HDR-Bildschirme erhöhen die Helligkeit. Erfordert HD-Effekte.";
 "Add a game folder to play." = "Füge zum Spielen einen Spielordner hinzu.";
 "Add a game folder, or open a .nxlv level." = "Füge einen Spieleordner hinzu oder öffne ein .nxlv-Level.";
 "Add favourite" = "Zu Favoriten hinzufügen";
 "Add level" = "Level hinzufügen";
+"Add packs" = "Pakete hinzufügen";
 "Add player" = "Spieler hinzufügen";
 "Add to playlist" = "Zur Playlist hinzufügen";
 "Added effects" = "Zusätzliche Effekte";
@@ -205,6 +206,7 @@
 "All hints revealed" = "Alle Hinweise aufgedeckt";
 "All levels" = "Alle Level";
 "All music chosen" = "Gesamte Musik ausgewählt";
+"All packs A-Z" = "Alle Pakete A-Z";
 "All players" = "Alle Spieler";
 "All players · Solo · Hot Seat" = "Alle Spieler · Solo · Hot Seat";
 "All soundtracks installed" = "Alle Soundtracks installiert";
@@ -295,7 +297,6 @@
 "BASHER" = "Tunnelgräber";
 "BAZOOKA" = "PANZERFAUST";
 "BEST" = "BESTER WERT";
-"BETA" = "BETA";
 "BEYOND THE DARKNESS TO A NEW LAND" = "DURCH DIE FINSTERNIS IN EIN NEUES LAND";
 "BLOCK" = "BLOCKIEREN";
 "BLOCKER" = "BLOCKIERER";
@@ -376,6 +377,7 @@
 "Browse" = "Stöbern";
 "Browse games" = "Spiele durchsuchen";
 "Browse levels" = "Level durchsuchen";
+"Browse packs" = "Pakete durchsuchen";
 "Builder" = "Baumeister";
 "Built {0}" = "{0} gebaut";
 "But how?" = "Aber wie?";
@@ -430,6 +432,7 @@
 "Cannot create sequel artwork." = "Artwork für das Sequel kann nicht erstellt werden.";
 "Cannot delete player" = "Spieler kann nicht gelöscht werden";
 "Cannot discard saved run" = "Gespeicherter Lauf kann nicht verworfen werden";
+"Cannot export progress" = "Fortschritt konnte nicht exportiert werden";
 "Cannot import fan pack" = "Fanpaket kann nicht importiert werden";
 "Cannot open Lemmings 2" = "Lemmings 2 kann nicht geöffnet werden";
 "Cannot open Lemmings 3" = "Lemmings 3 kann nicht geöffnet werden";
@@ -468,8 +471,10 @@
 "Cheat Mode" = "Cheat-Modus";
 "Check for Updates…" = "Nach Updates suchen …";
 "Check for new packs" = "Nach neuen Paketen suchen";
+"Check style {0}" = "Prüfe den Stil {0}";
 "Check the access token and service." = "Prüfe das Zugriffstoken und den Dienst.";
 "Check the first long drop. A safe landing is the first part of the route." = "Prüfe den ersten tiefen Abgrund. Eine sichere Landung ist der erste Teil des Weges.";
+"Check the introduction pack and its styles." = "Prüfe das Einführungspaket und seine Stile.";
 "Checked example route" = "Ein geprüftes Lösungsbeispiel";
 "Checking for new packs..." = "Suche nach neuen Paketen …";
 "Checking game data…" = "Spieldaten werden geprüft …";
@@ -509,6 +514,7 @@
 "Choose first names for your lemmings. Names stay on this device. Their stories are fictional." = "Wähle Vornamen für deine Lemminge. Die Namen bleiben auf diesem Gerät. Ihre Geschichten sind erfunden.";
 "Choose game folder" = "Spielordner wählen";
 "Choose its gameplay action. If another button uses that action, their bindings swap." = "Wähle die Spielaktion dieser Taste. Wenn eine andere Taste dieselbe Aktion ausführt, werden die Belegungen getauscht.";
+"Choose lesson" = "Lektion wählen";
 "Choose level" = "Level auswählen";
 "Choose one extra tool charge for a level's tool carrier. One per attempt. (⌘E)" = "Für einen Werkzeugträger dieses Levels eine zusätzliche Ladung wählen. Eine pro Versuch. (⌘E)";
 "Choose one extra use of a level skill. Earn one per ten distinct three-star levels without rewind or bonus skills. (⌘E)" = "Einen zusätzlichen Einsatz einer Levelfähigkeit wählen. Einen pro zehn verschiedene Level mit drei Sternen ohne Zurückspulen oder Bonusfähigkeiten verdienen. (⌘E)";
@@ -535,6 +541,8 @@
 "Choose tribe on map" = "Stamm auf der Karte auswählen";
 "Choose unlocked levels or all levels for direct Classic selection." = "Wähle freigeschaltete Level oder alle Level für die direkte Classic-Auswahl.";
 "Choose your {0} folder." = "Wähle deinen Ordner für {0}.";
+"Choose {0}. Aim at a lemming and press Select." = "Wähle {0}. Ziele auf einen Lemming und drücke die Auswahltaste.";
+"Choose {0}. Click a lemming to give it the skill." = "Wähle {0}. Klicke auf einen Lemming, um ihm die Fähigkeit zuzuweisen.";
 "Chronicles attribute cell is outside its object." = "Eine Attributzelle von Chronicles liegt außerhalb ihres Objekts.";
 "Chronicles creature count does not match its placements." = "Die Anzahl der Kreaturen in Chronicles stimmt nicht mit ihren Platzierungen überein.";
 "Chronicles extra-lemming count does not match its placements." = "Die Anzahl zusätzlicher Lemminge in Chronicles stimmt nicht mit ihren Platzierungen überein.";
@@ -612,17 +620,21 @@
 "Cloud Saves…" = "Cloud-Spielstände …";
 "Cloud player edits conflict." = "Spieleränderungen aus der Cloud stehen im Konflikt.";
 "Cloud saves" = "Cloud-Spielstände";
+"Cloud saves cannot fit another Hot Seat. Export your progress from Saved Hot Seats." = "In der Cloud ist kein Platz für ein weiteres Hot Seat. Exportiere deinen Fortschritt unter „Gespeicherte Hot Seats“.";
+"Cloud saves exceed 8 MiB. Export your progress from Saved Hot Seats." = "Die Cloud-Spielstände belegen mehr als 8 MiB. Exportiere deinen Fortschritt unter „Gespeicherte Hot Seats“.";
 "Cloud saves paused" = "Cloud-Spielstände pausiert";
 "Cloud sync is unavailable in this build." = "Cloud-Synchronisierung ist in dieser Version nicht verfügbar.";
 "Cloud sync state could not be read. Existing saves were kept." = "Der Cloud-Synchronisierungsstatus konnte nicht gelesen werden. Vorhandene Spielstände blieben erhalten.";
 "Cloud tribes do not match." = "Die Cloud-Stämme stimmen nicht überein.";
 "Club Basher" = "Keulenschwinger";
 "Collections" = "Sammlungen";
+"Collections & playlists" = "Sammlungen und Playlists";
 "Collections unavailable" = "Sammlungen nicht verfügbar";
 "Collector" = "Sammler";
 "Colour depth" = "Farbtiefe";
 "Combine: {0}" = "Kombinieren: {0}";
 "Come back to these" = "Später fortsetzen";
+"Comma" = "Komma";
 "Command category" = "Befehlskategorie";
 "Command+Z: Step back" = "Befehlstaste+Z: Schritt zurück";
 "Commander of Co-ordination" = "Koordinationskommandant";
@@ -634,7 +646,6 @@
 "Community playlist unavailable" = "Community-Playlist nicht verfügbar";
 "Community playlists unavailable" = "Community-Playlists nicht verfügbar";
 "Community records" = "Rekorde der Community";
-"Compatibility" = "Kompatibilität";
 "Complete" = "Abschließen";
 "Complete Lemmings, Lemmings 2, and Lemmings 3." = "Schliesse Lemmings, Lemmings 2 und Lemmings 3 ab.";
 "Complete the entire series from start to finish." = "Spiele die ganze Reihe von Anfang bis Ende durch.";
@@ -707,6 +718,7 @@
 "Create / View" = "Erstellen / Anzeigen";
 "Create profile" = "Profil erstellen";
 "Creator Spotlight" = "Im Fokus: Levelautoren";
+"Creators" = "Ersteller";
 "Crisp retina-class 2× graphics, high-res fonts, Mac UI panel, and festive Xmas sprites." = "Klare 2×-Retina-Grafik, hochauflösende Schrift, Mac-Bedienfeld und festliche Weihnachtssprites.";
 "Cross / A" = "Kreuz / A";
 "Crowd spacing" = "Abstand der Gruppe";
@@ -827,7 +839,6 @@
 "ESC / ?  CLOSE" = "ESC / ?  SCHLIESSEN";
 "EVERYONE HOME" = "ALLE GERETTET";
 "EXIT" = "AUSGANG";
-"EXPERIMENTAL GAMEPLAY" = "EXPERIMENTELLES SPIEL";
 "EXPLOSION" = "EXPLOSION";
 "Each portal needs a paired portal." = "Jedes Portal benötigt ein Gegenportal.";
 "Each skill pickup needs a known skill and a positive count." = "Jedes Fähigkeitsobjekt benötigt eine bekannte Fähigkeit und eine positive Anzahl.";
@@ -866,7 +877,6 @@
 "End this run?" = "Diesen Lauf beenden?";
 "Ending" = "Ende";
 "Ends {0}" = "Endet am {0}";
-"Engine: {0}" = "Spiel-Engine: {0}";
 "Enjoys being asked about the weather." = "Wird gern nach dem Wetter gefragt.";
 "Enjoys its present condition." = "Mag den gegenwärtigen Zustand.";
 "Enjoys the rain." = "Mag den Regen.";
@@ -912,7 +922,9 @@
 "Expert" = "Experte";
 "Exploder" = "Sprenger";
 "Explosions" = "Explosionen";
+"Export" = "Exportieren";
 "Export file" = "Datei exportieren";
+"Export progress" = "Fortschritt exportieren";
 "Extended gamepad" = "Erweitertes Gamepad";
 "Extra actions" = "Zusätzliche Aktionen";
 "Extra large (150%)" = "Sehr groß (150 %)";
@@ -952,6 +964,7 @@
 "Fan Levels…" = "Fan-Level…";
 "Fan levels" = "Fan-Level";
 "Fan levels are not available." = "Fan-Level sind nicht verfügbar.";
+"Fan packs" = "Fanpakete";
 "Fan-made" = "Von Fans erstellt";
 "Fast forward" = "Vorspulen";
 "Fast speed" = "Schnelltempo";
@@ -990,6 +1003,7 @@
 "First Shift" = "Erste Schicht";
 "First clear of this level. Rescued {0}; target {1}." = "Erster Abschluss dieses Levels. Gerettet: {0}; Ziel: {1}.";
 "First names, separated by commas" = "Vornamen, durch Kommas getrennt";
+"First rescue" = "Erste Rettung";
 "Fix records" = "Rekorde reparieren";
 "Flame Thrower" = "Flammenwerfer";
 "Flashes" = "Blitze";
@@ -1081,6 +1095,7 @@
 "Grenade" = "Granate";
 "Grew a tomato successfully." = "Hat erfolgreich eine Tomate gezogen.";
 "Guardians of the Kingdom of Animation" = "Wächter des Königreichs der Animation";
+"Guided play" = "Geführtes Spiel";
 "Guild of Chain-Smoking Playtesters" = "Gilde der Kettenraucher-Tester";
 "H" = "H";
 "H / Home: Entrance" = "H / Pos1: Eingang";
@@ -1172,7 +1187,6 @@
 "Hot Seat: {0}" = "Hot Seat: {0}";
 "Hot Seat…" = "Hot Seat…";
 "Hot seat. {0}. Pass the turn {1}. {2} Number keys add or remove players. N adds a new player. Choose a game continues this shared campaign. New Hot Seat starts from the beginning." = "Hot Seat. {0}. Übergib den Zug mit {1}. {2} Mit den Zahlentasten fügst du Spieler hinzu oder entfernst sie. Mit N fügst du einen neuen Spieler hinzu. „Spiel auswählen“ setzt diese gemeinsame Kampagne fort. Ein neues Hot Seat beginnt von vorn.";
-"HotSeat.{0}.{1}" = "HotSeat.{0}.{1}";
 "How it works" = "So funktioniert es";
 "Hudson Soft / Sunsoft" = "Hudson Soft / Sunsoft";
 "ICARUS WINGS" = "Ikarusflügel";
@@ -1233,6 +1247,7 @@
 "Intro sequence" = "Einleitung";
 "Intro/Endsequence Graphics Artists of History" = "Grafikdesigner der Einleitungs- und Schlusssequenzen";
 "Introduction" = "Einleitung";
+"Introduction unavailable" = "Einführung nicht verfügbar";
 "Invalid Boolean '{0}' for {1}." = "Ungültiger boolescher Wert „{0}“ für {1}.";
 "Invalid Chronicles attribute grid." = "Ungültiges Chronicles-Attributraster.";
 "Invalid Chronicles attribute object." = "Ungültiges Chronicles-Attributobjekt.";
@@ -1384,7 +1399,6 @@
 "Knows whose it was." = "Weiß, wem er gehörte.";
 "L1 / LB" = "L1 / LB";
 "L2 / LT" = "L2 / LT";
-"L2 / LT + L3: DJ shuffle" = "L2 / LT + L3: DJ-Zufallswiedergabe";
 "L2 air velocity is outside the supported acceleration table." = "Die L2-Luftgeschwindigkeit liegt außerhalb der unterstützten Beschleunigungstabelle.";
 "L2 animation call stack overflow." = "Der Aufrufstapel der L2-Animation ist übergelaufen.";
 "L2 animation divided by zero." = "Bei der L2-Animation wurde durch null geteilt.";
@@ -1420,7 +1434,6 @@
 "L3 did not record its paused start" = "L3 hat seinen pausierten Start nicht aufgezeichnet";
 "L3 did not select its level music" = "L3 hat nicht die Levelmusik ausgewählt";
 "L3 direction" = "L3-Richtung";
-"L3 native beta v1" = "Native Beta von L3, Version 1";
 "L3 played music before audio configuration" = "L3 hat Musik vor der Audiokonfiguration abgespielt";
 "L3 repeated a handover track selection" = "L3 hat bei der Zugübergabe dieselbe Musik erneut ausgewählt";
 "L3 result celebration state is wrong" = "Der L3-Ergebnisjubel hat den falschen Zustand";
@@ -1518,6 +1531,7 @@
 "Lemmings saved" = "Lemmings gerettet";
 "Lemmings saved worldwide" = "Weltweit gerettete Lemminge";
 "Less is more" = "Weniger ist mehr";
+"Lesson" = "Lektion";
 "Let Adaptive DJ Mix include music from L2, L3 and other ports, when installed." = "Der adaptive DJ-Mix kann installierte Musik aus L2, L3 und anderen Portierungen einbeziehen.";
 "Let the lemmings walk. Watch the route before using skills." = "Lass die Lemmings laufen. Beobachte den Weg, bevor du Fähigkeiten einsetzt.";
 "Level" = "Level";
@@ -1532,11 +1546,11 @@
 "Level complete" = "Level abgeschlossen";
 "Level design" = "Levelgestaltung";
 "Level error: could not create the level image" = "Level-Fehler: Levelbild konnte nicht erstellt werden";
-"Level error: missing graphics style {0}" = "Level-Fehler: Grafikstil {0} fehlt";
 "Level error: {0}" = "Level-Fehler: {0}";
 "Level goals" = "Levelziele";
 "Level goals and bests >" = "Levelziele und Bestwerte >";
 "Level goals and tiered hints" = "Levelziele und Hinweise in Stufen";
+"Level help" = "Levelhilfe";
 "Level hints" = "Levelhinweise";
 "Level hints…" = "Levelhinweise …";
 "Level leaderboard, {0}." = "Level-Rangliste, {0}.";
@@ -1547,6 +1561,7 @@
 "Level map" = "Levelkarte";
 "Level not added" = "Level nicht hinzugefügt";
 "Level not removed" = "Level nicht entfernt";
+"Level notes" = "Levelnotizen";
 "Level playfield" = "Spielfeld";
 "Level records" = "Levelrekorde";
 "Level select" = "Levelauswahl";
@@ -1693,8 +1708,6 @@
 "Missing native L2 Twister mask." = "Native L2-Twistermaske fehlt.";
 "Missing native L2 thrown-object graphics." = "Native L2-Grafik für geworfene Objekte fehlt.";
 "Missing or ambiguous Chronicles construction tile." = "Chronicles-Baukachel fehlt oder ist nicht eindeutig.";
-"Missing or invalid object files: {0}" = "Fehlende oder ungültige Objektdateien: {0}";
-"Missing style data: {0}" = "Stildaten fehlen: {0}";
 "Missing {0} dependency '{1}'." = "Abhängigkeit „{1}“ für {0} fehlt.";
 "Mobile data is unavailable. Check cellular access for this app or try Wi-Fi." = "Mobile Daten sind nicht verfügbar. Prüfe, ob diese App mobile Daten nutzen darf, oder versuche es über WLAN.";
 "Moderate" = "Maßig";
@@ -1766,9 +1779,7 @@
 "Needed {0}  ({1}%)" = "Benötigt: {0}  ({1}%)";
 "NeoLemmix" = "NeoLemmix";
 "NeoLemmix Introduction Pack: {0}" = "NeoLemmix-Einführungspaket: {0}";
-"NeoLemmix Preview" = "NeoLemmix-Vorschau";
 "NeoLemmix difficulty analysis is not yet available." = "Die NeoLemmix-Schwierigkeitsanalyse ist noch nicht verfügbar.";
-"NeoLemmix error: {0}" = "NeoLemmix-Fehler: {0}";
 "NeoLemmix level could not be decoded: {0}" = "NeoLemmix-Level konnte nicht decodiert werden: {0}";
 "NeoLemmix library contains duplicate pack ID {0}." = "Die NeoLemmix-Bibliothek enthält die doppelte Paket-ID {0}.";
 "NeoLemmix pack contains duplicate level ID {0}." = "Das NeoLemmix-Paket enthält die doppelte Level-ID {0}.";
@@ -1776,8 +1787,6 @@
 "NeoLemmix pack data contains an unsafe path: {0}" = "Die NeoLemmix-Paketdaten enthalten einen unsicheren Pfad: {0}";
 "NeoLemmix pack data could not be read: {0}" = "NeoLemmix-Paketdaten konnten nicht gelesen werden: {0}";
 "NeoLemmix progress could not be saved: {0}" = "NeoLemmix-Fortschritt konnte nicht gespeichert werden: {0}";
-"NeoLemmix styles for {0} are incomplete." = "NeoLemmix-Stile für {0} sind unvollständig.";
-"NeoLemmix styles needed" = "NeoLemmix-Stile erforderlich";
 "Neutral and zombie lemmings cannot take skills." = "Neutrale Lemminge und Zombie-Lemminge können keine Fähigkeiten erhalten.";
 "New Hot Seat" = "Neuer Hot Seat";
 "New address" = "Neue Adresse";
@@ -1860,7 +1869,6 @@
 "No shared records yet." = "Noch keine gemeinsamen Rekorde.";
 "No skill" = "Keine Fähigkeit";
 "No strong match to another play style." = "Keine deutliche Übereinstimmung mit einem anderen Spielstil.";
-"No supported levels in the {0} tribe yet." = "Im Stamm {0} gibt es noch keine unterstützten Level.";
 "No target" = "Kein Ziel";
 "No time limit" = "Keine Zeitbegrenzung";
 "No unassigned lemmings" = "Keine Lemmings ohne Fähigkeit";
@@ -1887,7 +1895,6 @@
 "Notices its absence." = "Merkt, wenn er ausbleibt.";
 "Now Choose a tribe." = "Wähle jetzt einen Stamm.";
 "Nuke" = "Alle sprengen";
-"Nuke / undo" = "Alle sprengen / rückgängig machen";
 "Nuke active." = "Sprengung läuft.";
 "Nuke; press again to undo" = "Alle sprengen; erneut drücken zum Rückgängigmachen";
 "Nukes" = "Sprengungen";
@@ -1960,6 +1967,7 @@
 "Open Starter" = "Starter-Sammlung öffnen";
 "Open in Stacked pose when idle" = "Bei Inaktivität in gestapelter Position öffnen";
 "Open link" = "Link öffnen";
+"Open the game menu and choose Restart level to retry." = "Öffne das Spielmenü und wähle „Level neu starten“, um es erneut zu versuchen.";
 "Open this address on another device:" = "Öffne diese Adresse auf einem anderen Gerät:";
 "Open this level with its original game data to watch the action replay." = "Öffne dieses Level mit seinen Originalspieldaten, um die Aktionswiedergabe anzusehen.";
 "Open when closed and charging" = "Beim Laden in geschlossenem Zustand öffnen";
@@ -2071,6 +2079,7 @@
 "Paused." = "Pausiert.";
 "Paused: {0}" = "Pausiert: {0}";
 "Perfectly adequate" = "Völlig ausreichend";
+"Period" = "Punkt";
 "Permit to Build" = "Baugenehmigung";
 "Personal best" = "Persönlicher Bestwert";
 "Peter Singer argues for reducing suffering and using evidence to find where our resources can do the most good." = "Peter Singer plädiert dafür, Leid zu verringern und anhand von Belegen herauszufinden, wo unsere Mittel am meisten bewirken.";
@@ -2091,11 +2100,13 @@
 "Play as {0}" = "Als {0} spielen";
 "Play death sound" = "Todesgeräusch abspielen";
 "Play insights" = "Spielübersicht";
+"Play lesson {0}" = "Lektion {0} spielen";
 "Play main theme" = "Titelmelodie abspielen";
 "Play or pause. Space or P." = "Spielen oder pausieren. Leertaste oder P.";
 "Play replay >" = "Wiedergabe ansehen >";
 "Play style" = "Spielstil";
-"Play {0} Beta…" = "{0}-Beta spielen …";
+"Play {0}…" = "{0} spielen…";
+"Play/Pause" = "Wiedergabe/Pause";
 "Playable" = "Spielbar";
 "Playback" = "Wiedergabe";
 "Playback behaviour" = "Wiedergabeverhalten";
@@ -2154,7 +2165,6 @@
 "Practise: {0}" = "Üben: {0}";
 "Precision" = "Präzision";
 "Precision, required techniques and human deduction are unknown." = "Präzision, notwendige Techniken und menschliche Schlussfolgerungen sind unbekannt.";
-"PrecisionZoom.v1.{0}" = "PrecisionZoom.v1.{0}";
 "Prefer eligible blockers for bomb skills. L2 Exploder supports blockers, but Bomber does not. L3 uses carried bombs." = "Blocker bevorzugen, denen Bombenfähigkeiten zugewiesen werden können. L2-Sprenger unterstützt Blocker, Bomber jedoch nicht. L3 verwendet mitgeführte Bomben.";
 "Prefer lemmings using a skill, and retain their priority until they fall." = "Bevorzugt Lemminge, die eine Fertigkeit ausführen, bis sie fallen.";
 "Preferences" = "Einstellungen";
@@ -2168,7 +2178,9 @@
 "Preservation well beyond the formal requirement." = "Bewahrung weit über die formale Anforderung hinaus.";
 "Press F to return to 1×." = "Drücke F für einfaches Tempo.";
 "Press Rewind again to go further back." = "Drücke erneut auf Zurückspulen, um weiter zurückzugehen.";
+"Press Shift+R to retry." = "Drücke Shift+R, um es erneut zu versuchen.";
 "Press again to switch off" = "Zum Ausschalten erneut drücken";
+"Press {0} + {1} to retry." = "Drücke {0} + {1}, um es erneut zu versuchen.";
 "Preview" = "Vorschau";
 "Preview only on this device" = "Auf diesem Gerät nur als Vorschau verfügbar";
 "Previous" = "Zurück";
@@ -2328,6 +2340,7 @@
 "Replay" = "Wiedergabe";
 "Replay Last Game" = "Letztes Spiel wiederholen";
 "Replay Level" = "Level wiedergeben";
+"Replay a lesson" = "Lektion wiederholen";
 "Replay audio could not be buffered." = "Das Audio der Wiederholung konnte nicht gepuffert werden.";
 "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes." = "Wiedergabesteuerung. Leertaste startet oder pausiert. Minus und Plus ändern das Tempo. S speichert einen Film. Escape schließt.";
 "Replay movie" = "Film wiedergeben";
@@ -2381,6 +2394,7 @@
 "Resume Saved Run…" = "Gespeicherten Lauf fortsetzen…";
 "Resume journey" = "Reise fortsetzen";
 "Resume journey - {0}" = "Reise fortsetzen: {0}";
+"Resume lesson" = "Lektion fortsetzen";
 "Resume level" = "Level fortsetzen";
 "Resume level - {0}" = "Level fortsetzen – {0}";
 "Resume route" = "Route fortsetzen";
@@ -2591,6 +2605,7 @@
 "Select a skill first." = "Wähle zuerst eine Fähigkeit.";
 "Select eight different skills for practice." = "Wähle acht verschiedene Fähigkeiten zum Üben aus.";
 "Select player {0}" = "Spieler {0} auswählen";
+"Select the host to export their Hot Seat progress." = "Wähle den Host aus, um seinen Hot-Seat-Fortschritt zu exportieren.";
 "Select {0}{1}" = "{0}{1} auswählen";
 "Selected" = "Ausgewählt";
 "Selected Lix artwork and music use the CC0 dedication." = "Ausgewählte Grafiken und Musikstücke aus Lix stehen unter CC0.";
@@ -2734,6 +2749,7 @@
 "Start a new Hot Seat?" = "Neues Hot Seat starten?";
 "Start a new session?" = "Neue Sitzung starten?";
 "Start fast-forward at " = "Vorspulen starten bei ";
+"Start here" = "Hier starten";
 "Start new Hot Seat" = "Neues Hot Seat starten";
 "Start new records" = "Neue Rekorde starten";
 "Start nuke" = "Atombombe starten";
@@ -2849,6 +2865,8 @@
 "Tap a lemming to assign the selected skill." = "Tippe auf einen Lemming, um ihm die gewählte Fähigkeit zuzuweisen.";
 "Tap the right trigger to toggle fast-forward. Hold it for a temporary speed boost." = "Tippe den rechten Trigger an, um Vorspulen umzuschalten. Halte ihn für eine kurze Beschleunigung.";
 "Tap to assign. Hold, then slide left or right to browse lemmings. While holding, drag a second finger to pan. Lift the first finger to assign. Drag to pan. Pinch to zoom." = "Tippe zum Zuweisen. Halte gedrückt und streiche nach links oder rechts, um Lemminge durchzugehen. Ziehe dabei mit einem zweiten Finger, um die Ansicht zu verschieben. Hebe den ersten Finger zum Zuweisen. Ziehe zum Verschieben. Ziehe zwei Finger auseinander oder zusammen zum Zoomen.";
+"Tap {0}" = "Tippe auf {0}";
+"Tap {0}. Tap a lemming to give it the skill." = "Tippe auf {0}. Tippe auf einen Lemming, um ihm die Fähigkeit zuzuweisen.";
 "Tap: toggle fast-forward; hold: fixed fast-forward" = "Antippen: Vorspulen umschalten; halten: gleichmässig vorspulen";
 "Tap: toggle fast-forward; hold: ramp up; release: previous speed" = "Antippen: Vorspulen umschalten; halten: beschleunigen; loslassen: vorheriges Tempo";
 "Tap: toggle fast-forward; hold: temporary boost" = "Antippen: Vorspulen umschalten; halten: kurzzeitig beschleunigen";
@@ -2922,12 +2940,9 @@
 "The Mysterious Ones only known as the Game Graphics Designers" = "Die geheimnisvollen, nur als Spielegrafiker bekannten Künstler";
 "The NeoLemmix lemming style '{0}' could not be loaded." = "Der NeoLemmix-Lemmingstil „{0}“ konnte nicht geladen werden.";
 "The NeoLemmix lemming style '{0}' has no scheme.nxmi." = "Dem NeoLemmix-Lemmingstil „{0}“ fehlt scheme.nxmi.";
-"The NeoLemmix lemming style has no animation metadata." = "Dem NeoLemmix-Lemmingstil fehlen Animationsmetadaten.";
 "The NeoLemmix lemming style has no {0} animation." = "Dem NeoLemmix-Lemmingstil fehlt die Animation {0}.";
-"The NeoLemmix lemming style {0} could not be loaded." = "Der NeoLemmix-Lemmingstil {0} konnte nicht geladen werden.";
 "The NeoLemmix pack changed. Open Level Select and choose the level again." = "Das NeoLemmix-Paket wurde geändert. Öffne die Levelauswahl und wähle das Level erneut.";
 "The NeoLemmix theme '{0}' could not be loaded." = "Das NeoLemmix-Design „{0}“ konnte nicht geladen werden.";
-"The NeoLemmix theme {0} could not be loaded." = "Das NeoLemmix-Design {0} konnte nicht geladen werden.";
 "The NeoLemmix {0} animation has invalid frame geometry." = "Die NeoLemmix-Animation {0} hat ungültige Frame-Geometrie.";
 "The One who does PC Intros and Frontends" = "Der Gestalter der PC-Einleitungen und Menüs";
 "The Original" = "Das Original";
@@ -2992,10 +3007,10 @@
 "The graphic is not a regular file." = "Die Grafik ist keine reguläre Datei.";
 "The iCloud account changed. Existing saves were kept." = "Der iCloud-Account wurde geändert. Vorhandene Spielstände blieben erhalten.";
 "The iCloud library keys could not be read. Existing saves were kept." = "Die iCloud-Bibliotheksschlüssel konnten nicht gelesen werden. Vorhandene Spielstände blieben erhalten.";
-"The imported NeoLemmix folder has no levels with resolved styles." = "Der importierte NeoLemmix-Ordner enthält keine Level mit aufgelösten Stilen.";
 "The imported game data changed. Open Level Select and choose the level again." = "Die importierten Spieldaten wurden geändert. Öffne die Levelauswahl und wähle das Level erneut.";
 "The learning path is missing from this build." = "Der Lernpfad fehlt in diesem Build.";
 "The legacy NeoLemmix replay format is not supported." = "Das alte NeoLemmix-Wiedergabeformat wird nicht unterstützt.";
+"The level changed. Reload the library." = "Das Level hat sich geändert. Lade die Bibliothek neu.";
 "The level description has an invalid {0} field." = "Die Levelbeschreibung enthält ein ungültiges Feld {0}.";
 "The level description has no {0} field." = "Der Levelbeschreibung fehlt das Feld {0}.";
 "The level dimensions must be from 1 through {0}." = "Die Levelabmessungen müssen zwischen 1 und {0} liegen.";
@@ -3046,7 +3061,6 @@
 "The primary cloud player is missing." = "Der primäre Cloud-Spieler fehlt.";
 "The prophecy tells" = "Die Prophezeiung berichtet";
 "The purchase could not be completed." = "Der Kauf konnte nicht abgeschlossen werden.";
-"The purchase is waiting for approval." = "Der Kauf wartet auf Genehmigung.";
 "The recovery key is empty." = "Der Wiederherstellungsschlüssel ist leer.";
 "The recovery keys conflict." = "Die Wiederherstellungsschlüssel stehen im Konflikt.";
 "The reference concerned a kettle." = "In der Empfehlung ging es um einen Wasserkocher.";
@@ -3095,7 +3109,6 @@
 "The selected level data changed. Open Level Select and choose it again." = "Die Daten des ausgewählten Levels wurden geändert. Öffne die Levelauswahl und wähle es erneut.";
 "The selected level is no longer available." = "Das ausgewählte Level ist nicht mehr verfügbar.";
 "The selected level is not available." = "Das ausgewählte Level ist nicht verfügbar.";
-"The selected level's graphics style is missing." = "Der Grafikstil des ausgewählten Levels fehlt.";
 "The selected playlist is no longer available." = "Die ausgewählte Playlist ist nicht mehr verfügbar.";
 "The selected release is not available." = "Die ausgewählte Ausgabe ist nicht verfügbar.";
 "The shared campaign players are missing." = "Die Spieler der gemeinsamen Kampagne fehlen.";
@@ -3238,7 +3251,6 @@
 "This level has an exit outside the decoded terrain. Its lower map boundary is not resolved yet." = "Dieses Level hat einen Ausgang außerhalb des decodierten Geländes. Die untere Kartengrenze ist noch nicht bestimmt.";
 "This level needs NeoLemmix features that are not yet supported: {0}." = "Dieses Level benötigt noch nicht unterstützte NeoLemmix-Funktionen: {0}.";
 "This level pack exceeds the import limit." = "Dieses Levelpaket überschreitet das Importlimit.";
-"This level uses community styles. Choose Add NeoLemmix Packs and select a NeoLemmix folder with its styles." = "Dieses Level verwendet Community-Stile. Wähle „NeoLemmix-Pakete hinzufügen“ und dann einen NeoLemmix-Ordner mit den zugehörigen Stilen.";
 "This library needs a newer app or exceeds its limits." = "Diese Bibliothek benötigt eine neuere App oder überschreitet ihre Grenzwerte.";
 "This pack has no playable levels." = "Dieses Paket enthält keine spielbaren Level.";
 "This player's progress is linked to another Game Center account." = "Der Fortschritt dieses Spielers ist mit einem anderen Game-Center-Account verknüpft.";
@@ -3403,6 +3415,7 @@
 "Unused" = "Unbenutzt";
 "Unverified" = "Nicht geprüft";
 "Up" = "Oben";
+"Up and down arrows scroll the text." = "Mit den Pfeiltasten nach oben und unten scrollst du durch den Text.";
 "Up-left" = "Oben links";
 "Up-right" = "Oben rechts";
 "Update" = "Aktualisieren";
@@ -3414,6 +3427,9 @@
 "Use recreated Macintosh-style artwork in Lemmings 2 and Lemmings 3." = "Neu erstellte Grafik im Macintosh-Stil für Lemmings 2 und Lemmings 3 verwenden.";
 "Use the right stick to aim and the left stick to move the camera." = "Mit dem rechten Stick zielen und mit dem linken Stick die Kamera bewegen.";
 "Use tool" = "Werkzeug benutzen";
+"Use {0} to choose {1}. Aim at a lemming and press {2}." = "Wähle mit {0} {1} aus. Ziele auf einen Lemming und drücke {2}.";
+"Use {0} to pause. Use {1} to fast-forward." = "Mit {0} pausierst du das Spiel. Mit {1} spulst du vor.";
+"Use {0} to step back one frame. Use {1} to step forward." = "Mit {0} gehst du ein Bild zurück. Mit {1} gehst du ein Bild vor.";
 "Used" = "Verwendet";
 "Used a tool" = "Hat ein Werkzeug eingesetzt";
 "Used {0} skills instead of {1}, with at least as many rescued." = "Mit {0} statt {1} Fähigkeiten mindestens ebenso viele gerettet.";
@@ -3558,6 +3574,7 @@
 "[MobileHUD] mode={0} bounds={1} safeInsets={2} controls={3} reserved={4}" = "[MobileHUD] Modus={0} Grenzen={1} Sicherheitsabstände={2} Steuerung={3} reserviert={4}";
 "a DOS data directory" = "ein DOS-Datenordner";
 "a Macintosh disk image" = "ein Macintosh-Diskettenabbild";
+"a skill" = "eine Fähigkeit";
 "already underway" = "bereits begonnen";
 "and" = "und";
 "archived level slot mapping" = "Zuordnung archivierter Levelplätze";
@@ -3595,7 +3612,6 @@
 "literal PackBits run exceeds the section" = "Ein wörtlicher PackBits-Lauf überschreitet den Abschnitt.";
 "little one" = "Kleiner";
 "local header of {0}" = "lokaler Header von {0}";
-"macOS 12.3 or later on Apple silicon and Intel." = "macOS 12.3 oder neuer auf Apple-Chips und Intel.";
 "missing completion frame" = "Abschlussframe fehlt";
 "missing level ID or version" = "Level-ID oder Version fehlt";
 "missing strip end marker" = "Streifen-Endmarkierung fehlt";
@@ -3716,13 +3732,12 @@
 "{0} stars   {1} cleared   {2} three-star levels" = "{0} Sterne   {1} geschafft   {2} Level mit drei Sternen";
 "{0} starts   {1} wins   {2} fails" = "{0} Starts   {1} Siege   {2} Fehlschläge";
 "{0} used skill types; {1} assigned workers; {2} same-worker skill changes." = "{0} verwendete Fähigkeitstypen; {1} Lemminge mit Zuweisung; {2} Fähigkeitswechsel beim selben Lemming.";
-"{0} uses a feature that is not supported in this NeoLemmix build." = "{0} verwendet eine Funktion, die in diesem NeoLemmix-Build nicht unterstützt wird.";
 "{0} were never released. Lost counts only those released." = "{0} wurden nie freigelassen. Als verloren zählen nur freigelassene Lemminge.";
 "{0} {1}   •   Click or space to begin   •   i: goals and hints" = "{0} {1}   •   Klicken oder Leertaste zum Starten   •   i: Ziele und Hinweise";
 "{0} {1} unavoidable. None were avoidable." = "{0} {1} unvermeidbar. Keine waren vermeidbar.";
 "{0} {1}. No replacement was chosen." = "{0} {1}. Es wurde kein Ersatz ausgewählt.";
 "{0} {1}s" = "{0} {1}s";
-"{0} — {1} {2} — Beta" = "{0} — {1} {2} — Beta";
+"{0} — {1} {2}" = "{0} — {1} {2}";
 "{0}'s attempt" = "Versuch von {0}";
 "{0}'s attempt. {1}. {2}. {3} {4}{5} of 3 stars this run. {6}" = "Versuch von {0}. {1}. {2}. {3} {4}{5} von 3 Sternen in diesem Versuch. {6}";
 "{0}'s turn" = "Zug von {0}";

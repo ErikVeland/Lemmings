@@ -5,6 +5,79 @@ func require(_ value: Bool, _ message: String) throws {
     if !value { throw SequelDataError.invalid(message) }
 }
 
+// Advance an independent copy. The caller can still interrupt the action on the same tick.
+func checkPose(_ start: Lemmings3Runtime, _ strip: Int, _ frame: Int? = nil,
+               after ticks: Int = 0, offsetY: Int = 0) throws {
+    var game = start
+    for _ in 0..<ticks { game.step() }
+    guard let actor = game.lemmings.first else {
+        throw SequelDataError.invalid("Missing L3 actor at tick \(game.tick).")
+    }
+    let pose = Lemmings3ActorPose.select(actor, in: game) { _ in 64 }
+    let sample = frame.map { " frame \($0)" } ?? ""
+    try require(pose?.animation == strip && (frame == nil || pose?.frame == frame) && pose?.offsetY == offsetY,
+        "Expected L3 strip \(strip)\(sample) at y offset \(offsetY) on tick \(game.tick). Got \(String(describing: pose)).")
+}
+
+func checkVictim(_ start: Lemmings3Runtime, trap: Lemmings3Runtime.Trap, bank: Lemmings3Sprites) throws {
+    let left = start.lemmings[0].direction < 0
+    let side = left ? 1 : 0
+    // Check the first and last visible samples separately from the object's rearm tick.
+    let expected: (ticks: Int, first: Int, startFrame: Int, last: Int, endFrame: Int)
+    switch trap.subtype {
+    case 2, 4: expected = (3, 11, side * 6, 11, side * 6 + 2)
+    case 3: expected = (11, 84 + side, 0, 84 + side, 10)
+    case 5: expected = (27, 86 + side * 2, 1, 87 + side * 2, 11)
+    case 6: expected = (11, 84 + side, 0, 84 + side, 11)
+    case 7: expected = (24, 80 + side * 2, 0, 81 + side * 2, 5)
+    case 8: expected = left ? (8, 85, 0, 85, 7) : (12, 0, 0, 84, 10)
+    case 9: expected = (28, 80 + side * 2, 0, 83, 4)
+    case 10: expected = (20, 86 + side * 2, 0, 87 + side * 2, 3)
+    default: throw SequelDataError.invalid("Missing L3 victim fixture for trap \(trap.id).")
+    }
+    try require(expected.ticks <= trap.cycleTicks, "L3 trap \(trap.id) cut short its victim sequence.")
+    let row = trap.cells.filter { $0.y == 46 }.map(\.x)
+    guard let farX = left ? row.min() : row.max() else {
+        throw SequelDataError.invalid("Missing L3 trap row for \(trap.id).")
+    }
+    var game = start
+    for tick in 0..<trap.cycleTicks {
+        let actor = game.lemmings[0]
+        try require(actor.state == .trapped, "L3 trap \(trap.id) released its victim early.")
+        let pose = Lemmings3ActorPose.select(actor, in: game) { strip in
+            bank.animations.indices.contains(strip) ? bank.animations[strip].frames.count : 0
+        }
+        if tick < expected.ticks {
+            guard let pose, bank.animations.indices.contains(pose.animation),
+                  bank.animations[pose.animation].frames.indices.contains(pose.frame) else {
+                throw SequelDataError.invalid("Missing L3 victim pose in trap \(trap.id) at tick \(tick).")
+            }
+            if tick == 0 {
+                try require(pose.animation == expected.first && pose.frame == expected.startFrame,
+                            "Wrong L3 capture pose for trap \(trap.id).")
+                let firstX: Int
+                switch trap.subtype {
+                case 8: firstX = left ? 6 : 1
+                case 9: firstX = left ? 2 : 6
+                default: firstX = left ? 8 : 0
+                }
+                try require(actor.x + pose.offsetX == farX + firstX && actor.y + pose.offsetY == 48,
+                            "Wrong L3 capture position for trap \(trap.id).")
+            }
+            if tick == expected.ticks - 1 {
+                try require(pose.animation == expected.last && pose.frame == expected.endFrame,
+                            "Wrong final L3 victim pose for trap \(trap.id).")
+            }
+        } else {
+            try require(pose == nil, "The L3 victim reappeared before trap \(trap.id) rearmed.")
+        }
+        game.step()
+    }
+    try require(game.lemmings[0].state == .dead &&
+                Lemmings3ActorPose.select(game.lemmings[0], in: game) { _ in 64 } == nil,
+                "The L3 victim remained visible after trap \(trap.id) rearmed.")
+}
+
 do {
     try require(Lemmings3Runtime.Tool(sourceIdentifier: 5003) == .hadoken &&
                 Lemmings3Runtime.Tool.hadoken.sourceIdentifier == 5003 &&
@@ -54,9 +127,18 @@ do {
     try require(game.lemmings[0].x == blockedX, "L3 blocker holds position")
     try require(!game.assign(.blocker, to: 0), "L3 duplicate blocker rejected")
     try require(game.assign(.walker, to: 0) && game.lemmings[0].direction == 1, "L3 unblock")
+    try checkPose(game, 14, 0)
+    try checkPose(game, 14, 5, after: 5)
+    try checkPose(game, 0, after: 6)
     try require(game.assign(.walker, to: 0) && game.lemmings[0].direction == -1, "L3 turn")
+    try checkPose(game, 2, 0)
+    try checkPose(game, 2, 6, after: 6)
+    try checkPose(game, 1, 0, after: 7)
+    try checkPose(game, 1, 8, after: 8)
     try require(game.assign(.walker, to: 0), "L3 turn back")
+    try checkPose(game, 2, 7)
     try require(game.assign(.jumper, to: 0), "L3 jump")
+    try checkPose(game, 16, 0)
     game.step()
     try require(game.lemmings[0].y < 48, "L3 jump rises")
     for _ in 0..<150 { game.step() }
@@ -84,6 +166,15 @@ do {
     try require(ledgePickup.lemmings[0].tool == .shimmy && ledgePickup.lemmings[0].quantity == 8 &&
                 ledgePickup.pickups[0].quantity == 0,
         "L3 collects the full tool stock at an exact ledge contact")
+    try checkPose(ledgePickup, 18, 0)
+    try checkPose(ledgePickup, 18, 14, after: 14)
+    try checkPose(ledgePickup, 0, 4, after: 15)
+    try require(ledgePickup.assign(.drop, to: 0), "L3 pickup did not allow an immediate drop.")
+    try checkPose(ledgePickup, 18, 14)
+    try require(!ledgePickup.assign(.drop, to: 0), "L3 accepted a drop with empty hands.")
+    try checkPose(ledgePickup, 18, 0, after: 14)
+    try checkPose(ledgePickup, 18, 16, after: 15)
+    try checkPose(ledgePickup, 0, after: 16)
     print("PASS L3 landing on the top pickup cell")
 
     var softTags = tags
@@ -251,7 +342,15 @@ do {
         pickups: [.init(id: 0, tool: .sucker, x: 20, y: 88)]))
     for _ in 0..<12 { ledge.step() }
     try require(ledge.useTool(to: 0, direction: .right), "L3 activates Sucker before the 40-pixel wall")
-    for _ in 0..<250 { ledge.step() }
+    for _ in 0..<250 {
+        let previous = ledge.lemmings[0]
+        ledge.step()
+        if previous.state == .climbing && ledge.lemmings[0].state == .walking {
+            try checkPose(ledge, 36, 0, offsetY: previous.y - ledge.lemmings[0].y)
+            try checkPose(ledge, 37, 14, after: 15)
+            try checkPose(ledge, 0, after: 16)
+        }
+    }
     try require(ledge.saved == 1 && ledge.lemmings[0].quantity == 1, "L3 Sucker steps onto a 40-pixel ledge with one pickup")
     var shimmyTags = [UInt16](repeating: 0x1000, count: 128 * 128)
     for y in 96..<128 { for x in 0..<128 where x < 36 || x >= 92 { shimmyTags[y * 128 + x] = 0x20 } }
@@ -362,7 +461,10 @@ do {
     var bomber = try explosiveGame(.bomb)
     try require(bomber.useTool(to: 0, direction: .up), "L3 drops bomb at feet")
     try require(bomber.explosives.count == 1 && bomber.lemmings[0].tool == nil, "L3 bomb consumption")
+    try checkPose(bomber, 0, 5)
+    try checkPose(bomber, 20, 12, after: 1)
     try require(bomber.assign(.blocker, to: 0), "L3 bomber remains controllable after placement")
+    try checkPose(bomber, 11, 0)
     for _ in 0..<114 { bomber.step() }
     try require(bomber.lost == 0 && bomber.terrainEdits.isEmpty, "L3 bomb waits five seconds")
     bomber.step()
@@ -375,6 +477,9 @@ do {
     var grenadier = try explosiveGame(.grenade)
     let launchX = grenadier.lemmings[0].x
     try require(grenadier.useTool(to: 0, direction: .down), "L3 throws grenade in facing direction")
+    try checkPose(grenadier, 45, 0)
+    try checkPose(grenadier, 45, 12, after: 12)
+    try checkPose(grenadier, 0, after: 13)
     try require(grenadier.lemmings[0].quantity == 3 && grenadier.explosives[0].velocityX == 4 && grenadier.explosives[0].velocityY == -4, "L3 four-grenade box and 45-degree launch")
     _ = grenadier.assign(.blocker, to: 0)
     for _ in 0..<183 { grenadier.step() }
@@ -386,6 +491,9 @@ do {
     try require(fighter.lemmings[0].tool == .hadoken && fighter.lemmings[0].quantity == 1, "L3 Hadoken box has one charge")
     let fireballX = fighter.lemmings[0].x
     try require(fighter.useTool(to: 0, direction: .left), "L3 Hadoken activation")
+    try checkPose(fighter, 34, 0)
+    try require(Lemmings3Runtime.Fireball.animation == 90 && fighter.fireballs.first?.animationFrame == 0,
+                "L3 right-facing fireball must start at TRIBE strip 90, frame 0.")
     try require(fighter.lemmings[0].tool == nil && fighter.lemmings[0].quantity == 0 && fighter.fireballs.count == 1, "L3 Hadoken consumes one charge")
     fighter.step()
     try require(fighter.fireballs[0].x == fireballX + 4, "L3 Hadoken follows facing, not work direction")
@@ -547,6 +655,13 @@ do {
         for _ in 0..<12 { run.step() }
         return run
     }
+    var leftStrike = try toolGame(.hadoken)
+    try require(leftStrike.assign(.walker, to: 0) && leftStrike.useTool(to: 0, direction: .right),
+                "L3 did not accept the palm strike after a turn.")
+    try checkPose(leftStrike, 34, 4)
+    try checkPose(leftStrike, 34, 7, after: 10)
+    try checkPose(leftStrike, 1, after: 11)
+    try require(leftStrike.fireballs.first?.animationFrame == 3, "L3 left-facing fireball must start at frame 3.")
     var builder = try toolGame(.bricks)
     try require(builder.lemmings[0].tool == .bricks && builder.lemmings[0].quantity == 8 && builder.pickups[0].quantity == 0, "L3 automatic pickup")
     try require(!builder.useTool(to: 0, direction: .down), "L3 rejects straight-down building")
@@ -567,6 +682,7 @@ do {
         pickups: [.init(id: 0, tool: .bricks, x: 32, y: 40)],
         extras: [.init(x: 39, y: 48, direction: 1)]))
     verticalBuilder.step()
+    try checkPose(verticalBuilder, 20, 0)
     try require(verticalBuilder.lemmings[0].tool == .bricks &&
                 verticalBuilder.useTool(to: 0, direction: .up),
                 "L3 starts vertical Bricks beside an intact rock wall")
@@ -621,6 +737,11 @@ do {
         "L3 walking preserves a departed constructed brick")
     var digger = try toolGame(.spade)
     try require(digger.useTool(to: 0, direction: .down), "L3 spade direction")
+    try checkPose(digger, 24, 0)
+    try checkPose(digger, 24, 6, after: 2)
+    try checkPose(digger, 26, 1, after: 3)
+    try checkPose(digger, 28, 12, after: 7)
+    try checkPose(digger, 24, 4, after: 8)
     digger.step()
     try require(digger.lemmings[0].y == 56 && digger.lemmings[0].quantity == 7 && digger.terrainEdits.values.contains(false), "L3 spade cuts eight-pixel work step")
     var protected = try toolGame(.spade, permanent: true)
@@ -659,8 +780,15 @@ do {
     var unprotected = try tallRun(umbrella: false)
     var sawFloating = false
     for _ in 0..<600 {
+        let wasFloating = umbrella.lemmings.first?.state == .floating
         umbrella.step(); unprotected.step()
         sawFloating = sawFloating || umbrella.lemmings.first?.state == .floating
+        if wasFloating && umbrella.lemmings.first?.state == .walking {
+            try checkPose(umbrella, 41, 10)
+            try checkPose(umbrella, 41, 12, after: 2)
+            try checkPose(umbrella, 4, 2, after: 3)
+            try checkPose(umbrella, 0, 4, after: 6)
+        }
     }
     try require(sawFloating && umbrella.saved == 1 && umbrella.lemmings[0].tool == nil && unprotected.lost == 1,
                 "L3 umbrella prevents a fatal fall and is consumed on landing")
@@ -689,6 +817,19 @@ do {
     for _ in 0..<40 { turningSwimmer.step() }
     try require(turningSwimmer.assign(.walker, to: 0) && turningSwimmer.lemmings[0].direction == -1
         && turningSwimmer.lemmings[0].quantity == 1, "L3 second swimming aid permits a turn")
+    try checkPose(turningSwimmer, 53, 0, offsetY: 4)
+    try checkPose(turningSwimmer, 53, 7, after: 7, offsetY: 4)
+    var diver = try swimmerRun(quantity: 1)
+    for _ in 0..<60 where diver.lemmings.first?.state != .swimming { diver.step() }
+    try checkPose(diver, 56, 0, offsetY: 3)
+    try checkPose(diver, 56, 10, after: 10, offsetY: 6)
+    try checkPose(diver, 47, 11, after: 11, offsetY: 9)
+    for _ in 0..<60 where diver.lemmings[0].state == .swimming { diver.step() }
+    try checkPose(diver, 49, 0, offsetY: 11)
+    try checkPose(diver, 49, 15, after: 15)
+    try checkPose(diver, 50, 4, after: 20)
+    try checkPose(diver, 0, after: 21)
+    print("PASS L3 action poses, interruptions, water transitions and return to walking")
     print("PASS L3 umbrella, automatic clock, swimming and swimming turns")
 
     if CommandLine.arguments.count > 1 {
@@ -907,6 +1048,9 @@ do {
         var checkedTraps: Set<Int> = []
         for tribe in Lemmings3ClassicCampaign.Tribe.allCases {
             let bank = try Lemmings3Style(directory: root.appendingPathComponent("STYLES"), number: tribe.rawValue).permanent
+            let prefix = String(format: "GRAPHICS/TRIBE%03d", tribe.spriteStyle)
+            let actors = try Lemmings3Sprites(index: Data(contentsOf: root.appendingPathComponent(prefix + ".IND")),
+                                              commands: Data(contentsOf: root.appendingPathComponent(prefix + ".CMP")))
             for object in bank.objects.values where expectedCycles[object.identifier] != nil {
                 let nativeTags = try bank.attributes(object: object.identifier)
                 let nativeCells = nativeTags.indices.filter { nativeTags[$0] & 0x4000 != 0 }
@@ -915,7 +1059,8 @@ do {
                 let minY = nativeCells.map { $0 / object.columns * 2 }.min()!
                 let cells = nativeCells.map { Lemmings3Runtime.Point(x: 40 + $0 % object.columns * 8 - minX, y: 46 + $0 / object.columns * 2 - minY) }
                 let nativeTrap = Lemmings3Runtime.Trap(id: object.identifier, cells: cells, frameCount: object.frameCount,
-                    startFrame: object.animationStartFrame, frameDelay: object.animationFrameDelay, cyclePause: object.animationCyclePause)
+                    startFrame: object.animationStartFrame, frameDelay: object.animationFrameDelay,
+                    cyclePause: object.animationCyclePause, subtype: object.flags & 0xff)
                 try require(nativeTrap.cycleTicks == expectedCycles[object.identifier], "L3 native trap cycle \(object.identifier)")
                 var fixtureTags = tags
                 for cell in cells { for y in cell.y..<(cell.y + 2) { for x in cell.x..<(cell.x + 8) { fixtureTags[y * 128 + x] = 0x4000 } } }
@@ -926,6 +1071,14 @@ do {
                 try require(run.trapFrame(id: nativeTrap.id) == 1, "L3 native trap idle frame")
                 for _ in 0..<80 where run.lemmings.first?.state != .trapped { run.step() }
                 try require(run.lemmings.first?.state == .trapped, "L3 native trigger captures \(nativeTrap.id)")
+                try checkVictim(run, trap: nativeTrap, bank: actors)
+                var left = try Lemmings3Runtime(configuration: .init(width: 128, height: 64, attributes: fixtureTags,
+                    entrance: fixture.entrance, exits: fixture.exits, total: 1, releaseDelay: 1000,
+                    extras: [.init(x: cells[0].x, y: cells[0].y + 1, direction: -1)], traps: [nativeTrap]))
+                left.step()
+                try require(run.lemmings[0].direction == 1 && left.lemmings.first?.direction == -1,
+                            "L3 trap \(nativeTrap.id) must capture from both directions.")
+                try checkVictim(left, trap: nativeTrap, bank: actors)
                 for elapsed in 0..<nativeTrap.cycleTicks {
                     let expectedFrame = 1 + max(0, elapsed - nativeTrap.cyclePause) / (nativeTrap.frameDelay + 1)
                     try require(run.trapFrame(id: nativeTrap.id) == expectedFrame, "L3 trap frame timing \(nativeTrap.id) at \(elapsed)")
@@ -948,7 +1101,7 @@ do {
             }
         }
         try require(checkedTraps == Set(expectedCycles.keys), "L3 all nine native trap definitions tested")
-        print("PASS L3 nine native trap types: trigger cells, idle frames, frame delays, cycle pauses, capture and cooldown")
+        print("PASS L3 nine native traps, both victim directions, sprite bounds, capture timing and cooldown")
         for tribe in [Lemmings3ClassicCampaign.Tribe.shadow, .egyptian] {
             var tribeCampaign = try Lemmings3ClassicCampaign(root: root, tribe: tribe)
             let tribeStyle = try Lemmings3Style(directory: root.appendingPathComponent("STYLES"), number: tribe.rawValue)

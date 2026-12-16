@@ -123,12 +123,21 @@ public enum NeoLemmixSceneFrame {
         if useMacArtwork {
             var high = rendered.macTerrainRGBA.count == byteCount * 4
                 ? rendered.macTerrainRGBA : displayPixels(rendered.terrainRGBA)
+            let statue = stonerRGBA.isEmpty && current.stonerSourceMask != nil ? NeoLemmixMacPose.statueRGBA : nil
             for index in 0..<pixelCount {
                 let x = index % rendered.width, y = index / rendered.width
                 guard current.solidMask[index] == 0 || rendered.solidMask[index] == 0
                     || current.constructionShade(x: x, y: y) != nil || current.stonerSourceIndex(x: x, y: y) != nil else { continue }
+                let cell = statue == nil ? nil : current.stonerSourceIndex(x: x, y: y)
                 for dy in 0..<2 { for dx in 0..<2 {
                     let d = ((y * 2 + dy) * rendered.width * 2 + x * 2 + dx) * 4
+                    if let statue, let cell, cell < 16 * 11 {
+                        let source = ((cell / 16 * 2 + dy) * 32 + cell % 16 * 2 + dx) * 4
+                        if statue[source + 3] != 0 {
+                            high[d..<d + 4] = statue[source..<source + 4]
+                            continue
+                        }
+                    }
                     high[d..<d + 4] = terrain[index * 4..<index * 4 + 4]
                 } }
             }

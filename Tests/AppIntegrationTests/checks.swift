@@ -5075,9 +5075,9 @@ extension AppDelegate {
         && packs.allSatisfy { $0.status == status && $0.levels.allSatisfy { $0.status == status } },
         "The bundled \(engine.displayName) catalogue has the wrong release status")
     }
-    try check(library.entries.first(where: { $0.title == .lemmings2TheTribes })?.detail == "COMPLETE"
-      && library.entries.first(where: { $0.title == .lemmings3TheChronicles })?.detail == "BETA",
-      "The library has the wrong sequel release status")
+    try check(library.entries.first(where: { $0.title == .lemmings2TheTribes })?.detail == ""
+      && library.entries.first(where: { $0.title == .lemmings3TheChronicles })?.detail == "",
+      "The library shows internal verification ratings for the sequels")
     let actions = playMenuItems().map(\.action)
     try check(actions.contains(.browse(.lemmings2)) && actions.contains(.browse(.lemmings3)),
       "The Play menu lost a sequel destination")
@@ -5092,11 +5092,11 @@ extension AppDelegate {
       to: URL(fileURLWithPath: ".build/release-1.9/home-status.png"))
     let sequel = try Lemmings3PlayWindow(root: BundledGameResources.lemmings3(),
       selection: .init(tribe: .classic, level: 0), recordsCampaignProgress: false)
-    try check(sequel.window?.title.contains("Beta") == true
+    try check(sequel.window?.title.contains("Beta") == false
       && sequel.window?.title.contains("Preview") == false,
-      "The Chronicles window has the wrong release status")
+      "The Chronicles window shows a verification rating")
     sequel.stop(); sequel.close()
-    print("PASS Tribes Complete and Chronicles Beta in the bundled catalogue, library, home and window")
+    print("PASS Sequel verification stays in the catalogue and out of the menus and window")
   }
 
   fileprivate func testHomeContentFamilyFiltering() throws {
@@ -5156,7 +5156,8 @@ extension AppDelegate {
     FanLevelLibrary.Progress.setCount(1, for: installedFanPack)
     fanPacks = [installedFanPack]
     dataSets = []
-    try check(fanHomeStatus() == "1/1",
+    let sequelTotal = SequelFanPackStore.standard().listings().reduce(0) { $0 + $1.levelCount }
+    try check(fanHomeStatus() == "1/\(1 + sequelTotal)",
       "The Fan Lemmings home row included progress from a removed pack")
     library = UnifiedGameLibrary(entries: [
       .init(title: .lemmings, total: 1),

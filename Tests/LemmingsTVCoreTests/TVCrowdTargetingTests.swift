@@ -136,6 +136,36 @@ struct TVCrowdTargetingTests {
         }
     }
 
+    @Test @MainActor func cycledActorGetsExactlyOneAssignmentAcrossMobileEngines() throws {
+        var terrain = try NeoLemmixTerrain(width: 128, height: 80)
+        for x in 0..<128 { terrain.setSolid(true, x: x, y: 60) }
+        let neo = try NeoLemmixSimulation(terrain: terrain, configuration: .init(
+            totalLemmings: 2, requiredToSave: 1, spawnInterval: 30, entrances: [],
+            preplacedLemmings: Array(repeating: .init(position: .init(x: 40, y: 60)), count: 2),
+            skills: [.climber: .finite(3)]))
+        let fanLevel = NeoLemmixMobileSession(simulation: neo, controls: [.climber], engineFingerprint: "neo",
+            levelIdentifier: "crowd", levelIndex: 0, levelFingerprint: "neo")
+        for session in try sessions() + [fanLevel] {
+            for _ in 0..<400 where session.targetCandidates(for: 0).filter({ $0.assignment == .eligible }).count < 2
+                && !session.snapshot.isComplete { session.tick() }
+            let crowd = session.targetCandidates(for: 0)
+            let eligible = crowd.filter { $0.assignment == .eligible }.sorted { $0.id < $1.id }
+            let second = try #require(eligible.dropFirst().first)
+            var camera = viewport
+            let pick = try #require(MobileTargetSelector.nextEligible(crowd, after: eligible.first?.id,
+                direction: 1, viewport: &camera))
+            #expect(pick.id == second.id)
+            session.tick()
+            let live = try #require(MobileTargetSelector.focused(id: pick.id, candidates: session.targetCandidates(for: 0),
+                viewport: camera))
+            let skill = session.snapshot.skills[0]
+            #expect(session.assign(control: 0, to: live.id))
+            #expect(session.assignedSkillCount == 1)
+            if !skill.isUnlimited { #expect(session.snapshot.skills[0].count == skill.count - 1) }
+            #expect(try session.actionCapture()?.commands.map(\.lemming) == [second.id])
+        }
+    }
+
     @MainActor private func sessions() throws -> [any MobileGameSession] {
         let width = 128, height = 80
         var solid = Data(repeating: 0, count: width * height)

@@ -121,6 +121,78 @@ private final class LibraryCredentials: @unchecked Sendable {
         let archive = try CloudLibraryArchive.decode(uploaded)
         #expect(archive.seats[session]?.first?.progress.values["LearningJourneySession"] == .journeySession(snapshot))
     }
+    @Test func archivedJourneyWithDeletedGuestStaysPending() async throws {
+        let storage = try AppStorage.temporary(named: "archived-guest")
+        defer { storage.removeTemporaryFiles() }
+        let store = ArcadeStore(storage: storage, bundledProofs: nil)
+        let guest = try #require(store.addProfile(initials: "PAL", portrait: 7, select: false))
+        let owner = store.records.mainProfileID, id = UUID().uuidString
+        try store.importLibraryHotSeats([.init(id: id, host: owner, players: [owner, guest.id],
+            turn: guest.id, active: false)])
+        let snapshot = try journey(at: 1, time: 1100)
+        try GameProgressPreferences.saveJourneySession(snapshot, profileID: owner, sessionID: id, defaults: storage.defaults)
+        let identity = CloudLibraryIdentity(), server = LibraryServer()
+        let sync = CloudLibrarySync(store: store, storage: storage, transport: LibraryTransport(server), identities: [identity])
+        await sync.syncNow()
+        try #require(sync.state == .synced)
+        try #require(store.deleteProfile(guest.id))
+        await sync.syncNow()
+        #expect(sync.state == .pending)
+        #expect(GameProgressPreferences.journeySession(profileID: owner, sessionID: id, defaults: storage.defaults) == snapshot)
+        let reopened = ArcadeStore(storage: storage, bundledProofs: nil)
+        let second = CloudLibrarySync(store: reopened, storage: storage, transport: LibraryTransport(server), identities: [identity])
+        await second.syncNow()
+        #expect(second.state == .pending)
+        #expect(second.lastSynced == nil)
+    }
+
+    private func journey(at position: Int, time: TimeInterval) throws -> JourneySessionSnapshot {
+        let entries = try (0..<3).map { index in
+            try LevelPlaylistEntry(identity: .init(engine: .classic, packID: "fixture", levelID: "\(index)"),
+                catalogueRevision: "v1", sourceRevision: "v1", packNameSnapshot: "Test",
+                levelNameSnapshot: "Lesson", levelNumberSnapshot: index + 1)
+        }
+        let run = try LevelSequenceRun(source: .playlist(LearningJourney.playlistID),
+            pool: .init(id: LearningJourney.version, summary: LearningJourney.title), entries: entries, currentIndex: position)
+        return JourneySessionSnapshot(run: run, updatedAt: Date(timeIntervalSince1970: time))
+    }
+
+    @Test func offlineMergeKeepsTurnAndJourneyFromOneRevision() throws {
+        let id = UUID().uuidString, a = UUID().uuidString, b = UUID().uuidString
+        func branch(_ turn: String, counter: UInt64, snapshot: JourneySessionSnapshot, win: Int) -> CloudLibraryArchive.Seat {
+            var progress = GameProgressPreferences(values: ["LearningJourneySession": .journeySession(snapshot)])
+            progress.addCompleted([win], pack: "release/lemmings")
+            return .init(id: id, host: a, players: [a, b], turn: turn, everyLevel: turn == a,
+                progress: progress, stamp: .init(counter: counter, device: turn))
+        }
+        let first = try journey(at: 0, time: 1000), second = try journey(at: 1, time: 1100)
+        let left = branch(a, counter: 10, snapshot: first, win: 2)
+        let right = branch(b, counter: 9, snapshot: second, win: 3)
+        let combined = try CloudLibraryArchive.Seat.merging([left, right])
+        #expect(try CloudLibraryArchive.Seat.merging([right, left]) == combined)
+        #expect(combined.progress.values["cleared/release/lemmings"] == .completed([2, 3]))
+        #expect(combined.progress.values["LearningJourneySession"] == .journeySession(combined.turn == a ? first : second))
+        #expect(combined.everyLevel == (combined.turn == a))
+    }
+
+    @Test func replaceAtCapacityValidatesTheFinalRoster() throws {
+        let storage = try AppStorage.temporary(named: "replace-at-capacity")
+        defer { storage.removeTemporaryFiles() }
+        let store = ArcadeStore(storage: storage, bundledProofs: nil)
+        for index in 1...7 { _ = try #require(store.addProfile(initials: "P\(index)", portrait: index, select: false)) }
+        let original = store.records
+        let removed = try #require(original.profiles.last)
+        let replacement = ArcadeProfile(initials: "NEW")
+        let empty = ArcadeRecords()
+        let incoming = [(replacement, try empty.cloudRecords(profileID: empty.mainProfileID))]
+        #expect(throws: SequelDataError.self) { try store.mergeLibraryPlayers(incoming, deleted: []) }
+        #expect(store.records == original)
+        try store.mergeLibraryPlayers(incoming, deleted: [removed.id])
+        let reopened = ArcadeStore(storage: storage, bundledProofs: nil)
+        #expect(reopened.records.profiles == Array(original.profiles.dropLast()) + [replacement])
+        #expect(reopened.records.activeProfileID == original.activeProfileID)
+    }
+
     @Test func lifecycleSyncUploadsAgainAndIncludesChangesDuringUpload() async throws {
         let storage = try AppStorage.temporary(named: "lifecycle-library")
         defer { storage.removeTemporaryFiles() }
@@ -664,6 +736,58 @@ private final class LibraryCredentials: @unchecked Sendable {
         #expect(sb.state == .pending && tb.writes == writes)
         sb.stop()
     }
+    @Test(arguments: [true, false])
+    func olderRecordsCannotDeleteAMappedPlayer(damagedPrimary: Bool) async throws {
+        let first = try AppStorage.temporary(named: "recovered-owner")
+        let second = try AppStorage.temporary(named: "recovered-peer")
+        defer { first.removeTemporaryFiles(); second.removeTemporaryFiles() }
+        let server = LibraryServer(), identity = CloudLibraryIdentity()
+        let transport = LibraryTransport(server)
+        let file = ArcadeStore.recordsFile(storage: first)
+        let owner = ArcadeStore(storage: first, bundledProofs: nil)
+        _ = try #require(owner.updateProfile(owner.records.mainProfileID, initials: "ACE", portrait: 1))
+        let older = try Data(contentsOf: file)
+        let guest = try #require(owner.addProfile(initials: "PAL", portrait: 7, select: false))
+        let result = run(guest.id, index: 1)
+        try #require(owner.record(result) != nil)
+        let seat = UUID().uuidString
+        try owner.importLibraryHotSeats([.init(id: seat, host: owner.records.mainProfileID,
+            players: [owner.records.mainProfileID, guest.id], turn: guest.id, active: false)])
+        let peer = ArcadeStore(storage: second, bundledProofs: nil)
+        let remote = CloudLibrarySync(store: peer, storage: second, transport: LibraryTransport(server), identities: [identity])
+        await CloudLibrarySync(store: owner, storage: first, transport: transport, identities: [identity]).syncNow()
+        await remote.syncNow()
+        try #require(peer.records.runs.contains { $0.id == result.id })
+
+        try older.write(to: file.appendingPathExtension("backup"), options: .atomic)
+        try (damagedPrimary ? Data("damaged".utf8) : older).write(to: file, options: .atomic)
+        let recovered = ArcadeStore(storage: first, bundledProofs: nil)
+        try #require(recovered.records.profiles.count == 1)
+        let sync = CloudLibrarySync(store: recovered, storage: first, transport: transport, identities: [identity])
+        transport.offline = true
+        await sync.syncNow()
+        #expect(sync.state == .offline)
+        transport.offline = false
+        await sync.syncNow()
+        await remote.syncNow()
+        for payload in try await transport.load(identity) {
+            let archive = try CloudLibraryArchive.decode(payload)
+            #expect(!archive.deleted.contains(guest.id.lowercased()))
+        }
+        for storage in [first, second] {
+            for _ in 0..<2 {
+                let reopened = ArcadeStore(storage: storage, bundledProofs: nil)
+                let next = CloudLibrarySync(store: reopened, storage: storage,
+                    transport: LibraryTransport(server), identities: [identity])
+                await next.syncNow()
+                #expect(next.state == .synced)
+                let pal = try #require(reopened.records.profiles.first { $0.initials == "PAL" })
+                #expect(reopened.records.runs.contains { $0.profileID == pal.id && $0.id == result.id })
+                #expect(reopened.savedHotSeats.first { $0.id == seat }?.turn == pal.id)
+            }
+        }
+    }
+
     @Test func tombstonesPreventAnOfflineDeviceFromResurrectingADeletedPlayer() async throws {
         let aa = try AppStorage.temporary(named: "delete-a"), bb = try AppStorage.temporary(named: "delete-b")
         defer { aa.removeTemporaryFiles(); bb.removeTemporaryFiles() }
@@ -674,10 +798,100 @@ private final class LibraryCredentials: @unchecked Sendable {
         let sb = CloudLibrarySync(store: b, storage: bb, transport: LibraryTransport(server), identities: [identity])
         await sa.syncNow(); await sb.syncNow()
         #expect(a.deleteProfile(guest.id))
-        await sa.syncNow(); await sb.syncNow(); await sa.syncNow()
+        let reopened = ArcadeStore(storage: aa, bundledProofs: nil)
+        let restored = CloudLibrarySync(store: reopened, storage: aa, transport: LibraryTransport(server), identities: [identity])
+        await restored.syncNow(); await sb.syncNow(); await restored.syncNow()
+        #expect(restored.state == .synced && reopened.records.profiles.count == 1)
         #expect(a.records.profiles.count == 1 && b.records.profiles.count == 1)
         #expect(b.records.profiles.allSatisfy { $0.portrait != 7 })
     }
+    enum Interruption: CaseIterable { case records, mobileFiles, localState }
+
+    @Test(arguments: Interruption.allCases)
+    func interruptedImportFinishesBeforeOfflineDiscovery(at boundary: Interruption) async throws {
+        let aa = try AppStorage.temporary(named: "journal-source"), bb = try AppStorage.temporary(named: "journal-destination")
+        defer { aa.removeTemporaryFiles(); bb.removeTemporaryFiles() }
+        let a = ArcadeStore(storage: aa, bundledProofs: nil)
+        let guest = try #require(a.addProfile(initials: "GF", portrait: 7, select: false))
+        a.prepareHotSeat()
+        #expect(a.passSessionTurn(after: a.records.activeProfileID))
+        let seat = try #require(a.hotSeatID)
+        let snapshot = try journey(at: 2, time: 987)
+        try GameProgressPreferences(values: ["LearningJourneySession": .journeySession(snapshot)])
+            .apply(defaults: aa.defaults, profileID: a.records.mainProfileID, sessionID: seat)
+        let server = LibraryServer(), identity = CloudLibraryIdentity()
+        let source = CloudLibrarySync(store: a, storage: aa, transport: LibraryTransport(server), identities: [identity])
+        await source.syncNow()
+        let transport = LibraryTransport(server)
+        let file = bb.applicationSupport.appendingPathComponent("Cloud Library/local-state-v2.json")
+        let destination = ArcadeStore(storage: bb, bundledProofs: nil)
+        let interrupted = CloudLibrarySync(store: destination, storage: bb, transport: transport, identities: [identity])
+        var notified = false
+        interrupted.onImported = { _ in notified = true }
+        destination.onProgressChanged = {
+            if boundary == .records { withUnsafeCurrentTask { $0?.cancel() } }
+        }
+        interrupted.importSeats = { _ in
+            if boundary == .localState {
+                try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+            } else if boundary == .mobileFiles { throw CocoaError(.fileWriteOutOfSpace) }
+        }
+        await Task { await interrupted.syncNow() }.value
+        if boundary == .records {
+            #expect(interrupted.state == .pending && destination.libraryHotSeats.isEmpty)
+        } else if case .failed = interrupted.state {
+            #expect(interrupted.lastSynced == nil)
+        } else { Issue.record("Local write failure reported as \(interrupted.state)") }
+        #expect(transport.writes == 0 && !notified && interrupted.hasPendingImport)
+        if boundary == .localState { try FileManager.default.removeItem(at: file) }
+        interrupted.stop()
+        transport.offline = true
+        let b = ArcadeStore(storage: bb, bundledProofs: nil)
+        let retry = CloudLibrarySync(store: b, storage: bb, transport: transport, identities: [identity])
+        var applied = 0
+        retry.importSeats = { sessions in
+            let restored = try #require(sessions.first { $0.id == seat })
+            #expect(b.records.profile(restored.turn ?? "")?.portrait == guest.portrait)
+            #expect(GameProgressPreferences.journeySession(profileID: restored.host, sessionID: seat, defaults: bb.defaults) == snapshot)
+            applied += 1
+        }
+        retry.canImport = { false }
+        await retry.syncNow()
+        #expect(applied == 0 && retry.state == .pending)
+        retry.canImport = { true }
+        transport.beforeDiscover = { #expect(applied == 1) }
+        await retry.syncNow()
+        #expect(applied == 1 && retry.state == .offline)
+        #expect(transport.writes == 0)
+        #expect(FileManager.default.fileExists(atPath: file.path))
+        transport.beforeDiscover = nil
+        transport.offline = false
+        await retry.syncNow()
+        #expect(retry.state == .synced)
+        let commits = applied
+        await retry.syncNow()
+        #expect(applied == commits && !retry.hasPendingImport)
+        #expect(b.records.profiles.count == 2)
+        #expect(b.libraryHotSeats.filter { $0.id == seat }.count == 1)
+        #expect(b.resumeHotSeat(id: seat))
+        #expect(b.playingProfile?.portrait == guest.portrait)
+    }
+
+    @Test func unreadableSyncMetadataBlocksReplacement() async throws {
+        let storage = try AppStorage.temporary(named: "unreadable-state")
+        defer { storage.removeTemporaryFiles() }
+        let store = ArcadeStore(storage: storage, bundledProofs: nil)
+        let transport = LibraryTransport(LibraryServer())
+        let file = storage.applicationSupport.appendingPathComponent("Cloud Library/local-state-v2.json")
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+        var discovered = false
+        transport.beforeDiscover = { discovered = true }
+        let sync = CloudLibrarySync(store: store, storage: storage, transport: transport, identities: [.init()])
+        await sync.syncNow()
+        if case .failed = sync.state {} else { Issue.record("Unreadable state must stop sync") }
+        #expect(!discovered && transport.writes == 0)
+    }
+
     @Test func hotSeatRestoresRosterPolicyTurnAndSharedProgressAcrossEngines() async throws {
         let aa = try AppStorage.temporary(named: "seat-a"), bb = try AppStorage.temporary(named: "seat-b")
         defer { aa.removeTemporaryFiles(); bb.removeTemporaryFiles() }

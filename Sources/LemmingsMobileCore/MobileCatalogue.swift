@@ -39,6 +39,13 @@ public struct MobileContentPack: Equatable, Sendable {
     public let source: Source
     /// Known without opening the pack. Nil when it has not been measured.
     public let levelCount: Int?
+
+    public var fanBrowserPack: FanLevelOrganisation.Pack {
+        if case let .sequelFan(listing) = source {
+            return .init(id: id, title: title, engine: listing.engine, levelCount: listing.levelCount, creator: listing.creator)
+        }
+        return .init(id: id, title: title, levelCount: levelCount)
+    }
 }
 
 /// Lists every pack the app can play and opens them on demand.
@@ -81,7 +88,7 @@ public final class MobileCatalogue {
             for (name, count) in index where count >= 0 && counts[name] == nil { counts[name] = count }
         }
         measuredCounts = counts
-        if ClassicFanPack.runtimeRoot(for: portsRoot) == portsRoot, let scope = self.bundledScope {
+        if let scope = self.bundledScope {
             for file in fanFiles() where scope.applies(to: file) {
                 guard let pack = try? ClassicFanPack(url: file) else { continue }
                 excludedCounts[file.standardizedFileURL.path] = scope.members(in: file, archiveSHA256: pack.fingerprint).count

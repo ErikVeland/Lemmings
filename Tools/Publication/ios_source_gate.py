@@ -8,24 +8,69 @@ import subprocess
 import sys
 import tempfile
 
-from publication import ROOT, guard_product_branch, load_manifest
+from publication import ROOT, guard_product_branch, load_manifest, preflight_runtime
 
 
-def project_for(root):
+STORE_CASES = (
+    "LaunchTests/testFirstPlayerStartsLevelAndReturnsHomeOnRelaunch",
+    "LaunchTests/testHomeAndAboutOpenTheSameSupportPage",
+    "LaunchTests/testReturningPlayerSeesHomeBeforeGameFilesAreReady",
+    "MobileCoreIOSSmokeTests/testGameDataOffersSeparateImportRoutes",
+    "MobileCoreIOSSmokeTests/testLayoutTouchAndLifecycleContractsOnIOS",
+    "MobileCoreIOSSmokeTests/testLemmings3AccessibleAssignmentOpensNativeDirectionPicker",
+)
+
+
+def verify_store_results(result):
+    """Require a passing result for each selected case, including on retries."""
+    remaining = set(STORE_CASES)
+    nodes = list(result.get("testNodes", []))
+    while nodes:
+        node = nodes.pop()
+        nodes.extend(node.get("children", []))
+        if node.get("nodeType") != "Test Case":
+            continue
+        identifier = node.get("nodeIdentifier", "").removesuffix("()")
+        case = "/".join(identifier.split("/")[-2:])
+        if case in STORE_CASES:
+            if node.get("result") != "Passed":
+                raise ValueError(f"The Store check did not pass. See {case} in the result bundle.")
+            remaining.discard(case)
+    if remaining:
+        raise ValueError("Missing Store checks. Run " + ", ".join(sorted(remaining)))
+
+
+def verify_store_starter(files):
+    sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
+    from neo_starter import verify_starter
+    if not any(name.startswith("NeoLemmix/levels/") and name.endswith(".nxlv") for name in files) or any(
+            name.startswith("Ports/") for name in files):
+        raise ValueError("The Store check requires the pinned NeoLemmix starter.")
+    verify_starter(files, require_community=True)
+
+
+def project_for(root, expected=None):
     edition = json.loads((root / "Product.json").read_text())["product"]
+    if expected and edition != expected:
+        raise ValueError(f"This check requires the {expected} product checkout.")
     manifest = load_manifest(root)
     guard_product_branch(root, manifest, edition)
     return edition, manifest["editions"][edition]["platforms"]["ios"]
 
 
-def prepare_fixture(directory):
+def prepare_fixture(directory, *, store=False):
     sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
     from prepare_lemmix_base import prepare_about
     from prepare_open_starter import resources
     sys.path.insert(0, str(ROOT / "Tools/LoadingIntros"))
     from loading_intro_resources import resources as loading_intro_resources
 
-    files = {"Ports/ultimate_lemmix_starter/" + name: data for name, data in resources().items()}
+    if store:
+        from fan_catalogue import resources as catalogue
+        files = catalogue()
+        verify_store_starter(files)
+    else:
+        files = {"Ports/ultimate_lemmix_starter/" + name: data for name, data in resources().items()}
     files.update(loading_intro_resources())
     bundle = ROOT / "Sources/NxlvKit/Resources/Localization.bundle"
     files.update({str(p.relative_to(bundle.parent)): p.read_bytes() for p in bundle.rglob("*") if p.is_file()})
@@ -41,12 +86,14 @@ def prepare_fixture(directory):
     (directory / "ultimate-lemmix-mobile-resources.json").write_text(json.dumps(manifest))
 
 
-def build_command(edition, profile, stage, fixture, device=None, result_bundle=None):
+def build_command(edition, profile, stage, fixture, device=None, result_bundle=None, *, store=False):
     target = profile["appTarget"]
     command = ["xcodebuild", "-project", profile["project"]]
     if stage == "ui":
         command += ["test", "-scheme", profile["scheme"], "-destination", "platform=iOS Simulator,id=" + device,
-                    "-only-testing:" + target + "UITests/MobileCoreIOSSmokeTests", "-resultBundlePath", result_bundle]
+                    "-parallel-testing-enabled", "NO", "-resultBundlePath", result_bundle]
+        cases = STORE_CASES if store else ("MobileCoreIOSSmokeTests",)
+        command.extend(f"-only-testing:{target}UITests/{case}" for case in cases)
     else:
         simulator = stage != "device"
         build_dir = str(ROOT / ".build" / (target + "-" + stage))
@@ -60,30 +107,46 @@ def build_command(edition, profile, stage, fixture, device=None, result_bundle=N
     if edition == "ultimate-lemmix":
         command += ["-xcconfig", "Apps/UltimateLemmixSupport/Store.xcconfig",
                     "ULTIMATE_LEMMIX_RESOURCES_DIR=" + str(fixture)]
+        if store and os.environ.get("ULTIMATE_LEMMIX_FAN_RUNTIME"):
+            command.append("ULTIMATE_LEMMIX_FAN_RUNTIME=" + os.environ["ULTIMATE_LEMMIX_FAN_RUNTIME"])
     return command + ["CODE_SIGNING_ALLOWED=NO", "IOS_SOURCE_GATE_ONLY=1"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["project", "debug", "release", "device", "ui"])
+    parser.add_argument("--store", action="store_true", help="Require the Lemmix product, Store starter and launch cases.")
     parser.add_argument("--device")
     parser.add_argument("--result-bundle")
     parser.add_argument("--without-asset-catalogue", action="store_true")
     args = parser.parse_args()
     if args.stage == "ui" and not (args.device and args.result_bundle):
         parser.error("UI tests require a simulator identifier and a result bundle.")
-    edition, profile = project_for(ROOT)
+    edition, profile = project_for(ROOT, expected="ultimate-lemmix" if args.store else None)
     if args.stage == "project":
         print(profile["project"])
         return 0
     with tempfile.TemporaryDirectory(prefix="ios-source-resources-") as path:
         fixture = Path(path)
+        if args.store:
+            try:
+                os.environ["ULTIMATE_LEMMIX_FAN_RUNTIME"] = str(preflight_runtime(ROOT))
+            except ValueError as error:
+                parser.exit(2, str(error) + "\n")
         if edition == "ultimate-lemmix":
-            prepare_fixture(fixture)
-        command = build_command(edition, profile, args.stage, fixture, args.device, args.result_bundle)
+            prepare_fixture(fixture, store=args.store)
+        command = build_command(edition, profile, args.stage, fixture, args.device, args.result_bundle, store=args.store)
         if args.without_asset_catalogue:
             command.append("EXCLUDED_SOURCE_FILE_NAMES=Assets.xcassets")
-        return subprocess.run(command, cwd=ROOT, env={**os.environ, "LEMMINGS_TEST_AUDIO": "muted"}).returncode
+        if args.stage == "ui":
+            command = [sys.executable, "Tools/UITestRunner/run.py", *command]
+        run = subprocess.run(command, cwd=ROOT, env={**os.environ, "LEMMINGS_TEST_AUDIO": "muted",
+                                                   "LEMMINGS_TEST_WINDOWS": "offscreen"})
+        if run.returncode == 0 and args.stage == "ui" and args.store:
+            result = subprocess.check_output(["xcrun", "xcresulttool", "get", "test-results", "tests",
+                                              "--path", args.result_bundle, "--format", "json"])
+            verify_store_results(json.loads(result))
+        return run.returncode
 
 
 if __name__ == "__main__":

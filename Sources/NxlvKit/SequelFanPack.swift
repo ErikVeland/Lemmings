@@ -32,7 +32,7 @@ public struct SequelFanPack: Sendable {
             case .mixedEngines: L10n.text("Import one game's levels at a time.")
             case let .invalidMember(name): L10n.text("Invalid or duplicate pack file: \(name)")
             case .tooLarge: L10n.text("This level pack exceeds the import limit.")
-            case let .missingObjects(names): L10n.text("Missing or invalid object files: \(names.joined(separator: ", "))")
+            case .missingObjects: L10n.text("The fan level pack changed or could not be read.")
             }
         }
     }

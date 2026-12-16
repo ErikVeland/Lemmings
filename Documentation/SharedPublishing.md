@@ -85,6 +85,13 @@ The Lemmix logo and character default remain independent of the supplied levels.
 
 ## Product builds
 
+For Ultimate Lemmix on iOS and tvOS, put the approved offline runtime in
+`.build/FanRuntime.zip`. Alternatively, set `ULTIMATE_LEMMIX_FAN_RUNTIME` to
+its absolute path. Keep the archive outside Git. The expected SHA-256 is
+`5b573f15a6f3905670c6fa399f0bcd2012c40a7f6c2e5ce33db88b4bb0895a6b`.
+The publication wrapper checks the file before it starts Xcode. The build
+phase still validates the full resource manifest.
+
 Run commands from the matching product working folder. These commands build
 local products. They do not upload or publish them.
 
@@ -137,6 +144,19 @@ refuses to replace an existing Downloads app. Prepare its licensed mobile
 resources with `Apps/UltimateLemmixSupport/prepare_resources.py` before building.
 
 ## Verification and release guards
+
+Commit and push the product branch before public packaging. A detached
+checkout must name a pushed tag on the product branch. Fetch the branch
+before checking a detached tag. The checks read the remote refs on
+`origin` and reject local changes. The Mac feed generator can update
+`appcast.xml` after the initial clean check.
+
+Use a new `-archivePath` ending in `.xcarchive` for a mobile archive.
+Keep each `.source.json` file beside its archive or package. It records
+the pushed commit, product, platform, channel, bundle ID, version, build
+and SHA-256 digest. The Sparkle receipts also identify the signed feed.
+Store preparation and export check the incoming receipt before use.
+Local unsigned checks do not require a public release.
 
 Product metadata checks validate each product against its own version and build
 counters. A selected-product build does not require matching release metadata

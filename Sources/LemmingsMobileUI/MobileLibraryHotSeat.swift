@@ -87,7 +87,36 @@ extension MobileLibraryViewController {
             counts[seat.id] = SavedGoldenPathProgress.cleared(run: state.run, progress: progress)
         }
         return MobileCareerArt.savedHotSeats(profiles, sessions: sessions, subtitle: subtitle,
-            backID: savedSeatsBackID, activeID: hotSeat?.id, cleared: cleared)
+            backID: savedSeatsBackID, activeID: hotSeat?.id, cleared: cleared, atCapacity: hotSeatCapacityError != nil)
+    }
+
+    private var hotSeatCapacityError: String? { hotSeats.newSessionError ?? arcadeStore.cloudCapacityError }
+
+    private func exportHotSeatProgress() {
+        guard route == .hotSeats, hotSeatCapacityError != nil, game == nil,
+              presentedViewController == nil, arcadeStore.records.activeProfileID == profiles.activeID else { return }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let file = folder.appendingPathComponent("Hot Seat progress.json")
+        do {
+            let data = try arcadeStore.exportHotSeatProgress(sessions: libraryCloud.captureSeats()) { owner, id in
+                try libraryCloud.captureExtra(owner, id)
+            }
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try data.write(to: file, options: .atomic)
+            #if os(tvOS)
+            MobileTVFileTransfer.exportFile(file, from: self) { try? FileManager.default.removeItem(at: folder) }
+            #else
+            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = view
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+            sheet.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: folder) }
+            present(sheet, animated: true)
+            #endif
+        } catch {
+            try? FileManager.default.removeItem(at: folder)
+            notice = error.localizedDescription
+            rebuild()
+        }
     }
 
     // MARK: - Actions
@@ -105,6 +134,7 @@ extension MobileLibraryViewController {
             } else {
                 navigate(.hotSeat)
             }
+        case "seatExport": exportHotSeatProgress()
         case "seatFresh":
             hotSeatRoster = nil
             confirmingRestart = false
@@ -128,9 +158,14 @@ extension MobileLibraryViewController {
             navigate(.hotSeats)
         case "seatStart": startHotSeat()
         case "seatRestart":
+            if let error = hotSeatCapacityError { notice = error; confirmingRestart = false; rebuild(); break }
             if !confirmingRestart { confirmingRestart = true; rebuild(); break }
             confirmingRestart = false
-            _ = hotSeats.restart()
+            guard hotSeats.restart() != nil else {
+                notice = hotSeats.newSessionError ?? L10n.text("That Hot Seat is no longer saved.")
+                rebuild()
+                break
+            }
             guard saveHotSeats() else { rebuild(); break }
             leaveHotSeatPage(to: .play)
         case "seatSolo":
@@ -177,7 +212,12 @@ extension MobileLibraryViewController {
         if continuing {
             // The same players continue where they stopped.
         } else {
-            guard hotSeats.start(roster: roster) != nil else { return }
+            if let error = hotSeatCapacityError { notice = error; rebuild(); return }
+            guard hotSeats.start(roster: roster) != nil else {
+                notice = hotSeats.newSessionError ?? L10n.text("Choose at least two players for Hot Seat.")
+                rebuild()
+                return
+            }
         }
         guard saveHotSeats() else { rebuild(); return }
         // A continued session resumes from Home's Continue. A new session chooses its game on Play.

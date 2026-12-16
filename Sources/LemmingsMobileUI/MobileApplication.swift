@@ -271,18 +271,56 @@ public enum LemmingsMobileApplication {
         } else {
             game.performCommand(.skill(control))
             if checksAccessibleTargeting {
-                guard game.moveAccessibleTarget(1) else {
-                    preconditionFailure("The L3 accessible target action must select an eligible lemming.")
-                }
-                let actionNames = Set(game.playfieldView.accessibilityCustomActions?.map(\.name) ?? [])
-                guard actionNames.contains("Next eligible lemming"), actionNames.contains("Assign Use") else {
-                    preconditionFailure("The L3 playfield must expose target and assignment accessibility actions.")
-                }
-                if assignsAccessibly && !game.assignAccessibleTarget() {
-                    preconditionFailure("The L3 accessible assignment action must start the tool direction picker.")
+                let moved = invoke(.next)
+                let candidates = game.session.targetCandidates(for: control)
+                let names = game.playfieldView.accessibilityCustomActions?.map(\.name) ?? []
+                let selected = game.highlightedTarget?.id
+                let eligible = candidates.filter { $0.assignment == .eligible }.map(\.id)
+                let details = "locale=\(L10n.interface.language) control=\(game.selectedControl) phase=\(game.playState.phase) selected=\(String(describing: selected)) eligible=\(eligible) actions=\(names)"
+                print("[L3 accessibility] \(details)")
+                precondition(moved && selected == selection.id && eligible.contains(selection.id),
+                    "The target action did not select the tool holder. \(details)")
+                precondition(game.targetActions[.assign] != nil, "The assignment action is missing. \(details)")
+                if assignsAccessibly {
+                    precondition(invoke(.assign) && game.isChoosingToolDirection,
+                        "The assignment action did not open the direction picker. \(details)")
+                    if ProcessInfo.processInfo.arguments.contains("--ui-test-accessible-commit") {
+                        verifyToolUse()
+                    }
                 }
             }
         }
+    }
+
+    private func invoke(_ key: MobileGameViewController.TargetAction) -> Bool {
+        guard let action = game.targetActions[key],
+              game.playfieldView.accessibilityCustomActions?.contains(where: { $0 === action }) == true else { return false }
+        return action.actionHandler?(action) == true
+    }
+
+    private func verifyToolUse() {
+        func button(_ id: String) -> UIButton {
+            game.view.layoutIfNeeded()
+            let buttons = game.hud.subviews.flatMap(\.subviews).compactMap { $0 as? UIButton }
+            guard let button = buttons.first(where: { $0.accessibilityIdentifier == "game.l3.direction.\(id)" }),
+                  button.bounds.width >= 44, button.bounds.height >= 44,
+                  game.view.hitTest(button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY),
+                    to: game.view), with: nil) === button else {
+                preconditionFailure("The direction button is unreachable. id=\(id)")
+            }
+            return button
+        }
+        _ = button("up")
+        button("cancel").sendActions(for: .gameActivation)
+        precondition(!game.isChoosingToolDirection && game.highlightedTarget?.id == selection.id
+            && game.session.assignedSkillCount == 0, "Cancel changed the selected actor or spent a tool.")
+        precondition(invoke(.assign) && game.isChoosingToolDirection, "The direction picker did not reopen.")
+        button("up").sendActions(for: .gameActivation)
+        let commands = try? game.session.actionCapture()?.commands
+        precondition(!game.isChoosingToolDirection && game.session.assignedSkillCount == 1
+            && commands?.last?.lemming == selection.id && commands?.last?.direction == Lemmings3Runtime.Direction.up.rawValue,
+            "The selected actor did not use the tool once in the Up direction.")
+        print("[L3 accessibility] cancel=restored target=\(selection.id) direction=up assigned=1")
     }
 }
 #endif

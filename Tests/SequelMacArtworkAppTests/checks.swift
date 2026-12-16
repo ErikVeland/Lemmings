@@ -8,6 +8,15 @@ import CryptoKit
 }
 @MainActor private extension Lemmings3Canvas {
     func parkArtworkTestPointer() { controllerPointer = CGPoint(x: -1000, y: -1000) }
+    var artworkTestPanel: CGRect { panelRect }
+    func artworkTestPoint(_ slot: Int) -> NSPoint {
+        if slot < 5 {
+            let rect = skillFrame(slot)
+            return NSPoint(x: rect.midX, y: rect.midY)
+        }
+        let x = CGFloat(Lemmings3Panel.edges[slot] + Lemmings3Panel.edges[slot + 1]) / 2
+        return NSPoint(x: panelRect.maxX - (320 - x) * zoom, y: panelRect.midY)
+    }
 }
 
 let app = NSApplication.shared
@@ -225,17 +234,21 @@ for number in [1,101,201] {
     SequelArtworkPreference.setEnabled(false)
     try view.load(scene:scene,style:style,permanent:perm,temporary:temp,sprites:sprites,root:l3root,terrainStyle:level.style)
     view.resetCamera(level); view.game = game
-    try assertArtwork(view.playfieldRect.maxY == view.panelRect.minY, "L3 playfield must stop at the panel")
+    let panelRect = view.artworkTestPanel
+    // A fractional zoom can round the two edges to adjacent floating-point values.
+    try assertArtwork(abs(view.playfieldRect.maxY - panelRect.minY) <= panelRect.minY.ulp,
+                      "L3 playfield must stop at the panel")
     var panelClick: Int?, gameClicks = 0
     view.onPanel = { slot, _ in panelClick = slot }
     view.onSpeedPress = { _, _ in panelClick = 6 }
     view.onClick = { _, _ in gameClicks += 1 }
     for slot in 0..<9 {
-        let x = CGFloat(Lemmings3Panel.edges[slot] + Lemmings3Panel.edges[slot + 1]) / 2
-        let p = view.convert(NSPoint(x: view.panelRect.minX + x * view.panelRect.width / 320, y: view.panelRect.midY), to: nil)
+        panelClick = nil
+        let p = view.convert(view.artworkTestPoint(slot), to: nil)
         view.mouseDown(with: NSEvent.mouseEvent(with: .leftMouseDown, location: p, modifierFlags: [], timestamp: 0,
             windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
-        try assertArtwork(panelClick == slot && gameClicks == 0, "L3 panel click leaked into the playfield")
+        // Slot five shows the clock and has no action.
+        try assertArtwork(panelClick == (slot == 5 ? nil : slot) && gameClicks == 0, "L3 panel click reached the wrong target in slot \(slot).")
     }
     let original = try shot(view,"l3-\(number)-pc")
     SequelArtworkPreference.setEnabled(true); try view.refreshArtwork()
@@ -263,7 +276,7 @@ for number in [1,101,201] {
         "L3 normal speed retained a afterimages frame")
     let normalBitmap = NSBitmapImageRep(data: restored)!, speedBitmap = NSBitmapImageRep(data: afterimages)!
     let panelScale = CGFloat(normalBitmap.pixelsHigh) / view.bounds.height
-    for y in Int(ceil(view.panelRect.minY * panelScale))..<Int(view.panelRect.maxY * panelScale) {
+    for y in Int(ceil(panelRect.minY * panelScale))..<Int(panelRect.maxY * panelScale) {
         for x in 0..<normalBitmap.pixelsWide {
             try assertArtwork(normalBitmap.colorAt(x: x, y: y) == speedBitmap.colorAt(x: x, y: y),
                 "L3 fast-forward changed a panel pixel")
@@ -279,7 +292,7 @@ for number in [1,101,201] {
     let picker = try shot(view, "l3-\(number)-direction")
     let plainPixels = NSBitmapImageRep(data: restored)!, pickerPixels = NSBitmapImageRep(data: picker)!
     let pixelScale = CGFloat(plainPixels.pixelsHigh) / view.bounds.height
-    for y in Int(ceil(view.panelRect.minY * pixelScale))..<Int(view.panelRect.maxY * pixelScale) {
+    for y in Int(ceil(panelRect.minY * pixelScale))..<Int(panelRect.maxY * pixelScale) {
         for x in stride(from: 0, to: plainPixels.pixelsWide, by: 4) {
             try assertArtwork(plainPixels.colorAt(x: x, y: y) == pickerPixels.colorAt(x: x, y: y), "L3 direction picker overwrote panel counters")
         }

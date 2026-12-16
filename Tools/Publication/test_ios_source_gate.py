@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import ios_source_gate as gate
 
@@ -27,6 +28,70 @@ class IOSSourceGateTests(unittest.TestCase):
                         self.assertIn("-only-testing:" + target + "UITests/MobileCoreIOSSmokeTests", command)
                     else:
                         self.assertEqual(command[command.index("-target") + 1], target + ("UITests" if stage == "debug" else ""))
+
+    def test_store_job_rejects_the_wrong_marker_before_building(self):
+        edition, _ = gate.project_for(gate.ROOT)
+        other = "ultimate-lemmix" if edition == "ultimate-lemmings" else "ultimate-lemmings"
+        with self.assertRaisesRegex(ValueError, "product"):
+            gate.project_for(gate.ROOT, expected=other)
+
+    def test_store_result_requires_every_named_test_to_pass(self):
+        required = gate.STORE_CASES
+        self.assertIn("LaunchTests/testFirstPlayerStartsLevelAndReturnsHomeOnRelaunch", required)
+        self.assertIn("LaunchTests/testHomeAndAboutOpenTheSameSupportPage", required)
+        self.assertIn("MobileCoreIOSSmokeTests/testGameDataOffersSeparateImportRoutes", required)
+        self.assertIn("MobileCoreIOSSmokeTests/testLemmings3AccessibleAssignmentOpensNativeDirectionPicker", required)
+        profile = gate.load_manifest(gate.ROOT)["editions"]["ultimate-lemmix"]["platforms"]["ios"]
+        command = gate.build_command("ultimate-lemmix", profile, "ui", Path("/input"), "device", "run.xcresult", store=True)
+        self.assertEqual([arg for arg in command if arg.startswith("-only-testing:")],
+                         ["-only-testing:" + profile["appTarget"] + "UITests/" + name for name in required])
+        self.assertIn("ULTIMATE_LEMMIX_RESOURCES_DIR=/input", command)
+        with patch.dict(os.environ, ULTIMATE_LEMMIX_FAN_RUNTIME="/runner/FanRuntime.zip"):
+            configured = gate.build_command("ultimate-lemmix", profile, "debug", Path("/input"), store=True)
+        self.assertIn("ULTIMATE_LEMMIX_FAN_RUNTIME=/runner/FanRuntime.zip", configured)
+        cases = [{"nodeType": "Test Case", "nodeIdentifier": method + "()", "result": "Passed"} for method in required]
+        def result(children):
+            return {"testNodes": [{"children": [{"children": children}]}]}
+        gate.verify_store_results(result(cases))
+        for incomplete in ([], cases[:-1], cases + [dict(cases[0], result="Failed")],
+                           cases[:-1] + [dict(cases[-1], result="Skipped")]):
+            with self.assertRaises(ValueError):
+                gate.verify_store_results(result(incomplete))
+
+    def test_store_gate_rejects_empty_or_synthetic_catalogues(self):
+        for files in ({}, {"Ports/ultimate_lemmix_starter/level.lvl": b"legacy"}, {"NeoLemmix/fake": b"wrong"}):
+            with self.assertRaises(ValueError):
+                gate.verify_store_starter(files)
+
+    def test_missing_store_runtime_reports_one_setup_error_before_xcode(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, ULTIMATE_LEMMIX_FAN_RUNTIME=folder), \
+             patch.object(gate, "project_for", return_value=("ultimate-lemmix", {})), \
+             patch.object(gate, "prepare_fixture") as prepare, patch("sys.argv", ["gate", "debug", "--store"]), \
+             patch("sys.stderr") as errors:
+            with self.assertRaises(SystemExit) as stop:
+                gate.main()
+            self.assertEqual(stop.exception.code, 2)
+            prepare.assert_not_called()
+            message = "".join(call.args[0] for call in errors.write.call_args_list)
+            self.assertIn("ULTIMATE_LEMMIX_FAN_RUNTIME", message)
+            self.assertEqual(len(message.splitlines()), 1)
+
+    def test_store_gate_uses_the_pinned_catalogue_in_the_lemmix_checkout(self):
+        if gate.project_for(gate.ROOT)[0] != "ultimate-lemmix":
+            self.skipTest("The Store profile belongs to the Lemmix checkout.")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture = root / "input"
+            fixture.mkdir()
+            gate.prepare_fixture(fixture, store=True)
+            names = {row["path"] for row in json.loads((fixture / "ultimate-lemmix-mobile-resources.json").read_text())["files"]}
+            self.assertFalse(any(name.startswith("Ports/") for name in names))
+            self.assertTrue(any(name.startswith("NeoLemmix/levels/") and name.endswith(".nxlv") for name in names))
+            self.assertTrue(any(name.startswith("FanRuntime/") for name in names))
+            subprocess.run([sys.executable, str(gate.ROOT / "Apps/UltimateLemmixSupport/copy_resources.py"),
+                            "--source", str(fixture), "--destination", str(root / "UltimateLemmixIOS.app"),
+                            "--scope", "app"], check=True, env={**os.environ, "IOS_SOURCE_GATE_ONLY": "1",
+                                "CODE_SIGNING_ALLOWED": "NO", "ULTIMATE_LEMMIX_RELEASE_CHECKS": "0"})
 
     def test_source_fixture_is_verified_and_restricted_to_unsigned_ios_checks(self):
         copier = gate.ROOT / "Apps/UltimateLemmixSupport/copy_resources.py"

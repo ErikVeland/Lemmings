@@ -3,6 +3,7 @@ import AppKit
 import LemmingsAppCore
 import LemmingsGameArt
 import NxlvKit
+import UniformTypeIdentifiers
 
 @MainActor final class ArcadeWindow {
     static let shared = ArcadeWindow()
@@ -175,10 +176,28 @@ import NxlvKit
             self.arcadeView.needsDisplay = true
         }
         resume.isEnabled = !sessions.isEmpty
-        // Choosing a session comes first, and a new session is one press away.
-        page.addSecondaryAction(L10n.text("New Hot Seat")) { [weak self, weak page] in
-            if let page { GameScreen.shared.dismiss(page) }
-            self?.showSession(owner: owner)
+        if store.newSessionError != nil {
+            let host = store.records.activeProfileID
+            page.addSecondaryAction(L10n.text("Export progress")) {
+                Task {
+                    let panel = NSSavePanel()
+                    panel.allowedContentTypes = [.json]
+                    panel.nameFieldStringValue = "Hot Seat progress.json"
+                    guard let file = await GameScreen.shared.chooseSave(panel),
+                          store === ArcadeStore.shared, store.records.activeProfileID == host else { return }
+                    do {
+                        let data = try store.exportHotSeatProgress()
+                        try await Task.detached { try data.write(to: file, options: .atomic) }.value
+                    } catch {
+                        GameScreen.shared.message(L10n.text("Cannot export progress"), detail: error.localizedDescription)
+                    }
+                }
+            }
+        } else {
+            page.addSecondaryAction(L10n.text("New Hot Seat")) { [weak self, weak page] in
+                if let page { GameScreen.shared.dismiss(page) }
+                self?.showSession(owner: owner)
+            }
         }
         carousel.configure(items: sessions.map { saved in
             let count = store.savedGoldenPathClearCount(saved)
@@ -740,7 +759,10 @@ import NxlvKit
                    from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true,
                    hints: [.interpolation: NSImageInterpolation.none.rawValue])
     }
+    enum FirstDestination { case play, guide, library }
     var onFirstPlay: (() -> Void)?
+    var offersIntroduction = false
+    private(set) var firstDestination: FirstDestination = .play
     private var editorOffset: CGFloat { onFirstPlay == nil ? 0 : -176 }
     private var initialsRect: CGRect { CGRect(x: 564 + editorOffset, y: 204, width: 430, height: 60) }
     var profilesReturnToHotSeat = false
@@ -793,7 +815,7 @@ import NxlvKit
         if canSwitch, selectedProfileID != ArcadeStore.shared.records.activeProfileID { return L10n.text("Play as \(initials.isEmpty ? L10n.text("LEM") : initials)") }
         return L10n.text("Done")
     }
-    func performProfilePrimaryAction() {
+    func performProfilePrimaryAction(firstDestination: FirstDestination = .play) {
         if let onFirstPlay {
             let store = ArcadeStore.shared
             guard !initials.isEmpty, selectedProfileID == store.records.activeProfileID,
@@ -801,6 +823,7 @@ import NxlvKit
                 needsDisplay = true
                 return
             }
+            self.firstDestination = firstDestination
             onFirstPlay()
             return
         }
@@ -956,6 +979,7 @@ import NxlvKit
                 guard store === ArcadeStore.shared, store.hotSeatID == previousSession,
                       store.startNewHotSeat() else {
                     GameScreen.shared.message(L10n.text("Cannot start Hot Seat"), detail: store.storageError
+                        ?? store.newSessionError
                         ?? L10n.text("Choose at least two players, then try again."))
                     return
                 }
@@ -970,6 +994,13 @@ import NxlvKit
             drawProfileEditor()
             button(L10n.text("Play"), CGRect(x: 400, y: 627, width: 320, height: 55), primary: true,
                    enabled: store.profilesAreWritable && !initials.isEmpty) { [weak self] in self?.performProfilePrimaryAction() }
+            if offersIntroduction {
+                let enabled = store.profilesAreWritable && !initials.isEmpty
+                button(L10n.text("Guided play"), CGRect(x: 108, y: 627, width: 272, height: 55),
+                       enabled: enabled) { [weak self] in self?.performProfilePrimaryAction(firstDestination: .guide) }
+                button(L10n.text("Library"), CGRect(x: 740, y: 627, width: 272, height: 55),
+                       enabled: enabled) { [weak self] in self?.performProfilePrimaryAction(firstDestination: .library) }
+            }
             setAccessibilityLabel(L10n.text("Create profile"))
             return
         }

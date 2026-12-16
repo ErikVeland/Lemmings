@@ -246,29 +246,49 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
     }
 
     @MainActor func testLemmings3PlayfieldExposesAccessibleTargetAndSkillState() {
-        let app = XCUIApplication()
-        app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
-        app.launchArguments.append("--ui-test-accessible-targeting")
-        app.launch()
-
-        let playfield = app.descendants(matching: .any).matching(identifier: "game.playfield").firstMatch
-        XCTAssertTrue(playfield.waitForExistence(timeout: 5))
-        XCTAssertEqual(playfield.label, "Game playfield")
-        XCTAssertTrue((playfield.value as? String)?.contains("Eligible lemming 1 of 1") == true)
-        XCTAssertTrue((playfield.value as? String)?.contains("Skill: Use") == true)
+        for (language, label, position, skill) in [
+            ("en", "Game playfield", "1 of 1", "Skill: Use"),
+            ("nb", "Spillområde", "1 av 1", "Ferdighet: Bruk")
+        ] {
+            let app = XCUIApplication()
+            app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
+            app.launchEnvironment["LEMMINGS_TEST_LANGUAGE"] = language
+            app.launchArguments.append("--ui-test-accessible-targeting")
+            app.launch()
+            let playfield = app.descendants(matching: .any).matching(identifier: "game.playfield").firstMatch
+            XCTAssertTrue(playfield.waitForExistence(timeout: 5))
+            XCTAssertEqual(playfield.label, label)
+            let value = playfield.value as? String ?? ""
+            XCTAssertTrue(value.contains(position) && value.contains(skill), value)
+            XCTAssertTrue(value.contains("X ") && value.contains("Y "), value)
+            app.terminate()
+        }
     }
 
     @MainActor func testLemmings3AccessibleAssignmentOpensNativeDirectionPicker() {
-        let app = XCUIApplication()
-        app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
-        app.launchArguments.append("--ui-test-accessible-assignment")
-        app.launch()
-
-        let up = app.buttons["game.l3.direction.up"]
-        XCTAssertTrue(up.waitForExistence(timeout: 5))
-        XCTAssertTrue(up.isHittable)
-        XCTAssertGreaterThanOrEqual(up.frame.width, 44)
-        XCTAssertGreaterThanOrEqual(up.frame.height, 44)
+        for language in ["en", "nb"] {
+            let app = XCUIApplication()
+            app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
+            app.launchEnvironment["LEMMINGS_TEST_LANGUAGE"] = language
+            app.launchArguments.append("--ui-test-accessible-assignment")
+            app.launch()
+            let up = app.buttons["game.l3.direction.up"]
+            XCTAssertTrue(up.waitForExistence(timeout: 5))
+            XCTAssertTrue(up.isHittable)
+            XCTAssertGreaterThanOrEqual(up.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(up.frame.height, 44)
+            app.buttons["game.l3.direction.cancel"].tap()
+            XCTAssertFalse(up.waitForExistence(timeout: 1))
+            let playfield = app.descendants(matching: .any).matching(identifier: "game.playfield").firstMatch
+            XCTAssertTrue(playfield.waitForExistence(timeout: 5))
+            XCTAssertTrue((playfield.value as? String)?.contains("X ") == true)
+            app.terminate()
+            app.launchArguments.append("--ui-test-accessible-commit")
+            app.launch()
+            XCTAssertTrue(playfield.waitForExistence(timeout: 5))
+            XCTAssertFalse(up.exists)
+            app.terminate()
+        }
     }
 
     @MainActor func testLemmings3DirectionPickerCancelsAfterRotation() {

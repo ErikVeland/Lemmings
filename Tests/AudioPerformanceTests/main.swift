@@ -216,6 +216,21 @@ print("PASS bounded sources and rescue layers on 2/4/8/16 GiB devices, pressure 
 
 
 extension BufferedAudioSource {
+    // Advance the offline clock between worker jobs. AVFoundation can
+    // otherwise hold a player lock while the worker schedules a buffer.
+    func renderBlock(_ engine: AVAudioEngine, to output: AVAudioPCMBuffer) throws -> AVAudioEngineManualRenderingStatus {
+        let result = try queue.sync { try engine.renderOffline(512, to: output) }
+        // A drain alone can finish before AVFoundation submits the completion.
+        // Count this wait in the render budget. Allow only the current block in flight.
+        let rendered = Int(engine.manualRenderingSampleTime) / frames
+        let deadline = ProcessInfo.processInfo.systemUptime + 0.1
+        while diagnostics.refills < depth + rendered - 1 {
+            precondition(ProcessInfo.processInfo.systemUptime < deadline, "Missing refill at block \(rendered)")
+            Thread.sleep(forTimeInterval: 0.0001)
+        }
+        return result
+    }
+
     func holdWorkerForResumeCheck(entered: DispatchSemaphore, release: DispatchSemaphore) {
         queue.async {
             entered.signal()
@@ -324,16 +339,18 @@ extension SoundEffectPlayer {
         precondition(resumeElapsed < 0.1, "An active effects engine waited for its busy audio worker")
         print("PASS active effects resume does not wait for a busy audio worker")
         let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 512)!
+        let source = bufferedSource!
         for _ in 0..<16 {
-            let status = try engine.renderOffline(512, to: output)
+            let status = try source.renderBlock(engine, to: output)
             precondition(status == .success)
             bufferedSource?.drain()
         }
+        let warmRefills = source.diagnostics.refills
         controlLock.lock()
         let began = ProcessInfo.processInfo.systemUptime
         var energy = 0.0
         for _ in 0..<16 {
-            let status = try engine.renderOffline(512, to: output)
+            let status = try source.renderBlock(engine, to: output)
             precondition(status == .success)
             for frame in 0..<512 {
                 let sample = output.floatChannelData![0][frame]
@@ -345,6 +362,7 @@ extension SoundEffectPlayer {
         let elapsed = ProcessInfo.processInfo.systemUptime - began
         controlLock.unlock()
         print("Mixed 8192 frames under control contention in \(elapsed * 1000) ms with energy \(energy)")
+        precondition(source.diagnostics.refills >= warmRefills + 15, "The worker missed effect refills")
         precondition(energy > 1, "The effect chorus was silent")
         precondition(elapsed < 0.1, "The effect chorus exceeded the 100 ms render budget")
         bufferedSource?.drain()
@@ -354,7 +372,7 @@ extension SoundEffectPlayer {
             play(.explode, at: GameplaySoundPoint(x: Double(index * 32), y: 20))
         }
         for _ in 0..<12 {
-            let status = try engine.renderOffline(512, to: output)
+            let status = try source.renderBlock(engine, to: output)
             precondition(status == .success)
             precondition((0..<512).allSatisfy {
                 let sample = output.floatChannelData![0][$0]
@@ -365,7 +383,7 @@ extension SoundEffectPlayer {
         setNukeActive(false)
         setMuted(true)
         for block in 0..<6 {
-            let status = try engine.renderOffline(512, to: output)
+            let status = try source.renderBlock(engine, to: output)
             precondition(status == .success)
             bufferedSource?.drain()
             // AVAudioMixerNode ramps a volume change to avoid a discontinuity.
@@ -386,6 +404,67 @@ callbackEffects.onPlay = { [weak callbackEffects] _, _, _ in callbackEffects?.se
 callbackEffects.play(.builderWarning)
 precondition(callbackEffects.volume == 0.5, "Replay callback did not run synchronously outside the effects lock")
 print("PASS synchronous replay capture can re-enter effect controls without blocking synthesis")
+
+extension BufferedAudioSource {
+    func checkStaggeredEffects() {
+        queue.sync {
+            // One player consumes the startup blocks. The other still owns all four.
+            let initial = batches.prefix(depth)
+            for batch in initial { batch.pending = nodes.count }
+            for batch in initial.dropLast() {
+                guard let free = replacement(afterConsuming: batch) else {
+                    preconditionFailure("The leading voice waited for the delayed voice")
+                }
+                precondition(!initial.contains { $0 === free }, "A delayed voice lost its samples")
+                precondition(free.pending == 0, "A pending refill reused a busy buffer")
+                free.pending = nodes.count
+            }
+            precondition(replacement(afterConsuming: initial.last!) == nil)
+            precondition(refillsDue == 1, "A full pool lost the refill request")
+            let released = initial.first!
+            precondition(replacement(afterConsuming: released) === released)
+            precondition(refillsDue == 0, "The first release did not satisfy the pending refill")
+            precondition(replacement(afterConsuming: initial.dropFirst().first!) == nil,
+                         "The second player generated a duplicate refill")
+        }
+        print("PASS staggered voices retain their buffers and service a pending refill exactly once")
+    }
+}
+BufferedAudioSource(label: "test.staggered",
+    format: AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!, count: 2) { _, _, _ in
+    preconditionFailure("A buffer ownership check should not synthesize audio")
+}.checkStaggeredEffects()
+
+private func checkOfflineEffectClock() throws {
+    let engine = AVAudioEngine()
+    let input = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+    let output = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!
+    let source = BufferedAudioSource(label: "test.offline-clock", format: input, count: 2) { _, buffer, _ in
+        buffer.floatChannelData![0].update(repeating: 0, count: Int(buffer.frameLength))
+    }
+    for node in source.nodes {
+        engine.attach(node)
+        engine.connect(node, to: engine.mainMixerNode, format: input)
+    }
+    try engine.enableManualRenderingMode(.offline, format: output, maximumFrameCount: 480)
+    try engine.start()
+    defer { engine.stop(); engine.disableManualRenderingMode() }
+    let buffer = AVAudioPCMBuffer(pcmFormat: output, frameCapacity: 480)!
+    // Advance the engine before the effects start. Only the next 10 ms belong to the source.
+    let before = try engine.renderOffline(480, to: buffer)
+    precondition(before == .success)
+    source.start()
+    precondition(source.diagnostics.refills == 4, "Effects must start with four blocks")
+    let after = try engine.renderOffline(480, to: buffer)
+    precondition(after == .success)
+    source.stop()
+    guard source.playedFrame == 441 else {
+        print("FAIL expected 441 source frames after 480 output frames. Got \(source.playedFrame).")
+        exit(1)
+    }
+    print("PASS offline effects count source frames from the start of playback")
+}
+try checkOfflineEffectClock()
 
 extension BufferedAudioSource {
     func checkDetachedCompletion() {

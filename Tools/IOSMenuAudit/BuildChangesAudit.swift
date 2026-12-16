@@ -11,7 +11,7 @@ extension MenuAudit {
         let changes = MobileInformationArt.whatsNew(build: info)
         let families: [GameFrontEnd.Action] = MobileFamily.allCases.map {
             .init("family." + $0.rawValue, $0.title)
-        } + [.init("neolemmix", "NeoLemmix Preview"), .init("l2", "Lemmings 2", gameLogo: .lemmings2),
+        } + [.init("neolemmix", "NeoLemmix"), .init("l2", "Lemmings 2", gameLogo: .lemmings2),
                 .init("l3", "Lemmings 3", gameLogo: .lemmings3)]
         let home = MobileHomeArt.page(journey: .init("journey", "Journey map"), families: families,
             initials: "LEM", subtitle: [info.label, info.dateLabel].joined(separator: "\n"))

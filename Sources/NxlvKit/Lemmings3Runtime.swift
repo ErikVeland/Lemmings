@@ -58,12 +58,15 @@ public struct Lemmings3Runtime: Sendable {
     }
     public struct Trap: Sendable {
         public let id: Int, frameCount: Int
+        public let subtype: Int?
         public let startFrame: Int, frameDelay: Int, cyclePause: Int
         public let cells: [Point]
         public var cycleTicks: Int { (frameCount - startFrame) * (frameDelay + 1) + cyclePause }
-        public init(id: Int, cells: [Point], frameCount: Int, startFrame: Int = 0, frameDelay: Int = 2, cyclePause: Int = 0) {
+        public init(id: Int, cells: [Point], frameCount: Int, startFrame: Int = 0, frameDelay: Int = 2,
+                    cyclePause: Int = 0, subtype: Int? = nil) {
             self.id = id; self.cells = cells; self.frameCount = frameCount
             self.startFrame = startFrame; self.frameDelay = frameDelay; self.cyclePause = cyclePause
+            self.subtype = subtype
         }
     }
     public struct Explosive: Equatable, Sendable {
@@ -166,6 +169,7 @@ public struct Lemmings3Runtime: Sendable {
     }
     public var rewindStorageBytes: Int {
         lemmings.count * MemoryLayout<Lemming>.stride + terrainEdits.count * 64
+            + animationCues.count * 64
             + pickups.count * MemoryLayout<Pickup>.stride + explosives.count * MemoryLayout<Explosive>.stride
             + fireballs.count * MemoryLayout<Fireball>.stride + creatures.count * MemoryLayout<Creature>.stride + 16_384
     }
@@ -191,6 +195,11 @@ public struct Lemmings3Runtime: Sendable {
     private var nextPickupID: Int
     private var gravityPickupIDs: Set<Int> = []
     private var trapStarted: [Int: Int] = [:]
+    // One visual cue per actor. Copies of the runtime keep their own playback position.
+    private(set) var animationCues: [Int: AnimationCue] = [:]
+    private mutating func show(_ action: AnimationCue.Action, for id: Int) {
+        animationCues[id] = AnimationCue(action: action, start: tick)
+    }
     private mutating func sound(_ effect: ClassicSoundEffect, x: Int, y: Int) {
         soundSequence &+= 1
         soundEvents.append(.init(sequence: soundSequence,
@@ -283,7 +292,7 @@ public struct Lemmings3Runtime: Sendable {
             }
             if (0x4002...0x400a).contains(definition.flags) {
                 guard definition.animationMode == 1, definition.animationStartFrame == 1, definition.frameCount > 1 else {
-                    throw SequelDataError.invalid(L10n.text("Unsupported Chronicles trap animation cycle."))
+                    throw SequelDataError.unavailableLevel(L10n.text("Unsupported Chronicles trap animation cycle."))
                 }
                 let tags = try style.permanent.attributes(object: placed.identifier)
                 let cells = tags.enumerated().compactMap { cell, tag -> Point? in
@@ -292,10 +301,10 @@ public struct Lemmings3Runtime: Sendable {
                 }
                 traps.append(.init(id: index, cells: cells, frameCount: definition.frameCount,
                     startFrame: definition.animationStartFrame, frameDelay: definition.animationFrameDelay,
-                    cyclePause: definition.animationCyclePause)); continue
+                    cyclePause: definition.animationCyclePause, subtype: definition.flags & 0xff)); continue
             }
             guard [0, 0x1000, 0x1800, 0x0402, 0x4001].contains(definition.flags), placed.identifier < 5000 else {
-                throw SequelDataError.invalid(L10n.text("Unsupported Chronicles object \(placed.identifier) (flags \(definition.flags))."))
+                throw SequelDataError.unavailableLevel(L10n.text("Unsupported Chronicles object \(placed.identifier) (flags \(definition.flags))."))
             }
             let tags = try style.permanent.attributes(object: placed.identifier)
             for (index, tag) in tags.enumerated() {
@@ -411,13 +420,21 @@ public struct Lemmings3Runtime: Sendable {
         if action == .walker && lemmings[index].state == .swimming {
             // The native practice transcript requires a second aid to turn.
             guard lemmings[index].tool == .swimmer, lemmings[index].quantity >= 2 else { return false }
-            lemmings[index].quantity -= 1; lemmings[index].direction *= -1; return true
+            lemmings[index].quantity -= 1; lemmings[index].direction *= -1
+            show(.swimTurn, for: id)
+            return true
         }
         guard
               [.walking, .blocking, .building, .digging].contains(lemmings[index].state), isSolid(lemmings[index].x, lemmings[index].y) else { return false }
+        animationCues[id] = nil
         switch action {
         case .walker:
-            if lemmings[index].state == .walking { lemmings[index].direction *= -1 }
+            if lemmings[index].state == .walking {
+                lemmings[index].direction *= -1
+                show(.turn, for: id)
+            } else if lemmings[index].state == .blocking {
+                show(.releaseBlock, for: id)
+            }
             lemmings[index].state = .walking
         case .blocker:
             guard lemmings[index].state != .blocking else { return false }
@@ -430,6 +447,9 @@ public struct Lemmings3Runtime: Sendable {
                 y: max(0, lemmings[index].y - 8), quantity: lemmings[index].quantity)
             nextPickupID += 1; pickup.ignoredBy = id; pickups.append(pickup)
             gravityPickupIDs.insert(pickup.id)
+            let ahead = lemmings[index].x + lemmings[index].direction * 8
+            let feet = lemmings[index].y
+            show(.putDown(atFeet: !isSolid(ahead, feet) || isSolid(ahead, feet - 1)), for: id)
             lemmings[index].tool = nil; lemmings[index].quantity = 0; lemmings[index].state = .walking
         }
         distract(index)
@@ -449,7 +469,9 @@ public struct Lemmings3Runtime: Sendable {
     @discardableResult public mutating func useTool(to id: Int, direction: Direction) -> Bool {
         guard let index = lemmings.firstIndex(where: { $0.id == id }),
               canUseTool(lemmings[index], direction: direction), let tool = lemmings[index].tool else { return false }
+        animationCues[id] = nil
         if tool == .hadoken {
+            show(.palmStrike, for: id)
             distract(index)
             let lem = lemmings[index]
             fireballs.append(.init(x: lem.x, y: lem.y - 8, direction: lem.direction))
@@ -460,6 +482,7 @@ public struct Lemmings3Runtime: Sendable {
             return true
         }
         if tool == .bomb || tool == .grenade {
+            show(tool == .grenade ? .throwTool : .putDown(atFeet: true), for: id)
             distract(index)
             let lem = lemmings[index]
             explosives.append(.init(id: nextExplosiveID, tool: tool, x: lem.x, y: lem.y - 1,
@@ -833,6 +856,8 @@ public struct Lemmings3Runtime: Sendable {
         for index in lemmings.indices where lemmings[index].active {
             var lem = lemmings[index]
             let oldX = lem.x, oldY = lem.y, oldState = lem.state
+            let oldDirection = lem.direction
+            var pickupAtFeet: Bool?
             lem.charmImmunity = max(0, lem.charmImmunity - 1)
             if lem.mobilityTicks > 0 && lem.mobilityTool != .shimmy && !(lem.mobilityTool == .sucker && lem.state == .climbing) {
                 lem.mobilityTicks -= 1
@@ -851,11 +876,13 @@ public struct Lemmings3Runtime: Sendable {
                     }
                     if overlaps && box.tool == .clock {
                         bonusSeconds += 60 * box.quantity; pickups[pickupIndex].quantity = 0
+                        pickupAtFeet = (box.x + 4 - lem.x) * lem.direction <= 0
                         sound(.clockPickup, at: lem)
                         continue
                     }
                     if overlaps && (lem.tool == nil || lem.tool == box.tool) {
                         lem.tool = box.tool; lem.quantity += box.quantity; pickups[pickupIndex].quantity = 0
+                        pickupAtFeet = (box.x + 4 - lem.x) * lem.direction <= 0
                         sound(.toolPickup, at: lem)
                     }
                 }
@@ -864,8 +891,14 @@ public struct Lemmings3Runtime: Sendable {
                inBounds(lem.x, lem.y - 1), attributes[(lem.y - 1) * configuration.width + lem.x] & 0x4000 != 0 {
                 for trap in configuration.traps {
                     if let start = trapStarted[trap.id], tick - start < trap.cycleTicks { continue }
-                    if trap.cells.contains(where: { lem.x >= $0.x && lem.x < $0.x + 8 && lem.y - 1 >= $0.y && lem.y - 1 < $0.y + 2 }) {
+                    if let contact = trap.cells.first(where: { lem.x >= $0.x && lem.x < $0.x + 8 && lem.y - 1 >= $0.y && lem.y - 1 < $0.y + 2 }) {
                         trapStarted[trap.id] = tick; lem.state = .trapped; lem.age = 0
+                        // The source positions the actor relative to the far trigger cell.
+                        let base = trap.cells.reduce(contact.x) { x, cell in
+                            guard cell.y == contact.y else { return x }
+                            return lem.direction > 0 ? max(x, cell.x) : min(x, cell.x)
+                        }
+                        show(.trap(trap.subtype, dx: base + 4 - lem.x, dy: contact.y + 2 - lem.y), for: lem.id)
                         sound(.trapTrigger, at: lem, acknowledgesDeath: true)
                         lem.trapTicks = trap.cycleTicks; break
                     }
@@ -1064,6 +1097,23 @@ public struct Lemmings3Runtime: Sendable {
                 }
             }
             if lem.x < 0 || lem.x >= configuration.width || lem.y < -32 || lem.y >= configuration.height { lem.state = .dead }
+            if lem.state == .walking {
+                if let pickupAtFeet { show(.pickUp(atFeet: pickupAtFeet), for: lem.id) }
+                else if oldState == .swimming { show(.leaveWater, for: lem.id) }
+                else if oldState == .climbing { show(.climbOver(rise: oldY - lem.y), for: lem.id) }
+                else if oldState == .floating { show(.foldUmbrella, for: lem.id) }
+                else if oldState == .falling { show(.land, for: lem.id) }
+                else if oldState == .building && lem.quantity == 0 {
+                    show(.finishBricks(vertical: lem.workDirection == .up), for: lem.id)
+                }
+                else if oldDirection != lem.direction { show(.turn, for: lem.id) }
+            } else if lem.state == .swimming {
+                if oldDirection != lem.direction { show(.swimTurn, for: lem.id) }
+                else if oldState != .swimming { show(.enterWater, for: lem.id) }
+            }
+            if let cue = animationCues[lem.id], cue.pose(for: lem, at: tick) == nil {
+                animationCues[lem.id] = nil
+            }
             lem.age += 1; lemmings[index] = lem
         }
         if remainingSeconds == 0 { abort() }

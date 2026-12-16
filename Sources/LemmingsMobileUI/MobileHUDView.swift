@@ -118,6 +118,9 @@ import LemmingsAppCore
     var hintButton: UIButton? {
         items.firstIndex(where: { $0.action == .hints }).map { buttons[$0] }
     }
+    var endRunButton: UIButton? {
+        items.firstIndex(where: { $0.action == .endRun }).map { buttons[$0] }
+    }
     var speedFocusButton: UIButton? {
         for action in [MobileHUDAction.speedPicker, .speedTier(speed), .speed] {
             if let index = items.firstIndex(where: { $0.action == action }) { return buttons[index] }

@@ -18,7 +18,8 @@ import LemmingsMobileCore
 #endif
 
 @MainActor struct MobileNavigationRecoveryTests {
-    private func withGame(turn: MobileGameTurn? = nil, rendered: @escaping () -> Void = {},
+    private func withGame(turn: MobileGameTurn? = nil, sessionOverride: (any MobileGameSession)? = nil,
+                          rendered: @escaping () -> Void = {},
                           _ body: @MainActor (MobileGameViewController) async throws -> Void) async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let previous = UserDefaults.standard.object(forKey: MobileSettings.activeProfileKey)
@@ -31,7 +32,7 @@ import LemmingsMobileCore
                 return try MobilePixelFrame(width: 128, height: 64, rgba: Data(repeating: 0, count: 128 * 64 * 4))
             })
         let controller = MobileGameViewController(summary: .init(index: 0, rank: "Classic", number: 1, title: "Fixture"),
-            session: session, checkpointStore: .init(url: root.appendingPathComponent("current.json")),
+            session: sessionOverride ?? session, checkpointStore: .init(url: root.appendingPathComponent("current.json")),
             restoredCheckpoint: nil, turn: turn, settingsProfileID: "navigation-test")
         defer {
             controller.viewDidDisappear(false)
@@ -101,6 +102,104 @@ import LemmingsMobileCore
     #endif
 
     #if os(iOS)
+    @Test func shortcutsSurviveTargetRefreshAndRejectStaleActions() async throws {
+        try await withGame { game in
+            game.resumePlay()
+            var shuffles = 0, graphics = 0
+            let field = game.playfieldView
+            field.djShuffle = .init(available: { true }, perform: { shuffles += 1; return true })
+            field.cycleGraphics = .init(available: { true }, perform: { graphics += 1; return true })
+            game.updateHUD(candidates: [])
+            let dj = try #require(game.targetActions[.shuffle])
+            let change = try #require(game.targetActions[.graphics])
+            let first = MobileTargetCandidate(id: 1, point: .init(x: 20, y: 20), direction: 1, assignment: .eligible)
+            let second = MobileTargetCandidate(id: 2, point: .init(x: 60, y: 20), direction: -1, assignment: .eligible)
+            for targets in [[], [first], [first, second], [second], []] {
+                game.highlightedTarget = targets.first.map { .init(id: $0.id, point: $0.point, state: .eligible) }
+                game.updateHUD(candidates: targets)
+                game.updateHUD(candidates: targets)
+                let actions = try #require(field.accessibilityCustomActions)
+                #expect(actions.count == (targets.isEmpty ? 2 : 5))
+                #expect(actions.suffix(2).first === dj && actions.last === change)
+                if !targets.isEmpty {
+                    #expect(actions.first === game.targetActions[.previous])
+                    #expect(actions.dropFirst().first === game.targetActions[.next])
+                    #expect(actions.dropFirst(2).first === game.targetActions[.assign])
+                }
+                #expect(dj.actionHandler?(dj) == true)
+                #expect(change.actionHandler?(change) == true)
+            }
+            game.pauseForPlanning()
+            game.updateHUD(candidates: [])
+            #expect(field.accessibilityCustomActions?.count == 1)
+            #expect(field.accessibilityCustomActions?.first === change)
+            #expect(dj.actionHandler?(dj) == false)
+            field.cycleGraphics = nil
+            game.updateHUD(candidates: [])
+            #expect(field.accessibilityCustomActions == nil)
+            #expect(change.actionHandler?(change) == false)
+            #expect(graphics == 5 && shuffles == 5)
+        }
+    }
+
+    @Test func endRunWaitsForSlowConfirmationAndPreservesThePlanningPause() async throws {
+        let turn = MobileGameTurn(scope: "test", owner: "ANN", ownerName: "ANN", ownerPortrait: 0, choices: { _ in [] })
+        try await withGame(turn: turn) { game in
+            game.resumePlay()
+            game.pauseForPlanning()
+            let before = game.session.snapshot
+            let button = try #require(game.hud.endRunButton)
+            #expect(button.accessibilityActivate())
+            #expect(game.overlayCanvas.focusedID == "navigation.back")
+            #expect(game.overlayCanvas.page.backAction?.id == "0")
+            game.overlayCanvas.layoutIfNeeded()
+            let confirm = try #require(game.overlayCanvas.subviews.first { $0.accessibilityIdentifier == "menu.1" })
+            let centre = CGPoint(x: confirm.frame.midX, y: confirm.frame.midY)
+            #expect(game.overlayCanvas.hitTest(centre, with: nil) === confirm)
+            #expect(confirm.frame.width >= 44 && confirm.frame.height >= 44)
+            game.overlayCanvas.activateFocused()
+            #expect(game.overlay.isHidden && game.playState.phase == .planning)
+            #expect(game.session.snapshot == before)
+            #expect(game.hud.endRunButton?.accessibilityActivate() == true)
+            try await Task.sleep(for: .seconds(2))
+            #expect(!game.overlay.isHidden && game.playState.phase == .planning)
+            #expect(game.session.snapshot == before)
+            game.overlayCanvas.focusAction("1")
+            game.overlayCanvas.activateFocused()
+            #expect(game.session.snapshot.isComplete)
+        }
+    }
+
+    @Test func endRunCancelResumesRunningPlayAndNeoCanUndoImmediately() async throws {
+        var terrain = try NeoLemmixTerrain(width: 64, height: 32)
+        for x in 0..<64 { terrain.setSolid(true, x: x, y: 20) }
+        let simulation = try NeoLemmixSimulation(terrain: terrain, configuration: .init(
+            totalLemmings: 1, requiredToSave: 1, spawnInterval: 30, entrances: [],
+            preplacedLemmings: [.init(position: .init(x: 20, y: 20))], skills: [.builder: .infinite]))
+        let session = NeoLemmixMobileSession(simulation: simulation, controls: [.builder], engineFingerprint: "fixture",
+            levelIdentifier: "neo/1", levelIndex: 0, levelFingerprint: "fixture", renderer: { _, _ in
+                try MobilePixelFrame(width: 64, height: 32, rgba: Data(repeating: 0, count: 64 * 32 * 4))
+            })
+        try await withGame(sessionOverride: session) { game in
+            game.resumePlay()
+            let before = session.snapshot
+            #expect(game.hud.endRunButton?.accessibilityActivate() == true)
+            #expect(!game.overlay.isHidden && game.playState.phase == .planning)
+            game.overlayCanvas.goBack()
+            #expect(game.overlay.isHidden && game.playState.phase == .running)
+            game.pauseForPlanning()
+            #expect(game.hud.endRunButton?.accessibilityActivate() == true)
+            game.overlayCanvas.focusAction("1")
+            game.overlayCanvas.activateFocused()
+            #expect(game.overlay.isHidden && session.snapshot.isEndingRun)
+            #expect(game.playState.phase == .planning)
+            #expect(game.hud.endRunButton?.accessibilityLabel == GameLocalisation.text("Undo end run"))
+            #expect(game.hud.endRunButton?.accessibilityActivate() == true)
+            #expect(game.overlay.isHidden && game.playState.phase == .planning)
+            #expect(session.snapshot == before)
+        }
+    }
+
     @Test func deskClockSuspendsPlayAndPreservesReadyAndMenuPages() async throws {
         try await withGame { game in
             let ready = game.overlayCanvas.page

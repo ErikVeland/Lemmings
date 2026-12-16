@@ -8,6 +8,79 @@ struct SequelFanIntegrationTests {
     private static let environment = ProcessInfo.processInfo.environment
     private static let fixturePaths = environment["LEMMINGS_SEQUEL_FAN_FIXTURES"]
     private static let assetPaths = environment["LEMMINGS_SEQUEL_FAN_ASSETS"]
+    private static let community = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("Resources/CommunityPacks")
+
+    @MainActor @Test func bundledPacksOpenWithoutImportsAndKeepTheirIDsAfterRestoration() async throws {
+        let temporary = try AppStorage.temporary(named: "BundledSequels")
+        defer { temporary.removeTemporaryFiles() }
+        let root = Self.community.appendingPathComponent(SequelFanPackStore.restorationFolder)
+        let store = SequelFanPackStore(directory: temporary.applicationSupport, bundled: root)
+        let browser = try #require(await MobileCatalogueLoader().load(
+            resources: Self.community, support: temporary.applicationSupport, sequelStore: store))
+        let listings = store.listings()
+        #expect(listings.count == 17)
+        #expect(listings.filter { $0.engine == .lemmings2 }.reduce(0) { $0 + $1.levelCount } == 408)
+        #expect(listings.filter { $0.engine == .lemmings3 }.reduce(0) { $0 + $1.levelCount } == 125)
+        let packs = browser.packs(in: .fan)
+        #expect(packs.map(\.id) == listings.map(\.id))
+        let tree = FanLevelOrganisation.library(packs.map(\.fanBrowserPack))
+        #expect(Set(tree.packIDs) == Set(listings.map(\.id)))
+        for engine in [LevelSourceEngine.lemmings2, .lemmings3] {
+            let group = try #require(tree.group(at: [engine.rawValue]))
+            #expect(Set(group.packIDs) == Set(listings.filter { $0.engine == engine }.map(\.id)))
+            #expect(group.levelCount == (engine == .lemmings2 ? 408 : 125))
+            #expect(group.navigationTitle.contains(group.countLabel))
+        }
+        let restored = SequelFanPackStore(directory: temporary.applicationSupport, restoration: root, bundled: root)
+        #expect(restored.listings() == listings)
+        for listing in listings {
+            let pack = try store.pack(id: listing.id)
+            #expect(pack.levels.count == listing.levelCount)
+            #expect(pack.levels.allSatisfy { $0.isAvailable })
+            #expect(try restored.pack(id: listing.id).levels.map(\.fingerprint) == pack.levels.map(\.fingerprint))
+            #expect(browser.pack(forLevelIdentifier: "sequel-fan/\(pack.id)/0/revision")?.id == pack.id)
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: temporary.applicationSupport.path).isEmpty)
+        let archives = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+        let archive = try #require(archives.first { $0.pathExtension == "zip" })
+        let imports = SequelFanPackStore(directory: temporary.applicationSupport)
+        let existing = try imports.install(from: archive)
+        #expect(listings.contains { $0.id == existing.id })
+        #expect(Set(restored.listings().map(\.id)) == Set(listings.map(\.id)))
+        #expect(restored.listings().count == listings.count)
+        #expect(try restored.pack(id: existing.id).levels.count == existing.levelCount)
+    }
+
+    @MainActor @Test(.enabled(if: assetPaths != nil, "Requires native sequel assets"))
+    func bundledLevelsLoadWithNativeData() throws {
+        let assets = URL(fileURLWithPath: try #require(Self.assetPaths))
+        let temporary = try AppStorage.temporary(named: "SequelRuntimes")
+        defer { temporary.removeTemporaryFiles() }
+        let store = SequelFanPackStore(directory: temporary.applicationSupport,
+            bundled: Self.community.appendingPathComponent(SequelFanPackStore.restorationFolder))
+        var count = 0
+        for listing in store.listings() {
+            let pack = try store.pack(id: listing.id)
+            let root = assets.appendingPathComponent(pack.engine == .lemmings2 ? "Lemm2" : "LEM3CD")
+            let library = try SequelFanMobileLibrary(pack: pack, directory: root, storage: nil)
+            for index in library.levels.indices {
+                let content = try library.loadLevel(at: index)
+                content.session.tick()
+                if index == 0 {
+                    let payload = try content.session.prepareCheckpointPayload().encode()
+                    let reopened = try SequelFanMobileLibrary(pack: store.pack(id: listing.id), directory: root, storage: nil)
+                    let resumed = try reopened.loadLevel(at: index)
+                    try resumed.session.restoreCheckpointPayload(payload)
+                    #expect(resumed.session.snapshot == content.session.snapshot)
+                    #expect(try resumed.session.render(highlight: nil).width > 0)
+                }
+                count += 1
+            }
+        }
+        #expect(count == 533)
+    }
 
     @Test func packProgressKeepsTribesAndOwnersIndependent() throws {
         let temporary = try AppStorage.temporary(named: "SequelFan")

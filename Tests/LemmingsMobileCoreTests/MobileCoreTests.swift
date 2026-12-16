@@ -300,6 +300,8 @@ struct MobileCoreTests {
         #expect(inactive.contains(.saveCheckpoint(.suspension)))
         #expect(state.isPaused)
         #expect(state.requiresPlayerResume)
+        let generation = state.beginCheckpoint(.suspension)
+        #expect(state.finishCheckpoint(generation, saved: true) == true)
         #expect(!state.handle(.enteredBackground).contains(.saveCheckpoint(.suspension)))
 
         let active = state.handle(.becameActive)
@@ -1360,6 +1362,77 @@ struct MobileCoreTests {
             payload: payload,
             savedAt: Date(timeIntervalSince1970: Double(tick))
         )
+    }
+
+    @MainActor @Test(arguments: [false, true])
+    func suspensionReopensTheLastDurableTickAcrossEngines(retrySucceeds: Bool) async throws {
+        var terrain = try NeoLemmixTerrain(width: 64, height: 32)
+        for x in 0..<64 { terrain.setSolid(true, x: x, y: 20) }
+        let neo = try NeoLemmixSimulation(terrain: terrain, configuration: .init(
+            totalLemmings: 1, requiredToSave: 0, spawnInterval: 30, entrances: [],
+            preplacedLemmings: [.init(position: .init(x: 20, y: 20))], skills: [.builder: .infinite]))
+        let factories: [() throws -> any MobileGameSession] = [
+            { ClassicMobileSession(simulation: try Self.classicSimulation(), levelIdentifier: "fixture", levelIndex: 0) },
+            { Lemmings2MobileSession(runtime: try Self.lemmings2Runtime(), engineFingerprint: "l2",
+                levelIdentifier: "l2", levelIndex: 0, levelFingerprint: "l2") },
+            { Lemmings3MobileSession(runtime: try Self.lemmings3Runtime(), engineFingerprint: "l3",
+                levelIdentifier: "l3", levelIndex: 0, levelFingerprint: "l3") },
+            { NeoLemmixMobileSession(simulation: neo, controls: [.builder], engineFingerprint: "neo",
+                levelIdentifier: "neo", levelIndex: 0, levelFingerprint: "neo") }
+        ]
+        for make in factories {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let url = root.appendingPathComponent("current.json")
+            let store = MobileCheckpointStore(url: url)
+            let session = try make()
+            let run = UUID(), queue = UUID()
+            var seats = MobileHotSeatStore()
+            let started = seats.start(roster: .init(host: "host", players: ["guest"]))
+            var seat = try #require(started)
+            seat.pass(to: "guest")
+            seats.update(seat)
+            try seats.save(to: MobileStorage(directory: root))
+            func capture() throws -> MobileCheckpointEnvelope {
+                var saved = checkpoint(tick: session.snapshot.tick, payload: try session.checkpointPayload(),
+                                       runID: run, engine: session.engineIdentifier)
+                saved.scope = seat.scope
+                saved.owner = seat.turn
+                saved.journeyContext = .init(runID: queue, position: 3)
+                return saved
+            }
+            session.tick()
+            let previous = try capture()
+            try await store.save(previous)
+            session.tick()
+            let current = try capture()
+            var lifecycle = MobileLifecycleState()
+            _ = lifecycle.handle(.becameInactive)
+            let generation = lifecycle.beginCheckpoint(.suspension)
+            let request = MobileCheckpointWrite { Task { current } }
+            #expect(!lifecycle.handle(.enteredBackground).contains(.saveCheckpoint(.suspension)))
+            var writes = 0
+            do {
+                try await request.save(canRetry: { true }) { envelope in
+                    writes += 1
+                    guard retrySucceeds, writes == 2 else { throw CocoaError(.fileWriteOutOfSpace) }
+                    try await store.save(envelope)
+                }
+                lifecycle.finishCheckpoint(generation, saved: true)
+            } catch {
+                lifecycle.finishCheckpoint(generation, saved: false)
+            }
+            #expect(writes == 2)
+            #expect(lifecycle.durableCheckpoint == (retrySucceeds ? generation : nil))
+            #expect(lifecycle.failedCheckpoint == (retrySucceeds ? nil : generation))
+            let loaded = try await MobileCheckpointStore(url: url).load(owner: "host", scope: seat.scope, sequenceID: queue)
+            let reopened = try #require(loaded)
+            #expect(reopened == (retrySucceeds ? current : previous))
+            #expect(MobileHotSeatStore.load(from: MobileStorage(directory: root)) == seats)
+            let restored = try make()
+            try restored.restoreCheckpointPayload(reopened.payload)
+            #expect(restored.snapshot.tick == reopened.tick)
+        }
     }
 
     @MainActor @Test func completedResultsSaveAndReopenAcrossAllEngines() throws {

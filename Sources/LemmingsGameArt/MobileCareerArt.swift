@@ -11,14 +11,26 @@ public enum MobileCareerArt {
         return ClassicTitle(rawValue: conditions.gameID) == nil ? "" : L10n.text("Official")
     }
 
+    public static func firstInitials(_ draft: String) -> String {
+        ArcadeProfile(id: MobileProfiles.defaultID, initials: draft == "Player 1" ? "" : draft).initials
+    }
+
     public static func firstPlayer(initials: String, portrait: Int,
-                                   status: String, busy: Bool) -> GameFrontEnd.Page {
-        .init(title: L10n.text("Create profile"), subtitle: "",
+                                   status: String, busy: Bool, textScale: CGFloat = 1,
+                                   increasedContrast: Bool = false, offersIntroduction: Bool = false) -> GameFrontEnd.Page {
+        var page = GameFrontEnd.Page(title: L10n.text("Create profile"), subtitle: "",
               rows: [.init("playerPortrait", L10n.text("Portrait: \(ArcadeProfile.portraitNames[portrait])"), enabled: !busy, portrait: portrait),
-                     .init("nameField", L10n.text("Initials: \(initials)_"), enabled: !busy),
+                     .init("nameField", L10n.text("Initials: \(firstInitials(initials))_"), enabled: !busy),
                      .init("cloudSaves", L10n.text("Cloud saves"), enabled: !busy)],
               details: status.isEmpty ? [] : [status],
-              footer: [.init("firstPlay", L10n.text("Play"), enabled: !busy && !initials.isEmpty, primary: true)])
+              footer: [.init("firstPlay", L10n.text("Play"), enabled: !busy, primary: true)])
+        if offersIntroduction {
+            page.footer.append(.init("firstGuide", L10n.text("Guided play"), enabled: !busy))
+            page.footer.append(.init("firstLibrary", L10n.text("Library"), enabled: !busy))
+        }
+        page.actionTextScale = min(2, max(1, textScale))
+        page.increasedContrast = increasedContrast
+        return page
     }
 
     public static func players(_ profiles: MobileProfiles, subtitle: String, draft: String? = nil,
@@ -59,7 +71,7 @@ public enum MobileCareerArt {
 
     public static func savedHotSeats(_ profiles: MobileProfiles, sessions: [MobileHotSeat],
                                      subtitle: String, backID: String, activeID: String? = nil,
-                                     cleared: [String: Int] = [:]) -> GameFrontEnd.Page {
+                                     cleared: [String: Int] = [:], atCapacity: Bool = false) -> GameFrontEnd.Page {
         var rows = sessions.map { seat -> GameFrontEnd.Action in
             let names = seat.players.map { id in
                 profiles.players.first { $0.id == id }?.name ?? L10n.text("Player")
@@ -73,8 +85,10 @@ public enum MobileCareerArt {
         }
         // With no active session, keep the newest first for focus, not as a saved selection.
         if activeID == nil, !rows.isEmpty { rows[0].primary = true }
+        let action = atCapacity ? GameFrontEnd.Action("seatExport", L10n.text("Export"))
+            : GameFrontEnd.Action("seatFresh", L10n.text("New Hot Seat"))
         return .init(title: L10n.text("Saved Hot Seats"), subtitle: subtitle, rows: rows,
-            footer: [.init(backID, L10n.text("Back"), backNavigation: true), .init("seatFresh", L10n.text("New Hot Seat"))])
+            footer: [.init(backID, L10n.text("Back"), backNavigation: true), action])
     }
 
     public static func hotSeat(_ profiles: MobileProfiles, subtitle: String, roster: MobileHotSeatRoster,

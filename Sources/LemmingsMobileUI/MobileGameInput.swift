@@ -69,8 +69,12 @@ extension MobileGameViewController {
         adapter.settingsProfileID = { [weak self] in self?.settingsProfileID ?? MobileProfiles.defaultID }
         adapter.onDJShuffle = { [weak self] in self?.shuffleMusic() }
         adapter.onPlayNextTune = { MobileMusic.shared.playNextTune() }
-        playfieldView.onDJShuffle = { [weak self] in self?.shuffleMusic() ?? false }
-        playfieldView.onCycleGraphics = { [weak self] in self?.cycleGraphics() ?? false }
+        #if os(iOS)
+        playfieldView.djShuffle = .init(available: { MobileMusic.shared.canShuffle },
+            perform: { [weak self] in self?.shuffleMusic() ?? false })
+        playfieldView.cycleGraphics = .init(available: { [weak self] in (self?.graphicsChoices.count ?? 0) > 1 },
+            perform: { [weak self] in self?.cycleGraphics() ?? false })
+        #endif
         adapter.controllerSpeed = { [weak self] in self?.inputSpeed.target ?? 1 }
         adapter.triggerFeedbackEnabled = { [weak self] in self?.playState.phase == .running && self?.gameSettings.classic.reduceMotion != true }
         adapter.onForcedPause = { [weak self] in self?.pauseForPlanning() }
@@ -141,6 +145,7 @@ extension MobileGameViewController {
     func aim(at point: MobilePoint?, hover: Bool = false) {
         guard overlay.isHidden, playState.canEdit, lifecycle.isForeground, !lifecycle.isInterrupted else { return }
         if point != nil { cancelRewindPresentationForInput() }
+        focusedTargetID = nil
         hoverAimActive = hover
         previewInput = .precision
         previewPoint = point
@@ -154,6 +159,7 @@ extension MobileGameViewController {
         renderCurrentFrame(force: true, presentationOnly: true)
     }
     func restoreHoverAim() {
+        focusedTargetID = nil
         l2PrimaryHeld = false
         updateL2Aim(at: previewPoint, held: false)
         touchSelection = nil
@@ -172,6 +178,8 @@ extension MobileGameViewController {
         cancelRewindPresentationForInput()
         #if os(tvOS)
         tvTargetLock.clear()
+        #else
+        if focusedTargetID != nil { previewPoint = nil; highlightedTarget = nil }
         #endif
         playfieldView.stopAutomaticFitting()
         playfieldView.gameViewport.pan(viewDelta: MobilePoint(x: -dx, y: -dy))
@@ -230,66 +238,116 @@ extension MobileGameViewController {
             viewport.resize(viewport.viewSize)
             playfieldView.gameViewport = viewport
         case .focusUnassigned(let direction):
-#if os(tvOS)
-            guard let candidate = TVTargetLock.nextEligible(
-                session.targetCandidates(for: selectedControl), after: highlightedTarget?.id, direction: direction) else { return }
-#else
-            let candidates = session.targetCandidates(for: selectedControl).filter { $0.assignment == .eligible }.sorted { $0.id < $1.id }
-            guard !candidates.isEmpty else { return }
-            let current = candidates.firstIndex { $0.id == highlightedTarget?.id } ?? (direction > 0 ? -1 : 0)
-            let candidate = candidates[(current + direction + candidates.count) % candidates.count]
-#endif
-            let point = playfieldView.gameViewport.viewPoint(fromLevel: candidate.point)
-            aim(at: point)
-            #if os(tvOS)
-            tvTargetLock.select(candidate.id)
-            renderCurrentFrame(force: true, presentationOnly: true)
-            #endif
+            _ = focusTarget(direction: direction)
         case .focusLast:
-            if let previous = lastInputAssignment {
-                aim(at: playfieldView.gameViewport.viewPoint(fromLevel: previous.point))
-                #if os(tvOS)
-                tvTargetLock.select(previous.id)
-                renderCurrentFrame(force: true, presentationOnly: true)
-                #endif
-            }
+            _ = focusTarget(direction: nil)
         case .assign, .repeatAssignment:
-            guard playState.canEdit else { return }
+            _ = performAssignment(repeating: command == .repeatAssignment)
+        }
+    }
+
+    func focusTarget(direction: Int?) -> Bool {
+        guard overlay.isHidden, playState.canEdit, lifecycle.isForeground, !lifecycle.isInterrupted,
+              !session.snapshot.isComplete, !isChoosingToolDirection else { return false }
+        cancelRewindPresentationForInput()
+        let candidates = session.targetCandidates(for: selectedControl)
+        var viewport = playfieldView.gameViewport
+        let pick: MobileTargetSelection
+        if let direction {
             #if os(tvOS)
-            if command == .assign, activateTVPointerControl() { return }
+            guard let candidate = TVTargetLock.nextEligible(candidates, after: highlightedTarget?.id,
+                direction: direction) else { return false }
+            pick = MobileTargetSelector.reveal(candidate, viewport: &viewport)
+            #else
+            guard let next = MobileTargetSelector.nextEligible(candidates, after: highlightedTarget?.id,
+                direction: direction, viewport: &viewport) else { return false }
+            pick = next
             #endif
-            guard !session.isReadOnly else { return }
-            if command == .assign, !fanMode, let point = previewPoint,
-               let tribes = session as? Lemmings2MobileSession,
-               tribes.interact(at: playfieldView.gameViewport.levelPoint(fromView: point)) {
-                effects.update(session: session, viewport: playfieldView.gameViewport)
-                renderCurrentFrame(force: true); updateHUD()
-                return
+        } else {
+            guard let id = lastInputAssignment?.id else { return false }
+            guard let live = candidates.first(where: { $0.id == id }) else {
+                showAssignmentRejection(nil)
+                return false
             }
-            let control = command == .repeatAssignment ? (lastAssignmentControl ?? selectedControl) : selectedControl
+            pick = MobileTargetSelector.reveal(live, viewport: &viewport)
+        }
+        guard viewport.visibleLevelRect.contains(pick.point) else { return false }
+        if playfieldView.hasActiveTouch { playfieldView.cancelInteraction() }
+        hoverAimActive = false
+        previewInput = .precision
+        let point = viewport.viewPoint(fromLevel: pick.point)
+        previewPoint = point
+        highlightedTarget = pick
+        #if os(tvOS)
+        tvTargetLock.select(pick.id)
+        tvPointerPoint = playfieldView.convert(playfieldView.controllerOutputPoint(CGPoint(x: point.x, y: point.y)), to: view)
+        #else
+        focusedTargetID = pick.id
+        #endif
+        if viewport != playfieldView.gameViewport {
+            playfieldView.stopAutomaticFitting()
+            playfieldView.gameViewport = viewport
+        } else {
+            renderCurrentFrame(force: true, presentationOnly: true)
+        }
+        updateL2Aim(at: point, held: l2PrimaryHeld)
+        updatePlayfieldAccessibility(candidates: candidates)
+        return highlightedTarget?.id == pick.id
+    }
+
+    func performAssignment(repeating: Bool = false, requestedID: Int? = nil) -> Bool {
+        guard overlay.isHidden, lifecycle.isForeground, !lifecycle.isInterrupted,
+              playState.canEdit, !isChoosingToolDirection else { return false }
+        #if os(tvOS)
+        if !repeating, requestedID == nil, activateTVPointerControl() { return false }
+        let explicitID = requestedID ?? tvTargetLock.id
+        #else
+        let explicitID = requestedID ?? focusedTargetID
+        #endif
+        guard !session.isReadOnly, !session.snapshot.isComplete else { return false }
+        if !repeating, !fanMode, explicitID == nil, let point = previewPoint,
+           let tribes = session as? Lemmings2MobileSession,
+           tribes.interact(at: playfieldView.gameViewport.levelPoint(fromView: point)) {
+            effects.update(session: session, viewport: playfieldView.gameViewport)
+            renderCurrentFrame(force: true); updateHUD()
+            return false
+        }
+        let control = repeating ? (lastAssignmentControl ?? selectedControl) : selectedControl
+        if fanMode, let tribes = session as? Lemmings2MobileSession {
+            guard requestedID == nil else { return false }
+            updateFan(at: nil, active: !tribes.isFanActive)
+            renderCurrentFrame(force: true); updateHUD()
+            return false
+        }
+        if let explicitID {
+            guard let live = MobileTargetSelector.focused(id: explicitID, candidates: session.targetCandidates(for: control),
+                viewport: playfieldView.gameViewport) else {
+                showAssignmentRejection(session.assignmentRejection(control: control, to: explicitID))
+                renderCurrentFrame(force: true, presentationOnly: true); updateHUD()
+                return false
+            }
+            highlightedTarget = live
+        } else {
             #if os(tvOS)
             refreshTVTarget(control: control)
             #endif
-            if fanMode, let tribes = session as? Lemmings2MobileSession {
-                updateFan(at: nil, active: !tribes.isFanActive)
-                renderCurrentFrame(force: true); updateHUD()
-                return
-            }
-            if let selection = highlightedTarget,
-               !beginL3ToolDirectionSelection(control: control, target: selection.id, selection: selection) {
-                guard session.assign(control: control, to: selection.id) else {
-                    showAssignmentRejection(session.assignmentRejection(control: control, to: selection.id))
-                    return
-                }
-                clearAssignmentNotice()
-                lastInputAssignment = selection; lastAssignmentControl = control
-                effects.update(session: session, viewport: playfieldView.gameViewport)
-                #if os(tvOS)
-                tvTargetLock.clear()
-                #endif
-                renderCurrentFrame(force: true); updateHUD()
-            }
         }
+        guard let selection = highlightedTarget else { return false }
+        if beginL3ToolDirectionSelection(control: control, target: selection.id, selection: selection) {
+            return isChoosingToolDirection
+        }
+        guard session.assign(control: control, to: selection.id) else {
+            showAssignmentRejection(session.assignmentRejection(control: control, to: selection.id))
+            return false
+        }
+        clearAssignmentNotice()
+        lastInputAssignment = selection; lastAssignmentControl = control
+        effects.update(session: session, viewport: playfieldView.gameViewport)
+        #if os(tvOS)
+        tvTargetLock.clear()
+        #endif
+        renderCurrentFrame(force: true); updateHUD()
+        return true
     }
 
     private func moveSolutionMenuFocus(_ delta: Int) {
@@ -337,7 +395,7 @@ extension MobileGameViewController {
 
     @discardableResult func cycleGraphics() -> Bool {
         guard overlay.isHidden, lifecycle.isForeground, !lifecycle.isInterrupted else { return false }
-        let choices = session.availableGraphics
+        let choices = graphicsChoices
         guard choices.count > 1 else { return false }
         var settings = gameSettings
         let index = choices.firstIndex(of: settings.classic.graphics) ?? -1
@@ -386,9 +444,18 @@ extension MobileGameViewController {
         let offset = overlay.contentOffset, focus = overlayCanvas.focusedID
         if !language { library.finishLanguageSelection(apply: false) }
         showCustomOverlay(title: L10n.text("Settings"), details: [], actions: [])
-        overlayCanvas.page = language ? library.languagePage() : soundtrack ? library.soundtrackPage() : insights ? library.insightsPage() : mappings ? library.controllerMappingsPage()
+        overlayCanvas.page = language ? library.languagePage() : soundtrack ? library.soundtrackPage() : insights ? library.insightsPage() : mappings ? library.controllerMappingsPage(device: inputAdapter.controllerDevice)
             : group.map { library.settingsPage($0, inGame: true) } ?? library.settingsGroupsPage(inGame: true)
         if overlayCanvas.page.settingsTabs == nil { overlayCanvas.page.settingsTabs = [] }
+        if mappings {
+            refreshControllerPage = { [weak self, weak library] in
+                guard let self, let library else { return }
+                var page = library.controllerMappingsPage(device: self.inputAdapter.controllerDevice)
+                page.settingsTabs = []
+                self.overlayCanvas.page = page
+                self.layoutOverlay()
+            }
+        }
         overlayCanvas.onAction = { [weak self, weak library] id in
             guard let self, let library else { return }
             if id == "home" || id == "settings" { back() }
@@ -409,7 +476,17 @@ extension MobileGameViewController {
             else if id.hasPrefix("language."), library.handleSettings(id) {
                 self.showInGameSettings(.gameplay, language: true, returningTo: back, preservingPosition: true)
             }
-            else if id == "controllerMappings" { self.showInGameSettings(.controller, mappings: true, returningTo: self.overlayReturnAction()) }
+            else if id == "controllerMappings" {
+                library.controllerEditor = .init()
+                self.showInGameSettings(.controller, mappings: true, returningTo: self.overlayReturnAction())
+            }
+            else if mappings, library.editController(id, device: self.inputAdapter.controllerDevice) {
+                self.gameSettings.classic.controllerMappings = library.controllerEditor.mapping
+                self.overlay.setContentOffset(.zero, animated: false)
+                self.refreshControllerPage?()
+                self.overlayCanvas.layoutIfNeeded()
+                if let focus = library.controllerEditor.focus { self.overlayCanvas.focusAction(focus) }
+            }
             else if id == "soundtrack" {
                 let returnToAudio = self.overlayReturnAction()
                 MobileMusicLibraries.shared.onChange = { [weak self] in
@@ -429,6 +506,10 @@ extension MobileGameViewController {
                 if id == "setting.speed" { self.inputSpeed.setCruise(Double(library.mobileSettings.fastSpeed)) }
                 self.applyGameSettings(library.mobileSettings)
                 self.showInGameSettings(group, mappings: mappings, language: language, returningTo: back, preservingPosition: true)
+                if id == "setting.uiSize" {
+                    self.overlayCanvas.layoutIfNeeded()
+                    self.overlayCanvas.focusAction(id)
+                }
             }
         }
         layoutOverlay()
@@ -443,20 +524,17 @@ extension MobileGameViewController {
     func showControlsHelp(returningTo caller: (() -> Void)? = nil) {
         let returnToPreviousPage = caller ?? overlayReturnAction()
         #if os(tvOS)
-        let help = TVControllerBindings.help.components(separatedBy: "\n") + [L10n.text("DualSense touchpad swipe: step back / forward")]
+        let help = TVControllerBindings.remoteHelp
+        let television = true
+        let input = GameplayControlTip.Input.remote
         #else
+        let television = false
+        let input = GameplayControlTip.Input.touch
         let help = GameplayCommands.help + [
             L10n.text("Hold a lemming, then slide left or right to browse the group."),
             L10n.text("While holding, drag a second finger to pan. Lift the first finger to assign."),
             L10n.text("Three-finger tap on the playfield: change graphics"),
-            L10n.text("Two-finger swipe on the playfield: DJ shuffle"),
-            L10n.text("L2 / LT + L3: DJ shuffle"), L10n.text("DualSense touchpad click: Next tune"),
-            L10n.text("DualSense touchpad swipe: step back / forward")]
-        #endif
-        #if os(tvOS)
-        let input = GameplayControlTip.Input.remote
-        #else
-        let input = GameplayControlTip.Input.touch
+            L10n.text("Two-finger swipe on the playfield: DJ shuffle")]
         #endif
         let topics = GameplayControlTip.allCases.filter { topic in
             switch topic {
@@ -474,7 +552,18 @@ extension MobileGameViewController {
                 overlayCanvas.focusAction("1")
             }))
         }
-        showCustomOverlay(title: L10n.text("Controls"), details: topics.map { $0.text(for: input) } + help, reading: true, list: true, actions: actions)
+        let general = topics.map { $0.text(for: input) } + help
+        let details = { [weak self] in
+            guard let self else { return general }
+            return general + MobileSettingsArt.controllerHelp(self.gameSettings.classic,
+                device: self.inputAdapter.controllerDevice, television: television,
+                rewind: self.session.supportsRewind, hasRate: self.session.snapshot.releaseRate != nil, readOnly: self.session.isReadOnly)
+        }
+        showCustomOverlay(title: L10n.text("Controls"), details: details(), reading: true, list: true, actions: actions)
+        refreshControllerPage = { [weak self] in
+            self?.overlayCanvas.page.details = details()
+            self?.layoutOverlay()
+        }
     }
 }
 #endif

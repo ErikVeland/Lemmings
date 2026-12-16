@@ -97,6 +97,55 @@ struct NeoLemmixLibraryTests {
                 == player.stylesRoot)
     }
 
+    @Test("An imported style directory cannot hide missing pieces or replace a complete root")
+    func importedPieceCoverageAndRevision() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let player = NeoLemmixLibrary.Source(levelsRoot: root.appendingPathComponent("player/levels"),
+            stylesRoot: root.appendingPathComponent("player/styles"))
+        let other = NeoLemmixLibrary.Source(levelsRoot: root.appendingPathComponent("bundle/levels"),
+            stylesRoot: root.appendingPathComponent("bundle/styles"))
+        let first = "x0000000000000001", second = "x0000000000000002"
+        try pack("Mine", title: "Mine", levels: [(first, "dirt"), (second, "dirt")], in: player.levelsRoot)
+        let file = player.levelsRoot.appendingPathComponent("Mine/\(second).nxlv")
+        let original = try String(contentsOf: file, encoding: .utf8)
+        try write(original + "\n$TERRAIN\n STYLE dirt\n PIECE grass\n X 40\n Y 0\n$END\n", to: file)
+        try style("dirt", in: player.stylesRoot!)
+        try write("collision A", to: player.stylesRoot!.appendingPathComponent("dirt/terrain/block.png"))
+        try write("collision B", to: other.stylesRoot!.appendingPathComponent("dirt/terrain/block.png"))
+        try write("grass", to: other.stylesRoot!.appendingPathComponent("dirt/terrain/grass.png"))
+        let partial = try #require(NeoLemmixLibrary.discover([player]).first)
+        #expect(partial.stylesRoots[first] == player.stylesRoot && partial.stylesRoots[second] == nil)
+        #expect(partial.styleErrors[second]?.contains("dirt/grass") == true)
+        for sources in [[player, other], [other, player]] {
+            let found = try #require(NeoLemmixLibrary.discover(sources).first)
+            #expect(found.stylesRoots[first] == player.stylesRoot)
+            #expect(found.stylesRoots[second] == other.stylesRoot)
+            #expect(found.styleErrors.isEmpty)
+            #expect(NeoLemmixLibrary.locate(packID: found.pack.id, levelID: second, in: sources)?.stylesRoot == other.stylesRoot)
+            #expect(NeoLemmixLibrary.stylesRoot(for: file, candidates: sources.compactMap(\.stylesRoot)) == other.stylesRoot)
+        }
+        try FileManager.default.removeItem(at: other.stylesRoot!.appendingPathComponent("dirt/terrain/block.png"))
+        #expect(NeoLemmixLibrary.stylesRoot(for: file, candidates: [player.stylesRoot!, other.stylesRoot!]) == nil)
+        let missing = try #require(NeoLemmixLibrary.discover([player, other]).first)
+        #expect(missing.stylesRoots[second] == nil)
+        try write(original, to: file)
+        let changed = try #require(NeoLemmixLibrary.discover([player, other]).first)
+        #expect(changed.stylesRoots[second] == player.stylesRoot)
+        #expect(changed.stylesRoot(for: missing.pack.levels[1]) == nil)
+    }
+
+    @Test("Default style aliases can resolve a piece without a folder named after the old style")
+    func aliasRoot() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = NeoLemmixLibrary.Source(levelsRoot: root.appendingPathComponent("levels"),
+            stylesRoot: root.appendingPathComponent("styles"))
+        try pack("Mine", title: "Mine", levels: [("x0000000000000001", "legacy")], in: source.levelsRoot)
+        try style("new", in: source.stylesRoot!)
+        try write("$STYLE\n FROM legacy\n TO new\n$END", to: source.stylesRoot!.appendingPathComponent("default/alias.nxmi"))
+        let library = try #require(NeoLemmixLibrary.discover([source]).first)
+        #expect(library.stylesRoots.count == 1)
+    }
+
     @Test("A saved run finds its level by IDs after its old path is gone")
     func locateByIDs() throws {
         defer { try? FileManager.default.removeItem(at: root) }

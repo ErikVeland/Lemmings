@@ -8,10 +8,11 @@ import NxlvKit
  * Opens supported levels from bundled or player-imported NeoLemmix CE packs.
  */
 final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
-    private struct Entry {
+    private struct Entry: Sendable {
         let pack: NeoLemmixPack
         let level: NeoLemmixPackLevel
         let stylesRoot: URL?
+        let styleError: String?
         let summary: MobileLevelSummary
 
         var identifier: String { "neolemmix/\(pack.id)/\(level.levelID)" }
@@ -41,10 +42,54 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         entries.indices.filter { entries[$0].stylesRoot != nil }
     }
 
+    var styleErrors: [Int: String] {
+        Dictionary(uniqueKeysWithValues: unavailableIndices.compactMap { index in
+            entries[index].styleError.map { (index, $0) }
+        })
+    }
+
     var firstStarterIndex: Int? {
         entries.firstIndex {
             $0.pack.title == NeoLemmixStarter.title && $0.stylesRoot != nil
         }
+    }
+
+    struct Introduction {
+        let pack: NeoLemmixPack
+        let unavailable: Set<String>
+        func destination(wins: Set<LevelCatalogueIdentity>,
+                         checkpoint: MobileCheckpointEnvelope?) -> NeoLemmixStarter.Destination {
+            let saved = checkpoint.flatMap { checkpoint -> LevelCatalogueIdentity? in
+                guard checkpoint.engine == "neolemmix", checkpoint.journeyContext?.runID == nil,
+                      let level = pack.levels.first(where: {
+                        "neolemmix/\(pack.id)/\($0.levelID)" == checkpoint.levelIdentifier
+                      }) else { return nil }
+                return .init(engine: .neolemmix, packID: pack.id, levelID: level.levelID)
+            }
+            return NeoLemmixStarter.destination(in: pack, wins: wins, saved: saved) { !unavailable.contains($0.levelID) }
+        }
+    }
+
+    var introduction: Introduction? {
+        guard let pack = entries.first(where: { $0.pack.title == NeoLemmixStarter.title })?.pack else { return nil }
+        let missing = unavailableIndices.compactMap { entries[$0].pack.id == pack.id ? entries[$0].level.levelID : nil }
+        return Introduction(pack: pack, unavailable: Set(missing))
+    }
+
+    func introductionDestination(wins: Set<LevelCatalogueIdentity>,
+                                 checkpoint: MobileCheckpointEnvelope?) -> NeoLemmixStarter.Destination {
+        guard let intro = introduction, let offset = entries.firstIndex(where: { $0.pack.id == intro.pack.id }) else {
+            return .browse
+        }
+        switch intro.destination(wins: wins, checkpoint: checkpoint) {
+        case .play(let index): return .play(offset + index)
+        case .resume(let index): return .resume(offset + index)
+        case .browse: return .browse
+        }
+    }
+
+    func levels(inPack id: String) -> [MobileLevelSummary] {
+        entries.compactMap { $0.pack.id == id ? $0.summary : nil }
     }
 
     func index(of level: NeoLemmixPackLevel, packID: String) -> Int? {
@@ -59,11 +104,8 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         return levels.indices.contains(progress.currentIndex) ? progress.currentIndex : 0
     }
 
-    init(directory: URL, storage: MobileStorage, bundled: NeoLemmixLibrary.Source? = nil, isolatesProgress: Bool = false) throws {
-        self.directory = directory
-        self.storage = storage
-        self.isolatesProgress = isolatesProgress
-        progress = isolatesProgress ? Progress() : storage.load(Progress.self, name: "neolemmix-library") ?? Progress()
+    convenience init(directory: URL, storage: MobileStorage, bundled: NeoLemmixLibrary.Source? = nil,
+                     isolatesProgress: Bool = false) throws {
         let source = NeoLemmixLibrary.Source(
             levelsRoot: MobileNeoLemmixDataLayout.levelsRoot(in: directory),
             stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: directory),
@@ -82,11 +124,21 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
                 let summary = MobileLevelSummary(index: entries.count, rank: group,
                     number: index + 1, title: title, origin: .fanMade, packName: resolvedPack.pack.title)
                 entries.append(Entry(pack: resolvedPack.pack, level: level,
-                                     stylesRoot: stylesRoot, summary: summary))
+                                     stylesRoot: stylesRoot, styleError: resolvedPack.styleErrors[level.levelID],
+                                     summary: summary))
             }
             if entries.count > start { packs.append(entries[start...].map(\.summary)) }
         }
         guard !entries.isEmpty else { throw NeoLemmixMobileLibraryError.noSupportedLevels }
+        self.init(directory: directory, storage: storage, isolatesProgress: isolatesProgress, entries: entries, packs: packs)
+    }
+
+    private init(directory: URL, storage: MobileStorage, isolatesProgress: Bool, entries: [Entry],
+                 packs: [[MobileLevelSummary]]) {
+        self.directory = directory
+        self.storage = storage
+        self.isolatesProgress = isolatesProgress
+        progress = isolatesProgress ? Progress() : storage.load(Progress.self, name: "neolemmix-library") ?? Progress()
         if let identifier = progress.currentLevelIdentifier,
            let index = entries.firstIndex(where: { $0.identifier == identifier }) {
             progress.currentIndex = index
@@ -97,6 +149,15 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         unavailableIndices = Set(entries.indices.filter { entries[$0].stylesRoot == nil })
         self.entries = entries
         levels = entries.map(\.summary)
+    }
+
+    func makePreviewLoader() -> MobileMenuPreviewLoader {
+        // Keep the menu's revision and level order. The worker owns its
+        // progress state and verifies the selected file before loading it.
+        MobileMenuPreviewLoader { [directory, storage, isolatesProgress, entries, cataloguePacks] in
+            NeoLemmixMobileLibrary(directory: directory, storage: storage, isolatesProgress: isolatesProgress,
+                                    entries: entries, packs: cataloguePacks)
+        }
     }
 
     func clearedIndices(in wins: Set<LevelCatalogueIdentity>) -> Set<Int> {
@@ -164,11 +225,14 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             throw MobileSessionError.changedLevel
         }
         guard let stylesRoot = entry.stylesRoot else {
-            throw NeoLemmixMobileLibraryError.incompleteStyles(level.title)
+            throw NeoLemmixMobileLibraryError.incompleteStyles(level.title, entry.styleError)
         }
         let resolution = NxlvStyleResolver(stylesRootURL: stylesRoot).resolve(level: level)
         try Task.checkCancellation()
-        guard resolution.isComplete else { throw NeoLemmixMobileLibraryError.incompleteStyles(level.title) }
+        guard resolution.isComplete else {
+            let reason = resolution.diagnostics.first { $0.severity == .error }?.message
+            throw NeoLemmixMobileLibraryError.incompleteStyles(level.title, reason)
+        }
         let result = NxlvRenderer(retainsVisualLayers: true).render(level: level, resolution: resolution)
         try Task.checkCancellation()
         guard let rendered = result.renderedLevel, !result.hasErrors,
@@ -201,6 +265,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             soundDirectory: stylesRoot.deletingLastPathComponent().appendingPathComponent("sound")) { [weak self] result in
                 if !preview { self?.record(result, key: identifier, at: index) }
             }
+        session.lesson = NeoLemmixLesson(level: level, packAuthor: entry.pack.author)
         session.spriteProvider = renderer.spriteHighlight
         return MobileLevelContent(summary: entry.summary, session: session)
     }
@@ -242,18 +307,16 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
 
 private enum NeoLemmixMobileLibraryError: Error, LocalizedError {
     case noSupportedLevels
-    case incompleteStyles(String)
+    case incompleteStyles(String, String?)
     case unsupportedLevel(String)
     case progressSave(String)
 
     var errorDescription: String? {
         switch self {
         case .noSupportedLevels:
-            L10n.text("The imported NeoLemmix folder has no levels with resolved styles.")
-        case let .incompleteStyles(level):
-            L10n.text("NeoLemmix styles for \(level) are incomplete.")
-        case let .unsupportedLevel(level):
-            L10n.text("\(level) uses a feature that is not supported in this NeoLemmix build.")
+            L10n.text("The fan level pack changed or could not be read.")
+        case let .incompleteStyles(level, _), let .unsupportedLevel(level):
+            L10n.text("Level unavailable") + " — " + level
         case let .progressSave(reason):
             L10n.text("NeoLemmix progress could not be saved: \(reason)")
         }

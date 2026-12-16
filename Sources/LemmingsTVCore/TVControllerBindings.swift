@@ -62,6 +62,11 @@ public struct TVControllerBindings {
         previous = pressed
         return actions
     }
+    /// The remote keeps its own controls. The translated guide stores them on a separate line.
+    public static var remoteHelp: [String] {
+        help.split(separator: "\n").filter { $0.hasPrefix("Siri Remote") }.map(String.init)
+    }
+
     public static var help: String { L10n.text("""
     Left stick: aim • Right stick: pan
     Cross / A: select skill / assign • Circle / B: pause / play

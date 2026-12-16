@@ -1,5 +1,6 @@
 import Foundation
 import LemmingsMobileCore
+import NxlvKit
 
 /// A portable off-device copy of TV saves; commercial content and credentials are excluded.
 public struct TVSaveBackup: Codable, Sendable {
@@ -100,19 +101,103 @@ public struct TVSaveBackup: Codable, Sendable {
         return try Self(files: files, preferences: preferences).validated()
     }
 
+    private struct RestoreJournal: Codable {
+        let id: UUID
+        let folders: Set<String>
+        let originals: Set<String>
+        let preferenceKeys: Set<String>
+        let previousPreferences: [String: Data]
+
+        static func file(in root: URL) -> URL { root.appendingPathComponent("pending-tv-restore-v1.json") }
+        func staging(in root: URL) -> URL { root.appendingPathComponent("TVRestore-" + id.uuidString) }
+        func backup(in root: URL) -> URL { root.appendingPathComponent("TVBeforeRestore-" + id.uuidString) }
+    }
+
+    private static func directoryExists(_ url: URL) throws -> Bool {
+        do {
+            let properties = try url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard properties.isDirectory == true, properties.isSymbolicLink != true else { throw CocoaError(.fileReadCorruptFile) }
+            return true
+        } catch CocoaError.fileReadNoSuchFile { return false }
+    }
+
+    /// An unreadable journal also blocks access to the household.
+    public static func hasInterruptedRestore(root: URL) -> Bool {
+        do {
+            _ = try RestoreJournal.file(in: root).resourceValues(forKeys: [.isRegularFileKey])
+            return true
+        } catch CocoaError.fileReadNoSuchFile { return false }
+        catch { return true }
+    }
+
+    /// Run before migration so the TV never opens half of a restored household.
+    @MainActor public static func recoverInterruptedRestore(root: URL, defaults: UserDefaults) throws {
+        try recoverInterruptedRestore(root: root, defaults: defaults, move: FileManager.default.moveItem(at:to:))
+    }
+
+    @MainActor private static func recoverInterruptedRestore(root: URL, defaults: UserDefaults,
+                                                              move: (URL, URL) throws -> Void) throws {
+        let file = RestoreJournal.file(in: root)
+        let data: Data
+        do { data = try Data(contentsOf: file) }
+        catch CocoaError.fileReadNoSuchFile { return }
+        let journal = try JSONDecoder().decode(RestoreJournal.self, from: data)
+        guard journal.folders.isSubset(of: namespaces), journal.originals.isSubset(of: journal.folders),
+              journal.preferenceKeys.allSatisfy(allowedPreference),
+              journal.previousPreferences.keys.allSatisfy(journal.preferenceKeys.contains) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        let manager = FileManager.default
+        let backup = journal.backup(in: root), staging = journal.staging(in: root)
+        do {
+            _ = try directoryExists(backup)
+            _ = try directoryExists(staging)
+            for name in journal.folders.sorted().reversed() {
+                let destination = root.appendingPathComponent(name)
+                let previous = backup.appendingPathComponent(name)
+                let incoming = staging.appendingPathComponent(name)
+                for folder in [destination, previous, incoming] { _ = try directoryExists(folder.deletingLastPathComponent()) }
+                let saved = try directoryExists(previous)
+                let installed = try directoryExists(destination)
+                if journal.originals.contains(name), !saved {
+                    // The old folder is still live or a previous retry restored it.
+                    guard installed else { throw CocoaError(.fileReadNoSuchFile) }
+                    continue
+                }
+                if installed {
+                    try manager.createDirectory(at: incoming.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try move(destination, incoming)
+                }
+                if saved { try move(previous, destination) }
+            }
+            for key in journal.preferenceKeys {
+                if let value = journal.previousPreferences[key] {
+                    defaults.set(try preference(value), forKey: key)
+                } else { defaults.removeObject(forKey: key) }
+            }
+            try manager.removeItem(at: file)
+            try? manager.removeItem(at: staging)
+        } catch { throw BYOIntegrationError.rollbackFailed(backup.path) }
+    }
+
+    private static func preference(_ data: Data) throws -> Any {
+        guard let wrapper = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let value = wrapper["value"] else { throw CocoaError(.fileReadCorruptFile) }
+        return value
+    }
+
     /// Stages all files before replacing save folders, and retains the previous folders.
     @MainActor public func restore(root: URL, defaults: UserDefaults) throws {
+        try restore(root: root, defaults: defaults, move: FileManager.default.moveItem(at:to:))
+    }
+
+    @MainActor func restore(root: URL, defaults: UserDefaults, move: (URL, URL) throws -> Void) throws {
+        try Self.recoverInterruptedRestore(root: root, defaults: defaults)
         let archive = try validated()
         let manager = FileManager.default
-        let staging = root.deletingLastPathComponent().appendingPathComponent("TVRestore-" + UUID().uuidString)
-        let previous = root.deletingLastPathComponent().appendingPathComponent("TVBeforeRestore-" + UUID().uuidString)
-        try manager.createDirectory(at: staging, withIntermediateDirectories: true)
-        defer { try? manager.removeItem(at: staging) }
         var decoded: [String: Any] = [:]
         for (key, data) in archive.preferences {
-            guard let wrapper = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-                  let value = wrapper["value"] else { throw CocoaError(.fileReadCorruptFile) }
-            decoded[key] = value
+            decoded[key] = try Self.preference(data)
         }
         for name in ["players", "hotseat"] {
             let key = "tv.mobile.players." + name
@@ -130,35 +215,41 @@ public struct TVSaveBackup: Codable, Sendable {
                 }
             }
         }
+        let affected = Set(Self.namespaces.filter { name in archive.files.keys.contains { $0.hasPrefix(name + "/") } })
+        let existing = try affected.filter { name in
+            let destination = root.appendingPathComponent(name)
+            _ = try Self.directoryExists(destination.deletingLastPathComponent())
+            return try Self.directoryExists(destination)
+        }
+        let journal = RestoreJournal(id: UUID(), folders: affected, originals: existing, preferenceKeys: Set(decoded.keys),
+            previousPreferences: try Self.capturePreferences(defaults: defaults).filter { decoded[$0.key] != nil })
+        let file = RestoreJournal.file(in: root)
+        let staging = journal.staging(in: root), previous = journal.backup(in: root)
+        try manager.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { if !manager.fileExists(atPath: file.path) { try? manager.removeItem(at: staging) } }
         for (path, data) in archive.files {
             let target = staging.appendingPathComponent(path)
             try manager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: target, options: .atomic)
         }
-        var replaced: [String] = []
-        var saved: [String] = []
+        try JSONEncoder().encode(journal).write(to: file, options: .atomic)
         do {
-            for namespace in Self.namespaces {
+            for namespace in affected.sorted() {
                 let incoming = staging.appendingPathComponent(namespace)
-                guard manager.fileExists(atPath: incoming.path) else { continue }
                 let destination = root.appendingPathComponent(namespace)
                 let old = previous.appendingPathComponent(namespace)
-                if manager.fileExists(atPath: destination.path) {
-                    let values = try destination.resourceValues(forKeys: [.isSymbolicLinkKey])
-                    guard values.isSymbolicLink != true else { throw CocoaError(.fileReadCorruptFile) }
+                if existing.contains(namespace) {
                     try manager.createDirectory(at: old.deletingLastPathComponent(), withIntermediateDirectories: true)
-                    try manager.moveItem(at: destination, to: old)
-                    saved.append(namespace)
+                    try move(destination, old)
                 }
                 try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try manager.moveItem(at: incoming, to: destination)
-                replaced.append(namespace)
+                try move(incoming, destination)
             }
+            for (key, value) in decoded { defaults.set(value, forKey: key) }
+            try manager.removeItem(at: file)
         } catch {
-            for namespace in replaced { try? manager.removeItem(at: root.appendingPathComponent(namespace)) }
-            for namespace in saved { try? manager.moveItem(at: previous.appendingPathComponent(namespace), to: root.appendingPathComponent(namespace)) }
+            try Self.recoverInterruptedRestore(root: root, defaults: defaults, move: move)
             throw error
         }
-        for (key, value) in decoded { defaults.set(value, forKey: key) }
     }
 }

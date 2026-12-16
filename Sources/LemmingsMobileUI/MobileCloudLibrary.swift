@@ -22,7 +22,7 @@ extension MobileLibraryViewController {
         libraryCloud.captureExtra = { profile, seat in
             let storage = MobileStorage.standard(profile: seat.map { "hotseat." + $0 } ?? profile)
             var progress = try MobileCampaignProgress.capture(storage: storage)
-            guard var saved = storage.load(MobileLearningState.self, name: "learning") else { return progress }
+            guard var saved = try storage.loadChecked(MobileLearningState.self, name: "learning") else { return progress }
             if saved.journeySession == nil, saved.run?.source == .playlist(LearningJourney.playlistID) {
                 saved.refreshJourneySession()
                 try storage.save(saved, name: "learning")
@@ -43,31 +43,22 @@ extension MobileLibraryViewController {
             }
         }
         libraryCloud.importSeats = { [weak self] sessions in
-            guard let self else { return }
-            let seats = sessions.compactMap { saved -> MobileHotSeat? in
-                guard var seat = MobileHotSeat(host: saved.host, players: saved.players,
-                    policy: saved.policy == .atFirstFail ? .atFirstFail : .everyLevel,
-                    id: saved.id, savedAt: saved.savedAt ?? .distantPast) else { return nil }
-                seat.pass(to: saved.turn ?? saved.host); seat.savedAt = saved.savedAt ?? .distantPast
-                return seat
+            guard let self else { throw CancellationError() }
+            for seat in sessions {
+                if let snapshot = GameProgressPreferences.journeySession(profileID: seat.host, sessionID: seat.id) {
+                    try MobileCloudImport.saveResolvedJourney(snapshot, to: .standard(profile: "hotseat." + seat.id))
+                }
             }
-            hotSeats.importCloudSessions(seats)
-            try hotSeats.save(to: MobileStorage.standard(profile: "_players"))
-        }
-        libraryCloud.onImported = { [weak self] restoredPrimary in
-            guard let self else { return }
             let records = arcadeStore.records
-            let removed = Set(profiles.players.map(\.id)).subtracting(records.profiles.map(\.id))
-            profiles.importCloudProfiles(records.profiles.map { .init(id: $0.id, name: $0.initials, portrait: $0.portrait) }, active: records.activeProfileID)
-            var profileSaveSucceeded = false
-            do {
-                try MobileStorage.standard(profile: "_players").save(profiles, name: "players")
-                profileSaveSucceeded = true
-            } catch { notice = error.localizedDescription }
+            let imported = try MobileCloudImport.save(
+                players: records.profiles.map { .init(id: $0.id, name: $0.initials, portrait: $0.portrait) },
+                active: records.activeProfileID, sessions: sessions, profiles: profiles, hotSeats: hotSeats,
+                storage: .standard(profile: "_players"))
+            profiles = imported.profiles
+            hotSeats = imported.hotSeats
+            let removed = imported.removed
             if !removed.isEmpty {
-                for id in removed { hotSeats.removePlayer(id) }
                 hotSeatRoster = nil
-                _ = saveHotSeats()
                 Task {
                     for id in removed {
                         do { try await removePlayerFiles(id) }
@@ -76,8 +67,11 @@ extension MobileLibraryViewController {
                     loadCheckpoint(); rebuild()
                 }
             }
+        }
+        libraryCloud.onImported = { [weak self] restoredPrimary in
+            guard let self else { return }
             reloadPlayerData()
-            if restoredPrimary, profileSaveSucceeded, inFirstPlayerSetup {
+            if restoredPrimary, inFirstPlayerSetup {
                 UserDefaults.standard.set(true, forKey: Self.firstPlayerCompleteKey)
                 navigate(.home)
             } else {

@@ -239,6 +239,12 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
     public var speedEffectsEnabled: Bool { hdEffectsEnabled && !reduceMotion }
     public var explosionEffectsEnabled: Bool { hdEffectsEnabled && !reduceFlashes }
     public var cinematicExplosionsEnabled: Bool { explosionEffectsEnabled && !reduceMotion && fullScreenHDRFlashes }
+    /// Apply the system preference to the presentation only. Keep the saved choice intact.
+    public func presentation(systemReduceMotion: Bool) -> Self {
+        var result = self
+        result.reduceMotion = reduceMotion || systemReduceMotion
+        return result
+    }
     public var hdEffectsEnabled: Bool
     public var confinePointer: Bool
     public var fullScreenHDRFlashes: Bool

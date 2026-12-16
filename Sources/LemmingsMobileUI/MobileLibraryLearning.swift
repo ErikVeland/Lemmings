@@ -9,7 +9,12 @@ extension MobileLibraryViewController {
     var learningStorage: MobileStorage { .standard(profile: hotSeat?.scope ?? profiles.activeID) }
     var learning: MobileLearningState {
         get {
-            var saved = learningStorage.load(MobileLearningState.self, name: "learning") ?? .init()
+            var saved: MobileLearningState
+            do { saved = try learningStorage.loadChecked(MobileLearningState.self, name: "learning") ?? .init() }
+            catch {
+                notice = error.localizedDescription
+                return .init()
+            }
             let original = saved
             if let snapshot = GameProgressPreferences.journeySession(profileID: profiles.activeID, sessionID: hotSeat?.id) {
                 saved.importJourneySession(snapshot)

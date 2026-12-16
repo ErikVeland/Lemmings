@@ -767,7 +767,7 @@ enum FanLevelLibrary {
         let folder = location.release.folders[0]
         directory = styleDirectory(preferred: portsRoot.appendingPathComponent(folder), index: index,
           titles: titles(forArtworkFolder: folder), ownedClassicRoots: ownedClassicRoots)
-      default: throw NSError(domain: "FanLevelLibrary", code: 1, userInfo: [NSLocalizedDescriptionKey: L10n.text("Unsupported or missing fan graphics style: \(name)")])
+      default: throw FanLevelError.missingStyle(name)
       }
     }
     if let pack, let entry {

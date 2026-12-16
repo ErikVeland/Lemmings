@@ -11,20 +11,27 @@ import UIKit
     private var isBusy = false
     private var status = ""
     #if os(iOS)
-    private var pendingOffer: Offer?
+    private let orders = MobileSupportOrders()
+    private var owned: Set<Offer> {
+        Set(Offer.allCases.filter { $0 == .coffee ? hasCoffee : isSubscriber })
+    }
     #endif
     var onChange: (() -> Void)?
     var isSubscriber: Bool { entitlements.isSubscriber }
     private var hasCoffee: Bool { entitlements.hasCoffee }
 
     init() {
+        #if os(iOS)
+        entitlements.onVerifiedTransaction = { [weak self] offer, date in
+            guard let self else { return }
+            self.orders.resolve(offer, purchasedAt: date)
+            self.onChange?()
+        }
+        #endif
         entitlements.onChange = { [weak self] in
             guard let self else { return }
             #if os(iOS)
-            if self.pendingOffer == .coffee && self.hasCoffee || self.pendingOffer == .monthly && self.isSubscriber {
-                self.pendingOffer = nil
-                self.status = ""
-            }
+            for offer in self.owned { self.orders.resolve(offer) }
             #endif
             self.onChange?()
         }
@@ -55,14 +62,9 @@ import UIKit
         details.append(L10n.text("Buy a Coffee: one payment for a gold mug on Home."))
         details.append(L10n.text("Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled."))
         details.append(L10n.text("With either option, you can have your name in the supporter credits. After purchase, email \(GameSupport.creditsEmail) with the name you want listed."))
-        if let coffee = products[Offer.coffee.id], !hasCoffee {
-            rows.append(.init("support.coffee", L10n.text("Buy a coffee · \(coffee.displayPrice)"),
-                              enabled: !isBusy, primary: true))
-        }
-        if let monthly = products[Offer.monthly.id], !isSubscriber {
-            rows.append(.init("support.monthly", L10n.text("Subscribe · \(monthly.displayPrice) per month"),
-                              enabled: !isBusy, primary: rows.isEmpty))
-        }
+        var prices: [Offer: String] = [:]
+        for offer in Offer.allCases { prices[offer] = products[offer.id]?.displayPrice }
+        rows = orders.actions(prices: prices, owned: owned, busy: isBusy)
         if !isBusy && products.isEmpty {
             rows.append(.init("support.reload", L10n.text("Try again"), primary: true))
         }
@@ -93,10 +95,23 @@ import UIKit
     }
 
     #if os(iOS)
+    private func reconcilePendingOrders() async {
+        for offer in Offer.allCases where orders.isPending(offer) {
+            if owned.contains(offer) {
+                orders.resolve(offer)
+            } else if case let .verified(transaction)? = await Transaction.latest(for: offer.id),
+                      transaction.productType == offer.type,
+                      transaction.revocationDate != nil || transaction.expirationDate.map({ $0 <= Date() }) == true {
+                orders.resolve(offer, purchasedAt: transaction.purchaseDate)
+            }
+        }
+    }
+
     func load() async {
         guard begin() else { return }
         defer { end() }
         await entitlements.refresh()
+        await reconcilePendingOrders()
         do {
             let offers = Offer.allCases
             let available = try await Product.products(for: offers.map(\.id))
@@ -114,24 +129,25 @@ import UIKit
     }
 
     func buy(action: String) async {
-        let offer: Offer = action == "support.coffee" ? .coffee : .monthly
-        guard let product = products[offer.id], !(offer == .coffee ? hasCoffee : isSubscriber), begin() else { return }
+        guard let offer = Offer.allCases.first(where: { "support." + $0.rawValue == action }),
+              let product = products[offer.id], !orders.isPending(offer), !owned.contains(offer), begin() else { return }
         defer { end() }
         do {
-            switch try await product.purchase() {
-            case let .success(.verified(transaction)):
-                await entitlements.refresh()
-                await transaction.finish()
-            case .success(.unverified):
-                status = L10n.text("The App Store could not verify this purchase.")
-            case .pending:
-                pendingOffer = offer
-                status = L10n.text("The purchase is waiting for approval.")
-            case .userCancelled:
-                break
-            @unknown default:
-                status = L10n.text("The purchase could not be completed.")
+            let outcome = try await orders.submit(offer, owned: owned.contains(offer)) {
+                switch try await product.purchase() {
+                case let .success(.verified(transaction)):
+                    guard transaction.productID == offer.id, transaction.productType == offer.type else { return .unverified }
+                    await entitlements.refresh()
+                    await transaction.finish()
+                    return .approved
+                case .success(.unverified): return .unverified
+                case .pending: return .pending
+                case .userCancelled: return .cancelled
+                @unknown default: throw StoreKitError.unknown
+                }
             }
+            if owned.contains(offer) { orders.resolve(offer) }
+            if outcome == .unverified { status = L10n.text("The App Store could not verify this purchase.") }
         } catch {
             status = L10n.text("The purchase could not be completed.")
         }
@@ -154,6 +170,9 @@ import UIKit
         defer { end() }
         do {
             try await entitlements.restore()
+            #if os(iOS)
+            await reconcilePendingOrders()
+            #endif
             if !hasCoffee && !isSubscriber { status = L10n.text("There are no support purchases to restore.") }
         } catch {
             status = L10n.text("The App Store could not restore purchases.")

@@ -29,7 +29,7 @@ extension MobileLibraryViewController {
         if !CreatorSpotlight.published().isEmpty {
             rows.insert(.init("creatorSpotlights", L10n.text("Creator Spotlight")), at: 1)
         }
-        var footer = [GameFrontEnd.Action("home", L10n.text("Back"))]
+        var footer = [GameFrontEnd.Action(collectionsFromFan ? "fanBack" : "home", L10n.text("Back"))]
         if let run = playlists.run {
             footer.append(.init("runResume", L10n.text("Resume \(run.name)  \(run.position + 1)/\(run.entries.count)"), primary: true))
         }
@@ -138,12 +138,9 @@ extension MobileLibraryViewController {
         let offersData = !resolution.isComplete && resolution.needsOfficialData
             && MobileResourceAccess.isStore && MobileResourceAccess.library != nil
         if offersData {
-            #if os(iOS)
-            primary = .init("starterDownload", GameAssetPack.actionTitle, enabled: !loading, primary: true)
-            #else
-            // Apple TV receives game data by transfer, so it opens Game Data rather than downloading.
-            primary = .init("data", L10n.text("Game Data"), enabled: !loading, primary: true)
-            #endif
+            primary = assetAcquisition.canDownload
+                ? .init("starterDownload", GameAssetPack.actionTitle, enabled: !loading, primary: true)
+                : .init("data", L10n.text("Game Data"), enabled: !loading, primary: true)
         } else {
             primary = .init("starterPlay", L10n.text("Play"), enabled: resolution.isComplete && collectionsBridge != nil, primary: true)
         }

@@ -194,11 +194,38 @@ public struct MobileContentStore: Sendable {
     public var checkpointURL: URL { root.appendingPathComponent("Checkpoints/current.json") }
 
     private let validators: [MobileGameDataKind: MobileContentValidator]
+    private static let activationLock = NSLock()
 
     public func dataDirectory(for kind: MobileGameDataKind) -> URL {
         kind == .classic
             ? gameDataDirectory
             : root.appendingPathComponent(kind.directoryName, isDirectory: true)
+    }
+
+    // The backup name is stable across launches. A missing live folder means
+    // the app stopped between the two moves or could not undo the first move.
+    private func previousDirectory(for kind: MobileGameDataKind) -> URL {
+        root.appendingPathComponent("Previous-" + kind.rawValue, isDirectory: true)
+    }
+
+    private static func checkedDirectory(_ directory: URL) throws -> Bool {
+        do {
+            let values = try directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard values.isSymbolicLink != true else { throw MobileContentStoreError.symbolicLink }
+            guard values.isDirectory == true else { throw MobileContentStoreError.notDirectory }
+            return true
+        } catch CocoaError.fileReadNoSuchFile { return false }
+    }
+
+    /// Restores the previous installation after an interrupted replacement.
+    public func recoverInstallation(for kind: MobileGameDataKind) throws {
+        try Self.activationLock.withLock {
+            let destination = dataDirectory(for: kind)
+            let backup = previousDirectory(for: kind)
+            guard try !Self.checkedDirectory(destination), try Self.checkedDirectory(backup) else { return }
+            do { try FileManager.default.moveItem(at: backup, to: destination) }
+            catch { throw BYOIntegrationError.rollbackFailed(backup.path) }
+        }
     }
 
     /// Imported content takes precedence. Bundled content stays in the read-only app.
@@ -212,6 +239,14 @@ public struct MobileContentStore: Sendable {
             return manager.fileExists(atPath: directory.path, isDirectory: &isDirectory) && isDirectory.boolValue
         }
         let installed = dataDirectory(for: kind)
+        if !exists(installed), exists(previousDirectory(for: kind)) {
+            do { try recoverInstallation(for: kind) }
+            catch {
+                // A read-only volume can still open the retained installation.
+                let backup = previousDirectory(for: kind)
+                return (try? Self.checkedDirectory(backup)) == true ? backup : nil
+            }
+        }
         if exists(installed) { return installed }
         let path: String
         switch kind {
@@ -265,8 +300,8 @@ public struct MobileContentStore: Sendable {
     }
 
     public func loadLibrary(bundledDirectory: URL? = nil) throws -> ClassicMobileLibrary? {
-        if FileManager.default.fileExists(atPath: gameDataDirectory.path) {
-            return try ClassicMobileLibrary(directory: gameDataDirectory)
+        if let installed = resolvedDataDirectory(for: .classic, bundledResources: nil) {
+            return try ClassicMobileLibrary(directory: installed)
         }
         if let bundledDirectory, FileManager.default.fileExists(atPath: bundledDirectory.path) {
             return try ClassicMobileLibrary(directory: bundledDirectory)
@@ -291,7 +326,12 @@ public struct MobileContentStore: Sendable {
 
     /// Copies a document-picker folder only after complete staged validation.
     public func install(directory source: URL, for kind: MobileGameDataKind = .classic) throws {
+        try install(directory: source, for: kind, move: FileManager.default.moveItem(at:to:))
+    }
+
+    func install(directory source: URL, for kind: MobileGameDataKind, move: (URL, URL) throws -> Void) throws {
         guard let validator = validators[kind] else { throw MobileContentStoreError.validatorUnavailable(kind) }
+        try recoverInstallation(for: kind)
         let manager = FileManager.default
         let values = try source.resourceValues(forKeys: [.isDirectoryKey])
         guard values.isDirectory == true else { throw MobileContentStoreError.notDirectory }
@@ -299,16 +339,9 @@ public struct MobileContentStore: Sendable {
         let destination = dataDirectory(for: kind)
         try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
         let staging = root.appendingPathComponent("Import-\(kind.rawValue)-\(UUID().uuidString)", isDirectory: true)
-        let backup = root.appendingPathComponent("Previous-\(kind.rawValue)-\(UUID().uuidString)", isDirectory: true)
+        let backup = previousDirectory(for: kind)
         try manager.createDirectory(at: staging, withIntermediateDirectories: true)
-        var committed = false
-        defer {
-            if committed {
-                try? manager.removeItem(at: backup)
-            } else {
-                try? manager.removeItem(at: staging)
-            }
-        }
+        defer { try? manager.removeItem(at: staging) }
 
         guard let walker = manager.enumerator(
             at: source,
@@ -352,24 +385,28 @@ public struct MobileContentStore: Sendable {
         }
 
         try validator(staging)
-        if manager.fileExists(atPath: destination.path) {
-            try manager.moveItem(at: destination, to: backup)
-        }
-        do {
-            try manager.moveItem(at: staging, to: destination)
-            var installed = destination
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            try installed.setResourceValues(values)
-            committed = true
-        } catch {
-            if manager.fileExists(atPath: destination.path) {
-                try? manager.removeItem(at: destination)
+        // Set the backup policy before touching the live files. The last move
+        // now commits a fully validated installation in one operation.
+        var incoming = staging
+        var attributes = URLResourceValues()
+        attributes.isExcludedFromBackup = true
+        try incoming.setResourceValues(attributes)
+        try Self.activationLock.withLock {
+            let replacing = try Self.checkedDirectory(destination)
+            if try Self.checkedDirectory(backup) {
+                guard replacing else { throw BYOIntegrationError.rollbackFailed(backup.path) }
+                try manager.removeItem(at: backup)
             }
-            if manager.fileExists(atPath: backup.path) {
-                try? manager.moveItem(at: backup, to: destination)
+            if replacing { try move(destination, backup) }
+            do { try move(staging, destination) }
+            catch {
+                if replacing {
+                    do { try move(backup, destination) }
+                    catch { throw BYOIntegrationError.rollbackFailed(backup.path) }
+                }
+                throw error
             }
-            throw error
+            if replacing { try? manager.removeItem(at: backup) }
         }
     }
 

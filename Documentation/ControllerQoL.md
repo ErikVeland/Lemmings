@@ -18,11 +18,29 @@ button positions.
 
 The defaults include fast-forward toggles, temporary held boosts, quick exits, skill cycling,
 unassigned and last-assigned focus, repeat assignment, entrance/exit focus, hints, settings and retry.
-Rewind and backward stepping remain limited to engines with history support. Classic, Lemmings 2 and Lemmings 3 support forward stepping.
-Unsupported engine actions do not mutate the game.
-During gameplay, ⌘Z rewinds one simulation tick and pauses the run in Classic,
-NeoLemmix, Lemmings 2 and Lemmings 3. Each press steps once. Text fields retain
-normal undo. Controls help lists the shortcut.
+On Mac, press ⌘Z or comma to pause and step back one tick.
+Press period to step forward. Classic, NeoLemmix, Lemmings 2 and Lemmings 3
+support these controls. Text fields keep their usual undo command.
+
+In NeoLemmix on Mac, step forward while paused to replay recorded moves.
+Resume play or make a new move to discard the later moves.
+The game keeps a bounded set of snapshots and rebuilds older positions from
+recorded moves. If the game cannot reproduce a saved position from those
+moves, you can step back only as far as that saved position.
+The interval shows the next requested hatch spacing. Each edit changes that
+request, even while paused. Locked intervals stay fixed.
+
+### Introduction lessons
+
+In Ultimate Lemmix, choose **Guided play** on the first profile screen for
+help with the first rescue. Choose **Play** to start directly, or **Library**
+to browse. To read the author's opening notes again, open **Hints** during
+play. The controls match the input device. Some lessons have no opening notes.
+
+Open **Play** to continue the introduction. A saved lesson takes priority.
+Otherwise, the game offers the first lesson that the current player has
+not finished. Choose **Replay a lesson** to pick a different lesson.
+After you finish the pack, choose **Choose lesson** to play any lesson again.
 
 **Settings > Controller** controls gamepad support, trigger taps and stick layout.
 Preferences persist, follow the modern/OG presets and survive changes to machine artwork or sound presets.

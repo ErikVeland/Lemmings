@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+      - release/3.2.2
+      - release/ultimate-lemmix
   workflow_dispatch:
 
 permissions:
@@ -73,4 +75,64 @@ jobs:
           name: ios-${{ matrix.device }}-test-results
           path: ${{ runner.temp }}/ios-${{ matrix.device }}.xcresult
           if-no-files-found: ignore
+          retention-days: 7
+
+  lemmix-store:
+    name: Lemmix Store starter and launch
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: candidate
+          persist-credentials: false
+
+      # Keep the shipping product marker, assets and Xcode targets together.
+      - uses: actions/checkout@v5
+        if: github.ref != 'refs/heads/release/ultimate-lemmix'
+        with:
+          ref: 65362c94a48790455b54ecb9674f0863d3e40881
+          path: product
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/Sources/
+            !/Apps/SharedAppleMobile/
+
+      - name: Select the product and shared sources
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/release/ultimate-lemmix ]]; then
+            echo "STORE_PRODUCT=candidate" >> "$GITHUB_ENV"
+          else
+            cp -R candidate/Sources product/
+            cp -R candidate/Apps/SharedAppleMobile product/Apps/
+            cp candidate/Tools/Publication/{publication,release_evidence,ios_source_gate,test_ios_source_gate}.py product/Tools/Publication/
+            echo "STORE_PRODUCT=product" >> "$GITHUB_ENV"
+          fi
+
+      - name: Check the verified starter and run the Store cases
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+          ULTIMATE_LEMMIX_FAN_RUNTIME: ${{ vars.ULTIMATE_LEMMIX_FAN_RUNTIME }}
+        run: |
+          cd "$STORE_PRODUCT"
+          python3 Tools/Publication/ios_source_gate.py project --store
+          test -f "$ULTIMATE_LEMMIX_FAN_RUNTIME" || { echo 'Set ULTIMATE_LEMMIX_FAN_RUNTIME to the pinned FanRuntime.zip on this runner.' >&2; exit 1; }
+          (cd Tools/Publication && python3 -m unittest test_ios_source_gate)
+          device="$(xcrun simctl create "Store-$GITHUB_RUN_ID" com.apple.CoreSimulator.SimDeviceType.iPhone-17e com.apple.CoreSimulator.SimRuntime.iOS-27-0)"
+          trap 'xcrun simctl delete "$device"' EXIT
+          set -o pipefail
+          python3 Tools/Publication/ios_source_gate.py ui --store --device "$device" \
+            --result-bundle "$RUNNER_TEMP/Store.xcresult" 2>&1 | tee "$RUNNER_TEMP/Store-launch.log"
+
+      - name: Retain Store launch and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lemmix-store-launch
+          path: |
+            ${{ runner.temp }}/Store.xcresult
+            ${{ runner.temp }}/Store-launch.log
+          if-no-files-found: warn
           retention-days: 7

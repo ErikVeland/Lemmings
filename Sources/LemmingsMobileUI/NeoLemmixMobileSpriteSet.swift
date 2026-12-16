@@ -297,12 +297,5 @@ private enum NeoLemmixMobileSpriteError: Error, LocalizedError {
     case missingAnimationMetadata
     case missingAnimation(String)
 
-    var errorDescription: String? {
-        switch self {
-        case let .missingTheme(style): L10n.text("The NeoLemmix theme \(style) could not be loaded.")
-        case let .missingSpriteStyle(style): L10n.text("The NeoLemmix lemming style \(style) could not be loaded.")
-        case .missingAnimationMetadata: L10n.text("The NeoLemmix lemming style has no animation metadata.")
-        case let .missingAnimation(name): L10n.text("The NeoLemmix lemming style has no \(name) animation.")
-        }
-    }
+    var errorDescription: String? { L10n.text("Level unavailable") }
 }

@@ -41,6 +41,8 @@ final class NeoLemmixSpriteSet {
     let rightFoot: (x: Int, y: Int)
     let leftFoot: (x: Int, y: Int)
     let sheet: CGImage
+    let macPose: NeoLemmixMacPose?
+    let matchesClassic: Bool
     let frameWidth: Int
     let frameHeight: Int
   }
@@ -79,8 +81,6 @@ final class NeoLemmixSpriteSet {
     let themeDocument = NxlvParser.parse(themeText)
     skillBrickColor = Self.namedColors(in: themeDocument.section("colors"))["pickup_bricks"] ?? 0xFF_FF_FF
     let lemmingStyle = themeDocument.trimmedLine("lemmings") ?? "default"
-    // Custom themes and recoloured trait states retain their authored sprites.
-    self.macArtwork = lemmingStyle == "default" && (requestedTheme.hasPrefix("orig_") || requestedTheme.hasPrefix("ohno_")) ? macArtwork : nil
     self.classicAssets = classicAssets
     let resolution = resolver.resolve(references: [
       NxlvStyleAssetReference(kind: .lemmings, style: lemmingStyle),
@@ -96,6 +96,9 @@ final class NeoLemmixSpriteSet {
     let sourceColors = Self.namedColors(in: scheme.section("spriteset_recoloring"))
     self.sourceColors = sourceColors
     let themeColors = Self.namedColors(in: themeDocument.section("colors"))
+    // Preserve a theme's own character palette even when it uses the default sheets.
+    let customPalette = themeColors.keys.contains { $0.hasPrefix("lemming_") }
+    self.macArtwork = lemmingStyle == "default" && !customPalette ? macArtwork : nil
     var themeRecoloring: [UInt32: UInt32] = [:]
     for (name, source) in sourceColors {
       if let target = themeColors[name] { themeRecoloring[source] = target }
@@ -162,12 +165,16 @@ final class NeoLemmixSpriteSet {
       guard width > 0, height > 0,
             (0...width).contains(rightX), (0...height).contains(rightY),
             (0...width).contains(leftX), (0...height).contains(leftY) else { continue }
+      let pose = lemmingStyle == "default" ? NeoLemmixMacPose(rawValue: name) : nil
+      let matched = pose?.matches(width: width, height: height, frames: frameCount, rgba: Self.rgba(sheet)) == true
       decoded[name] = Animation(
         frames: frameCount,
         loopFrame: section.numeric("loop_to_frame"),
         rightFoot: (rightX, rightY),
         leftFoot: (leftX, leftY),
         sheet: sheet,
+        macPose: matched ? pose : nil,
+        matchesClassic: self.macArtwork != nil && Self.matchesClassic(name, sheet, frames: frameCount),
         frameWidth: width,
         frameHeight: height
       )
@@ -194,10 +201,22 @@ final class NeoLemmixSpriteSet {
     let traitKey = traits.map(\.rawValue).sorted().joined(separator: ",")
     let cacheKey = "\(name)-\(direction.rawValue)-\(index)-\(traitKey)"
     if let cached = frameCache[cacheKey] { return cached }
-    if usesMacArtwork, traits.isEmpty, let mac = macFrame(action: action, direction: direction, index: index,
+    if usesMacArtwork, animation.matchesClassic, !traits.contains(.zombie),
+       let mac = macFrame(action: action, direction: direction, index: index, traits: traits,
         count: animation.frames, key: cacheKey) {
       if frameCache.count < 4096 { frameCache[cacheKey] = mac }
       return mac
+    }
+    let foot = direction == .left ? animation.leftFoot : animation.rightFoot
+    if usesMacArtwork, let pose = animation.macPose,
+       let artwork = pose.rgba(index: index, left: direction == .left,
+         hair: themedColor(0x00b000, traits: traits), suit: themedColor(0x4040e0, traits: traits),
+         skin: themedColor(0xf0d0d0, traits: traits), canopy: themedColor(0xf02020, traits: traits),
+         brick: themedColor(0xff00ff, traits: traits)),
+       let frame = macPoseFrame(artwork, width: animation.frameWidth, height: animation.frameHeight,
+         foot: foot, key: "pose-" + cacheKey) {
+      if frameCache.count < 4096 { frameCache[cacheKey] = frame }
+      return frame
     }
     // NeoLemmix sprite sheets store left-facing frames in the first column
     // and right-facing frames in the second. This ordering is the reverse of
@@ -212,7 +231,6 @@ final class NeoLemmixSpriteSet {
     guard let pixels = animation.sheet.cropping(to: crop),
           let recolored = recolor(pixels, traits: traits),
           let rgba = Self.rgba(recolored) else { return nil }
-    let foot = direction == .left ? animation.leftFoot : animation.rightFoot
     if usesMacArtwork,
        let recreated = recreatedFrame(rgba: rgba, width: animation.frameWidth,
          height: animation.frameHeight, foot: foot, direction: direction,
@@ -233,24 +251,49 @@ final class NeoLemmixSpriteSet {
     return result
   }
 
-  private func macFrame(action: NeoLemmixAction, direction: NeoLemmixDirection, index: Int, count: Int, key: String) -> Frame? {
+  // Match the decoded default sheets. A replacement can keep the same name and size.
+  private static let classicSheets: [String: (frames: Int, hash: UInt64)] = [
+    "walker": (8, 0x861342c061daf265), "ascender": (1, 0x6c83d1e465fb45c5),
+    "faller": (4, 0x6067e86f03274b65), "climber": (8, 0x3941283ce8a91f35),
+    "hoister": (8, 0x8a9c447e28401095), "floater": (17, 0x3d89a8ef12607085),
+    "blocker": (16, 0xf320d00837362225), "builder": (16, 0xe02e05e3f67f0865),
+    "basher": (32, 0x2a375e2cdee74415), "miner": (24, 0xa5ef2fc13378dd10),
+    "digger": (16, 0x321be7881ac531a5), "shrugger": (8, 0xd7fbe55635cf03c5),
+    "ohnoer": (16, 0x61667e510618d905), "bomber": (1, 0x8c50c42a7ab7ce91),
+    "stoner": (1, 0xb8c135977e2b3bc5), "splatter": (16, 0x789750f5fbc8f2a5),
+    "exiter": (8, 0xb2a0e5d01135a605), "drowner": (16, 0xe2050a45a7ea72c5),
+    "burner": (14, 0x779156e65dfe54a5),
+  ]
+
+  private static func matchesClassic(_ name: String, _ sheet: CGImage, frames: Int) -> Bool {
+    guard let expected = classicSheets[name], frames == expected.frames,
+          sheet.width == (name == "bomber" || name == "stoner" ? 64 : 32),
+          let pixels = rgba(sheet) else { return false }
+    return pixels.reduce(UInt64(0xcbf29ce484222325)) { ($0 ^ UInt64($1)) &* 0x100000001b3 } == expected.hash
+  }
+
+  private func macFrame(action: NeoLemmixAction, direction: NeoLemmixDirection, index: Int,
+                        traits: Set<NeoLemmixTrait>, count: Int, key: String) -> Frame? {
     let pose: ClassicLemmingPose
     var tick = index
     switch action {
     case .walking: pose = .walking
+    case .ascending: pose = .jumping
     case .falling: pose = .falling
     case .climbing: pose = .climbing
     case .hoisting: pose = .postClimb
     case .floating:
       pose = index < 4 ? .umbrellaOpening : .floating
-      tick = index % 4
+      // The open umbrella holds steady before the eight-tick sway.
+      tick = [0, 1, 2, 3, 1, 1, 1, 1, 1, 1, 2, 3, 3, 2, 1, 0, 0][index]
     case .blocking: pose = .blocking
     case .building: pose = .building
     case .bashing: pose = .bashing
     case .mining: pose = .mining
     case .digging: pose = .digging
     case .shrugging: pose = .shrugging
-    case .ohNo: pose = .ohNo
+    case .ohNo, .stoning: pose = .ohNo
+    case .exploding, .stoneFinish: pose = .explosion
     case .splatting: pose = .splatting
     case .exiting: pose = .exiting
     case .drowning: pose = .drowning
@@ -261,15 +304,37 @@ final class NeoLemmixSpriteSet {
     guard let classicAssets,
       let animation = classicAssets.animation(for: pose, direction: facing) ?? classicAssets.animation(for: pose, direction: .none),
       animation.frames.count == (action == .floating ? 4 : count),
-      let frame = macArtwork?.lemming(pose: pose, left: direction == .left, tick: tick),
-      let provider = CGDataProvider(data: frame.rgba as CFData),
+      let frame = macArtwork?.lemming(pose: pose, left: direction == .left, tick: tick) else { return nil }
+    var pixels = [UInt8](frame.rgba)
+    let athlete = !traits.isDisjoint(with: [.slider, .climber, .swimmer, .floater, .glider, .disarmer])
+    let neutral = traits.contains(.neutral)
+    if athlete || neutral || action == .stoneFinish {
+      for i in stride(from: 0, to: pixels.count, by: 4) where pixels[i + 3] != 0 {
+        let source = Self.color(pixels[i], pixels[i + 1], pixels[i + 2])
+        let target: UInt32
+        switch source {
+        case 0x00bb00 where athlete: target = 0x4444ee
+        case 0x4444ee: target = neutral ? 0x888888 : 0x00bb00
+        case 0xff2222 where action == .stoneFinish: target = 0x00bb00
+        case 0xffff00 where action == .stoneFinish: target = 0x888888
+        default: continue
+        }
+        pixels[i] = UInt8(truncatingIfNeeded: target >> 16)
+        pixels[i + 1] = UInt8(truncatingIfNeeded: target >> 8)
+        pixels[i + 2] = UInt8(truncatingIfNeeded: target)
+      }
+    }
+    // The burst uses the NeoLemmix 32 × 32 effect origin, independent of the Classic actor.
+    let offsetX = pose == .explosion ? -16 : animation.offsetX
+    let offsetY = pose == .explosion ? -25 : animation.offsetY
+    guard let provider = CGDataProvider(data: Data(pixels) as CFData),
       let cg = CGImage(width: frame.width, height: frame.height, bitsPerComponent: 8, bitsPerPixel: 32,
         bytesPerRow: frame.width * 4, space: CGColorSpaceCreateDeviceRGB(),
         bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider,
         decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
     return Frame(image: NSImage(cgImage: cg, size: NSSize(width: CGFloat(frame.width) / 2, height: CGFloat(frame.height) / 2)),
-      rgba: [UInt8](frame.rgba), width: frame.width, height: frame.height,
-      footX: -(animation.offsetX * 2 + frame.x), footY: -(animation.offsetY * 2 + frame.y), cacheKey: "mac-" + key, pixelScale: 2)
+      rgba: pixels, width: frame.width, height: frame.height,
+      footX: -(offsetX * 2 + frame.x), footY: -(offsetY * 2 + frame.y), cacheKey: "mac-" + key, pixelScale: 2)
   }
 
   /**
@@ -288,6 +353,11 @@ final class NeoLemmixSpriteSet {
     var artwork = doubled
     refineCharacter(rgba, width: width, height: height, direction: direction,
       traits: traits, output: &artwork)
+    return macPoseFrame(artwork, width: width, height: height, foot: foot, key: "recreated-" + key)
+  }
+
+  private func macPoseFrame(_ artwork: [UInt8], width: Int, height: Int,
+                            foot: (x: Int, y: Int), key: String) -> Frame? {
     guard let provider = CGDataProvider(data: Data(artwork) as CFData),
           let image = CGImage(width: width * 2, height: height * 2,
             bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 8,
@@ -297,7 +367,7 @@ final class NeoLemmixSpriteSet {
             intent: .defaultIntent) else { return nil }
     return Frame(image: NSImage(cgImage: image, size: NSSize(width: width, height: height)),
       rgba: artwork, width: width * 2, height: height * 2,
-      footX: foot.x * 2, footY: foot.y * 2, cacheKey: "recreated-" + key,
+      footX: foot.x * 2, footY: foot.y * 2, cacheKey: key,
       pixelScale: 2)
   }
 
@@ -473,8 +543,18 @@ final class NeoLemmixSpriteSet {
     case .digger: poses = [(.digging, 4, .right, 12, 15)]
     case .cloner: poses = [(.walking, 1, .left, 10, 18), (.walking, 1, .right, 13, 18)]
     }
-    let canvas = NSImage(size: NSSize(width: 24, height: 24))
+    // Crop single poses directly so a 1× display cannot discard the eye pixel.
+    if usesMacArtwork, poses.count == 1, ![.platformer, .stacker, .builder].contains(skill),
+       let (action, tick, direction, _, _) = poses.first,
+       let name = Self.animationName(action), let sheet = animations[name],
+       sheet.macPose != nil || sheet.matchesClassic,
+       let sprite = frame(action: action, direction: direction, animationFrame: tick, traits: []) {
+      return croppedIcon(sprite.image, skill: skill)
+    }
+    let scale: CGFloat = usesMacArtwork ? 2 : 1
+    let canvas = NSImage(size: NSSize(width: 24 * scale, height: 24 * scale))
     canvas.lockFocusFlipped(true)
+    NSGraphicsContext.current?.cgContext.scaleBy(x: scale, y: scale)
     for (action, tick, direction, x, y) in poses {
       guard let frame = frame(action: action, direction: direction, animationFrame: tick, traits: []) else { continue }
       frame.image.draw(in: CGRect(x: CGFloat(x) - CGFloat(frame.footX) / CGFloat(frame.pixelScale), y: CGFloat(y) - CGFloat(frame.footY) / CGFloat(frame.pixelScale), width: frame.image.size.width, height: frame.image.size.height),
@@ -493,6 +573,11 @@ final class NeoLemmixSpriteSet {
       blue: CGFloat(skillBrickColor & 255) / 255, alpha: 1).setFill()
     for (x, y) in bricks { CGRect(x: x, y: y, width: 2, height: 1).fill() }
     canvas.unlockFocus()
+    canvas.size = NSSize(width: 24, height: 24)
+    return croppedIcon(canvas, skill: skill)
+  }
+
+  @MainActor private func croppedIcon(_ canvas: NSImage, skill: NeoLemmixSkill) -> NSImage? {
     guard let cg = canvas.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
     let bitmap = NSBitmapImageRep(cgImage: cg)
     var left = cg.width, top = cg.height, right = -1, bottom = -1
@@ -504,8 +589,8 @@ final class NeoLemmixSpriteSet {
     } }
     guard right >= left, bottom >= top,
       let cropped = cg.cropping(to: CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)) else { return nil }
-    let image = NSImage(cgImage: cropped, size: NSSize(width: CGFloat(cropped.width) * 24 / CGFloat(cg.width),
-      height: CGFloat(cropped.height) * 24 / CGFloat(cg.height)))
+    let image = NSImage(cgImage: cropped, size: NSSize(width: CGFloat(cropped.width) * canvas.size.width / CGFloat(cg.width),
+      height: CGFloat(cropped.height) * canvas.size.height / CGFloat(cg.height)))
     skillImages[skill] = image
     return image
   }

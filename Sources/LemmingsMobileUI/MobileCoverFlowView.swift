@@ -20,6 +20,7 @@ import UIKit
     var artworkLoadingEnabled = false {
         didSet {
             if artworkLoadingEnabled {
+                refreshMotion()
                 layoutCards()
                 if abs(target - position) >= 0.002 { startLink() }
             }
@@ -48,6 +49,7 @@ import UIKit
     private var artworkDrain: Task<Void, Never>?
     nonisolated(unsafe) private var link: CADisplayLink?
     private var panStart: CGFloat = 0
+    private var reduceMotion = false
     private var renderedSize = CGSize.zero
 
     private struct RenderState: Equatable {
@@ -84,6 +86,11 @@ import UIKit
         isAccessibilityElement = true
         accessibilityLabel = L10n.text("Level selector")
         accessibilityTraits = .adjustable
+        for name in [UIAccessibility.reduceMotionStatusDidChangeNotification, UIApplication.didBecomeActiveNotification,
+                     UserDefaults.didChangeNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(motionDidChange), name: name, object: nil)
+        }
+        refreshMotion()
         if #available(iOS 17.0, tvOS 17.0, *) {
             registerForTraitChanges([UITraitDisplayScale.self]) { (view: MobileCoverFlowView, _) in
                 view.rendered.removeAll()
@@ -147,23 +154,34 @@ import UIKit
 
     // MARK: - Selection
 
+    @objc nonisolated private func motionDidChange() {
+        Task { @MainActor [weak self] in
+            guard let self, self.artworkLoadingEnabled else { return }
+            self.refreshMotion()
+        }
+    }
+
+    private func refreshMotion() {
+        let settings = MobileSettings.current(from: .standard).classic
+        let reduced = settings.presentation(systemReduceMotion: UIAccessibility.isReduceMotionEnabled).reduceMotion
+        guard reduceMotion != reduced else { return }
+        reduceMotion = reduced
+        link?.invalidate()
+        link = nil
+        position = CGFloat(selectedIndex)
+        target = position
+        layoutCards()
+    }
+
     func select(_ index: Int, animated: Bool) {
         guard !titles.isEmpty else { return }
+        refreshMotion()
         target = CGFloat(min(max(0, index), titles.count - 1))
-        var shouldAnimate = animated && artworkLoadingEnabled
-        #if os(tvOS)
-        if shouldAnimate {
-            shouldAnimate = !UIAccessibility.isReduceMotionEnabled
-                && !MobileSettings.current(from: .standard).classic.reduceMotion
-        }
-        #endif
-        if shouldAnimate {
+        if animated && artworkLoadingEnabled && !reduceMotion {
             startLink()
         } else {
-            #if os(tvOS)
             link?.invalidate()
             link = nil
-            #endif
             position = target
             positionChanged()
         }
@@ -178,7 +196,7 @@ import UIKit
     }
 
     private func startLink() {
-        guard artworkLoadingEnabled, link == nil else { return }
+        guard artworkLoadingEnabled, link == nil, !reduceMotion else { return }
         let proxy = LinkTarget()
         proxy.owner = self
         let link = CADisplayLink(target: proxy, selector: #selector(LinkTarget.tick))
@@ -220,7 +238,7 @@ import UIKit
         guard !titles.isEmpty, bounds.width > 0, bounds.height > 0 else { return }
         let geometry = LevelCoverArt.geometry(for: bounds.size)
         var perspective = CATransform3DIdentity
-        perspective.m34 = -1 / geometry.cameraDistance
+        if !reduceMotion { perspective.m34 = -1 / geometry.cameraDistance }
         layer.sublayerTransform = perspective
         let lower = max(0, Int(floor(position)) - 5), upper = min(titles.count - 1, Int(ceil(position)) + 5)
         guard lower <= upper else { return }
@@ -246,7 +264,8 @@ import UIKit
             let state = RenderState(selected: selected, focused: focused, reduceFlashes: focused && reduceFlashes,
                                     hasArtwork: artwork[index] != nil, size: geometry.cardSize, displayScale: traitCollection.displayScale)
             if rendered[index] != state { render(card, index: index, state: state) }
-            let placement = LevelCoverArt.placement(offset: CGFloat(index) - position, selected: selected, geometry: geometry)
+            let placement = LevelCoverArt.placement(offset: CGFloat(index) - position, selected: selected,
+                geometry: geometry, reduceMotion: reduceMotion)
             var transform = CATransform3DIdentity
             transform = CATransform3DTranslate(transform, 0, 0, placement.depth)
             transform = CATransform3DRotate(transform, placement.angle, 0, 1, 0)
@@ -343,18 +362,23 @@ import UIKit
     // MARK: - Input
 
     @objc private func panned(_ recognizer: UIPanGestureRecognizer) {
+        guard !titles.isEmpty else { return }
         let pitch = max(1, LevelCoverArt.geometry(for: bounds.size).nearPitch)
         switch recognizer.state {
         case .began:
+            refreshMotion()
             link?.invalidate(); link = nil
             panStart = position
         case .changed:
-            position = min(CGFloat(titles.count - 1), max(0, panStart - recognizer.translation(in: self).x / pitch))
+            let drag = panStart - recognizer.translation(in: self).x / pitch
+            position = min(CGFloat(titles.count - 1), max(0, reduceMotion ? drag.rounded() : drag))
             target = position
             positionChanged()
         case .ended, .cancelled:
-            let projected = position - recognizer.velocity(in: self).x / pitch * 0.18
-            select(Int(projected.rounded()), animated: true)
+            refreshMotion()
+            let index = LevelCoverArt.releaseIndex(position: position, velocity: recognizer.velocity(in: self).x,
+                pitch: pitch, reduceMotion: reduceMotion || recognizer.state == .cancelled)
+            select(index, animated: true)
         default:
             break
         }

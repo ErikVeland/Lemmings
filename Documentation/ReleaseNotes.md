@@ -1,6 +1,16 @@
 # Release notes
-The current source version is **3.2.1** (Mac build 126, iOS build 48, tvOS build 23).
+The current source version is **3.3** (Mac build 127, iOS build 48, tvOS build 23).
+The mobile build numbers still refer to the archived projects.
 
+## [3.3 build 127](ReleaseNotes-3.3-build127.md)
+
+Macintosh artwork now covers all 21 NeoLemmix skills and all 51 skills in
+The Tribes. In The Lemmings Chronicles, lemmings reach for tools, pull
+themselves out of water and react to all nine traps.
+
+Hot Seat now protects the player list after a backup restore. On Mac,
+you can review a NeoLemmix move one frame at a time. The effects player
+keeps more audio ready when several sounds start together.
 
 ## [3.2.1 build 126](ReleaseNotes-3.2.1-build126.md)
 

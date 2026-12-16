@@ -286,6 +286,185 @@ func verifyCorpus(levels: URL, styles: URL) throws {
   print("PASS NeoLemmix sprite corpus: \(urls.count) levels, \(themes.count) themes, \(frames) state/direction/action frames, \(pickupFrames) generated pickup frames")
 }
 
+private extension NeoLemmixSpriteSet.Frame {
+  func pixel(_ x: Int, _ y: Int) -> UInt32 {
+    guard (0..<width).contains(x), (0..<height).contains(y) else { return 0 }
+    let i = (y * width + x) * 4
+    return UInt32(rgba[i]) << 24 | UInt32(rgba[i + 1]) << 16 | UInt32(rgba[i + 2]) << 8 | UInt32(rgba[i + 3])
+  }
+
+  func positions(of colour: UInt32) -> [Int] {
+    (0..<(width * height)).filter { pixel($0 % width, $0 / width) == colour }
+  }
+}
+
+@MainActor func verifyMacPoses(styles: URL, original: NeoLemmixSpriteSet) throws {
+  let mac = try NeoLemmixSpriteSet(stylesRootURL: styles, themeStyle: "orig_dirt")
+  mac.usesMacArtwork = true
+  // The last value is the horizontal shift of the left-facing pose at 2×.
+  let sequences: [(NeoLemmixAction, Int, Int)] = [
+    (.jumping, 3, 4), (.dehoisting, 7, 0), (.sliding, 3, 2), (.disarming, 16, 0),
+    (.platforming, 16, 4), (.stacking, 8, 4), (.fencing, 16, 0), (.lasering, 1, 0),
+    (.swimming, 8, 0), (.shimmying, 20, 0), (.reaching, 6, 4), (.gliding, 17, 2),
+  ]
+  for (action, count, shift) in sequences {
+    let athlete: NeoLemmixTrait = action == .gliding ? .glider : .swimmer
+    for index in 0..<count {
+      let tick = action == .jumping ? [0, 6, 7][index] : index
+      for traits: Set<NeoLemmixTrait> in [[], [athlete]] {
+        let label = "\(action) frame \(tick) with \(traits)"
+        func checkedFrame(_ direction: NeoLemmixDirection) throws -> NeoLemmixSpriteSet.Frame {
+          let source = try requireValue(original.frame(action: action, direction: direction,
+            animationFrame: tick, traits: traits), "Missing original \(direction) \(label)")
+          let frame = try requireValue(mac.frame(action: action, direction: direction,
+            animationFrame: tick, traits: traits), "Missing Macintosh \(direction) \(label)")
+          try require(frame.pixelScale == 2 && frame.width == source.width * 2
+            && frame.height == source.height * 2 && frame.image.size == source.image.size,
+            "Incorrect Macintosh bounds for \(direction) \(label)")
+          try require(frame.footX == source.footX * 2 && frame.footY == source.footY * 2,
+            "Incorrect foot anchor for \(direction) \(label)")
+          try require(frame.cacheKey.hasPrefix("pose-"), "The default sheet did not match for \(label)")
+          let eyes = frame.positions(of: 0x660011FF)
+          try require(eyes.count == 1, "Expected one eye in \(direction) \(label)")
+          let x = eyes[0] % frame.width, y = eyes[0] / frame.width
+          let back = direction == .right ? -1 : 1
+          try require(frame.pixel(x + back, y) == 0xFFDDDDFF && frame.pixel(x, y - 1) == 0xFFDDDDFF,
+            "The eye left the face in \(direction) \(label)")
+          if !traits.isEmpty {
+            let regular = try requireValue(mac.frame(action: action, direction: direction,
+              animationFrame: tick, traits: []), "Missing regular \(direction) \(label)")
+            let green: UInt32 = 0x00BB00FF, blue: UInt32 = 0x4444EEFF
+            for (from, to) in [(green, blue), (blue, green)] {
+              let role = regular.positions(of: from)
+              try require(!role.isEmpty && role.allSatisfy { frame.pixel($0 % frame.width, $0 / frame.width) == to },
+                "Incorrect athlete hair or clothing in \(direction) \(label)")
+            }
+          }
+          return frame
+        }
+        let right = try checkedFrame(.right)
+        let left = try checkedFrame(.left)
+        for y in 0..<left.height {
+          try require((0..<left.width).allSatisfy { x in
+            left.pixel(x, y) == right.pixel(right.width - 1 - x + shift, y)
+          }, "Incorrect mirror offset in row \(y) of \(label)")
+        }
+      }
+    }
+  }
+  for skill in ["swimmer", "shimmier", "glider", "jumper", "slider", "disarmer", "fencer", "laserer"] {
+    let icon = try requireValue(mac.skillIcon(named: skill), "Missing \(skill) icon")
+    let bitmap = try requireValue(icon.cgImage(forProposedRect: nil, context: nil, hints: nil),
+      "Missing \(skill) icon pixels")
+    try require(CGFloat(bitmap.width) == icon.size.width * 2 && CGFloat(bitmap.height) == icon.size.height * 2,
+      "The \(skill) icon lost its 2× detail")
+  }
+  for (trait, colour) in [(NeoLemmixTrait.neutral, UInt32(0x888888FF)), (.zombie, 0x808080FF)] {
+    let frame = try requireValue(mac.frame(action: .swimming, direction: .right,
+      animationFrame: 0, traits: [trait]), "Missing \(trait) Swimmer")
+    try require(!frame.positions(of: colour).isEmpty, "The Swimmer lost its \(trait) colour")
+  }
+}
+
+func verifyStoneFallback() throws {
+  let empty = [UInt8](repeating: 0, count: 16 * 11)
+  let clear = [UInt8](repeating: 0, count: empty.count * 4)
+  let scene = NxlvRenderedLevel(width: 16, height: 11, rgba: clear, solidMask: empty, steelMask: empty,
+    oneWayMask: empty, oneWayEligibleMask: empty, gadgets: [], backgroundRGBA: clear,
+    terrainRGBA: clear, foregroundRGBA: clear)
+  var terrain = try NeoLemmixTerrain(width: 16, height: 11)
+  for (y, width) in [2, 4, 4, 2, 4, 4, 4, 2, 2, 2, 2].enumerated() {
+    for x in (8 - width / 2)..<(8 + width / 2) {
+      terrain.setStonerSolid(x: x, y: y, ownerID: 1, sourceIndex: 16 * y + x)
+    }
+  }
+  let stone = NeoLemmixSceneFrame.rgba(scene, terrain: terrain, useMacArtwork: true)
+  var shades = Set<UInt8>()
+  for y in 0..<22 { for x in 0..<32 {
+    let p = (y * 32 + x) * 4
+    let solid = terrain.isSolid(x: x / 2, y: y / 2)
+    try require((stone[p + 3] == 255) == solid, "The statue silhouette changed")
+    if solid {
+      try require(stone[p] == stone[p + 1], "The statue has a terrain-coloured gap")
+      shades.insert(stone[p])
+    }
+  } }
+  try require(shades.count >= 3, "The statue lost its shading")
+  let supplied = [UInt8](repeating: 255, count: clear.count)
+  let custom = NeoLemmixSceneFrame.rgba(scene, terrain: terrain, stonerRGBA: supplied, useMacArtwork: true)
+  try require(custom[14 * 4] == 255, "Custom Stoner artwork was replaced")
+  terrain.setSolid(false, x: 7, y: 0)
+  let cut = NeoLemmixSceneFrame.rgba(scene, terrain: terrain, useMacArtwork: true)
+  try require(cut[14 * 4 + 3] == 0, "The statue kept a removed cell")
+}
+
+func verifyNativePoses(styles: URL) throws {
+  let project = styles.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+  let artwork = project.appendingPathComponent(".build/mac-artwork/export/lemmings")
+  let dos = project.appendingPathComponent("Sources/Ports/lemmings_dos_1991-07-30")
+  guard FileManager.default.fileExists(atPath: artwork.appendingPathComponent("manifest.json").path),
+        FileManager.default.fileExists(atPath: dos.appendingPathComponent("MAIN.DAT").path) else {
+    print("SKIP Native Mac sprite checks need the Classic artwork export and MAIN.DAT.")
+    return
+  }
+  let set = try NeoLemmixSpriteSet(stylesRootURL: styles, themeStyle: "orig_dirt",
+    macArtwork: ClassicMacArtwork(directory: artwork), classicAssets: ClassicMainDATAssets.load(from: dos))
+  set.usesMacArtwork = true
+  let actions: [NeoLemmixAction] = [.walking, .ascending, .falling, .climbing, .hoisting, .floating,
+    .blocking, .building, .bashing, .mining, .digging, .shrugging, .ohNo, .stoning, .exploding,
+    .stoneFinish, .splatting, .exiting, .drowning, .vaporizing]
+  for action in actions {
+    for direction in NeoLemmixDirection.allCases {
+      let frame = try requireValue(set.frame(action: action, direction: direction, animationFrame: 0,
+        traits: action == .blocking ? [.blocker] : []), "Missing native \(action) frame")
+      try require(frame.cacheKey.hasPrefix("mac-"), "The native \(action) sheet did not match")
+    }
+  }
+  for action in [NeoLemmixAction.floating, .climbing] {
+    let trait: NeoLemmixTrait = action == .floating ? .floater : .climber
+    let regular = try requireValue(set.frame(action: action, direction: .right, animationFrame: 4,
+      traits: []), "Missing regular \(action)")
+    let athlete = try requireValue(set.frame(action: action, direction: .right, animationFrame: 4,
+      traits: [trait]), "Missing athlete \(action)")
+    let hair = regular.positions(of: 0x00BB00FF)
+    try require(!hair.isEmpty && hair == athlete.positions(of: 0x4444EEFF), "Incorrect native athlete hair")
+  }
+}
+
+func verifyModifiedSwimmer(styles: URL, root: URL) throws {
+  // Keep the default style name and sheet dimensions. Change one transparent pixel.
+  let files = FileManager.default
+  for folder in ["orig_dirt", "default"] {
+    try files.createDirectory(at: root.appendingPathComponent(folder), withIntermediateDirectories: true)
+  }
+  for path in ["orig_dirt/theme.nxtm", "default/lemmings"] {
+    try files.copyItem(at: styles.appendingPathComponent(path), to: root.appendingPathComponent(path))
+  }
+  let url = root.appendingPathComponent("default/lemmings/swimmer.png")
+  let sheet = try requireValue(NSBitmapImageRep(data: Data(contentsOf: url)), "Cannot read the Swimmer sheet")
+  var marker = [255, 255, 255, 255]
+  sheet.setPixel(&marker, atX: sheet.pixelsWide / 2, y: 0)
+  let data = try requireValue(sheet.representation(using: .png, properties: [:]), "Cannot encode the Swimmer sheet")
+  try data.write(to: url)
+  let sprites = try NeoLemmixSpriteSet(stylesRootURL: root, themeStyle: "orig_dirt")
+  let source = try requireValue(sprites.frame(action: .swimming, direction: .right,
+    animationFrame: 0, traits: []), "Missing modified Swimmer")
+  try require(source.pixel(0, 0) == 0xFFFFFFFF, "The modified Swimmer has no marker")
+  sprites.usesMacArtwork = true
+  let fallback = try requireValue(sprites.frame(action: .swimming, direction: .right,
+    animationFrame: 0, traits: []), "Missing fallback Swimmer")
+  try require(fallback.pixelScale == 2 && fallback.width == source.width * 2 && fallback.height == source.height * 2,
+    "Incorrect dimensions for the fallback Swimmer")
+  var detailed = false
+  for y in 0..<fallback.height { for x in 0..<fallback.width {
+    let pixel = fallback.pixel(x, y)
+    try require((pixel & 0xFF) == (source.pixel(x / 2, y / 2) & 0xFF),
+      "The fallback changed the modified Swimmer silhouette")
+    if pixel != fallback.pixel(x - x % 2, y - y % 2) { detailed = true }
+  } }
+  try require(detailed, "The fallback Swimmer contained only repeated source pixels")
+}
+
 do {
   if CommandLine.arguments.count == 4, CommandLine.arguments[1] == "--corpus" {
     try verifyCorpus(
@@ -313,6 +492,7 @@ do {
     exit(0)
   }
 
+  try verifyStoneFallback()
   let root = try syntheticStyles()
   defer { try? FileManager.default.removeItem(at: root) }
   let sprites = try NeoLemmixSpriteSet(stylesRootURL: root, themeStyle: "fixture")
@@ -406,30 +586,12 @@ do {
     let rgbaAlpha = (0..<walker.height).map { y in (0..<walker.width).map { walker.rgba[(y * walker.width + $0) * 4 + 3] } }
     try require(rgbaAlpha == alphaRows(source), "Real walker RGBA rows are not upright")
 
-    let swimmer = try requireValue(real.frame(action: .swimming, direction: .right,
-      animationFrame: 0, traits: []), "Real swimmer frame did not resolve")
+    try verifyMacPoses(styles: realStyles, original: real)
+    try verifyNativePoses(styles: realStyles)
+    try verifyModifiedSwimmer(styles: realStyles, root: root.appendingPathComponent("modified"))
     real.usesMacArtwork = true
     let recreated = try requireValue(real.frame(action: .swimming, direction: .right,
       animationFrame: 0, traits: []), "Recreated swimmer frame did not resolve")
-    try require(recreated.pixelScale == 2 && recreated.width == swimmer.width * 2
-      && recreated.height == swimmer.height * 2 && recreated.image.size == swimmer.image.size,
-      "Recreated sprite did not retain its logical bounds at Macintosh scale")
-    try require(recreated.footX == swimmer.footX * 2 && recreated.footY == swimmer.footY * 2,
-      "Recreated sprite changed its foot anchor")
-    var detailedCells = 0
-    for y in 0..<swimmer.height { for x in 0..<swimmer.width {
-      let alpha = swimmer.rgba[(y * swimmer.width + x) * 4 + 3]
-      var colours: Set<[UInt8]> = []
-      for dy in 0..<2 { for dx in 0..<2 {
-        let pixel = ((y * 2 + dy) * recreated.width + x * 2 + dx) * 4
-        try require(recreated.rgba[pixel + 3] == alpha,
-          "Recreated sprite changed the source silhouette")
-        if alpha == 255 { colours.insert(Array(recreated.rgba[pixel..<pixel + 3])) }
-      } }
-      if colours.count > 1 { detailedCells += 1 }
-    } }
-    try require(detailedCells > 0,
-      "Recreated sprite contained only repeated source pixels")
     try require(recreated.rgba == real.frame(action: .swimming, direction: .right,
         animationFrame: 0, traits: [])?.rgba,
       "Recreated sprite did not have stable 2× details")
@@ -445,13 +607,8 @@ do {
     themed.usesMacArtwork = true
     let beach = try requireValue(themed.frame(action: .swimming, direction: .right,
       animationFrame: 0, traits: []), "Beach sprite did not resolve")
-    func containsColor(_ pixels: [UInt8], _ color: [UInt8]) -> Bool {
-      stride(from: 0, to: pixels.count, by: 4).contains { offset in
-        pixels[offset..<offset + 3].elementsEqual(color)
-      }
-    }
-    try require(beach.pixelScale == 2 && containsColor(beach.rgba, [0xCA, 0x72, 0x00])
-      && !containsColor(beach.rgba, [0xFF, 0xAA, 0x22]),
+    try require(beach.pixelScale == 2 && !beach.positions(of: 0xCA7200FF).isEmpty
+      && beach.positions(of: 0xFFAA22FF).isEmpty,
       "Themed sprite lost its authored skin colour")
   }
   print("PASS NeoLemmix sprite resolution, geometry, state recolouring, action coverage, and Macintosh-scale recreation")

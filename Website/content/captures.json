@@ -1,8 +1,8 @@
 {
   "lemmix": [
-    {"platform": "Mac", "image": "home", "widths": [800, 1600], "size": [2560, 1600], "alt": "Ultimate Lemmix Mac Home with the three starter puzzles, Start Journey and import controls.", "caption": "Mac Home. Store candidate capture."},
-    {"platform": "iPhone", "image": "phone", "widths": [402, 804], "size": [1206, 2622], "alt": "Ultimate Lemmix iPhone Home with stone controls and the three included starter levels.", "caption": "iPhone Home. Simulator capture."},
-    {"platform": "Apple TV", "image": "tv", "widths": [960, 1920], "size": [3840, 2160], "alt": "Ultimate Lemmix Apple TV Home with the Lemmix logo, journey and import controls.", "caption": "Apple TV Home. Simulator capture."}
+    {"platform": "Mac", "image": "home", "widths": [800, 1600], "size": [2560, 1600], "alt": "Ultimate Lemmix Mac Home with the three starter puzzles, Start Journey and import controls.", "caption": "Mac Home in an earlier Store candidate."},
+    {"platform": "iPhone", "image": "phone", "widths": [402, 804], "size": [1206, 2622], "alt": "Ultimate Lemmix iPhone Home with stone controls and the three included starter levels.", "caption": "iPhone Home in an earlier simulator build."},
+    {"platform": "Apple TV", "image": "tv", "widths": [960, 1920], "size": [3840, 2160], "alt": "Ultimate Lemmix Apple TV Home with the Lemmix logo, journey and import controls.", "caption": "Apple TV Home in an earlier simulator build."}
   ],
   "lemmings": [
     {"platform": "Mac", "image": "lemmings-mac", "widths": [900, 1800], "size": [1800, 1240], "alt": "Ultimate Lemmings Mac Home with the green logo above the journey and campaign list.", "caption": "Mac Home. Earlier build capture."},

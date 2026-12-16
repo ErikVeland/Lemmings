@@ -111,13 +111,47 @@ public struct GameProgressPreferences: Codable, Equatable, Sendable {
         }
     }
 
+    /// Index one read of the preferences for a single household capture.
+    /// Each Hot Seat has its own Mac, Game Center and mobile keys.
+    @MainActor struct CaptureSnapshot {
+        private var solo: [String: Any] = [:]
+        private var shared: [String: [String: Any]] = [:]
+        private let profileIDs: [String]
+
+        init(defaults: UserDefaults, profileIDs: [String]) {
+            self.profileIDs = profileIDs
+            for (key, value) in defaults.dictionaryRepresentation() {
+                let session: Substring?
+                if key.hasPrefix("HotSeat.") {
+                    session = key.dropFirst("HotSeat.".count).prefix { $0 != "." }
+                } else if key.hasPrefix("GameCenterProgress.cleared.hotseat.") {
+                    session = key.dropFirst("GameCenterProgress.cleared.hotseat.".count).prefix { $0 != "." }
+                } else if key.hasPrefix("mobile.completed."), let suffix = key.range(of: ".hotseat.", options: .backwards) {
+                    session = key[suffix.upperBound...]
+                } else { session = nil }
+                if let session { shared[String(session), default: [:]][key] = value }
+                else { solo[key] = value }
+            }
+        }
+
+        func capture(profileID: String, sessionID: String? = nil) -> GameProgressPreferences {
+            let values = sessionID.map { shared[$0] ?? [:] } ?? solo
+            return GameProgressPreferences.capture(values: values, profileID: profileID,
+                profileIDs: profileIDs, sessionID: sessionID)
+        }
+    }
+
     @MainActor public static func capture(defaults: UserDefaults, profileID: String, profileIDs: [String], sessionID: String? = nil) -> Self {
+        capture(values: defaults.dictionaryRepresentation(), profileID: profileID, profileIDs: profileIDs, sessionID: sessionID)
+    }
+
+    @MainActor private static func capture(values: [String: Any], profileID: String, profileIDs: [String], sessionID: String?) -> Self {
         var result = Self()
         let decoder = JSONDecoder()
         let scoped = sessionID.map { "HotSeat.\($0)." } ?? "ArcadeProfile.\(profileID)."
         let mobileSuffix = sessionID.map { ".hotseat." + $0 } ?? (profileID == "default" ? "" : "." + profileID)
         let cloudPrefix = "GameCenterProgress.cleared.\(sessionID.map { "hotseat." + $0 } ?? profileID)."
-        for (key, value) in defaults.dictionaryRepresentation() {
+        for (key, value) in values {
             if key.hasPrefix(cloudPrefix), let indices = value as? [Int] {
                 result.addCompleted(indices, pack: String(key.dropFirst(cloudPrefix.count))); continue
             }
@@ -152,9 +186,10 @@ public struct GameProgressPreferences: Codable, Equatable, Sendable {
                 result.values[base] = .chronicles(progress)
             }
         }
-        let learning = Self.learning(profileID: profileID, sessionID: sessionID, defaults: defaults)
-        try? result.merge(JourneySourceCompletion.progress(learning,
-            entries: (LearningJourneyLibrary.journey?.lessons.map(\.entry) ?? []) + EasyPuzzleCatalogue.puzzles.map(\.entry)))
+        if case let .learning(learning) = result.values["LearningJourneyProgress"], !learning.completed.isEmpty {
+            try? result.merge(JourneySourceCompletion.progress(learning,
+                entries: (LearningJourneyLibrary.journey?.lessons.map(\.entry) ?? []) + EasyPuzzleCatalogue.puzzles.map(\.entry)))
+        }
         return result
     }
 

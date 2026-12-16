@@ -24,12 +24,11 @@
 "+{0} extra" = "+{0} கூடுதல்";
 ", / .: Step back / forward" = ", / .: பின்னோக்கி / முன்னோக்கி";
 ", selected" = ", தேர்ந்தெடுக்கப்பட்டது";
-", tap or hold" = ", தட்டு அல்லது அழுத்திப் பிடி";
-", tap twice or hold" = ", இருமுறை தட்டு அல்லது அழுத்திப் பிடி";
 "1. When the clock shows {0}, set the release rate to {1}. The replay does this at {2} seconds (after tick {3})." = "1. கடிகாரம் {0} காட்டும்போது வெளியீட்டு வீதத்தை {1} ஆக அமைக்கவும். மறுஇயக்கத்தில் இது {2} வினாடிகளில் (படி {3} முடிந்ததும்) நடக்கும்.";
 "100% CLUB" = "100% கிளப்";
 "12-character code" = "12 எழுத்துக் குறியீடு";
 "2. At {0} seconds (after tick {1}), give the first lemming {2} at marker 1, facing right." = "2. {0} வினாடிகளில் (படி {1} முடிந்ததும்), குறி 1 இல் முதல் லெம்மிங் வலப்புறம் பார்க்கும்போது அதற்கு {2} திறனைக் கொடுக்கவும்.";
+"200 Hot Seats saved. Resume one or export your progress." = "200 மாறிமுறை ஆட்டங்கள் சேமிக்கப்பட்டுள்ளன. ஒன்றைத் தொடரவும் அல்லது உங்கள் முன்னேற்றத்தை ஏற்றுமதி செய்யவும்.";
 "2× Superzoom at cursor, 0.5× time" = "இடச்சுட்டியில் 2× மிகைப் பெரிதாக்கம், 0.5× நேரம்";
 "2× Zoom at cursor" = "இடச்சுட்டியில் 2× பெரிதாக்கம்";
 "5 levels" = "5 நிலைகள்";
@@ -168,11 +167,13 @@
 "Add Fan Level Folder…" = "ரசிகர் நிலைக் கோப்புறையைச் சேர்…";
 "Add Game…" = "விளையாட்டைச் சேர்…";
 "Add NeoLemmix Packs…" = "NeoLemmix தொகுப்புகளைச் சேர்…";
+"Add NeoLemmix styles." = "NeoLemmix பாணிகளைச் சேர்க்கவும்.";
 "Add a fireball, shockwave, smoke and flash to nuclear explosions. HDR displays add brightness. Requires HD effects." = "அணு வெடிப்புகளுக்கு ஒரு நெருப்பு பந்து, அதிர்ச்சி அலை, புகை மற்றும் மின்னல் சேர்க்கவும். HDR காட்சிகள் பிரகாசத்தை சேர்க்கின்றன. HD விளைவுகள் தேவை. HD";
 "Add a game folder to play." = "விளையாட ஓர் ஆட்டக் கோப்புறையைச் சேர்.";
 "Add a game folder, or open a .nxlv level." = "ஒரு விளையாட்டு கோப்புறை சேர்க்க, அல்லது ஒரு .nxlv நிலை திறக்க.";
 "Add favourite" = "விருப்பமானவற்றில் சேர்";
 "Add level" = "நிலையைச் சேர்";
+"Add packs" = "தொகுப்புகளைச் சேர்";
 "Add player" = "வீரரைச் சேர்";
 "Add to playlist" = "இசைப்பட்டியலில் சேர்";
 "Added effects" = "கூடுதல் விளைவுகள்";
@@ -205,6 +206,7 @@
 "All hints revealed" = "அனைத்துக் குறிப்புகளும் காட்டப்பட்டன";
 "All levels" = "எல்லா நிலைகளும்";
 "All music chosen" = "எல்லா இசையும் தேர்ந்தெடுக்கப்பட்டது";
+"All packs A-Z" = "அனைத்துத் தொகுப்புகளும் A-Z";
 "All players" = "அனைத்து வீரர்களும்";
 "All players · Solo · Hot Seat" = "எல்லா வீரர்களும் · தனி ஆட்டம் · மாறிமுறை";
 "All soundtracks installed" = "அனைத்து இசைத்தொகுப்புகளும் நிறுவப்பட்டன";
@@ -295,7 +297,6 @@
 "BASHER" = "பக்கவாட்டில் குடைபவர்";
 "BAZOOKA" = "பஸூக்கா";
 "BEST" = "சிறந்தது";
-"BETA" = "சோதனைப் பதிப்பு";
 "BEYOND THE DARKNESS TO A NEW LAND" = "இருளுக்கு அப்பால் ஒரு புதிய நிலம்";
 "BLOCK" = "தடு";
 "BLOCKER" = "தடுப்பவர்";
@@ -376,6 +377,7 @@
 "Browse" = "உலாவு";
 "Browse games" = "விளையாட்டுகளை உலாவு";
 "Browse levels" = "நிலைகளை உலவு";
+"Browse packs" = "தொகுப்புகளை உலாவு";
 "Builder" = "படிக்கட்டு அமைப்பவர்";
 "Built {0}" = "அமைத்தது {0}";
 "But how?" = "ஆனால் எப்படி?";
@@ -430,6 +432,7 @@
 "Cannot create sequel artwork." = "தொடர் விளையாட்டு ஓவியத்தை உருவாக்க முடியவில்லை.";
 "Cannot delete player" = "வீரரை நீக்க முடியவில்லை";
 "Cannot discard saved run" = "சேமித்த ஆட்டத்தைக் கைவிட முடியவில்லை";
+"Cannot export progress" = "முன்னேற்றத்தை ஏற்றுமதி செய்ய முடியவில்லை";
 "Cannot import fan pack" = "ரசிகர் தொகுப்பை இறக்குமதி செய்ய முடியவில்லை";
 "Cannot open Lemmings 2" = "Lemmings 2 திறக்க முடியவில்லை";
 "Cannot open Lemmings 3" = "Lemmings 3 திறக்க முடியவில்லை";
@@ -468,8 +471,10 @@
 "Cheat Mode" = "ஏமாற்று முறை";
 "Check for Updates…" = "புதுப்பிப்புகளைத் தேடு…";
 "Check for new packs" = "புதிய தொகுப்புகளைத் தேடு";
+"Check style {0}" = "{0} பாணியைச் சரிபார்க்கவும்";
 "Check the access token and service." = "அணுகல் டோக்கன் மற்றும் சேவையை சரிபார்க்கவும்.";
 "Check the first long drop. A safe landing is the first part of the route." = "முதலில் வரும் உயரமான வீழ்ச்சியைச் சரிபார்க்கவும். பாதுகாப்பாகத் தரையிறங்குவதே பாதையின் முதல் பகுதி.";
+"Check the introduction pack and its styles." = "அறிமுகத் தொகுப்பையும் அதன் பாணிகளையும் சரிபார்க்கவும்.";
 "Checked example route" = "சரிபார்க்கப்பட்ட மாதிரிப் பாதை";
 "Checking for new packs..." = "புதிய தொகுப்புகள் தேடப்படுகின்றன...";
 "Checking game data…" = "விளையாட்டுத் தரவு சரிபார்க்கப்படுகிறது…";
@@ -509,6 +514,7 @@
 "Choose first names for your lemmings. Names stay on this device. Their stories are fictional." = "உங்கள் லெம்மிங்களுக்குப் பெயர்களைத் தேர்ந்தெடுக்கவும். பெயர்கள் இந்தச் சாதனத்திலேயே இருக்கும். அவற்றின் கதைகள் கற்பனையானவை.";
 "Choose game folder" = "ஆட்டக் கோப்புறையைத் தேர்ந்தெடு";
 "Choose its gameplay action. If another button uses that action, their bindings swap." = "இதற்கான விளையாட்டுச் செயலைத் தேர்ந்தெடுக்கவும். வேறு பொத்தானுக்கு இதே செயல் இருந்தால் இரண்டின் ஒதுக்கீடுகளும் இடம் மாறும்.";
+"Choose lesson" = "பாடத்தைத் தேர்ந்தெடு";
 "Choose level" = "நிலையைத் தேர்ந்தெடு";
 "Choose one extra tool charge for a level's tool carrier. One per attempt. (⌘E)" = "இந்த நிலையிலுள்ள கருவியைச் சுமப்பவருக்கு ஒரு கூடுதல் பயன்பாட்டைத் தேர்ந்தெடுங்கள். ஒரு முயற்சிக்கு ஒன்று. (⌘E)";
 "Choose one extra use of a level skill. Earn one per ten distinct three-star levels without rewind or bonus skills. (⌘E)" = "இந்த நிலையிலுள்ள ஒரு திறனை மேலும் ஒருமுறை பயன்படுத்தத் தேர்ந்தெடுங்கள். பின்னோக்கியோ கூடுதல் திறன்களையோ பயன்படுத்தாமல் மூன்று நட்சத்திரம் பெற்ற பத்து வெவ்வேறு நிலைகளுக்கு ஒன்று கிடைக்கும். (⌘E)";
@@ -535,6 +541,8 @@
 "Choose tribe on map" = "வரைபடத்தில் குலத்தைத் தேர்ந்தெடு";
 "Choose unlocked levels or all levels for direct Classic selection." = "நேரடி Classic தேர்வுக்கு திறக்கப்பட்ட நிலைகள் அல்லது அனைத்து நிலைகளையும் தேர்ந்தெடுக்கவும்.";
 "Choose your {0} folder." = "உன் {0} கோப்புறையைத் தேர்ந்தெடு.";
+"Choose {0}. Aim at a lemming and press Select." = "{0} என்பதைத் தேர்ந்தெடுக்கவும். ஒரு லெம்மிங்கைக் குறிவைத்துத் தேர்வு பொத்தானை அழுத்தவும்.";
+"Choose {0}. Click a lemming to give it the skill." = "{0} என்பதைத் தேர்ந்தெடுக்கவும். திறனை வழங்க ஒரு லெம்மிங்கைக் கிளிக் செய்யவும்.";
 "Chronicles attribute cell is outside its object." = "Chronicles பண்புக்கூறு செல் அதன் பொருளுக்கு வெளியே உள்ளது.";
 "Chronicles creature count does not match its placements." = "வரலாற்று உயிரினங்களின் எண்ணிக்கை அதன் இடங்களை பொருந்தாது.";
 "Chronicles extra-lemming count does not match its placements." = "வரலாறுகளின் கூடுதல் எண்ணிக்கை அதன் இடங்களை பொருந்தாது.";
@@ -612,17 +620,21 @@
 "Cloud Saves…" = "மேகச் சேமிப்புகள்…";
 "Cloud player edits conflict." = "கிளவுட் வீரர் மோதல் திருத்துகிறது.";
 "Cloud saves" = "மேகச் சேமிப்புகள்";
+"Cloud saves cannot fit another Hot Seat. Export your progress from Saved Hot Seats." = "மற்றொரு மாறிமுறை ஆட்டத்தைச் சேமிக்க மேகத்தில் இடமில்லை. “சேமித்த மாறிமுறை ஆட்டங்கள்” பகுதியில் உங்கள் முன்னேற்றத்தை ஏற்றுமதி செய்யவும்.";
+"Cloud saves exceed 8 MiB. Export your progress from Saved Hot Seats." = "மேகச் சேமிப்புகள் 8 MiB அளவைத் தாண்டிவிட்டன. “சேமித்த மாறிமுறை ஆட்டங்கள்” பகுதியில் உங்கள் முன்னேற்றத்தை ஏற்றுமதி செய்யவும்.";
 "Cloud saves paused" = "மேகச் சேமிப்புகள் இடைநிறுத்தப்பட்டன";
 "Cloud sync is unavailable in this build." = "இந்தப் பதிப்பில் மேக ஒத்திசைவு கிடைக்கவில்லை.";
 "Cloud sync state could not be read. Existing saves were kept." = "மேக ஒத்திசைவு நிலையைப் படிக்க முடியவில்லை. ஏற்கெனவே உள்ள சேமிப்புகள் பாதுகாக்கப்பட்டன.";
 "Cloud tribes do not match." = "மேகச் சேமிப்புக் குலங்கள் பொருந்தவில்லை.";
 "Club Basher" = "தடியால் குடைபவர்";
 "Collections" = "தொகுப்புகள்";
+"Collections & playlists" = "தொகுப்புகளும் நிலைப்பட்டியல்களும்";
 "Collections unavailable" = "தொகுப்புகள் கிடைக்கவில்லை";
 "Collector" = "சேகரிப்பாளர்";
 "Colour depth" = "வண்ண ஆழம்";
 "Combine: {0}" = "இணை: {0}";
 "Come back to these" = "இவற்றுக்கு மீண்டும் திரும்பு";
+"Comma" = "காற்புள்ளி";
 "Command category" = "கட்டளை வகை";
 "Command+Z: Step back" = "Command+Z: ஒரு படி பின்னோக்கு";
 "Commander of Co-ordination" = "ஒருங்கிணைப்புத் தளபதி";
@@ -634,7 +646,6 @@
 "Community playlist unavailable" = "சமூக நிலைப்பட்டியல் கிடைக்கவில்லை";
 "Community playlists unavailable" = "சமூக நிலைப்பட்டியல்கள் கிடைக்கவில்லை";
 "Community records" = "சமூகச் சாதனைகள்";
-"Compatibility" = "இணக்கத்தன்மை";
 "Complete" = "நிறைவு";
 "Complete Lemmings, Lemmings 2, and Lemmings 3." = "Lemmings, Lemmings 2 மற்றும் Lemmings 3 ஆகியவற்றை முடிக்கவும்.";
 "Complete the entire series from start to finish." = "தொடக்கத்திலிருந்து இறுதி வரை முழு தொடரையும் முடிக்கவும்.";
@@ -707,6 +718,7 @@
 "Create / View" = "உருவாக்கு / காண்";
 "Create profile" = "சுயவிவரத்தை உருவாக்கு";
 "Creator Spotlight" = "படைப்பாளர் சிறப்புப் பகுதி";
+"Creators" = "படைப்பாளர்கள்";
 "Crisp retina-class 2× graphics, high-res fonts, Mac UI panel, and festive Xmas sprites." = "Crisp retina-class 2x கிராபிக்ஸ், உயர் தெளிவுத்திறன் எழுத்துருக்கள், Mac UI பேனல், மற்றும் பண்டிகை Xmas ஸ்பிரிட்டுகள்.";
 "Cross / A" = "Cross / A";
 "Crowd spacing" = "கூட்ட இடைவெளி";
@@ -827,7 +839,6 @@
 "ESC / ?  CLOSE" = "ESC / ?  மூடு";
 "EVERYONE HOME" = "அனைவரும் வீடு சேர்ந்தனர்";
 "EXIT" = "வெளியேறு";
-"EXPERIMENTAL GAMEPLAY" = "பரிசோதனை விளையாட்டு";
 "EXPLOSION" = "வெடிப்பு";
 "Each portal needs a paired portal." = "ஒவ்வொரு போர்ட்டலுக்கும் ஒரு ஜோடி போர்டல் தேவை.";
 "Each skill pickup needs a known skill and a positive count." = "ஒவ்வொரு திறன் தேர்வு ஒரு அறியப்பட்ட திறன் மற்றும் ஒரு நேர்மறையான எண்ணிக்கை தேவை.";
@@ -866,7 +877,6 @@
 "End this run?" = "இந்த ஆட்டத்தை முடிக்கவா?";
 "Ending" = "முடித்தல்";
 "Ends {0}" = "{0} அன்று முடியும்";
-"Engine: {0}" = "விளையாட்டு இயந்திரம்: {0}";
 "Enjoys being asked about the weather." = "வானிலை பற்றிக் கேட்டால் மகிழ்வார்.";
 "Enjoys its present condition." = "அது இப்போது இருக்கும் நிலையே பிடித்திருக்கிறது.";
 "Enjoys the rain." = "மழையை ரசிக்கிறார்.";
@@ -912,7 +922,9 @@
 "Expert" = "வல்லுநர்";
 "Exploder" = "வெடிகுண்டு";
 "Explosions" = "வெடிப்புகள்";
+"Export" = "ஏற்றுமதி செய்";
 "Export file" = "ஏற்றுமதி கோப்பு";
+"Export progress" = "முன்னேற்றத்தை ஏற்றுமதி செய்";
 "Extended gamepad" = "நீட்டிக்கப்பட்ட gamepad";
 "Extra actions" = "கூடுதல் செயல்கள்";
 "Extra large (150%)" = "மிகப் பெரியது (150%)";
@@ -952,6 +964,7 @@
 "Fan Levels…" = "ரசிகர் நிலைகள்…";
 "Fan levels" = "ரசிகர் நிலைகள்";
 "Fan levels are not available." = "ரசிகர் நிலைகள் கிடைக்கவில்லை.";
+"Fan packs" = "ரசிகர் தொகுப்புகள்";
 "Fan-made" = "ரசிகர் உருவாக்கம்";
 "Fast forward" = "வேகமாக முன்னேற்று";
 "Fast speed" = "அதிவேகம்";
@@ -990,6 +1003,7 @@
 "First Shift" = "முதல் பணிநேரம்";
 "First clear of this level. Rescued {0}; target {1}." = "இந்த நிலையில் முதல் வெற்றி. மீட்பு {0}. இலக்கு {1}.";
 "First names, separated by commas" = "முதற்பெயர்களைக் காற்புள்ளிகளால் பிரிக்கவும்";
+"First rescue" = "முதல் மீட்பு";
 "Fix records" = "பதிவுகளை சரிசெய்யவும்";
 "Flame Thrower" = "தீ வீசுபவர்";
 "Flashes" = "மின்னல்கள்";
@@ -1081,6 +1095,7 @@
 "Grenade" = "கையெறிகுண்டு";
 "Grew a tomato successfully." = "ஒரு தக்காளியை வெற்றிகரமாக வளர்த்தார்.";
 "Guardians of the Kingdom of Animation" = "அனிமேஷன் ராஜ்யத்தின் பாதுகாவலர்கள்";
+"Guided play" = "வழிகாட்டும் ஆட்டம்";
 "Guild of Chain-Smoking Playtesters" = "சைன் சிகரெட் பிடிப்பவர்களின் சங்கம்";
 "H" = "H";
 "H / Home: Entrance" = "H / Home: நுழைவு";
@@ -1172,7 +1187,6 @@
 "Hot Seat: {0}" = "மாறிமுறை: {0}";
 "Hot Seat…" = "மாறிமுறை…";
 "Hot seat. {0}. Pass the turn {1}. {2} Number keys add or remove players. N adds a new player. Choose a game continues this shared campaign. New Hot Seat starts from the beginning." = "மாறிமுறை. {0}. முறையை ஒப்படை {1}. {2} எண் விசைகள் வீரர்களைச் சேர்க்கும் அல்லது அகற்றும். N புதிய வீரரைச் சேர்க்கும். விளையாட்டைத் தேர்ந்தெடுத்தால் இந்தப் பகிர்ந்த தொடர் ஆட்டம் தொடரும். புதிய மாறிமுறை தொடக்கத்திலிருந்து தொடங்கும்.";
-"HotSeat.{0}.{1}" = "HotSeat.{0}.{1}";
 "How it works" = "செயல்படும் முறை";
 "Hudson Soft / Sunsoft" = "Hudson Soft / Sunsoft";
 "ICARUS WINGS" = "இக்காரஸ் இறக்கைகள்";
@@ -1233,6 +1247,7 @@
 "Intro sequence" = "அறிமுகத் தொடர்";
 "Intro/Endsequence Graphics Artists of History" = "அறிமுகம் / இறுதி வரிசை கிராபிக்ஸ் வரலாற்றின் கலைஞர்கள்";
 "Introduction" = "அறிமுகம்";
+"Introduction unavailable" = "அறிமுகம் கிடைக்கவில்லை";
 "Invalid Boolean '{0}' for {1}." = "{1} க்கான '{0}' பூலியன் மதிப்பு செல்லாது.";
 "Invalid Chronicles attribute grid." = "Chronicles பண்புக் கட்டம் செல்லாது.";
 "Invalid Chronicles attribute object." = "Chronicles பண்புப் பொருள் செல்லாது.";
@@ -1384,7 +1399,6 @@
 "Knows whose it was." = "அது யாருடையது என்று தெரியும்.";
 "L1 / LB" = "L1 / LB";
 "L2 / LT" = "L2 / LT";
-"L2 / LT + L3: DJ shuffle" = "L2 / LT + L3: டி. ஜே. கலக்கல்";
 "L2 air velocity is outside the supported acceleration table." = "L2 காற்று வேகம் ஆதரவு வேக அட்டவணையின் வெளியே உள்ளது.";
 "L2 animation call stack overflow." = "L2 அனிமேஷன் அழைப்பு ஸ்டேக் overflow.";
 "L2 animation divided by zero." = "எல் 2 அனிமேஷன் பூஜ்ஜியத்தால் பிரிக்கப்பட்டது.";
@@ -1420,7 +1434,6 @@
 "L3 did not record its paused start" = "L3 அதன் இடைநிறுத்தப்பட்ட தொடக்கத்தை பதிவு செய்யவில்லை";
 "L3 did not select its level music" = "L3 அதன் மட்ட இசை தேர்வு செய்யவில்லை";
 "L3 direction" = "L3 திசை";
-"L3 native beta v1" = "L3 சொந்த சோதனைப் பதிப்பு v1";
 "L3 played music before audio configuration" = "L3 ஆடியோ கட்டமைப்பு முன் இசை விளையாடி";
 "L3 repeated a handover track selection" = "L3 பரிமாற்றப் பாதையைத் தேர்ந்தெடுப்பதை மீண்டும் செய்தது";
 "L3 result celebration state is wrong" = "L3 முடிவு கொண்டாட்டம் நிலை தவறு";
@@ -1518,6 +1531,7 @@
 "Lemmings saved" = "மீட்கப்பட்ட லெம்மிங்கள்";
 "Lemmings saved worldwide" = "உலகெங்கும் மீட்கப்பட்ட லெம்மிங்குகள்";
 "Less is more" = "குறைவானது அதிகமாகும்";
+"Lesson" = "பாடம்";
 "Let Adaptive DJ Mix include music from L2, L3 and other ports, when installed." = "Adaptive DJ Mix நிறுவப்பட்டால் L2, L3 மற்றும் பிற துறைமுகங்களில் இருந்து இசை சேர்க்கவும்.";
 "Let the lemmings walk. Watch the route before using skills." = "லெம்மிங்களை நடக்க விடவும். திறன்களைப் பயன்படுத்தும் முன் பாதையைப் பார்க்கவும்.";
 "Level" = "நிலை";
@@ -1532,11 +1546,11 @@
 "Level complete" = "நிலை நிறைவு";
 "Level design" = "நிலை வடிவமைப்பு";
 "Level error: could not create the level image" = "நிலைப் பிழை: நிலைப் படத்தை உருவாக்க முடியவில்லை";
-"Level error: missing graphics style {0}" = "நிலை தவறு: காணாமல் போன கிராபிக்ஸ் பாணி {0}";
 "Level error: {0}" = "நிலைப் பிழை: {0}";
 "Level goals" = "நிலை இலக்குகள்";
 "Level goals and bests >" = "லெவல் இலக்குகள் மற்றும் சிறந்தது >";
 "Level goals and tiered hints" = "நிலை இலக்குகளும் படிப்படியான குறிப்புகளும்";
+"Level help" = "நிலைக்கான உதவி";
 "Level hints" = "நிலைக் குறிப்புகள்";
 "Level hints…" = "நிலைக் குறிப்புகள்…";
 "Level leaderboard, {0}." = "நிலைத் தரவரிசை, {0}.";
@@ -1547,6 +1561,7 @@
 "Level map" = "நிலை வரைபடம்";
 "Level not added" = "நிலை சேர்க்கப்படவில்லை";
 "Level not removed" = "நிலை அகற்றப்படவில்லை";
+"Level notes" = "நிலை பற்றிய குறிப்புகள்";
 "Level playfield" = "நிலை விளையாட்டுக் களம்";
 "Level records" = "நிலைப் பதிவுகள்";
 "Level select" = "நிலையைத் தேர்ந்தெடு";
@@ -1693,8 +1708,6 @@
 "Missing native L2 Twister mask." = "காணாமல் போன பூர்வீக L2 Twister முகமூடி.";
 "Missing native L2 thrown-object graphics." = "காணாமல் போன L2 இயற்கை எறிந்த பொருள் வரைபடங்கள்.";
 "Missing or ambiguous Chronicles construction tile." = "காணாமல்போன அல்லது தெளிவற்ற Chronicles கட்டுமானத் தட்டு.";
-"Missing or invalid object files: {0}" = "காணாத அல்லது செல்லாத பொருள் கோப்புகள்: {0}";
-"Missing style data: {0}" = "காணாமல் போன பாணி தரவு: {0}";
 "Missing {0} dependency '{1}'." = "{0} சார்பு '{1}' காணவில்லை.";
 "Mobile data is unavailable. Check cellular access for this app or try Wi-Fi." = "மொபைல் தரவு கிடைக்கவில்லை. இந்தச் செயலிக்கு மொபைல் தரவைப் பயன்படுத்த அனுமதி உள்ளதா எனச் சரிபார்க்கவும் அல்லது Wi-Fi மூலம் முயலவும்.";
 "Moderate" = "மிதம்";
@@ -1766,9 +1779,7 @@
 "Needed {0}  ({1}%)" = "தேவை {0} ({1}%)";
 "NeoLemmix" = "NeoLemmix";
 "NeoLemmix Introduction Pack: {0}" = "NeoLemmix அறிமுகத் தொகுப்பு: {0}";
-"NeoLemmix Preview" = "NeoLemmix முன்னோட்ட";
 "NeoLemmix difficulty analysis is not yet available." = "NeoLemmix சிரம பகுப்பாய்வு இன்னும் கிடைக்கவில்லை.";
-"NeoLemmix error: {0}" = "NeoLemmix தவறு: {0}";
 "NeoLemmix level could not be decoded: {0}" = "NeoLemmix நிலையைப் படிக்க முடியவில்லை: {0}";
 "NeoLemmix library contains duplicate pack ID {0}." = "NeoLemmix நூலகம் இரட்டை தொகுப்பு ஐடி {0} கொண்டுள்ளது.";
 "NeoLemmix pack contains duplicate level ID {0}." = "NeoLemmix தொகுப்பில் இரட்டை நிலை ID {0} உள்ளது.";
@@ -1776,8 +1787,6 @@
 "NeoLemmix pack data contains an unsafe path: {0}" = "NeoLemmix பேக் தரவுகளில் பாதுகாப்பற்ற பாதை உள்ளது: {0}";
 "NeoLemmix pack data could not be read: {0}" = "NeoLemmix தொகுப்புத் தரவைப் படிக்க முடியவில்லை: {0}";
 "NeoLemmix progress could not be saved: {0}" = "NeoLemmix முன்னேற்றத்தைச் சேமிக்க முடியவில்லை: {0}";
-"NeoLemmix styles for {0} are incomplete." = "NeoLemmix {0} க்கான பாணிகள் முழுமையற்றவை.";
-"NeoLemmix styles needed" = "NeoLemmix பாணிகள் தேவை";
 "Neutral and zombie lemmings cannot take skills." = "நடுநிலை லெம்மிங்களுக்கும் ஸாம்பி லெம்மிங்களுக்கும் திறன்களை ஒதுக்க முடியாது.";
 "New Hot Seat" = "புதிய மாறிமுறை";
 "New address" = "புதிய முகவரி";
@@ -1860,7 +1869,6 @@
 "No shared records yet." = "இதுவரை பகிரப்பட்ட பதிவுகள் இல்லை.";
 "No skill" = "திறன் இல்லை";
 "No strong match to another play style." = "வேறு விளையாட்டு பாணியுடன் வலுவான போட்டி இல்லை.";
-"No supported levels in the {0} tribe yet." = "{0} பழங்குடியினரில் இன்னும் ஆதரிக்கப்பட்ட நிலைகள் இல்லை.";
 "No target" = "இலக்கு இல்லை";
 "No time limit" = "கால வரம்பு இல்லை";
 "No unassigned lemmings" = "நியமிக்கப்படாத லெம்மிங்கள் இல்லை";
@@ -1887,7 +1895,6 @@
 "Notices its absence." = "அது இல்லாததைக் கவனிக்கிறார்.";
 "Now Choose a tribe." = "இப்போது ஒரு பழங்குடியினரை தேர்வு செய்யவும்.";
 "Nuke" = "அணுவெடிப்பு";
-"Nuke / undo" = "அணுவெடிப்பு / மீட்டெடு";
 "Nuke active." = "அணுவெடிப்பு செயலில் உள்ளது.";
 "Nuke; press again to undo" = "அணுவெடிப்பு. மீட்டெடுக்க மீண்டும் அழுத்தவும்";
 "Nukes" = "அணுவெடிப்புகள்";
@@ -1960,6 +1967,7 @@
 "Open Starter" = "தொடக்கத் தொகுப்பைத் திற";
 "Open in Stacked pose when idle" = "செயலின்றி அடுக்கிய நிலையில் இருக்கும்போது திற";
 "Open link" = "இணைப்பைத் திற";
+"Open the game menu and choose Restart level to retry." = "மீண்டும் முயல, விளையாட்டுப் பட்டியைத் திறந்து “மறுதொடக்கம் நிலை” என்பதைத் தேர்ந்தெடுக்கவும்.";
 "Open this address on another device:" = "இந்த முகவரியை வேறு சாதனத்தில் திறக்கவும்ஃ";
 "Open this level with its original game data to watch the action replay." = "இந்த நிலை திறக்க அதன் அசல் விளையாட்டு தரவு நடவடிக்கை மீண்டும் பார்க்க.";
 "Open when closed and charging" = "மூடிய நிலையில் மின்னேற்றம் செய்யும்போது திற";
@@ -2071,6 +2079,7 @@
 "Paused." = "இடைநிறுத்தப்பட்டது.";
 "Paused: {0}" = "இடைநிறுத்தப்பட்டது: {0}";
 "Perfectly adequate" = "முற்றிலும் பொருத்தமான";
+"Period" = "முற்றுப்புள்ளி";
 "Permit to Build" = "கட்டுமான அனுமதி";
 "Personal best" = "தனிப்பட்ட சிறந்தது";
 "Peter Singer argues for reducing suffering and using evidence to find where our resources can do the most good." = "பீட்டர் சிங்கர் வலியுறுத்துகிறார் துன்பத்தை குறைப்பது மற்றும் நமது வளங்கள் அதிக நன்மைகளைச் செய்யக்கூடிய இடங்களைக் கண்டறிய ஆதாரங்களைப் பயன்படுத்துவது.";
@@ -2091,11 +2100,13 @@
 "Play as {0}" = "{0} என விளையாடு";
 "Play death sound" = "இறப்பு ஒலியை இயக்கு";
 "Play insights" = "விளையாட்டுப் புள்ளிவிவரங்கள்";
+"Play lesson {0}" = "பாடம் {0} விளையாடு";
 "Play main theme" = "முதன்மை இசையை இயக்கு";
 "Play or pause. Space or P." = "விளையாட அல்லது இடைநிறுத்த. Space அல்லது P.";
 "Play replay >" = "மறு இயக்கத்தை இயக்கு >";
 "Play style" = "விளையாடும் பாணி";
-"Play {0} Beta…" = "விளையாட {0} பீட்டா ...";
+"Play {0}…" = "{0} விளையாடு…";
+"Play/Pause" = "இயக்கு/இடைநிறுத்து";
 "Playable" = "விளையாடலாம்";
 "Playback" = "மறுஇயக்கம்";
 "Playback behaviour" = "பின்னூட்டம் நடத்தை";
@@ -2154,7 +2165,6 @@
 "Practise: {0}" = "பயிற்சி: {0}";
 "Precision" = "துல்லியம்";
 "Precision, required techniques and human deduction are unknown." = "துல்லியம், தேவையான நுட்பங்கள் மற்றும் மனிதக் கழித்தல் ஆகியவை தெரியவில்லை.";
-"PrecisionZoom.v1.{0}" = "PrecisionZoom.v1.{0}";
 "Prefer eligible blockers for bomb skills. L2 Exploder supports blockers, but Bomber does not. L3 uses carried bombs." = "குண்டு திறன்களுக்கு தகுதி வாய்ந்த தடுப்பான்கள். L2 Exploder தடுப்பான்களை ஆதரிக்கிறது, ஆனால் Bomber இல்லை. L3 போர்ட் செய்யப்பட்ட குண்டுகளைப் பயன்படுத்துகிறது.";
 "Prefer lemmings using a skill, and retain their priority until they fall." = "திறனைப் பயன்படுத்தும் லெம்மிங்ஸுக்கு அவை விழும் வரை முன்னுரிமை அளி.";
 "Preferences" = "விருப்பங்கள்";
@@ -2168,7 +2178,9 @@
 "Preservation well beyond the formal requirement." = "முறையான தேவைக்கு அப்பாற்பட்ட பாதுகாப்பு.";
 "Press F to return to 1×." = "1× வேகத்திற்குத் திரும்ப F அழுத்து.";
 "Press Rewind again to go further back." = "மேலும் பின்னால் செல்ல பின்னோக்கை மீண்டும் அழுத்து.";
+"Press Shift+R to retry." = "மீண்டும் முயல Shift+R அழுத்தவும்.";
 "Press again to switch off" = "அணைக்க மீண்டும் அழுத்துங்கள்";
+"Press {0} + {1} to retry." = "மீண்டும் முயல {0} + {1} அழுத்தவும்.";
 "Preview" = "முன்னோட்டம்";
 "Preview only on this device" = "இந்தச் சாதனத்தில் முன்னோட்டம் மட்டும்";
 "Previous" = "முந்தையது";
@@ -2328,6 +2340,7 @@
 "Replay" = "மறு இயக்கம்";
 "Replay Last Game" = "கடைசி விளையாட்டை மீண்டும் இயக்கு";
 "Replay Level" = "நிலையை மீண்டும் இயக்கு";
+"Replay a lesson" = "பாடத்தை மீண்டும் விளையாடு";
 "Replay audio could not be buffered." = "மறு இயக்க ஒலியை இடையகத்தில் வைக்க முடியவில்லை.";
 "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes." = "மறுபதிப்பு கட்டுப்பாடுகள். Space விளையாடுகிறது அல்லது இடைநிறுத்துகிறது. குறைவு மற்றும் பிளஸ் மாற்றம் வேகம். S ஒரு திரைப்படம் சேமிக்கிறது. Escape மூடுகிறது.";
 "Replay movie" = "மறு இயக்கக் காணொளி";
@@ -2381,6 +2394,7 @@
 "Resume Saved Run…" = "சேமித்த ஆட்டத்தைத் தொடர்…";
 "Resume journey" = "பயணத்தைத் தொடர்";
 "Resume journey - {0}" = "பயணத்தைத் தொடர் - {0}";
+"Resume lesson" = "பாடத்தைத் தொடர்";
 "Resume level" = "நிலையைத் தொடர்";
 "Resume level - {0}" = "நிலையைத் தொடர் - {0}";
 "Resume route" = "பாதையைத் தொடர்";
@@ -2591,6 +2605,7 @@
 "Select a skill first." = "முதலில் ஒரு திறனைத் தேர்ந்தெடு.";
 "Select eight different skills for practice." = "பயிற்சிக்காக எட்டு வேறுபட்ட திறன்களைத் தேர்ந்தெடுக்கவும்.";
 "Select player {0}" = "வீரர் {0} தேர்ந்தெடு";
+"Select the host to export their Hot Seat progress." = "புரவலரின் மாறிமுறை ஆட்ட முன்னேற்றத்தை ஏற்றுமதி செய்ய அவரைத் தேர்ந்தெடுக்கவும்.";
 "Select {0}{1}" = "{0}{1} தேர்ந்தெடு";
 "Selected" = "தேர்ந்தெடுக்கப்பட்டது";
 "Selected Lix artwork and music use the CC0 dedication." = "Lix இன் தேர்ந்தெடுக்கப்பட்ட படங்களும் இசையும் CC0 வழங்கலின் கீழ் கிடைக்கின்றன.";
@@ -2734,6 +2749,7 @@
 "Start a new Hot Seat?" = "ஒரு புதிய மாறிமுறை தொடங்க?";
 "Start a new session?" = "ஒரு புதிய அமர்வு தொடங்க?";
 "Start fast-forward at " = "வேகமான முன்னேற்றத்தைத் தொடங்கு: ";
+"Start here" = "இங்கே தொடங்கு";
 "Start new Hot Seat" = "புதிய மாறிமுறையைத் தொடங்கு";
 "Start new records" = "புதிய பதிவுகளைத் தொடங்கவும்";
 "Start nuke" = "அணுவெடிப்பைத் தொடங்கு";
@@ -2849,6 +2865,8 @@
 "Tap a lemming to assign the selected skill." = "தேர்ந்த திறனை வழங்க ஒரு லெம்மிங்கைத் தட்டு.";
 "Tap the right trigger to toggle fast-forward. Hold it for a temporary speed boost." = "வேகமான முன்னேற்றத்தை மாற்ற வலது தூண்டியைத் தட்டவும். தற்காலிகமாக வேகத்தை உயர்த்த அதை அழுத்திப் பிடிக்கவும்.";
 "Tap to assign. Hold, then slide left or right to browse lemmings. While holding, drag a second finger to pan. Lift the first finger to assign. Drag to pan. Pinch to zoom." = "ஒதுக்கத் தட்டவும். அழுத்திப் பிடித்து, லெம்மிங்குகளில் உலாவ இடது அல்லது வலதுபுறம் நகர்த்தவும். பிடித்தபடியே காட்சியை நகர்த்த இரண்டாவது விரலை இழுக்கவும். ஒதுக்க முதல் விரலை உயர்த்தவும். காட்சியை நகர்த்த இழுக்கவும். பெரிதாக்க அல்லது சிறிதாக்க இரண்டு விரல்களை விரிக்கவும் அல்லது சேர்க்கவும்.";
+"Tap {0}" = "{0} என்பதைத் தொடவும்";
+"Tap {0}. Tap a lemming to give it the skill." = "{0} என்பதைத் தொடவும். திறனை வழங்க ஒரு லெம்மிங்கைத் தொடவும்.";
 "Tap: toggle fast-forward; hold: fixed fast-forward" = "தட்டு: வேகமான முன்னேற்றத்தை மாற்று. அழுத்திப் பிடி: நிலையான வேக முன்னேற்றம்";
 "Tap: toggle fast-forward; hold: ramp up; release: previous speed" = "தட்டு: வேகமான முன்னேற்றத்தை மாற்று. அழுத்திப் பிடி: வேகத்தை உயர்த்து. விட்டால்: முந்தைய வேகம்";
 "Tap: toggle fast-forward; hold: temporary boost" = "தட்டு: வேகமான முன்னேற்றத்தை மாற்று. அழுத்திப் பிடி: தற்காலிக வேக உயர்வு";
@@ -2922,12 +2940,9 @@
 "The Mysterious Ones only known as the Game Graphics Designers" = "விளையாட்டு கிராபிக்ஸ் வடிவமைப்பாளர்கள் என்று மட்டுமே அறியப்பட்ட மர்மமானவர்கள்";
 "The NeoLemmix lemming style '{0}' could not be loaded." = "NeoLemmix லெம்மிங் பாணி '{0}' ஏற்ற முடியவில்லை.";
 "The NeoLemmix lemming style '{0}' has no scheme.nxmi." = "NeoLemmix லெம்மிங் பாணி '{0}' இல் scheme.nxmi இல்லை.";
-"The NeoLemmix lemming style has no animation metadata." = "NeoLemmix லெம்மிங் பாணியில் அனிமேஷன் மெட்டா தரவு இல்லை.";
 "The NeoLemmix lemming style has no {0} animation." = "NeoLemmix லெம்மிங் பாணியில் {0} அனிமேஷன் இல்லை.";
-"The NeoLemmix lemming style {0} could not be loaded." = "NeoLemmix லெம்மிங் பாணி {0} ஏற்ற முடியவில்லை.";
 "The NeoLemmix pack changed. Open Level Select and choose the level again." = "NeoLemmix தொகுப்பு மாற்றப்பட்டது. திறக்க நிலை தேர்ந்தெடுத்து மீண்டும் நிலை தேர்வு.";
 "The NeoLemmix theme '{0}' could not be loaded." = "NeoLemmix கருப்பொருளை '{0}' ஏற்ற முடியவில்லை.";
-"The NeoLemmix theme {0} could not be loaded." = "NeoLemmix தலைப்பை {0} ஏற்ற முடியவில்லை.";
 "The NeoLemmix {0} animation has invalid frame geometry." = "NeoLemmix {0} அனிமேஷன் தவறான சட்ட வடிவம் உள்ளது.";
 "The One who does PC Intros and Frontends" = "பிசி இன்ட்ரோஸ் மற்றும் ஃப்ராண்டெண்ட்ஸ் செய்யும் ஒருவர்";
 "The Original" = "அசல்";
@@ -2992,10 +3007,10 @@
 "The graphic is not a regular file." = "வரைபடம் ஒரு வழக்கமான கோப்பு அல்ல.";
 "The iCloud account changed. Existing saves were kept." = "iCloud கணக்கு மாற்றப்பட்டது. தற்போதுள்ள சேமிப்புகள் பராமரிக்கப்பட்டன.";
 "The iCloud library keys could not be read. Existing saves were kept." = "iCloud நூலக விசைகளைப் படிக்க முடியவில்லை. ஏற்கெனவே உள்ள சேமிப்புகள் பாதுகாக்கப்பட்டன.";
-"The imported NeoLemmix folder has no levels with resolved styles." = "இறக்குமதி செய்யப்பட்ட NeoLemmix கோப்புறையில் தீர்க்கப்பட்ட பாணியுடன் நிலைகள் இல்லை.";
 "The imported game data changed. Open Level Select and choose the level again." = "இறக்குமதி செய்யப்பட்ட விளையாட்டு தரவு மாற்றப்பட்டது. திறந்த நிலை தேர்ந்தெடுத்து மீண்டும் நிலை தேர்வு.";
 "The learning path is missing from this build." = "இந்த கட்டமைப்பில் கற்றல் பாதை காணவில்லை.";
 "The legacy NeoLemmix replay format is not supported." = "பழைய NeoLemmix மறுபதிப்பு வடிவம் ஆதரிக்கப்படவில்லை.";
+"The level changed. Reload the library." = "நிலை மாறிவிட்டது. நூலகத்தை மீண்டும் ஏற்றவும்.";
 "The level description has an invalid {0} field." = "நிலை விளக்கத்திலுள்ள {0} புலம் செல்லாது.";
 "The level description has no {0} field." = "நிலை விவரக்குறிப்பில் {0} புலம் இல்லை.";
 "The level dimensions must be from 1 through {0}." = "நிலை பரிமாணங்கள் 1 முதல் {0} வரை இருக்க வேண்டும்.";
@@ -3046,7 +3061,6 @@
 "The primary cloud player is missing." = "முதன்மை மேகம் வீரர் காணவில்லை.";
 "The prophecy tells" = "தீர்க்கதரிசனம் சொல்கிறது";
 "The purchase could not be completed." = "கொள்முதலை முடிக்க முடியவில்லை.";
-"The purchase is waiting for approval." = "கொள்முதல் ஒப்புதலுக்காகக் காத்திருக்கிறது.";
 "The recovery key is empty." = "மீட்பு விசை காலியாக உள்ளது.";
 "The recovery keys conflict." = "மீட்பு விசைகள் முரண்படுகின்றன.";
 "The reference concerned a kettle." = "குறிப்பிட்டது ஒரு கெண்டியைப் பற்றியது.";
@@ -3095,7 +3109,6 @@
 "The selected level data changed. Open Level Select and choose it again." = "தேர்ந்தெடுக்கப்பட்ட நிலை தரவு மாற்றப்பட்டது. திறந்த நிலை தேர்ந்தெடுத்து மீண்டும் தேர்ந்தெடுக்கவும்.";
 "The selected level is no longer available." = "தேர்ந்தெடுத்த நிலை இனி கிடைக்கவில்லை.";
 "The selected level is not available." = "தேர்ந்தெடுக்கப்பட்ட நிலை கிடைக்கவில்லை.";
-"The selected level's graphics style is missing." = "தேர்ந்தெடுக்கப்பட்ட மட்டத்தின் கிராபிக்ஸ் பாணி காணவில்லை.";
 "The selected playlist is no longer available." = "தேர்ந்தெடுத்த நிலைப்பட்டியல் இனி கிடைக்கவில்லை.";
 "The selected release is not available." = "தேர்ந்தெடுக்கப்பட்ட வெளியீடு கிடைக்கவில்லை.";
 "The shared campaign players are missing." = "பகிரப்பட்ட பிரச்சார வீரர்கள் காணாமல் போயுள்ளனர்.";
@@ -3238,7 +3251,6 @@
 "This level has an exit outside the decoded terrain. Its lower map boundary is not resolved yet." = "இந்த நிலையின் வெளியேறும் வாயில் படித்த நிலப்பரப்பிற்கு வெளியே உள்ளது. அதன் கீழ் வரைபட எல்லை இன்னும் தீர்மானிக்கப்படவில்லை.";
 "This level needs NeoLemmix features that are not yet supported: {0}." = "இந்த நிலைக்கு NeoLemmix அம்சங்கள் தேவை, அவை இன்னும் ஆதரிக்கப்படவில்லை: {0}.";
 "This level pack exceeds the import limit." = "இந்த நிலைத் தொகுப்பு இறக்குமதி வரம்பை மீறுகிறது.";
-"This level uses community styles. Choose Add NeoLemmix Packs and select a NeoLemmix folder with its styles." = "இந்த நிலை சமூக பாணிகளைப் பயன்படுத்துகிறது. NeoLemmix தொகுப்புகளைச் சேர்க்கவும் மற்றும் NeoLemmix கோப்புறையை அதன் பாணிகளுடன் தேர்ந்தெடுக்கவும்.";
 "This library needs a newer app or exceeds its limits." = "இந்த நூலகத்திற்கு ஒரு புதிய பயன்பாடு தேவை அல்லது அதன் வரம்புகளை மீறுகிறது.";
 "This pack has no playable levels." = "இந்த தொகுப்பில் விளையாடக்கூடிய நிலைகள் இல்லை.";
 "This player's progress is linked to another Game Center account." = "இந்த வீரரின் முன்னேற்றம் மற்றொரு Game Center கணக்குடன் இணைக்கப்பட்டுள்ளது.";
@@ -3403,6 +3415,7 @@
 "Unused" = "பயன்படுத்தப்படவில்லை";
 "Unverified" = "சரிபார்க்கப்படவில்லை";
 "Up" = "மேல்";
+"Up and down arrows scroll the text." = "உரையை நகர்த்த மேல் மற்றும் கீழ் அம்புக்குறி விசைகளைப் பயன்படுத்தவும்.";
 "Up-left" = "மேல் இடது";
 "Up-right" = "மேல் வலது";
 "Update" = "புதுப்பி";
@@ -3414,6 +3427,9 @@
 "Use recreated Macintosh-style artwork in Lemmings 2 and Lemmings 3." = "Lemmings 2 மற்றும் Lemmings 3 இல் மீளுருவாக்கிய Macintosh பாணி ஓவியத்தைப் பயன்படுத்தவும்.";
 "Use the right stick to aim and the left stick to move the camera." = "கேமராவை நகர்த்த வலது தண்டு மற்றும் இடது தண்டு பயன்படுத்தவும்.";
 "Use tool" = "கருவியைப் பயன்படுத்து";
+"Use {0} to choose {1}. Aim at a lemming and press {2}." = "{1} என்பதைத் தேர்ந்தெடுக்க {0} பயன்படுத்தவும். ஒரு லெம்மிங்கைக் குறிவைத்து {2} அழுத்தவும்.";
+"Use {0} to pause. Use {1} to fast-forward." = "இடைநிறுத்த {0} பயன்படுத்தவும். வேகமாக முன்னேற {1} பயன்படுத்தவும்.";
+"Use {0} to step back one frame. Use {1} to step forward." = "ஒரு காட்சி பின்னோக்கிச் செல்ல {0} பயன்படுத்தவும். ஒரு காட்சி முன்னோக்கிச் செல்ல {1} பயன்படுத்தவும்.";
 "Used" = "பயன்படுத்தப்பட்டது";
 "Used a tool" = "ஒரு கருவியைப் பயன்படுத்தினார்";
 "Used {0} skills instead of {1}, with at least as many rescued." = "மீட்பு எண்ணிக்கையைக் குறைக்காமல் {1} திறன்களுக்குப் பதிலாக {0} திறன்கள் பயன்படுத்தப்பட்டன.";
@@ -3558,6 +3574,7 @@
 "[MobileHUD] mode={0} bounds={1} safeInsets={2} controls={3} reserved={4}" = "[MobileHUD] mode={0} bounds={1} safeInsets={2} controls={3} reserved={4}";
 "a DOS data directory" = "ஒரு DOS தரவு அடைவு";
 "a Macintosh disk image" = "ஒரு Macintosh வட்டு படம்";
+"a skill" = "ஒரு திறன்";
 "already underway" = "ஏற்கெனவே நடைபெறுகிறது";
 "and" = "மற்றும்";
 "archived level slot mapping" = "காப்பகப்படுத்தப்பட்ட நிலை இடைவெளி வரைபடம்";
@@ -3595,7 +3612,6 @@
 "literal PackBits run exceeds the section" = "மெய்நிகர் PackBits இயங்கும் பிரிவு மீறுகிறது";
 "little one" = "சிறியவனே";
 "local header of {0}" = "{0} இன் உள்ளகத் தலைப்பு";
-"macOS 12.3 or later on Apple silicon and Intel." = "Apple silicon மற்றும் Intel கணினிகளில் macOS 12.3 அல்லது அதற்குப் பிந்தைய பதிப்பு.";
 "missing completion frame" = "காணாமல் போன முடிக்கப்பட்ட சட்டகம்";
 "missing level ID or version" = "காணாமல் போன நிலை அடையாளங்காட்டி அல்லது பதிப்பு";
 "missing strip end marker" = "காணாமல் போன வரியின் இறுதி குறிகாட்டி";
@@ -3716,13 +3732,12 @@
 "{0} stars   {1} cleared   {2} three-star levels" = "{0} நட்சத்திரங்கள்   {1} வெற்றிகள்   {2} மூன்று நட்சத்திர நிலைகள்";
 "{0} starts   {1} wins   {2} fails" = "{0} தொடங்குகிறது {1} வெற்றி {2} தோல்வி";
 "{0} used skill types; {1} assigned workers; {2} same-worker skill changes." = "{0} பயன்படுத்தப்பட்ட திறன் வகைகள்; {1} நியமிக்கப்பட்ட தொழிலாளர்கள்; {2} அதே தொழிலாளர் திறன் மாற்றங்கள்.";
-"{0} uses a feature that is not supported in this NeoLemmix build." = "{0} இந்த NeoLemmix கட்டமைப்பில் ஆதரிக்கப்படாத ஒரு அம்சத்தைப் பயன்படுத்துகிறது.";
 "{0} were never released. Lost counts only those released." = "{0} பேர் வெளியிடப்படவே இல்லை. வெளியிட்டவர்களை மட்டுமே இழப்பு எண்ணிக்கை கணக்கிடும்.";
 "{0} {1}   •   Click or space to begin   •   i: goals and hints" = "{0} {1} • கிளிக் செய்யவும் அல்லது தொடங்க இடம் • i: குறிக்கோள்கள் மற்றும் குறிப்புகள்";
 "{0} {1} unavoidable. None were avoidable." = "{0} {1} தவிர்க்க முடியாதவை. எதையும் தவிர்த்திருக்க முடியாது.";
 "{0} {1}. No replacement was chosen." = "{0} {1}. மாற்று எதுவும் தேர்ந்தெடுக்கப்படவில்லை.";
 "{0} {1}s" = "{0} {1} நொடி";
-"{0} — {1} {2} — Beta" = "{0} — {1} {2} — சோதனைப் பதிப்பு";
+"{0} — {1} {2}" = "{0} — {1} {2}";
 "{0}'s attempt" = "{0} இன் முயற்சி";
 "{0}'s attempt. {1}. {2}. {3} {4}{5} of 3 stars this run. {6}" = "{0} முயற்சி. {1}. {2}. {3} {4}இந்த ஆட்டத்தில் 3 நட்சத்திரங்களில் {5}. {6}";
 "{0}'s turn" = "{0} இன் முறை";

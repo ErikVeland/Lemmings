@@ -53,15 +53,28 @@ extension MobileLibraryViewController {
         case let .resume(candidate):
             candidate.actionID == "journey" ? journey : resume.first { $0.id == candidate.actionID }
         case .startJourney: journey
-        case .none: firstPlayerStarterRoot == nil ? nil : .init("neoStarter", L10n.text("Play Introduction"))
+        case .none: firstPlayerStarterRoot == nil ? nil : .init("neoStarter", introductionDestination.title)
         }
         return HomeContinuations(journey: journey, resume: resume, continueAction: continueAction)
+    }
+
+    private var introductionDestination: NeoLemmixStarter.Destination {
+        guard let introductionPack else { return .play(0) }
+        let wins = arcadeStore.records.clearedNeoLemmixLevels(profileID: hotSeat?.turn ?? profiles.activeID)
+        let saved = pendingCheckpoint.flatMap { checkpointMatchesSession($0) ? $0 : nil }
+        return introductionPack.destination(wins: wins, checkpoint: saved)
     }
 
     /// One row per game. A missing game offers its import instead of disappearing.
     func gameFamilyActions() -> [GameFrontEnd.Action] {
         let count = library?.levels.count ?? 0
-        return MobileFamily.allCases.map { family in
+        var lessons: [GameFrontEnd.Action] = []
+        if firstPlayerStarterRoot != nil {
+            let destination = introductionDestination
+            lessons.append(.init("neoStarter", destination.title))
+            if destination != .browse { lessons.append(.init("neoReplay", L10n.text("Replay a lesson"))) }
+        }
+        return lessons + MobileFamily.allCases.map { family in
             let packs = catalogue?.packs(in: family) ?? []
             if catalogue == nil, family == .classic {
                 return .init("classic", L10n.text("Classic Lemmings  \(solved.count)/\(count)"), enabled: count > 0)
@@ -72,7 +85,7 @@ extension MobileLibraryViewController {
                 ? (family == .fan ? "" : L10n.text(" - No data")) : "  \(passed)/\(total)")
             return .init("family." + family.rawValue, title,
                          enabled: family == .fan || !packs.isEmpty || (MobileResourceAccess.isStore && catalogue != nil && !loading))
-        } + [.init("neolemmix", hasNeoLemmixData ? L10n.text("NeoLemmix Preview") : L10n.text("Import NeoLemmix data")),
+        } + [.init("neolemmix", hasNeoLemmixData ? L10n.text("NeoLemmix") : L10n.text("Import NeoLemmix data")),
              .init("l2", hasLemmings2Data ? L10n.text("Lemmings 2") : L10n.text("Import Lemmings 2 data"), gameLogo: .lemmings2),
              .init("l3", hasLemmings3Data ? Lemmings3Brand.current.displayName : L10n.text("Import \(Lemmings3Brand.current.displayName) data"), enabled: true, gameLogo: .lemmings3)]
     }
@@ -88,9 +101,9 @@ extension MobileLibraryViewController {
         case "quickPlayBack" where route == .shortGames && previousRoute == .home: navigate(.home)
         case "playBack": navigate(.home)
         case "profile": navigate(.progress)
-        case "neoStarter":
+        case "neoStarter", "neoReplay":
             guard let starter = firstPlayerStarterRoot else { return false }
-            openNeoLemmix(starterRoot: starter)
+            openNeoLemmix(starterRoot: starter, back: route, browseLessons: id == "neoReplay")
         default: return false
         }
         return true

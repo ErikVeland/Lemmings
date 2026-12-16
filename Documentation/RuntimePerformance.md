@@ -1,5 +1,26 @@
 # Runtime performance
 
+## 3.3 effects startup
+
+The worker prepares four blocks and starts the effects players before it
+queues the first block. The sample clock starts at the first buffer. A single
+player keeps its previous start order. The initial reserve still covers
+46 ms at 44.1 kHz.
+
+With 24 voices, the last player could finish a block 21.5 ms after the
+first. Waiting for every player left as few as 124 frames in reserve.
+The first player now requests a refill. The last releases the storage.
+Three spare blocks cost 144 KiB for 24 mono voices. They add no startup
+delay. The worker checks the previous reserve after it queues the refill.
+
+Two muted Mac runs each used 12 concurrent compiler jobs. The test delayed
+the worker by 18 ms every 12 blocks. The longest gap fell from 614 frames
+to one. The minimum reserve was 124 frames in one run and 146 in the other.
+The first cue after start and resume, the 24, 12 and 24 voice bursts and
+the rewind checks passed. Keep the strict limit of fewer than 512 quiet
+frames and require a positive reserve. Device wake, output changes and
+audible playback still need checks.
+
 ## Owner release confirmation — 1 November 2026
 
 The owner confirmed that all release checks are complete and green. This closes

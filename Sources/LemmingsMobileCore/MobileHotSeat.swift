@@ -1,4 +1,5 @@
 import Foundation
+import LemmingsAppCore
 import NxlvKit
 
 /// One shared campaign for two or more players on one device.
@@ -131,7 +132,7 @@ public struct MobileHotSeatRoster: Equatable, Sendable {
 
 /// The running session and the earlier ones the host can resume.
 public struct MobileHotSeatStore: Codable, Equatable, Sendable {
-    public static let historyLimit = 200
+    public static let historyLimit = CloudLibraryArchive.maximumSeats
 
     public private(set) var current: MobileHotSeat?
     public private(set) var saved: [MobileHotSeat] = []
@@ -139,6 +140,16 @@ public struct MobileHotSeatStore: Codable, Equatable, Sendable {
     public var policy: MobileHotSeat.TurnPolicy = .everyLevel
 
     public init() {}
+
+    private var sessionIDs: Set<String> {
+        var ids = Set(saved.map(\.id))
+        if let current { ids.insert(current.id) }
+        return ids
+    }
+
+    public var newSessionError: String? {
+        sessionIDs.count >= Self.historyLimit ? CloudLibraryArchive.seatLimitMessage : nil
+    }
 
     /// Keeps legacy TV sessions and their current turn during the shared-frontend upgrade.
     public mutating func importLegacySessions(_ sessions: [MobileHotSeat], activeScope: String?) {
@@ -161,7 +172,8 @@ public struct MobileHotSeatStore: Codable, Equatable, Sendable {
     /// Starts a new shared campaign. The running one moves to Saved Hot Seats.
     @discardableResult
     public mutating func start(roster: MobileHotSeatRoster) -> MobileHotSeat? {
-        guard roster.canStart, var session = MobileHotSeat(host: roster.host, players: roster.players, policy: policy) else { return nil }
+        guard newSessionError == nil, roster.canStart,
+              var session = MobileHotSeat(host: roster.host, players: roster.players, policy: policy) else { return nil }
         session.policy = policy
         archive()
         current = session
@@ -180,7 +192,7 @@ public struct MobileHotSeatStore: Codable, Equatable, Sendable {
     /// Starts the shared campaign again from the beginning with the same players.
     @discardableResult
     public mutating func restart() -> MobileHotSeat? {
-        guard let running = current else { return nil }
+        guard let running = current, newSessionError == nil else { return nil }
         let fresh = running.restarted()
         archive()
         current = fresh
@@ -231,7 +243,8 @@ public struct MobileHotSeatStore: Codable, Equatable, Sendable {
         saved = saved.compactMap(apply)
     }
     /// Imports safe-menu cloud sessions without selecting a different campaign.
-    public mutating func importCloudSessions(_ sessions: [MobileHotSeat]) {
+    @discardableResult public mutating func importCloudSessions(_ sessions: [MobileHotSeat]) -> Bool {
+        guard sessionIDs.union(sessions.map(\.id)).count <= Self.historyLimit else { return false }
         for seat in sessions {
             if current?.id == seat.id { current = seat; policy = seat.policy }
             else {
@@ -239,12 +252,12 @@ public struct MobileHotSeatStore: Codable, Equatable, Sendable {
             }
         }
         saved.sort { $0.savedAt > $1.savedAt }
+        return true
     }
 
     private mutating func archive() {
         guard let running = current else { return }
         saved.removeAll { $0.id == running.id }
         saved.insert(running, at: 0)
-        if saved.count > Self.historyLimit { saved.removeLast(saved.count - Self.historyLimit) }
     }
 }

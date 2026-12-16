@@ -873,6 +873,37 @@ public struct NxlvStyleResolver {
     }
 }
 
+/// One catalogue scan owns each index. A new scan or launch reads the files again.
+final class NxlvStyleInventory {
+    let root: URL
+    fileprivate var directories: [URL: StyleDirectory] = [:]
+    fileprivate var aliases: [String: [AliasRule]] = [:]
+    fileprivate var verified = Set<NxlvStyleAssetReference>()
+
+    init(_ root: URL) { self.root = root }
+
+    func firstError(in references: [NxlvStyleAssetReference]) -> NxlvStyleDiagnostic? {
+        let resolver = NxlvStyleResolver(stylesRootURL: root)
+        var engine = ResolutionEngine(stylesRootURL: root, maximumMetadataBytes: resolver.maximumMetadataBytes,
+                                      maximumAliasDepth: resolver.maximumAliasDepth, diagnostics: [])
+        engine.inventory = self
+        return engine.resolve(references: references).diagnostics.first { $0.severity == .error }
+    }
+}
+
+/// Keep all matches so the resolver can reject ambiguous names.
+private struct StyleDirectory {
+    let entries: [URL]
+    let byName: [String: [URL]]?
+    let byBaseName: [String: [URL]]?
+
+    init(_ entries: [URL], indexed: Bool) {
+        self.entries = entries
+        byName = indexed ? Dictionary(grouping: entries) { normalized($0.lastPathComponent) } : nil
+        byBaseName = indexed ? Dictionary(grouping: entries) { normalized($0.deletingPathExtension().lastPathComponent) } : nil
+    }
+}
+
 private enum AliasKind: String {
     case style
     case terrain
@@ -958,6 +989,7 @@ private struct ResolutionEngine {
     var diagnostics: [NxlvStyleDiagnostic]
     var aliasRules: [AliasRule] = []
     var loadedAliasStyles: Set<String> = []
+    var inventory: NxlvStyleInventory?
 
     init(
         stylesRootURL: URL,
@@ -1015,6 +1047,11 @@ private struct ResolutionEngine {
                 styleEntries: styleEntries
             ) else { continue }
             let resolvedReference = aliasResolution.reference
+            // Resolve aliases in level order before reusing a physical piece.
+            let piece = NxlvStyleAssetReference(kind: resolvedReference.kind, style: resolvedReference.style,
+                                                piece: resolvedReference.piece)
+            if inventory?.verified.contains(piece) == true { continue }
+            let diagnosticCount = diagnostics.count
 
             let styleMatches = safeDirectories(
                 named: resolvedReference.style,
@@ -1037,7 +1074,11 @@ private struct ResolutionEngine {
                 aliasDefaultWidth: aliasResolution.defaultWidth,
                 aliasDefaultHeight: aliasResolution.defaultHeight
             ) {
-                assets.append(asset)
+                if let inventory {
+                    if diagnostics.count == diagnosticCount { inventory.verified.insert(piece) }
+                } else {
+                    assets.append(asset)
+                }
             }
         }
         return NxlvStyleResolution(assets: assets, diagnostics: diagnostics)
@@ -1045,7 +1086,7 @@ private struct ResolutionEngine {
 
     private mutating func resolveAliases(
         reference: NxlvStyleAssetReference,
-        styleEntries: [URL]
+        styleEntries: StyleDirectory
     ) -> AliasResolution? {
         let requestedKind = AliasKind(assetKind: reference.kind)
         var current = AliasIdentifier(style: reference.style, piece: reference.piece)
@@ -1205,11 +1246,21 @@ private struct ResolutionEngine {
 
     private mutating func loadAliases(
         for style: String,
-        styleEntries: [URL],
+        styleEntries: StyleDirectory,
         reference: NxlvStyleAssetReference
     ) {
         let styleKey = normalized(style)
         guard loadedAliasStyles.insert(styleKey).inserted else { return }
+        if let cached = inventory?.aliases[styleKey] {
+            aliasRules.append(contentsOf: cached)
+            return
+        }
+        let previousCount = aliasRules.count, previousErrors = diagnostics.count
+        defer {
+            if previousErrors == diagnostics.count {
+                inventory?.aliases[styleKey] = Array(aliasRules.dropFirst(previousCount))
+            }
+        }
 
         let styleMatches = safeDirectories(
             named: style,
@@ -1855,13 +1906,17 @@ private struct ResolutionEngine {
     private mutating func directoryEntries(
         _ directory: URL,
         reference: NxlvStyleAssetReference?
-    ) -> [URL]? {
+    ) -> StyleDirectory? {
         do {
-            return try fileManager.contentsOfDirectory(
+            if let cached = inventory?.directories[directory] { return cached }
+            let entries = try fileManager.contentsOfDirectory(
                 at: directory,
                 includingPropertiesForKeys: [.isDirectoryKey, .isRegularFileKey],
                 options: [.skipsHiddenFiles]
             ).sorted { $0.lastPathComponent < $1.lastPathComponent }
+            let result = StyleDirectory(entries, indexed: inventory != nil)
+            inventory?.directories[directory] = result
+            return result
         } catch {
             diagnostics.append(NxlvStyleDiagnostic(
                 severity: .error,
@@ -1877,33 +1932,37 @@ private struct ResolutionEngine {
 
     private mutating func safeDirectories(
         named name: String,
-        in entries: [URL],
+        in directory: StyleDirectory,
         reference: NxlvStyleAssetReference
     ) -> [URL] {
-        entries.filter { normalized($0.lastPathComponent) == normalized(name) }
-            .compactMap { candidate in
-                let resolved = candidate.resolvingSymlinksInPath()
-                guard isWithinRoot(resolved) else {
-                    diagnostics.append(unsafePathDiagnostic(candidate, reference: reference))
-                    return nil
-                }
-                guard (try? resolved.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else {
-                    return nil
-                }
-                return resolved
+        let key = normalized(name)
+        let matches = directory.byName?[key, default: []]
+            ?? directory.entries.filter { normalized($0.lastPathComponent) == key }
+        return matches.compactMap { candidate in
+            let resolved = candidate.resolvingSymlinksInPath()
+            guard isWithinRoot(resolved) else {
+                diagnostics.append(unsafePathDiagnostic(candidate, reference: reference))
+                return nil
             }
+            guard (try? resolved.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else {
+                return nil
+            }
+            return resolved
+        }
     }
 
     private mutating func safeFiles(
         baseName: String,
         extensions: Set<String>,
-        in entries: [URL],
+        in directory: StyleDirectory,
         reference: NxlvStyleAssetReference
     ) -> [URL] {
         let normalizedExtensions = Set(extensions.map(normalized))
+        let key = normalized(baseName)
+        let entries = directory.byBaseName?[key, default: []]
+            ?? directory.entries.filter { normalized($0.deletingPathExtension().lastPathComponent) == key }
         return entries.filter { candidate in
-            normalized(candidate.deletingPathExtension().lastPathComponent) == normalized(baseName)
-                && normalizedExtensions.contains(normalized(candidate.pathExtension))
+            normalizedExtensions.contains(normalized(candidate.pathExtension))
         }.compactMap { candidate in
             let resolved = candidate.resolvingSymlinksInPath()
             guard isWithinRoot(resolved) else {
@@ -1919,11 +1978,11 @@ private struct ResolutionEngine {
 
     private mutating func safeFiles(
         extensions: Set<String>,
-        in entries: [URL],
+        in directory: StyleDirectory,
         reference: NxlvStyleAssetReference
     ) -> [URL] {
         let normalizedExtensions = Set(extensions.map(normalized))
-        return entries.filter { candidate in
+        return directory.entries.filter { candidate in
             normalizedExtensions.contains(normalized(candidate.pathExtension))
         }.compactMap { candidate in
             let resolved = candidate.resolvingSymlinksInPath()

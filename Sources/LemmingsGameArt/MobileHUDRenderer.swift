@@ -187,11 +187,6 @@ public enum MobileHUDAction: Hashable, Sendable {
         descriptors.append((.step, nil, L10n.text("Step forward")))
         if layout.showsMenuButton { descriptors.append((.menu, nil, L10n.text("Menu"))) }
 
-        if layout.portrait != nil {
-            descriptors = descriptors.map { action, cell, label in
-                (action, cell, action == .endRun ? label + (snapshot.isEndingRun ? L10n.text(", tap or hold") : L10n.text(", tap twice or hold")) : label)
-            }
-        }
         var items = zip(descriptors, layout.interface.controlFrames).map { descriptor, frame in
             Item(
                 action: descriptor.0,

@@ -59,3 +59,6 @@ __pycache__/
 /Documentation/ForumPost-*
 /Documentation/ForumThread-*
 /Documentation/Threads*
+
+# New Store captures belong in supplemental downloads. Keep tracked evidence.
+/Artifacts/StoreMedia/

@@ -2,7 +2,8 @@ import Foundation
 
 /// Rendering categories inferred from the original Macintosh pixel artwork.
 public enum SequelMacCategory: String, CaseIterable, Codable, Sendable {
-    case sprite, lemmings2Walker, organic, architectural, mechanical, liquid
+    case sprite, lemmings2Walker, lemmings2Actor, lemmings3Actor
+    case organic, architectural, mechanical, liquid
 
     public static func lemmings2Terrain(tribe: Int) -> Self {
         [1, 2, 5, 7, 8].contains(tribe) ? .organic : .architectural
@@ -58,7 +59,7 @@ public struct SequelMacFrame: Equatable, Sendable {
 /// pairs. Uncertain neighbourhoods retain their source block. There is no
 /// interpolation or animation seed. Static texture uses an authored pixel phase.
 public enum SequelMacArtwork {
-    public static let revision = 6
+    public static let revision = 7
     private static let offsets = [(0,0),(-1,-1),(0,-1),(1,-1),(-1,0),(1,0),(-1,1),(0,1),(1,1)]
 
     public struct PixelEdit: Sendable {
@@ -79,7 +80,11 @@ public enum SequelMacArtwork {
         guard preservedPixels == nil || preservedPixels?.count == w * h else {
             throw SequelDataError.invalid(L10n.text("Invalid sequel artwork frame."))
         }
-        let ruleCategory: SequelMacCategory = category == .lemmings2Walker ? .sprite : category
+        let ruleCategory: SequelMacCategory
+        switch category {
+        case .lemmings2Walker, .lemmings2Actor, .lemmings3Actor: ruleCategory = .sprite
+        default: ruleCategory = category
+        }
         let table = Lemmings2MacRuleTables.tables[ruleCategory] ?? [:]
         let boundaries = Lemmings2MacRuleTables.boundaries[ruleCategory] ?? [:]
         // Zero is transparent. Opaque black has a nonzero alpha byte.
@@ -158,8 +163,14 @@ public enum SequelMacArtwork {
             } }
         } }
         if category == .organic { organicTexture(source, colours: colours, light: light, output: &output) }
-        if ruleCategory == .sprite {
-            characterDetails(source, indexedWalker: category == .lemmings2Walker, output: &output)
+        switch category {
+        case .lemmings2Walker, .lemmings2Actor:
+            Lemmings2MacActors.refine(source, walker: category == .lemmings2Walker, output: &output)
+        case .lemmings3Actor:
+            Lemmings3MacActors.refine(source, output: &output)
+        case .sprite:
+            characterDetails(source, output: &output)
+        default: break
         }
         if category == .mechanical { metalDetails(source, colours: colours, light: light, output: &output) }
         if category == .liquid {
@@ -367,23 +378,14 @@ public enum SequelMacArtwork {
         }
     }
 
-    /// The Mac walker separates the face from pale sleeves and shoes, then
-    /// places a single dark eye below the hair. This curated rule follows that
-    /// arrangement. It reads actor-local colours, never the animation clock.
-    private static func characterDetails(_ source: SequelMacFrame, indexedWalker: Bool, output: inout [UInt8]) {
+    /// Keep the colour heuristic for generic artwork without a known tribe palette.
+    private static func characterDetails(_ source: SequelMacFrame, output: inout [UInt8]) {
         let w = source.width, h = source.height
         guard w <= 64, h <= 64 else { return }
-        // WALKER.DAT defines clothing, hair and skin as indices 1, 2 and 3.
-        // Tribe palettes include tan skin and red, blue or dark hair.
-        let walkerPalette = indexedWalker ? source.sourcePalette : nil
-        func matches(_ pixel: Int, colour: Int) -> Bool {
-            guard let walkerPalette else { return false }
-            return source.rgba[pixel*4..<pixel*4+3] == walkerPalette[colour*4..<colour*4+3]
-        }
         var hair: [Int] = []
         for i in 0..<(w*h) where source.rgba[i*4+3] != 0 {
             let r = Int(source.rgba[i*4]), g = Int(source.rgba[i*4+1]), b = Int(source.rgba[i*4+2])
-            if walkerPalette != nil ? matches(i, colour: 2) : g > 70 && g > r*3/2 && g > b*3/2 {
+            if g > 70 && g > r*3/2 && g > b*3/2 {
                 hair.append(i)
             }
         }
@@ -394,20 +396,10 @@ public enum SequelMacArtwork {
         var face: [Int] = []
         for y in top...min(h-1,bottom+1) { for x in max(0,left-1)...min(w-1,right+2) {
             let i = y*w+x, r = Int(source.rgba[i*4]), g = Int(source.rgba[i*4+1]), b = Int(source.rgba[i*4+2])
-            let skin = walkerPalette != nil ? matches(i, colour: 3)
-                : r >= 140 && g >= 120 && b >= 120 && r >= g && max(r,max(g,b))-min(r,min(g,b)) < 80
+            let skin = r >= 140 && g >= 120 && b >= 120 && r >= g && max(r,max(g,b))-min(r,min(g,b)) < 80
             if source.rgba[i*4+3] != 0 && skin { face.append(i) }
         } }
         guard !face.isEmpty, face.count <= 24 else { return }
-        if walkerPalette != nil {
-            // Separate pale cuffs and shoes from the warm face in every tribe.
-            for i in 0..<(w*h) where source.rgba[i*4+3] != 0 && matches(i, colour: 3) {
-                for dy in 0..<2 { for dx in 0..<2 {
-                    let p = (((i/w)*2+dy)*w*2+(i%w)*2+dx)*4
-                    output[p] = 255; output[p+1] = 255; output[p+2] = 255
-                } }
-            }
-        }
         let faceTop = face.map { $0/w }.min()!
         // Retain the pale forehead row. The broad cheek uses the authored gold.
         for i in face { for dy in 0..<2 { for dx in 0..<2 {

@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import NxlvKit
 
-/// Stores each validated pack revision as a local, immutable import.
+/// Reads shipped and restored packs in place. Only player imports use local storage.
 public struct SequelFanPackStore: Sendable {
     public struct Listing: Codable, Equatable, Sendable {
         public let id: String
@@ -61,15 +61,14 @@ public struct SequelFanPackStore: Sendable {
 
     public static let restorationFolder = "SequelFanPacks"
     public let directory: URL
-    private let restoration: URL?
+    private let catalogues: [URL]
 
-    public init(directory: URL, restoration: URL? = nil) {
+    public init(directory: URL, restoration: URL? = nil, bundled: URL? = nil) {
         self.directory = directory
-        self.restoration = restoration
+        catalogues = [bundled, restoration].compactMap { $0 }
     }
 
-    private func restoredEntries() throws -> [RestorationEntry] {
-        guard let restoration else { return [] }
+    private func restoredEntries(in restoration: URL) throws -> [RestorationEntry] {
         let index = restoration.appendingPathComponent("catalogue.json")
         let data = try Self.read(index, maximum: 128 * 1024)
         let catalogue = try JSONDecoder().decode(RestorationCatalogue.self, from: data)
@@ -84,17 +83,17 @@ public struct SequelFanPackStore: Sendable {
     /// Validate a conversion payload before activating its original game data.
     static func validateRestoration(in restoration: URL) throws -> Int {
         let store = Self(directory: restoration, restoration: restoration)
-        let entries = try store.restoredEntries()
+        let entries = try store.restoredEntries(in: restoration)
         let actual = try FileManager.default.contentsOfDirectory(atPath: restoration.path)
         guard Set(actual) == Set(entries.map(\.file) + ["catalogue.json"]) else {
             throw SequelFanPack.Failure.noLevels
         }
-        for entry in entries { _ = try store.restoredPack(entry) }
+        for entry in entries { _ = try store.restoredPack(entry, in: restoration) }
         return actual.count
     }
 
-    private func restoredPack(_ entry: RestorationEntry) throws -> SequelFanPack {
-        guard let restoration, let source = entry.source, let listing = entry.listing else {
+    private func restoredPack(_ entry: RestorationEntry, in restoration: URL) throws -> SequelFanPack {
+        guard let source = entry.source, let listing = entry.listing else {
             throw SequelFanPack.Failure.noLevels
         }
         let file = restoration.appendingPathComponent(entry.file)
@@ -114,7 +113,8 @@ public struct SequelFanPackStore: Sendable {
 
     public static func standard() -> Self {
         Self(directory: AppStorage.current().applicationSupport.appendingPathComponent("Sequel Fan Packs", isDirectory: true),
-             restoration: GameResources.hasRestoredOriginalAssets ? GameResources.directory(restorationFolder) : nil)
+             restoration: GameResources.hasRestoredOriginalAssets ? GameResources.directory(restorationFolder) : nil,
+             bundled: Bundle.main.resourceURL?.appendingPathComponent(restorationFolder, isDirectory: true))
     }
 
     public func listings() -> [Listing] {
@@ -126,9 +126,13 @@ public struct SequelFanPackStore: Sendable {
                   listing.id == folder.lastPathComponent else { return nil }
             return listing
         }
-        let localIDs = Set(local.map(\.id))
-        let restored = ((try? restoredEntries()) ?? []).compactMap(\.listing).filter { !localIDs.contains($0.id) }
-        return (local + restored).sorted {
+        var seen = Set(local.map(\.id))
+        var result = local
+        for folder in catalogues {
+            guard let entries = try? restoredEntries(in: folder) else { continue }
+            result += entries.compactMap(\.listing).filter { seen.insert($0.id).inserted }
+        }
+        return result.sorted {
             let order = $0.title.localizedStandardCompare($1.title)
             return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
         }
@@ -146,8 +150,13 @@ public struct SequelFanPackStore: Sendable {
             guard pack.id == id else { throw SequelFanPack.Failure.noLevels }
             return pack
         } catch {
-            guard let entry = try restoredEntries().first(where: { $0.id == id }) else { throw error }
-            return try restoredPack(entry)
+            var failure = error
+            for folder in catalogues {
+                guard let entry = try? restoredEntries(in: folder).first(where: { $0.id == id }) else { continue }
+                do { return try restoredPack(entry, in: folder) }
+                catch { failure = error }
+            }
+            throw failure
         }
     }
 

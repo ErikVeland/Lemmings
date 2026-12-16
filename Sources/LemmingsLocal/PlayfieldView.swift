@@ -134,7 +134,7 @@ struct ReticleFeedback {
   }
   var reduceMotion = false {
     didSet {
-      if reduceMotion { speedTrails.reset() }
+      if reduceMotion { speedTrails.reset(); precisionZoomAnimation.finish() }
       needsDisplay = true
     }
   }

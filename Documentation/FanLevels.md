@@ -36,16 +36,26 @@ attachments or install engines and graphics dependencies for unsupported formats
 
 ## Browsing
 
-Fan Lemmings groups the installed library into Learning, Magazines & books,
-Fan levels, Contests & community, and Ports & remakes. The Mac File menu and
-home screen use the same library. Level Select presents one Fan Lemmings card.
-iPhone, iPad and TV use the same grouping rules.
+Open **Fan Lemmings** from Play or Level Select. On Apple TV, use Browse games.
+The same five choices appear on every platform when the full library is installed.
 
-Numbered packs form one series in numeric order, including archive spelling
-variants. Multi-rating collections stay together. Large sections use alphabetical
-ranges and smaller subgroups. Each page has at most ten collection or pack
-entries. Selecting a pack opens its existing level browser. Back returns through
-the groups. Mobile search filters the whole installed library before grouping it.
+- **Start here** offers Building Practice, The Unidentified Territory (TUT)
+  and the NeoLemmix Introduction Pack.
+- **Browse packs** opens the four engines and **All packs A-Z**. The index
+  includes bundled packs, downloads and personal imports. Select a pack to
+  see its levels. Use Back to return to the previous group.
+- **Creators** lists packs with a known credit. The browser uses the pack
+  metadata and published Creator Spotlight credits. Older archives without
+  credits still appear in the index and in search.
+- **Collections & playlists** opens playlists, favourites, recent levels and
+  published Creator Spotlights.
+- **Add packs** groups import, sequel sources and the update check.
+
+Search the opening page by pack name, creator, engine or LLDB number.
+For example, search for **Kieran** to see packs for both sequels.
+Results show the engine beside each pack. Open a pack to browse its levels.
+The browser groups large lists into alphabetical ranges and keeps numbered
+packs in order. Each pack selection page shows at most ten choices.
 
 Lists reflow into up to three columns when the content area has room. Narrow
 phones retain one column. Labels wrap, section headings start a new row, and
@@ -56,10 +66,29 @@ stays fixed.
 Grouping changes navigation only. It preserves archive names, original pack and
 level titles, catalogue IDs, progress, favourites, playlists and saved runs.
 New downloads and local imports use the same rules. Unrecognised collections
-remain visible under Fan levels. The shared classification lives in
+remain visible under **All packs A-Z**. The shared classification lives in
 `FanLevelOrganisation.swift`, including the explicit aliases for older archives.
 
 ## Lemmings 2 and 3 in 3.0
+
+Choose **Fan Lemmings** in either sequel menu to see its packs.
+From **Fan Lemmings → Browse packs**, choose **Lemmings 2** for
+408 levels in 14 packs or **Lemmings 3** for
+125 levels in three packs. Each release includes all 533 levels. The native
+engines need the original game data to start a level. If the app asks for
+game data, install it once. You do not need to import these packs.
+
+The build checks the catalogue and all 17 archive hashes in
+`Resources/CommunityPacks/SequelFanPacks`. The archives match the curated
+v2 game data. The browser uses each pack ID once across bundled files,
+restored data and personal imports. A different revision keeps its own ID.
+
+To compare a full build with a restored Store build, set
+`LEMMINGS_TEST_APP` to the full app, `LEMMINGS_TEST_MOBILE_RESOURCES`
+to the prepared Store resources and `LEMMINGS_V2_ASSET_ARCHIVE` to the
+verified archive. Run `GameAssetPackTests/testDownloadedSequelRestorationLoadsBothNativeGames`.
+The test compares the paths and contents of the campaign, fan and NeoLemmix
+files after installation in temporary storage.
 
 The 3.0 scope includes the known native sequel packs and standalone levels
 from both pages of the [Levels for Other Engines board](https://www.lemmingsforums.net/index.php?board=23.0).
@@ -90,12 +119,13 @@ topics. It found five loose L2 revisions outside the compilation. A sixth
 loose file, Breeze into the Light, matches an archived revision after
 decompression. Clam's demo adds five L3 entries with distinct object data.
 
-The Swift decoders read 541 level files across 17 downloads. The imported
-catalogue contains 534 entries after it omits seven stock L3 slots from the
-exact Quest From Kieran 3 archive.
+The Swift decoders read 541 level files across 17 original downloads.
+The release excludes seven stock L3 slots from Quest From Kieran 3 and
+one L2 file with no exit. This leaves 533 fan levels.
 
-Fan Levels offers **Find sequel packs** and **Import fan pack**. The source list
-links to the author posts. Mac and iOS accept ZIPs, loose DAT files and folders.
+For additional packs, **Fan Lemmings → Add packs** offers **Find sequel packs** and
+**Import fan pack**. The source list links to the author posts.
+Mac and iOS accept ZIPs, loose DAT files and folders.
 On Apple TV, the existing transfer page accepts a ZIP or loose DAT file and can
 open the author post on a companion device. The app reads installed sequel
 assets and keeps each imported revision available offline.
@@ -110,7 +140,7 @@ and all 12 tribe chains.
 New native L2 checkpoints with active fill streams reopen across processes.
 Older checkpoints can still fail if their hash included a process address.
 
-The compilation retains `l2levels/geoo/Highland.dat`. This untitled file has
+The original compilation retains `l2levels/geoo/Highland.dat`. This untitled file has
 an entrance and no exit. It cannot run as a playable level.
 
 Winning routes for the fan levels, signed packages and physical-device

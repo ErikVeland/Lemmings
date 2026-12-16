@@ -4,7 +4,7 @@ import os
 import Foundation
 
 /// PCM synthesis runs on a worker. Device callbacks only consume queued buffers.
-/// Four blocks bound control latency to 46 ms at 44.1 kHz, plus the device buffer.
+/// The leading player queues four blocks (46 ms at 44.1 kHz).
 final class BufferedAudioSource: @unchecked Sendable {
   private final class Batch: @unchecked Sendable {
     let buffers: [AVAudioPCMBuffer]
@@ -25,6 +25,7 @@ final class BufferedAudioSource: @unchecked Sendable {
   private var running = false
   private var nextFrame: Int64 = 0
   private var startFrame: Int64 = 0
+  private var firstBufferSample: AVAudioFramePosition = 0
   private var lastPlayedFrame: Int64 = 0
   private var statistics = AudioBufferStatistics()
   private let positionLock = NSLock()
@@ -33,8 +34,7 @@ final class BufferedAudioSource: @unchecked Sendable {
   private var publishedEnd: Int64 = 0
   private var publishedRunning = false
 
-  private func publishPosition() {
-    let frame = currentPlayedFrame()
+  private func publishPosition(_ frame: Int64) {
     positionLock.lock()
     publishedFrame = frame
     publishedAt = ProcessInfo.processInfo.systemUptime
@@ -42,14 +42,19 @@ final class BufferedAudioSource: @unchecked Sendable {
     publishedRunning = running
     positionLock.unlock()
   }
-  private var batches: [Batch] = []
+  private let batches: [Batch]
+  private var refillsDue = 0
 
   init(label: String, format: AVAudioFormat, count: Int = 1,
        fill: @escaping @Sendable (Int, AVAudioPCMBuffer, Int64) -> Void) {
     queue = DispatchQueue(label: label, qos: .userInteractive)
     self.format = format; self.fill = fill
     nodes = (0..<count).map { _ in AVAudioPlayerNode() }
-    batches = (0..<depth).map { _ in Batch(format: format, count: count, frames: frames) }
+    // Allow slower players to retain the previous blocks. These extra
+    // buffers stay empty until a player requests a refill.
+    let spares = count > 1 ? depth - 1 : 0
+    let blockSize = frames
+    batches = (0..<(depth + spares)).map { _ in Batch(format: format, count: count, frames: blockSize) }
   }
 
   // A queued completion can outlive the owner of the audio graph.
@@ -64,7 +69,7 @@ final class BufferedAudioSource: @unchecked Sendable {
   private func invalidatePlayback() {
     running = false
     generation &+= 1
-    publishPosition()
+    publishPosition(lastPlayedFrame)
   }
 
   /// Call after starting the engine. Never hold the synthesis lock.
@@ -80,9 +85,17 @@ final class BufferedAudioSource: @unchecked Sendable {
       statistics.starts += 1
       startFrame = nextFrame
       lastPlayedFrame = startFrame
-      for batch in batches { schedule(batch, token: generation) }
-      for node in nodes { node.play() }
-      publishPosition()
+      refillsDue = 0
+      for batch in batches { batch.pending = 0 }
+      let initial = batches.prefix(depth)
+      for batch in initial { prepare(batch) }
+      // A bank of effects players can take longer to start than the entire
+      // reserve. Arm them before the first player can consume a queued block.
+      if nodes.count > 1 { for node in nodes { node.play() } }
+      firstBufferSample = nodes.count > 1 ? playerSample ?? 0 : 0
+      for batch in initial { schedule(batch, token: generation) }
+      if nodes.count == 1 { nodes[0].play() }
+      publishPosition(currentPlayedFrame ?? lastPlayedFrame)
     }
   }
 
@@ -97,7 +110,7 @@ final class BufferedAudioSource: @unchecked Sendable {
   private func stopOnQueue() {
     guard let engine = attachedEngine() else { invalidatePlayback(); return }
     withExtendedLifetime(engine) {
-      lastPlayedFrame = currentPlayedFrame()
+      lastPlayedFrame = currentPlayedFrame ?? lastPlayedFrame
       invalidatePlayback()
       for node in nodes { node.stop() }
     }
@@ -111,16 +124,18 @@ final class BufferedAudioSource: @unchecked Sendable {
     let elapsed = publishedRunning ? max(0, ProcessInfo.processInfo.systemUptime - publishedAt) : 0
     return min(publishedEnd, publishedFrame + Int64(elapsed * format.sampleRate))
   }
-  private func currentPlayedFrame() -> Int64 {
-    guard running, let time = nodes[0].lastRenderTime,
+  private var playerSample: AVAudioFramePosition? {
+    guard running, let time = nodes.first?.lastRenderTime,
       time.isSampleTimeValid || time.isHostTimeValid,
-      let played = nodes[0].playerTime(forNodeTime: time) else { return lastPlayedFrame }
-    return startFrame + played.sampleTime
+      let played = nodes[0].playerTime(forNodeTime: time), played.isSampleTimeValid else { return nil }
+    return max(0, played.sampleTime)
+  }
+  private var currentPlayedFrame: Int64? {
+    playerSample.map { startFrame + max(0, $0 - firstBufferSample) }
   }
   var diagnostics: AudioBufferStatistics { queue.sync { statistics } }
 
-  private func schedule(_ batch: Batch, token: Int) {
-    guard running, generation == token else { return }
+  private func prepare(_ batch: Batch) {
     let began = ProcessInfo.processInfo.systemUptime
     for (index, buffer) in batch.buffers.enumerated() {
       buffer.frameLength = AVAudioFrameCount(frames)
@@ -129,6 +144,10 @@ final class BufferedAudioSource: @unchecked Sendable {
     nextFrame += Int64(frames)
     statistics.recordRefill(seconds: ProcessInfo.processInfo.systemUptime - began,
       reserveSeconds: Double(frames * (depth - 1)) / format.sampleRate)
+  }
+
+  private func schedule(_ batch: Batch, token: Int) {
+    guard running, generation == token else { return }
     batch.pending = nodes.count
     for (index, node) in nodes.enumerated() {
       node.scheduleBuffer(batch.buffers[index], completionCallbackType: .dataConsumed) { [weak self] _ in
@@ -142,19 +161,33 @@ final class BufferedAudioSource: @unchecked Sendable {
     }
   }
 
+  private func replacement(afterConsuming batch: Batch) -> Batch? {
+    // The first player to consume a block needs its replacement. Only the
+    // last player releases the storage. If the pool is full, keep the
+    // refill request until a player releases another block.
+    let first = batch.pending == nodes.count
+    if first { refillsDue += 1 }
+    batch.pending -= 1
+    guard first || batch.pending == 0, refillsDue > 0,
+          let free = batches.first(where: { $0.pending == 0 }) else { return nil }
+    refillsDue -= 1
+    return free
+  }
+
   private func consume(_ batch: Batch, token: Int, submitted: UInt64) {
     guard running, generation == token else { return }
     statistics.recordQueueWait(since: submitted, reserveSeconds: Double(frames * (depth - 1)) / format.sampleRate)
-    batch.pending -= 1
-    guard batch.pending == 0 else { return }
+    guard let free = replacement(afterConsuming: batch) else { return }
     guard let engine = attachedEngine() else { invalidatePlayback(); return }
     withExtendedLifetime(engine) {
-      if let time = nodes[0].lastRenderTime, time.isSampleTimeValid || time.isHostTimeValid,
-         let played = nodes[0].playerTime(forNodeTime: time) {
-        statistics.observeReserve(frames: max(0, nextFrame - startFrame - played.sampleTime))
-      }
-      publishPosition()
-      schedule(batch, token: token)
+      // The player clock can wait for a render in progress. Queue the
+      // replacement first, then measure the reserve that preceded it.
+      let previousEnd = nextFrame
+      prepare(free)
+      schedule(free, token: token)
+      let played = currentPlayedFrame
+      if let played { statistics.observeReserve(frames: max(0, previousEnd - played)) }
+      publishPosition(played ?? lastPlayedFrame)
     }
   }
 }

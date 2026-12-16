@@ -53,7 +53,8 @@ public final class Lemmings2MobileSession: MobileGameSession {
     private func artworkSprite(_ value: MobileSpriteHighlight?) -> MobileSpriteHighlight? {
         guard macArtwork else { return value }
         if let value, value.frame.width == Int(value.rect.width * 2), value.frame.height == Int(value.rect.height * 2) { return value }
-        return macSpriteCache.sprite(value, category: value?.cacheKey.contains("walker-") == true ? .lemmings2Walker : .sprite)
+        return macSpriteCache.sprite(value, category: value?.cacheKey.contains("walker-") == true ? .lemmings2Walker : .lemmings2Actor,
+                                     palette: runtime.configuration.palette)
     }
     public func makeReplayClone() -> (any MobileGameSession)? {
         let copy = Lemmings2MobileSession(runtime: initial, engineFingerprint: engineFingerprint,
@@ -659,6 +660,7 @@ public typealias Lemmings3MobileGhostRenderer = (
 ) throws -> MobilePixelFrame
 
 public final class Lemmings3MobileSession: MobileGameSession {
+    var actorPalette: [UInt8] = []
     public var artworkRenderer: ((Lemmings3Runtime, MobileTargetSelection?, [MobileReplayGhost<Lemmings3Runtime>], Bool) throws -> MobilePixelFrame)?
     private var macArtwork = false
     private let macSpriteCache = MobileSequelArtworkCache()
@@ -667,7 +669,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
     private func artworkSprite(_ value: MobileSpriteHighlight?) -> MobileSpriteHighlight? {
         guard macArtwork else { return value }
         if let value, value.frame.width == Int(value.rect.width * 2), value.frame.height == Int(value.rect.height * 2) { return value }
-        return macSpriteCache.sprite(value, category: value?.cacheKey.contains("walker-") == true ? .lemmings2Walker : .sprite)
+        return macSpriteCache.sprite(value, category: .lemmings3Actor, palette: actorPalette)
     }
     public func makeReplayClone() -> (any MobileGameSession)? {
         let copy = Lemmings3MobileSession(runtime: initial, engineFingerprint: engineFingerprint,
@@ -675,6 +677,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
             panelFrame: panelFrame, pressedPanelFrame: pressedPanelFrame,
             directionPickerFrames: directionPickerFrames, renderer: renderer,
             ghostRenderer: ghostRenderer, soundBank: soundBank)
+        copy.actorPalette = actorPalette
         copy.spriteProvider = spriteProvider
         copy.artworkRenderer = artworkRenderer
         copy.applySettings(spriteFeedback.settings)
@@ -1233,6 +1236,7 @@ public typealias NeoLemmixMobileRenderer = (
  * Adapts the supported NeoLemmix simulation to the shared mobile session contract.
  */
 public final class NeoLemmixMobileSession: MobileGameSession {
+    public var lesson: NeoLemmixLesson?
     public func makeReplayClone() -> (any MobileGameSession)? {
         let copy = NeoLemmixMobileSession(simulation: initial, controls: controls, engineFingerprint: engineFingerprint,
             levelIdentifier: levelIdentifier, levelIndex: levelIndex, levelFingerprint: levelFingerprint,
@@ -1495,7 +1499,10 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         guard controls.indices.contains(control), !simulation.isComplete,
               simulationBeforeNuke == nil else { return false }
         let skill = controls[control]
-        guard simulation.assign(skill: skill, to: target).wasAssigned else { return false }
+        // A rejected command replaces the engine's event list but never enters the replay.
+        var candidate = simulation
+        guard candidate.assign(skill: skill, to: target).wasAssigned else { return false }
+        simulation = candidate
         appendSoundCues(for: simulation.lastTickEvents)
         inputs.append(.assign(tick: simulation.tickCount, skill: skill, target: target))
         spriteFeedback.assigned(to: target, tick: simulation.tickCount)
@@ -1673,8 +1680,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
                 requestedInterval: checkpoint.historyBaseRequestedInterval,
                 through: checkpoint.simulation.tickCount
             )
-            guard restored == checkpoint.simulation,
-                  restoredBeforeNuke == checkpoint.simulationBeforeNuke else {
+            guard matchesReplay(restored, saved: checkpoint.simulation),
+                  matchesReplay(restoredBeforeNuke, saved: checkpoint.simulationBeforeNuke) else {
                 throw MobileSessionError.invalidCheckpoint
             }
             historyBase = base
@@ -1703,6 +1710,15 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         nukeCount = checkpoint.nukeCount ?? (checkpoint.simulationBeforeNuke == nil ? 0 : 1)
         undoCount = checkpoint.undoCount ?? 0
         bonusSkillID = checkpoint.bonusSkillID
+    }
+
+    private func matchesReplay(_ replay: NeoLemmixSimulation?, saved: NeoLemmixSimulation?) -> Bool {
+        if replay == saved { return true }
+        // Older saves kept the last rejected assignment. Reproduce it and compare every field.
+        guard var probe = replay, let saved, saved.lastTickEvents.count == 1,
+              case let .assignment(.rejected(target, skill, _)) = saved.lastTickEvents[0],
+              controls.contains(skill), !probe.assign(skill: skill, to: target).wasAssigned else { return false }
+        return probe == saved
     }
 
     @discardableResult

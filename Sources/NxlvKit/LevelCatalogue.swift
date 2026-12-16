@@ -17,7 +17,7 @@ public enum LevelSourceEngine: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// The release boundary shown beside content in the level browser.
+/// Internal verification records for a level or pack.
 public enum LevelContentStatus: String, Codable, CaseIterable, Sendable {
     case complete
     case playable
