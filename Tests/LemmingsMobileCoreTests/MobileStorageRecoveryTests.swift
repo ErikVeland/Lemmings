@@ -88,7 +88,53 @@ struct MobileStorageRecoveryTests {
         #expect(try Data(contentsOf: primary) == corrupt && Data(contentsOf: backup) == corrupt)
     }
 
-    @Test func tvRosterProtectsDefaultsAndCachesSeparately() throws {
+    @Test(arguments: [
+        [], ["host", ""], ["host", "host"], ["other"],
+        ["host"] + (1...MobileProfiles.maximum).map { "guest-\($0)" }
+    ], [true, false])
+    func invalidRosterCannotReplaceTheLastValidPlayers(ids: [String], withBackup: Bool) throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? files.removeItem(at: root) }
+        try files.createDirectory(at: root, withIntermediateDirectories: true)
+        let primary = root.appendingPathComponent("players.json")
+        let backup = root.appendingPathComponent("players.json.bak")
+        func roster(_ ids: [String], active: String) throws -> Data {
+            try JSONSerialization.data(withJSONObject: [
+                "players": ids.map { ["id": $0, "name": "Player"] },
+                "activeID": active
+            ])
+        }
+        let invalid = try roster(ids, active: "host")
+        try invalid.write(to: primary)
+        let previousIDs = ["default"] + (1..<MobileProfiles.maximum).map { "legacy-\($0)" }
+        let previous = try roster(previousIDs, active: "legacy-1")
+        if withBackup { try previous.write(to: backup) }
+        for _ in 0..<2 {
+            let storage = MobileStorage(directory: root)
+            if withBackup {
+                let recovered = try #require(try storage.loadChecked(MobileProfiles.self, name: "players"))
+                #expect(recovered.players.map(\.id) == previousIDs)
+                #expect(recovered.activeID == "legacy-1")
+                #expect(recovered.players.allSatisfy { $0.portrait == 0 })
+                #expect(try Data(contentsOf: primary) == previous)
+                #expect(try Data(contentsOf: backup) == previous)
+                let evidence = try files.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+                    .filter { $0.lastPathComponent.hasPrefix("players.invalid-") }
+                #expect(evidence.count == 1)
+                let copy = try #require(evidence.first)
+                #expect(try Data(contentsOf: copy) == invalid)
+            } else {
+                #expect(throws: CocoaError.self) { try storage.loadChecked(MobileProfiles.self, name: "players") }
+                #expect(throws: CocoaError.self) { try storage.save(MobileProfiles(), name: "players") }
+                #expect(try Data(contentsOf: primary) == invalid)
+                #expect(!files.fileExists(atPath: backup.path))
+            }
+        }
+    }
+
+    @Test(arguments: [Data("bad defaults".utf8), Data(#"{"players":[],"activeID":"default"}"#.utf8)])
+    func tvRosterProtectsDefaultsAndCachesSeparately(corrupt: Data) throws {
         let files = FileManager.default
         let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let suite = "tv-storage-" + UUID().uuidString
@@ -114,7 +160,6 @@ struct MobileStorageRecoveryTests {
             #expect(try Data(contentsOf: primary) == original)
             #expect(defaults.data(forKey: key + ".players") == future)
         }
-        let corrupt = Data("bad defaults".utf8)
         defaults.set(corrupt, forKey: key + ".players")
         #expect(try reopen().loadChecked(MobileProfiles.self, name: "players") == profiles)
         #expect(defaults.data(forKey: key + ".players") == original)

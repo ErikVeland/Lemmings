@@ -809,7 +809,7 @@ public struct L3RunRecovery: Codable, Sendable {
      */
     private static func runtime(_ initial: Lemmings3Runtime, pickups: [Lemmings3Runtime.Pickup]) throws -> Lemmings3Runtime {
         let configuration = initial.configuration
-        return try Lemmings3Runtime(configuration: .init(
+        let rebuilt = try Lemmings3Runtime(configuration: .init(
             width: configuration.width, height: configuration.height,
             attributes: configuration.attributes, entrance: configuration.entrance, exits: configuration.exits,
             total: configuration.total, releaseInterval: configuration.releaseInterval,
@@ -818,6 +818,7 @@ public struct L3RunRecovery: Codable, Sendable {
             backgroundAttributes: configuration.backgroundAttributes,
             sourceLevelReference: configuration.sourceLevelReference, traps: configuration.traps,
             creatures: configuration.creatures, additionalEntrances: configuration.additionalEntrances))
+        return initial.attemptScore == nil ? rebuilt : rebuilt.withAttemptScoring()
     }
     /// Reconstructs the deterministic L3 state at a recorded tick.
     public static func replay(initial: Lemmings3Runtime, inputs: [Input], through tick: Int) throws -> Lemmings3Runtime {
@@ -925,6 +926,7 @@ public enum RecoveryValueEncoding {
         guard mirror.displayStyle != .class else { throw RunRecoveryError.invalid }
         let children = mirror.children.filter { child in
             !(child.value is LemmingSkillTargetingHistory)
+                && !(value is NeoLemmixSimulation && child.label == "attemptScoring")
                 && !(value is NeoLemmixSimulation && child.label == "bonusSkill"
                 && Mirror(reflecting: child.value).children.isEmpty)
         }
@@ -987,7 +989,8 @@ public struct L2RunRecovery: Codable, Sendable {
                                   encodeFillStreams: Bool) throws -> String {
         var digest = SHA256()
         for child in Mirror(reflecting: game).children {
-            guard child.label != "soundEvents", includeConfiguration || child.label != "configuration" else { continue }
+            guard child.label != "soundEvents", child.label != "attemptScoring",
+                  includeConfiguration || child.label != "configuration" else { continue }
             if child.label == "bonusSkillSlot", game.bonusSkillSlot == nil { continue }
             digest.update(data: Data((child.label ?? "").utf8))
             if encodeFillStreams, child.label == "fillStreams", let state = game.fillCheckpointState {

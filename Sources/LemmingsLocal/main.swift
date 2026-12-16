@@ -873,6 +873,27 @@ let achievementProgressKey = "ClassicAchievementProgress"
     library.captureExtra = { [weak self] profileID, seatID in
       self?.classicWins(profileID: profileID, sessionID: seatID) ?? .init()
     }
+    library.importSeats = { [weak self] seats in
+      guard let self else { throw CancellationError() }
+      for (host, sessions) in Dictionary(grouping: seats, by: \.host) {
+        let queues = sessions.compactMap { seat in
+          GameProgressPreferences.journeySession(profileID: host, sessionID: seat.id).map { (seat.id, $0) }
+        }
+        guard !queues.isEmpty else { continue }
+        let store: LevelPlaylistStore
+        if let cached = self.playlistStoreCache, cached.profileID == host { store = cached.store }
+        else {
+          store = try LevelPlaylistStore(profileID: host, recoveryHotSeatIDs: sessions.map(\.id),
+            won: self.learningWins(profileID: host))
+        }
+        let notify = store.onChange
+        store.onChange = nil
+        defer { store.onChange = notify }
+        for (id, queue) in queues {
+          try store.importJourneySession(queue, hotSeatID: id, resolvedHandover: true)
+        }
+      }
+    }
     library.onImported = { [weak self, weak service] restoredPrimary in
       if restoredPrimary, let self, let page = self.firstProfilePage {
         UserDefaults.standard.set(true, forKey: Self.firstProfileKey)
@@ -9813,7 +9834,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     panel.gameplayStatus = (.init(tick: 0, released: session.released, total: session.total,
       saved: session.saved, required: session.required, remainingSeconds: session.remainingSeconds,
       releaseRate: session.rate, isComplete: session.isComplete, didWin: session.didWin,
-      isEndingRun: session.isNuking, skills: []), .init(lostCount: max(0, session.released - session.saved - active),
+      isEndingRun: session.isNuking, skills: [], attemptScore: session.attemptScore),
+      .init(lostCount: max(0, session.released - session.saved - active),
       deathCounter: deathCounter, engineIdentifier: session is NeoLemmixSession ? "neo-interval" : "classic",
       clockLimitSeconds: panel.clockLimitSeconds))
   }
@@ -10673,7 +10695,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         sideAction = learning?.takeBreak.map { (L10n.text("Take a break"), $0) }
       }
       ArcadeWindow.shared.showResult(
-        arcadeReport,
+        arcadeReport, attemptScore: session?.attemptScore,
         hotSeatID: arcadeHotSeatID, owner: window,
         retry: { [weak self] in self?.retry() },
         next: { [weak self] in self?.advancePhase() },
@@ -10711,7 +10733,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         ArcadeWindow.shared.close()
         _ = Task { await AppleWeeklyRescue.invite() }
       }) : nil
-      ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window,
+      ArcadeWindow.shared.showResult(arcadeReport, attemptScore: session?.attemptScore, hotSeatID: arcadeHotSeatID, owner: window,
         retry: { [weak self] in self?.retryWeeklyRescue(round) },
         next: { [weak self] in self?.retryWeeklyRescue(round) },
         replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
@@ -10724,7 +10746,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     let hasNext = currentNxlvURL != nil ? nextNeoPackIdentity != nil : fanPlaying ? fanQueueIndex + 1 < fanQueue.count
       : flow.map { $0.currentNumber < ($0.currentRank?.levelIndices.count ?? 0) } ?? false
-    ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retry() },
+    ArcadeWindow.shared.showResult(arcadeReport, attemptScore: session?.attemptScore, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retry() },
       next: { [weak self] in self?.advancePhase() }, replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
             storedReplay: { [weak self] url, title in self?.runMovie.reviewStored(url, title: title) },
       continueTitle: hasNext ? L10n.text("Next level") : currentNxlvURL != nil ? L10n.text("Library") : fanPlaying ? L10n.text("Level select") : L10n.text("Continue"), background: playfield.levelImage, rewardVolume: effects.muted ? 0 : effects.volume,

@@ -223,7 +223,25 @@ public struct Lemmings3Runtime: Sendable {
         min(configuration.total, 10 + lemmings.filter { $0.id >= configuration.extras.count && $0.state == .dead }.count)
     }
     public static let ticksPerSecond = 23.0
-    public var saved: Int { lemmings.filter { $0.state == .saved }.count }
+    private var attemptScoring: AttemptScoring?
+    public var attemptScore: AttemptScore? { attemptScoring?.score }
+
+    public func withAttemptScoring() -> Self {
+        guard tick == 0, attemptScoring == nil else { return self }
+        let exits = configuration.exits.compactMap {
+            AttemptScoring.Exit(left: $0.x, top: $0.y, right: $0.x + 8, bottom: $0.y + 2)
+        }
+        var scoring = AttemptScoring(population: configuration.total + configuration.extras.count,
+            ticksPerSecond: Self.ticksPerSecond, exits: exits)
+        for lemming in lemmings {
+            scoring.observe(id: lemming.id, x: lemming.x, y: lemming.y - 1, tick: 0)
+        }
+        var game = self
+        game.attemptScoring = scoring
+        return game
+    }
+
+    public var saved: Int { lemmings.lazy.filter { $0.state == .saved }.count }
     public var lost: Int { lemmings.filter { $0.state == .dead }.count }
     public var remainingSeconds: Int { max(0, configuration.timeLimit + bonusSeconds - tick / 23) }
 
@@ -851,7 +869,9 @@ public struct Lemmings3Runtime: Sendable {
             // Shared release count with round-robin hatches is provisional.
             let entrances = [configuration.entrance] + configuration.additionalEntrances
             let entrance = entrances[released % entrances.count]
-            lemmings.append(Lemming(id: configuration.extras.count + released, x: entrance.x, y: entrance.y)); released += 1
+            let id = configuration.extras.count + released
+            attemptScoring?.observe(id: id, x: entrance.x, y: entrance.y - 1, tick: tick)
+            lemmings.append(Lemming(id: id, x: entrance.x, y: entrance.y)); released += 1
         }
         for index in lemmings.indices where lemmings[index].active {
             var lem = lemmings[index]
@@ -1114,7 +1134,12 @@ public struct Lemmings3Runtime: Sendable {
             if let cue = animationCues[lem.id], cue.pose(for: lem, at: tick) == nil {
                 animationCues[lem.id] = nil
             }
+            if lem.active { attemptScoring?.observe(id: lem.id, x: lem.x, y: lem.y - 1, tick: tick) }
             lem.age += 1; lemmings[index] = lem
+        }
+        if attemptScoring != nil {
+            let rescued = saved
+            attemptScoring?.recordRescues(rescued, required: 1, tick: tick)
         }
         if remainingSeconds == 0 { abort() }
         if released >= releaseTarget && !lemmings.contains(where: \.active) { isComplete = true }

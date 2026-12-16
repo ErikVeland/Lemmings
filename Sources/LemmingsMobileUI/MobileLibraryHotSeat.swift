@@ -136,19 +136,25 @@ extension MobileLibraryViewController {
             }
         case "seatExport": exportHotSeatProgress()
         case "seatFresh":
-            hotSeatRoster = nil
+            hotSeatRoster = MobileHotSeatRoster(host: profiles.activeID, players: defaultHotSeatPlayers,
+                                                newSessionPolicy: hotSeats.policy)
             confirmingRestart = false
             navigate(.hotSeat)
         case "seatBack":
+            let backToSaved = route == .hotSeat && (hotSeatRoster?.newSessionPolicy != nil || previousRoute == .hotSeats)
             hotSeatRoster = nil
             confirmingRestart = false
-            navigate(route == .hotSeat && previousRoute == .hotSeats ? .hotSeats : hotSeatBackRoute)
+            navigate(backToSaved ? .hotSeats : hotSeatBackRoute)
         case "seatNew":
             newPlayer()
         case "seatRule":
-            hotSeats.policy = hotSeats.policy.other
-            if var seat = hotSeat { seat.policy = hotSeats.policy; hotSeats.update(seat) }
-            saveHotSeats()
+            if let policy = hotSeatRoster?.newSessionPolicy {
+                hotSeatRoster?.newSessionPolicy = policy.other
+            } else {
+                hotSeats.policy = hotSeats.policy.other
+                if var seat = hotSeat { seat.policy = hotSeats.policy; hotSeats.update(seat) }
+                saveHotSeats()
+            }
             rebuild()
         case "seatGhosts":
             arcadeStore.hotSeatGhostsVisible.toggle()
@@ -205,13 +211,10 @@ extension MobileLibraryViewController {
         return true
     }
 
-    /// Keeps the running session when the roster is unchanged. Otherwise a new shared campaign starts.
     private func startHotSeat() {
         guard let roster = hotSeatRoster, roster.canStart else { return }
-        let continuing = hotSeat.map { Set($0.players) == Set(roster.players) } ?? false
-        if continuing {
-            // The same players continue where they stopped.
-        } else {
+        let continuing = roster.continues(hotSeat)
+        if !continuing {
             if let error = hotSeatCapacityError { notice = error; rebuild(); return }
             guard hotSeats.start(roster: roster) != nil else {
                 notice = hotSeats.newSessionError ?? L10n.text("Choose at least two players for Hot Seat.")

@@ -37,6 +37,24 @@ import NxlvKit
     private struct PendingImport: Codable, Sendable {
         var local: LocalState
         var restoredPrimary: Bool
+        // Compare identities of local writes. Device clocks can disagree.
+        var before: [String: Handover]? = nil
+    }
+    private struct Handover: Codable, Sendable {
+        struct Queue: Codable, Equatable, Sendable {
+            let id: UUID?
+            let index: Int?
+            let updated: Date
+        }
+        let savedAt: Date?
+        let queue: Queue?
+
+        init(savedAt: Date?, progress: GameProgressPreferences) {
+            self.savedAt = savedAt
+            if case let .journeySession(snapshot) = progress.values["LearningJourneySession"] {
+                queue = .init(id: snapshot.run?.id, index: snapshot.run?.currentIndex, updated: snapshot.updatedAt)
+            } else { queue = nil }
+        }
     }
     private struct LocalState: Codable, Equatable, Sendable {
         var mapping: [String: String] = [:]
@@ -266,11 +284,68 @@ import NxlvKit
         pendingImport = candidate
         return true
     }
+    private func reconcileRetry(_ local: inout LocalState, seats: inout [CloudLibraryArchive.Seat],
+                                before: [String: Handover]) throws {
+        let current = Dictionary(grouping: currentSeats, by: \.id)
+        let snapshot = GameProgressPreferences.CaptureSnapshot(defaults: defaults, profileIDs: store.records.profiles.map(\.id))
+        let stamp = CloudLibraryArchive.Stamp(counter: local.archive.counter + 1, device: local.device)
+        let key = "LearningJourneySession"
+        for index in seats.indices {
+            let original = seats[index]
+            guard let seat = current[original.id]?.first else { continue }
+            let staged = Handover(savedAt: original.savedAt, progress: original.progress)
+            let previous = before[seat.id]
+            var progress = snapshot.capture(profileID: seat.host, sessionID: seat.id)
+            let extra = try captureExtra(seat.host, seat.id)
+            try progress.merge(extra)
+            // A partial mobile write can leave the old queue in one of the two stores.
+            // A third queue was saved after the journal, even if its clock is behind.
+            let newer = [extra, snapshot.capture(profileID: seat.host, sessionID: seat.id)].first { value in
+                let queue = Handover(savedAt: nil, progress: value).queue
+                return queue != nil && queue != staged.queue && queue != previous?.queue
+            }
+            let moved = seat.savedAt != nil && seat.savedAt != staged.savedAt && seat.savedAt != previous?.savedAt
+            var merged = original.progress
+            progress.values[key] = nil
+            try merged.merge(progress)
+            if let newer { merged.values[key] = newer.values[key] }
+            guard moved || newer != nil || merged != original.progress else { continue }
+            var branch = original
+            if moved || newer != nil {
+                let players = seat.players.map { local.mapping[$0] ?? $0 }
+                let turn = seat.turn ?? seat.host
+                guard original.host == (local.mapping[seat.host] ?? seat.host), players == original.players,
+                      players.contains(local.mapping[turn] ?? turn) else {
+                    throw SequelDataError.invalid(L10n.text("The shared campaign players are missing."))
+                }
+                branch.turn = local.mapping[turn] ?? turn
+                branch.everyLevel = seat.policy != .atFirstFail
+                branch.savedAt = seat.savedAt ?? original.savedAt
+            }
+            branch.progress = merged
+            guard !original.sameState(as: branch) else { continue }
+            branch.ancestors.insert(original.revision)
+            branch.revision = UUID().uuidString.lowercased()
+            branch.stamp = stamp
+            local.archive.seats[seat.id] = [branch]
+            local.seatRevisions[seat.id] = branch.revision
+            seats[index] = branch
+        }
+    }
     private func finishImport(_ candidate: PendingImport, recovering: Bool) async throws -> (LocalState, UInt64) {
         var local = candidate.local
-        let seats = try local.resolveSeats()
+        var seats = try local.resolveSeats()
         // Check journals from older builds before replaying them.
-        if recovering { _ = try local.archive.encoded() }
+        if recovering {
+            if let before = candidate.before { try reconcileRetry(&local, seats: &seats, before: before) }
+            _ = try local.archive.encoded()
+            if local != candidate.local {
+                var updated = candidate
+                updated.local = local
+                try JSONEncoder().encode(updated).write(to: journalFile, options: .atomic)
+                pendingImport = updated
+            }
+        }
         let changed = try apply(&local, resolvedSeats: seats)
         let revision = store.progressRevision
         try checkSyncCancellation()
@@ -509,7 +584,11 @@ import NxlvKit
             var uploadRevision = revision
             // The first safe pass after a restart still checks every local store.
             if safe && (local != saved || appliedRevision != revision || restoredPrimary != nil) {
-                let candidate = PendingImport(local: local, restoredPrimary: restoredPrimary != nil)
+                let before = captured.archive.seats.compactMapValues { branches in
+                    branches.first(where: { $0.revision == captured.seatRevisions[$0.id] })
+                        .map { Handover(savedAt: $0.savedAt, progress: $0.progress) }
+                }
+                let candidate = PendingImport(local: local, restoredPrimary: restoredPrimary != nil, before: before)
                 guard try await stageImport(candidate, revision: revision) else { return }
                 (local, uploadRevision) = try await finishImport(candidate, recovering: false)
             }

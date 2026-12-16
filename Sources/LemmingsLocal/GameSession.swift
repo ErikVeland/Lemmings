@@ -85,6 +85,7 @@ protocol GameSession: AnyObject {
   var total: Int { get }
   var saved: Int { get }
   var required: Int { get }
+  var attemptScore: AttemptScore? { get }
   var rate: Int { get }
   var rateLabel: String { get }
   var remainingSeconds: Int? { get }
@@ -153,6 +154,7 @@ extension GameSession {
   var exitX: Int? { nil }
   var entranceY: Int? { nil }
   var exitY: Int? { nil }
+  var attemptScore: AttemptScore? { nil }
   var skillAssignments: [String: Int] { [:] }
   var usedRewind: Bool { false }
   var nukeCount: Int { 0 }
@@ -198,6 +200,7 @@ final class ClassicSession: GameSession {
   let levelHeight: Int
 
   init(simulation: ClassicDOSSimulation, width: Int, height: Int) {
+    let simulation = simulation.withAttemptScoring()
     initialSimulation = simulation
     initialStateHash = ClassicDOSReplayRecorder.stateHash(of: simulation)
     history = ClassicDOSRewind(simulation: simulation)
@@ -270,7 +273,8 @@ final class ClassicSession: GameSession {
     }
     history = restored.history; beforeNuke = restored.beforeNuke
     terrainRevision &+= 1
-    initialSimulation = start; initialStateHash = ClassicDOSReplayRecorder.stateHash(of: start)
+    initialSimulation = restored.initialSimulation
+    initialStateHash = restored.initialStateHash
     usedRewind = recovery.usedRewind; nukeCount = recovery.nukeCount
     rewindCount = recovery.rewindCount; undoCount = recovery.undoCount
     lastCues = []
@@ -326,6 +330,7 @@ final class ClassicSession: GameSession {
   var total: Int { simulation.configuration.totalLemmings }
   var saved: Int { simulation.savedCount }
   var required: Int { simulation.configuration.requiredToSave }
+  var attemptScore: AttemptScore? { simulation.attemptScore }
   var rate: Int { simulation.releaseRate }
   var rateLabel: String { L10n.text("Rate") }
   var remainingSeconds: Int? { simulation.remainingTimeSeconds }
@@ -493,6 +498,7 @@ final class NeoLemmixSession: GameSession {
   private let gadgetSounds: [Int: String]
 
   init(simulation: NeoLemmixSimulation, width: Int, height: Int, gadgetSounds: [Int: String] = [:]) {
+    let simulation = simulation.withAttemptScoring()
     self.gadgetSounds = gadgetSounds
     self.simulation = simulation
     initialSimulation = simulation
@@ -523,8 +529,12 @@ final class NeoLemmixSession: GameSession {
     rewindCount = checkpoint.rewindCount
     undoCount = checkpoint.undoCount
     bonusSpent = checkpoint.extraSkillUse != nil || saved.state.bonusSkillUsed
-    if saved.initialState == initialSimulation, advance(through: checkpoint.tick),
-       !simulation.isComplete, simulation == saved.state {
+    func matches(_ replay: NeoLemmixSimulation, _ checkpoint: NeoLemmixSimulation) -> Bool {
+      checkpoint.attemptScore == nil ? replay.withoutAttemptScoring() == checkpoint : replay == checkpoint
+    }
+    if matches(initialSimulation, saved.initialState),
+       advance(through: checkpoint.tick),
+       !simulation.isComplete, matches(simulation, saved.state) {
       usedRewind = checkpoint.usedRewind
       return
     }
@@ -659,6 +669,7 @@ final class NeoLemmixSession: GameSession {
   var total: Int { simulation.totalPopulation }
   var saved: Int { simulation.savedCount }
   var required: Int { simulation.configuration.requiredToSave }
+  var attemptScore: AttemptScore? { simulation.attemptScore }
   var rate: Int {
     guard !simulation.configuration.spawnIntervalLocked else { return simulation.spawnInterval }
     for command in simulation.queuedCommands.reversed() where command.tick == currentTick + 1 {

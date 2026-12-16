@@ -6,6 +6,9 @@ Platform builds: Mac 127, iPhone/iPad/Duo 48, Apple TV 23
 
 ## Saved games and controls
 
+- You can see your score while you play. Each lemming earns points for
+  getting closer to an exit. Rescues and the first clear add bonuses.
+  Rewind restores the score at that moment. Level goals stay the same.
 - Restoring an older backup keeps players who joined later. Hot Seat
   saves the next player with the level queue.
 - If you reach the Hot Seat limit, you can export your progress.

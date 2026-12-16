@@ -85,7 +85,7 @@ public enum MobileCareerArt {
         }
         // With no active session, keep the newest first for focus, not as a saved selection.
         if activeID == nil, !rows.isEmpty { rows[0].primary = true }
-        let action = atCapacity ? GameFrontEnd.Action("seatExport", L10n.text("Export"))
+        let action = atCapacity ? GameFrontEnd.Action("seatExport", L10n.text("Export") + " · " + profiles.active.name)
             : GameFrontEnd.Action("seatFresh", L10n.text("New Hot Seat"))
         return .init(title: L10n.text("Saved Hot Seats"), subtitle: subtitle, rows: rows,
             footer: [.init(backID, L10n.text("Back"), backNavigation: true), action])
@@ -94,31 +94,39 @@ public enum MobileCareerArt {
     public static func hotSeat(_ profiles: MobileProfiles, subtitle: String, roster: MobileHotSeatRoster,
                                policy: MobileHotSeat.TurnPolicy, active: Bool, hasSaved: Bool,
                                confirmingRestart: Bool = false, ghostsVisible: Bool = true) -> GameFrontEnd.Page {
+        let fresh = roster.newSessionPolicy != nil
+        let rule = roster.newSessionPolicy ?? policy
         var rows = profiles.players.map { player in
             GameFrontEnd.Action("seat." + player.id, player.name + (player.id == roster.host ? "  " + L10n.text("Host") : ""),
                                 enabled: player.id != roster.host, selected: roster.contains(player.id), portrait: player.portrait)
         }
         rows.append(.init("seatNew", L10n.text("New player"), enabled: profiles.players.count < MobileProfiles.maximum,
                           primary: profiles.players.count < MobileHotSeat.minimumPlayers))
-        rows.append(.init("seatRule", L10n.text("Turns: \(policy.title)")))
+        rows.append(.init("seatRule", L10n.text("Turns: \(rule.title)")))
         rows.append(.init("seatGhosts", ghostsVisible ? L10n.text("Ghosts on") : L10n.text("Ghosts off"), selected: ghostsVisible))
-        if hasSaved { rows.append(.init("seatSaved", L10n.text("Saved Hot Seats"))) }
-        if active {
+        if hasSaved && !fresh { rows.append(.init("seatSaved", L10n.text("Saved Hot Seats"))) }
+        if active && !fresh {
             rows.append(.init("seatRestart", confirmingRestart ? L10n.text("Confirm new Hot Seat") : L10n.text("New Hot Seat"), selected: confirmingRestart))
             rows.append(.init("seatSolo", L10n.text("Return to solo")))
         }
-        return .init(title: L10n.text("Hot Seat"), subtitle: subtitle.isEmpty ? L10n.text("Players: \(roster.players.count) / 2 minimum") : subtitle, rows: rows,
+        return .init(title: fresh ? L10n.text("New Hot Seat") : L10n.text("Hot Seat"),
+                     subtitle: subtitle.isEmpty ? L10n.text("Players: \(roster.players.count) / 2 minimum") : subtitle, rows: rows,
                      footer: [.init("seatBack", L10n.text("Back"), backNavigation: true),
                               .init("seatStart", L10n.text("Choose a game"), enabled: roster.canStart, primary: roster.canStart)])
     }
 
     /// Leaderboards rank players. The toolbar picks who (World or This device) and what (category).
     /// Rows are the ranking itself. Back is the only footer navigation.
-    public static func resultDetails(footer: [GameFrontEnd.Action], board: (metric: String, lines: [String])?) -> GameFrontEnd.Page {
+    public static func resultDetails(footer: [GameFrontEnd.Action], board: (metric: String, lines: [String])?,
+                                     attemptScore: AttemptScore? = nil) -> GameFrontEnd.Page {
         var page = GameFrontEnd.Page(title: L10n.text("Details"), footer: footer)
         if let board {
             page.rows = [.init("levelBoardMetric", L10n.text("Level leaderboard: \(board.metric)"))]
             page.details = board.lines
+        }
+        if let attemptScore {
+            page.detailHeadings.insert(page.details.count)
+            page.details += [AttemptScoreText.total(attemptScore)] + AttemptScoreText.bonuses(attemptScore)
         }
         return page
     }

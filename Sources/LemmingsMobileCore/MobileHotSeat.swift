@@ -112,13 +112,21 @@ public struct MobileHotSeat: Codable, Equatable, Identifiable, Sendable {
 public struct MobileHotSeatRoster: Equatable, Sendable {
     public let host: String
     public private(set) var players: [String]
+    /// New Hot Seat keeps the proposed rule separate until the player accepts the roster.
+    public var newSessionPolicy: MobileHotSeat.TurnPolicy?
 
-    public init(host: String, players: [String] = []) {
+    public init(host: String, players: [String] = [], newSessionPolicy: MobileHotSeat.TurnPolicy? = nil) {
         self.host = host
         self.players = [host] + players.filter { $0 != host }
+        self.newSessionPolicy = newSessionPolicy
     }
 
     public var canStart: Bool { players.count >= MobileHotSeat.minimumPlayers }
+
+    public func continues(_ current: MobileHotSeat?) -> Bool {
+        guard newSessionPolicy == nil, let current, current.host == host else { return false }
+        return Set(current.players) == Set(players)
+    }
 
     /// Adds or removes a player. The host cannot be removed.
     public mutating func toggle(_ player: String) {
@@ -173,9 +181,10 @@ public struct MobileHotSeatStore: Codable, Equatable, Sendable {
     @discardableResult
     public mutating func start(roster: MobileHotSeatRoster) -> MobileHotSeat? {
         guard newSessionError == nil, roster.canStart,
-              var session = MobileHotSeat(host: roster.host, players: roster.players, policy: policy) else { return nil }
-        session.policy = policy
+              let session = MobileHotSeat(host: roster.host, players: roster.players,
+                                          policy: roster.newSessionPolicy ?? policy) else { return nil }
         archive()
+        policy = session.policy
         current = session
         return session
     }

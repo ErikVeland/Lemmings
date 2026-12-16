@@ -122,6 +122,7 @@ struct MobileRewindTests {
         let initialStateHash: String
         let simulation: ClassicDOSSimulation
         let beforeEndRun: ClassicDOSSimulation?
+        var history: ClassicDOSRewind? = nil
     }
 
     @Test func oldCheckpointRestoresAfterRewindChange() throws {
@@ -142,10 +143,30 @@ struct MobileRewindTests {
         #expect(current.tickCount == previousBuild.tickCount)
         #expect(current.lemmings == previousBuild.lemmings)
         #expect(ClassicDOSReplayRecorder.stateHash(of: current) == ClassicDOSReplayRecorder.stateHash(of: previousBuild))
+        #expect(restored.snapshot.attemptScore == nil)
         #expect(!restored.stepBackward())
         restored.tick()
         #expect(restored.stepBackward())
         #expect(try decodeSimulation(restored).lemmings == previousBuild.lemmings)
+    }
+
+    @Test func legacyHistoryRecoversTheSameScoreAsLivePlay() throws {
+        let initial = try fixture(winning: true)
+        var history = ClassicDOSRewind(simulation: initial)
+        let live = session(initial)
+        for _ in 0..<75 {
+            history.tick()
+            live.tick()
+        }
+        let data = try JSONEncoder().encode(LegacyCheckpoint(
+            initialStateHash: ClassicDOSReplayRecorder.stateHash(of: initial),
+            simulation: history.simulation, beforeEndRun: nil, history: history))
+        let restored = session(initial)
+        try restored.restoreCheckpointPayload(data)
+        #expect(live.snapshot.attemptScore?.proximity ?? 0 > 0)
+        #expect(restored.snapshot == live.snapshot)
+        #expect(restored.stepBackward() && live.stepBackward())
+        #expect(restored.snapshot == live.snapshot)
     }
 
     @Test func rewindThenAssignDropsTheFuture() throws {

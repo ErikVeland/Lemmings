@@ -576,6 +576,90 @@ struct MobileCoreTests {
         }
     }
 
+    @Test(arguments: ["classic", "lemmings2", "lemmings3", "neolemmix"])
+    @MainActor func liveAttemptScoreSurvivesCheckpointTransferAndRewind(engine: String) async throws {
+        func makeSession() throws -> any MobileGameSession {
+            switch engine {
+            case "classic":
+                let exit = ClassicDOSTrigger(id: 0, effect: .exit, bounds: .init(x1: 120, y1: 44, x2: 133, y2: 55))
+                return ClassicMobileSession(simulation: try Self.classicSimulation(triggers: [exit]),
+                    levelIdentifier: engine, levelIndex: 0)
+            case "lemmings2":
+                return Lemmings2MobileSession(runtime: try Self.lemmings2Runtime(), engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            case "lemmings3":
+                return Lemmings3MobileSession(runtime: try Self.lemmings3Runtime(), engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            default:
+                var terrain = try NeoLemmixTerrain(width: 256, height: 64)
+                for x in 0..<256 { terrain.setSolid(true, x: x, y: 48) }
+                let simulation = try NeoLemmixSimulation(terrain: terrain, configuration: .init(
+                    totalLemmings: 2, requiredToSave: 1, spawnInterval: 30, firstSpawnDelay: 120,
+                    entrances: [.init(id: 0, position: .init(x: 30, y: 48))],
+                    zones: [.init(id: 0, effect: .exit, bounds: .init(x: 110, y: 43, width: 12, height: 7))],
+                    preplacedLemmings: [.init(position: .init(x: 30, y: 48))]))
+                return NeoLemmixMobileSession(simulation: simulation, controls: [], engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            }
+        }
+        let game = try makeSession()
+        #expect(game.snapshot.attemptScore?.total == 0)
+        for _ in 0..<160 where game.snapshot.attemptScore?.proximity == 0 && !game.snapshot.isComplete {
+            game.tick()
+        }
+        let progress = try #require(game.snapshot.attemptScore)
+        #expect(progress.proximity > 0 && progress.rescue == 0 && progress.solved == 0)
+
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("source/current.json")
+        let destination = root.appendingPathComponent("destination/current.json")
+        let envelope = MobileCheckpointEnvelope(runID: UUID(), engine: game.engineIdentifier,
+            engineFingerprint: game.engineFingerprint, levelIdentifier: game.levelIdentifier, levelIndex: game.levelIndex,
+            levelFingerprint: game.levelFingerprint, tick: game.snapshot.tick, selectedControl: 0,
+            camera: .init(origin: game.initialCameraOrigin, zoom: 2), payload: try game.checkpointPayload(),
+            scope: "hotseat.fixture", owner: "guest", journeyContext: .init(runID: UUID(), position: 3))
+        try await MobileCheckpointStore(url: source).save(envelope)
+        let reopened = try #require(await MobileCheckpointStore(url: source).load())
+        #expect(reopened == envelope)
+        let receiver = MobileCheckpointStore(url: destination)
+        #expect(try await receiver.load() == nil)
+        try await receiver.save(reopened)
+        let imported = try #require(await MobileCheckpointStore(url: destination).load())
+        #expect(imported == envelope)
+        let restored = try makeSession()
+        try restored.restoreCheckpointPayload(imported.payload)
+        #expect(restored.snapshot == game.snapshot)
+
+        var beforeRescue = game.snapshot
+        for _ in 0..<500 where game.snapshot.saved == 0 && !game.snapshot.isComplete {
+            beforeRescue = game.snapshot
+            game.tick()
+            restored.tick()
+        }
+        let atRescue = game.snapshot
+        let score = try #require(atRescue.attemptScore)
+        #expect(atRescue.saved >= atRescue.required)
+        #expect(score.rescue > 0 && score.solved == score.rescue * 2)
+        #expect(restored.snapshot == atRescue)
+        #expect(restored.stepBackward())
+        #expect(restored.snapshot == beforeRescue)
+        #expect(restored.stepForward())
+        #expect(restored.snapshot == atRescue)
+    }
+
+    @Test func anUnreachableExitStillAwardsProximityOnACompletedFailure() throws {
+        let exit = ClassicDOSTrigger(id: 0, effect: .exit, bounds: .init(x1: 140, y1: 5, x2: 150, y2: 12))
+        let simulation = try Self.classicSimulation(triggers: [exit])
+        let game = ClassicMobileSession(simulation: simulation, levelIdentifier: "unreachable", levelIndex: 0)
+        for _ in 0..<1_000 where !game.isSimulationComplete { game.tick() }
+        let score = try #require(game.snapshot.attemptScore)
+        #expect(game.snapshot.isComplete && !game.snapshot.didWin && game.snapshot.saved == 0)
+        #expect(score.total == score.proximity && score.proximity > 0)
+        game.tick()
+        #expect(game.snapshot.attemptScore == score)
+    }
+
     @Test @MainActor func sequelSessionsDeliverSoundEventsWithoutReplayNoise() throws {
         let l2 = Lemmings2MobileSession(runtime: try Self.lemmings2Runtime(),
             engineFingerprint: "l2-audio", levelIdentifier: "l2/audio", levelIndex: 0,
@@ -1511,7 +1595,7 @@ struct MobileCoreTests {
         }
     }
 
-    private static func classicSimulation() throws -> ClassicDOSSimulation {
+    private static func classicSimulation(triggers: [ClassicDOSTrigger] = []) throws -> ClassicDOSSimulation {
         let width = 160
         let height = 80
         var solid = [UInt8](repeating: 0, count: width * height)
@@ -1530,6 +1614,7 @@ struct MobileCoreTests {
             timeLimitTicks: 1_000,
             initialReleaseRate: 50,
             entrances: [ClassicDOSPoint(x: 20, y: 20)],
+            triggers: triggers,
             initialSkills: [.climber: 5, .builder: 5],
             maximumX: width - 1,
             maximumY: height - 1

@@ -49,6 +49,32 @@ def verify_store_starter(files):
     verify_starter(files, require_community=True)
 
 
+def report_inventory(directory, *, candidate=False):
+    files = {p.relative_to(directory).as_posix(): p.read_bytes()
+             for p in directory.rglob("*") if p.is_file() and p.name != "ultimate-lemmix-resource-receipt.json"}
+    verify_store_starter(files)
+    if candidate:
+        from sequel_packs import verify_packaged
+        verify_packaged(files)
+    rows = sorted((path, hashlib.sha256(data).hexdigest()) for path, data in files.items())
+    print(json.dumps({
+        "inventory": "candidate" if candidate else "Store launch",
+        "files": len(files),
+        "neoLevels": sum(p.startswith("NeoLemmix/levels/") and p.endswith(".nxlv") for p in files),
+        "sequelPacks": sum(p.startswith("SequelFanPacks/") and p != "SequelFanPacks/catalogue.json" for p in files),
+        "sha256": hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest(),
+    }, sort_keys=True))
+
+
+def check_candidate_inventory(directory):
+    sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
+    import neo_community
+    import sequel_packs
+    neo_community.stage(directory)
+    sequel_packs.stage(directory)
+    report_inventory(directory, candidate=True)
+
+
 def project_for(root, expected=None):
     edition = json.loads((root / "Product.json").read_text())["product"]
     if expected and edition != expected:
@@ -114,7 +140,7 @@ def build_command(edition, profile, stage, fixture, device=None, result_bundle=N
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["project", "debug", "release", "device", "ui"])
+    parser.add_argument("stage", choices=["project", "inventory", "debug", "release", "device", "ui"])
     parser.add_argument("--store", action="store_true", help="Require the Lemmix product, Store starter and launch cases.")
     parser.add_argument("--device")
     parser.add_argument("--result-bundle")
@@ -122,6 +148,12 @@ def main():
     args = parser.parse_args()
     if args.stage == "ui" and not (args.device and args.result_bundle):
         parser.error("UI tests require a simulator identifier and a result bundle.")
+    if args.stage == "inventory":
+        if args.store:
+            parser.error("Run the inventory check in the candidate checkout without --store.")
+        with tempfile.TemporaryDirectory(prefix="ios-candidate-inventory-") as path:
+            check_candidate_inventory(Path(path))
+        return 0
     edition, profile = project_for(ROOT, expected="ultimate-lemmix" if args.store else None)
     if args.stage == "project":
         print(profile["project"])

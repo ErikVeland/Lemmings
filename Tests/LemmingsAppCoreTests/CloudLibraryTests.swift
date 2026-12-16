@@ -807,6 +807,80 @@ private final class LibraryCredentials: @unchecked Sendable {
     }
     enum Interruption: CaseIterable { case records, mobileFiles, localState }
 
+    @Test(arguments: [Interruption.mobileFiles, .localState])
+    func retryKeepsPlayAfterInterruptedImport(at boundary: Interruption) async throws {
+        let first = try AppStorage.temporary(named: "journal-before")
+        let second = try AppStorage.temporary(named: "journal-after")
+        defer { first.removeTemporaryFiles(); second.removeTemporaryFiles() }
+        let sender = ArcadeStore(storage: first, bundledProofs: nil)
+        let guest = try #require(sender.addProfile(initials: "GF", portrait: 7, select: false))
+        sender.prepareHotSeat()
+        #expect(sender.passSessionTurn(after: sender.records.mainProfileID))
+        let id = try #require(sender.hotSeatID)
+        let key = "LearningJourneySession"
+        let incoming = try journey(at: 1, time: 2000)
+        try GameProgressPreferences(values: [key: .journeySession(incoming)])
+            .apply(defaults: first.defaults, profileID: sender.records.mainProfileID, sessionID: id)
+        let server = LibraryServer(), identity = CloudLibraryIdentity()
+        let source = CloudLibrarySync(store: sender, storage: first, transport: LibraryTransport(server), identities: [identity])
+        await source.syncNow()
+        let transport = LibraryTransport(server)
+        let store = ArcadeStore(storage: second, bundledProofs: nil)
+        let receiver = CloudLibrarySync(store: store, storage: second, transport: transport, identities: [identity])
+        let file = second.applicationSupport.appendingPathComponent("Cloud Library/local-state-v2.json")
+        receiver.importSeats = { _ in
+            if boundary == .mobileFiles { throw CocoaError(.fileWriteOutOfSpace) }
+            try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+        }
+        await receiver.syncNow()
+        #expect(receiver.hasPendingImport && transport.writes == 0)
+        receiver.stop()
+        if boundary == .localState { try FileManager.default.removeItem(at: file) }
+        #expect(store.resumeHotSeat(id: id))
+        let current = try #require(store.playingProfile)
+        #expect(current.portrait == guest.portrait)
+        let host = store.records.mainProfileID
+        var run = try #require(incoming.run)
+        let moved = run.advance()
+        #expect(moved)
+        let later = JourneySessionSnapshot(run: run, updatedAt: Date(timeIntervalSince1970: 1000))
+        try GameProgressPreferences(values: [key: .journeySession(later)])
+            .apply(defaults: second.defaults, profileID: host, sessionID: id)
+        #expect(store.passSessionTurn(after: current.id))
+        for offline in [true, false, false] {
+            transport.offline = offline
+            let local = ArcadeStore(storage: second, bundledProofs: nil)
+            let retry = CloudLibrarySync(store: local, storage: second, transport: transport, identities: [identity])
+            await retry.syncNow()
+            #expect(!retry.hasPendingImport)
+            #expect(retry.state == (offline ? .offline : .synced))
+            #expect(local.libraryHotSeats.first { $0.id == id }?.turn == host)
+            #expect(GameProgressPreferences.journeySession(profileID: host, sessionID: id, defaults: second.defaults) == later)
+        }
+        await source.syncNow()
+        #expect(sender.libraryHotSeats.first { $0.id == id }?.turn == sender.records.mainProfileID)
+        #expect(GameProgressPreferences.journeySession(profileID: sender.records.mainProfileID,
+            sessionID: id, defaults: first.defaults) == later)
+    }
+
+    @Test(arguments: [true, false])
+    func resolvedMacJourneyOverridesFasterClockOnlyForSelectedSeat(archived: Bool) throws {
+        let storage = try AppStorage.temporary(named: "resolved-journey")
+        defer { storage.removeTemporaryFiles() }
+        let file = storage.applicationSupport.appendingPathComponent("journeys.json")
+        let store = try LevelPlaylistStore(file: file)
+        let seat = "seat"
+        let chosen = try journey(at: 1, time: 100)
+        let previous = try journey(at: 0, time: 200)
+        if archived { try store.importJourneySession(try journey(at: 2, time: 300), hotSeatID: "other") }
+        try store.importJourneySession(previous, hotSeatID: seat)
+        #expect(try !store.importJourneySession(chosen, hotSeatID: seat))
+        try store.importJourneySession(chosen, hotSeatID: seat, resolvedHandover: true)
+        let reopened = try LevelPlaylistStore(file: file)
+        #expect(reopened.resumableLearningJourney(hotSeatID: seat)?.run == chosen.run)
+        #expect(reopened.activeRunHotSeatID == (archived ? "other" : seat))
+    }
+
     @Test(arguments: Interruption.allCases)
     func interruptedImportFinishesBeforeOfflineDiscovery(at boundary: Interruption) async throws {
         let aa = try AppStorage.temporary(named: "journal-source"), bb = try AppStorage.temporary(named: "journal-destination")

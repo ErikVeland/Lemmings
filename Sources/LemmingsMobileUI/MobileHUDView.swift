@@ -330,6 +330,7 @@ import LemmingsAppCore
         let presentationChanged = skillsChanged || self.paused != paused || self.speed != speed
             || self.endRunArmed != endRunArmed || drawnStatusDetails != statusDetails
             || previousSnapshot?.released != snapshot.released || previousSnapshot?.saved != snapshot.saved
+            || (!readOnly && previousSnapshot?.attemptScore?.total != snapshot.attemptScore?.total)
             || previousSnapshot?.total != snapshot.total || previousSnapshot?.required != snapshot.required
             || previousSnapshot?.remainingSeconds != snapshot.remainingSeconds
             || previousSnapshot?.releaseRate != snapshot.releaseRate
@@ -354,7 +355,7 @@ import LemmingsAppCore
             displayBounds: MobileSystemRegions.isFoldable(in: self) ? bounds : nil).counters
         let lines = MobileHUDRenderer.televisionStatusLines(snapshot: snapshot, details: statusDetails,
             engineIdentifier: statusDetails?.engineIdentifier ?? (layout.panel?.style == .lemmings3 ? "lemmings3" : "classic"),
-            paused: paused, speed: speed)
+            paused: paused, speed: speed, showsAttemptScore: !readOnly)
         statusIdentity.accessibilityLabel = GamePresentationText.display(lines.joined(separator: ". "))
             .replacingOccurrences(of: statusDetails?.deathCounter ?? "💀", with: statusDetails?.accessibility ?? "")
         if let replayLevel {

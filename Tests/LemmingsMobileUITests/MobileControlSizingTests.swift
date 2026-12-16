@@ -83,6 +83,22 @@ struct MobileControlSizingTests {
     }
 
     @Test(.enabled(if: FileManager.default.fileExists(atPath: artwork.path)))
+    func freshHotSeatKeepsTheStartTargetVisible() throws {
+        let type = try #require(GameMenuTypography(directory: Self.artwork))
+        var profiles = MobileProfiles()
+        let guest = profiles.add(name: "UVA")
+        let roster = MobileHotSeatRoster(host: profiles.activeID, players: [try #require(guest)],
+                                         newSessionPolicy: .atFirstFail)
+        let page = MobileCareerArt.hotSeat(profiles, subtitle: "", roster: roster, policy: .everyLevel,
+                                           active: true, hasSaved: true)
+        for (name, size) in [("phone", CGSize(width: 320, height: 568)), ("duo", .init(width: 465, height: 700)),
+                             ("pad", .init(width: 834, height: 1194)), ("tv", .init(width: 1920, height: 1080))] {
+            let scale = MobileSettingsArt.interfaceScale(.standard, width: size.width, television: name == "tv")
+            _ = try render(page, name: name + "-new", size: size, scale: scale, type: type)
+        }
+    }
+
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: artwork.path)))
     func renderedCaptionGrowsAtEachBitmapSize() throws {
         let type = try #require(GameMenuTypography(directory: Self.artwork))
         let menu = GameFrontEnd.Page(title: "Controls", rows: [.init("resume", "Resume", primary: true),

@@ -29,9 +29,11 @@ struct MobileSeatCapacityTests {
         #expect(library.newSessionError == CloudLibraryArchive.seatLimitMessage)
         let full = library
         let rejected = library.start(roster: roster)
+        let rejectedDraft = library.start(roster: .init(host: "host", players: ["guest"],
+                                                        newSessionPolicy: full.policy.other))
         let restarted = library.restart()
         let incoming = library.importCloudSessions(try seats(1))
-        #expect(rejected == nil && restarted == nil && !incoming)
+        #expect(rejected == nil && rejectedDraft == nil && restarted == nil && !incoming)
         #expect(library == full)
         library.endSession()
         #expect(library.saved.count == 200)

@@ -178,6 +178,21 @@ public struct MobileProfiles: Codable, Equatable, Sendable {
         activeID = Self.defaultID
     }
 
+    private enum CodingKeys: String, CodingKey { case players, activeID }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        players = try values.decode([MobileProfile].self, forKey: .players)
+        activeID = try values.decode(String.self, forKey: .activeID)
+        guard Self.validRoster(players, active: activeID) else { throw CocoaError(.fileReadCorruptFile) }
+    }
+
+    private static func validRoster(_ players: [MobileProfile], active: String) -> Bool {
+        guard (1...maximum).contains(players.count) else { return false }
+        let ids = Set(players.map(\.id))
+        return ids.count == players.count && !ids.contains("") && ids.contains(active)
+    }
+
     public var active: MobileProfile { players.first { $0.id == activeID } ?? players[0] }
 
     /// Appended to a storage key. The first player keeps the original keys, so existing data stays theirs.
@@ -191,7 +206,7 @@ public struct MobileProfiles: Codable, Equatable, Sendable {
 
     @discardableResult
     public mutating func add(name: String, id: String = UUID().uuidString.lowercased()) -> String? {
-        guard players.count < Self.maximum, !players.contains(where: { $0.id == id }) else { return nil }
+        guard !id.isEmpty, players.count < Self.maximum, !players.contains(where: { $0.id == id }) else { return nil }
         players.append(MobileProfile(id: id, name: Self.clean(name)))
         return id
     }
@@ -210,8 +225,7 @@ public struct MobileProfiles: Codable, Equatable, Sendable {
         if players.contains(where: { $0.id == id }) { activeID = id }
     }
     public mutating func importCloudProfiles(_ profiles: [MobileProfile], active: String) {
-        guard !profiles.isEmpty, profiles.count <= Self.maximum,
-            Set(profiles.map(\.id)).count == profiles.count, profiles.contains(where: { $0.id == active }) else { return }
+        guard Self.validRoster(profiles, active: active) else { return }
         players = profiles; activeID = active
     }
 

@@ -21,8 +21,9 @@ import NxlvKit
         }
         try validateFocus(typography: typography, output: output)
         try validateTactileFocus(output: output)
-        try validateDuoHint()
-        let library = try ClassicMobileLibrary(directory: root.appendingPathComponent("Sources/Ports/lemmings_dos_1991-07-30"))
+        try validateDuoHeader(typography: typography)
+        let ports = root.appendingPathComponent("Sources/Ports").resolvingSymlinksInPath()
+        let library = try ClassicMobileLibrary(directory: ports.appendingPathComponent("lemmings_dos_1991-07-30"))
         let classic = try library.loadLevel(at: 0).session
         let panel = classic.panelFrame.flatMap(MobileBitmapRenderer.image)
         let poses: [(Double, Double, MobileInsets, Bool)] = [
@@ -38,8 +39,8 @@ import NxlvKit
         let storage = MobileStorage(directory: output.appendingPathComponent("fixture-saves"))
         let nativeLibraries: [String: any MobileGameLibrary] = [
             "classic": library,
-            "lemmings2": try Lemmings2MobileLibrary(directory: root.appendingPathComponent("Sources/Ports/Lemm2"), storage: storage),
-            "lemmings3": try Lemmings3MobileLibrary(directory: root.appendingPathComponent("Sources/Ports/LEM3CD"), storage: storage)
+            "lemmings2": try Lemmings2MobileLibrary(directory: ports.appendingPathComponent("Lemm2"), storage: storage),
+            "lemmings3": try Lemmings3MobileLibrary(directory: ports.appendingPathComponent("LEM3CD"), storage: storage)
         ]
         var captures = 0
         for (width, height, insets, television) in poses {
@@ -54,12 +55,14 @@ import NxlvKit
                     let saved = state == "fraction" ? 1 : state == "half" ? 40 : state == "safe" ? 80 : 0
                     let lost = state == "failed" ? 80 : state == "critical" ? 20 : state == "half" ? 10 : 0
                     let required = engine == "lemmings2" || engine == "lemmings3" ? 1 : 60
+                    let score = AttemptScore(rescue: saved * 90, proximity: state == "running" ? 0 : 185,
+                        solved: saved >= required ? required * 180 : 0)
                     let snapshot = MobileGameSnapshot(tick: 510, released: 80, total: 80, saved: saved,
                         required: required, remainingSeconds: engine == "neolemmix" ? nil : 97,
                         releaseRate: rate, isComplete: state == "failed" || state == "safe", didWin: state == "safe",
                         isEndingRun: state == "nuking", skills: (0..<skills).map {
                             .init(name: ["Climber", "Floater", "Bomber", "Blocker", "Builder", "Basher", "Miner", "Digger"][$0], count: 10)
-                        })
+                        }, attemptScore: score)
                     let active = max(0, 80 - saved - lost)
                     let death = FailureMoodDecision.deathCounter(saved: saved, active: active, unreleased: 0,
                         required: required, total: 80, isComplete: snapshot.isComplete, didWin: snapshot.didWin)
@@ -84,6 +87,7 @@ import NxlvKit
                     try check(header.minY == layout.interface.safeFrame.minY && header.maxY == layout.interface.playfieldFrame.minY,
                               label + " status stays above gameplay")
                     try check(lines[0].contains("(\(saved * 100 / 80)%)") && lines[1].contains(death.visible), label + " percent and Mac failure count")
+                    try check(lines[0].contains(AttemptScoreText.total(score)), label + " accessible attempt score")
                     try check(lines[1].contains("LOST \(lost)"), label + " actual deaths")
                     try check((rate == nil) == !lines[1].contains("RATE"), label + " native rate support")
                     if engine == "lemmings3" { try check(lines[0].contains("LEFT 0"), label + " reserve") }
@@ -125,16 +129,22 @@ import NxlvKit
                     let fields = MobileHUDRenderer.statusFields(in: identity.counters, snapshot: snapshot, details: details,
                         engineIdentifier: engine, paused: paused, speed: speed, typography: typography)
                     try check(fields.contains { $0.id == "score" && $0.text.contains("\(saved)/\(required)") }, label + " visible rescue score")
+                    try check(fields.contains { $0.id == "points" && $0.text == AttemptScoreText.hud(String(score.total)) },
+                              label + " visible attempt score")
                     try check(fields.contains { $0.id == "time" }, label + " visible clock")
+                    let rescueMidY = fields.first { $0.id == "score" }?.frame.midY
                     if television {
                         try check(fields.contains { $0.id == "allowance" }, label + " visible failure allowance")
+                        try check(rescueMidY == identity.counters.midY, label + " one TV status row")
                     }
                     for (index, field) in fields.enumerated() {
                         try check(identity.counters.contains(field.frame), label + " contained status field")
                         let natural = field.bitmapOnly ? CGFloat(GamePixelTypography.width(of: field.text)) * field.scale
                             : typography.width(of: GameMenuTypography.menuText(field.text), face: field.face, scale: 1)
                         try check(natural <= field.frame.width, label + " complete visible field")
-                        try check(field.frame.midY == identity.counters.midY, label + " single baseline")
+                        if television || field.id != "points" {
+                            try check(field.frame.midY == rescueMidY, label + " aligned status fields")
+                        }
                         try check(!fields.dropFirst(index + 1).contains { field.frame.intersects($0.frame) }, label + " separate stats")
                     }
                     guard let context = CGContext(data: nil, width: Int(width), height: Int(height), bitsPerComponent: 8,
@@ -202,11 +212,12 @@ import NxlvKit
         try check(sequel.rewind(seconds: 100 / sequel.ticksPerSecond) && sequel.lostLemmingCount == 0,
                   "Rewind restores native extra deaths")
         try check(classic.lostLemmingCount == max(0, classic.snapshot.released - classic.snapshot.saved - classic.activeLemmingCount), "Classic counts native deaths")
-        print("PASS \(captures) iOS/TV HUD bitmap renders across phones, iPads, 720p, 1080p and 4K; percentages, deaths, SAFE/failure, pause, speed, nuke, native L3 extras and input bounds")
+        print("PASS \(captures) iOS/TV HUD bitmap renders with attempt points, rescue progress, game state and input bounds")
     }
 
-    static func validateDuoHint() throws {
+    @MainActor static func validateDuoHeader(typography: GameMenuTypography) throws {
         let size = MobileSize(width: 1194, height: 834)
+        let bounds = CGRect(x: 0, y: 0, width: size.width, height: size.height)
         let cutout = MobileReservedRegion(kind: .occlusion, frame: .init(x: 1124, y: 0, width: 70, height: 70))
         let hinges: [[MobileReservedRegion]] = [
             [],
@@ -215,6 +226,10 @@ import NxlvKit
         ]
         for (engine, rate, skills) in [("classic", true, 8), ("lemmings2", false, 8),
                                        ("lemmings3", false, 5), ("neolemmix", true, 21)] {
+            let score = AttemptScore(rescue: 0, proximity: 185, solved: 0)
+            let snapshot = MobileGameSnapshot(tick: 90, released: 12, total: 80, saved: 0,
+                required: 60, remainingSeconds: 85, releaseRate: rate ? 50 : nil, isComplete: false,
+                didWin: false, isEndingRun: false, skills: [], attemptScore: score)
             for hinge in hinges {
                 let regions = hinge + [cutout]
                 let base = MobileHUDLayout.make(container: size, safeArea: .init(top: 20, bottom: 20),
@@ -229,9 +244,19 @@ import NxlvKit
                     engine + " Duo Hint clears the hinge, cutout and other targets")
                 try check(layout.interface.playfieldFrame == base.interface.playfieldFrame
                     && layout.interface.controlFrames == base.interface.controlFrames, engine + " Duo controls stay in place")
+                let status = MobileHUDRenderer.statusFrames(layout: layout, hasPlayer: true, displayBounds: bounds)
+                let fields = MobileHUDRenderer.statusFields(in: status.counters, snapshot: snapshot, details: nil,
+                    engineIdentifier: engine, paused: true, speed: 1, typography: typography)
+                guard let points = fields.first(where: { $0.id == "points" }) else {
+                    throw Failure.check(engine + " Duo attempt score is visible")
+                }
+                let frame = MobileRect(x: points.frame.minX, y: points.frame.minY,
+                    width: points.frame.width, height: points.frame.height)
+                try check(!hint.intersects(points.frame) && !regions.contains(where: { $0.frame.intersects(frame) }),
+                    engine + " Duo attempt score clears the hinge, cutout and Hint target")
             }
         }
-        print("PASS Hint target for 12 Duo layouts across Classic, L2, L3 and NeoLemmix")
+        print("PASS attempt score and Hint target for 12 Duo layouts across Classic, L2, L3 and NeoLemmix")
     }
 
     @MainActor static func validateFocus(typography: GameMenuTypography, output: URL) throws {

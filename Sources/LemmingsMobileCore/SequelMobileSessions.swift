@@ -202,6 +202,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
         onCompletion: ((Lemmings2Runtime) -> Void)? = nil
     ) {
         self.ghostRenderer = ghostRenderer
+        let runtime = runtime.withAttemptScoring()
         initial = runtime
         self.runtime = runtime
         self.engineFingerprint = engineFingerprint
@@ -302,7 +303,8 @@ public final class Lemmings2MobileSession: MobileGameSession {
             isEndingRun: runtime.isNuking,
             skills: runtime.configuration.skills.enumerated().map { index, skill in
                 MobileSkillState(name: skill.name, count: runtime.supplies[index])
-            }
+            },
+            attemptScore: runtime.attemptScore
         )
     }
 
@@ -821,6 +823,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
         onCompletion: ((Lemmings3Runtime) -> Void)? = nil
     ) {
         self.ghostRenderer = ghostRenderer
+        let runtime = runtime.withAttemptScoring()
         initial = runtime
         self.runtime = runtime
         self.engineFingerprint = engineFingerprint
@@ -873,7 +876,8 @@ public final class Lemmings3MobileSession: MobileGameSession {
             isComplete: runtime.isComplete,
             didWin: runtime.isComplete && runtime.saved > 0,
             isEndingRun: false,
-            skills: skillStates
+            skills: skillStates,
+            attemptScore: runtime.attemptScore
         )
     }
 
@@ -1374,6 +1378,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
                     _ ghosts: [MobileReplayGhost<NeoLemmixSimulation>]) throws -> MobilePixelFrame)? = nil,
                 gadgetSounds: [Int: String] = [:], soundDirectory: URL? = nil,
                 onCompletion: ((NeoLemmixSimulation) -> Void)? = nil) {
+        let simulation = simulation.withAttemptScoring()
         initial = simulation
         historyBase = simulation
         historyBaseBeforeNuke = nil
@@ -1423,7 +1428,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             isComplete: state.isComplete,
             didWin: state.didWin,
             isEndingRun: state.isNuking || simulationBeforeNuke != nil,
-            skills: skillStates
+            skills: skillStates,
+            attemptScore: simulation.attemptScore
         )
     }
 
@@ -1669,7 +1675,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             throw MobileSessionError.invalidCheckpoint
         }
         if let checkpointInputs = checkpoint.inputs {
-            let base = checkpoint.historyBase ?? initial
+            let base = (checkpoint.historyBase ?? initial).withAttemptScoring()
             guard base.configuration == initial.configuration, !base.isComplete else {
                 throw MobileSessionError.invalidCheckpoint
             }
@@ -1713,9 +1719,11 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     }
 
     private func matchesReplay(_ replay: NeoLemmixSimulation?, saved: NeoLemmixSimulation?) -> Bool {
-        if replay == saved { return true }
+        // Legacy inputs can reconstruct a score that the old checkpoint never stored.
+        let expected = saved?.attemptScore == nil ? replay?.withoutAttemptScoring() : replay
+        if expected == saved { return true }
         // Older saves kept the last rejected assignment. Reproduce it and compare every field.
-        guard var probe = replay, let saved, saved.lastTickEvents.count == 1,
+        guard var probe = expected, let saved, saved.lastTickEvents.count == 1,
               case let .assignment(.rejected(target, skill, _)) = saved.lastTickEvents[0],
               controls.contains(skill), !probe.assign(skill: skill, to: target).wasAssigned else { return false }
         return probe == saved

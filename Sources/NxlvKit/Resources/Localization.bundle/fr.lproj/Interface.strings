@@ -585,6 +585,7 @@
 "Clear a level without assigning a skill." = "Termine un niveau sans attribuer de compétence.";
 "Clear as Jean-Paul Sartre, with an evidenced unconventional route." = "Termine un niveau avec le style de jeu Jean-Paul Sartre, en suivant un itinéraire inhabituel étayé.";
 "Clear as The Trolley Operator, with an evidenced rescue trade-off." = "Termine un niveau avec le style de jeu de l’aiguilleur, en justifiant le compromis de sauvetage.";
+"Clear bonus {0}" = "Bonus de réussite {0}";
 "Clear counts" = "Nombre de victoires";
 "Clear filters" = "Effacer les filtres";
 "Clear levels with 10 different philosophical affinities." = "Termine des niveaux avec 10 affinités philosophiques différentes.";
@@ -2042,6 +2043,7 @@
 "PROGRAMMERS" = "PROGRAMMEURS";
 "PROJECT SUPERVISOR" = "RESPONSABLE DU PROJET";
 "PSYGNOSIS  PRESENTS" = "PRÉSENTÉ PAR PSYGNOSIS";
+"PTS {0}" = "{0} PTS";
 "Pack source" = "Source du pack";
 "Packs" = "Packs";
 "Pan" = "Déplacer la vue";
@@ -2208,6 +2210,7 @@
 "Progression not created" = "Progression non créée";
 "Progression playlists" = "Listes de lecture de progression";
 "Project supervisor" = "Responsable du projet";
+"Proximity bonus {0}" = "Bonus de proximité {0}";
 "Psygnosis  presents" = "Présenté par Psygnosis";
 "Publish" = "Publier";
 "Publish the level list and your initials ({0})." = "Publiez la liste des niveaux et vos initiales ({0}).";
@@ -2359,6 +2362,7 @@
 "Required classic asset file is missing: {0}." = "Fichier de ressource classique requis manquant : {0}.";
 "Required classic graphics file is missing: {0}." = "Fichier de graphismes classiques requis manquant : {0}.";
 "Rescue all {0} lemmings. Saved {1}." = "Sauve les {0} lemmings. Sauvés : {1}.";
+"Rescue bonus {0}" = "Bonus de sauvetage {0}";
 "Rescue count met. Complete the level to earn stars." = "Objectif de sauvetage atteint. Termine le niveau pour gagner des étoiles.";
 "Rescue every lemming in a level." = "Sauve tous les lemmings d’un niveau.";
 "Rescue lemmings from the preceding level first." = "Sauve d’abord les lemmings du niveau précédent.";
@@ -2581,6 +2585,7 @@
 "Scaling" = "Mise à l’échelle";
 "Scan or open this address on a phone or computer" = "Scanne ou ouvre cette adresse sur un téléphone ou un ordinateur";
 "Scooper" = "Pelleteur";
+"Score {0}" = "Total des points {0}";
 "Scores are saved locally. Retry to finish syncing." = "Les scores sont enregistrés localement. Réessayez pour terminer la synchronisation.";
 "Scores shared. Some replays remain local." = "Scores partagés. Certains replays restent locaux.";
 "Screen" = "Écran";

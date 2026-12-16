@@ -107,9 +107,22 @@ jobs:
           else
             cp -R candidate/Sources product/
             cp -R candidate/Apps/SharedAppleMobile product/Apps/
-            cp candidate/Tools/Publication/{publication,release_evidence,ios_source_gate,test_ios_source_gate}.py product/Tools/Publication/
+            cp candidate/Tools/Publication/{publication,release_evidence,ios_source_gate,test_ios_source_gate,ios_store_integration}.py product/Tools/Publication/
             echo "STORE_PRODUCT=product" >> "$GITHUB_ENV"
           fi
+
+      - name: Verify the candidate NeoLemmix levels, characters and sequel packs
+        env:
+          LEMMINGS_V2_ASSET_ARCHIVE: ${{ vars.LEMMINGS_V2_ASSET_ARCHIVE }}
+        run: |
+          set -eo pipefail
+          {
+            echo "Candidate revision $(git -C candidate rev-parse HEAD)"
+            cat candidate/Product.json
+            echo "Store revision $(git -C "$STORE_PRODUCT" rev-parse HEAD)"
+            cat "$STORE_PRODUCT/Product.json" "$STORE_PRODUCT/Resources/Publishing/ultimate-lemmix.json"
+            python3 candidate/Tools/Publication/ios_source_gate.py inventory
+          } 2>&1 | tee "$RUNNER_TEMP/Store-inventory.log"
 
       - name: Check the verified starter and run the Store cases
         env:
@@ -119,10 +132,10 @@ jobs:
           cd "$STORE_PRODUCT"
           python3 Tools/Publication/ios_source_gate.py project --store
           test -f "$ULTIMATE_LEMMIX_FAN_RUNTIME" || { echo 'Set ULTIMATE_LEMMIX_FAN_RUNTIME to the pinned FanRuntime.zip on this runner.' >&2; exit 1; }
-          (cd Tools/Publication && python3 -m unittest test_ios_source_gate)
+          set -o pipefail
+          (cd Tools/Publication && python3 -m unittest -v test_ios_source_gate ios_store_integration) 2>&1 | tee -a "$RUNNER_TEMP/Store-inventory.log"
           device="$(xcrun simctl create "Store-$GITHUB_RUN_ID" com.apple.CoreSimulator.SimDeviceType.iPhone-17e com.apple.CoreSimulator.SimRuntime.iOS-27-0)"
           trap 'xcrun simctl delete "$device"' EXIT
-          set -o pipefail
           python3 Tools/Publication/ios_source_gate.py ui --store --device "$device" \
             --result-bundle "$RUNNER_TEMP/Store.xcresult" 2>&1 | tee "$RUNNER_TEMP/Store-launch.log"
 
@@ -134,5 +147,6 @@ jobs:
           path: |
             ${{ runner.temp }}/Store.xcresult
             ${{ runner.temp }}/Store-launch.log
+            ${{ runner.temp }}/Store-inventory.log
           if-no-files-found: warn
           retention-days: 7

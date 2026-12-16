@@ -585,6 +585,7 @@
 "Clear a level without assigning a skill." = "Supera un nivell sense assignar cap habilitat.";
 "Clear as Jean-Paul Sartre, with an evidenced unconventional route." = "Supera un nivell com a Jean-Paul Sartre, amb una via poc convencional demostrada.";
 "Clear as The Trolley Operator, with an evidenced rescue trade-off." = "Supera un nivell com a Conductor del tramvia, amb un compromís de rescat demostrat.";
+"Clear bonus {0}" = "Bonificació de victòria {0}";
 "Clear counts" = "Esborra els recomptes";
 "Clear filters" = "Esborra els filtres";
 "Clear levels with 10 different philosophical affinities." = "Supera nivells amb 10 afinitats filosòfiques diferents.";
@@ -2042,6 +2043,7 @@
 "PROGRAMMERS" = "PROGRAMADORS";
 "PROJECT SUPERVISOR" = "SUPERVISOR DEL PROJECTE";
 "PSYGNOSIS  PRESENTS" = "PSYGNOSIS  PRESENTA";
+"PTS {0}" = "{0} PTS";
 "Pack source" = "Origen del paquet";
 "Packs" = "Paquets";
 "Pan" = "Desplaça";
@@ -2208,6 +2210,7 @@
 "Progression not created" = "No s’ha creat la progressió";
 "Progression playlists" = "Llistes de progrés";
 "Project supervisor" = "Supervisor del projecte";
+"Proximity bonus {0}" = "Bonificació de proximitat {0}";
 "Psygnosis  presents" = "Psygnosis  presenta";
 "Publish" = "Publica";
 "Publish the level list and your initials ({0})." = "Publica la llista de nivells i les teves inicials ({0}).";
@@ -2359,6 +2362,7 @@
 "Required classic asset file is missing: {0}." = "Falta un fitxer de recursos clàssics necessari: {0}.";
 "Required classic graphics file is missing: {0}." = "Falta un fitxer gràfic del joc clàssic que és necessari: {0}.";
 "Rescue all {0} lemmings. Saved {1}." = "Rescata tots els {0} lemmings. Rescatats {1}.";
+"Rescue bonus {0}" = "Bonificació de rescat {0}";
 "Rescue count met. Complete the level to earn stars." = "Has assolit el recompte de rescat. Completa el nivell per guanyar estrelles.";
 "Rescue every lemming in a level." = "Rescata tots els lemmings d’un nivell.";
 "Rescue lemmings from the preceding level first." = "Rescata primer els lemmings del nivell anterior.";
@@ -2581,6 +2585,7 @@
 "Scaling" = "Escala";
 "Scan or open this address on a phone or computer" = "Escaneja o obre aquesta adreça en un telèfon o ordinador";
 "Scooper" = "Buidatador";
+"Score {0}" = "Puntuació {0}";
 "Scores are saved locally. Retry to finish syncing." = "Les puntuacions s’han desat en local. Torna-ho a provar per completar la sincronització.";
 "Scores shared. Some replays remain local." = "Puntuacions compartides. Algunes repeticions es mantenen en local.";
 "Screen" = "Pantalla";

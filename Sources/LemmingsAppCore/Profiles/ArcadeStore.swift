@@ -319,12 +319,19 @@ import NxlvKit
     }
     /// A fresh namespace starts every shared campaign at the beginning.
     @discardableResult public func startNewHotSeat() -> Bool {
-        guard hotSeatIsActive, canWrite, storageError == nil, newSessionError == nil else { return false }
+        startNewHotSeat(players: sessionProfileIDs, policy: turnPolicy)
+    }
+    @discardableResult public func startNewHotSeat(players: [String], policy: TurnPolicy) -> Bool {
+        guard canWrite, storageError == nil, newSessionError == nil,
+              players.count >= 2, Set(players).count == players.count,
+              players.contains(records.activeProfileID),
+              players.allSatisfy({ records.profile($0) != nil }) else { return false }
         persistSession(active: false)
         hotSeatID = UUID().uuidString
         hotSeatHostID = records.activeProfileID
+        sessionProfileIDs = players
         sessionTurnID = nil
-        persistSession()
+        turnPolicy = policy
         return true
     }
     public func nextSessionProfile(after id: String) -> ArcadeProfile? {

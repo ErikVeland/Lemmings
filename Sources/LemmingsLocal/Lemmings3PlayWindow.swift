@@ -295,7 +295,7 @@ import NxlvKit
         let level = sequence.levels[sequence.index]
         let (permanent, temporary) = try Self.objects(for: level, root: root, fan: sequelFan?.entry)
         game = try Lemmings3Runtime(level: level, style: style, permanent: permanent, temporary: temporary,
-                                   total: sequelFan?.population ?? sequence.population)
+                                   total: sequelFan?.population ?? sequence.population).withAttemptScoring()
         initial = game
         freshInitial = game
         if let recovery, let saved = recovery.l3 {
@@ -1445,7 +1445,8 @@ import NxlvKit
             let level = session.campaign.levels[session.campaign.index]
             let perm = try Lemmings3Objects(data: Data(contentsOf: dataRoot.appendingPathComponent(String(format: "LEVELS/PERM%03d.OBS", level.permanentObjectsReference))))
             let temp = try Lemmings3Objects(data: Data(contentsOf: dataRoot.appendingPathComponent(String(format: "LEVELS/TEMP%03d.OBS", level.temporaryObjectsReference))))
-            let replacement = try Lemmings3Runtime(level: level, style: session.style, permanent: perm, temporary: temp, total: session.campaign.population)
+            let replacement = try Lemmings3Runtime(level: level, style: session.style, permanent: perm,
+                temporary: temp, total: session.campaign.population).withAttemptScoring()
             let scene = try Lemmings3Scene(level: level, style: session.style, permanent: perm, temporary: temp)
             try canvas.load(scene: scene, style: session.style, permanent: perm, temporary: temp, sprites: session.sprites, root: dataRoot, terrainStyle: level.style)
             save()
@@ -1501,7 +1502,8 @@ import NxlvKit
         let level = proposed.levels[proposed.index]
         let perm = try Lemmings3Objects(data: Data(contentsOf: dataRoot.appendingPathComponent(String(format: "LEVELS/PERM%03d.OBS", level.permanentObjectsReference))))
         let temp = try Lemmings3Objects(data: Data(contentsOf: dataRoot.appendingPathComponent(String(format: "LEVELS/TEMP%03d.OBS", level.temporaryObjectsReference))))
-        let replacement = try Lemmings3Runtime(level: level, style: style, permanent: perm, temporary: temp, total: proposed.population)
+        let replacement = try Lemmings3Runtime(level: level, style: style, permanent: perm,
+            temporary: temp, total: proposed.population).withAttemptScoring()
         let scene = try Lemmings3Scene(level: level, style: style, permanent: perm, temporary: temp)
         try canvas.load(scene: scene, style: style, permanent: perm, temporary: temp, sprites: sprites, root: dataRoot, terrainStyle: level.style)
         campaign = proposed; initial = replacement; freshInitial = replacement; save()
@@ -1903,7 +1905,7 @@ import NxlvKit
                 commands: recoveryInputs.map(LeaderboardActionReplay.Command.l3))
         }
         ArcadeWindow.shared.actionReplayContext = { [weak self] in self?.leaderboardReplayContext() }
-        ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retryLevel() },
+        ArcadeWindow.shared.showResult(arcadeReport, attemptScore: game.attemptScore, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retryLevel() },
             next: { [weak self] in self?.continueArcadeResult() },
             replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
             storedReplay: { [weak self] url, title in self?.runMovie.reviewStored(url, title: title) }, continueTitle: resultContinueTitle, background: arcadeBackdrop, rewardVolume: warningSound.muted ? 0 : warningSound.volume,
@@ -2102,7 +2104,8 @@ import NxlvKit
         let accessibility = audioSettings.scrollWheelZoomEnabled
             ? L10n.text("\(Lemmings3Brand.current.displayName). \(campaign.tribe.title) level \(campaign.index + 1). \(game.saved) saved, \(game.reserve) in reserve, \(game.remainingSeconds) seconds. \(deathCounter.accessibility). Selected \(Lemmings3Panel.names[selected]). \(message) \(canvas.precisionStatus.accessibility). Space pauses. F changes speed. Z or scroll up zooms. Scroll down switches Zoom off. Shift-Z superzooms. \(transport) Escape returns to the main menu. Double-click End Run to finish.")
             : L10n.text("\(Lemmings3Brand.current.displayName). \(campaign.tribe.title) level \(campaign.index + 1). \(game.saved) saved, \(game.reserve) in reserve, \(game.remainingSeconds) seconds. \(deathCounter.accessibility). Selected \(Lemmings3Panel.names[selected]). \(message) \(canvas.precisionStatus.accessibility). Space pauses. F changes speed. Z switches Zoom on or off. Shift-Z superzooms. \(transport) Escape returns to the main menu. Double-click End Run to finish.")
-        canvas.setAccessibilityLabel(accessibility)
+        let score = game.attemptScore.map { " " + AttemptScoreText.total($0) + "." } ?? ""
+        canvas.setAccessibilityLabel(accessibility + score)
         let turn = ArcadeStore.shared.hotSeatIsActive ? ArcadeStore.shared.records.profile(arcadeProfileID) : nil
         canvas.turnBadge.show(initials: turn?.initials, portrait: turn.flatMap { ArcadeWindow.shared.arcadeView.portraitImage($0.portrait) })
         canvas.speedMultiplier = speedControl.multiplier
@@ -2504,12 +2507,16 @@ import NxlvKit
         let digit = (0...9).map(String.init).max { width($0) < width($1) } ?? "8"
         let count = String(repeating: digit, count: String(game.configuration.total).count)
         let percent = game.saved * 100 / max(1, game.configuration.total)
-        return [(L10n.text("OUT \(game.released)"), L10n.text("OUT \(count)")),
+        var columns = [(L10n.text("OUT \(game.released)"), L10n.text("OUT \(count)")),
                 (L10n.text("SAVE \(game.saved)") + " \(percent)%", L10n.text("SAVE \(count)") + " " + String(repeating: digit, count: 3) + "%"),
                 (L10n.text("LEFT \(game.reserve)"), L10n.text("LEFT \(count)")),
                 (L10n.text("LOST \(game.lost)"), L10n.text("LOST \(count)")),
                 (menuRows == nil ? deathCountdownText : "", "\(count)/\(count) 💀")]
-            .map { ($0.0, max(width($0.1), width("SAFE")) + 5) }
+        if !readOnlyReplay, let score = game.attemptScore {
+            let points = String(repeating: digit, count: max(6, String(score.total).count))
+            columns.insert((AttemptScoreText.hud(String(score.total)), AttemptScoreText.hud(points)), at: 2)
+        }
+        return columns.map { ($0.0, max(width($0.1), width("SAFE")) + 5) }
     }
     private func statusLayout(_ columns: [(text: String, width: CGFloat)])
         -> (frame: CGRect, rows: [[(text: String, width: CGFloat)]], scale: CGFloat) {

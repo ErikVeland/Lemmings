@@ -95,6 +95,42 @@ On iPhone, iPad, Duo and Apple TV, `NeoLemmixMobileSceneRenderer` draws the
 original sprites at 1×. It has no 2× Macintosh character layer. The Mac
 sprite checks do not cover physical devices.
 
+## Live attempt score
+
+Classic, supported NeoLemmix, Lemmings 2 and Lemmings 3 show one points
+total near the rescue counter. Mac uses the native bitmap readouts.
+The Classic CRT view shows points with the playfield status.
+iPhone, iPad, Duo and Apple TV use the shared status bar. Narrow phones
+can place the points on a second line inside the same bar. Open Details
+after an attempt to see its rescue, proximity and clear bonuses. The
+rescue objective still controls clears and stars. Existing records and
+leaderboards keep their scoring rules.
+
+Each rescue starts with a value of 100 points. Each pixel of average progress
+toward the nearest exit starts at one point. The average uses the starting
+population. Each lemming earns points only by improving on its closest distance.
+Unreleased and lost lemmings still count toward the average. NeoLemmix
+clones earn rescue points. The proximity average uses the original roster.
+
+Divide 120 by 120 plus the elapsed game seconds to get the award multiplier.
+After two minutes, that gives half the starting value. Earned points hold
+their value. The first tick that meets the rescue target adds twice the
+rescue bonus at that tick. Later rescues add their own points.
+
+The score can increase before a rescue and on a failed attempt. The
+proximity bonus measures geometric distance from each lemming to the
+nearest exit trigger.
+
+Rewind and undo restore the score at the restored tick. New checkpoints
+retain the score or replay the saved inputs to recover it. An older
+checkpoint with only a mid-attempt state resumes without points.
+
+The checks covered an unreachable exit, rewind, older saves and checkpoint
+transfer in all four engines. The HUD check rendered 256 phone, tablet
+and TV states. It checked the score and Hint target in 12 Duo layouts.
+Offscreen Mac checks covered the Classic CRT readout and result details.
+Physical input and VoiceOver remain open.
+
 ## 3.2.1 Golden Path music
 
 On Mac, solo retries keep the current track position. The outgoing track

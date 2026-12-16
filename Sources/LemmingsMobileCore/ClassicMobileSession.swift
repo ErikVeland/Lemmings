@@ -350,6 +350,7 @@ public final class ClassicMobileSession: MobileGameSession {
         self.artworkMatch = artworkMatch
         self.artworkRoot = artworkRoot
         initialCameraOrigin = MobilePoint(x: Double(startX), y: 0)
+        let simulation = simulation.withAttemptScoring()
         history = ClassicDOSRewind(simulation: simulation)
         levelInitial = simulation
         replayInitial = simulation
@@ -386,7 +387,8 @@ public final class ClassicMobileSession: MobileGameSession {
             isEndingRun: simulation.isNuking,
             skills: ClassicSkill.allCases.map {
                 MobileSkillState(name: $0.rawValue.capitalized, count: simulation.remainingSkillCount($0))
-            }
+            },
+            attemptScore: simulation.attemptScore
         )
     }
 
@@ -769,9 +771,11 @@ public final class ClassicMobileSession: MobileGameSession {
             }
             history = restoredHistory
         } else { history = ClassicDOSRewind(simulation: restored) }
+        history.recoverAttemptScoring()
         history.recoverVisualErasures()
         beforeEndRun = checkpoint.beforeEndRunHistory
             ?? checkpoint.beforeEndRun.map { ClassicDOSRewind(simulation: $0) }
+        beforeEndRun?.recoverAttemptScoring()
         beforeEndRun?.recoverVisualErasures()
         replayInitial = checkpoint.replayInitial ?? restored
         usedRewind = checkpoint.usedRewind ?? false

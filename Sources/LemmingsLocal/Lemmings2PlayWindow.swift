@@ -1246,9 +1246,10 @@ import NxlvKit
         saveCheckpoint(immediately: true)
         guard let style else { return }
         do {
-            let replacement = try practiceLevel != nil
+            let runtime = try practiceLevel != nil
                 ? Lemmings2Practice.runtime(level:level,style:style,masks:masks,skills:practiceSkills)
                 : Lemmings2Runtime(level:level,style:style,masks:masks,total:startingPopulation)
+            let replacement = runtime.withAttemptScoring()
             try canvas.load(level: level, style: style, sprites: sprites, intern: intern, explosion: explosion, walker: walker)
             game = replacement; initial = replacement
             dj.resetLevel()
@@ -1655,7 +1656,9 @@ import NxlvKit
         let transport = rewindOriginState.flatMap { RewindCue(currentTick: game.tick, originTick: $0.tick, ticksPerSecond: Lemmings2Runtime.ticksPerSecond) }
             .map { $0.accessibilityLabel + ". " + L10n.text("Hold full stop scrubs forward. Escape cancels.") } ?? ""
         let deathCounterAccessibility = screen == .playing ? deathCounter.accessibility : ""
-        canvas.setAccessibilityLabel(L10n.text("Lemmings 2. \(SkillVocabulary.title(game.configuration.skills[selected].name)) selected. \(label). \(paused ? L10n.text("Paused.") : L10n.text("Running.")) \(game.isNuking ? L10n.text("Nuke active.") : "") \(game.released) released, \(game.saved) saved. \(deathCounterAccessibility). \(canvas.precisionStatus.accessibility). \(transport)"))
+        let accessibility = L10n.text("Lemmings 2. \(SkillVocabulary.title(game.configuration.skills[selected].name)) selected. \(label). \(paused ? L10n.text("Paused.") : L10n.text("Running.")) \(game.isNuking ? L10n.text("Nuke active.") : "") \(game.released) released, \(game.saved) saved. \(deathCounterAccessibility). \(canvas.precisionStatus.accessibility). \(transport)")
+        let score = game.attemptScore.map { " " + AttemptScoreText.total($0) + "." } ?? ""
+        canvas.setAccessibilityLabel(accessibility + score)
     }
     private func update() {
         let frameStarted = ProcessInfo.processInfo.systemUptime
@@ -2125,7 +2128,7 @@ import NxlvKit
                 final: .lemmings2(game), commands: recoveryInputs.map(LeaderboardActionReplay.Command.l2)) }
         }
         ArcadeWindow.shared.actionReplayContext = { [weak self] in self?.leaderboardReplayContext() }
-        ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retryLevel() },
+        ArcadeWindow.shared.showResult(arcadeReport, attemptScore: game.attemptScore, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retryLevel() },
             next: { [weak self] in self?.continueResult() }, replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
             storedReplay: { [weak self] url, title in self?.runMovie.reviewStored(url, title: title) },
             continueTitle: resultContinueTitle, background: arcadeBackdrop,
@@ -2796,8 +2799,9 @@ import NxlvKit
         CGRect(x: origin.x, y: origin.y, width: visibleWidth * zoom, height: 160 * zoom * 1.2)
     }
     var statusReadoutFrame: CGRect {
-        GameplayMenuLayout.readout(CGRect(x: gameplayRect.maxX - 120, y: gameplayRect.minY + 12,
-            width: 108, height: 36), in: self)
+        let height: CGFloat = !readOnlyReplay && game?.attemptScore != nil ? 54 : 36
+        return GameplayMenuLayout.readout(CGRect(x: gameplayRect.maxX - 120, y: gameplayRect.minY + 12,
+            width: 108, height: height), in: self)
     }
     func updateSelection(slot: Int, fan: Bool, palette: [UInt8], skillFrame: Lemmings2SpriteFrame? = nil) -> String? {
         selectedSkillSlot = slot
@@ -3343,11 +3347,16 @@ import NxlvKit
             let badgeScale: CGFloat = bounds.width >= 960 ? 2 : 1
             let badgeSize = precisionStatus.draw(at: CGPoint(x: gameplayRect.minX + 12,
                 y: gameplayRect.minY + 12), scale: badgeScale, opacity: precisionStatusOpacity)
+            let readout = statusReadoutFrame
             if !deathCountdownText.isEmpty { GameTypography.annotation(deathCountdownText,
-                at: statusReadoutFrame.origin, palette: .blue) }
+                at: readout.origin, palette: .blue) }
             if let game {
                 GameTypography.annotation(L10n.text("Saved \(game.saved * 100 / max(1, game.configuration.total))%"),
-                    at: CGPoint(x: statusReadoutFrame.minX, y: statusReadoutFrame.minY + 18), palette: .blue)
+                    at: CGPoint(x: readout.minX, y: readout.minY + 18), palette: .blue)
+                if !readOnlyReplay, let score = game.attemptScore {
+                    GameTypography.annotation(AttemptScoreText.hud(String(score.total)),
+                        at: CGPoint(x: readout.minX, y: readout.minY + 36), palette: .blue)
+                }
             }
             let noticeX = gameplayRect.minX + 12
             var noticeY = gameplayRect.minY + 16 + badgeSize.height

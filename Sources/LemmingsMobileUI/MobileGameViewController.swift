@@ -140,7 +140,8 @@ typealias MobileGameControllerBase = UIViewController
     func refreshLevelLeaderboard() {
         guard !overlay.isHidden, overlayCanvas.page.rows.contains(where: { $0.id == "levelBoardMetric" }),
               let board = onLevelLeaderboard?() else { return }
-        overlayCanvas.page = MobileCareerArt.resultDetails(footer: overlayCanvas.page.footer, board: board)
+        overlayCanvas.page = MobileCareerArt.resultDetails(footer: overlayCanvas.page.footer, board: board,
+            attemptScore: session.snapshot.attemptScore)
         layoutOverlay()
     }
 
@@ -160,7 +161,8 @@ typealias MobileGameControllerBase = UIViewController
         onOpenResultDetails?()
         showOverlay(title: L10n.text("Details"), actions: actions)
         let footer = actions.enumerated().map { GameFrontEnd.Action(String($0.offset), $0.element.0) }
-        overlayCanvas.page = MobileCareerArt.resultDetails(footer: footer, board: onLevelLeaderboard?())
+        overlayCanvas.page = MobileCareerArt.resultDetails(footer: footer, board: onLevelLeaderboard?(),
+            attemptScore: session.snapshot.attemptScore)
         layoutOverlay()
     }
 

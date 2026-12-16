@@ -29,7 +29,8 @@ import UniformTypeIdentifiers
         arcadeView.needsDisplay = true
         GameScreen.shared.present(arcadeView, owner: owner)
     }
-    func showResult(_ report: ArcadeReport, hotSeatID: String? = nil, owner: NSWindow? = nil, retry: @escaping () -> Void,
+    func showResult(_ report: ArcadeReport, attemptScore: AttemptScore? = nil, hotSeatID: String? = nil,
+                    owner: NSWindow? = nil, retry: @escaping () -> Void,
                     next: @escaping () -> Void, replay: ((Bool) -> Void)?, storedReplay: ((URL, String) -> Void)? = nil, continueTitle: String = L10n.text("Next level"), background: CGImage? = nil, rewardVolume: Double = 0,
                     rewardVolumeProvider: (() -> Double)? = nil,
                     continueHandlesHandover: Bool = false, keepsTurn: Bool = false, skip: (() -> Void)? = nil,
@@ -40,6 +41,7 @@ import UniformTypeIdentifiers
         arcadeView.rewardVolume = rewardVolume
         arcadeView.rewardVolumeProvider = rewardVolumeProvider
         arcadeView.mode = .result; arcadeView.report = report; arcadeView.level = report.run.level
+        arcadeView.resultAttemptScore = attemptScore
         arcadeView.assisted = report.run.assisted; arcadeView.board = .fastestAllSaved; arcadeView.trolleyBoard = .fastestAllSaved
         arcadeView.boardScope = .level
         arcadeView.continueTitle = continueTitle; arcadeView.background = background
@@ -143,17 +145,17 @@ import UniformTypeIdentifiers
         arcadeView.openWorldwideBoard()
         present(owner: owner)
     }
-    func showSession(owner: NSWindow? = nil) {
-        let show = { [weak self] in self?.presentSession(owner: owner) }
+    func showSession(owner: NSWindow? = nil, fresh: Bool = false) {
+        let show = { [weak self] in self?.presentSession(owner: owner, fresh: fresh) }
         if let confirmSessionChange { confirmSessionChange { show() } }
         else { show() }
     }
-    private func presentSession(owner: NSWindow?) {
+    private func presentSession(owner: NSWindow?, fresh: Bool) {
         let owner = prepareSession?() ?? owner
         arcadeView.sessionReturnMode = nil
         arcadeView.report = nil; arcadeView.onLater = nil; arcadeView.onHints = nil; arcadeView.onStoredReplay = nil
         arcadeView.onRetry = nil; arcadeView.onContinue = nil; arcadeView.onSkip = nil
-        ArcadeStore.shared.prepareHotSeat()
+        arcadeView.prepareSessionRoster(fresh: fresh)
         arcadeView.mode = .hotSeat
         present(owner: owner)
     }
@@ -178,7 +180,7 @@ import UniformTypeIdentifiers
         resume.isEnabled = !sessions.isEmpty
         if store.newSessionError != nil {
             let host = store.records.activeProfileID
-            page.addSecondaryAction(L10n.text("Export progress")) {
+            page.addSecondaryAction(L10n.text("Export progress") + " · " + store.records.activeProfile.initials) {
                 Task {
                     let panel = NSSavePanel()
                     panel.allowedContentTypes = [.json]
@@ -196,7 +198,7 @@ import UniformTypeIdentifiers
         } else {
             page.addSecondaryAction(L10n.text("New Hot Seat")) { [weak self, weak page] in
                 if let page { GameScreen.shared.dismiss(page) }
-                self?.showSession(owner: owner)
+                self?.showSession(owner: owner, fresh: true)
             }
         }
         carousel.configure(items: sessions.map { saved in
@@ -246,6 +248,7 @@ import UniformTypeIdentifiers
     var report: ArcadeReport? {
         didSet {
             finishCelebration()
+            resultAttemptScore = nil
             highlightedAwards = []; focusedNewAward = nil; featuredAwardIndex = 0; careerPage = 0
             achievementDetails = []; achievementDetailIndex = 0
             // Focus is an index into buttons rebuilt per layout; a new result starts on its primary action.
@@ -253,6 +256,7 @@ import UniformTypeIdentifiers
             celebration = report.map { TrolleyCelebration(report: $0, history: ArcadeStore.shared.records.trolley) }
         }
     }
+    var resultAttemptScore: AttemptScore?
     var earnedRewardPage = 0
     private var announcedRewardRuns: Set<UUID> = []
     var celebratesNewRewards = false
@@ -315,6 +319,13 @@ import UniformTypeIdentifiers
         return TrolleyAchievement.allCases.filter { $0.group == awardGroup && ($0.isOffered || earned.contains($0)) }
     }
     var sessionReturnMode: Mode?
+    private struct NewSession {
+        let previousID: String?
+        let host: String
+        var players: [String]
+        var policy: ArcadeStore.TurnPolicy
+    }
+    private var newSession: NewSession?
     var canSwitch = true
     var beforeSwitch: (() throws -> Void)?
     var afterSwitch: (() -> Void)?
@@ -703,7 +714,12 @@ import UniformTypeIdentifiers
     func back() {
         if mode == .earnedRewards { returnFromEarnedRewards(); return }
         if mode == .result, let onMenu { onMenu(); return }
-        if mode == .hotSeat { closeSession(); return }
+        if mode == .hotSeat {
+            let owner = newSession == nil ? nil : window
+            closeSession()
+            if let owner { ArcadeWindow.shared.showSavedSessions(owner: owner) }
+            return
+        }
         if mode == .profiles { closeProfiles(); return }
         if let previous = pageHistory.popLast() { restorePage(previous); return }
         if mode != .result && mode != .profiles && report != nil { returnToPage(.result) }
@@ -779,8 +795,12 @@ import UniformTypeIdentifiers
         let store = ArcadeStore.shared
         guard isNewProfile, let added = store.addProfile(initials: initials, portrait: portrait, select: false) else { needsDisplay = true; return }
         if profilesReturnToHotSeat {
-            if !store.hotSeatIsActive { store.prepareHotSeat() }
-            if !store.sessionProfileIDs.contains(added.id) { store.toggleSessionProfile(added.id) }
+            if newSession != nil {
+                newSession?.players.append(added.id)
+            } else {
+                if !store.hotSeatIsActive { store.prepareHotSeat() }
+                if !store.sessionProfileIDs.contains(added.id) { store.toggleSessionProfile(added.id) }
+            }
             profilesReturnToHotSeat = false
             returnToPage(.hotSeat); return
         }
@@ -884,16 +904,43 @@ import UniformTypeIdentifiers
     func openSession() {
         guard mode != .profiles || canSwitch || ArcadeStore.shared.hotSeatIsActive else { return }
         if ArcadeWindow.shared.prepareSession != nil { ArcadeWindow.shared.showSession(owner: window); return }
-        ArcadeStore.shared.prepareHotSeat(); sessionReturnMode = mode; page(.hotSeat)
+        prepareSessionRoster(fresh: false); sessionReturnMode = mode; page(.hotSeat)
     }
-    func closeSession() { if let previous = sessionReturnMode { returnToPage(previous) } else { onClose?() } }
+    func prepareSessionRoster(fresh: Bool) {
+        let store = ArcadeStore.shared
+        keyboardButton = nil
+        newSession = nil
+        guard fresh else { store.prepareHotSeat(); return }
+        let host = store.records.activeProfileID
+        let guest = store.records.profiles.first { $0.id != host }
+        let players = store.hotSeatIsActive ? store.sessionProfileIDs : [host] + (guest.map { [$0.id] } ?? [])
+        newSession = NewSession(previousID: store.hotSeatID, host: host, players: players, policy: store.turnPolicy)
+    }
+    func closeSession() {
+        newSession = nil
+        if let previous = sessionReturnMode { returnToPage(previous) } else { onClose?() }
+    }
+    private func chooseSessionGame() {
+        let store = ArcadeStore.shared
+        if let draft = newSession {
+            guard draft.previousID == store.hotSeatID, draft.host == store.records.activeProfileID,
+                  store.startNewHotSeat(players: draft.players, policy: draft.policy) else {
+                GameScreen.shared.message(L10n.text("Cannot start Hot Seat"), detail: store.storageError
+                    ?? store.newSessionError ?? L10n.text("Choose at least two players, then try again."))
+                return
+            }
+        }
+        closeSession()
+    }
     private func drawSession() {
         let store = ArcadeStore.shared
-        header(L10n.text("Hot Seat"), subtitle: L10n.text("TAKE TURNS ON THIS MAC"))
+        let roster = newSession?.players ?? store.sessionProfileIDs
+        let rule = newSession?.policy ?? store.turnPolicy
+        header(newSession == nil ? L10n.text("Hot Seat") : L10n.text("New Hot Seat"), subtitle: L10n.text("TAKE TURNS ON THIS MAC"))
         let players = store.records.profiles
         let slots = players.count + (players.count < 8 ? 1 : 0)
         for (index, profile) in players.enumerated() {
-            let turn = store.hotSeatIsActive ? store.sessionProfiles.firstIndex { $0.id == profile.id } : nil
+            let turn = roster.firstIndex(of: profile.id)
             let chosen = turn != nil
             let rect = CGRect(x: 64 + (index % 2) * 506, y: 150 + (index / 2) * 70, width: 486, height: 58)
             let host = profile.id == store.records.activeProfileID
@@ -913,8 +960,10 @@ import UniformTypeIdentifiers
         text(L10n.text("Pass the turn"), 64, y + 10, 300, palette: .green)
         for (index, policy) in ArcadeStore.TurnPolicy.allCases.enumerated() {
             button(policy.title, CGRect(x: 370 + CGFloat(index) * 348, y: y, width: 336, height: 44),
-                   selected: store.turnPolicy == policy) { [weak self] in
-                store.turnPolicy = policy; self?.needsDisplay = true
+                   selected: rule == policy) { [weak self] in
+                guard let self else { return }
+                if newSession != nil { newSession?.policy = policy } else { store.turnPolicy = policy }
+                needsDisplay = true
             }
         }
         y += 54
@@ -922,10 +971,10 @@ import UniformTypeIdentifiers
                CGRect(x: 64, y: y, width: 280, height: 44), selected: store.hotSeatGhostsVisible) { [weak self] in
             store.hotSeatGhostsVisible.toggle(); self?.needsDisplay = true
         }
-        if y + 30 <= 620 { text(store.turnPolicy.detail, 370, y, 686, alpha: 0.8); y += 48 }
+        if y + 30 <= 620 { text(rule.detail, 370, y, 686, alpha: 0.8); y += 48 }
         if y + 30 <= 620 {
-            if store.hotSeatIsActive {
-                let name = store.records.profile(store.playingProfileID)?.initials ?? L10n.text("LEM")
+            if roster.count >= 2 {
+                let name = store.records.profile(newSession?.host ?? store.playingProfileID)?.initials ?? L10n.text("LEM")
                 if let font, let context = NSGraphicsContext.current?.cgContext {
                     let runs = GameSemanticText.named(L10n.text("Next turn: \(name)"), name: name)
                     GameSemanticText.draw(runs, in: CGRect(x: 64, y: y, width: 992, height: 36),
@@ -936,22 +985,35 @@ import UniformTypeIdentifiers
                 text(L10n.text("Choose a second player"), 64, y, 992, palette: .blue)
             }
         }
-        button(L10n.text("Return to solo"), CGRect(x: 64, y: 634, width: 220, height: 48)) { [weak self] in self?.confirmReturnToSolo() }
-        if store.hotSeatIsActive {
-            button(L10n.text("New Hot Seat"), CGRect(x: 300, y: 634, width: 236, height: 48)) { [weak self] in self?.confirmNewHotSeat() }
-        }
-        if !store.savedHotSeats.isEmpty {
-            button(L10n.text("Saved Hot Seats"), CGRect(x: 552, y: 634, width: 240, height: 48)) { [weak self] in
-                ArcadeWindow.shared.showSavedSessions(owner: self?.window)
+        if newSession != nil {
+            button(L10n.text("Back"), CGRect(x: 64, y: 634, width: 220, height: 48)) { [weak self] in self?.back() }
+            let names = roster.compactMap { store.records.profile($0)?.initials }.joined(separator: ", ")
+            setAccessibilityLabel([L10n.text("New Hot Seat"), names, rule.detail].joined(separator: ". "))
+        } else {
+            button(L10n.text("Return to solo"), CGRect(x: 64, y: 634, width: 220, height: 48)) { [weak self] in self?.confirmReturnToSolo() }
+            if store.hotSeatIsActive {
+                button(L10n.text("New Hot Seat"), CGRect(x: 300, y: 634, width: 236, height: 48)) { [weak self] in self?.confirmNewHotSeat() }
             }
+            if !store.savedHotSeats.isEmpty {
+                button(L10n.text("Saved Hot Seats"), CGRect(x: 552, y: 634, width: 240, height: 48)) { [weak self] in
+                    ArcadeWindow.shared.showSavedSessions(owner: self?.window)
+                }
+            }
+            setAccessibilityLabel(L10n.text("Hot seat. \(store.sessionProfiles.map(\.initials).joined(separator: ", ")). Pass the turn \(store.turnPolicy.title). \(store.turnPolicy.detail) Number keys add or remove players. N adds a new player. Choose a game continues this shared campaign. New Hot Seat starts from the beginning."))
         }
         button(L10n.text("Choose a game"), CGRect(x: 808, y: 634, width: 248, height: 48), primary: !needsPlayer,
-               enabled: store.hotSeatIsActive) { [weak self] in self?.closeSession() }
-        setAccessibilityLabel(L10n.text("Hot seat. \(store.sessionProfiles.map(\.initials).joined(separator: ", ")). Pass the turn \(store.turnPolicy.title). \(store.turnPolicy.detail) Number keys add or remove players. N adds a new player. Choose a game continues this shared campaign. New Hot Seat starts from the beginning."))
+               enabled: roster.count >= 2) { [weak self] in self?.chooseSessionGame() }
     }
     func changeSessionPlayer(_ id: String) {
         let store = ArcadeStore.shared
         guard id != store.records.activeProfileID else { return }
+        if var draft = newSession {
+            if let index = draft.players.firstIndex(of: id) { draft.players.remove(at: index) }
+            else { draft.players.append(id) }
+            newSession = draft
+            needsDisplay = true
+            return
+        }
         if store.hotSeatIsActive && store.sessionProfiles.count == 2 && store.sessionProfiles.contains(where: { $0.id == id }) {
             confirmReturnToSolo()
             return
@@ -1211,7 +1273,7 @@ import UniformTypeIdentifiers
         }
         if mode == .hotSeat {
             if [36, 76].contains(event.keyCode) {
-                if ArcadeStore.shared.hotSeatIsActive { closeSession() }
+                if (newSession?.players ?? ArcadeStore.shared.sessionProfileIDs).count >= 2 { chooseSessionGame() }
                 else if ArcadeStore.shared.records.profiles.count < 2 { startNewProfile(returnToHotSeat: true) }
                 return
             }

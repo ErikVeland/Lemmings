@@ -83,7 +83,10 @@ struct MobileNeoCheckpointTests {
         try restored.restoreCheckpointPayload(JSONEncoder().encode(legacy))
         if includingNuke { try #require(restored.undoEndRun()) }
         let rewritten = try restored.checkpointPayload()
-        #expect(try JSONDecoder().decode(SavedState.self, from: rewritten).simulation == accepted)
+        let recovered = try JSONDecoder().decode(SavedState.self, from: rewritten).simulation
+        #expect(recovered.withoutAttemptScoring() == accepted)
+        #expect(recovered == accepted.withAttemptScoring())
+        #expect(recovered.attemptScore == AttemptScore(rescue: 0, proximity: 0, solved: 0))
         try open(initial).restoreCheckpointPayload(rewritten)
 
         let inputs = legacy.inputs

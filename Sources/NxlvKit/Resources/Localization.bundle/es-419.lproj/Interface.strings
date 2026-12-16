@@ -585,6 +585,7 @@
 "Clear a level without assigning a skill." = "Completa un nivel sin asignar habilidades.";
 "Clear as Jean-Paul Sartre, with an evidenced unconventional route." = "Completa un nivel como Jean-Paul Sartre mediante una ruta poco convencional y respaldada por pruebas.";
 "Clear as The Trolley Operator, with an evidenced rescue trade-off." = "Completa un nivel como El operador del tranvía y demuestra una decisión de rescate con ventajas y desventajas.";
+"Clear bonus {0}" = "Bono por completar {0}";
 "Clear counts" = "Recuentos de victorias";
 "Clear filters" = "Borrar filtros";
 "Clear levels with 10 different philosophical affinities." = "Completa niveles con 10 afinidades filosóficas distintas.";
@@ -2042,6 +2043,7 @@
 "PROGRAMMERS" = "PROGRAMADORES";
 "PROJECT SUPERVISOR" = "SUPERVISOR DEL PROYECTO";
 "PSYGNOSIS  PRESENTS" = "PSYGNOSIS  PRESENTA";
+"PTS {0}" = "{0} PTOS";
 "Pack source" = "Fuente del paquete";
 "Packs" = "Paquetes";
 "Pan" = "Desplazar";
@@ -2208,6 +2210,7 @@
 "Progression not created" = "No se creó la progresión";
 "Progression playlists" = "Listas de reproducción de progresión";
 "Project supervisor" = "Supervisor del proyecto";
+"Proximity bonus {0}" = "Bono de proximidad {0}";
 "Psygnosis  presents" = "Psygnosis  presenta";
 "Publish" = "Publicar";
 "Publish the level list and your initials ({0})." = "Publica la lista de niveles y tus iniciales ({0}).";
@@ -2359,6 +2362,7 @@
 "Required classic asset file is missing: {0}." = "Falta el archivo de recursos clásico requerido: {0}.";
 "Required classic graphics file is missing: {0}." = "Falta el archivo de gráficos clásicos requerido: {0}.";
 "Rescue all {0} lemmings. Saved {1}." = "Rescata a los {0} lemmings. Rescatados: {1}.";
+"Rescue bonus {0}" = "Bono de rescate {0}";
 "Rescue count met. Complete the level to earn stars." = "Cumpliste la cantidad de rescates. Completa el nivel para ganar estrellas.";
 "Rescue every lemming in a level." = "Rescata a todos los lemmings de un nivel.";
 "Rescue lemmings from the preceding level first." = "Primero rescata lemmings del nivel anterior.";
@@ -2581,6 +2585,7 @@
 "Scaling" = "Escala";
 "Scan or open this address on a phone or computer" = "Escanea o abre esta dirección en un teléfono o computadora";
 "Scooper" = "Excavador inclinado";
+"Score {0}" = "Puntuación {0}";
 "Scores are saved locally. Retry to finish syncing." = "Las puntuaciones se guardan localmente. Vuelve a intentarlo para completar la sincronización.";
 "Scores shared. Some replays remain local." = "Puntuaciones compartidas. Algunas repeticiones permanecen locales.";
 "Screen" = "Pantalla";

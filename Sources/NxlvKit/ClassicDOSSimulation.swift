@@ -635,6 +635,8 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
     public private(set) var isNuking: Bool
     public private(set) var lastTickEvents: [ClassicDOSEvent]
     public let configuration: ClassicDOSConfiguration
+    private var attemptScoring: AttemptScoring?
+    public var attemptScore: AttemptScore? { attemptScoring?.score }
 
     private var releaseLimit: Int
     private var nextReleaseCountdown: Int
@@ -654,6 +656,23 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
 
     mutating func recoverVisualErasures(from replay: ClassicDOSSimulation) {
         terrain.recoverVisualErasures(from: replay.terrain)
+    }
+
+    mutating func recoverAttemptScoring(from replay: ClassicDOSSimulation) {
+        attemptScoring = replay.attemptScoring
+    }
+
+    public func withAttemptScoring() -> Self {
+        guard tickCount == 0, attemptScoring == nil else { return self }
+        let exits = configuration.triggers.compactMap { trigger -> AttemptScoring.Exit? in
+            guard trigger.effect == .exit else { return nil }
+            let bounds = trigger.bounds
+            return .init(left: bounds.x1, top: bounds.y1, right: bounds.x2, bottom: bounds.y2)
+        }
+        var game = self
+        game.attemptScoring = .init(population: configuration.totalLemmings,
+            ticksPerSecond: Double(ClassicDOSRules.ticksPerSecond), exits: exits)
+        return game
     }
 
     public var activeCount: Int { lemmings.lazy.filter(\.isActive).count }
@@ -1026,6 +1045,9 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             if handleObjects, lemming.isActive {
                 checkInteractiveObjects(&lemming, events: &events)
             }
+            if lemming.isActive {
+                attemptScoring?.observe(id: lemming.id, x: lemming.foot.x, y: lemming.foot.y, tick: tickCount)
+            }
             lemmings[index] = lemming
         }
 
@@ -1037,6 +1059,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             triggerStates[index].cooldown -= 1
         }
         applyQueuedCommands(events: &events)
+        attemptScoring?.recordRescues(savedCount, required: configuration.requiredToSave, tick: tickCount)
         lastTickEvents = events
         return events
     }
@@ -1091,6 +1114,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             id: releasedCount,
             foot: configuration.entrances[entranceIndex]
         )
+        attemptScoring?.observe(id: lemming.id, x: lemming.foot.x, y: lemming.foot.y, tick: tickCount)
         lemmings.append(lemming)
         events.append(.hatched(lemmingID: releasedCount, entranceIndex: entranceIndex))
         releasedCount += 1

@@ -164,6 +164,7 @@ public struct MobileGameSnapshot: Codable, Equatable, Sendable {
     public let didWin: Bool
     public let isEndingRun: Bool
     public let skills: [MobileSkillState]
+    public let attemptScore: AttemptScore?
 
     public init(
         tick: Int,
@@ -176,7 +177,8 @@ public struct MobileGameSnapshot: Codable, Equatable, Sendable {
         isComplete: Bool,
         didWin: Bool,
         isEndingRun: Bool,
-        skills: [MobileSkillState]
+        skills: [MobileSkillState],
+        attemptScore: AttemptScore? = nil
     ) {
         self.tick = tick
         self.released = released
@@ -189,6 +191,7 @@ public struct MobileGameSnapshot: Codable, Equatable, Sendable {
         self.didWin = didWin
         self.isEndingRun = isEndingRun
         self.skills = skills
+        self.attemptScore = attemptScore
     }
 }
 

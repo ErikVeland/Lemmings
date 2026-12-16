@@ -58,6 +58,9 @@ final class LevelLeaderboardResultTests: XCTestCase {
                 window.contentView = view
                 defer { window.close() }
                 view.mode = .result; view.report = report; view.level = level; view.font = font
+                let score = loaded ? AttemptScore(rescue: 720, proximity: 82, solved: 900)
+                    : AttemptScore(rescue: 123_456, proximity: 12_345, solved: 234_567)
+                view.resultAttemptScore = score
                 view.onClose = {}; view.onMenu = {}; view.onRetry = {}
                 var replayOpened = false
                 if loaded { view.onReplay = { _ in replayOpened = true } }
@@ -93,6 +96,15 @@ final class LevelLeaderboardResultTests: XCTestCase {
                 }
                 let buttons = (view.accessibilityChildren() ?? []).compactMap { $0 as? GameAccessibleElement }
                     .filter { $0.accessibilityRole() == .button }
+                let readouts = (view.accessibilityChildren() ?? []).compactMap { $0 as? GameAccessibleElement }
+                    .filter { $0.accessibilityRole() == .staticText }
+                for value in [AttemptScoreText.total(score)] + AttemptScoreText.bonuses(score) {
+                    let readout = try XCTUnwrap(readouts.first { $0.accessibilityLabel() == value })
+                    XCTAssertTrue(view.bounds.contains(readout.localFrame))
+                    XCTAssertFalse(buttons.contains { $0.localFrame.intersects(readout.localFrame) })
+                    XCTAssertLessThanOrEqual(CGFloat(font.width(of: MacInterfaceRenderer.menuText(value),
+                        face: .small, scale: 1)), readout.localFrame.width)
+                }
                 let nextMetric = try XCTUnwrap(buttons.first { $0.accessibilityLabel() == "›" })
                 XCTAssertTrue(view.bounds.contains(nextMetric.localFrame))
                 XCTAssertFalse(buttons.contains { $0 !== nextMetric && $0.localFrame.intersects(nextMetric.localFrame) })

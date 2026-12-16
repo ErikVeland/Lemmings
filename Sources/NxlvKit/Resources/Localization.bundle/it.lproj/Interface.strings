@@ -585,6 +585,7 @@
 "Clear a level without assigning a skill." = "Completa un livello senza assegnare abilità.";
 "Clear as Jean-Paul Sartre, with an evidenced unconventional route." = "Completa un livello come Jean-Paul Sartre, seguendo un percorso non convenzionale dimostrato.";
 "Clear as The Trolley Operator, with an evidenced rescue trade-off." = "Completa un livello come Operatore del carrello, con un compromesso di salvataggio dimostrato.";
+"Clear bonus {0}" = "Bonus completamento {0}";
 "Clear counts" = "Numero di completamenti";
 "Clear filters" = "Azzera filtri";
 "Clear levels with 10 different philosophical affinities." = "Completa livelli con 10 affinità filosofiche diverse.";
@@ -2042,6 +2043,7 @@
 "PROGRAMMERS" = "PROGRAMMATORI";
 "PROJECT SUPERVISOR" = "SUPERVISORE DEL PROGETTO";
 "PSYGNOSIS  PRESENTS" = "PSYGNOSIS  PRESENTA";
+"PTS {0}" = "PT {0}";
 "Pack source" = "Fonte del pacchetto";
 "Packs" = "Pacchetti";
 "Pan" = "Sposta";
@@ -2208,6 +2210,7 @@
 "Progression not created" = "Progressione non creata";
 "Progression playlists" = "Playlist di progressione";
 "Project supervisor" = "Supervisore del progetto";
+"Proximity bonus {0}" = "Bonus vicinanza {0}";
 "Psygnosis  presents" = "Psygnosis  presenta";
 "Publish" = "Pubblica";
 "Publish the level list and your initials ({0})." = "Pubblica l’elenco dei livelli e le tue iniziali ({0}).";
@@ -2359,6 +2362,7 @@
 "Required classic asset file is missing: {0}." = "File di risorsa Classic richiesto mancante: {0}.";
 "Required classic graphics file is missing: {0}." = "File di grafiche Classic richiesto mancante: {0}.";
 "Rescue all {0} lemmings. Saved {1}." = "Salva tutti i {0} lemming. Salvati {1}.";
+"Rescue bonus {0}" = "Bonus salvataggio {0}";
 "Rescue count met. Complete the level to earn stars." = "Obiettivo di salvataggio raggiunto. Completa il livello per ottenere stelle.";
 "Rescue every lemming in a level." = "Salva tutti i lemming di un livello.";
 "Rescue lemmings from the preceding level first." = "Prima salva i lemming del livello precedente.";
@@ -2581,6 +2585,7 @@
 "Scaling" = "Ridimensionamento";
 "Scan or open this address on a phone or computer" = "Scansiona o apri questo indirizzo su un telefono o un computer";
 "Scooper" = "Scavatore inclinato";
+"Score {0}" = "Punteggio {0}";
 "Scores are saved locally. Retry to finish syncing." = "I punteggi sono salvati in locale. Riprova per completare la sincronizzazione.";
 "Scores shared. Some replays remain local." = "Punteggi condivisi. Alcuni replay restano locali.";
 "Screen" = "Schermo";
