@@ -531,6 +531,25 @@ private func checkCompletionsDuringSynthesis() throws {
 }
 try checkCompletionsDuringSynthesis()
 
+private func checkQueueDiagnostics() throws {
+    var stats = AudioBufferStatistics()
+    let budget = 3 * 512.0 / 44100
+    stats.recordQueueWait(since: 10, until: 20_000_010, reserveSeconds: budget)
+    precondition(stats.longestQueueWaitStage == .completion)
+    stats.recordQueueWait(since: 10, until: 35_000_010, reserveSeconds: budget, stage: .synthesis)
+    precondition(stats.longestQueueWaitStage == .synthesis && stats.queueWaitsOverReserve == 1)
+    stats.recordQueueWait(since: 10, until: 39_000_010, reserveSeconds: budget, stage: .delivery)
+    stats.recordQueueWait(since: 10, until: 36_000_010, reserveSeconds: budget)
+    precondition(stats.longestQueueWaitStage == .delivery && stats.queueWaitsOverReserve == 3)
+    let data = try JSONEncoder().encode(stats)
+    var legacy = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+    legacy.removeValue(forKey: "longestQueueWaitStage")
+    let old = try JSONDecoder().decode(AudioBufferStatistics.self, from: JSONSerialization.data(withJSONObject: legacy))
+    precondition(old.longestQueueWaitStage == nil && old.queueWaitsOverReserve == 3)
+    print("PASS all three waits use the original deadline and older diagnostics still decode")
+}
+try checkQueueDiagnostics()
+
 extension BufferedAudioSource {
     func checkDetachedCompletion() {
         let engine = AVAudioEngine()

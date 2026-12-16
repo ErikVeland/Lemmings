@@ -8,6 +8,7 @@ import Foundation
 final class BufferedAudioSource: @unchecked Sendable {
   private final class Batch: @unchecked Sendable {
     let buffers: [AVAudioPCMBuffer]
+    // Zero means free. A negative value reserves the batch during synthesis.
     var pending: Int = 0
     init(format: AVAudioFormat, count: Int, frames: Int) {
       buffers = (0..<count).map { _ in
@@ -171,6 +172,7 @@ final class BufferedAudioSource: @unchecked Sendable {
 
   private func schedule(_ batch: Batch, token: Int) {
     guard running, generation == token else { return }
+    let began = DispatchTime.now().uptimeNanoseconds
     batch.pending = nodes.count
     for (index, node) in nodes.enumerated() {
       node.scheduleBuffer(batch.buffers[index], completionCallbackType: .dataConsumed) { [weak self] _ in
@@ -182,6 +184,8 @@ final class BufferedAudioSource: @unchecked Sendable {
         }
       }
     }
+    let elapsed = Double(DispatchTime.now().uptimeNanoseconds - began) / 1e9
+    statistics.maximumScheduleSeconds = max(statistics.maximumScheduleSeconds ?? 0, elapsed)
   }
 
   private func replacement(afterConsuming batch: Batch) -> Batch? {
@@ -224,12 +228,12 @@ final class BufferedAudioSource: @unchecked Sendable {
         let began = DispatchTime.now().uptimeNanoseconds
         render(block, at: frame)
         let end = DispatchTime.now().uptimeNanoseconds
-        queue.async { [self] in
+        queue.async(qos: .userInteractive, flags: .enforceQoS) { [self] in
           guard running, generation == token else { return }
           guard let engine = attachedEngine() else { invalidatePlayback(); return }
           defer { withExtendedLifetime(engine) {} }
-          statistics.recordQueueWait(since: requested, until: began, reserveSeconds: reserveSeconds)
-          statistics.recordQueueWait(since: end, reserveSeconds: reserveSeconds)
+          statistics.recordQueueWait(since: requested, until: began, reserveSeconds: reserveSeconds, stage: .synthesis)
+          statistics.recordQueueWait(since: end, reserveSeconds: reserveSeconds, stage: .delivery)
           statistics.recordRefill(seconds: Double(end - began) / 1e9, reserveSeconds: reserveSeconds)
           fillsInProgress -= 1
           nextFrame += Int64(frames)
@@ -253,6 +257,7 @@ final class BufferedAudioSource: @unchecked Sendable {
 
 /// Worker measurements, not a hardware underrun counter. Safe to export off the audio thread.
 public struct AudioBufferStatistics: Codable, Sendable {
+  public enum WaitStage: String, Codable, Sendable { case completion, synthesis, delivery }
   private static let logger = Logger(subsystem: "com.ultimatelemmings.audio", category: "PCM")
   public internal(set) var starts = 0
   public internal(set) var refills = 0
@@ -260,6 +265,8 @@ public struct AudioBufferStatistics: Codable, Sendable {
   public internal(set) var refillsOverReserve = 0
   public internal(set) var maximumRefillSeconds = 0.0
   public internal(set) var maximumQueueWaitSeconds = 0.0
+  public internal(set) var longestQueueWaitStage: WaitStage?
+  public internal(set) var maximumScheduleSeconds: Double?
   public internal(set) var queueWaitsOverReserve = 0
   public internal(set) var lastError: String?
   public internal(set) var emptyReserveObservations = 0
@@ -276,9 +283,12 @@ public struct AudioBufferStatistics: Codable, Sendable {
   }
 
   mutating func recordQueueWait(since submitted: UInt64, until end: UInt64 = DispatchTime.now().uptimeNanoseconds,
-                                reserveSeconds: Double) {
+                                reserveSeconds: Double, stage: WaitStage = .completion) {
     let elapsed = Double(end - submitted) / 1_000_000_000
-    maximumQueueWaitSeconds = max(maximumQueueWaitSeconds, elapsed)
+    if elapsed > maximumQueueWaitSeconds {
+      maximumQueueWaitSeconds = elapsed
+      longestQueueWaitStage = stage
+    }
     if elapsed > reserveSeconds {
       queueWaitsOverReserve += 1
       if queueWaitsOverReserve == 1 {
