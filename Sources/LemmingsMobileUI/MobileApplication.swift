@@ -263,15 +263,19 @@ public enum LemmingsMobileApplication {
         } else {
             game.performCommand(.skill(control))
             if checksAccessibleTargeting {
-                guard game.moveAccessibleTarget(1) else {
-                    preconditionFailure("The L3 accessible target action must select an eligible lemming.")
+                let nextName = L10n.text("Next eligible lemming")
+                guard let next = game.playfieldView.accessibilityCustomActions?.first(where: { $0.name == nextName }),
+                      next.actionHandler?(next) == true, game.highlightedTarget?.id == selection.id else {
+                    preconditionFailure("The Next action did not select the tool holder.")
                 }
-                let actionNames = Set(game.playfieldView.accessibilityCustomActions?.map(\.name) ?? [])
-                guard actionNames.contains("Next eligible lemming"), actionNames.contains("Assign Use") else {
-                    preconditionFailure("The L3 playfield must expose target and assignment accessibility actions.")
+                let skillName = SkillVocabulary.title("Use")
+                let assignName = L10n.text("Assign \(skillName)")
+                guard let assign = game.playfieldView.accessibilityCustomActions?.first(where: { $0.name == assignName }) else {
+                    preconditionFailure("The playfield does not expose the assignment action.")
                 }
-                if assignsAccessibly && !game.assignAccessibleTarget() {
-                    preconditionFailure("The L3 accessible assignment action must start the tool direction picker.")
+                if assignsAccessibly {
+                    precondition(assign.actionHandler?(assign) == true && game.isChoosingToolDirection,
+                        "The assignment action did not open the direction picker.")
                 }
             }
         }

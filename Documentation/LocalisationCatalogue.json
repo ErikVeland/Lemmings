@@ -1680,6 +1680,7 @@
   "Assign {0}": {
     "kind": "text",
     "references": [
+      "Sources/LemmingsMobileUI/MobileApplication.swift:272",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:2725"
     ]
   },
@@ -11526,6 +11527,7 @@
   "Next eligible lemming": {
     "kind": "text",
     "references": [
+      "Sources/LemmingsMobileUI/MobileApplication.swift:266",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:2720",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:215",
       "Sources/LemmingsTVUI/TVPlayfieldView.swift:33"

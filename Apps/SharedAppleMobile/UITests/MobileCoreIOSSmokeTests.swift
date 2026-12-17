@@ -150,19 +150,24 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
     @MainActor func testLemmings3PlayfieldExposesAccessibleTargetAndSkillState() {
         let app = XCUIApplication()
         app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
+        app.launchEnvironment["LEMMINGS_TEST_LANGUAGE"] = "en"
         app.launchArguments.append("--ui-test-accessible-targeting")
         app.launch()
 
         let playfield = app.descendants(matching: .any).matching(identifier: "game.playfield").firstMatch
         XCTAssertTrue(playfield.waitForExistence(timeout: 5))
         XCTAssertEqual(playfield.label, "Game playfield")
-        XCTAssertTrue((playfield.value as? String)?.contains("Eligible lemming 1 of 1") == true)
-        XCTAssertTrue((playfield.value as? String)?.contains("Skill: Use") == true)
+        let isLemmix = Bundle(for: Self.self).bundleIdentifier?.contains("ultimatelemmix") == true
+        let target = isLemmix ? "Eligible Lemmix 1 of 1" : "Eligible lemming 1 of 1"
+        let value = playfield.value as? String ?? ""
+        XCTAssertTrue(value.contains(target), value)
+        XCTAssertTrue(value.contains("Skill: Use"), value)
     }
 
     @MainActor func testLemmings3AccessibleAssignmentOpensNativeDirectionPicker() {
         let app = XCUIApplication()
         app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
+        app.launchEnvironment["LEMMINGS_TEST_LANGUAGE"] = "en"
         app.launchArguments.append("--ui-test-accessible-assignment")
         app.launch()
 

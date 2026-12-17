@@ -807,7 +807,7 @@
 /* Sources/LemmingsMobileUI/MobileGameInput.swift:40 */
 "Assign skill" = "Assign skill";
 
-/* Sources/LemmingsMobileUI/MobileGameViewController.swift:2725 */
+/* Sources/LemmingsMobileUI/MobileApplication.swift:272; Sources/LemmingsMobileUI/MobileGameViewController.swift:2725 */
 "Assign {0}" = "Assign {0}";
 
 /* Sources/LemmingsLocal/main.swift:9551; Sources/LemmingsLocal/main.swift:9627 */
@@ -5298,7 +5298,7 @@
 /* Sources/LemmingsGameArt/MobileCareerArt.swift:405; Sources/LemmingsMobileUI/MobileGameHints.swift:56 */
 "Next coaching" = "Next coaching";
 
-/* Sources/LemmingsMobileUI/MobileGameViewController.swift:2720; Sources/LemmingsTVUI/TVLibraryViewController.swift:215; Sources/LemmingsTVUI/TVPlayfieldView.swift:33 */
+/* Sources/LemmingsMobileUI/MobileApplication.swift:266; Sources/LemmingsMobileUI/MobileGameViewController.swift:2720; Sources/LemmingsTVUI/TVLibraryViewController.swift:215; Sources/LemmingsTVUI/TVPlayfieldView.swift:33 */
 "Next eligible lemming" = "Next eligible lemming";
 
 /* Sources/LemmingsLocal/GameplayKeyboard.swift:775 */
