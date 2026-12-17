@@ -3492,6 +3492,17 @@ let achievementProgressKey = "ClassicAchievementProgress"
     openLevelBrowser(family: nil)
   }
 
+  private var currentPreparedDiscovery: LevelBrowserDiscovery? {
+    guard let prepared = preparedLevelBrowserDiscovery,
+      prepared.classic.map({ $0.directory }) == dataSets.map({ $0.directory }),
+      prepared.neoLemmixRoot?.standardizedFileURL == neoLevelsDirectory?.standardizedFileURL,
+      prepared.lemmings2Root == (try? AppDistribution.lemmings2())?.standardizedFileURL,
+      prepared.lemmings3Root == (try? AppDistribution.lemmings3())?.standardizedFileURL,
+      prepared.nativeProgress == nativeBrowserProgressSnapshot(lemmings2Root: prepared.lemmings2Root,
+        lemmings3Root: prepared.lemmings3Root) else { return nil }
+    return prepared
+  }
+
   private func openLevelBrowser(family: HomeContentFamily?, showsPlaylists: Bool = false, showsJourney: Bool = false) {
     guard allowNavigationAwayFromSequence() else { return }
     if let page = fanGroupPages.first, GameScreen.shared.contains(page) { GameScreen.shared.dismiss(page) }
@@ -3500,11 +3511,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if let page = levelBrowserPackPage, GameScreen.shared.contains(page) {
       GameScreen.shared.dismiss(page)
     }
-    if let prepared = preparedLevelBrowserDiscovery,
-       prepared.nativeProgress == nativeBrowserProgressSnapshot(lemmings2Root: prepared.lemmings2Root,
-         lemmings3Root: prepared.lemmings3Root),
-       prepared.classic.map({ $0.directory }) == dataSets.map({ $0.directory }),
-       prepared.neoLemmixRoot?.standardizedFileURL == neoLevelsDirectory?.standardizedFileURL {
+    if let prepared = currentPreparedDiscovery {
       presentPreparedLevelBrowser(prepared, family: family, showsPlaylists: showsPlaylists, showsJourney: showsJourney)
       return
     }
@@ -3528,9 +3535,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
         GameScreen.shared.endLoading(loading)
         openLevelBrowser(family: family, showsPlaylists: showsPlaylists, showsJourney: showsJourney)
         return
-      }
-      if discovery.classic.allSatisfy({ $0.isVerified && $0.sourceFingerprint == nil }) {
-        preparedLevelBrowserDiscovery = discovery
       }
       rebuildLevelCatalogue(discovery)
       if showsJourney {
@@ -3817,6 +3821,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func rebuildLevelCatalogue(_ discovery: LevelBrowserDiscovery) {
+    preparedLevelBrowserDiscovery = discovery.classic.allSatisfy { $0.isVerified && $0.sourceFingerprint == nil }
+      ? discovery : nil
     levelBrowserRoutes = [:]
     levelPreviewRequests = [:]
     levelBrowserPackFamilies = [:]
@@ -6954,16 +6960,23 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     let owner = ArcadeStore.shared.records.activeProfileID
     let hotSeat = ArcadeStore.shared.hotSeatID
-    let discoveryTask = levelBrowserWarmTask ?? makeLevelBrowserDiscoveryTask()
+    if let prepared = currentPreparedDiscovery {
+      rebuildLevelCatalogue(prepared)
+      startActiveSequence()
+      return
+    }
+    let discoveryTask = levelBrowserWarmTask.flatMap { $0.isCancelled ? nil : $0 } ?? makeLevelBrowserDiscoveryTask()
     levelBrowserDiscoveryTask = discoveryTask
     let loading = GameScreen.shared.beginLoading(owner: window, gameLaunch: true)
     levelBrowserLoadTask = Task { [weak self] in
       defer { GameScreen.shared.endLoading(loading) }
-      guard let discovery = await discoveryTask.value, !Task.isCancelled, let self,
-        ArcadeStore.shared.records.activeProfileID == owner, ArcadeStore.shared.hotSeatID == hotSeat,
-        store.activeRun?.id == run.id else { return }
+      let result = await discoveryTask.value
+      guard !Task.isCancelled, let self, self.levelBrowserDiscoveryTask == discoveryTask else { return }
       self.levelBrowserLoadTask = nil
       self.levelBrowserDiscoveryTask = nil
+      guard let discovery = result, self.playlistStoreCache?.store === store,
+        ArcadeStore.shared.records.activeProfileID == owner, ArcadeStore.shared.hotSeatID == hotSeat,
+        store.activeRun?.id == run.id, store.activeRun?.currentEntry.identity == run.currentEntry.identity else { return }
       self.rebuildLevelCatalogue(discovery)
       GameScreen.shared.endLoading(loading)
       self.startActiveSequence()

@@ -38,6 +38,10 @@ enum FanLevelLibrary {
     let file: String
     let section: Int?
     let label: String
+
+    func title(for level: ClassicLevel) -> String {
+      level.title.isEmpty ? label : level.title
+    }
   }
 
   // MARK: - Progress

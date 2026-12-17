@@ -517,13 +517,13 @@ final class NeoLemmixSession: GameSession {
   /// Continue a saved run: replay its inputs, or continue from its saved
   /// state when this build no longer replays them to the same result.
   func restore(_ checkpoint: RunRecovery) throws {
-    lastPositionedCues = []
     _ = try checkpoint.validated()
     guard let saved = checkpoint.neo, currentTick == 0 else { throw RunRecoveryError.differentGame }
     guard saved.initialState.configuration == initialSimulation.configuration,
       saved.initialState.terrain == initialSimulation.terrain else {
       throw RunRecoveryError.differentGame
     }
+    lastPositionedCues = []
     recoveryInputs = saved.inputs
     nukeCount = checkpoint.nukeCount
     rewindCount = checkpoint.rewindCount

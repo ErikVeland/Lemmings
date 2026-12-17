@@ -1,8 +1,39 @@
 import Foundation
 import LemmingsAppCore
+import NxlvKit
 import Testing
 
 struct RescueContentIdentityTests {
+    @Test func campaignProofsAlsoMatchTheEmptyPracticeListInMacSaves() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let proofs = try #require(TrolleyBundledProofs.load(from: root.appendingPathComponent("Resources/Trolley")))
+        let maxima = proofs.maxima
+        let campaign = proofs.catalogue.levels.compactMap(\.conditions).filter { $0.gameID == "lemmings2" }
+        #expect(!campaign.isEmpty)
+        for c in campaign {
+            func live(_ list: String = "", practice: Bool = false, gold: String? = nil) -> TrolleyConditions {
+                var modifiers = c.modifiers
+                modifiers["practice"] = String(practice)
+                modifiers["practiceSkills"] = list
+                if let gold { modifiers["goldRequirement"] = gold }
+                return TrolleyConditions(gameID: c.gameID, packID: c.packID, levelID: c.levelID,
+                    levelFingerprint: c.levelFingerprint, rulesetVersion: c.rulesetVersion, physicsMode: c.physicsMode,
+                    population: c.population, rescueRequirement: c.rescueRequirement, startingSkills: c.startingSkills,
+                    timeLimitSeconds: c.timeLimitSeconds, modifiers: modifiers, rewindPolicy: c.rewindPolicy)
+            }
+            let proof = try #require(proofs.maximum(for: c))
+            #expect(proofs.maximum(for: live()) == proof)
+            for assisted in [true, false] {
+                #expect(maxima[live().comparisonID(assisted: assisted)] == proof)
+                #expect(maxima[c.comparisonID(assisted: assisted)] == proof)
+            }
+            #expect(proofs.maximum(for: live("17,19")) == nil)
+            #expect(proofs.maximum(for: live(practice: true)) == nil)
+            #expect(proofs.maximum(for: live(gold: "9999")) == nil)
+        }
+    }
+
     @Test func publishedTargetsMatchOwnedSequelData() throws {
         struct Audit: Decodable {
             struct Level: Decodable {

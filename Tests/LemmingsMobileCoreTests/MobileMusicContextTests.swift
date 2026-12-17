@@ -4,6 +4,16 @@ import Testing
 @testable import LemmingsMobileCore
 
 struct MobileMusicContextTests {
+    @Test func lemmings3UsesTheBundledModuleNamesForEveryLevel() throws {
+        let rotations = [["classic1", "classic2", "classic3"], ["shadow1", "shadow2"], ["egypt1", "egypt2"]]
+        for index in 0..<90 {
+            let tracks = rotations[index / 30]
+            let assignment = try #require(MobileMusicAssignment.sequel(identifier: "lemmings3/fixture", index: index))
+            #expect(assignment.tune.track == tracks[(index % 30) % tracks.count])
+            #expect(assignment.cycle == (index % 30) / tracks.count)
+        }
+    }
+
     @Test func onlyTheSameSoloJourneyCanKeepItsMusic() throws {
         let run = UUID()
         let first = MobileMusicContext(scorePosition: 0, isLearningJourney: true)

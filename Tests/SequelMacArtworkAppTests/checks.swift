@@ -151,7 +151,7 @@ try assertArtwork(SequelArtworkPreference.enabled, "Sequel artwork must default 
 private let menuCanvas = Lemmings2MenuCanvas(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
 for (name, pixels) in l2front.pictures {
     let colours = l2front.banks["MENU"]!.palettes[0]
-    let upgraded = menuCanvas.makeImage(pixels, width: 320, height: 200, palette: colours)
+    let upgraded = try menuCanvas.makeImage(pixels, width: 320, height: 200, palette: colours)
     let backing = upgraded.cgImage(forProposedRect: nil, context: nil, hints: nil)!
     try assertArtwork(backing.width == 640 && backing.height == 400 && upgraded.size == NSSize(width: 320, height: 200),
                       "L2 \(name) must use 2x artwork by default without changing layout")
@@ -730,13 +730,18 @@ extension Lemmings3PlayWindow {
     }
 }
 extension Lemmings3PlayWindow {
-    fileprivate func checkMusic() throws {
+    fileprivate func checkMusic(expectedModule: String) throws {
         defer { stop() }
+        timer?.invalidate()
         var settings = ClassicSettings(); settings.music = .amigaModules
         setAudioSettings(settings, muted: true)
         try assertArtwork(music.library.count == 8, "L3 did not load its eight bundled modules")
-        try assertArtwork(music.currentURL?.lastPathComponent.uppercased().hasPrefix("CLASSIC") == true,
-            "L3 Classic started another tribe's music")
+        try assertArtwork(paused && !music.isRunning && !dj.isPlaying, "L3 began the level music before Ready.")
+        canvas.startCountdown.cancel()
+        paused = false
+        playLevelMusic()
+        try assertArtwork(music.currentURL?.lastPathComponent == expectedModule,
+            "L3 did not select \(expectedModule) after Ready.")
         settings.music = .silent
         setAudioSettings(settings, muted: false)
         try assertArtwork(music.muted, "L3 ignored silent music")
@@ -754,7 +759,19 @@ extension Lemmings3PlayWindow {
         print("PASS L3 module playback, silence, global mute, replay suspension and stopped-player safety")
     }
 }
-try Lemmings3PlayWindow(root: l3root, selection: .init(tribe: .classic, level: 0), recordsCampaignProgress: false).checkMusic()
+do {
+    let original = L10n.currentLanguagePreference
+    defer { L10n.setLanguage(original) }
+    L10n.setLanguage(.french)
+    try assertArtwork(L10n.interface.language == "fr", "The music test could not load French.")
+    let modules: [(Lemmings3ClassicCampaign.Tribe, String)] = [
+        (.classic, "CLASSIC1.mod"), (.shadow, "SHADOW1.mod"), (.egyptian, "EGYPT1.mod")
+    ]
+    for (tribe, module) in modules {
+        try Lemmings3PlayWindow(root: l3root, selection: .init(tribe: tribe, level: 0),
+            recordsCampaignProgress: false).checkMusic(expectedModule: module)
+    }
+}
 try Lemmings3PlayWindow(root: l3root).checkArcadeResult()
 
 private final class L3VoiceCapture: @unchecked Sendable {
@@ -769,8 +786,13 @@ private final class L3VoiceCapture: @unchecked Sendable {
 extension Lemmings3PlayWindow {
     fileprivate func checkOriginalMedia() throws {
         defer { GameScreen.shared.dismissAll(); stop() }
+        timer?.invalidate()
         var settings = ClassicSettings(); settings.music = .amigaModules; settings.soundVolume = 0.2
         setAudioSettings(settings, muted: false)
+        canvas.startCountdown.cancel()
+        paused = false
+        playLevelMusic()
+        try assertArtwork(music.isOutputRunning, "The movie test needs active level music.")
         try assertArtwork(Set(Lemmings3SoundBank.filenames.keys).isSubset(of: Set(warningSound.loadedEffects)), "L3 voices were not installed")
         let captures = L3VoiceCapture()
         warningSound.onPlay = { captures.add($0, $1, $2) }
@@ -812,6 +834,13 @@ extension Lemmings3PlayWindow {
         player.close()
         try assertArtwork(originalMovie == nil && music.isOutputRunning && GameScreen.shared.isPresented,
             "Movie did not return to its gallery and restore audio")
+        paused = true
+        updateUserMusicPause()
+        playOriginalMovie(.shadow)
+        guard let pausedMovie = originalMovie else { throw SequelDataError.invalid("Cannot open a movie during pause.") }
+        pausedMovie.close()
+        try assertArtwork(originalMovie == nil && paused && !music.isOutputRunning && game.tick == tick,
+            "Closing a movie resumed a paused level or its music.")
         GameScreen.shared.dismissAll()
         playOriginalMovie(.introduction)
         stop(); try resumeAudioOutput()

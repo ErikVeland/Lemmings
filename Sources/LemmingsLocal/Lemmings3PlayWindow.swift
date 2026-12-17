@@ -1169,12 +1169,7 @@ import NxlvKit
         manualDJHandoff.cancel()
         music.setVolume(audioSettings.musicVolume)
         dj.setVolume(audioSettings.musicVolume)
-        let prefix: String
-        switch campaign.tribe {
-        case .classic: prefix = L10n.text("CLASSIC")
-        case .shadow: prefix = L10n.text("SHADOW")
-        case .egyptian: prefix = L10n.text("EGYPT")
-        }
+        let prefix = MobileMusicAssignment.lemmings3Modules(for: campaign.tribe).prefix.uppercased()
         let tracks = music.library.filter { $0.lastPathComponent.uppercased().hasPrefix(prefix) }
         let assigned = tracks.isEmpty ? nil : tracks[campaign.index % tracks.count]
         if dj.startDownloadedTrack(attempt: arcadeRunID, matching: assigned.map {

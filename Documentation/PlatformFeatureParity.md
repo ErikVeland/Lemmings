@@ -19,6 +19,20 @@
   iPhone and iPad keep each pending Support request across launches.
   Apple TV retains Restore purchases. A pending request can remain visible
   if the store sends no decision.
+- **Mac.** Ghosts and Menu keep 44-point targets in compact windows.
+  Offscreen checks cover both states at widths from 640 to 1120 points.
+  Confirm native mouse delivery and keyboard focus after Retry on a Mac.
+  Home can reuse a verified catalogue when the content, player, session
+  and progress still match. Solo and Hot Seat checks cover the checkpoint,
+  owner and paused state in Classic, Lemmings 2 and Lemmings 3.
+- **Lemmings 3 music.** All Apple platforms use the same file prefixes for
+  the three tribes. The Mac test selects each opening track in French after
+  Ready. The shared tests cover track order across 90 levels. Check audible
+  transitions and output changes on each device.
+- **Mobile and TV imports.** A linked parent directory no longer changes
+  the content fingerprint. The importer still rejects a symbolic link at
+  the content root or inside it. Check real transfers and reconnects on
+  each device.
 
 Isolated tests cover offline recovery, repeated imports, full rosters,
 checkpoint failures and actor selection. Offscreen checks cover profile

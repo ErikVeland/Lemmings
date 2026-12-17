@@ -95,13 +95,19 @@ enum MobileContentFingerprint {
      */
     static func digest(directory: URL) throws -> String {
         try Task.checkCancellation()
+        // A linked parent can put the enumerator and its input under different absolute paths.
+        guard let attributes = try? directory.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey]) else {
+            throw MobileContentStoreError.unreadable
+        }
+        guard attributes.isSymbolicLink != true else { throw MobileContentStoreError.symbolicLink }
+        guard attributes.isDirectory == true else { throw MobileContentStoreError.unreadable }
+        let root = directory.resolvingSymlinksInPath().standardizedFileURL
         let bundled = Bundle.main.bundleURL.pathExtension == "app"
             && Bundle.main.resourceURL.map {
-                directory.standardizedFileURL.path.hasPrefix($0.standardizedFileURL.path + "/")
+                root.path.hasPrefix($0.resolvingSymlinksInPath().standardizedFileURL.path + "/")
             } == true
-        if bundled, let cached = bundledDigests.values.object(forKey: directory as NSURL) { return cached as String }
+        if bundled, let cached = bundledDigests.values.object(forKey: root as NSURL) { return cached as String }
         let manager = FileManager.default
-        let root = directory.standardizedFileURL
         let rootPath = root.path.hasSuffix("/") ? root.path : root.path + "/"
         guard let walker = manager.enumerator(
             at: root,
@@ -171,7 +177,7 @@ enum MobileContentFingerprint {
         }
         let raw = hasher.finalize().map { String(format: "%02x", $0) }.joined()
         let digest = OwnedContentIdentity.canonicalMobileDigest(raw: raw)
-        if bundled { bundledDigests.values.setObject(digest as NSString, forKey: directory as NSURL) }
+        if bundled { bundledDigests.values.setObject(digest as NSString, forKey: root as NSURL) }
         return digest
     }
 

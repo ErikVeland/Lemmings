@@ -391,9 +391,8 @@ import NxlvKit
     }
     private func adoptBundledProofs() {
         records.retainBundledTrolleyMaxima(bundledProofs?.maxima ?? [:])
-        for entry in bundledProofs?.catalogue.levels ?? [] {
-            if let conditions = entry.conditions { acceptBundledProof(for: conditions) }
-        }
+        guard let bundledProofs else { return }
+        for conditions in bundledProofs.targets.keys { acceptBundledProof(for: conditions) }
     }
     /// Reads the records file again, for example after another copy of the app changed it.
     @discardableResult public func reloadRecords() -> Bool {

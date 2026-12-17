@@ -2238,6 +2238,7 @@ extension AppDelegate {
     let saved = checkpoint.neo!
     checkpoint.neo = NeoRunRecovery(initialState: initial, state: saved.state, inputs: [])
     let rejected = fresh()
+    let beforeRejection = rejected.simulation
     // A newer build may not replay the journal. The saved state then continues
     // the run, which counts as assisted because its inputs no longer prove it.
     let continued = fresh()
@@ -2247,7 +2248,17 @@ extension AppDelegate {
     checkpoint.neo = NeoRunRecovery(initialState: initial, state: initial, inputs: [])
     do { try rejected.restore(checkpoint); throw IntegrationFailure(message: "Neo recovery accepted a state from another tick") }
     catch RunRecoveryError.differentGame {} catch RunRecoveryError.invalid {}
-    try check(rejected.simulation == initial, "Rejected Neo recovery modified live state")
+    try check(beforeRejection.attemptScore != nil && rejected.simulation == beforeRejection
+      && rejected.recovery.inputs.isEmpty && rejected.nukeCount == 0 && rejected.undoCount == 0,
+      "Rejected Neo recovery modified the scored session.")
+    for _ in 0..<12 { rejected.tick() }
+    try check(rejected.assign(skillIndex: 1, to: 0) == nil && rejected.lastCues.contains(.assignSkill),
+      "The live Neo assignment did not produce a cue.")
+    let playing = rejected.simulation
+    do { try rejected.restore(decoded); throw IntegrationFailure(message: "Neo replaced an active run.") }
+    catch RunRecoveryError.differentGame {}
+    try check(rejected.simulation == playing && rejected.lastCues.contains(.assignSkill)
+      && rejected.recovery.inputs.count == 1, "A rejected load changed the live Neo attempt or its audio.")
     GameScreen.shared.dismissAll()
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent("NeoRecovery-\(UUID())")
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -6574,8 +6585,9 @@ extension AppDelegate {
       for _ in 0..<1500 where levelBrowserLaunchTask != nil || playlistFanLoadTask != nil || levelBrowserLoadTask != nil {
         try await Task.sleep(nanoseconds: 10_000_000)
       }
-      try check(levelBrowserLaunchTask == nil && playlistFanLoadTask == nil && levelBrowserLoadTask == nil,
-        "Sequence recovery preparation did not finish")
+      try check(levelBrowserLoadTask == nil, "Sequence recovery did not finish loading the catalogue.")
+      try check(playlistFanLoadTask == nil, "Sequence recovery did not finish loading the fan pack.")
+      try check(levelBrowserLaunchTask == nil, "Sequence recovery did not finish opening the level.")
     }
     for shared in [false, true] {
       arcade.endHotSeat()
@@ -6622,7 +6634,12 @@ extension AppDelegate {
           "Home did not offer checkpoint resume")
         try capture("home-\(engine.rawValue)-\(shared)", playfield)
         // Restore through the Home action, including its guarded preparation.
-        launchChoice = 0; advancePhase(); try await waitForLaunch()
+        let canReuseCatalogue = currentPreparedDiscovery != nil
+        launchChoice = 0; advancePhase()
+        if canReuseCatalogue {
+          try check(levelBrowserLoadTask == nil, "Home scanned a current catalogue again.")
+        }
+        try await waitForLaunch()
         try check(sequencePlayingIdentity == entry.identity && store.activeRun == run
           && arcade.hotSeatID == seat && arcade.playingProfileID == before.profileID,
           "Resume moved the queue or changed its owner")
@@ -7245,7 +7262,10 @@ extension AppDelegate {
     isPaused = false; userPausedMusic = false
     playfield.startCountdown.cancel(); music.stop(); soundtrack.stop(); dj.stop()
     settings.music = .silent
-    music.loadLibrary(at: URL(fileURLWithPath: "Sources/Music/lemmings_music_mod"))
+    guard let resources = Bundle.main.resourceURL else {
+      throw IntegrationFailure(message: "Cannot find the test music.")
+    }
+    music.loadLibrary(at: resources.appendingPathComponent("Music/lemmings_music_mod"))
     loadSoundtracks()
     try check(!music.library.isEmpty && !soundtrackLibrary.isEmpty, "missing audio fixtures")
     let recording = try recordingForCurrentLevel()
@@ -7329,16 +7349,15 @@ extension AppDelegate {
     }
     let recording = ClassicMusicSource.remix(name: recordingName)
     levelMusic = nil
-    let root = URL(fileURLWithPath: "Sources/Music").resolvingSymlinksInPath()
+    guard let root = Bundle.main.resourceURL?.appendingPathComponent("Music").resolvingSymlinksInPath() else {
+      throw IntegrationFailure(message: "Cannot find the seasonal test music.")
+    }
     // Catalogue identity decides seasonal music, as in the app. Path words
     // cover only uncatalogued files, such as the bundled modules.
-    let roots = [root] + [Bundle.main.resourceURL?.appendingPathComponent("Music")].compactMap { $0 }
-    let catalogues = roots.map { ($0, SoundtrackCatalogue.load(at: $0)) }
+    let catalogue = SoundtrackCatalogue.load(at: root)
     func isChristmas(_ url: URL) -> Bool {
-      for (base, catalogue) in catalogues {
-        if let path = SoundtrackPlayer.relativePath(url, under: base), let entry = catalogue?.entry(path: path) {
-          return entry.track.game == "holiday"
-        }
+      if let path = SoundtrackPlayer.relativePath(url, under: root), let entry = catalogue?.entry(path: path) {
+        return entry.track.game == "holiday"
       }
       return SoundtrackPlayer.isSeasonal(url.path)
     }
@@ -7595,26 +7614,34 @@ extension AppDelegate {
   }
 
   fileprivate func testInterruptedFade() async throws {
-    // Level entry provides repeatable transitions without a rescue cue.
+    // The player continues a recording when two levels use the same file.
     let recordings = soundtrackLibrary.values.flatMap { $0 }.sorted { $0.path < $1.path }
     try check(!recordings.isEmpty, "missing DJ fade fixtures")
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { dj.stop(); try? FileManager.default.removeItem(at: folder) }
     var entries = 0
-    func enterLevel() {
+    func enterLevel() throws {
       entries += 1
-      dj.startLevel(url: recordings[entries % recordings.count], identity: "interrupted-fade-\(entries)")
+      let source = recordings[entries % recordings.count]
+      let track = folder.appendingPathComponent("\(entries)-" + source.lastPathComponent)
+      try FileManager.default.copyItem(at: source, to: track)
+      try check(dj.startLevel(url: track, identity: "interrupted-fade-\(entries)"),
+        "The DJ could not open the next recording.")
     }
     dj.setVolume(0)
     dj.start()
-    enterLevel()
+    try enterLevel()
     // Interrupt the level-entry fade while its outgoing decks still play.
     try await Task.sleep(nanoseconds: 1_200_000_000)
-    enterLevel()
+    try enterLevel()
     try await Task.sleep(nanoseconds: 80_000_000)
     try check(dj.isCrossfading && dj.playingDeckCount >= 2, "cancelled fade finished the new transition")
     try await Task.sleep(nanoseconds: 2_800_000_000)
     try check(!dj.isCrossfading && dj.playingDeckCount == 1, "fade did not retire its outgoing deck")
-    enterLevel()
+    try enterLevel()
     try await Task.sleep(nanoseconds: 80_000_000)
+    try check(dj.isCrossfading && dj.playingDeckCount == 2, "The fade did not start before suspension.")
     dj.suspendOutput()
     try await Task.sleep(nanoseconds: 2_800_000_000)
     try check(dj.isCrossfading && dj.playingDeckCount == 0, "Suspended fade consumed its remaining duration")
@@ -7631,7 +7658,7 @@ extension AppDelegate {
     usleep(7_500_000)
     try await Task.sleep(nanoseconds: 100_000_000)
     try check(!dj.isCrossfading && dj.playingDeckCount == 1, "A delayed main actor stretched the fade")
-    enterLevel()
+    try enterLevel()
     dj.stop()
     dj.start()
     try await Task.sleep(nanoseconds: 100_000_000)

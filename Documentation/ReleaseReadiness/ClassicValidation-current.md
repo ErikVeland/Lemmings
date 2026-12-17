@@ -1,8 +1,30 @@
 # Current Classic validation
 
-## Latest route audit
+## 17 December 2026 source audit
 
-The latest available strict audit is dated 16 October 2026. It covers the 6,020
+The 3.2.2 source check replayed all 352 official and conversion routes.
+It loaded and rendered 6,020 fan levels from 535 archives. Four exact records
+match the [playable exclusions](../../Resources/Progression/bundled-playable-exclusions.json).
+Two of those records have no title. The verifier uses the catalogue label
+and still checks the archive digest, member and initial state.
+
+| Playable fan levels | Count |
+| --- | ---: |
+| Verified winning replay | 2,404 |
+| Rendered and started without a winning recording | 3,594 |
+| Rejected recording | 18 |
+| Total | 6,016 |
+
+The strict check remains open for 3,612 levels. The four excluded records
+remain in the source archives. The check used an isolated resource tree.
+For each final product inventory, run
+[the corpus check](../../Tools/ClassicValidation/parallel.py).
+Then run [the report](../../Tools/ClassicValidation/report.py) with
+`--require-fan-routes`.
+
+## 16 October 2026 snapshot
+
+The October audit covers the 6,020
 bundled fan levels and all 352 official and conversion routes. It passes all
 352 official routes, verifies 2,403 fan routes, records 18 rejected fan route
 candidates, and finds 3,599 fan levels without a matching candidate. In total,

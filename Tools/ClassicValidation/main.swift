@@ -93,7 +93,7 @@ var groundCache: [String: ClassicGroundSet] = [:]
 var assetCache: [String: ClassicMainDATAssets] = [:]
 var specialCache: [String: ClassicSpecialGraphic] = [:]
 @MainActor func audit(_ level: ClassicLevel, collection: String, source: String, directory: URL, fallback: URL? = nil, style: String? = nil, pack: URL? = nil, entry: FanLevelLibrary.Entry? = nil, mechanics: ClassicDOSMechanics = .original) {
-    var row = Row(collection: collection, source: source, title: level.title)
+    var row = Row(collection: collection, source: source, title: entry?.title(for: level) ?? level.title)
     do {
         var groundDirectory = directory
         var groundIndex = level.groundStyle

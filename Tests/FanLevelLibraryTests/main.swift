@@ -275,6 +275,22 @@ let passwordPack = root.appendingPathComponent(
   "Content/LevelPacks/0509-KillerMasters-Lemmings-1-Havoc.zip")
 let exclusionManifest = root.appendingPathComponent(
   "Resources/Progression/bundled-playable-exclusions.json")
+for (archive, expected) in [
+  ("0386-Gronklems-1.zip", "gronklems -1.dat 2"),
+  ("0437-Level-Design-Game-08.zip", "ldchallenge08.dat 2")
+] {
+  let pack = passwordPack.deletingLastPathComponent().appendingPathComponent(archive)
+  let entries = try FanLevelLibrary.validatedEntries(in: pack)
+  guard let entry = entries.first(where: { $0.section == 1 }) else {
+    throw CocoaError(.fileReadCorruptFile)
+  }
+  let (level, _) = try FanLevelLibrary.level(entry, in: pack)
+  let playable = try FanLevelLibrary.validatedPlayableEntries(
+    in: pack, bundleRoot: pack.deletingLastPathComponent(), exclusionsURL: exclusionManifest)
+  check(level.title.isEmpty && entry.title(for: level) == expected
+    && !playable.contains { $0.file == entry.file && $0.section == entry.section },
+    "The audit must use the catalogue name for the untitled level in \(archive).")
+}
 let bundledPasswordEntries = try FanLevelLibrary.validatedEntries(in: passwordPack)
 let bundledPlayablePasswordEntries = try FanLevelLibrary.validatedPlayableEntries(
   in: passwordPack, bundleRoot: passwordPack.deletingLastPathComponent(),
