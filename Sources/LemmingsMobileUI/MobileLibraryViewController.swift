@@ -2259,9 +2259,13 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             return
         }
         let progressStorage = storage
-        let bundled = bundledNeoLemmixSource
+        let introductionResources = starterRoot?.deletingLastPathComponent()
+        let bundled = introductionResources == nil ? bundledNeoLemmixSource : nil
         openLibrary({
-            try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage, bundled: bundled)
+            if let introductionResources {
+                return try NeoLemmixMobileLibrary(bundledIntroductionIn: introductionResources, storage: progressStorage)
+            }
+            return try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage, bundled: bundled)
         }) { [self] opened in
             guard let loaded = opened as? NeoLemmixMobileLibrary else { navigate(.data); return }
             let restoredIndex = checkpoint.flatMap { saved in

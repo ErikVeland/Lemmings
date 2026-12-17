@@ -3,6 +3,29 @@
     <channel>
         <title>Ultimate Lemmings</title>
         <item>
+            <title>3.3</title>
+            <pubDate>Thu, 17 Dec 2026 15:48:16 +1000</pubDate>
+            <link>https://github.com/ErikVeland/Lemmings/releases</link>
+            <sparkle:version>127</sparkle:version>
+            <sparkle:shortVersionString>3.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <description><![CDATA[<html><head><meta charset="utf-8"><style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif}h3{font-size:14px;margin:14px 0 4px}h4{font-size:13px;margin:10px 0 2px}ul{padding-left:18px;margin:4px 0}</style></head><body><!-- Release commit: a074334f05efd448a960fac95bf04782e9246597 -->
+<h3>What's new</h3>
+<ul><li>See your score as you play. Rewinding restores the score at that point.</li><li>Hot Seat recovery keeps the player list and the next turn when you restore a backup.</li><li>Step back through a run without replaying abandoned moves. If you prefer to review those moves while paused, turn on <b>Replay moves after rewind</b> in Gameplay settings.</li><li>Guided play makes it easier to find the introductory lessons, revisit hints and choose the next level.</li><li>Clearer accessible controls and more reliable effects playback under load.</li></ul>
+<h3>New animations</h3>
+<ul><li>In <b>The Tribes</b>, Swimmers turn face-down during a stroke and Shimmiers swing through all 20 frames.</li><li>In <b>The Chronicles</b>, lemmings visibly pick up and drop tools, climb out of water and react to each of the nine traps.</li><li><b>NeoLemmix</b> gains 121 Macintosh-style poses across ten skills, including the Swimmer, Shimmier and Glider.</li></ul>
+<p>The animation changes do not alter skill timing or puzzle rules.</p></body></html>
+]]></description>
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.3/UltimateLemmings-3.3-build127.zip" length="2090846112" type="application/octet-stream" sparkle:edSignature="fPQxsGvzKR7zJJLrXUUT5Tb70zJDn9A+Y6JCkI5cboVE95YAJ3cb0iarldrzqdPVsLRLjVAfVdphBWLGbXt0Cg=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.3/UltimateLemmings-build127-from126.delta" sparkle:deltaFrom="126" length="54808710" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="aPxb76bXKlVmhqplCEj1eBLYk1uztofECd0L2i7I1KEN6quUlFLumL9VYkmP/2Jyb0P2zwGHW4/32aqIee8sCw=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.3/UltimateLemmings-build127-from124.delta" sparkle:deltaFrom="124" length="55067054" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="O/WTBgnCZ1LQtn7kzQYtgZ66TUtsvcE5mEsEdDyqU0CEZz8FXD6ilMV5Ir/JILNJ+YZFrW1poL+VuQbGJOiSBg=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.3/UltimateLemmings-build127-from123.delta" sparkle:deltaFrom="123" length="56980986" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="RPtCUisc+5KMTqIMpJSBW6sEvtZmd86333LrDpVWhqarBQjuR5GoVlVU39I7kflcEkOJSjwamhS2aAgB/eiqAA=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.3/UltimateLemmings-build127-from122.delta" sparkle:deltaFrom="122" length="55556218" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="BsHrOa873zWd7IV3puhC9hamOuZJIY7tmCJcf+dWcTZ92YyA9jsJCj3OGQMRAAf+G6p7ak6OJqAY5ctHkG1YDQ=="/>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.3/UltimateLemmings-build127-from121.delta" sparkle:deltaFrom="121" length="56441898" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="98xqGs6V0bUE4uVzyNgxzB4Be6I5QvHdHYT9q1tsaI2RNGJ+A2S2YaUX8WioyeLUFbtx2x+68bbzfe94W3NrAg=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>3.2.1</title>
             <pubDate>Tue, 15 Dec 2026 10:39:20 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
