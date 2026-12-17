@@ -11,6 +11,7 @@ import Testing
     let server: LibraryServer
     var offline = false
     var writes = 0
+    var reads = 0
     var afterLoad: (() -> Void)?
     var beforeDiscover: (() -> Void)?
     var discoveredIdentities: [CloudLibraryIdentity] = []
@@ -24,6 +25,7 @@ import Testing
         return identities + discoveredIdentities
     }
     func load(_ identity: CloudLibraryIdentity) async throws -> [Data] {
+        reads += 1
         if offline || failedReads.contains(identity.id) { throw URLError(.notConnectedToInternet) }
         let result = Array(server.files[identity.id, default: [:]].values)
         afterLoad?(); return result
@@ -285,6 +287,51 @@ private final class LibraryCredentials: @unchecked Sendable {
         #expect(sync.testerSyncEnabled)
         #expect(sync.state == .synced)
     }
+    @Test func mixedTesterCredentialsKeepBothLibrariesAndLocalSavesSeparate() async throws {
+        let storage = try AppStorage.temporary(named: "mixed-library-recovery")
+        defer { storage.removeTemporaryFiles() }
+        let store = ArcadeStore(storage: storage, bundledProofs: nil)
+        let guest = try #require(store.addProfile(initials: "PAL", portrait: 3, select: false))
+        store.prepareHotSeat()
+        let seat = try #require(store.hotSeatID), owner = store.records.mainProfileID
+        let queue = try journey(at: 1, time: 1_100)
+        try GameProgressPreferences.saveJourneySession(queue, profileID: owner,
+            sessionID: seat, defaults: storage.defaults)
+        let server = LibraryServer(), household = CloudLibraryIdentity()
+        let tester = try CloudLibraryIdentity(password: CloudLibrarySync.testerPassword)
+        let original = try CloudLibraryArchive().encoded()
+        server.files = [household.id: ["home": original], tester.id: ["other": original]]
+        let before = server.files
+        let transport = LibraryTransport(server)
+        transport.discoveredIdentities = [tester]
+        let sync = CloudLibrarySync(store: store, storage: storage, transport: transport, identities: [household])
+        defer { sync.stop() }
+        await sync.syncNow()
+        #expect(sync.state == .pending && sync.lastSynced == nil)
+        #expect(sync.testerSyncEnabled)
+        #expect(transport.reads == 0 && transport.writes == 0)
+        let recovery = try await sync.recoveryData()
+        let keys = try JSONDecoder().decode([CloudLibraryIdentity].self, from: recovery)
+        #expect(Set(keys.map(\.id)) == [household.id, tester.id])
+        sync.stop()
+
+        // Partial discovery after a restart must not switch a mixed library to one audience.
+        for discovered in [keys, [tester], [household]] {
+            let reopened = ArcadeStore(storage: storage, bundledProofs: nil)
+            let client = LibraryTransport(server)
+            let restored = CloudLibrarySync(store: reopened, storage: storage, transport: client, identities: discovered)
+            defer { restored.stop() }
+            await restored.syncNow()
+            #expect(restored.state == .pending && restored.lastSynced == nil)
+            #expect(client.reads == 0 && client.writes == 0)
+            #expect(reopened.records.profile(guest.id) != nil)
+            #expect(reopened.libraryHotSeats.contains { $0.id == seat && $0.players.contains(guest.id) })
+            #expect(GameProgressPreferences.journeySession(profileID: owner, sessionID: seat,
+                defaults: storage.defaults) == queue)
+        }
+        #expect(server.files == before)
+    }
+
     @Test func partialLibrariesStayPendingUntilEveryLibraryRecovers() async throws {
         for failRead in [false, true] {
             let storage = try AppStorage.temporary(named: "partial-library")
@@ -1116,7 +1163,92 @@ private final class LibraryCredentials: @unchecked Sendable {
         #expect(cleared(a, aa) == .completed([0, 1, 5]))
         #expect(a.libraryHotSeats.map(\.id) == [original] && b.libraryHotSeats.map(\.id) == [original])
     }
-    @Test func legacyJourneySessionAbsorbsItsClassicTwinOnEveryDevice() async throws {
+    @Test(arguments: [false, true])
+    func firstSyncKeepsIndependentHotSeatsWithTheSamePlayers(sameRule: Bool) async throws {
+        let aa = try AppStorage.temporary(named: "independent-seats-a")
+        let bb = try AppStorage.temporary(named: "independent-seats-b")
+        defer { aa.removeTemporaryFiles(); bb.removeTemporaryFiles() }
+        let a = ArcadeStore(storage: aa, bundledProofs: nil), b = ArcadeStore(storage: bb, bundledProofs: nil)
+        _ = try #require(a.addProfile(initials: "UVA", portrait: 7, select: false))
+        a.prepareHotSeat()
+        let classic = try #require(a.hotSeatID), owner = a.records.mainProfileID
+        let players = a.sessionProfileIDs, rule = a.turnPolicy
+        let otherRule = sameRule ? rule : (rule == .everyLevel ? .atFirstFail : .everyLevel)
+        let key = "cleared/release/xmasLemmings1991"
+        try GameProgressPreferences(values: [key: .completed([0, 1])])
+            .apply(defaults: aa.defaults, profileID: owner, sessionID: classic)
+        try #require(a.startNewHotSeat(players: players, policy: otherRule))
+        let next = try #require(a.hotSeatID), queue = try journey(at: 1, time: 1_100)
+        try GameProgressPreferences.saveJourneySession(queue, profileID: owner, sessionID: next, defaults: aa.defaults)
+        let server = LibraryServer(), identity = CloudLibraryIdentity()
+        let sa = CloudLibrarySync(store: a, storage: aa, transport: LibraryTransport(server), identities: [identity])
+        let sb = CloudLibrarySync(store: b, storage: bb, transport: LibraryTransport(server), identities: [identity])
+        defer { sa.stop(); sb.stop() }
+        await sa.syncNow(); await sb.syncNow(); await sa.syncNow(); await sb.syncNow()
+        #expect(sa.state == .synced && sb.state == .synced)
+        for (store, storage) in [(a, aa), (b, bb), (ArcadeStore(storage: aa, bundledProofs: nil), aa)] {
+            let seats = store.libraryHotSeats
+            #expect(Set(seats.map(\.id)) == [classic, next])
+            #expect(seats.first { $0.id == classic }?.policy == rule)
+            #expect(seats.first { $0.id == next }?.policy == otherRule)
+            let host = try #require(seats.first { $0.id == next }?.host)
+            let ids = store.records.profiles.map(\.id)
+            #expect(GameProgressPreferences.capture(defaults: storage.defaults, profileID: host,
+                profileIDs: ids, sessionID: classic).values[key] == .completed([0, 1]))
+            #expect(GameProgressPreferences.capture(defaults: storage.defaults, profileID: host,
+                profileIDs: ids, sessionID: next).values[key] == nil)
+            #expect(GameProgressPreferences.journeySession(profileID: host,
+                sessionID: next, defaults: storage.defaults) == queue)
+        }
+        #expect(sa.retiredHotSeatTargets.isEmpty && sb.retiredHotSeatTargets.isEmpty)
+    }
+
+    @Test func offlineJourneyEditSurvivesAFasterRemoteClock() async throws {
+        let aa = try AppStorage.temporary(named: "journey-clock-a")
+        let bb = try AppStorage.temporary(named: "journey-clock-b")
+        defer { aa.removeTemporaryFiles(); bb.removeTemporaryFiles() }
+        let a = ArcadeStore(storage: aa, bundledProofs: nil), b = ArcadeStore(storage: bb, bundledProofs: nil)
+        _ = try #require(a.addProfile(initials: "PAL", portrait: 4, select: false))
+        a.prepareHotSeat()
+        let seat = try #require(a.hotSeatID), owner = a.records.mainProfileID
+        var future = try journey(at: 0, time: Date().timeIntervalSince1970 + 3_600)
+        future.l2Progress = ["carry": Data([3])]
+        try GameProgressPreferences.saveJourneySession(future, profileID: owner, sessionID: seat, defaults: aa.defaults)
+        let server = LibraryServer(), identity = CloudLibraryIdentity()
+        let transport = LibraryTransport(server)
+        let sa = CloudLibrarySync(store: a, storage: aa, transport: LibraryTransport(server), identities: [identity])
+        let sb = CloudLibrarySync(store: b, storage: bb, transport: transport, identities: [identity])
+        defer { sa.stop(); sb.stop() }
+        await sa.syncNow(); await sb.syncNow()
+        let host = try #require(b.libraryHotSeats.first { $0.id == seat }?.host)
+        let imported = try #require(GameProgressPreferences.journeySession(profileID: host, sessionID: seat, defaults: bb.defaults))
+        let file = bb.applicationSupport.appendingPathComponent("playlist.json")
+        let playlist = try LevelPlaylistStore(file: file)
+        try #require(try playlist.importJourneySession(imported, hotSeatID: seat))
+        transport.offline = true
+        try #require(try playlist.advanceActiveRun())
+        let edited = try #require(playlist.journeySessions[seat])
+        #expect(edited.updatedAt > imported.updatedAt)
+        #expect(edited.run?.currentIndex == 1 && edited.l2Progress == future.l2Progress)
+        try GameProgressPreferences.saveJourneySession(edited, profileID: host, sessionID: seat, defaults: bb.defaults)
+        await sb.syncNow()
+        let reopened = try LevelPlaylistStore(file: file)
+        #expect(try !reopened.importJourneySession(imported, hotSeatID: seat))
+        #expect(reopened.journeySessions[seat] == edited)
+        transport.offline = false
+        await sb.syncNow(); await sa.syncNow(); await sb.syncNow()
+        #expect(GameProgressPreferences.journeySession(profileID: owner, sessionID: seat, defaults: aa.defaults) == edited)
+        try reopened.setActiveRun(nil)
+        let done = try #require(reopened.journeySessions[seat])
+        #expect(done.run == nil && done.updatedAt > edited.updatedAt)
+        try GameProgressPreferences.saveJourneySession(done, profileID: host, sessionID: seat, defaults: bb.defaults)
+        try GameProgressPreferences.saveJourneySession(edited, profileID: host, sessionID: seat, defaults: bb.defaults)
+        await sb.syncNow(); await sa.syncNow(); await sb.syncNow()
+        #expect(GameProgressPreferences.journeySession(profileID: owner, sessionID: seat, defaults: aa.defaults) == done)
+        #expect(try LevelPlaylistStore(file: file).resumableLearningJourney(hotSeatID: seat) == nil)
+    }
+
+    @Test func recordedLegacyJourneyMergeStillAppliesOnEveryDevice() async throws {
         let aa = try AppStorage.temporary(named: "journey-split-a"), bb = try AppStorage.temporary(named: "journey-split-b")
         defer { aa.removeTemporaryFiles(); bb.removeTemporaryFiles() }
         let a = ArcadeStore(storage: aa, bundledProofs: nil), b = ArcadeStore(storage: bb, bundledProofs: nil)
@@ -1140,9 +1272,17 @@ private final class LibraryCredentials: @unchecked Sendable {
             pool: .init(id: LearningJourney.version, summary: LearningJourney.title), entries: [entry])
         try GameProgressPreferences.saveJourneySession(JourneySessionSnapshot(run: run), profileID: owner,
             sessionID: journey, defaults: aa.defaults)
-        // The repair runs on the first sync after the update.
-        aa.defaults.removeObject(forKey: CloudLibrarySync.journeySplitRepairKey)
-        await sa.syncNow(); await sb.syncNow(); await sa.syncNow()
+        // Model an older client that already moved the wins and recorded the exact retired ID.
+        try GameProgressPreferences(values: ["cleared/release/xmasLemmings1991": .completed([0, 1, 2])])
+            .apply(defaults: aa.defaults, profileID: owner, sessionID: journey)
+        await sa.syncNow()
+        let files = try #require(server.files[identity.id])
+        var legacy = try #require(try files.values.map { try CloudLibraryArchive.decode($0) }
+            .first { $0.seats[journey] != nil })
+        legacy.mergedSeats = [classic: journey]
+        legacy.seats[classic] = nil
+        server.files[identity.id] = ["legacy": try legacy.encoded()]
+        await sb.syncNow(); await sa.syncNow(); await sb.syncNow()
         for (store, storage) in [(a, aa), (b, bb)] {
             #expect(store.libraryHotSeats.map(\.id) == [journey])
             let progress = GameProgressPreferences.capture(defaults: storage.defaults, profileID: owner,

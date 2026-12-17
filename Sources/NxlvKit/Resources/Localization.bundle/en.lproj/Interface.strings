@@ -1869,13 +1869,13 @@
 /* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:128 */
 "Cloud saves paused" = "Cloud saves paused";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:711 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:690 */
 "Cloud sync is unavailable in this build." = "Cloud sync is unavailable in this build.";
 
 /* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:114 */
 "Cloud sync state could not be read. Existing saves were kept." = "Cloud sync state could not be read. Existing saves were kept.";
 
-/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:72 */
+/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:80 */
 "Cloud tribes do not match." = "Cloud tribes do not match.";
 
 /* Sources/NxlvKit/SkillVocabulary.swift:20; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
@@ -1989,7 +1989,7 @@
 /* Sources/LemmingsAppCore/Records/GameCenterScores.swift:117; Sources/LemmingsAppCore/Records/GameCenterScores.swift:57 */
 "Connect Game Center to compare worldwide." = "Connect Game Center to compare worldwide.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:676 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:654 */
 "Connect to the internet to link a device." = "Connect to the internet to link a device.";
 
 /* Sources/LemmingsAppCore/Records/GameCenterScores.swift:161 */
@@ -3927,7 +3927,7 @@
 /* Sources/LemmingsAppCore/Records/CloudLibraryTransport.swift:236 */
 "Invalid cloud device list." = "Invalid cloud device list.";
 
-/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:212 */
+/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:220 */
 "Invalid cloud progress key." = "Invalid cloud progress key.";
 
 /* Sources/LemmingsAppCore/Records/GameCenterProgressSync.swift:31 */
@@ -6597,7 +6597,7 @@
 /* Sources/LemmingsLocal/SettingsWindow.swift:757 */
 "Privacy info" = "Privacy info";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:677; Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:682; Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:685; Sources/LemmingsGameArt/CloudSyncArt.swift:11 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:655; Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:660; Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:663; Sources/LemmingsGameArt/CloudSyncArt.swift:11 */
 "Private device linking is unavailable for this library." = "Private device linking is unavailable for this library.";
 
 /* Sources/NxlvKit/PlatformProfile.swift:22 */
@@ -7293,7 +7293,7 @@
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2050 */
 "Return to the library before choosing another level." = "Return to the library before choosing another level.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:681 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:659 */
 "Return to the library before linking devices." = "Return to the library before linking devices.";
 
 /* Sources/LemmingsLocal/main.swift:11111 */
@@ -7302,7 +7302,7 @@
 /* Sources/LemmingsLocal/main.swift:11110 */
 "Return to the library to change players. Your saved run keeps its progress and next turn." = "Return to the library to change players. Your saved run keeps its progress and next turn.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:759 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:738 */
 "Return to the library to restore a recovery key." = "Return to the library to restore a recovery key.";
 
 /* Sources/LemmingsAppCore/Input/GameplayCommands.swift:58 */
@@ -8493,7 +8493,7 @@
 /* Sources/LemmingsAppCore/Records/HostedRankings.swift:327 */
 "Sync incomplete. Retry to share local records." = "Sync incomplete. Retry to share local records.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:754 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:733 */
 "Sync this library before saving its recovery key." = "Sync this library before saving its recovery key.";
 
 /* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:124 */
@@ -8958,10 +8958,10 @@
 /* Sources/NxlvKit/ArcadeRecords.swift:407 */
 "The cloud player is invalid." = "The cloud player is invalid.";
 
-/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:76 */
+/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:84 */
 "The cloud progress format does not match." = "The cloud progress format does not match.";
 
-/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:210 */
+/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:218 */
 "The cloud progress is too large." = "The cloud progress is too large.";
 
 /* Sources/LemmingsAppCore/Records/CloudLibraryTransport.swift:331 */
@@ -9204,10 +9204,10 @@
 /* Sources/LemmingsMobileUI/MobileSupportPurchases.swift:152 */
 "The purchase could not be completed." = "The purchase could not be completed.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:762 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:741 */
 "The recovery key is empty." = "The recovery key is empty.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:767 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:746 */
 "The recovery keys conflict." = "The recovery keys conflict.";
 
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:59 */
@@ -9354,7 +9354,7 @@
 /* Sources/LemmingsLocal/main.swift:2994 */
 "The selected release is not available." = "The selected release is not available.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:319; Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:659; Sources/LemmingsMobileCore/MobileCloudImport.swift:42 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:319; Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:637; Sources/LemmingsMobileCore/MobileCloudImport.swift:42 */
 "The shared campaign players are missing." = "The shared campaign players are missing.";
 
 /* Sources/NxlvKit/NeoLemmixSimulation.swift:14 */
@@ -9678,7 +9678,7 @@
 /* Sources/LemmingsAppCore/Records/GameCenterProgressSync.swift:23 */
 "This cloud save belongs to another player or a newer app version." = "This cloud save belongs to another player or a newer app version.";
 
-/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:689 */
+/* Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:667 */
 "This code belongs to the shared tester library." = "This code belongs to the shared tester library.";
 
 /* Sources/LemmingsAppCore/Records/CloudLibraryTransport.swift:328 */
@@ -10242,7 +10242,7 @@
 /* Sources/NxlvKit/ArcadeRecords.swift:172 */
 "Unsupported arcade records version." = "Unsupported arcade records version.";
 
-/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:242 */
+/* Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:250 */
 "Unsupported cloud progress key." = "Unsupported cloud progress key.";
 
 /* Sources/NxlvKit/FanLevelReader.swift:25 */

@@ -8,6 +8,14 @@ public struct JourneySessionSnapshot: Codable, Equatable, Sendable {
     public init(run: LevelSequenceRun?, l2Progress: [String: Data] = [:], updatedAt: Date = Date()) {
         self.run = run; self.l2Progress = l2Progress; self.updatedAt = updatedAt
     }
+
+    /// A local edit follows the snapshot it changed, even if the other device's clock runs ahead.
+    /// Imports and unchanged reads retain their original timestamps.
+    public init(editing previous: Self?, run: LevelSequenceRun?, l2Progress: [String: Data] = [:]) {
+        let now = Date()
+        let updated = previous.map { Date(timeIntervalSinceReferenceDate: $0.updatedAt.timeIntervalSinceReferenceDate.nextUp) }
+        self.init(run: run, l2Progress: l2Progress, updatedAt: max(now, updated ?? now))
+    }
 }
 
 public enum GameProgressValue: Codable, Equatable, Sendable {

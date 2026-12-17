@@ -350,6 +350,7 @@ import NxlvKit
         let revision = store.progressRevision
         try checkSyncCancellation()
         try await persist(local)
+        // Older clients must skip the roster-based repair if they reopen this library.
         defaults.set(true, forKey: Self.journeySplitRepairKey)
         try FileManager.default.removeItem(at: journalFile)
         pendingImport = nil
@@ -358,43 +359,7 @@ import NxlvKit
         return (local, revision)
     }
     static let journeySplitRepairKey = "CloudLibrary.journeySplitRepair.v1"
-    /// Older Mac builds started the Golden Path in a new session with the same host and
-    /// players. Once per device, merge each such session without a journey into the one
-    /// Journey session. Sessions started later with "Start new Hot Seat" stay separate.
-    private func mergeJourneySplits(_ local: inout LocalState, snapshot: GameProgressPreferences.CaptureSnapshot) throws -> [String: GameProgressPreferences] {
-        guard !defaults.bool(forKey: Self.journeySplitRepairKey) else { return [:] }
-        var repaired: [String: GameProgressPreferences] = [:]
-        func hasJourney(_ id: String) -> Bool {
-            guard let data = defaults.data(forKey: "HotSeat.\(id).LearningJourneySession"),
-                  let snapshot = try? JSONDecoder().decode(JourneySessionSnapshot.self, from: data) else { return false }
-            return snapshot.run != nil
-        }
-        var merged = local.archive.mergedSeats ?? [:]
-        let groups = Dictionary(grouping: store.libraryHotSeats.filter { merged[$0.id] == nil }) { [$0.host] + $0.players.sorted() }
-        for group in groups.values where group.count > 1 {
-            let journeys = group.filter { hasJourney($0.id) }
-            guard journeys.count == 1, let target = journeys.first else { continue }
-            var progress = snapshot.capture(profileID: target.host, sessionID: target.id)
-            try progress.merge(captureExtra(target.host, target.id))
-            for seat in group where seat.id != target.id {
-                var retired = snapshot.capture(profileID: seat.host, sessionID: seat.id)
-                try retired.merge(captureExtra(seat.host, seat.id))
-                // The retired session has no journey. Its empty snapshot must not replace the run.
-                retired.values["LearningJourneySession"] = nil
-                try progress.merge(retired)
-                merged[seat.id] = target.id
-            }
-            // Defer the write and retirement until the import journal is durable.
-            repaired[target.id] = progress
-        }
-        if !merged.isEmpty {
-            local.archive.mergedSeats = merged
-            local.archive.seats = local.archive.seats.filter { merged[$0.key] == nil }
-        }
-        return repaired
-    }
-    private func capture(_ base: LocalState, snapshot: GameProgressPreferences.CaptureSnapshot,
-                         repaired: [String: GameProgressPreferences]) throws -> LocalState {
+    private func capture(_ base: LocalState, snapshot: GameProgressPreferences.CaptureSnapshot) throws -> LocalState {
         var local = base
         let next = CloudLibraryArchive.Stamp(counter: base.archive.counter + 1, device: base.device)
         let localIDs = Set(store.records.profiles.map(\.id))
@@ -431,7 +396,6 @@ import NxlvKit
             guard let host = local.mapping[seat.host], seat.players.allSatisfy({ local.mapping[$0] != nil }) else { continue }
             var progress = snapshot.capture(profileID: seat.host, sessionID: seat.id)
             try progress.merge(captureExtra(seat.host, seat.id))
-            if let repair = repaired[seat.id] { try progress.merge(repair) }
             var value = CloudLibraryArchive.Seat(id: seat.id, host: host, players: seat.players.compactMap { local.mapping[$0] },
                 turn: local.mapping[seat.turn ?? seat.host] ?? host, everyLevel: seat.policy != .atFirstFail,
                 progress: progress, stamp: next, savedAt: seat.savedAt ?? Date())
@@ -477,13 +441,25 @@ import NxlvKit
             let discovered = try await transport.discover(identities)
             try checkSyncCancellation()
             identities = try AppleCloudLibraryTransport.mergeIdentities(identities, discovered)
-            if !testerSyncEnabled, identities.contains(try await Self.testerIdentity.value) {
-                defaults.set(true, forKey: "CloudLibrary.testerSync.enabled")
-            }
             if let apple = transport as? AppleCloudLibraryTransport {
                 let keys = try await apple.storeCredentials(identities)
                 try checkSyncCancellation()
                 identities = try AppleCloudLibraryTransport.mergeIdentities(identities, keys)
+            }
+            let tester = try await Self.testerIdentity.value
+            try checkSyncCancellation()
+            let hasTester = identities.contains(tester)
+            if hasTester && !testerSyncEnabled {
+                defaults.set(true, forKey: "CloudLibrary.testerSync.enabled")
+            }
+            // A legacy archive has no per-record audience. Keep both keys for recovery,
+            // but never send the combined archive to either library.
+            let hasPrivate = identities.contains { $0 != tester }
+            let hadPrivate = defaults.bool(forKey: Self.privateLibraryKey)
+            if hasPrivate && !hadPrivate { defaults.set(true, forKey: Self.privateLibraryKey) }
+            guard !((hasPrivate || hadPrivate) && testerSyncEnabled) else {
+                setState(.pending)
+                return
             }
             let revision = store.progressRevision
             let uploadIdentities = identities
@@ -506,6 +482,7 @@ import NxlvKit
                     if error is DecodingError || error is SequelDataError || error is CloudLibraryArchive.CapacityError { throw error }
                 }
             }
+            guard uploadIdentities == identities else { requested = true; setState(.pending); return }
             guard !writable.isEmpty else { setState(.offline); return }
             try checkSyncCancellation()
             guard enabled, revision == store.progressRevision else { requested = enabled; setState(enabled ? .pending : .paused); return }
@@ -554,8 +531,8 @@ import NxlvKit
                     }
                 }
             }
-            let repaired = canImport() ? try mergeJourneySplits(&base, snapshot: snapshot) : [:]
-            var local = shouldCaptureLocal ? try capture(base, snapshot: snapshot, repaired: repaired) : base
+            // Matching players can start independent sessions. Only recorded merges retire IDs.
+            var local = shouldCaptureLocal ? try capture(base, snapshot: snapshot) : base
             // A copied Hot Seat can have its progress and roster but no local
             // revision file. Reuse an identical revision instead of creating a fork.
             for (id, branches) in local.archive.seats where saved.seatRevisions[id] == nil {
@@ -609,6 +586,7 @@ import NxlvKit
             localOperation = false
             var uploaded = 0
             for identity in writable {
+                guard uploadIdentities == identities else { requested = true; setState(.pending); return }
                 guard enabled else { setState(.paused); return }
                 do {
                     try checkSyncCancellation()
@@ -693,6 +671,7 @@ import NxlvKit
         identities = try AppleCloudLibraryTransport.mergeIdentities(identities, stored)
         requestSync()
     }
+    private static let privateLibraryKey = "CloudLibrary.hasPrivateLibrary"
     public static let testerPassword = "test99"
     private static let testerIdentity = Task.detached(priority: .utility) {
         try CloudLibraryIdentity(password: "test99")
