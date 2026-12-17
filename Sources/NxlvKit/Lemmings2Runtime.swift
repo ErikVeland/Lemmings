@@ -214,23 +214,24 @@ public struct Lemmings2Runtime: Sendable {
         }
     }
     public var rewindStorageBytes: Int {
-        pixels.count + solid.count * MemoryLayout<Bool>.stride
-            + lemmings.count * MemoryLayout<Lemming>.stride
-            + lemmings.reduce(0) { $0 + $1.pole.count * MemoryLayout<Lemmings2PoleVault.Point>.stride }
-            + projectiles.count * MemoryLayout<Lemmings2Projectile>.stride
-            + fillStreams.reduce(0) { $0 + $1.particles.count * MemoryLayout<Lemmings2FillParticle>.stride }
-            + machines.count * MemoryLayout<Lemmings2RailMachine>.stride + 16_384
-            + (hazardContacts?.count ?? 0) * MemoryLayout<LemmingHazardContact>.stride
-            + (terrainContacts?.count ?? 0) * MemoryLayout<LemmingTerrainContact>.stride
-            + (blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
-            + (canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
-            + fanDrafts.count * MemoryLayout<Lemmings2FanState.Draft>.stride
-            + (warpCues?.count ?? 0) * MemoryLayout<LemmingWarpCue>.stride
-            + (gadgetCues?.count ?? 0) * MemoryLayout<LemmingGadgetCue>.stride
-            + (vaultReleases?.count ?? 0) * MemoryLayout<Lemmings2VaultRelease>.stride
-            + (rideContacts?.count ?? 0) * MemoryLayout<Lemmings2RideContact>.stride
-            + (burstCues?.count ?? 0) * MemoryLayout<LemmingBurstCue>.stride
-            + toolShots.count * MemoryLayout<ToolShot>.stride
+        var bytes = pixels.count + solid.count * MemoryLayout<Bool>.stride
+        bytes += lemmings.count * MemoryLayout<Lemming>.stride
+        bytes += lemmings.reduce(0) { $0 + $1.pole.count * MemoryLayout<Lemmings2PoleVault.Point>.stride }
+        bytes += projectiles.count * MemoryLayout<Lemmings2Projectile>.stride
+        bytes += fillStreams.reduce(0) { $0 + $1.particles.count * MemoryLayout<Lemmings2FillParticle>.stride }
+        bytes += machines.count * MemoryLayout<Lemmings2RailMachine>.stride + 16_384
+        bytes += (hazardContacts?.count ?? 0) * MemoryLayout<LemmingHazardContact>.stride
+        bytes += (terrainContacts?.count ?? 0) * MemoryLayout<LemmingTerrainContact>.stride
+        bytes += (blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
+        bytes += (canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
+        bytes += fanDrafts.count * MemoryLayout<Lemmings2FanState.Draft>.stride
+        bytes += (warpCues?.count ?? 0) * MemoryLayout<LemmingWarpCue>.stride
+        bytes += (gadgetCues?.count ?? 0) * MemoryLayout<LemmingGadgetCue>.stride
+        bytes += (vaultReleases?.count ?? 0) * MemoryLayout<Lemmings2VaultRelease>.stride
+        bytes += (rideContacts?.count ?? 0) * MemoryLayout<Lemmings2RideContact>.stride
+        bytes += (burstCues?.count ?? 0) * MemoryLayout<LemmingBurstCue>.stride
+        bytes += toolShots.count * MemoryLayout<ToolShot>.stride
+        return bytes
     }
 
     public let configuration: Configuration

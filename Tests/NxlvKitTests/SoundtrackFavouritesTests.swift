@@ -80,7 +80,7 @@ struct SoundtrackFavouritesTests {
 
     @Test func everyWeightedTrackExistsInTheBundledCatalogue() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("Sources/Music/catalogue.json")
+            .deletingLastPathComponent().appendingPathComponent("Resources/Music/catalogue.json")
         let bundled = try SoundtrackCatalogue(data: Data(contentsOf: url))
         for id in Set(SoundtrackFavourites.trackWeights.keys).union(SoundtrackFavourites.versionWeights.keys) {
             #expect(bundled.track(id: id)?.role == "level", "Unknown or non-level favourite: \(id)")

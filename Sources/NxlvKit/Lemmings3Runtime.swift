@@ -186,15 +186,16 @@ public struct Lemmings3Runtime: Sendable {
         }
     }
     public var rewindStorageBytes: Int {
-        lemmings.count * MemoryLayout<Lemming>.stride + terrainEdits.count * 64
-            + pickups.count * MemoryLayout<Pickup>.stride + explosives.count * MemoryLayout<Explosive>.stride
-            + fireballs.count * MemoryLayout<Fireball>.stride + creatures.count * MemoryLayout<Creature>.stride + 16_384
-            + toolMotions.count * (MemoryLayout<ToolMotion>.stride + 16)
-            + (hazardContacts?.count ?? 0) * MemoryLayout<LemmingHazardContact>.stride
-            + (terrainContacts?.count ?? 0) * MemoryLayout<LemmingTerrainContact>.stride
-            + (blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
-            + (canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
-            + (gadgetCues?.count ?? 0) * MemoryLayout<LemmingGadgetCue>.stride
+        var bytes = lemmings.count * MemoryLayout<Lemming>.stride + terrainEdits.count * 64
+        bytes += pickups.count * MemoryLayout<Pickup>.stride + explosives.count * MemoryLayout<Explosive>.stride
+        bytes += fireballs.count * MemoryLayout<Fireball>.stride + creatures.count * MemoryLayout<Creature>.stride + 16_384
+        bytes += toolMotions.count * (MemoryLayout<ToolMotion>.stride + 16)
+        bytes += (hazardContacts?.count ?? 0) * MemoryLayout<LemmingHazardContact>.stride
+        bytes += (terrainContacts?.count ?? 0) * MemoryLayout<LemmingTerrainContact>.stride
+        bytes += (blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
+        bytes += (canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
+        bytes += (gadgetCues?.count ?? 0) * MemoryLayout<LemmingGadgetCue>.stride
+        return bytes
     }
 
     public let configuration: Configuration

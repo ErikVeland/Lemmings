@@ -32,6 +32,7 @@ struct MobileSettingsTests {
         settings.classic.graphics = .amiga
         settings.classic.musicVolume = 0.3
         settings.classic.soundVolume = 0.4
+        settings.classic.djIncludesOtherSoundtracks = false
         let personal = PlayerControlSettings(settings.classic)
         for modern in [false, true] {
             settings.applyExperiencePreset(modern: modern)

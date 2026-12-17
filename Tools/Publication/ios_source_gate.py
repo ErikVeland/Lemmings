@@ -40,6 +40,7 @@ def build_command(edition, profile, stage, fixture, device=None, result_bundle=N
     command = ["xcodebuild", "-project", profile["project"]]
     if stage == "ui":
         command += ["test", "-scheme", profile["scheme"], "-destination", "platform=iOS Simulator,id=" + device,
+                    "-parallel-testing-enabled", "NO",
                     "-only-testing:" + target + "UITests/MobileCoreIOSSmokeTests", "-resultBundlePath", result_bundle]
     else:
         simulator = stage != "device"
@@ -77,7 +78,10 @@ def main():
         command = build_command(edition, profile, args.stage, fixture, args.device, args.result_bundle)
         if args.without_asset_catalogue:
             command.append("EXCLUDED_SOURCE_FILE_NAMES=Assets.xcassets")
-        return subprocess.run(command, cwd=ROOT, env={**os.environ, "LEMMINGS_TEST_AUDIO": "muted"}).returncode
+        if args.stage == "ui":
+            command = [sys.executable, "Tools/UITestRunner/run.py", *command]
+        env = {**os.environ, "LEMMINGS_TEST_AUDIO": "muted", "LEMMINGS_TEST_WINDOWS": "offscreen"}
+        return subprocess.run(command, cwd=ROOT, env=env).returncode
 
 
 if __name__ == "__main__":

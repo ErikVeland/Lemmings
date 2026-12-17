@@ -1297,18 +1297,19 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
         let construction = (terrain.constructionShadeMask?.count ?? 0)
             + (terrain.stonerOwnerMask?.count ?? 0) * MemoryLayout<Int32>.stride
             + (terrain.stonerSourceMask?.count ?? 0) * MemoryLayout<UInt16>.stride
-        return masks + construction + lemmings.count * MemoryLayout<NeoLemmixLemming>.stride + 32_768
-            + (hazardContacts?.count ?? 0) * MemoryLayout<LemmingHazardContact>.stride
-            + (terrainContacts?.count ?? 0) * MemoryLayout<LemmingTerrainContact>.stride
-            + (blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
-            + (warpCues?.count ?? 0) * MemoryLayout<LemmingWarpCue>.stride
-            + (gadgetCues?.count ?? 0) * MemoryLayout<LemmingGadgetCue>.stride
-            + (burstCues?.count ?? 0) * MemoryLayout<LemmingBurstCue>.stride
-            + (laserCues?.count ?? 0) * MemoryLayout<NeoLemmixLaserCue>.stride
-            + (utilityCues?.count ?? 0) * MemoryLayout<NeoLemmixUtilityCue>.stride
-            + (identityCues?.count ?? 0) * MemoryLayout<NeoLemmixIdentityCue>.stride
-            + (canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
-            + (disarmedTrapIDs?.count ?? 0) * MemoryLayout<Int>.stride
+        var bytes = masks + construction + lemmings.count * MemoryLayout<NeoLemmixLemming>.stride + 32_768
+        bytes += (hazardContacts?.count ?? 0) * MemoryLayout<LemmingHazardContact>.stride
+        bytes += (terrainContacts?.count ?? 0) * MemoryLayout<LemmingTerrainContact>.stride
+        bytes += (blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
+        bytes += (warpCues?.count ?? 0) * MemoryLayout<LemmingWarpCue>.stride
+        bytes += (gadgetCues?.count ?? 0) * MemoryLayout<LemmingGadgetCue>.stride
+        bytes += (burstCues?.count ?? 0) * MemoryLayout<LemmingBurstCue>.stride
+        bytes += (laserCues?.count ?? 0) * MemoryLayout<NeoLemmixLaserCue>.stride
+        bytes += (utilityCues?.count ?? 0) * MemoryLayout<NeoLemmixUtilityCue>.stride
+        bytes += (identityCues?.count ?? 0) * MemoryLayout<NeoLemmixIdentityCue>.stride
+        bytes += (canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
+        bytes += (disarmedTrapIDs?.count ?? 0) * MemoryLayout<Int>.stride
+        return bytes
     }
 
     public let configuration: NeoLemmixConfiguration
