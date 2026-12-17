@@ -1848,7 +1848,7 @@
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:2739",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:582",
       "Sources/LemmingsMobileUI/MobileLevelBrowserView.swift:69",
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2504",
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2508",
       "Sources/LemmingsMobileUI/MobileReplayExport.swift:72",
       "Sources/LemmingsMobileUI/MobileReplayExport.swift:82",
       "Sources/LemmingsMobileUI/MobileTVGameControls.swift:109",
@@ -7999,8 +7999,8 @@
   "Import this fan pack to resume.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2618",
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2653"
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2622",
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2657"
     ]
   },
   "Import your own Classic files to use original artwork.": {
@@ -10295,7 +10295,7 @@
       "Sources/LemmingsLocal/main.swift:7590",
       "Sources/LemmingsLocal/main.swift:8713",
       "Sources/LemmingsLocal/main.swift:8789",
-      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:328",
+      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:345",
       "Sources/LemmingsMobileUI/NeoLemmixMobileSpriteSet.swift:300",
       "Sources/NxlvKit/FanLevelReader.swift:12",
       "Sources/NxlvKit/SequelBinary.swift:10"
@@ -10309,7 +10309,7 @@
       "Sources/LemmingsLocal/main.swift:3922",
       "Sources/LemmingsLocal/main.swift:4808",
       "Sources/LemmingsLocal/main.swift:4848",
-      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:132",
+      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:149",
       "Sources/NxlvKit/SequelFanPack.swift:113"
     ]
   },
@@ -10503,7 +10503,7 @@
       "Sources/LemmingsMobileUI/MobileLibraryLearning.swift:489",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1189",
       "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1441",
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2503",
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2507",
       "Sources/LemmingsMobileUI/MobileRecordsPages.swift:113",
       "Sources/LemmingsMobileUI/MobileTVBootstrap.swift:57"
     ]
@@ -11749,7 +11749,7 @@
   "NeoLemmix progress could not be saved: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:330"
+      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:347"
     ]
   },
   "Neutral and zombie lemmings cannot take skills.": {
@@ -13792,7 +13792,7 @@
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:103",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:128",
       "Sources/LemmingsMobileUI/MobileLibraryCollections.swift:145",
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2684",
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2688",
       "Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:18",
       "Sources/LemmingsMobileUI/MobileSequelMenuArt.swift:30",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:158",
@@ -15163,7 +15163,7 @@
   "Records are not available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2994",
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2998",
       "Sources/LemmingsMobileUI/MobileWeeklyRescue.swift:108"
     ]
   },
@@ -15810,7 +15810,7 @@
       "Sources/LemmingsMobileCore/MobileLearning.swift:155",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:393",
       "Sources/LemmingsMobileUI/MobileLibraryHome.swift:29",
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2684",
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2688",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:194",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:199"
     ]
@@ -19669,7 +19669,7 @@
   "The attempt was not saved.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2970"
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2974"
     ]
   },
   "The background download stopped. Try the download again.": {
@@ -19802,7 +19802,7 @@
     "references": [
       "Sources/LemmingsLocal/main.swift:5078",
       "Sources/LemmingsLocal/main.swift:6606",
-      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:326",
+      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:343",
       "Sources/NxlvKit/SequelFanPack.swift:35"
     ]
   },
@@ -20309,7 +20309,7 @@
   "The saved NeoLemmix level is no longer available.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2275"
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2279"
     ]
   },
   "The saved collections could not be read.": {
@@ -23579,7 +23579,7 @@
   "fan pack": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2339"
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2343"
     ]
   },
   "figure number.": {
@@ -23779,7 +23779,7 @@
   "owned resource folder": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2389"
+      "Sources/LemmingsMobileUI/MobileLibraryViewController.swift:2393"
     ]
   },
   "pattern data needs {0} bytes, file has {1}": {
