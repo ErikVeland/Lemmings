@@ -275,10 +275,10 @@ public struct ClassicDOSRewind: Codable, Sendable {
     /// Rough memory held by the history, for tuning the interval.
     public var estimatedMemoryBytes: Int {
         let terrain = simulation.terrain.width * simulation.terrain.height * 2
-        return keyframes.reduce(0) { total, frame in
-            total + terrain + frame.state.lemmings.count * MemoryLayout<ClassicDOSLemming>.stride + 4_096
-                + (frame.state.blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
-                + (frame.state.canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
+        return keyframes.reduce(into: 0) { total, frame in
+            total += terrain + frame.state.lemmings.count * MemoryLayout<ClassicDOSLemming>.stride + 4_096
+            total += (frame.state.blockerContacts?.count ?? 0) * MemoryLayout<LemmingBlockerContact>.stride
+            total += (frame.state.canopyCues?.count ?? 0) * MemoryLayout<LemmingCanopyCue>.stride
         }
     }
 

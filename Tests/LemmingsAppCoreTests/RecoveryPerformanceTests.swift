@@ -329,14 +329,17 @@ import Testing
         let masks = try Lemmings2TerrainMasks(digger: frame, basher: Array(repeating: frame, count: 8),
             miner: Array(repeating: frame, count: 4), exploder: frame, brick: frame,
             stacker: Array(repeating: frame, count: 2), platformer: frame)
-        let solid = (0..<9_600).map { index in
-            ((rollerAgainstWall || groundSkill != nil) && index / 120 >= 60)
-                || (rollerAgainstWall && (24..<34).contains(index % 120) && index / 120 >= 37)
+        let hasFloor = rollerAgainstWall || groundSkill != nil
+        let solid = (0..<9_600).map { index -> Bool in
+            let row = index / 120
+            if hasFloor && row >= 60 { return true }
+            guard rollerAgainstWall, row >= 37 else { return false }
+            return (24..<34).contains(index % 120)
         }
         return try Lemmings2Runtime(configuration: .init(width: 120, height: 80,
             pixels: solid.map { $0 ? 7 : 0 }, solid: solid,
             palette: [UInt8](repeating: 255, count: 1_024),
-            entrance: .init(x: 20, y: rollerAgainstWall || groundSkill != nil ? 56 : 45, width: 1, height: 1),
+            entrance: .init(x: 20, y: hasFloor ? 56 : 45, width: 1, height: 1),
             exits: [.init(x: 100, y: 50, width: 16, height: 16)],
             skills: [groundSkill ?? (rollerAgainstWall ? .roller : .jumper)], supplies: [3],
             total: 2, timeLimit: 120, releaseInterval: 20, terrainMasks: masks, firstReleaseTick: 1))

@@ -134,8 +134,11 @@ final class MobileDioramaMechanismTests: XCTestCase {
     private func runtime(entrances: [Lemmings2Runtime.Rect], objects: [Lemmings2InteractiveObject],
                          interval: Int = 60, shelf: Bool = false) throws -> Lemmings2Runtime {
         let width = 210, height = 100
-        let solid = (0..<(width * height)).map { i in
-            i / width >= 64 || (shelf && i / width == 32 && (32..<52).contains(i % width))
+        let solid = (0..<(width * height)).map { index -> Bool in
+            let row = index / width
+            if row >= 64 { return true }
+            guard shelf, row == 32 else { return false }
+            return (32..<52).contains(index % width)
         }
         let tile = Lemmings2SpriteFrame(x: 0, y: 0, width: 1, height: 1, pixels: [7], opaque: [true])
         let masks = try Lemmings2TerrainMasks(digger: tile, basher: Array(repeating: tile, count: 8),

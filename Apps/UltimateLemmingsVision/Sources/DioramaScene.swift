@@ -8,7 +8,7 @@ import SwiftUI
 import UIKit
 
 @MainActor
-final class DioramaScene {
+final class DioramaScene: ObservableObject {
     static let toolPlaneDepth: Float = 5
     let root = Entity()
     private let stage = Entity()
@@ -144,10 +144,15 @@ final class DioramaScene {
     }
 
     var windowBounds: BoundingBox?
+    var hasUsableWindowBounds: Bool {
+        guard let bounds = windowBounds else { return false }
+        return bounds.extents.x.isFinite && bounds.extents.y.isFinite
+            && bounds.extents.x > 0 && bounds.extents.y > 0
+    }
 
     private func positionStage(scale desiredScale: Float, yaw: Float, onTable: Bool) {
         if let bounds = windowBounds, let section = visibleSection,
-           bounds.extents.x > 0, bounds.extents.y > 0 {
+           hasUsableWindowBounds {
             let width = (Float(section.width) + 24) * abs(cos(yaw)) + 68 * abs(sin(yaw))
             let height = Float(section.height) + 40
             let scale = min(desiredScale, bounds.extents.x * 0.9 / width, bounds.extents.y * 0.85 / height)

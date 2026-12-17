@@ -1249,8 +1249,14 @@ applies to iPhone, iPad and Apple TV. Mac uses its own control views.
 
 Four muted, windowless UIKit tests on the Duo simulator passed. The checks
 cover bitmap redraw, touch targets, selection and cancellation of held
-controls across layout changes. Physical Duo fold and rotation transitions
-remain device checks.
+controls across layout changes.
+
+The iOS tests select a Lemmings 3 tool holder through the playfield’s
+accessibility actions. They check the product wording and open the direction
+picker. The rotation test checks that the game window changes from portrait
+to landscape and that the picker closes. If the simulator changes only the
+device orientation, the debug test host asks UIKit to rotate the scene.
+Physical Duo fold and rotation transitions still need device checks.
 
 ## Remaining source work
 
@@ -2148,3 +2154,40 @@ the matching Attractor in the live field. Both Vision layouts have lead and
 follower dances for all twelve tribes. The boots use the live terrain, and
 the engine sets the return to walking. The iOS and tvOS SDK checks passed.
 Physical headset play remains open.
+
+
+### visionOS App Review recovery (Ultimate Lemmix AR 1.1 candidate)
+
+The 1.1 build 6 rejection reported a green main window with a central gear and
+no accessible gameplay on a physical Vision Pro running visionOS 27.3.
+The retained December 15 simulator imagery shows the same symptom, despite a
+smoke test that found the Place on Table accessibility control. Finding a
+control is therefore not proof of visible terrain or usable gameplay.
+
+Build 7 removes first-frame CADisplayLink delivery as a prerequisite for
+starting the visionOS resource load, and keeps the standard, playable flat
+renderer until the RealityKit terrain exists, valid window bounds are available,
+and a scene update has occurred. If readiness does not arrive within eight
+seconds while the game is presented, it removes the spatial renderer for that
+attempt; the pause menu can request 3D again. This does not change the player's
+saved presentation preference on failure, the simulation, the checkpoint,
+or imported resources. Workshop and tabletop modes remain available. The
+visionOS-only controller tests cover delayed, stale and missing mount reports.
+
+The prior green-window screenshot does not establish the exact headset
+compositor failure. Before release, test a clean installation and an upgrade
+of the signed candidate on visionOS, both with bundled starter resources
+offline and with an existing imported library. Confirm visible terrain (not
+merely accessibility controls), skill selection and assignment, pause/resume,
+flat fallback and the 3D/table presentation; retain screenshots or recordings
+and verify no saves are lost. Physical-device acceptance remains open.
+
+### visionOS 1.1 build 8
+
+The visionOS 27.0 simulator reproduced the green screen in build 7. The
+Options button occupied 976 × 528 points while the first level ran behind it.
+The simulator reported a 52 × 55 point target for Place on Table.
+Build 8 limits the Lemmix glyph canvas to 46 × 55 points. The button style
+adds six points of horizontal padding. Check both targets and the visible
+terrain during a live level. The level preview and results can look correct
+even when Options covers the game.

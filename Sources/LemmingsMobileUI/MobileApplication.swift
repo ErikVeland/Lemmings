@@ -3,6 +3,9 @@ import Foundation
 import LemmingsMobileCore
 import NxlvKit
 import UIKit
+#if DEBUG && os(iOS) && targetEnvironment(simulator)
+import notify
+#endif
 
 /**
  * Selects the app's content and player-data boundary.
@@ -256,22 +259,59 @@ public enum LemmingsMobileApplication {
         presentedPicker = true
         if let activationObserver { NotificationCenter.default.removeObserver(activationObserver) }
         activationObserver = nil
+        #if os(iOS)
+        if #available(iOS 27.1, *) {
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                // Wait for Duo to report the cutout before the test selects a target.
+                let deadline = ContinuousClock.now + .seconds(1)
+                while MobileSystemRegions.read(in: game.view).isEmpty && ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(20))
+                }
+                guard game.view.window?.windowScene?.activationState == .foregroundActive else { return }
+                game.view.setNeedsLayout()
+                game.view.layoutIfNeeded()
+                runInteraction()
+            }
+            return
+        }
+        #endif
+        runInteraction()
+    }
+
+    private func runInteraction() {
         game.applyLifecycle(.becameActive)
         game.resumePlay()
         if opensDirectionPicker {
+            #if os(iOS) && targetEnvironment(simulator)
+            // The Duo simulator can rotate the device without rotating the scene.
+            if let name = ProcessInfo.processInfo.environment["LEMMINGS_TEST_LANDSCAPE"] {
+                var token: Int32 = 0
+                notify_register_dispatch(name, &token, .main) { [weak self] token in
+                    notify_cancel(token)
+                    MainActor.assumeIsolated {
+                        self?.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+                    }
+                }
+            }
+            #endif
             _ = game.beginL3ToolDirectionSelection(control: control, target: selection.id, selection: selection)
         } else {
             game.performCommand(.skill(control))
             if checksAccessibleTargeting {
-                guard game.moveAccessibleTarget(1) else {
-                    preconditionFailure("The L3 accessible target action must select an eligible lemming.")
+                let nextName = L10n.text("Next eligible lemming")
+                guard let next = game.playfieldView.accessibilityCustomActions?.first(where: { $0.name == nextName }),
+                      next.actionHandler?(next) == true, game.highlightedTarget?.id == selection.id else {
+                    preconditionFailure("The Next action did not select the tool holder.")
                 }
-                let actionNames = Set(game.playfieldView.accessibilityCustomActions?.map(\.name) ?? [])
-                guard actionNames.contains("Next eligible lemming"), actionNames.contains("Assign Use") else {
-                    preconditionFailure("The L3 playfield must expose target and assignment accessibility actions.")
+                let skillName = SkillVocabulary.title("Use")
+                let assignName = L10n.text("Assign \(skillName)")
+                guard let assign = game.playfieldView.accessibilityCustomActions?.first(where: { $0.name == assignName }) else {
+                    preconditionFailure("The playfield does not expose the assignment action.")
                 }
-                if assignsAccessibly && !game.assignAccessibleTarget() {
-                    preconditionFailure("The L3 accessible assignment action must start the tool direction picker.")
+                if assignsAccessibly {
+                    precondition(assign.actionHandler?(assign) == true && game.isChoosingToolDirection,
+                        "The assignment action did not open the direction picker.")
                 }
             }
         }

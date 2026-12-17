@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import ios_source_gate as gate
 
@@ -27,6 +28,20 @@ class IOSSourceGateTests(unittest.TestCase):
                         self.assertIn("-only-testing:" + target + "UITests/MobileCoreIOSSmokeTests", command)
                     else:
                         self.assertEqual(command[command.index("-target") + 1], target + ("UITests" if stage == "debug" else ""))
+
+    def test_ui_runs_offscreen_and_muted_through_the_shared_runner(self):
+        args = ["ios_source_gate.py", "ui", "--device", "chosen-device", "--result-bundle", "run.xcresult"]
+        with patch.object(sys, "argv", args), patch.object(gate, "prepare_fixture"), \
+             patch.object(gate, "project_for", return_value=("ultimate-lemmix", {
+                 "appTarget": "App", "scheme": "Scheme", "project": "App.xcodeproj"
+             })), patch.object(gate.subprocess, "run") as run:
+            run.return_value.returncode = 65
+            self.assertEqual(gate.main(), 65)
+        command = run.call_args.args[0]
+        self.assertEqual(command[:3], [sys.executable, "Tools/UITestRunner/run.py", "xcodebuild"])
+        self.assertEqual(command[command.index("-parallel-testing-enabled") + 1], "NO")
+        self.assertEqual(run.call_args.kwargs["env"]["LEMMINGS_TEST_WINDOWS"], "offscreen")
+        self.assertEqual(run.call_args.kwargs["env"]["LEMMINGS_TEST_AUDIO"], "muted")
 
     def test_source_fixture_is_verified_and_restricted_to_unsigned_ios_checks(self):
         copier = gate.ROOT / "Apps/UltimateLemmixSupport/copy_resources.py"

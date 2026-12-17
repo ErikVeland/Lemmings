@@ -208,6 +208,10 @@ typealias MobileGameControllerBase = UIViewController
     #if os(visionOS)
     var makeSpatialPlayfield: ((MobileSpatialGame) -> UIViewController)?
     private var spatialPlayfield: UIViewController?
+    private var spatialMountID: UUID?
+    private var spatialTerrainReady = false
+    private var spatialFailed = false
+    private var spatialReadinessTask: Task<Void, Never>?
     private let spatialPlayfieldPreference = "VisionSpatialPlayfield"
     private(set) var spatialRevision = 0
     var spatialCameraPoint: MobilePoint?
@@ -216,40 +220,89 @@ typealias MobileGameControllerBase = UIViewController
 
     var hasMountedSpatialPlayfield: Bool { spatialPlayfield != nil }
 
+    func matchesSpatialMount(_ mountID: UUID) -> Bool { self.spatialMountID == mountID }
+
     var acceptsSpatialInput: Bool {
-        spatialPlayfield != nil && viewIsVisible && !deskClockVisible && overlay.isHidden
+        spatialTerrainReady && spatialPlayfield != nil && viewIsVisible && !deskClockVisible && overlay.isHidden
             && lifecycle.isForeground && !lifecycle.isInterrupted && playState.canEdit
     }
     var spatialRunning: Bool { acceptsSpatialInput && !paused && !countdown.isActive }
 
     private func updateSpatialPlayfield() {
         let enabled = UserDefaults.standard.object(forKey: spatialPlayfieldPreference) as? Bool ?? true
-        if enabled, spatialPlayfield == nil, let makeSpatialPlayfield, hasSpatialTerrain {
-            let renderer = makeSpatialPlayfield(MobileSpatialGame(self))
+        if !enabled || spatialFailed {
+            removeSpatialPlayfield()
+            return
+        }
+        // Start with the already-rendered flat game. Only mount RealityKit when
+        // the player is in the level, never while constructing the Ready menu.
+        if overlay.isHidden, spatialPlayfield == nil, let makeSpatialPlayfield, hasSpatialTerrain {
+            let mountID = UUID()
+            spatialMountID = mountID
+            let renderer = makeSpatialPlayfield(MobileSpatialGame(self, mountID: mountID))
             spatialPlayfield = renderer
             addChild(renderer)
             renderer.view.frame = playfieldView.frame
-            view.insertSubview(renderer.view, aboveSubview: playfieldView)
+            view.insertSubview(renderer.view, belowSubview: playfieldView)
             renderer.didMove(toParent: self)
-        } else if !enabled, let renderer = spatialPlayfield {
+        }
+        applySpatialVisibility()
+        if overlay.isHidden, !spatialTerrainReady, let mountID = spatialMountID {
+            if spatialReadinessTask == nil {
+                spatialReadinessTask = Task { @MainActor [weak self] in
+                    do { try await Task.sleep(for: .seconds(8)) } catch { return }
+                    guard let self, self.spatialMountID == mountID, !self.spatialTerrainReady else { return }
+                    self.spatialFailed = true
+                    self.removeSpatialPlayfield()
+                }
+            }
+        } else {
+            spatialReadinessTask?.cancel()
+            spatialReadinessTask = nil
+        }
+    }
+
+    private func applySpatialVisibility() {
+        let showSpatial = spatialTerrainReady && spatialPlayfield != nil && overlay.isHidden
+        // The pending renderer stays attached behind the opaque flat playfield,
+        // but can't steal pointer events or accessibility focus.
+        spatialPlayfield?.view.isHidden = !overlay.isHidden
+        spatialPlayfield?.view.isUserInteractionEnabled = showSpatial
+        spatialPlayfield?.view.accessibilityElementsHidden = !showSpatial
+        playfieldView.isHidden = showSpatial
+    }
+
+    func spatialTerrainDidMount(_ mountID: UUID) {
+        guard mountID == spatialMountID, spatialPlayfield != nil, !spatialTerrainReady else { return }
+        spatialTerrainReady = true
+        spatialReadinessTask?.cancel()
+        spatialReadinessTask = nil
+        playfieldView.cancelInteraction(clearHover: true)
+        applySpatialVisibility()
+    }
+
+    private func removeSpatialPlayfield() {
+        spatialReadinessTask?.cancel()
+        spatialReadinessTask = nil
+        spatialMountID = nil
+        spatialTerrainReady = false
+        if let renderer = spatialPlayfield {
             renderer.willMove(toParent: nil)
             renderer.view.removeFromSuperview()
             renderer.removeFromParent()
             spatialPlayfield = nil
         }
-        spatialPlayfield?.view.isHidden = !overlay.isHidden
-        spatialPlayfield?.view.isUserInteractionEnabled = overlay.isHidden
-        spatialPlayfield?.view.accessibilityElementsHidden = !overlay.isHidden
-        playfieldView.isHidden = spatialPlayfield != nil
+        playfieldView.isHidden = false
     }
 
     private func appendSpatialPresentationAction() {
         guard makeSpatialPlayfield != nil, hasSpatialTerrain else { return }
-        let enabled = spatialPlayfield != nil
+        let enabled = !spatialFailed && (UserDefaults.standard.object(forKey: spatialPlayfieldPreference) as? Bool ?? true)
         let index = overlayActions.count
         overlayActions.append { [weak self] in
             guard let self else { return }
             UserDefaults.standard.set(!enabled, forKey: spatialPlayfieldPreference)
+            spatialFailed = false
             updateSpatialPlayfield()
             pausePlay(showControls: true)
         }
@@ -566,9 +619,6 @@ typealias MobileGameControllerBase = UIViewController
         #endif
         view.backgroundColor = .black
         view.addSubview(playfieldView)
-        #if os(visionOS)
-        updateSpatialPlayfield()
-        #endif
         view.addSubview(hud)
         view.addSubview(touchLoupe)
         view.addSubview(inspectionHover)
@@ -681,6 +731,9 @@ typealias MobileGameControllerBase = UIViewController
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         becomeFirstResponder()
+        #if os(visionOS)
+        updateSpatialPlayfield()
+        #endif
         #if os(tvOS)
         updateTVInputRouting()
         #endif
