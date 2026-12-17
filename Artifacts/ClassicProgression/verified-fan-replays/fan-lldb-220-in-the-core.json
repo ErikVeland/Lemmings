@@ -1,0 +1,203 @@
+{
+  "events": [
+    {
+      "action": {
+        "releaseRate": {
+          "_0": 99
+        }
+      },
+      "afterTick": true,
+      "tick": 88
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "blocker"
+        }
+      },
+      "afterTick": true,
+      "tick": 88
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "climber"
+        }
+      },
+      "afterTick": true,
+      "tick": 100
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 10,
+          "skill": "blocker"
+        }
+      },
+      "afterTick": true,
+      "tick": 123
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "digger"
+        }
+      },
+      "afterTick": true,
+      "tick": 263
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 8,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 580
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 6,
+          "skill": "blocker"
+        }
+      },
+      "afterTick": true,
+      "tick": 717
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 8,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 783
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 8,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 800
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 873
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 8,
+          "skill": "blocker"
+        }
+      },
+      "afterTick": true,
+      "tick": 1206
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 1483
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 11,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 1511
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 9,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 1901
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 11,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 2536
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 9,
+          "skill": "blocker"
+        }
+      },
+      "afterTick": true,
+      "tick": 2554
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 2672
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 2,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 2696
+    },
+    {
+      "action": {
+        "nuke": {}
+      },
+      "afterTick": true,
+      "tick": 3158
+    }
+  ],
+  "expected": {
+    "didWin": true,
+    "released": 12,
+    "required": 7,
+    "saved": 7,
+    "stateHash": "78292469e2862b22bc1d85d76e5b1dd978d1f7af757588b9da40702bb6cdf7da",
+    "ticks": 3310
+  },
+  "initialLevelFingerprint": "af9b26aa78e5137d6454eeefe2180d9c985538cd2b6e3689e82d05844a3ebab1",
+  "initialStateHash": "9b09d9df561cc3d72bc31d5333417867ec2bdf70f5785e3fae893b81badce0de",
+  "number": 7,
+  "rank": "fan:lldb-220",
+  "title": "In the Core"
+}

@@ -151,10 +151,13 @@ limits. See the [gate register](ReleaseReadiness/gates.json).
 ## Current bundled route counts
 
 The latest retained evidence records 352/352 official Classic routes,
-2,404/6,016 playable Classic fan routes, 120 L2 standalone routes with 70 carry-over
+[2,413/6,016 playable Classic fan routes](ReleaseReadiness/ClassicValidation-current.md),
+120 L2 standalone routes with 70 carry-over
 variants and 12 chains, [90 L3 routes and three chains](CampaignCompletion/README.md),
 and 158 of 794 NeoLemmix CE routes. The evidence dates differ by engine.
-The 3,612 Classic fan routes and 636 CE routes still need wins. The L2 ark
+The [campaign check](TrolleyVerification/README.md) covers all 562 levels
+and 53 additional population configurations.
+The 3,603 Classic fan routes and 636 CE routes still need wins. The L2 ark
 and the L3 Egyptian ending are separate goals. See the
 [bundled closure velocity record](ReleaseReadiness/BundledClosureVelocity.md)
 for dates, search outcomes and measurement limits.

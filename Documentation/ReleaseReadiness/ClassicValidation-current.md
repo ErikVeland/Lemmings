@@ -10,17 +10,30 @@ and still checks the archive digest, member and initial state.
 
 | Playable fan levels | Count |
 | --- | ---: |
-| Verified winning replay | 2,404 |
+| Verified winning replay | 2,413 |
 | Rendered and started without a winning recording | 3,594 |
-| Rejected recording | 18 |
+| Rejected recording | 9 |
 | Total | 6,016 |
 
-The strict check remains open for 3,612 levels. The four excluded records
+The strict check remains open for 3,603 levels. The four excluded records
 remain in the source archives. The check used an isolated resource tree.
-For each final product inventory, run
-[the corpus check](../../Tools/ClassicValidation/parallel.py).
-Then run [the report](../../Tools/ClassicValidation/report.py) with
-`--require-fan-routes`.
+
+The separate Ultimate Lemmix Store catalogue at `65362c94` has 487 archives
+and 5,051 entries. The same four exclusions leave 5,047 playable levels.
+The check verified 1,452 wins. Of the 3,595 open levels, 3,587 passed the
+start check only and eight had rejected recordings. The inventories overlap.
+
+Both checks verified [nine new recordings](../../Artifacts/ClassicProgression/verified-fan-replays).
+They include both copies of “It’s a Magical World” and three versions of
+“Dude, where’s my exit?”. The latter share an initial state hash. Each has
+a different level fingerprint and its own winning route. The audit tries
+candidate keys in order and requires two identical wins.
+
+Run [the corpus check](../../Tools/ClassicValidation/parallel.py) for each
+final product inventory. Then run [the report](../../Tools/ClassicValidation/report.py)
+with `--require-fan-routes`. To include the native regression in the Python
+tests, set `CLASSIC_AUDIT_BINARY` to the compiled `build/Audit` executable
+and `CLASSIC_AUDIT_RESOURCES` to the resource directory that contains `Ports`.
 
 ## 16 October 2026 snapshot
 

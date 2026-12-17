@@ -41,29 +41,23 @@ Both paths run the same simulation and produce the same win.
 
 ## Content status
 
-The official Classic and conversion routes pass at 352/352. L2 has routes for
-all 120 levels. Its 20 October current-checkout replay passes 120 standalone
-routes, 70 carry-over variants and 12 tribe chains. The Gold Ark and original
-engine comparisons remain open. The 20 October L3 audit on current source
-`4bf3bddc` passes 399/416 exact double replays against installed build 76
-resources. Four levels remain open: 107, 206, 213 and 229. Coverage is 86/90
-standalone levels and 313/326 carried fixtures. The latest Mole traces match
+The 3.2.2 source check verified all 352 official Classic and conversion
+routes. L2 passed 120 standalone routes, 70 carry-over variants and 12 tribe
+chains. [L3](ReleaseReadiness/L3Routes-3.2.2.json) passed 90 standalone
+routes, 328 carried cases and three campaigns. The Gold Ark and original
+engine comparisons remain open. The October Mole traces match
 225/344 air-gap positions and 139/329 left-facing positions. Post-drop movement
-first differs at tick 249. L3 source parity, route repair, media and transitions
+first differs at tick 249. L3 source parity, media and transitions
 remain open. The build 76 resource tree has not been directly hash-linked to the
 2.1 package. See the [current-source audit](ReleaseReadiness/L3MoleVerification-2026-10-15/current-cycle12-audit-4bf3bddc-2026-10-20.json)
 and [release scope](ReleaseScope.md).
 
-The latest full audit covers all 6,020 source rows in bundled fan packs. One
-exact no-exit level is excluded from playable scope, leaving 6,019 playable
-levels. One targeted closure on 21 October brings the accepted count to 2,404
-(39.9%), with 3,615 playable routes open. The full audit has not been rerun.
-Its historical rows record 3,599 levels without matching candidates and 18
-failed replay candidates. It found no load, decode or render failures. The two
-“It’s a Magical World” copies remain without winning routes. Imported packs
-remain open-ended. See [release scope](ReleaseScope.md), the [incremental route
-record](ReleaseReadiness/ClassicFanPropersisionZeroClosure-2026-10-21.json) and
-the [playable-scope decision](ReleaseReadiness/ClassicFanPlayableScopeExclusion-2026-10-21.json).
+The [17 December Classic audit](ReleaseReadiness/ClassicValidation-current.md)
+loaded and rendered all 6,020 fan levels in the source inventory. Four
+exclusions leave 6,016 playable levels. The audit verified 2,413 wins,
+including both copies of “It’s a Magical World”. Another 3,603 levels
+still need a winning replay. The Ultimate Lemmix Store catalogue has a
+separate count. Imported packs remain open-ended.
 NeoLemmix uses a separate engine and its own style dependencies.
 
 ## What "modern" means here

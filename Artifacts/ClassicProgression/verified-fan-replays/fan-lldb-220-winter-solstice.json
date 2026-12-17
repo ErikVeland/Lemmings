@@ -1,0 +1,136 @@
+{
+  "events": [
+    {
+      "action": {
+        "releaseRate": {
+          "_0": 80
+        }
+      },
+      "afterTick": true,
+      "tick": 142
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "climber"
+        }
+      },
+      "afterTick": true,
+      "tick": 142
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "digger"
+        }
+      },
+      "afterTick": true,
+      "tick": 163
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 206
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 251
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 444
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 639
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 833
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 1026
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 9,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 1409
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 6,
+          "skill": "basher"
+        }
+      },
+      "afterTick": true,
+      "tick": 1870
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "miner"
+        }
+      },
+      "afterTick": true,
+      "tick": 2005
+    }
+  ],
+  "expected": {
+    "didWin": true,
+    "released": 10,
+    "required": 9,
+    "saved": 9,
+    "stateHash": "f3f18b84abfa32702e5d36a47940dab22639344e9faa9d129382bb455c824625",
+    "ticks": 2927
+  },
+  "initialLevelFingerprint": "715a28aa0e7097b15bca2d2eab0a14ec8c18b4a362fb6eaceb9925422354d39b",
+  "initialStateHash": "03a2b85158ccea26ec271576a3e46060ec04f2508e66ab09db34afccb12aa661",
+  "number": 4,
+  "rank": "fan:lldb-220",
+  "title": "Winter Solstice"
+}
