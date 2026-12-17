@@ -1181,6 +1181,7 @@
 "Host" = "Gaschtgäber";
 "Hot Seat" = "Hot Seat";
 "Hot Seat ghosts" = "Hot-Seat-Geischter";
+"Hot Seat recovery keeps the player list and the next turn." = "D Hot-Seat-Wiederherstellig bhalte d Spielerlischte und de nächscht Zug.";
 "Hot Seat starts" = "Agfangeni Hot-Seat-Rundene";
 "Hot Seat was not saved" = "D Hot-Seat-Rundi isch nöd gspeicheret worde";
 "Hot Seat: {0}" = "Hot-Seat-Rundi: {0}";
@@ -2448,6 +2449,7 @@
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "Verdienti Belohnige vo {0}. {1} {2}. Siite {3} vo {4}. Escape füert zrugg zum Resultat.";
 "Rewind" = "Zruggspuele";
 "Rewind one tick" = "En Schritt zruggspuule";
+"Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused." = "Bim Zruggspuele fangt en neue Zweig aa. Schalt d Wiederholig ii, zum alti Züüg i de Pause azluege.";
 "Rewind the current run" = "Aktuelli Rundi zruggspuule";
 "Rewinds" = "Zruggspuule";
 "Rewound {0}" = "{0} zruggspuelt";
@@ -2583,6 +2585,7 @@
 "Scaling" = "Skalierig";
 "Scan or open this address on a phone or computer" = "Scan die Adrässä oder mach si uf eme Handy oder Computer uuf";
 "Scooper" = "Schufler";
+"Score" = "Punktestand";
 "Score {0}" = "Pünkt {0}";
 "Scores are saved locally. Retry to finish syncing." = "D Resultat sind lokal gspeicheret. Probier s nomal, zum de Abgliich abzschlüsse.";
 "Scores shared. Some replays remain local." = "Resultat teilt. Es paar Widerholige bliibed lokal.";
@@ -2596,6 +2599,7 @@
 "Search levels" = "Spilstufe sueche";
 "Search playlists" = "Spillischte sueche";
 "Section ${0} has no matching $END." = "Im Abschnitt ${0} fählt s passende $END.";
+"See your score as you play. Rewind restores the score at that moment." = "Du gsehsch dini Pünkt bim Spiele. S Zruggspuele stellt de Punktestand vo däm Momänt wieder här.";
 "Sega Genesis / Mega Drive FM" = "FM für Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM vom Sega Genesis";
 "Sega VDP 64-Color 320x224" = "Sega VDP mit 64 Farbe, 320x224";

@@ -1181,6 +1181,7 @@
 "Host" = "Host";
 "Hot Seat" = "Hot Seat";
 "Hot Seat ghosts" = "Hot-Seat-Geister";
+"Hot Seat recovery keeps the player list and the next turn." = "Die Hot-Seat-Wiederherstellung behält die Spielerliste und den nächsten Zug.";
 "Hot Seat starts" = "Begonnene lokale Mehrspielerpartien";
 "Hot Seat was not saved" = "Die lokale Mehrspielerpartie wurde nicht gespeichert";
 "Hot Seat: {0}" = "Hot Seat: {0}";
@@ -2448,6 +2449,7 @@
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "Von {0} verdiente Belohnungen. {1} {2}. Seite {3} von {4}. Escape kehrt zum Ergebnis zurück.";
 "Rewind" = "Zurückspulen";
 "Rewind one tick" = "Einen Takt zurückspulen";
+"Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused." = "Zurückspulen startet einen neuen Zweig. Aktiviere die Wiederholung, um alte Züge im Pausenmodus zu prüfen.";
 "Rewind the current run" = "Aktuellen Lauf zurückspulen";
 "Rewinds" = "Zurückspulen";
 "Rewound {0}" = "{0} zurückgespult";
@@ -2583,6 +2585,7 @@
 "Scaling" = "Skalierung";
 "Scan or open this address on a phone or computer" = "Adresse mit einem Handy scannen oder auf einem Computer öffnen";
 "Scooper" = "Schaufler";
+"Score" = "Punktestand";
 "Score {0}" = "Punktzahl {0}";
 "Scores are saved locally. Retry to finish syncing." = "Punktzahlen werden lokal gespeichert. Versuche es erneut, um die Synchronisierung abzuschließen.";
 "Scores shared. Some replays remain local." = "Punktzahlen geteilt. Einige Wiederholungen bleiben lokal.";
@@ -2596,6 +2599,7 @@
 "Search levels" = "Level suchen";
 "Search playlists" = "Playlists suchen";
 "Section ${0} has no matching $END." = "Abschnitt ${0} hat kein passendes $END.";
+"See your score as you play. Rewind restores the score at that moment." = "Du siehst deine Punkte beim Spielen. Beim Zurückspulen wird der damalige Punktestand wiederhergestellt.";
 "Sega Genesis / Mega Drive FM" = "FM-Musik für Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM-Musik für Sega Genesis";
 "Sega VDP 64-Color 320x224" = "Sega VDP mit 64 Farben, 320×224";

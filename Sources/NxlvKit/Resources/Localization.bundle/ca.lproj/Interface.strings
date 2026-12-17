@@ -1181,6 +1181,7 @@
 "Host" = "Amfitrió";
 "Hot Seat" = "Torns locals";
 "Hot Seat ghosts" = "Fantasmes de torns locals";
+"Hot Seat recovery keeps the player list and the next turn." = "La recuperació de la partida per torns conserva els jugadors i el torn següent.";
 "Hot Seat starts" = "Inicis de torns locals";
 "Hot Seat was not saved" = "No s’han desat els torns locals";
 "Hot Seat: {0}" = "Torns locals: {0}";
@@ -2448,6 +2449,7 @@
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "Recompenses aconseguides per {0}. {1} {2}. Pàgina {3} de {4}. Esc torna al resultat.";
 "Rewind" = "Rebobina";
 "Rewind one tick" = "Rebobina una unitat de temps";
+"Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused." = "Rebobinar obre una branca nova. Activa l’opció de repetir les accions per revisar-les en pausa.";
 "Rewind the current run" = "Rebobina la partida actual";
 "Rewinds" = "Rebobinats";
 "Rewound {0}" = "Rebobinat {0}";
@@ -2583,6 +2585,7 @@
 "Scaling" = "Escala";
 "Scan or open this address on a phone or computer" = "Escaneja o obre aquesta adreça en un telèfon o ordinador";
 "Scooper" = "Buidatador";
+"Score" = "Puntuació";
 "Score {0}" = "Puntuació {0}";
 "Scores are saved locally. Retry to finish syncing." = "Les puntuacions s’han desat en local. Torna-ho a provar per completar la sincronització.";
 "Scores shared. Some replays remain local." = "Puntuacions compartides. Algunes repeticions es mantenen en local.";
@@ -2596,6 +2599,7 @@
 "Search levels" = "Cerca nivells";
 "Search playlists" = "Cerca llistes";
 "Section ${0} has no matching $END." = "La secció ${0} no té cap $END corresponent.";
+"See your score as you play. Rewind restores the score at that moment." = "Consulta la puntuació mentre jugues. En rebobinar es restaura la puntuació d’aquell moment.";
 "Sega Genesis / Mega Drive FM" = "FM de la Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM de la Sega Genesis";
 "Sega VDP 64-Color 320x224" = "VDP de Sega de 64 colors a 320×224";

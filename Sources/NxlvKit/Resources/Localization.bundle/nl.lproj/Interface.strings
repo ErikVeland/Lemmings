@@ -1181,6 +1181,7 @@
 "Host" = "Host";
 "Hot Seat" = "Hot Seat";
 "Hot Seat ghosts" = "Hot Seat-geesten";
+"Hot Seat recovery keeps the player list and the next turn." = "Hotseat-herstel bewaart de spelerslijst en de volgende beurt.";
 "Hot Seat starts" = "Gestarte beurtspellen";
 "Hot Seat was not saved" = "Het beurtspel is niet opgeslagen";
 "Hot Seat: {0}" = "Hot Seat: {0}";
@@ -2448,6 +2449,7 @@
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "Beloningen verdiend door {0}. {1} {2}. Pagina {3} van {4}. Escape keert terug naar het resultaat.";
 "Rewind" = "Terugspoelen";
 "Rewind one tick" = "Eén tick terugspoelen";
+"Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused." = "Terugspoelen begint een nieuw verloop. Zet herhalen aan om tijdens de pauze oude zetten terug te kijken.";
 "Rewind the current run" = "Huidige poging terugspoelen";
 "Rewinds" = "Terugspoelingen";
 "Rewound {0}" = "{0} teruggespoeld";
@@ -2583,6 +2585,7 @@
 "Scaling" = "Schalen";
 "Scan or open this address on a phone or computer" = "Scan of open dit adres op een telefoon of computer";
 "Scooper" = "Schepper";
+"Score" = "Punten";
 "Score {0}" = "Punten {0}";
 "Scores are saved locally. Retry to finish syncing." = "Scores worden lokaal opgeslagen. Probeer opnieuw om de synchronisatie af te ronden.";
 "Scores shared. Some replays remain local." = "Scores gedeeld. Sommige replays blijven lokaal.";
@@ -2596,6 +2599,7 @@
 "Search levels" = "Levels zoeken";
 "Search playlists" = "Afspeellijsten zoeken";
 "Section ${0} has no matching $END." = "Sectie ${0} heeft geen bijbehorende $END.";
+"See your score as you play. Rewind restores the score at that moment." = "Bekijk je score tijdens het spelen. Terugspoelen herstelt de score van dat moment.";
 "Sega Genesis / Mega Drive FM" = "Sega Genesis / Mega Drive FM";
 "Sega Genesis FM" = "Sega Genesis FM";
 "Sega VDP 64-Color 320x224" = "Sega VDP 64 kleuren 320×224";
