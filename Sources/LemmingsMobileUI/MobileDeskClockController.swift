@@ -23,6 +23,8 @@ enum DeskClockReason: Sendable {
     let reason: DeskClockReason
     let clockView: MobileDeskClockView
     let closeButton = MobilePixelButton()
+    private let tentCanvas = UIView()
+    private var tentOrientation: UIInterfaceOrientation = .landscapeRight
     private let events: any DeskClockEventSource
     private let eventReader: DeskClockEventReader
     private let batteryState: @MainActor () -> UIDevice.BatteryState
@@ -76,6 +78,12 @@ enum DeskClockReason: Sendable {
     required init?(coder: NSCoder) { nil }
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        reason == .tent ? .landscape : super.supportedInterfaceOrientations
+    }
+    override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation {
+        reason == .tent ? tentOrientation : super.preferredInterfaceOrientationForPresentation
+    }
 
     private var settings: DeskClockSettings { MobileSettings.load(from: defaults).deskClock }
 
@@ -84,13 +92,15 @@ enum DeskClockReason: Sendable {
         view.backgroundColor = .black
         // VoiceOver stays inside the clock and the menu beneath it is hidden.
         view.accessibilityViewIsModal = true
-        view.addSubview(clockView)
+        let canvas = reason == .tent ? tentCanvas : view!
+        if reason == .tent { view.addSubview(canvas) }
+        canvas.addSubview(clockView)
         closeButton.title = L10n.text("Close")
         closeButton.isPrimary = true
         closeButton.redNightVision = clockView.isRedNightVisionActive(at: Date())
         closeButton.isHidden = true
         closeButton.onPress = { [weak self] in self?.close() }
-        view.addSubview(closeButton)
+        canvas.addSubview(closeButton)
         let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
         tap.cancelsTouchesInView = false
         view.addGestureRecognizer(tap)
@@ -98,13 +108,31 @@ enum DeskClockReason: Sendable {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        let safe = MobileSystemRegions.usesFullDisplay(in: view) ? view.bounds : view.safeAreaLayoutGuide.layoutFrame
-        layout = DeskClockLayout.make(safe: MobileRect(x: safe.minX, y: safe.minY, width: safe.width, height: safe.height),
-                                      regions: regions(view),
-                                      bounds: MobileRect(x: view.bounds.minX, y: view.bounds.minY,
-                                                         width: view.bounds.width, height: view.bounds.height))
+        let canvas = reason == .tent ? tentCanvas : view!
+        let rotated = reason == .tent && view.bounds.height > view.bounds.width
+        if reason == .tent {
+            let size = view.bounds.size
+            canvas.bounds = CGRect(origin: .zero, size: rotated ? CGSize(width: size.height, height: size.width) : size)
+            canvas.center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+            // An outer-display handoff or rotation lock can leave the scene in portrait.
+            // Rotate the whole backdrop and its live controls, not just the clock bitmap.
+            let turn: CGFloat = tentOrientation == .landscapeLeft ? 1 : -1
+            canvas.transform = rotated
+                ? CGAffineTransform(a: 0, b: turn, c: -turn, d: 0, tx: 0, ty: 0) : .identity
+        }
+        let fullDisplay = MobileSystemRegions.usesFullDisplay(in: view)
+        let safe = canvas.convert(fullDisplay ? view.bounds : view.safeAreaLayoutGuide.layoutFrame, from: view)
+        let canvasRegions = regions(view).map { region in
+            MobileReservedRegion(kind: region.kind, frame: mobile(canvas.convert(cg(region.frame), from: view)))
+        }
+        let tentSafe = reason == .tent
+            ? MobileDisplayRegions.fullWidthContent(in: mobile(safe), avoiding: canvasRegions)
+            : mobile(safe)
+        layout = DeskClockLayout.make(safe: tentSafe, regions: canvasRegions, bounds: mobile(canvas.bounds))
         guard let layout else { return }
+        // Use the physical window's obstructions mapped into the rotated artwork.
         clockView.frame = cg(layout.scene)
+        clockView.contentOverride = rotated ? clockView.convert(cg(tentSafe), from: canvas) : nil
         closeButton.frame = cg(layout.close)
         updateCloseVisibility()
     }
@@ -159,6 +187,15 @@ enum DeskClockReason: Sendable {
         isShown = true
         let window = parent.view.window ?? (surface as? UIWindow) ?? surface?.window
         if let window {
+            if reason == .tent {
+                let scene = window.windowScene
+                let current: UIInterfaceOrientation?
+                if #available(iOS 26.0, *) { current = scene?.effectiveGeometry.interfaceOrientation }
+                else { current = scene?.interfaceOrientation }
+                if let current, current.isLandscape { tentOrientation = current }
+                else if UIDevice.current.orientation == .landscapeLeft { tentOrientation = .landscapeRight }
+                else if UIDevice.current.orientation == .landscapeRight { tentOrientation = .landscapeLeft }
+            }
             presentedModally = true
             var presenter = parent.view.window === window ? parent : (window.rootViewController ?? parent)
             while let presented = presenter.presentedViewController { presenter = presented }
@@ -167,6 +204,7 @@ enum DeskClockReason: Sendable {
             presenter.present(self, animated: false) { [weak self] in
                 guard let self else { return }
                 guard self.isShown else { self.dismiss(animated: false); return }
+                self.requestTentLandscape()
                 self.start()
             }
             return
@@ -178,6 +216,16 @@ enum DeskClockReason: Sendable {
         parent.view.addSubview(view)
         didMove(toParent: parent)
         start()
+    }
+
+    private func requestTentLandscape() {
+        guard reason == .tent, isShown, let scene = view.window?.windowScene,
+              scene.activationState == .foregroundActive else { return }
+        setNeedsUpdateOfSupportedInterfaceOrientations()
+        if view.bounds.height > view.bounds.width {
+            let mask: UIInterfaceOrientationMask = tentOrientation == .landscapeLeft ? .landscapeLeft : .landscapeRight
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask))
+        }
     }
 
     func close() {
@@ -199,7 +247,10 @@ enum DeskClockReason: Sendable {
         batteryMonitoring = nil
         resumeMusic()
         if presentedModally {
-            dismiss(animated: false)
+            let presenter = presentingViewController
+            dismiss(animated: false) {
+                presenter?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            }
         } else {
             willMove(toParent: nil)
             view.removeFromSuperview()
@@ -240,6 +291,7 @@ enum DeskClockReason: Sendable {
         })
         observers.append(centre.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
+                self?.requestTentLandscape()
                 self?.clockView.isRunning = true
                 self?.refreshEvent()
             }
@@ -324,7 +376,7 @@ enum DeskClockReason: Sendable {
 
     @objc private func tapped(_ gesture: UITapGestureRecognizer) {
         guard isShown else { return }
-        let point = gesture.location(in: view)
+        let point = gesture.location(in: closeButton.superview)
         if !closeButton.isHidden, closeButton.frame.contains(point) { return }
         if reason.isAutomatic { close(); return }
         if !closeAlwaysShown { revealCloseControl() }
@@ -342,6 +394,10 @@ enum DeskClockReason: Sendable {
             self.hideTask = nil
             self.updateCloseVisibility()
         }
+    }
+
+    private func mobile(_ rect: CGRect) -> MobileRect {
+        MobileRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height)
     }
 
     private func cg(_ rect: MobileRect) -> CGRect {

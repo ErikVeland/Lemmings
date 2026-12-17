@@ -29,6 +29,7 @@ import UIKit
             tick(now: Date())
         }
     }
+    var contentOverride: CGRect?
     private let scene = CALayer()
     private var simulation: DeskClockSimulation
     private let nightVisionEnabled: Bool
@@ -103,7 +104,9 @@ import UIKit
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: 1, y: -1)
         let content: CGRect
-        if MobileSystemRegions.usesFullDisplay(in: self) {
+        if let contentOverride {
+            content = contentOverride
+        } else if MobileSystemRegions.usesFullDisplay(in: self) {
             let free = MobileDisplayRegions.fullWidthContent(in: .init(x: 0, y: 0, width: bounds.width, height: bounds.height),
                 avoiding: MobileSystemRegions.read(in: self))
             content = CGRect(x: free.x, y: free.y, width: free.width, height: free.height)

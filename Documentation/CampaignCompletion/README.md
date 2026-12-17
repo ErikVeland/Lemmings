@@ -1,6 +1,6 @@
 # Additional campaign completion evidence
 
-The manifest holds 322 fixed-input winning replays. These supplement the original
+The manifest holds 322 fixed-input replays. These supplement the original
 [120-level DOS gate](../ClassicCompletion/README.md) and the existing L2 tests.
 
 | Campaign | Fixture count and latest result | Open gaps |
@@ -11,23 +11,48 @@ The manifest holds 322 fixed-input winning replays. These supplement the origina
 | Holiday 1993 | 32/32 | 0 |
 | Holiday 1994 | 32/32 | 0 |
 | Oh Yes! conversions | 60/60 | 0 |
-| Lemmings 3 | Current worktree audit: 399/416 fixtures double-replay. Four standalone level identities lack a current win: Shadow 7 and Egyptian 6, 13 and 29. Thirteen failed carried schedules overlap those same four levels. | Find one verified win for each of the four levels. Then verify one complete carried campaign path for each bundled tribe. Check source-engine parity, media and the campaign finale. |
+| Lemmings 3 | All 90 standalone levels and 328 carried fixtures passed two exact replays each. All three campaigns advance from the first level to the last. | Egypt finishes with 40 of the 50 survivors required for its ending. |
 
-These counts come from the committed [fixture manifest](evidence.json). The worktree audit records the current runtime source hash in the [MVP audit](../ReleaseReadiness/L3MoleVerification-2026-10-15/current-worktree-mvp-fixture-audit-8c66ef3e-2026-10-18.json).
-To confirm them, run `python3 Tools/CampaignCompletion/report.py --check`.
+Run `python3 Tools/CampaignCompletion/report.py --check` to check the
+[fixture manifest](evidence.json). Run `zsh Scripts/audit-l3-fixtures.sh` with
+the current engine and level data to test the routes.
+
+The [17 December check](../ReleaseReadiness/L3Routes-3.2.2.json) verified all
+418 L3 fixtures. The four replacement routes use the current game rules.
+
+- In Shadow 7, the bridge changes the path of the mole. The dig at tick
+  753 keeps all 23 survivors for Shadow 8. A separate route works with
+  one starting worker.
+- In Egyptian 6, the first worker builds up the left side, redirects the
+  mole and digs twice. Workers turn on the lower platform. All 11 active
+  workers reach the exit. The route for one starting worker also rescues
+  the extra worker on the map.
+- In Egyptian 13, the first worker collects an umbrella, crosses the
+  upper platforms and floats down the far right shaft.
+- In Egyptian 29, the worker falls after digging at tick 1560. The old
+  route tried to turn the worker in midair. The [new route](../../Tests/Lemmings3CompletionTests/Fixtures/229.json)
+  uses the lower platform, rescues one worker and ends the run at tick 1711.
+  The standalone result has 11 losses and 10 reserves.
+
+| Population at Egyptian 29 | Population at Egyptian 30 | Rescued at Egyptian 30 | Reserves at Egyptian 30 |
+| ---: | ---: | ---: | ---: |
+| 15 | 6 | 12 | 0 |
+| 43 | 34 | 16 | 24 |
+
+Both paths passed the campaign handover and final result checks. The
+last level adds six workers. The continuous campaign uses the second path.
+Classic and Shadow each finish with 50 survivors. Egypt finishes with 40.
 
 The 20 October source-driven Mole timing update left 399 of 416 L3 replay
 scenarios with exact double-replay evidence after six winning level-113 state
 identities were refreshed. Their input streams did not change. The runtime
-suite passes; the strict completion gate remains open at Shadow 7 and carried
-fixture `107-1`. Current Mole trace counts and source hashes are in the
+suite passed. At that time the strict completion gate stopped at Shadow 7
+and carried fixture `107-1`. The October Mole trace counts and source hashes are in the
 [current-source trace record](../ReleaseReadiness/L3MoleVerification-2026-10-15/current-main-mole-trace-2026-10-20.json).
 
 For bundled levels, route closure means one verified winning route per level.
-The 416-fixture L3 audit includes extra population-specific carried schedules;
-its 17 failed scenarios do not represent 17 different levels. Do not search to
-improve a route that already wins. Keep the broader fixture audit as diagnostic
-evidence, and check the chosen full campaign paths separately.
+The L3 audit also checks the population at the start of each carried route.
+Keep the complete fixture audit separate from the continuous campaign test.
 
 Run `zsh Scripts/verify-campaign-completion.sh` after building the local app.
 The script uses its native NxlvKit library, checks the committed
@@ -52,9 +77,9 @@ game's End Run action after rescuing at least one lemming. Reserves are reported
 separately; they are not counted as rescues. These are standalone winning
 witnesses, not original-engine equivalence proofs.
 
-The separate [L3 chain evidence](l3-chain-evidence.json) records an earlier
-engine state. It must be regenerated after the current route repairs. It replays each tribe from
-its first level with the population carried from the preceding result. It uses
+The [L3 chain evidence](l3-chain-evidence.json) records all 90 results.
+Each tribe starts at its first level and carries the surviving population into
+the next level. The check uses
 population-specific fixtures when a standalone input schedule does not work at
 the carried population. `zsh Scripts/verify-l3-campaign.sh` checks the
 recorded fixture hashes, outcomes and first gap in each tribe.
@@ -72,17 +97,8 @@ After route repairs, regenerate `l3-chain-evidence.json` with
 
 The 13 October 2026 native gate passed all ninety standalone routes and all
 326 carried fixtures. The 15 October Mole direction and patrol corrections
-invalidated route witnesses. The current fixture hash manifest passes for its
-322 fixed-input Classic-family and L3 fixtures. The exhaustive audit now double-
-replays 399 of 416 retained fixtures. The 17 scenario failures are four
-standalone routes—Shadow 7 and Egyptian 6, 13 and 29—and thirteen carried
-schedules for those same levels: `107-1`, `107-22`, `107-23`; `206-1`, `206-11`, `206-22`, `206-23`;
-`213-1`, `213-8`, `213-21`, `213-22`; and `229-15`, `229-43`. The five
-carried Shadow 13 routes (`113-1`, `113-21`, `113-22`, `113-25`, `113-26`)
-were refreshed from retained inputs and now double-replay exactly. Current
-campaign and 50-survivor results remain unproved until a current continuous
-campaign path passes the gate. MVP route work does not require replacing every
-population-specific schedule. See the [L3 Mole verification
+invalidated some routes. The December check replaced those inputs and kept
+the corrections. See the [L3 Mole verification
 record](../ReleaseReadiness/L3MoleVerification-2026-10-15/README.md).
 
 A 15 October follow-up searched Shadow 7 at its one-lemming carried population
@@ -100,8 +116,7 @@ inputs for all four affected levels. None of the thirteen stale schedules won.
 The five Shadow 13 inputs won and have since been refreshed. Egyptian 29 also
 had a 120-second current-runtime search, seeded through tick
 1500 from its old route, with beam 1024 and 8-pixel tool-site sampling. It
-expanded 1,261,162 candidates and found no win. Its route remains open; this
-bounded search does not show that the level is unsolvable.
+expanded 1,261,162 candidates and found no win. The December route uses new inputs after the dig.
 
 Two further Shadow 7 searches at the one-lemming carried population each ran
 for 600 seconds with tool-site sampling at 16 pixels. The refreshed-seed search

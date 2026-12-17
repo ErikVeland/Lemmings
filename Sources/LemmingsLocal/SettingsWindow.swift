@@ -69,6 +69,7 @@ import NxlvKit
   private var reduceFlashesCheck: NSButton?
   private var showSongInfoCheck: NSButton?
   private var inspectWhilePausedCheck: NSButton?
+  private var replayMovesAfterRewindCheck: NSButton?
   private var fadeMenuButtonCheck: NSButton?
   private var hdEffectsCheck: NSButton?
   private var hdrFlashCheck: NSButton?
@@ -345,6 +346,9 @@ import NxlvKit
     let inspect = GameCheckButton(title: L10n.text("Inspect lemmings while paused"), target: self, action: #selector(inspectWhilePausedChanged))
     inspect.state = settings.inspectWhilePaused ? .on : .off
     inspectWhilePausedCheck = inspect
+    let replayMoves = GameCheckButton(title: L10n.text("Replay moves after rewind"), target: self, action: #selector(replayMovesAfterRewindChanged))
+    replayMoves.state = settings.replayMovesAfterRewind ? .on : .off
+    replayMovesAfterRewindCheck = replayMoves
     let interruption = GameCheckButton(title: L10n.text("Pause on interruption"), target: self, action: #selector(interruptionChanged))
     interruption.state = settings.pauseOnInterruption ? .on : .off
     interruptionCheck = interruption
@@ -375,6 +379,7 @@ import NxlvKit
         (L10n.text("Zoom"), scrollWheelZoom),
         (L10n.text("Speed"), GameControlGroup(controls: [variable, ridiculous], label: L10n.text("Speed"))),
         (L10n.text("Pause"), GameControlGroup(controls: [interruption, inspect], label: L10n.text("Pause"))),
+        (L10n.text("Rewind"), replayMoves),
         (L10n.text("Pointer"), pointer)]),
       (L10n.text("Skill targeting"), [("", targeting)]),
       (L10n.text("Pointer and selection"), [(L10n.text("Cursor"), cursor), (L10n.text("Skill icon"), iconSize), (L10n.text("Reticule"), count), (L10n.text("Selection"), selection), (L10n.text("Classic"), backpacks)]),
@@ -865,6 +870,7 @@ import NxlvKit
     reduceFlashesCheck?.state = settings.reduceFlashes ? .on : .off
     showSongInfoCheck?.state = settings.showSongInfo ? .on : .off
     inspectWhilePausedCheck?.state = settings.inspectWhilePaused ? .on : .off
+    replayMovesAfterRewindCheck?.state = settings.replayMovesAfterRewind ? .on : .off
     fadeMenuButtonCheck?.state = settings.fadeMenuButton ? .on : .off
     hdEffectsCheck?.state = settings.hdEffectsEnabled ? .on : .off
     hdrFlashCheck?.isEnabled = settings.hdEffectsEnabled
@@ -1000,6 +1006,7 @@ import NxlvKit
     applied.pauseMusicBeatOnly = settings.pauseMusicBeatOnly
     applied.menuMusic = settings.menuMusic
     applied.inspectWhilePaused = settings.inspectWhilePaused
+    applied.replayMovesAfterRewind = settings.replayMovesAfterRewind
     applied.pauseOnInterruption = settings.pauseOnInterruption
     applied.unlockAllClassicLevels = settings.unlockAllClassicLevels
     applied.controllerEnabled = settings.controllerEnabled
@@ -1127,6 +1134,11 @@ import NxlvKit
 
   @objc private func showSongInfoChanged(_ sender: NSButton) {
     settings.showSongInfo = sender.state == .on
+    changed()
+  }
+
+  @objc private func replayMovesAfterRewindChanged(_ sender: NSButton) {
+    settings.replayMovesAfterRewind = sender.state == .on
     changed()
   }
 

@@ -14,7 +14,7 @@ jobs:
         run: zsh Scripts/build-publication.sh --check
       - name: Gate interface translations
         run: python3 Tools/Localisation/catalogue.py --release
-      - name: Check publication and compiler contracts
+      - name: Check publication and compiler contracts without Store assets
         run: python3 -m unittest discover -s Tools/Publication -p 'test_*.py'
       - name: Check shared mobile source contracts
         run: python3 -m unittest discover -s Apps/SharedAppleMobile/Tests -p 'test_*.py'

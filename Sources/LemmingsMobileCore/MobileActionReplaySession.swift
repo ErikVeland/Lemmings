@@ -110,8 +110,9 @@ public final class MobileActionReplaySession: MobileGameSession {
         let value = native.snapshot
         return .init(tick: value.tick, released: value.released, total: value.total, saved: value.saved,
             required: value.required, remainingSeconds: value.remainingSeconds, releaseRate: value.releaseRate,
+            releaseRateLimit: value.releaseRateLimit,
             isComplete: value.isComplete || value.tick >= document.endTick || playbackError != nil,
-            didWin: value.didWin, isEndingRun: value.isEndingRun, skills: value.skills)
+            didWin: value.didWin, isEndingRun: value.isEndingRun, skills: value.skills, attemptScore: value.attemptScore)
     }
     public func tick() {
         guard !snapshot.isComplete else { return }

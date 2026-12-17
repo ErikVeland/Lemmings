@@ -17,6 +17,8 @@ import sys
 import tempfile
 
 from mac_sources import SHARED_MODULES, describe
+from publication import load_manifest
+import release_evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULES = ("NxlvKit", *SHARED_MODULES)
@@ -171,7 +173,8 @@ def inputs():
     paths.update(("Scripts/build-mac-sources.sh", "Scripts/build-shared-modules.sh",
                   "Scripts/build-desk-clock-mac-widget.sh", "Scripts/build-ultimate-lemmix-app-store.sh",
                   "Tools/Publication/mac_sources.py", "Tools/Publication/mac_store.py",
-                  "Tools/Publication/publication.py", "Scripts/check-release-history.sh",
+                  "Tools/Publication/publication.py", "Tools/Publication/release_evidence.py",
+                  "Scripts/check-release-history.sh",
                   "Tools/ReleaseReadiness/version_history.py", "Tools/AlternativeAssets/prepare_lemmix_base.py",
                   "Tools/AlternativeAssets/prepare_project_pixel.py", "Tools/AlternativeAssets/prepare_original_font.py",
                   "Tools/AlternativeAssets/store_resources.py", "Tools/AlternativeAssets/feature_resources.py",
@@ -185,6 +188,9 @@ def inputs():
                   "Resources/UltimateLemmix/Info.plist", "Resources/UltimateLemmix/AppStore.entitlements",
                   "Resources/UltimateLemmix/DeskClockMacWidget.entitlements", "Resources/Publishing/ultimate-lemmix.json"))
     paths.update(str(path.relative_to(ROOT)) for path in (ROOT / "Resources/LoadingIntros").iterdir() if path.is_file())
+    paths.update(("Tools/AlternativeAssets/sequel_packs.py", "Tools/AlternativeAssets/neo_community.py",
+                  "Tools/AlternativeAssets/neo_starter.py"))
+    paths.update(str(path.relative_to(ROOT)) for path in (ROOT / "Resources/CommunityPacks").rglob("*") if path.is_file())
     return {name: digest(ROOT / name) for name in sorted(paths)}
 
 
@@ -361,6 +367,13 @@ def audit(args):
     return result
 
 
+def release_source(args):
+    source = release_evidence.pushed_source(ROOT, load_manifest(ROOT), "ultimate-lemmix", "macos")
+    if source != json.loads((args.build_dir / "release-source.json").read_text()):
+        raise ValueError("The source revision changed. Rebuild the Mac archive.")
+    return source
+
+
 def archive(args):
     result = audit(args)
     archive_path = args.build_dir / "Ultimate Lemmix.xcarchive"
@@ -381,6 +394,8 @@ def archive(args):
     (archive_path / "Info.plist").write_bytes(plistlib.dumps(info))
     run("codesign", "--verify", "--deep", "--strict", "--all-architectures", applications / args.app.name)
     result["archive"] = str(archive_path)
+    if not args.adhoc:
+        result["release"] = release_evidence.record(archive_path, release_source(args))
     if args.automatic_export:
         save(args.build_dir / "build-evidence.json", result)
         automatic_export(args, archive_path, result)
@@ -407,6 +422,7 @@ def archive(args):
         run("codesign", "--verify", "--deep", "--strict", "--all-architectures", payloads[0])
         result.update(package=str(package), packageSHA256=digest(package), packageSignature=signature,
                       packageReadyForSubmission=not result["blockers"])
+        result["release"] = release_evidence.record(package, release_source(args))
     save(args.build_dir / "build-evidence.json", result)
     print(f"Archive: {archive_path}")
     if result["blockers"]:
@@ -415,6 +431,7 @@ def archive(args):
 
 def automatic_export(args, archive_path, result):
     """Ask authenticated Xcode to export locally, then inspect the exported package."""
+    release_evidence.verify(archive_path, release_source(args))
     team = signing_state(args)["bundles"]["app"]["team"]
     options = {"method": "app-store-connect", "destination": "export", "teamID": team,
                "signingStyle": "automatic", "manageAppVersionAndBuildNumber": False,
@@ -492,6 +509,7 @@ def automatic_export(args, archive_path, result):
                     packageReadyForSubmission=not verified["blockers"],
                     appStoreAnalysis=str(store_info_path), appStoreAnalysisErrors=[])
     save(args.build_dir / "exported-signing.json", exported_state)
+    verified["release"] = release_evidence.record(package, release_source(args))
     save(args.build_dir / "build-evidence.json", verified)
     print(f"Verified Mac Store export: {package}")
 
@@ -507,6 +525,9 @@ def main():
     try:
         validate_output(args)
         if args.action == "snapshot":
+            if not args.adhoc:
+                source = release_evidence.pushed_source(ROOT, load_manifest(ROOT), "ultimate-lemmix", "macos")
+                save(args.build_dir / "release-source.json", source)
             save(args.build_dir / "source-inputs.json", inputs())
         elif args.action == "export":
             subprocess.run([sys.executable, str(ROOT / "Tools/Localisation/catalogue.py"), "--release"], check=True)

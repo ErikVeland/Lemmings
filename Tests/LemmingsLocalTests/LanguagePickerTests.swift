@@ -97,7 +97,9 @@ final class LanguagePickerTests: XCTestCase {
                         last.scrollToVisible(last.bounds)
                         host.layoutSubtreeIfNeeded()
                         XCTAssertGreaterThanOrEqual(last.bounds.height, 28)
-                        XCTAssertTrue(scroll.documentVisibleRect.contains(last.frame))
+                        XCTAssertTrue(scroll.documentVisibleRect.contains(last.frame),
+                            "Window width \(width), visible area \(scroll.documentVisibleRect), level selection \(last.frame)")
+                        XCTAssertTrue(last.visibleRect.contains(last.bounds))
                         let centre = last.convert(CGPoint(x: last.bounds.midX, y: last.bounds.midY), to: host)
                         XCTAssertTrue(host.hitTest(centre) === last)
                         scroll.contentView.scroll(to: .zero)

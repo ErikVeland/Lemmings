@@ -141,19 +141,28 @@ Records and attempt events merge by immutable IDs. Completions and achievements
 merge by union. Profile metadata uses a deterministic logical clock. Profile
 deletion tombstones prevent an old offline device from restoring a deleted
 player, including its original UUID when an older build assigned a cloud UUID.
-L2 keeps a coherent survivor chain per tribe; it never combines survivor
+The local records file includes the IDs that the player chose to delete.
+A missing ID alone cannot delete a cloud player. An older backup can recover
+the missing player, results and turn on the next safe import. A replacement
+at the eight-player limit uses the size of the final roster.
+
+L2 keeps a coherent survivor chain per tribe. It never combines survivor
 counts from incompatible runs. L3 keeps the farther campaign cursor and best
 completed survivor counts. Legacy counters without event IDs use the larger
 observed count rather than guessing how many distinct attempts occurred.
 
 A Hot Seat stores its roster, host, turn, rule and separate progress for all
 three games. Each revision records its ancestry. A newer descendant replaces
-its ancestor. Divergent offline revisions become separate saved campaigns with
-stable IDs. Subsequent progress on either campaign remains independent.
+its ancestor. If two offline revisions have the same host and players, the
+merge selects one queue, roster order, turn and rule together. It uses the
+logical clock and revision ID to break ties between journey revisions.
+Completions from both revisions survive. A different roster keeps a separate
+campaign ID. A journey with missing players stays pending until its exported
+roster and handover match the saved queue.
 When a copied save has no sync revision file, an identical Hot Seat state reuses
 the existing revision. It then receives later descendants without creating a
-duplicate campaign. Different states remain separate branches. iOS reads synced
-Hot Seat learning progress from the shared session rather than the solo profile.
+duplicate campaign. iOS reads Hot Seat learning progress from the shared
+session. It applies the chosen queue even if the local clock runs ahead.
 Journey queues, their current position and Mac L2 carry-over snapshots now travel
 with that same session. Completed/cleared queues carry a timestamped empty state
 so an older device cannot resurrect the map. Mac keeps solo and each Hot Seat's
@@ -170,6 +179,13 @@ Imports wait for a safe library menu. Live levels, Ready screens, result
 handovers and native sequel sessions keep their current state. Sync cannot
 start a level or unpause a handover. A revision check defers imports if local
 data changed while a cloud fetch or merge was running.
+
+Before an import writes records, it saves the proposed revision in
+`pending-import-v1.json` beside `local-state-v2.json`. The previous state
+remains available until records, progress, rosters and mobile player files
+are ready. An interrupted import retries at the next safe menu, even offline.
+A local write failure stops the upload and keeps the pending revision.
+The interface receives the import result only after the state file commits.
 
 ## Scope limits
 

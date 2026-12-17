@@ -11,9 +11,31 @@ import re
 import subprocess
 import sys
 
+import release_evidence
+
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = Path("Resources/Publishing/editions.json")
+FAN_RUNTIME_SHA256 = "5b573f15a6f3905670c6fa399f0bcd2012c40a7f6c2e5ce33db88b4bb0895a6b"
+
+
+def preflight_runtime(root, command=None):
+    """Check the same archive that the Xcode resource phase will use."""
+    setting = "ULTIMATE_LEMMIX_FAN_RUNTIME"
+    override = next((arg.partition("=")[2] for arg in reversed(command or []) if arg.startswith(setting + "=")), None)
+    path = Path(override or os.environ.get(setting) or root / ".build/FanRuntime.zip")
+    if not path.is_absolute():
+        path = root / path
+    message = f"Set {setting} to the approved FanRuntime.zip. Check the SHA-256 digest in Documentation/SharedPublishing.md."
+    try:
+        if not path.is_file() or release_evidence.digest(path) != FAN_RUNTIME_SHA256:
+            raise ValueError(message)
+    except OSError as error:
+        raise ValueError(message) from error
+    if command is not None:
+        command[:] = [item for item in command if not item.startswith(setting + "=")]
+        command.append(f"{setting}={path}")
+    return path
 
 
 def load_manifest(root):
@@ -243,6 +265,16 @@ def source_snapshot(root):
 def run_build(root, manifest, edition_id, platform, arguments, runner=subprocess.run):
     """Retain a source receipt and reject a build made while shared inputs changed."""
     command, environment = build_command(root, manifest, edition_id, platform, arguments)
+    if edition_id == "ultimate-lemmix" and platform in ("ios", "tvos"):
+        preflight_runtime(root, command)
+    release = None
+    if platform in ("ios", "tvos") and "archive" in arguments:
+        if "-archivePath" not in arguments or arguments[-1] == "-archivePath":
+            raise ValueError("Set -archivePath to a new .xcarchive path for the release receipt.")
+        archive = root / arguments[arguments.index("-archivePath") + 1]
+        if archive.exists() or archive.suffix != ".xcarchive":
+            raise ValueError("Choose a new .xcarchive path.")
+        release = release_evidence.pushed_source(root, manifest, edition_id, platform)
     before = source_snapshot(root)
     configuration = publication_inputs(root, manifest, edition_id)
     completed = runner(command, cwd=root, env={**os.environ, **environment})
@@ -264,6 +296,10 @@ def run_build(root, manifest, edition_id, platform, arguments, runner=subprocess
     }
     destination = root / ".build/publications" / edition_id / platform / "last-build.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if release and result == 0:
+        if release_evidence.pushed_source(root, manifest, edition_id, platform) != release:
+            raise ValueError("The product revision changed during the archive build.")
+        record["release"] = release_evidence.record(archive, release)
     destination.write_text(json.dumps(record, indent=2) + "\n")
     if not unchanged:
         print("Shared inputs changed during the build. Rebuild before publishing.", file=sys.stderr)

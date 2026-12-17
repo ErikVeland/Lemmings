@@ -3,6 +3,28 @@ import Testing
 @testable import LemmingsMobileCore
 
 struct MobileContentFingerprintTests {
+    @Test func linkedParentKeepsTheSameDigestAndStillRejectsLinksInside() throws {
+        let manager = FileManager.default
+        let folder = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? manager.removeItem(at: folder) }
+        let assets = folder.appendingPathComponent("Resources/Ports")
+        let source = assets.appendingPathComponent("Game")
+        let linked = folder.appendingPathComponent("Linked")
+        try manager.createDirectory(at: source, withIntermediateDirectories: true)
+        try Data([1, 2, 3]).write(to: source.appendingPathComponent("level.dat"))
+        try manager.createSymbolicLink(at: linked, withDestinationURL: assets)
+        let indirect = linked.appendingPathComponent("Game")
+        let expected = try MobileContentFingerprint.digest(directory: source)
+        #expect(try MobileContentFingerprint.digest(directory: indirect) == expected)
+        #expect(throws: MobileContentStoreError.symbolicLink) {
+            try MobileContentFingerprint.digest(directory: linked)
+        }
+        try manager.createSymbolicLink(at: source.appendingPathComponent("outside"), withDestinationURL: folder)
+        #expect(throws: MobileContentStoreError.symbolicLink) {
+            try MobileContentFingerprint.digest(directory: indirect)
+        }
+    }
+
     @Test func fingerprintIsStableAndChangesWhenAnImportedAssetChanges() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("MobileContentFingerprint-\(UUID().uuidString)", isDirectory: true)

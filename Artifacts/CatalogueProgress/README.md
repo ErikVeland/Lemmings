@@ -1,11 +1,17 @@
 # Level selection fixtures
 
-These are offscreen outputs of `CatalogueReviewTests/personalProgressAndEngineWarningsFitLevelPagesWithoutCoveringActions`.
-They show the layout and label hierarchy without needing level artwork or a saved user profile. The preview is intentionally empty. Some fixtures pair an illustrative engine state with a Classic level title; that is test data, not a change to actual Classic verification.
+`CatalogueReviewTests/personalProgressFitsLevelPagesWithoutCoveringActions`
+renders these examples offscreen. Each heading shows the source, pack,
+level position and personal progress. The test leaves the artwork area
+empty and checks each control at its centre.
 
-- `iphone-not-played.png`: unchanged engine does not add a line.
-- `duo-finished.png`: the recorded win is personal progress.
-- `ipad-attempted.png`: a test engine warning appears below personal status.
-- `tv-attempted.png`: the two statuses stay distinct at TV size.
+| Device | Example | Test output |
+| --- | --- | --- |
+| iPhone | [Not played yet](iphone-not-played.png) | `phone-0.png` |
+| Duo | [Finished](duo-finished.png) | `duo-2.png` |
+| iPad | [Attempted](ipad-attempted.png) | `ipad-1.png` |
+| Apple TV | [Attempted](tv-attempted.png) | `tv-1.png` |
 
-Run the test through `Tools/UITestRunner/run.py` with muted audio and offscreen windows. These frames do not represent physical-device or Siri Remote acceptance.
+Run the test with `Tools/UITestRunner/run.py` in its default muted,
+offscreen mode. The test writes images to `.build/catalogue-review/progress`.
+VoiceOver and Siri Remote focus still need checks on physical devices.

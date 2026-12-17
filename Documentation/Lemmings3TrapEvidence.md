@@ -68,12 +68,33 @@ updates. The audit tool prints the raw values. Runtime tests use independent
 expected cycle lengths, check every displayed frame, and test capture,
 busy-state exclusion, and a later arrival after rearming.
 
+## Actor frames
+
+The low byte of the object flags selects the reaction. The placement index
+identifies the individual trap and its cooldown. The renderer positions the
+actor from the far trigger cell in the direction of travel. The original
+`LEMDATA3.DAT` records count down. Read the last sample first.
+
+| Subtype | Right-facing strips | Left-facing strips | Visible actor ticks |
+| --- | --- | --- | --- |
+| 2 and 4 | 11 | 11 | 3 |
+| 3 | 84 | 85 | 11 |
+| 5 | 86, 87 | 88, 89 | 27 |
+| 6 | 84 | 85 | 11 |
+| 7 | 80, 81 | 82, 83 | 24 |
+| 8 | 0, 84 | 85 | 12 right, 8 left |
+| 9 | 80, 83 | 82, 83 | 28 |
+| 10 | 86, 87 | 88, 89 | 20 |
+
+For subtypes 2 and 4 the object frames show the impact. For subtype 9 the
+source repeats the last sample. The 28-tick object cycle ends before that
+repeat. The actor disappears when its sequence or the cycle ends.
+
 ## Remaining differences
 
 The native trigger probe distinguishes object width and lemming states. The
-preview still uses its earlier foot-cell probe. It also holds a victim until
-the object cycle ends, rather than interpreting each subtype's lemming death
-animation. These collision and death-timing details remain provisional.
+port still uses its earlier foot-cell probe. The simulation records the loss
+at the end of the object cycle, even if the actor disappears earlier.
 The relative order of the native object and lemming updates still needs a
 recorded frame comparison. Loading all 90 levels does not prove that all
 90 can be completed.

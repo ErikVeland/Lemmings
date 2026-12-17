@@ -304,7 +304,7 @@ import NxlvKit
         let buttons = navigationButtons
         let wasVisible = buttons.contains { !$0.isHidden && $0.superview === root }
         if !wasVisible { buttons.forEach { $0.resetAppearance() } }
-        let height: CGFloat = root.bounds.width >= 960 ? 64 : 32
+        let height: CGFloat = root.bounds.width >= 960 ? 64 : 44
         navigationButton.frame = CGRect(x: max(root.bounds.minX, root.bounds.maxX - height - 12),
             y: root.isFlipped ? root.bounds.minY + 12 : root.bounds.maxY - height - 12,
             width: height, height: height)

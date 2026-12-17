@@ -209,6 +209,11 @@ enum PanelButton: Equatable {
     guard !isMenuMode else { return [] }
     layoutControls()
     var result: [Any] = []
+    if !isCRTSource, let (snapshot, _) = gameplayStatus, let score = snapshot.attemptScore {
+      let frame = layoutGameplayStatus(in: statusFrame)?.fields.first { $0.id == "points" }?.frame ?? statusFrame
+      result.append(accessibleElements.element(id: "attempt-score", owner: owner,
+        label: AttemptScoreText.total(score), frame: transform(frame)))
+    }
     for (index, item) in buttonFrames.enumerated() {
       let label: String
       switch item.0 {
@@ -244,12 +249,9 @@ enum PanelButton: Equatable {
     if !minimapContentFrame.isEmpty, onMinimapPosition != nil {
       let map = accessibleElements.element(id: "level-map", owner: owner, label: L10n.text("Level map"),
                                            frame: transform(minimapFrame))
-      map.setAccessibilityRole(.slider)
-      map.readNumber = { [weak self] in Double(self?.visibleLevelRect.midX ?? 0) }
-      map.adjustValue = { [weak self] direction in
-        guard let self else { return }
-        onMinimapPosition?(GameMinimapArt.adjustedCentre(in: visibleLevelRect, levelSize: levelSize, direction: direction))
-      }
+      map.configureLevelMap(geometry: { [weak self] in
+        self.map { ($0.visibleLevelRect, $0.levelSize) }
+      }, seek: { [weak self] in self?.onMinimapPosition?($0) })
       result.append(map)
     }
     return result + timeline.accessibleControls(owner: owner, transform: transform)
@@ -1175,32 +1177,43 @@ enum PanelButton: Equatable {
     return true
   }
 
-  private func drawStatus() {
+  private var statusFrame: CGRect {
     let y = isMenuMode ? inset : panelFrame.maxY + 4
-    let box = CGRect(x: inset, y: y, width: bounds.width - inset * 2, height: statusStripHeight - 8)
-    if !isMenuMode, let (snapshot, details) = gameplayStatus {
-      if measuredInterface !== macInterface {
-        measuredInterface = macInterface
-        statusTypography = measuredInterface.map { GameMenuTypography(interface: $0.interface) }
-      }
-      let locationWidth: CGFloat
-      if box.width >= 900, !progressText.isEmpty {
-        let location = gameText(progressText)
-        let width = macInterface?.width(of: location, face: .small, scale: 1)
-          ?? CGFloat(GamePixelTypography.width(of: location))
-        locationWidth = min(320, floor(box.width / 4), width + 16)
-      } else { locationWidth = 0 }
-      let stats = CGRect(x: box.minX, y: box.minY, width: box.width - locationWidth, height: box.height)
-      let fields = MobileHUDRenderer.statusFields(in: stats, snapshot: snapshot, details: details,
-        engineIdentifier: details.engineIdentifier, paused: isPaused,
-        speed: Double(speedLabel.replacingOccurrences(of: "×", with: "")) ?? 1,
-        typography: statusTypography, enlargesText: usesWideDeck)
+    return CGRect(x: inset, y: y, width: bounds.width - inset * 2, height: statusStripHeight - 8)
+  }
+
+  private func layoutGameplayStatus(in box: CGRect)
+    -> (fields: [MobileHUDRenderer.StatusField], progress: CGRect?)? {
+    guard !isMenuMode, let (snapshot, details) = gameplayStatus else { return nil }
+    if measuredInterface !== macInterface {
+      measuredInterface = macInterface
+      statusTypography = measuredInterface.map { GameMenuTypography(interface: $0.interface) }
+    }
+    let locationWidth: CGFloat
+    if box.width >= 900, !progressText.isEmpty {
+      let location = gameText(progressText)
+      let width = macInterface?.width(of: location, face: .small, scale: 1)
+        ?? CGFloat(GamePixelTypography.width(of: location))
+      locationWidth = min(320, floor(box.width / 4), width + 16)
+    } else { locationWidth = 0 }
+    let stats = CGRect(x: box.minX, y: box.minY, width: box.width - locationWidth, height: box.height)
+    let fields = MobileHUDRenderer.statusFields(in: stats, snapshot: snapshot, details: details,
+      engineIdentifier: details.engineIdentifier, paused: isPaused,
+      speed: Double(speedLabel.replacingOccurrences(of: "×", with: "")) ?? 1,
+      typography: statusTypography, enlargesText: usesWideDeck, showsAttemptScore: !isCRTSource)
+    let progress = locationWidth > 0
+      ? CGRect(x: stats.maxX + 8, y: box.minY, width: locationWidth - 8, height: box.height) : nil
+    return (fields, progress)
+  }
+
+  private func drawStatus() {
+    let box = statusFrame
+    if let (fields, progress) = layoutGameplayStatus(in: box) {
       for field in fields {
         drawStatusField(field.text, in: field.frame, scale: field.scale, face: field.face)
       }
-      if locationWidth > 0 {
-        drawStatusField(progressText, in: CGRect(x: stats.maxX + 8, y: box.minY,
-          width: locationWidth - 8, height: box.height), scale: 1, face: .small)
+      if let progress {
+        drawStatusField(progressText, in: progress, scale: 1, face: .small)
       }
       return
     }
@@ -1210,11 +1223,11 @@ enum PanelButton: Equatable {
     } else {
       NSGraphicsContext.saveGraphicsState()
       NSBezierPath(rect: box).addClip()
-      GamePixelText.draw(text, in: CGRect(x: inset, y: y, width: statusTextWidth(), height: 20),
+      GamePixelText.draw(text, in: CGRect(x: inset, y: box.minY, width: statusTextWidth(), height: 20),
         maxScale: pixelStatusScale(text), palette: panelPalette)
       NSGraphicsContext.restoreGraphicsState()
     }
-    drawProgress(in: box, y: y)
+    drawProgress(in: box, y: box.minY)
   }
 
   private func drawStatusField(_ text: String, in box: CGRect, scale: CGFloat, face: GameMenuTypography.Face) {

@@ -88,6 +88,48 @@ private final class FakeDeskClockEvents: DeskClockEventSource, @unchecked Sendab
         #expect(!clock.isShown && clock.view.superview == nil)
     }
 
+    @Test func tentUsesLandscapeEvenWhenSceneRemainsPortrait() async throws {
+        let fixture = DeskClockFixture(access: .denied, size: CGSize(width: 466, height: 678))
+        fixture.voiceOver = true
+        fixture.regions = [.init(kind: .occlusion, frame: .init(x: 0, y: 0, width: 38, height: 72))]
+        let clock = await fixture.open(.tent)
+        defer { clock.close() }
+        clock.view.setNeedsLayout()
+        clock.view.layoutIfNeeded()
+
+        #expect(clock.supportedInterfaceOrientations == .landscape)
+        #expect(clock.preferredInterfaceOrientationForPresentation.isLandscape)
+        #expect(clock.clockView.bounds.size == CGSize(width: 678, height: 466))
+        let content = try #require(clock.clockView.contentOverride)
+        let physicalContent = clock.view.convert(content, from: clock.clockView)
+        #expect(!physicalContent.insetBy(dx: 0.01, dy: 0.01).intersects(CGRect(x: 0, y: 0, width: 38, height: 72)))
+        let close = clock.view.convert(clock.closeButton.bounds, from: clock.closeButton)
+        #expect(!clock.closeButton.isHidden)
+        #expect(clock.view.hitTest(CGPoint(x: close.midX, y: close.midY), with: nil) === clock.closeButton)
+
+        // UIKit eventually rotates the scene: give it the landscape dimensions and drop the fallback.
+        fixture.regions = []
+        clock.view.frame = CGRect(x: 0, y: 0, width: 678, height: 466)
+        clock.view.setNeedsLayout()
+        clock.view.layoutIfNeeded()
+        #expect(clock.clockView.superview?.transform == .identity)
+        #expect(clock.clockView.contentOverride == nil)
+        #expect(clock.clockView.bounds.size == CGSize(width: 678, height: 466))
+    }
+
+    @Test func portraitClockStillFollowsTheSceneOutsideTent() async {
+        let fixture = DeskClockFixture(access: .denied)
+        for reason in [DeskClockReason.menu, .widget, .stacked, .closedCharging] {
+            let clock = await fixture.open(reason)
+            clock.view.setNeedsLayout()
+            clock.view.layoutIfNeeded()
+            #expect(clock.supportedInterfaceOrientations.contains(.portrait))
+            #expect(clock.clockView.bounds.size == fixture.host.view.bounds.size)
+            #expect(clock.clockView.contentOverride == nil)
+            clock.close()
+        }
+    }
+
     @Test func menuOpensClock() async {
         // The Desk Clock opens from Settings > Desk Clock, not from Home.
         let home = MobileHomeArt.page(journey: nil, initials: "PLA")

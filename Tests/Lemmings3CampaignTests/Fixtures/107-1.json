@@ -1,27 +1,42 @@
 {
-  "expected": {
-    "lost": 1,
-    "reserves": 0,
-    "saved": 1,
-    "stateHash": "42a042260d054d1c2f95f22e2ebbdb94f4746635ecfdb3e71a7929a8517d9c2f",
-    "ticks": 9660
+  "expected" : {
+    "lost" : 1,
+    "reserves" : 0,
+    "saved" : 1,
+    "stateHash" : "c7b04bbca4729c4a0d600c61868268c970851eba4b8cf40da27556d87fbcd4e4",
+    "ticks" : 2210
   },
-  "initialStateHash": "f53c1346797107d84de4c6fe1cfd239200664c4e2c4daa4be474b1d432dcafdc",
-  "inputs": [
+  "initialStateHash" : "bf5951cb53c261dcbbc9af23fc67be3df121fc619f567c7135b3c523fc55c010",
+  "inputs" : [
     {
-      "action": "use",
-      "direction": "up",
-      "lemming": 1,
-      "tick": 1590
+      "action" : "use",
+      "direction" : "upRight",
+      "lemming" : 1,
+      "tick" : 1412
     },
     {
-      "action": "jumper",
-      "lemming": 1,
-      "tick": 1666
+      "action" : "drop",
+      "lemming" : 1,
+      "tick" : 1419
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 1419
+    },
+    {
+      "action" : "use",
+      "direction" : "down",
+      "lemming" : 1,
+      "tick" : 2125
+    },
+    {
+      "action" : "abort",
+      "tick" : 2210
     }
   ],
-  "level": 107,
-  "levelSHA256": "e6ee864c342e7cf63e65047b7d1a03fcbd350d86b294ad67ecb1181a1d3badd3",
-  "population": 1,
-  "version": 1
+  "level" : 107,
+  "levelSHA256" : "e6ee864c342e7cf63e65047b7d1a03fcbd350d86b294ad67ecb1181a1d3badd3",
+  "population" : 1,
+  "version" : 1
 }

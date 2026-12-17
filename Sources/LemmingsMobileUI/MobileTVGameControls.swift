@@ -70,13 +70,13 @@ extension MobileGameViewController {
         let speedID = String(commands.count)
         commands.append((L10n.text("Speed \(Int(inputSpeed.target))X"), { [weak self] in self?.showSpeedSelection { [weak self] in self?.showTVControls(focusSpeed: true) } }))
         commands.append((L10n.text("RESUME"), { [weak self] in self?.resumeSelectedView() }))
-        if snapshot.releaseRate != nil && !session.isReadOnly {
+        if snapshot.canAdjustReleaseRate && !session.isReadOnly {
             commands += [
                 (L10n.text("RATE -"), { [weak self] in self?.tvCommand(.rate(-1)) }),
                 (L10n.text("RATE +"), { [weak self] in self?.tvCommand(.rate(1)) }),
                 (L10n.text("MIN / MAX RATE"), { [weak self] in
                     guard let self else { return }
-                    self.tvCommand(.rate(self.session.snapshot.releaseRate == 99 ? -99 : 99))
+                    self.tvCommand(.rate(self.session.snapshot.atMaximumReleaseRate ? -99 : 99))
                 }),
             ]
         }

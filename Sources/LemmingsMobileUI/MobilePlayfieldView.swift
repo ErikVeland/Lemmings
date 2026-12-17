@@ -32,8 +32,13 @@ import CoreImage.CIFilterBuiltins
     private var ignoresTouchSequenceUntilLift = false
     private var pinchGestureActive = false
     private var scrollGestureActive = false
-    var onDJShuffle: (() -> Bool)?
-    var onCycleGraphics: (() -> Bool)?
+    struct Shortcut {
+        let available: () -> Bool
+        let perform: () -> Bool
+        func activate() -> Bool { available() && perform() }
+    }
+    var djShuffle: Shortcut?
+    var cycleGraphics: Shortcut?
     private var rawHoverPoint: CGPoint?
     private(set) var touchInput: MobileTargetInput = .touch
     var hasActiveTouch: Bool { activeTouchID != nil }
@@ -146,14 +151,24 @@ import CoreImage.CIFilterBuiltins
         #endif
     }
     var failed = false { didSet { failureMood.set(active: failed, animated: !motionReduced) } }
-    private var motionReduced: Bool { displaySettings.reduceMotion || UIAccessibility.isReduceMotionEnabled }
+    private var motionReduced: Bool {
+        displaySettings.presentation(systemReduceMotion: UIAccessibility.isReduceMotionEnabled).reduceMotion
+    }
     var displaySettings = MobileSettings.current(from: .standard).classic {
         didSet {
-            updateTube()
+            if oldValue.reduceMotion != displaySettings.reduceMotion { refreshMotion() }
+            else { updateTube() }
             #if os(iOS)
             refreshRescueDecoration()
             #endif
         }
+    }
+
+    @objc private func refreshMotion() {
+        if motionReduced { suspendVisualEffects() }
+        tubeSignature = nil
+        updateTube()
+        setNeedsDisplay()
     }
 
     #if os(iOS)
@@ -170,6 +185,10 @@ import CoreImage.CIFilterBuiltins
         self.automaticallyFitsViewport = automaticallyFitsViewport
         self.initialCameraFocus = initialCameraFocus
         super.init(frame: .zero)
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshMotion),
+            name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshMotion),
+            name: UIApplication.didBecomeActiveNotification, object: nil)
         backgroundColor = .black
         isOpaque = true
         contentMode = .redraw
@@ -202,11 +221,6 @@ import CoreImage.CIFilterBuiltins
         graphics.numberOfTouchesRequired = 3
         graphics.delegate = self
         addGestureRecognizer(graphics)
-        accessibilityCustomActions = [UIAccessibilityCustomAction(name: L10n.text("DJ shuffle")) { [weak self] _ in
-            self?.onDJShuffle?() ?? false
-        }, UIAccessibilityCustomAction(name: L10n.text("Graphics")) { [weak self] _ in
-            self?.onCycleGraphics?() ?? false
-        }]
         #endif
         if let tube { addSubview(tube) }
         addSubview(bombCountdownView)
@@ -244,8 +258,12 @@ import CoreImage.CIFilterBuiltins
         isAccessibilityElement = true
         accessibilityIdentifier = "game.playfield"
         accessibilityLabel = L10n.text("Game playfield")
+        #if os(tvOS)
+        accessibilityHint = GameplayControlTip.assignment.text(for: .remote)
+        #else
         accessibilityHint = L10n.text("Tap to assign. Hold, then slide left or right to browse lemmings. While holding, drag a second finger to pan. Lift the first finger to assign. Drag to pan. Pinch to zoom.")
         accessibilityTraits = .allowsDirectInteraction
+        #endif
     }
 
     required init(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
@@ -254,13 +272,13 @@ import CoreImage.CIFilterBuiltins
     @objc private func shuffleSwiped(_ gesture: UISwipeGestureRecognizer) {
         guard gesture.state == .ended, !UIAccessibility.isVoiceOverRunning else { return }
         cancelInteraction()
-        _ = onDJShuffle?()
+        _ = djShuffle?.activate()
     }
 
     @objc private func graphicsTapped(_ gesture: UITapGestureRecognizer) {
         guard gesture.state == .ended, !UIAccessibility.isVoiceOverRunning else { return }
         cancelInteraction()
-        _ = onCycleGraphics?()
+        _ = cycleGraphics?.activate()
     }
     #endif
 
@@ -418,7 +436,7 @@ import CoreImage.CIFilterBuiltins
             self.hdr = view
             let now = ProcessInfo.processInfo.systemUptime
             for burst in self.pendingHDRBursts {
-                view.trigger(rects: burst.rects, cinematic: burst.cinematic, at: max(now, burst.time))
+                view.trigger(rects: burst.rects, cinematic: burst.cinematic && !self.motionReduced, at: max(now, burst.time))
             }
             self.pendingHDRBursts.removeAll(keepingCapacity: true)
         }

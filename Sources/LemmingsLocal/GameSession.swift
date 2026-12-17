@@ -80,10 +80,12 @@ protocol GameSession: AnyObject {
   var entranceY: Int? { get }
   var exitY: Int? { get }
 
+  var activeCount: Int { get }
   var released: Int { get }
   var total: Int { get }
   var saved: Int { get }
   var required: Int { get }
+  var attemptScore: AttemptScore? { get }
   var rate: Int { get }
   var rateLabel: String { get }
   var remainingSeconds: Int? { get }
@@ -133,8 +135,9 @@ extension GameSession {
     lemmings
   }
 
+  var activeCount: Int { lemmings.count }
   var canStillReachRequirement: Bool {
-    !FailureMoodDecision.isUnrecoverable(saved: saved, active: lemmings.count,
+    !FailureMoodDecision.isUnrecoverable(saved: saved, active: activeCount,
       unreleased: total - released, required: required)
   }
   func canAssign(skillIndex: Int, to lemmingID: Int) -> Bool {
@@ -151,6 +154,7 @@ extension GameSession {
   var exitX: Int? { nil }
   var entranceY: Int? { nil }
   var exitY: Int? { nil }
+  var attemptScore: AttemptScore? { nil }
   var skillAssignments: [String: Int] { [:] }
   var usedRewind: Bool { false }
   var nukeCount: Int { 0 }
@@ -196,6 +200,7 @@ final class ClassicSession: GameSession {
   let levelHeight: Int
 
   init(simulation: ClassicDOSSimulation, width: Int, height: Int) {
+    let simulation = simulation.withAttemptScoring()
     initialSimulation = simulation
     initialStateHash = ClassicDOSReplayRecorder.stateHash(of: simulation)
     history = ClassicDOSRewind(simulation: simulation)
@@ -268,7 +273,8 @@ final class ClassicSession: GameSession {
     }
     history = restored.history; beforeNuke = restored.beforeNuke
     terrainRevision &+= 1
-    initialSimulation = start; initialStateHash = ClassicDOSReplayRecorder.stateHash(of: start)
+    initialSimulation = restored.initialSimulation
+    initialStateHash = restored.initialStateHash
     usedRewind = recovery.usedRewind; nukeCount = recovery.nukeCount
     rewindCount = recovery.rewindCount; undoCount = recovery.undoCount
     lastCues = []
@@ -324,6 +330,7 @@ final class ClassicSession: GameSession {
   var total: Int { simulation.configuration.totalLemmings }
   var saved: Int { simulation.savedCount }
   var required: Int { simulation.configuration.requiredToSave }
+  var attemptScore: AttemptScore? { simulation.attemptScore }
   var rate: Int { simulation.releaseRate }
   var rateLabel: String { L10n.text("Rate") }
   var remainingSeconds: Int? { simulation.remainingTimeSeconds }
@@ -461,11 +468,24 @@ func spritePose(for action: NeoLemmixAction) -> ClassicLemmingPose {
 final class NeoLemmixSession: GameSession {
   func terrainIsSolid(x: Int, y: Int) -> Bool { simulation.terrain.isSolid(x: x, y: y) }
   private(set) var simulation: NeoLemmixSimulation
-  private var beforeNuke: NeoLemmixSimulation?
+  private struct Frame {
+    let simulation: NeoLemmixSimulation
+    let assignments: [String: Int]
+    let inputCount: Int
+  }
+  private struct Keyframe {
+    let frame: Frame
+    let beforeNuke: Frame?
+    var bytes: Int { frame.simulation.rewindStorageBytes + (beforeNuke?.simulation.rewindStorageBytes ?? 0) }
+  }
+  private var beforeNuke: Frame?
   private let initialSimulation: NeoLemmixSimulation
+  private var historyBase: Frame
+  private var keyframes: [Keyframe] = []
   private var recoveryInputs: [NeoRunRecovery.Input] = []
-  private var beforeNukeInputCount = 0
-  private var beforeNukeSkills: [String: Int] = [:]
+  private var appliedInputCount = 0
+  private var bonusSpent = false
+  var cachedFrameCount: Int { keyframes.count }
   private(set) var skillAssignments: [String: Int] = [:]
   private(set) var usedRewind = false
   private(set) var nukeCount = 0
@@ -478,9 +498,11 @@ final class NeoLemmixSession: GameSession {
   private let gadgetSounds: [Int: String]
 
   init(simulation: NeoLemmixSimulation, width: Int, height: Int, gadgetSounds: [Int: String] = [:]) {
+    let simulation = simulation.withAttemptScoring()
     self.gadgetSounds = gadgetSounds
     self.simulation = simulation
     initialSimulation = simulation
+    historyBase = Frame(simulation: simulation, assignments: [:], inputCount: 0)
     levelWidth = width
     levelHeight = height
     // Show only the skills this level grants, in a stable order.
@@ -488,57 +510,122 @@ final class NeoLemmixSession: GameSession {
   }
 
   var recovery: NeoRunRecovery {
-    NeoRunRecovery(initialState: initialSimulation, state: simulation, inputs: recoveryInputs)
+    NeoRunRecovery(initialState: initialSimulation, state: simulation,
+      inputs: Array(recoveryInputs.prefix(appliedInputCount)))
   }
 
   /// Continue a saved run: replay its inputs, or continue from its saved
   /// state when this build no longer replays them to the same result.
   func restore(_ checkpoint: RunRecovery) throws {
-    lastPositionedCues = []
     _ = try checkpoint.validated()
     guard let saved = checkpoint.neo, currentTick == 0 else { throw RunRecoveryError.differentGame }
     guard saved.initialState.configuration == initialSimulation.configuration,
       saved.initialState.terrain == initialSimulation.terrain else {
       throw RunRecoveryError.differentGame
     }
-    if saved.initialState == initialSimulation, (try? replay(checkpoint, saved)) != nil { return }
-    guard saved.state.tickCount == checkpoint.tick else { throw RunRecoveryError.differentGame }
-    simulation = saved.state; recoveryInputs = saved.inputs
-    beforeNuke = nil; beforeNukeSkills = [:]; beforeNukeInputCount = 0
-    // The inputs no longer prove this state, so the run counts as assisted.
-    usedRewind = true; nukeCount = checkpoint.nukeCount
-    rewindCount = checkpoint.rewindCount; undoCount = checkpoint.undoCount
+    lastPositionedCues = []
+    recoveryInputs = saved.inputs
+    nukeCount = checkpoint.nukeCount
+    rewindCount = checkpoint.rewindCount
+    undoCount = checkpoint.undoCount
+    bonusSpent = checkpoint.extraSkillUse != nil || saved.state.bonusSkillUsed
+    func matches(_ replay: NeoLemmixSimulation, _ checkpoint: NeoLemmixSimulation) -> Bool {
+      checkpoint.attemptScore == nil ? replay.withoutAttemptScoring() == checkpoint : replay == checkpoint
+    }
+    if matches(initialSimulation, saved.initialState),
+       advance(through: checkpoint.tick),
+       !simulation.isComplete, matches(simulation, saved.state) {
+      usedRewind = checkpoint.usedRewind
+      return
+    }
+    // Earlier builds can leave a state that the current engine cannot reproduce.
+    // Start a new history at that state. Never rewind into an unverified prefix.
+    simulation = saved.state
+    appliedInputCount = saved.inputs.count
+    skillAssignments = [:]
+    beforeNuke = nil
+    historyBase = frame
+    keyframes.removeAll()
+    usedRewind = true
   }
 
-  private func replay(_ checkpoint: RunRecovery, _ saved: NeoRunRecovery) throws {
-    let restored = NeoLemmixSession(simulation: initialSimulation, width: levelWidth, height: levelHeight)
-    func advance(to tick: Int) throws {
-      while restored.currentTick < tick && !restored.isComplete { restored.tick() }
-      guard restored.currentTick == tick else { throw RunRecoveryError.invalid }
-    }
-    for input in saved.inputs {
-      try advance(to: input.tick)
+  private var frame: Frame {
+    Frame(simulation: simulation, assignments: skillAssignments, inputCount: appliedInputCount)
+  }
+
+  private func restoreFrame(_ value: Frame) {
+    simulation = value.simulation
+    skillAssignments = value.assignments
+    appliedInputCount = value.inputCount
+  }
+
+  private func record(_ action: NeoRunRecovery.Input.Action) {
+    resumeFromRewind()
+    recoveryInputs.append(.init(tick: currentTick, action: action))
+    appliedInputCount += 1
+  }
+
+  private func applyRecordedInputs() -> Bool {
+    while appliedInputCount < recoveryInputs.count {
+      let input = recoveryInputs[appliedInputCount]
+      if input.tick > currentTick { break }
+      guard input.tick == currentTick, !simulation.isComplete else { return false }
       switch input.action {
-      case let .assign(skill, lemming):
-        guard restored.assign(skillIndex: skill, to: lemming) == nil else { throw RunRecoveryError.invalid }
+      case let .assign(index, lemming):
+        guard skillOrder.indices.contains(index),
+              simulation.assign(skill: skillOrder[index], to: lemming).wasAssigned else { return false }
+        skillAssignments[skillOrder[index].rawValue, default: 0] += 1
       case let .rate(delta):
-        guard (-10_000...10_000).contains(delta) else { throw RunRecoveryError.invalid }
-        restored.adjustRate(by: delta)
-      case let .bonusSkill(skill):
-        guard restored.grantExtraSkill(at: skill) else { throw RunRecoveryError.invalid }
+        guard (-10_000...10_000).contains(delta) else { return false }
+        simulation.enqueue(.setSpawnInterval(simulation.spawnInterval + delta))
+      case let .bonusSkill(index):
+        guard skillOrder.indices.contains(index), simulation.grantBonusSkill(skillOrder[index]) else { return false }
       case .nuke:
-        guard !restored.isNuking, !restored.canUndoNuke else { throw RunRecoveryError.invalid }
-        restored.nuke()
+        guard !isNuking, beforeNuke == nil else { return false }
+        beforeNuke = frame
+        simulation.enqueue(.nuke)
       }
+      appliedInputCount += 1
     }
-    try advance(to: checkpoint.tick)
-    guard !restored.isComplete, restored.simulation == saved.state else { throw RunRecoveryError.invalid }
-    simulation = restored.simulation; recoveryInputs = restored.recoveryInputs
-    beforeNuke = restored.beforeNuke; beforeNukeSkills = restored.beforeNukeSkills
-    beforeNukeInputCount = restored.beforeNukeInputCount
-    skillAssignments = restored.skillAssignments
-    usedRewind = checkpoint.usedRewind; nukeCount = checkpoint.nukeCount
-    rewindCount = checkpoint.rewindCount; undoCount = checkpoint.undoCount
+    return true
+  }
+
+  private func advance(through target: Int) -> Bool {
+    guard applyRecordedInputs() else { return false }
+    while currentTick < target {
+      guard !simulation.isComplete else { return false }
+      simulation.tick()
+      guard applyRecordedInputs() else { return false }
+      cacheFrame()
+    }
+    return currentTick == target
+  }
+
+  private func cacheFrame() {
+    guard currentTick % (2 * ticksPerSecond) == 0, keyframes.last?.frame.simulation.tickCount != currentTick else { return }
+    keyframes.append(Keyframe(frame: frame, beforeNuke: beforeNuke))
+    let budget = RuntimeMemoryBudget.shared.snapshot().historyBytes
+    var bytes = keyframes.reduce(0) { $0 + $1.bytes }
+    while keyframes.count > 30 || bytes > budget {
+      bytes -= keyframes.removeFirst().bytes
+    }
+  }
+
+  private func seekBack(to target: Int) -> Bool {
+    guard target >= historyBase.simulation.tickCount, target < currentTick else { return false }
+    let previous = frame, previousNuke = beforeNuke
+    keyframes.removeAll { $0.frame.simulation.tickCount > target }
+    restoreFrame(keyframes.last?.frame ?? historyBase)
+    beforeNuke = keyframes.last?.beforeNuke
+    guard advance(through: target) else {
+      restoreFrame(previous)
+      beforeNuke = previousNuke
+      return false
+    }
+    lastPositionedCues = []
+    usedRewind = true
+    rewindCount += 1
+    return true
   }
 
   var ticksPerSecond: Int { NeoLemmixRules.ticksPerSecond }
@@ -577,11 +664,21 @@ final class NeoLemmixSession: GameSession {
   var exitX: Int? {
     simulation.configuration.zones.first { $0.effect == .exit }.map { $0.bounds.x + $0.bounds.width / 2 }
   }
-  var released: Int { simulation.releasedCount }
-  var total: Int { simulation.configuration.totalLemmings }
+  var activeCount: Int { simulation.lemmings.lazy.filter(\.isActive).count }
+  var released: Int { total - simulation.originalLemmingsRemainingToRelease }
+  var total: Int { simulation.totalPopulation }
   var saved: Int { simulation.savedCount }
   var required: Int { simulation.configuration.requiredToSave }
-  var rate: Int { simulation.spawnInterval }
+  var attemptScore: AttemptScore? { simulation.attemptScore }
+  var rate: Int {
+    guard !simulation.configuration.spawnIntervalLocked else { return simulation.spawnInterval }
+    for command in simulation.queuedCommands.reversed() where command.tick == currentTick + 1 {
+      if case let .setSpawnInterval(interval) = command.command {
+        return min(simulation.configuration.spawnInterval, max(NeoLemmixRules.minimumSpawnInterval, interval))
+      }
+    }
+    return simulation.spawnInterval
+  }
   var rateLabel: String { L10n.text("Interval") }
   var remainingSeconds: Int? {
     simulation.remainingTimeTicks.map {
@@ -615,18 +712,41 @@ final class NeoLemmixSession: GameSession {
       zones: simulation.configuration.zones, gadgetSounds: gadgetSounds)
   }
 
-  var supportsRewind: Bool { false }
+  var supportsRewind: Bool { true }
   var currentTick: Int { simulation.tickCount }
-  @discardableResult func rewind(seconds: Double) -> Bool { false }
-  @discardableResult func stepBackward() -> Bool { false }
+  @discardableResult func rewind(seconds: Double) -> Bool {
+    guard seconds.isFinite, seconds > 0 else { return false }
+    let available = currentTick - historyBase.simulation.tickCount
+    let ticks = min(Double(available), (seconds * Double(ticksPerSecond)).rounded())
+    return seekBack(to: currentTick - Int(ticks))
+  }
+  @discardableResult func stepBackward() -> Bool { seekBack(to: currentTick - 1) }
   @discardableResult func stepForward() -> Bool {
     guard !simulation.isComplete else { return false }
-    tick()
+    if appliedInputCount == recoveryInputs.count {
+      tick()
+    } else {
+      let previous = frame, previousNuke = beforeNuke
+      guard advance(through: currentTick + 1) else {
+        restoreFrame(previous)
+        beforeNuke = previousNuke
+        return false
+      }
+      lastPositionedCues = []
+    }
     return true
   }
 
+  func resumeFromRewind() {
+    if recoveryInputs.count > appliedInputCount {
+      recoveryInputs.removeSubrange(appliedInputCount...)
+    }
+  }
+
   func tick() {
+    resumeFromRewind()
     _ = simulation.tick()
+    cacheFrame()
     updateSoundCues()
   }
 
@@ -647,32 +767,41 @@ final class NeoLemmixSession: GameSession {
     lastPositionedCues = []
     guard skillOrder.indices.contains(skillIndex) else { return L10n.text("no such skill") }
     let skill = skillOrder[skillIndex]
-    let result = simulation.assign(skill: skill, to: lemmingID)
-    updateSoundCues()
+    var candidate = simulation
+    let result = candidate.assign(skill: skill, to: lemmingID)
     if case let .rejected(_, _, reason) = result {
       let lemming = simulation.lemmings.first { $0.id == lemmingID }
       let action = lemming?.portalWarpFrame == nil ? lemming?.action.rawValue : "teleporting"
       return SkillRejectionFeedback.neoLemmix(reason, skill: skill.rawValue, action: action)
     }
-    recoveryInputs.append(.init(tick: currentTick, action: .assign(skill: skillIndex, lemming: lemmingID)))
+    simulation = candidate
+    updateSoundCues()
+    record(.assign(skill: skillIndex, lemming: lemmingID))
     skillAssignments[skillOrder[skillIndex].rawValue, default: 0] += 1
     return nil
   }
 
   func canGrantExtraSkill(at index: Int) -> Bool {
-    skillOrder.indices.contains(index) && simulation.canGrantBonusSkill(skillOrder[index])
+    !bonusSpent && skillOrder.indices.contains(index) && simulation.canGrantBonusSkill(skillOrder[index])
   }
   @discardableResult func grantExtraSkill(at index: Int) -> Bool {
     guard canGrantExtraSkill(at: index), simulation.grantBonusSkill(skillOrder[index]) else { return false }
-    recoveryInputs.append(.init(tick: currentTick, action: .bonusSkill(skill: index)))
+    bonusSpent = true
+    record(.bonusSkill(skill: index))
     return true
   }
 
   // NeoLemmix routes rate and nuke through the replay command queue, so both
   // stay reproducible.
   func adjustRate(by delta: Int) {
-    recoveryInputs.append(.init(tick: currentTick, action: .rate(delta: delta)))
-    _ = simulation.enqueue(.setSpawnInterval(simulation.spawnInterval + delta))
+    guard !simulation.configuration.spawnIntervalLocked, !simulation.isComplete else { return }
+    let current = rate
+    let maximum = simulation.configuration.spawnInterval
+    let next = current + min(maximum - current, max(NeoLemmixRules.minimumSpawnInterval - current, delta))
+    guard next != current else { return }
+    // Old checkpoints and shared replays measure every delta from the last applied interval.
+    record(.rate(delta: next - simulation.spawnInterval))
+    simulation.enqueue(.setSpawnInterval(next))
   }
 
   /// The highest release rate is the shortest spawn interval. Record the exact
@@ -680,7 +809,7 @@ final class NeoLemmixSession: GameSession {
   func setRateLimit(maximum: Bool) {
     guard !simulation.configuration.spawnIntervalLocked else { return }
     let target = maximum ? NeoLemmixRules.minimumSpawnInterval : simulation.configuration.spawnInterval
-    let delta = target - simulation.spawnInterval
+    let delta = target - rate
     if delta != 0 { adjustRate(by: delta) }
   }
 
@@ -689,18 +818,18 @@ final class NeoLemmixSession: GameSession {
     lastPositionedCues = []
     guard !simulation.isComplete, !simulation.isNuking, beforeNuke == nil else { return }
     nukeCount += 1
-    beforeNukeInputCount = recoveryInputs.count
-    recoveryInputs.append(.init(tick: currentTick, action: .nuke))
-    beforeNuke = simulation
-    beforeNukeSkills = skillAssignments
+    beforeNuke = frame
+    record(.nuke)
     _ = simulation.enqueue(.nuke)
   }
   func undoNuke() {
     lastPositionedCues = []
     guard let beforeNuke else { return }
-    recoveryInputs = Array(recoveryInputs.prefix(beforeNukeInputCount))
-    simulation = beforeNuke
-    skillAssignments = beforeNukeSkills; usedRewind = true; undoCount += 1
+    restoreFrame(beforeNuke)
+    keyframes.removeAll { $0.frame.inputCount > appliedInputCount || $0.frame.simulation.tickCount > currentTick }
+    resumeFromRewind()
+    usedRewind = true
+    undoCount += 1
     self.beforeNuke = nil
   }
 }

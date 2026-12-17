@@ -73,7 +73,7 @@ public struct Lemmings3Sprites: Sendable {
                                 }
                             case 9...14: x += operation - 8
                             default:
-                                throw SequelDataError.invalid(L10n.text("Unsupported L3 sprite command \(command)."))
+                                throw SequelDataError.unavailableLevel(L10n.text("Unsupported L3 sprite command \(command)."))
                             }
                             guard y <= height, x <= (width + 3) / 4 else {
                                 throw SequelDataError.invalid(L10n.text("L3 sprite cursor leaves its frame."))

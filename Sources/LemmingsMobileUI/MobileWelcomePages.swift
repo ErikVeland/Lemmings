@@ -1,9 +1,35 @@
-#if os(iOS) || os(tvOS)
+import Foundation
 import LemmingsAppCore
 import LemmingsGameArt
 import LemmingsMobileCore
 import LemmingsTVCore
 import NxlvKit
+
+struct MobileFirstPlay {
+    private let defaults: UserDefaults
+    private let key = "mobile.firstPlay.sharing.v1"
+
+    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+
+    func profile(_ profiles: MobileProfiles, draft: String, portrait: Int) -> MobileProfiles {
+        var saved = profiles
+        saved.rename(saved.activeID, to: MobileCareerArt.firstInitials(draft))
+        saved.setPortrait(saved.activeID, to: portrait)
+        return saved
+    }
+
+    func deferSharing() { defaults.set("playing", forKey: key) }
+    func recordResult() {
+        if defaults.string(forKey: key) == "playing" { defaults.set("result", forKey: key) }
+    }
+    func offerSharingOnHome(available: Bool, decided: Bool) -> Bool {
+        guard defaults.string(forKey: key) == "result" else { return false }
+        defaults.removeObject(forKey: key)
+        return available && !decided
+    }
+}
+
+#if os(iOS) || os(tvOS)
 import UIKit
 
 extension MobileLibraryViewController {
@@ -27,7 +53,7 @@ extension MobileLibraryViewController {
         }
         guard !defaults.bool(forKey: Self.firstPlayerCompleteKey) else { return }
         route = .firstPlayer
-        nameDraft = profiles.active.name == "Player 1" ? "" : ArcadeProfile(initials: profiles.active.name).initials
+        nameDraft = MobileCareerArt.firstInitials(profiles.active.name)
         draftPortrait = profiles.active.portrait
         searchField.text = nameDraft
     }
@@ -66,25 +92,22 @@ extension MobileLibraryViewController {
         catalogue?.pack(id: "release/lemmings") ?? catalogue?.packs(in: .classic).first
     }
 
-    func startFirstLevel() {
-        guard let initials = nameDraft, !initials.isEmpty else { return }
+    func startFirstLevel(guided: Bool = false, browse: Bool = false) {
+        guard let initials = nameDraft, !loading else { return }
         searchField.resignFirstResponder()
         let previous = profiles
-        profiles.rename(profiles.activeID, to: initials)
-        profiles.setPortrait(profiles.activeID, to: draftPortrait)
+        profiles = firstPlay.profile(profiles, draft: initials, portrait: draftPortrait)
         guard saveProfiles() else { profiles = previous; rebuild(); return }
         UserDefaults.standard.set(true, forKey: Self.firstPlayerCompleteKey)
-        // Community participation is offered only once the player has an identity.
         if AnonymousTelemetry.shared.sharingAvailable, !AnonymousTelemetry.shared.consentDecided {
-            firstLevelAfterConsent = true
-            navigate(.telemetryConsent)
-            return
+            firstPlay.deferSharing()
         }
-        playFirstLevel()
+        guideFirstRescue = guided && firstPlayerStarterRoot != nil
+        if browse { navigate(.home) }
+        else { playFirstLevel() }
     }
 
     func playFirstLevel() {
-        firstLevelAfterConsent = false
         if let root = firstPlayerStarterRoot {
             openNeoLemmix(starterRoot: root)
         } else if let pack = firstPlayerPack {
@@ -130,8 +153,9 @@ extension MobileLibraryViewController {
             whatsNewReturn = nil
             navigate(source)
         case "telemetryYes", "telemetryNo":
+            guard route == .telemetryConsent else { return true }
             AnonymousTelemetry.shared.setSharing(id == "telemetryYes")
-            if firstLevelAfterConsent { playFirstLevel() } else { navigate(.home) }
+            navigate(.home)
         default: return false
         }
         return true

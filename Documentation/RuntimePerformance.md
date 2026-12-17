@@ -1,5 +1,93 @@
 # Runtime performance
 
+## 3.3 effects startup
+
+The worker prepares four blocks and starts the effects players before it
+queues the first block. The sample clock starts at the first buffer. A single
+player keeps its previous start order. The initial reserve still covers
+46 ms at 44.1 kHz.
+
+With 24 voices, the last player could finish a block 21.5 ms after the
+first. Waiting for every player left as few as 124 frames in reserve.
+The first player now requests a refill. The last releases the storage.
+The worker checks the previous reserve after it queues the refill.
+
+In two muted Mac runs with 12 concurrent compiler jobs, three spare
+blocks reduced the longest gap from 614 frames to one. With two more SDK
+checks running, a later test recorded a 141-frame gap, one empty reserve
+and 23 late callbacks. The device can consume part of the next block
+before the worker receives the completion.
+
+The first completion now adds one block to multi-voice playback. The
+worker keeps three other blocks available for slower voices. The four
+extra blocks cost 192 KiB for 24 mono voices. After startup, an effect
+can take up to 11.6 ms longer to reach the mixer. A single player keeps
+the original depth. The completion uses the audio queue's interactive
+priority even when a lower-priority thread submits it.
+
+One delayed fill could block the other 23 completions in the bank.
+Moving synthesis to a serial worker freed the completion queue. A later
+load test at `2179ed98` found one empty reserve on the first cue. The
+longest quiet run was 19 frames. A sixth playback block still let the
+reserve run out and failed the spatial test for a new cue within 70 ms.
+The production queue targets five blocks after startup.
+
+The worker now submits each filled bank directly to the players in
+sample order. It reads the device clock after the last submission.
+The completion queue tracks buffer ownership and publishes that reading
+with its timestamp. A stop cancels pending submissions. A restart waits
+for writes to finish and discards replies from the old run. Diagnostics
+still measure waits before synthesis, during delivery and on completion.
+
+In a later stall test the probe recorded 307 quiet frames. The
+worker took 33.08 ms to refill a block. That met the deadline, but the
+device had already consumed part of the next block. When at least half
+of that block has played, the first completion requests its replacement
+early. The next completion skips the duplicate request. A whole block
+has its own callback. The queue uses the published position for this
+decision. It never reads the device clock while it handles the other
+voices. The reserve check still uses the measured sample after delivery.
+
+An offline engine can keep its clock across runs. On each start the
+player records the engine time in source frames. A test renders 480
+frames at 48 kHz twice, with a stop and restart between renders. Each
+interval must advance the 44.1 kHz source by 441 frames.
+
+A separate 24-voice burst recorded 5,846 quiet frames and a 42.65 ms
+refill. The trace did not isolate the cause of that delay. A controlled
+test showed that a busy command transfer could stop playback. The worker
+used to wait for up to 48 transfers per block. It now tries to read all
+commands together and to report progress once. If the controls are busy,
+the worker continues to play the current voices. The next successful
+transfer applies pending commands. An offline test holds the transfer
+lock across a block and checks both voices, the next cue and the gain.
+
+The offline test holds a fill while the completion queue handles another
+request. It then holds the completion queue while the mixer consumes
+the fifth block. Every sample must contain signal. The reserve must
+stay positive even when the report arrives after that block plays.
+
+The tracker reads the device clock outside the synthesis lock. It updates
+the generated and queued frame counts together. At half speed a block
+advances the source by 256 frames and the output by 512. A muted block
+advances only the output. The clock tests cover both cases.
+
+Delay the worker by 18 ms every 12 blocks. Check the first cue after
+start and resume, the first and last voices, and bursts with 24, 12
+and 24 voices. Require fewer than 512 quiet frames, a positive reserve
+and zero failed or late refills. The queue and refill deadlines stay at
+three blocks (34.83 ms). Device wake, output changes and audible playback
+still need checks.
+
+Five earlier muted Mac trials at `e9f3f08f` with 12 concurrent compiler jobs
+each kept a positive reserve. The longest quiet run was one frame.
+The minimum reserve was 83 frames. The longest wait was 27.72 ms
+and the longest fill was 27.31 ms. No wait or fill missed the deadline.
+The separate time to schedule a bank reached 36.52 ms on a resumed
+first cue. That cue retained 328 frames. Check the margin on slower
+devices. The diagnostic log records whether the longest wait occurred
+on completion, before synthesis or on delivery.
+
 ## Owner release confirmation — 1 November 2026
 
 The owner confirmed that all release checks are complete and green. This closes

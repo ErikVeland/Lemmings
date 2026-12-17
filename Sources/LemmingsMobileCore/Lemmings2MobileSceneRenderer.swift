@@ -12,7 +12,6 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
     private let spriteCache = MobileSpriteFrameCache()
     private let objects: Lemmings2Objects
     private let animations: [String: [Lemmings2SpriteFrame]]
-    private let walker: Lemmings2Walker?
     private let explosion: Lemmings2Explosion?
 
     /**
@@ -31,8 +30,8 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
                 animations[name] = try intern.animation(index)
             }
         }
+        if let walker { animations["WALKER"] = walker.frames }
         self.animations = animations
-        self.walker = walker
         self.explosion = explosion
     }
 
@@ -102,6 +101,12 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
 
         var crowdShadow = MobileCrowdShadow()
         for lemming in runtime.lemmings where SceneRasterContext.drawActors.wrappedValue && lemming.active && lemming.state != .trapped {
+            if lemming.state == .exploding, lemming.age == 16, let flash = animations["EXPLOSION"]?.first {
+                Self.composite(flash, palette: runtime.configuration.palette,
+                               atX: lemming.x - 13 + flash.x, y: lemming.y - 14 + flash.y,
+                               width: width, height: height, into: &rgba)
+                continue
+            }
             if lemming.state == .exploding, lemming.age >= 17,
                let frames = explosion?.frames, frames.indices.contains(lemming.age - 17) {
                 for point in frames[lemming.age - 17] {
@@ -118,38 +123,15 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
                     palette: runtime.configuration.palette, into: &rgba)
                 continue
             }
-            if lemming.state == .walking, let walker {
-                let phase = Lemmings2Walker.phase(x: lemming.x, direction: lemming.direction)
-                let frame = walker.frames[phase]
-                Self.castShadow(frame, atX: lemming.x - 2 + frame.x, y: lemming.y - 10 + frame.y,
-                    width: width, height: height, crowd: &crowdShadow, into: &rgba)
-                Self.composite(frame, palette: runtime.configuration.palette,
-                               atX: lemming.x - 2 + frame.x, y: lemming.y - 10 + frame.y,
-                               width: width, height: height, category: .lemmings2Walker, into: &rgba)
-                if let ticks = lemming.bombTicks,
-                   let numbers = animations["COUNTDOWN"], numbers.indices.contains(ticks >> 4) {
-                    let number = numbers[ticks >> 4]
-                    Self.composite(number, palette: runtime.configuration.palette,
-                                   atX: lemming.x - 8 + number.x,
-                                   y: lemming.y - 17 + number.y,
-                                   width: width, height: height, into: &rgba)
-                }
-                if highlight?.id == lemming.id {
-                    Self.drawSelection(aroundX: lemming.x, y: lemming.y,
-                                       width: width, height: height, into: &rgba)
-                }
-                continue
-            }
-            guard let pose = sprite(for: lemming, tribe: runtime.configuration.tribe),
-                  let frames = animations[pose.name], !frames.isEmpty else { continue }
-            let frame = frames[pose.phase % frames.count]
+            guard let (pose, frame) = sprite(for: lemming, tribe: runtime.configuration.tribe) else { continue }
             Self.castShadow(frame, atX: lemming.x + pose.offsetX + frame.x,
                 y: lemming.y + pose.offsetY + frame.y, width: width, height: height,
                 mirrored: pose.mirrored, crowd: &crowdShadow, into: &rgba)
             Self.composite(frame, palette: runtime.configuration.palette,
                            atX: lemming.x + pose.offsetX + frame.x,
                            y: lemming.y + pose.offsetY + frame.y,
-                           width: width, height: height, mirrored: pose.mirrored, into: &rgba)
+                           width: width, height: height, mirrored: pose.mirrored,
+                           category: pose.name == "WALKER" ? .lemmings2Walker : .lemmings2Actor, into: &rgba)
 
             drawHeldProjectile(for: lemming, width: width, height: height,
                 palette: runtime.configuration.palette, into: &rgba)
@@ -158,8 +140,9 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
             if let ticks = lemming.bombTicks,
                let frames = animations["COUNTDOWN"], frames.indices.contains(ticks >> 4) {
                 let number = frames[ticks >> 4]
+                let x = [.walking, .running, .falling].contains(lemming.state) ? -8 : pose.offsetX
                 Self.composite(number, palette: runtime.configuration.palette,
-                               atX: lemming.x - 8 + number.x,
+                               atX: lemming.x + x + number.x,
                                y: lemming.y + pose.offsetY - 7 + number.y,
                                width: width, height: height, into: &rgba)
             }
@@ -196,9 +179,10 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
         case .parachuting:
             name = "PARACHUTE"; x = lemming.x - 8; y = lemming.y - 17; phase = lemming.age
         case .ballooning:
-            name = "BALLOON"; x = lemming.x - 7; y = lemming.y - min(32, 25 + lemming.age); phase = lemming.age
+            name = "BALLOON"; x = lemming.x - 7; y = lemming.y - min(32, 25 + lemming.age)
+            phase = min(6, lemming.age)
         case .lasering where lemming.work >= 0:
-            name = "LASER"; x = lemming.x - 8; y = lemming.y - 17; phase = lemming.age
+            name = "LASER"; x = lemming.x - 8 + 2 * lemming.direction; y = lemming.y - 17; phase = lemming.age
         case .flaming:
             name = "FLAME"; x = lemming.x - (lemming.direction < 0 ? 32 : 0); y = lemming.y - 12
             phase = lemming.age % 4 + (lemming.direction < 0 ? 4 : 0)
@@ -224,27 +208,16 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
         let scale = SceneRasterContext.doubled(byteCount: rgba.count, width: width, height: height) ? 2 : 1
         for ghost in ghosts where SceneRasterContext.drawActors.wrappedValue {
             for lemming in ghost.state.lemmings where lemming.active && lemming.state != .trapped
-                && !(lemming.state == .exploding && lemming.age >= 17) {
-                let frame: Lemmings2SpriteFrame, x: Int, y: Int, mirrored: Bool, key: String
-                if lemming.state == .walking, let walker {
-                    let phase = Lemmings2Walker.phase(x: lemming.x, direction: lemming.direction)
-                    frame = walker.frames[phase]
-                    x = lemming.x - 2 + frame.x; y = lemming.y - 10 + frame.y
-                    mirrored = false; key = "walker-\(phase)"
-                } else {
-                    guard let pose = sprite(for: lemming, tribe: ghost.state.configuration.tribe),
-                          let frames = animations[pose.name], !frames.isEmpty else { continue }
-                    let index = pose.phase % frames.count
-                    frame = frames[index]
-                    x = lemming.x + pose.offsetX + frame.x; y = lemming.y + pose.offsetY + frame.y
-                    mirrored = pose.mirrored; key = "\(pose.name)-\(index)-\(mirrored)"
-                }
+                && lemming.state != .exploding {
+                guard let (pose, frame) = sprite(for: lemming, tribe: ghost.state.configuration.tribe) else { continue }
+                let x = lemming.x + pose.offsetX + frame.x, y = lemming.y + pose.offsetY + frame.y
+                let mirrored = pose.mirrored, key = pose.cacheKey
                 guard let pixels = ghostCache.ghost(key: "\(scale)/" + key, colour: ghost.colour, sprite: {
                     var sprite = [UInt8](repeating: 0, count: frame.width * frame.height * 4)
                     Self.composite(frame, palette: palette, atX: 0, y: 0, width: frame.width, height: frame.height,
                                    mirrored: mirrored, into: &sprite)
                     if scale == 2, let art = try? Self.macFrames.frame(width: frame.width, height: frame.height,
-                        rgba: sprite, palette: palette, category: key.hasPrefix("walker") ? .lemmings2Walker : .sprite) {
+                        rgba: sprite, palette: palette, category: pose.name == "WALKER" ? .lemmings2Walker : .lemmings2Actor) {
                         return ([UInt8](art.rgba), art.width, art.height)
                     }
                     return (sprite, frame.width, frame.height)
@@ -277,20 +250,9 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
     public func spriteHighlight(_ runtime: Lemmings2Runtime, actor: Int) -> MobileSpriteHighlight? {
         guard let lemming = runtime.lemmings.first(where: { $0.id == actor && $0.active }),
               lemming.state != .trapped, lemming.state != .exploding else { return nil }
-        let frame: Lemmings2SpriteFrame, x: Int, y: Int, mirrored: Bool, key: String
-        if lemming.state == .walking, let walker {
-            let phase = Lemmings2Walker.phase(x: lemming.x, direction: lemming.direction)
-            frame = walker.frames[phase]
-            x = lemming.x - 2 + frame.x; y = lemming.y - 10 + frame.y
-            mirrored = false; key = "walker-\(phase)"
-        } else {
-            guard let pose = sprite(for: lemming, tribe: runtime.configuration.tribe),
-                  let frames = animations[pose.name], !frames.isEmpty else { return nil }
-            let index = pose.phase % frames.count
-            frame = frames[index]
-            x = lemming.x + pose.offsetX + frame.x; y = lemming.y + pose.offsetY + frame.y
-            mirrored = pose.mirrored; key = "\(pose.name)-\(index)-\(mirrored)"
-        }
+        guard let (pose, frame) = sprite(for: lemming, tribe: runtime.configuration.tribe) else { return nil }
+        let x = lemming.x + pose.offsetX + frame.x, y = lemming.y + pose.offsetY + frame.y
+        let mirrored = pose.mirrored, key = pose.cacheKey
         guard let pixels = spriteCache.frame(key: key, make: {
             var rgba = [UInt8](repeating: 0, count: frame.width * frame.height * 4)
             Self.composite(frame, palette: runtime.configuration.palette, atX: 0, y: 0,
@@ -302,182 +264,11 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
             direction: lemming.direction)
     }
 
-    private struct Pose {
-        let name: String
-        let phase: Int
-        let offsetX: Int
-        let offsetY: Int
-        let mirrored: Bool
-    }
-
-    private func sprite(for lemming: Lemmings2Runtime.Lemming, tribe: Int) -> Pose? {
-        let name: String
-        let phase: Int
-        let offsetX: Int
-        let offsetY: Int
-        let directional: Bool
-        switch lemming.state {
-        case .walking, .cannonLoading, .cannonFlying:
-            name = "LM5C"; phase = lemming.state == .walking ? 6 + lemming.age % 8 : lemming.pose
-            offsetX = -9; offsetY = -10; directional = false
-        case .falling:
-            name = "LM40"; phase = lemming.age % 4; offsetX = -3; offsetY = -10; directional = true
-        case .floating:
-            name = "LM16"; phase = lemming.age % 16; offsetX = -7; offsetY = -16; directional = true
-        case .climbing:
-            name = "LM12"; phase = lemming.age % 8; offsetX = -8; offsetY = -13; directional = true
-        case .building:
-            name = "LM13"; phase = lemming.age % 16; offsetX = -8; offsetY = -13; directional = true
-        case .bashing:
-            name = "LM14"; phase = lemming.age % 32; offsetX = -7; offsetY = -10; directional = true
-        case .mining:
-            name = "LM15"; phase = lemming.age % 24; offsetX = -7; offsetY = -13; directional = true
-        case .digging:
-            name = "LM11"; phase = lemming.age % 16; offsetX = -8; offsetY = -12; directional = false
-        case .blocking:
-            name = "LM33"; phase = lemming.age % 16; offsetX = -7; offsetY = -10; directional = false
-        case .stacking:
-            name = "LM1F"; phase = lemming.age % 32; offsetX = -8; offsetY = -11; directional = false
-        case .platforming:
-            name = "LM22"; phase = lemming.age % 24; offsetX = -8; offsetY = -13; directional = true
-        case .platformerShrugging:
-            name = "LM7C"; phase = lemming.age % 10; offsetX = -8; offsetY = -13; directional = true
-        case .skiing, .skiingAir:
-            name = "LM1E"; phase = lemming.pose; offsetX = -8; offsetY = -10; directional = true
-        case .poleVaulting:
-            name = "LM20"; phase = lemming.pose; offsetX = -7; offsetY = -11; directional = true
-        case .poleShrugging:
-            name = "LM6C"; phase = lemming.age; offsetX = -7; offsetY = -9; directional = false
-        case .magnoBooting:
-            name = "LM19"; phase = lemming.pose; offsetX = -7; offsetY = -16; directional = false
-        case .throwing:
-            name = "LM10"; phase = lemming.pose; offsetX = -7; offsetY = -10; directional = true
-        case .spearing:
-            name = "LM1B"; phase = lemming.pose; offsetX = -7; offsetY = -9; directional = true
-        case .carpetFlying:
-            name = "LM0E"; phase = lemming.age % 28; offsetX = -8; offsetY = -10; directional = true
-        case .surfing:
-            name = "LM26"; phase = lemming.pose; offsetX = -8; offsetY = -14; directional = true
-        case .sliding:
-            name = "LM29"; phase = lemming.pose; offsetX = -8; offsetY = -10; directional = true
-        case .hanging:
-            name = "LM84"; phase = lemming.age; offsetX = -8; offsetY = -9; directional = true
-        case .climbingTransfer:
-            name = "LM85"; phase = lemming.age; offsetX = -8; offsetY = -11; directional = true
-        case .skating:
-            name = "LM0A"; phase = lemming.pose; offsetX = -7; offsetY = -9; directional = true
-        case .slipping:
-            name = "LM6F"; phase = lemming.age % 8; offsetX = -8; offsetY = -10; directional = true
-        case .iceRecovering:
-            name = "LM6D"; phase = lemming.pose; offsetX = -7; offsetY = -10; directional = false
-        case .twisting:
-            name = "LM2E"; phase = lemming.age % 16; offsetX = -8; offsetY = -11; directional = false
-        case .shimmyJump, .shimming:
-            name = "LM2C"; phase = lemming.age % 5; offsetX = -8; offsetY = -9; directional = true
-        case .diving:
-            name = "LM23"; phase = lemming.age % 9; offsetX = -8; offsetY = -10; directional = true
-        case .kayaking, .kayakPacking:
-            name = "LM0B"; phase = lemming.age % 40; offsetX = -8; offsetY = -11; directional = true
-        case .flyingIcarus:
-            name = "LM31"; phase = lemming.age % 16; offsetX = -8; offsetY = -13; directional = false
-        case .hangGliding:
-            name = "LM32"; phase = 0; offsetX = -8; offsetY = -7; directional = true
-        case .roping:
-            name = "LM2D"; phase = lemming.age % 53; offsetX = -8; offsetY = -10; directional = false
-        case .firingBazooka:
-            name = "LM1A"; phase = lemming.age; offsetX = -7; offsetY = -12; directional = false
-        case .firingMortar:
-            name = "LM21"; phase = lemming.age % 23; offsetX = -7; offsetY = -9; directional = false
-        case .rockClimbing:
-            name = "LM2A"; phase = lemming.pose * 16 + lemming.age % 16; offsetX = -8; offsetY = -12; directional = true
-        case .hoisting:
-            name = "LM7D"; phase = lemming.age; offsetX = -8; offsetY = -9; directional = false
-        case .planting:
-            name = "LM27"; phase = lemming.age; offsetX = -8; offsetY = -10; directional = false
-        case .filling:
-            name = "LM03"; phase = lemming.age; offsetX = -8; offsetY = -15; directional = false
-        case .sandPouring:
-            name = "LM2F"; phase = lemming.age; offsetX = -8; offsetY = -15; directional = false
-        case .gluePouring:
-            name = "LM30"; phase = lemming.age; offsetX = -8; offsetY = -15; directional = false
-        case .attracting:
-            name = String(format: "LM%02X", 95 + tribe)
-            phase = lemming.age; offsetX = -7; offsetY = -10; directional = false
-        case .dancing:
-            name = String(format: "LM%02X", 66 + tribe)
-            phase = lemming.age; offsetX = -7; offsetY = -10; directional = false
-        case .trapDying:
-            name = String(format: "LM%02X", lemming.deathSprite)
-            phase = lemming.age; offsetX = -8; offsetY = -10; directional = false
-        case .catapultLoading:
-            name = "LM6E"; phase = lemming.pose; offsetX = -7; offsetY = -12; directional = false
-        case .chainRiding:
-            name = "LM4F"; phase = lemming.pose; offsetX = -7; offsetY = -12; directional = true
-        case .superFlying:
-            name = "LM25"; phase = lemming.pose; offsetX = -8; offsetY = -12; directional = false
-        case .arching:
-            name = "LM05"; phase = lemming.pose; offsetX = -8; offsetY = -16; directional = true
-        case .hopping, .hopPreparing:
-            name = lemming.state == .hopPreparing ? "LM09" : "LM86"
-            phase = lemming.age; offsetX = -8; offsetY = -11; directional = true
-        case .blastBombing:
-            name = "LM07"; phase = lemming.age; offsetX = -7; offsetY = -10; directional = false
-        case .lasering:
-            name = "LM17"; phase = lemming.age % 2; offsetX = -8; offsetY = -16; directional = false
-        case .flaming:
-            name = "LM24"; phase = lemming.age % 2; offsetX = -8; offsetY = -16; directional = false
-        case .shrugging:
-            name = "LM7B"; phase = lemming.age % 8; offsetX = -8; offsetY = -13; directional = true
-        case .exploding:
-            name = "LM18"; phase = lemming.age; offsetX = -7; offsetY = -10; directional = false
-        case .exiting:
-            name = String(format: "LM%02X", 0x50 + (tribe == 9 ? 8 : tribe))
-            phase = lemming.age; offsetX = -7; offsetY = -13; directional = false
-        case .teleporting:
-            name = "LM81"; phase = min(26, lemming.pose); offsetX = -8; offsetY = -12; directional = false
-        case .switchingValve:
-            name = "LM82"; phase = lemming.age; offsetX = -8; offsetY = -9; directional = false
-        case .running:
-            name = "LM02"; phase = lemming.age % 8; offsetX = -7; offsetY = -11; directional = true
-        case .jumping:
-            name = "LM01"; phase = lemming.age % 12; offsetX = -8; offsetY = -9; directional = true
-        case .stunned:
-            name = "LM42"; phase = lemming.age; offsetX = -8; offsetY = -10; directional = false
-        case .tumbling:
-            name = "LM41"; phase = lemming.age % 8; offsetX = -8; offsetY = -10; directional = true
-        case .drowning:
-            name = "LM5D"; phase = lemming.age; offsetX = -7; offsetY = -11; directional = false
-        case .leavingWater:
-            name = "LM83"; phase = min(12, lemming.age); offsetX = -8; offsetY = -8; directional = true
-        case .swimming:
-            name = "LM0C"; phase = lemming.age % 16; offsetX = -8; offsetY = -6; directional = true
-        case .parachuting:
-            name = "LM28"; phase = lemming.age % 16; offsetX = -8; offsetY = -12; directional = false
-        case .jetPacking:
-            name = "LM2B"; phase = lemming.pose; offsetX = -7; offsetY = -10; directional = false
-        case .rolling, .rollingAir:
-            name = "LM0D"; phase = lemming.pose; offsetX = -8; offsetY = -10; directional = true
-        case .scooping:
-            name = "LM08"; phase = lemming.age % 20; offsetX = -8; offsetY = -12; directional = true
-        case .fencing:
-            name = "LM1C"; phase = lemming.age % 16; offsetX = -8; offsetY = -11; directional = true
-        case .clubBashing:
-            name = "LM0F"; phase = lemming.age % 32; offsetX = -7; offsetY = -10; directional = true
-        case .stomping:
-            name = "LM1D"; phase = lemming.age % 8; offsetX = -7; offsetY = -9; directional = false
-        case .terrainRising:
-            name = "LM40"; phase = lemming.age % 4; offsetX = -3; offsetY = -10; directional = true
-        default:
-            name = "LM5C"; phase = 6 + lemming.age % 8; offsetX = -9; offsetY = -10; directional = false
-        }
-
-        guard let frames = animations[name], !frames.isEmpty else { return nil }
-        let frameCount = frames.count
-        let sidedPhase = directional && frameCount >= 2
-            ? (phase % max(1, frameCount / 2)) + (lemming.direction < 0 ? frameCount / 2 : 0)
-            : phase % frameCount
-        return Pose(name: name, phase: sidedPhase, offsetX: offsetX, offsetY: offsetY,
-                    mirrored: lemming.state == .walking && lemming.direction < 0)
+    private func sprite(for lemming: Lemmings2Runtime.Lemming, tribe: Int) -> (Lemmings2ActorPose, Lemmings2SpriteFrame)? {
+        guard let pose = Lemmings2ActorPose.select(lemming, tribe: tribe,
+            frameCount: { animations[$0]?.count ?? 0 }),
+            let frames = animations[pose.name], frames.indices.contains(pose.phase) else { return nil }
+        return (pose, frames[pose.phase])
     }
 
     static func expand(_ indexed: [UInt8], palette: [UInt8]) -> [UInt8] {
@@ -566,5 +357,11 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
                 rgba[offset] = colour.0; rgba[offset + 1] = colour.1; rgba[offset + 2] = colour.2
             } }
         }
+    }
+}
+
+private extension Lemmings2ActorPose {
+    var cacheKey: String {
+        name == "WALKER" ? "walker-\(phase)" : "\(name)-\(phase)-\(mirrored)"
     }
 }

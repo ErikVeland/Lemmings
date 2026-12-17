@@ -39,7 +39,37 @@ private final class LiveSignalProbe: @unchecked Sendable {
     }
 }
 
+private extension AudioBufferStatistics {
+    var keptReserve: Bool {
+        (minimumReserveFrames ?? 0) > 0 && emptyReserveObservations == 0
+            && queueWaitsOverReserve == 0 && refillsOverReserve == 0 && refillFailures == 0
+    }
+}
+
 extension SoundEffectPlayer {
+    fileprivate func checkFirstCueAfterStart() throws -> Bool {
+        let probe = LiveSignalProbe()
+        let tone = (0..<88_200).map { Float(sin(Double($0) * 0.04)) * 0.1 }
+        try start()
+        environment.installTap(onBus: 0, bufferSize: 512, format: nil) { buffer, _ in probe.record(buffer) }
+        defer { environment.removeTap(onBus: 0); stop() }
+        var passed = true
+        for attempt in 0..<2 {
+            if attempt > 0 {
+                suspendOutput()
+                try resumeOutput()
+                probe.reset()
+            }
+            play(samples: tone, rate: 44100, gain: 0.5)
+            Thread.sleep(forTimeInterval: 0.75)
+            let signal = probe.result(), stats = audioDiagnostics
+            print("FIRST CUE voices=\(voices.count) attempt=\(attempt) blocks=\(signal.blocks) longest_zero_run=\(signal.gap) peak=\(signal.peak)")
+            print(String(data: try JSONEncoder().encode(stats), encoding: .utf8)!)
+            passed = passed && signal.blocks > 4 && signal.peak > 0.005 && signal.gap < 512 && stats.keptReserve
+        }
+        return passed
+    }
+
     fileprivate func checkLiveStartAndNuke() throws -> Bool {
         let probe = LiveSignalProbe()
         let tone = (0..<441_000).map { Float(sin(Double($0) * 0.04)) * 0.1 }
@@ -62,15 +92,19 @@ extension SoundEffectPlayer {
         print("LIVE voices=\(voices.count) blocks=\(signal.blocks) longest_zero_run=\(signal.gap) peak=\(signal.peak)")
         print(String(data: try JSONEncoder().encode(stats), encoding: .utf8)!)
         return signal.blocks > 10 && signal.peak > 0.01 && signal.gap < 512
-            && stats.refills > 20 && stats.emptyReserveObservations == 0
-            && stats.queueWaitsOverReserve == 0 && stats.refillFailures == 0
+            && stats.refills > 20 && stats.keptReserve
     }
 }
 
-private func checkFirstVoiceStartup(count: Int) throws -> Bool {
+private func checkFirstVoiceStartup(count: Int, stallWorker: Bool = false) throws -> Bool {
+    precondition(!stallWorker || count > 1)
     let engine = AVAudioEngine()
     let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
-    let source = BufferedAudioSource(label: "test.live-start", format: format, count: count) { _, buffer, time in
+    let source = BufferedAudioSource(label: "test.live-start", format: format, count: count) { index, buffer, time in
+        // Delay one fill every 12 blocks. The device keeps consuming the other buffers.
+        if stallWorker && index == 0 && time > 0 && time.isMultiple(of: 12 * 512) {
+            Thread.sleep(forTimeInterval: 0.018)
+        }
         for frame in 0..<Int(buffer.frameLength) {
             buffer.floatChannelData![0][frame] = Float(sin(Double(time + Int64(frame)) * 0.04)) * 0.1
         }
@@ -81,17 +115,34 @@ private func checkFirstVoiceStartup(count: Int) throws -> Bool {
     }
     let probe = LiveSignalProbe()
     source.nodes[0].installTap(onBus: 0, bufferSize: 512, format: format) { buffer, _ in probe.record(buffer) }
+    let last = LiveSignalProbe()
+    if stallWorker {
+        source.nodes[count - 1].installTap(onBus: 0, bufferSize: 512, format: format) { buffer, _ in last.record(buffer) }
+    }
     try engine.start()
-    defer { source.stop(); engine.stop(); source.nodes[0].removeTap(onBus: 0) }
+    defer {
+        source.stop()
+        engine.stop()
+        source.nodes[0].removeTap(onBus: 0)
+        if stallWorker { source.nodes[count - 1].removeTap(onBus: 0) }
+    }
     // Capture starts before source.start(), including the sequential player starts.
     var passed = true
     for attempt in 0..<3 {
         probe.reset()
+        last.reset()
         source.start()
         Thread.sleep(forTimeInterval: 1)
-        let signal = probe.result()
-        print("FIRST VOICE count=\(count) attempt=\(attempt) blocks=\(signal.blocks) longest_zero_run=\(signal.gap) peak=\(signal.peak)")
-        passed = passed && signal.blocks > 5 && signal.peak > 0.01 && signal.gap < 512
+        let signal = probe.result(), stats = source.diagnostics
+        print("FIRST VOICE count=\(count) stall=\(stallWorker) attempt=\(attempt) blocks=\(signal.blocks) longest_zero_run=\(signal.gap) peak=\(signal.peak)")
+        print(String(data: try JSONEncoder().encode(stats), encoding: .utf8)!)
+        passed = passed && signal.blocks > 5 && signal.peak > 0.01 && signal.gap < 512 && stats.keptReserve
+        if stallWorker {
+            let trailing = last.result()
+            print("LAST VOICE count=\(count) attempt=\(attempt) blocks=\(trailing.blocks) longest_zero_run=\(trailing.gap) peak=\(trailing.peak)")
+            passed = passed && trailing.blocks > 5 && trailing.peak > 0.01 && trailing.gap < 512
+                && stats.maximumRefillSeconds >= 0.018
+        }
         engine.pause()
         source.stop()
         if attempt < 2 { try engine.start() }
@@ -124,8 +175,10 @@ private func checkQueuedEffectsResume() throws -> Bool {
 
 do {
     var passed = try checkQueuedEffectsResume()
+    if try !SoundEffectPlayer(voiceCount: 24).checkFirstCueAfterStart() { passed = false }
     if try !checkFirstVoiceStartup(count: 24) { passed = false }
     if try !checkFirstVoiceStartup(count: 1) { passed = false }
+    if try !checkFirstVoiceStartup(count: 24, stallWorker: true) { passed = false }
     for count in [24, 12, 24] {
         let resources = DeviceEffectResources(physicalMemory: 16 * 1_073_741_824, processorCount: 8)
         let player = SoundEffectPlayer(voiceCount: count, rescueVoiceLimit: 6, resources: resources)

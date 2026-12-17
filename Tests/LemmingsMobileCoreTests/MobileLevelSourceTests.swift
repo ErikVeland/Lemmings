@@ -4,18 +4,26 @@ import Testing
 @testable import LemmingsMobileCore
 
 struct MobileLevelSourceTests {
+    @Test func levelFailuresKeepDiagnosticsOutOfPlayerMessages() {
+        let style = FanLevelError.missingStyle("missing_style")
+        let object = SequelDataError.unavailableLevel("Unknown object 17")
+        #expect(style.description.contains("missing_style"))
+        #expect(object.description.contains("Unknown object 17"))
+        #expect(style.localizedDescription == NxlvKit.L10n.text("Level unavailable"))
+        #expect(object.localizedDescription == NxlvKit.L10n.text("Level unavailable"))
+        #expect(SequelDataError.invalid("Save failed").localizedDescription == "Save failed")
+        #expect(!SequelFanPack.Failure.missingObjects(["TEMP001.OBS"]).localizedDescription.contains("TEMP001.OBS"))
+    }
+
     @Test func preparationFailureRemainsVisibleUntilTheNextRequest() {
         let level = MobileLevelSummary(index: 0, rank: "Classic", number: 1, title: "Level",
                                        origin: .official, packName: "Lemmings 2")
         let error = "The attempt was not saved."
         let progress: [LevelPersonalProgress?] = [nil, .notPlayed, .attempted, .finished]
-        let verification: [LevelContentStatus?] = [nil, .complete, .playable, .preview, .beta, .unverified]
         for personal in progress {
-            for engine in verification {
-                for status in ["Loading...", error] {
-                    #expect(level.selectionSubtitle(rankCount: 10, status: status,
-                        personalProgress: personal, verificationStatus: engine) == status)
-                }
+            for status in ["Loading...", error] {
+                #expect(level.selectionSubtitle(rankCount: 10, status: status,
+                    personalProgress: personal) == status)
             }
         }
         #expect(level.selectionSubtitle(rankCount: 10) == "Official / Lemmings 2\nClassic  1/10  Not played yet")
@@ -27,51 +35,33 @@ struct MobileLevelSourceTests {
         let progress: [(LevelPersonalProgress, String)] = [
             (.notPlayed, "Not played yet"), (.attempted, "Attempted"), (.finished, "Finished")
         ]
-        let verification: [(LevelContentStatus, String)] = [
-            (.complete, ""), (.playable, "\nEngine: Playable"), (.preview, "\nEngine: Preview"),
-            (.beta, "\nEngine: Beta"), (.unverified, "\nEngine: Unverified")
-        ]
         for (personal, label) in progress {
             #expect(personal.label == label)
-            for (engine, warning) in verification {
-                let subtitle = level.selectionSubtitle(rankCount: 30, personalProgress: personal,
-                                                       verificationStatus: engine)
-                let detail = level.selectionDetail(rankCount: 30, personalProgress: personal,
-                                                   verificationStatus: engine)
-                #expect(detail == "Fun  1/30  \(label)\(warning)")
-                #expect(subtitle == "Official / Lemmings\n\(detail)")
-                #expect(!subtitle.contains("Complete"))
-            }
+            let subtitle = level.selectionSubtitle(rankCount: 30, personalProgress: personal)
+            let detail = level.selectionDetail(rankCount: 30, personalProgress: personal)
+            #expect(detail == "Fun  1/30  \(label)")
+            #expect(subtitle == "Official / Lemmings\n\(detail)")
+            #expect(!subtitle.contains("Complete"))
         }
     }
 
     @Test func unknownProgressDoesNotClaimTheLevelHasNeverBeenPlayed() {
         let level = MobileLevelSummary(index: 0, rank: "Fun", number: 1, title: "Just dig!",
                                        origin: .official, packName: "Lemmings")
-        #expect(level.selectionSubtitle(rankCount: 30, personalProgress: nil,
-            verificationStatus: .complete) == "Official / Lemmings\nFun  1/30")
-        #expect(level.selectionSubtitle(rankCount: 30, personalProgress: nil,
-            verificationStatus: .unverified) == "Official / Lemmings\nFun  1/30\nEngine: Unverified")
+        #expect(level.selectionSubtitle(rankCount: 30, personalProgress: nil) == "Official / Lemmings\nFun  1/30")
         #expect(level.selectionDetail(rankCount: 30, personalProgress: .finished) == "Fun  1/30  Finished")
     }
 
-    @Test func packSubtitlesHideCompleteVerificationAcrossEveryEngine() {
+    @Test func packSubtitlesShowOnlyTheEngineForEveryVerificationStatus() {
         let engines: [(LevelSourceEngine, String)] = [
             (.classic, "Classic"), (.neolemmix, "NeoLemmix"),
             (.lemmings2, "Lemmings 2"), (.lemmings3, "Lemmings 3")
         ]
-        let verification: [(LevelContentStatus, String?)] = [
-            (.complete, nil), (.playable, "Engine: Playable"), (.preview, "Engine: Preview"),
-            (.beta, "Engine: Beta"), (.unverified, "Engine: Unverified")
-        ]
         for (engine, name) in engines {
-            for (status, warning) in verification {
+            for status in LevelContentStatus.allCases {
                 let pack = LevelCataloguePack(engine: engine, id: "original", name: "Lemmings",
                                               status: status, levels: [])
-                let expected = warning.map { "\(name) / \($0)" } ?? name
-                #expect(status.engineWarning == warning)
-                #expect(pack.selectionSubtitle == expected)
-                #expect(!pack.selectionSubtitle.contains("Complete"))
+                #expect(pack.selectionSubtitle == name)
             }
         }
     }
@@ -83,8 +73,7 @@ struct MobileLevelSourceTests {
         #expect(level.sourceLabel.isEmpty)
         #expect(level.title == "Just dig!")
         #expect(level.selectionSubtitle(rankCount: 30) == "Fun  1/30  Not played yet")
-        #expect(level.selectionSubtitle(rankCount: 30, personalProgress: .finished,
-            verificationStatus: .complete) == "Fun  1/30  Finished")
+        #expect(level.selectionSubtitle(rankCount: 30, personalProgress: .finished) == "Fun  1/30  Finished")
     }
 
     @Test func savedSourceSurvivesACollectionChangingItsRankAndPosition() throws {
@@ -94,8 +83,7 @@ struct MobileLevelSourceTests {
         let restored = try JSONDecoder().decode(MobileLevelSummary.self, from: encoded)
         #expect(restored == level)
         #expect(restored.caption == "Fan-made / Community pack\nJourney 32")
-        #expect(restored.selectionSubtitle(rankCount: 100, personalProgress: .attempted,
-            verificationStatus: .playable) == "Fan-made / Community pack\nJourney  32/100  Attempted\nEngine: Playable")
+        #expect(restored.selectionSubtitle(rankCount: 100, personalProgress: .attempted) == "Fan-made / Community pack\nJourney  32/100  Attempted")
         let object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
         #expect(Set(object.keys) == Set(["index", "rank", "number", "title", "origin", "packName"]))
     }
@@ -103,8 +91,7 @@ struct MobileLevelSourceTests {
     @Test func aPackNamedRankKeepsItsLevelPosition() {
         let level = MobileLevelSummary(index: 4, rank: "Community pack", number: 5, title: "Level",
                                        origin: .fanMade, packName: "Community pack")
-        #expect(level.selectionSubtitle(rankCount: 12, personalProgress: .finished,
-            verificationStatus: .complete) == "Fan-made / Community pack\nLevel  5/12  Finished")
+        #expect(level.selectionSubtitle(rankCount: 12, personalProgress: .finished) == "Fan-made / Community pack\nLevel  5/12  Finished")
     }
 
     @Test func engineDoesNotMakeOfficialSequelsFanMade() {

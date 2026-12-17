@@ -24,12 +24,11 @@
 "+{0} extra" = "+{0} ekstra";
 ", / .: Step back / forward" = ", / .: Gå ett trinn tilbake / fram";
 ", selected" = ", valgt";
-", tap or hold" = ", trykk eller hold";
-", tap twice or hold" = ", trykk to ganger eller hold";
 "1. When the clock shows {0}, set the release rate to {1}. The replay does this at {2} seconds (after tick {3})." = "1. Når klokken viser {0}, setter du utslippsfarten til {1}. I reprisen skjer dette etter {2} sekunder (etter steg {3}).";
 "100% CLUB" = "100 %-KLUBBEN";
 "12-character code" = "Kode på 12 tegn";
 "2. At {0} seconds (after tick {1}), give the first lemming {2} at marker 1, facing right." = "2. Etter {0} sekunder (etter steg {1}) gir du den første lemenen ferdigheten {2} ved merke 1 når den vender mot høyre.";
+"200 Hot Seats saved. Resume one or export your progress." = "200 Hot Seat-spill er lagret. Fortsett ett av dem eller eksporter framdriften din.";
 "2× Superzoom at cursor, 0.5× time" = "2× superzoom ved markøren, 0,5× hastighet";
 "2× Zoom at cursor" = "2× zoom ved markøren";
 "5 levels" = "5 brett";
@@ -168,11 +167,13 @@
 "Add Fan Level Folder…" = "Legg til mappe med fan-brett…";
 "Add Game…" = "Legg til spill…";
 "Add NeoLemmix Packs…" = "Legg til NeoLemmix-pakker …";
+"Add NeoLemmix styles." = "Legg til NeoLemmix-stiler.";
 "Add a fireball, shockwave, smoke and flash to nuclear explosions. HDR displays add brightness. Requires HD effects." = "Legg til ildkule, sjokkbølge, røyk og blink ved atomeksplosjoner. HDR-skjermer øker lysstyrken. Krever HD-effekter.";
 "Add a game folder to play." = "Legg til en spillmappe for å spille.";
 "Add a game folder, or open a .nxlv level." = "Legg til en spillmappe eller åpne et .nxlv-brett.";
 "Add favourite" = "Legg til favoritt";
 "Add level" = "Legg til brett";
+"Add packs" = "Legg til pakker";
 "Add player" = "Legg til spiller";
 "Add to playlist" = "Legg til i spillelisten";
 "Added effects" = "Ekstra effekter";
@@ -205,6 +206,7 @@
 "All hints revealed" = "Alle hint er vist";
 "All levels" = "Alle brett";
 "All music chosen" = "All musikk valgt";
+"All packs A-Z" = "Alle pakker A-Z";
 "All players" = "Alle spillere";
 "All players · Solo · Hot Seat" = "Alle spillere · Solo · Hot Seat";
 "All soundtracks installed" = "Alle lydspor installert";
@@ -295,7 +297,6 @@
 "BASHER" = "TUNNELGRAVER";
 "BAZOOKA" = "BAZOOKA";
 "BEST" = "BESTE";
-"BETA" = "BETAVERSJON";
 "BEYOND THE DARKNESS TO A NEW LAND" = "GJENNOM MØRKET TIL ET NYTT LAND";
 "BLOCK" = "BLOKKER";
 "BLOCKER" = "BLOKKERER";
@@ -376,6 +377,7 @@
 "Browse" = "Bla gjennom";
 "Browse games" = "Bla gjennom spill";
 "Browse levels" = "Bla gjennom brett";
+"Browse packs" = "Bla i pakker";
 "Builder" = "Bygger";
 "Built {0}" = "Bygde {0}";
 "But how?" = "Men hvordan?";
@@ -399,7 +401,6 @@
 "CHAIN" = "KJEDE";
 "CHECKING FOR NEW PACKS" = "SØKER ETTER NYE PAKKER";
 "CL" = "CL";
-"CLASSIC" = "CLASSIC";
 "CLASSIC LEMMINGS" = "CLASSIC LEMMINGS";
 "CLICK OR PRESS ENTER FOR THE GAME LIBRARY" = "KLIKK ELLER TRYKK ENTER FOR SPILLBIBLIOTEKET";
 "CLICK OR PRESS ENTER TO CONTINUE" = "KLIKK ELLER TRYKK ENTER FOR Å FORTSETTE";
@@ -430,6 +431,7 @@
 "Cannot create sequel artwork." = "Kan ikke opprette grafikk for oppfølgeren.";
 "Cannot delete player" = "Kan ikke slette spilleren";
 "Cannot discard saved run" = "Kan ikke forkaste det lagrede spillet";
+"Cannot export progress" = "Kan ikke eksportere framdriften";
 "Cannot import fan pack" = "Kan ikke importere fanpakken";
 "Cannot open Lemmings 2" = "Kan ikke åpne Lemmings 2";
 "Cannot open Lemmings 3" = "Kan ikke åpne Lemmings 3";
@@ -468,8 +470,10 @@
 "Cheat Mode" = "Juksemodus";
 "Check for Updates…" = "Se etter oppdateringer …";
 "Check for new packs" = "Se etter nye pakker";
+"Check style {0}" = "Sjekk stilen {0}";
 "Check the access token and service." = "Kontroller tilgangstokenet og tjenesten.";
 "Check the first long drop. A safe landing is the first part of the route." = "Sjekk det første lange fallet. En trygg landing er den første delen av ruten.";
+"Check the introduction pack and its styles." = "Sjekk introduksjonspakken og stilene som hører til.";
 "Checked example route" = "Kontrollert eksempelrute";
 "Checking for new packs..." = "Ser etter nye pakker …";
 "Checking game data…" = "Sjekker spilldata …";
@@ -509,6 +513,7 @@
 "Choose first names for your lemmings. Names stay on this device. Their stories are fictional." = "Velg fornavn til lemenene dine. Navnene blir på denne enheten. Historiene deres er oppdiktet.";
 "Choose game folder" = "Velg spillmappe";
 "Choose its gameplay action. If another button uses that action, their bindings swap." = "Velg spillhandlingen for knappen. Hvis en annen knapp bruker den handlingen, bytter de tilordning.";
+"Choose lesson" = "Velg leksjon";
 "Choose level" = "Velg brett";
 "Choose one extra tool charge for a level's tool carrier. One per attempt. (⌘E)" = "Gi verktøybæreren én ekstra bruk av verktøyet på dette brettet. Én per forsøk. (⌘E)";
 "Choose one extra use of a level skill. Earn one per ten distinct three-star levels without rewind or bonus skills. (⌘E)" = "Få én ekstra bruk av en ferdighet på brettet. Tjen én ved å få tre stjerner på ti forskjellige brett uten tilbakespoling eller bonusferdigheter. (⌘E)";
@@ -535,6 +540,8 @@
 "Choose tribe on map" = "Velg stamme på kartet";
 "Choose unlocked levels or all levels for direct Classic selection." = "Velg opplåste brett eller alle brett for direkte Classic-valg.";
 "Choose your {0} folder." = "Velg mappen din for {0}.";
+"Choose {0}. Aim at a lemming and press Select." = "Velg {0}. Sikt på et lemen og trykk på Velg.";
+"Choose {0}. Click a lemming to give it the skill." = "Velg {0}. Klikk på et lemen for å tildele det ferdigheten.";
 "Chronicles attribute cell is outside its object." = "Attributtcellen i Chronicles ligger utenfor objektet.";
 "Chronicles creature count does not match its placements." = "Antallet skapninger i Chronicles samsvarer ikke med plasseringene.";
 "Chronicles extra-lemming count does not match its placements." = "Antallet ekstralemming-er i Chronicles samsvarer ikke med plasseringene.";
@@ -577,6 +584,7 @@
 "Clear a level without assigning a skill." = "Fullfør et brett uten å tildele ferdigheter.";
 "Clear as Jean-Paul Sartre, with an evidenced unconventional route." = "Fullfør som Jean-Paul Sartre via en dokumentert, uvanlig rute.";
 "Clear as The Trolley Operator, with an evidenced rescue trade-off." = "Fullfør som Sporvognsføreren, med en dokumentert avveining for redningen.";
+"Clear bonus {0}" = "Fullføringsbonus {0}";
 "Clear counts" = "Nullstill tellinger";
 "Clear filters" = "Nullstill filtre";
 "Clear levels with 10 different philosophical affinities." = "Fullfør brett med 10 ulike filosofiske tilnærminger.";
@@ -612,17 +620,21 @@
 "Cloud Saves…" = "Skylagringer …";
 "Cloud player edits conflict." = "Endringer i skyspilleren er i konflikt.";
 "Cloud saves" = "Skylagringer";
+"Cloud saves cannot fit another Hot Seat. Export your progress from Saved Hot Seats." = "Det er ikke plass til et nytt Hot Seat-spill i skyen. Eksporter framdriften din fra «Lagrede Hot Seat-spill».";
+"Cloud saves exceed 8 MiB. Export your progress from Saved Hot Seats." = "Skylagringene tar mer enn 8 MiB. Eksporter framdriften din fra «Lagrede Hot Seat-spill».";
 "Cloud saves paused" = "Skylagring satt på pause";
 "Cloud sync is unavailable in this build." = "Skysynkronisering er utilgjengelig i denne versjonen.";
 "Cloud sync state could not be read. Existing saves were kept." = "Kunne ikke lese statusen for skysynkronisering. Eksisterende lagringer ble beholdt.";
 "Cloud tribes do not match." = "Stammene i skyen samsvarer ikke.";
 "Club Basher" = "Køllesvinger";
 "Collections" = "Samlinger";
+"Collections & playlists" = "Samlinger og spillelister";
 "Collections unavailable" = "Samlinger er utilgjengelige";
 "Collector" = "Samler";
 "Colour depth" = "Fargedybde";
 "Combine: {0}" = "Kombiner: {0}";
 "Come back to these" = "Kom tilbake til disse";
+"Comma" = "Komma";
 "Command category" = "Kommandokategori";
 "Command+Z: Step back" = "Command+Z: Gå ett trinn tilbake";
 "Commander of Co-ordination" = "Koordineringssjef";
@@ -634,7 +646,6 @@
 "Community playlist unavailable" = "Fellesskapets spilleliste er utilgjengelig";
 "Community playlists unavailable" = "Fellesskapets spillelister er utilgjengelige";
 "Community records" = "Fellesskapets rekorder";
-"Compatibility" = "Kompatibilitet";
 "Complete" = "Fullfør";
 "Complete Lemmings, Lemmings 2, and Lemmings 3." = "Fullfør Lemmings, Lemmings 2 og Lemmings 3.";
 "Complete the entire series from start to finish." = "Fullfør hele serien fra start til slutt.";
@@ -707,6 +718,7 @@
 "Create / View" = "Opprett / vis";
 "Create profile" = "Opprett profil";
 "Creator Spotlight" = "Månedens baneskaper";
+"Creators" = "Skapere";
 "Crisp retina-class 2× graphics, high-res fonts, Mac UI panel, and festive Xmas sprites." = "Skarp 2× Retina-grafikk, skrifter med høy oppløsning, Mac-grensesnittpanel og festlige julesprites.";
 "Cross / A" = "Kryss / A";
 "Crowd spacing" = "Avstand mellom lemmingene";
@@ -815,7 +827,6 @@
 "During the winding course of Lemmings the Second, the following occurred:" = "I løpet av Lemmings den andres kronglete ferd skjedde følgende:";
 "EARLIER ACTIONS" = "TIDLIGERE HANDLINGER";
 "EGA 16-Color / CGA 4-Color" = "EGA 16 farger / CGA 4 farger";
-"EGYPT" = "EGYPT";
 "END RUN" = "AVSLUTT FORSØK";
 "ENTER" = "ENTER";
 "ENTER  *  ESC BACK" = "ENTER  *  ESC TILBAKE";
@@ -827,7 +838,6 @@
 "ESC / ?  CLOSE" = "ESC / ?  LUKK";
 "EVERYONE HOME" = "ALLE HJEM";
 "EXIT" = "UTGANG";
-"EXPERIMENTAL GAMEPLAY" = "EKSPERIMENTELT SPILL";
 "EXPLOSION" = "EKSPLOSJON";
 "Each portal needs a paired portal." = "Hver portal trenger en tilhørende portal.";
 "Each skill pickup needs a known skill and a positive count." = "Hver ferdighetsgjenstand må ha en kjent ferdighet og et positivt antall.";
@@ -866,7 +876,6 @@
 "End this run?" = "Avslutte dette spillet?";
 "Ending" = "Avslutning";
 "Ends {0}" = "Slutter {0}";
-"Engine: {0}" = "Spillmotor: {0}";
 "Enjoys being asked about the weather." = "Liker å få spørsmål om været.";
 "Enjoys its present condition." = "Liker hvordan det ser ut akkurat nå.";
 "Enjoys the rain." = "Trives i regnet.";
@@ -912,7 +921,9 @@
 "Expert" = "Ekspert";
 "Exploder" = "Eksploderer";
 "Explosions" = "Eksplosjoner";
+"Export" = "Eksporter";
 "Export file" = "Eksporter fil";
+"Export progress" = "Eksporter framdrift";
 "Extended gamepad" = "Utvidet håndkontroll";
 "Extra actions" = "Ekstra handlinger";
 "Extra large (150%)" = "Ekstra stor (150%)";
@@ -952,6 +963,7 @@
 "Fan Levels…" = "Fanbrett…";
 "Fan levels" = "Fan-brett";
 "Fan levels are not available." = "Fanbrett er ikke tilgjengelige.";
+"Fan packs" = "Fanpakker";
 "Fan-made" = "Laget av fans";
 "Fast forward" = "Hurtigspoling";
 "Fast speed" = "Høy fart";
@@ -990,6 +1002,7 @@
 "First Shift" = "Første skift";
 "First clear of this level. Rescued {0}; target {1}." = "Første fullføring av dette brettet. Reddet: {0}; mål: {1}.";
 "First names, separated by commas" = "Fornavn atskilt med komma";
+"First rescue" = "Første redning";
 "Fix records" = "Reparer rekorder";
 "Flame Thrower" = "Flammekaster";
 "Flashes" = "Blink";
@@ -1081,6 +1094,7 @@
 "Grenade" = "Granat";
 "Grew a tomato successfully." = "Klarte å dyrke en tomat.";
 "Guardians of the Kingdom of Animation" = "Vokterne av animasjonsriket";
+"Guided play" = "Veiledet spill";
 "Guild of Chain-Smoking Playtesters" = "Kjederøykende spilltesteres laug";
 "H" = "H";
 "H / Home: Entrance" = "H / Home: Inngang";
@@ -1172,7 +1186,6 @@
 "Hot Seat: {0}" = "Hot Seat: {0}";
 "Hot Seat…" = "Hot Seat…";
 "Hot seat. {0}. Pass the turn {1}. {2} Number keys add or remove players. N adds a new player. Choose a game continues this shared campaign. New Hot Seat starts from the beginning." = "Hot Seat. {0}. Gi turen videre {1}. {2} Talltastene legger til eller fjerner spillere. N legger til en ny spiller. Velg et spill for å fortsette denne delte kampanjen. Ny Hot Seat starter fra begynnelsen.";
-"HotSeat.{0}.{1}" = "HotSeat.{0}.{1}";
 "How it works" = "Slik fungerer det";
 "Hudson Soft / Sunsoft" = "Hudson Soft / Sunsoft";
 "ICARUS WINGS" = "IKAROSVINGER";
@@ -1233,6 +1246,7 @@
 "Intro sequence" = "Introsekvens";
 "Intro/Endsequence Graphics Artists of History" = "Grafikkunstnere for intro-/avslutningssekvensen";
 "Introduction" = "Introduksjon";
+"Introduction unavailable" = "Introduksjonen er utilgjengelig";
 "Invalid Boolean '{0}' for {1}." = "Ugyldsk boolsk verdi '{0}' for {1}.";
 "Invalid Chronicles attribute grid." = "Ugyldig attributtrutenett i Chronicles.";
 "Invalid Chronicles attribute object." = "Ugyldig attributtobjekt i Chronicles.";
@@ -1384,7 +1398,6 @@
 "Knows whose it was." = "Vet hvem det tilhørte.";
 "L1 / LB" = "L1 / LB";
 "L2 / LT" = "L2 / LT";
-"L2 / LT + L3: DJ shuffle" = "L2 / LT + L3: DJ-miks";
 "L2 air velocity is outside the supported acceleration table." = "L2-lufthastigheten er utenfor den støttede akselerasjonstabellen.";
 "L2 animation call stack overflow." = "Overflyt i kallstakken for L2-animasjon.";
 "L2 animation divided by zero." = "L2-animasjonen delte på null.";
@@ -1420,7 +1433,6 @@
 "L3 did not record its paused start" = "L3 registrerte ikke at starten var satt på pause";
 "L3 did not select its level music" = "L3 valgte ikke brettmusikken";
 "L3 direction" = "L3-retning";
-"L3 native beta v1" = "Innebygd L3-beta v1";
 "L3 played music before audio configuration" = "L3 spilte musikk før lydoppsettet";
 "L3 repeated a handover track selection" = "L3 gjentok valg av overleveringsspor";
 "L3 result celebration state is wrong" = "L3-resultatet har feil feiringstilstand";
@@ -1518,6 +1530,7 @@
 "Lemmings saved" = "Lemminger reddet";
 "Lemmings saved worldwide" = "Lemen reddet i hele verden";
 "Less is more" = "Mindre er mer";
+"Lesson" = "Leksjon";
 "Let Adaptive DJ Mix include music from L2, L3 and other ports, when installed." = "La Adaptiv DJ-miks inkludere musikk fra L2, L3 og andre porter når de er installert.";
 "Let the lemmings walk. Watch the route before using skills." = "La lemmingene gå. Følg ruten før du bruker ferdigheter.";
 "Level" = "Brett";
@@ -1532,11 +1545,11 @@
 "Level complete" = "Brett fullført";
 "Level design" = "Brettdesign";
 "Level error: could not create the level image" = "Brettfeil: kunne ikke opprette brettbildet";
-"Level error: missing graphics style {0}" = "Brettfeil: mangler grafikkstil {0}";
 "Level error: {0}" = "Brettfeil: {0}";
 "Level goals" = "Brettmål";
 "Level goals and bests >" = "Brettmål og rekorder >";
 "Level goals and tiered hints" = "Brettmål og tips i flere trinn";
+"Level help" = "Bretthjelp";
 "Level hints" = "Bretthint";
 "Level hints…" = "Bretthint…";
 "Level leaderboard, {0}." = "Resultatliste for brettet, {0}.";
@@ -1547,6 +1560,7 @@
 "Level map" = "Brettkart";
 "Level not added" = "Brettet ble ikke lagt til";
 "Level not removed" = "Brettet ble ikke fjernet";
+"Level notes" = "Brettnotater";
 "Level playfield" = "Spillefelt";
 "Level records" = "Brettrekorder";
 "Level select" = "Brettvalg";
@@ -1693,8 +1707,6 @@
 "Missing native L2 Twister mask." = "Mangler innebygd L2-Virvel-maske.";
 "Missing native L2 thrown-object graphics." = "Mangler innebygd grafikk for kastede objekter i L2.";
 "Missing or ambiguous Chronicles construction tile." = "Byggeflisen i Chronicles mangler eller er tvetydig.";
-"Missing or invalid object files: {0}" = "Manglende eller ugyldige objektfiler: {0}";
-"Missing style data: {0}" = "Mangler stildata: {0}";
 "Missing {0} dependency '{1}'." = "Mangler {0}-avhengigheten '{1}'.";
 "Mobile data is unavailable. Check cellular access for this app or try Wi-Fi." = "Mobildata er utilgjengelig. Sjekk om appen har tilgang til mobildata, eller prøv Wi-Fi.";
 "Moderate" = "Moderat";
@@ -1766,9 +1778,7 @@
 "Needed {0}  ({1}%)" = "Trenger {0}  ({1}%)";
 "NeoLemmix" = "NeoLemmix";
 "NeoLemmix Introduction Pack: {0}" = "Introduksjonspakke til NeoLemmix: {0}";
-"NeoLemmix Preview" = "Forhåndsvisning av NeoLemmix";
 "NeoLemmix difficulty analysis is not yet available." = "Vanskelighetsanalyse for NeoLemmix er ikke tilgjengelig ennå.";
-"NeoLemmix error: {0}" = "NeoLemmix-feil: {0}";
 "NeoLemmix level could not be decoded: {0}" = "Kunne ikke dekode NeoLemmix-brettet: {0}";
 "NeoLemmix library contains duplicate pack ID {0}." = "NeoLemmix-biblioteket inneholder en duplisert pakke-ID {0}.";
 "NeoLemmix pack contains duplicate level ID {0}." = "NeoLemmix-pakken inneholder en duplisert brett-ID {0}.";
@@ -1776,8 +1786,6 @@
 "NeoLemmix pack data contains an unsafe path: {0}" = "NeoLemmix-pakkedataene inneholder en utrygg bane: {0}";
 "NeoLemmix pack data could not be read: {0}" = "Kunne ikke lese NeoLemmix-pakkedataene: {0}";
 "NeoLemmix progress could not be saved: {0}" = "Kunne ikke lagre framdriften i NeoLemmix: {0}";
-"NeoLemmix styles for {0} are incomplete." = "NeoLemmix-stilene for {0} er ufullstendige.";
-"NeoLemmix styles needed" = "NeoLemmix-stiler kreves";
 "Neutral and zombie lemmings cannot take skills." = "Nøytrale lemen og zombielemen kan ikke få ferdigheter.";
 "New Hot Seat" = "Ny Hot Seat";
 "New address" = "Ny adresse";
@@ -1860,7 +1868,6 @@
 "No shared records yet." = "Ingen delte rekorder ennå.";
 "No skill" = "Ingen ferdighet";
 "No strong match to another play style." = "Passer ikke tydelig med en annen spillestil.";
-"No supported levels in the {0} tribe yet." = "Ingen støttede brett i {0}-stammen ennå.";
 "No target" = "Ingen mål";
 "No time limit" = "Ingen tidsgrense";
 "No unassigned lemmings" = "Ingen lemminger uten ferdighet";
@@ -1887,7 +1894,6 @@
 "Notices its absence." = "Legger merke til at det er borte.";
 "Now Choose a tribe." = "Velg nå en stamme.";
 "Nuke" = "Spreng alle";
-"Nuke / undo" = "Spreng alle / angre";
 "Nuke active." = "Sprenging aktiv.";
 "Nuke; press again to undo" = "Spreng alle; trykk igjen for å angre";
 "Nukes" = "Sprenginger";
@@ -1960,6 +1966,7 @@
 "Open Starter" = "Åpne startsamlingen";
 "Open in Stacked pose when idle" = "Åpne i stablet stilling ved inaktivitet";
 "Open link" = "Åpne lenke";
+"Open the game menu and choose Restart level to retry." = "Åpne spillmenyen og velg «Start brettet på nytt» for å prøve igjen.";
 "Open this address on another device:" = "Åpne denne adressen på en annen enhet:";
 "Open this level with its original game data to watch the action replay." = "Åpne dette brettet med de opprinnelige spilldataene for å se reprisen.";
 "Open when closed and charging" = "Åpne under lading når enheten er lukket";
@@ -2034,6 +2041,7 @@
 "PROGRAMMERS" = "PROGRAMMERERE";
 "PROJECT SUPERVISOR" = "PROSJEKTLEDER";
 "PSYGNOSIS  PRESENTS" = "PSYGNOSIS  PRESENTERER";
+"PTS {0}" = "P. {0}";
 "Pack source" = "Pakkekilde";
 "Packs" = "Pakker";
 "Pan" = "Panorer";
@@ -2071,6 +2079,7 @@
 "Paused." = "Satt på pause.";
 "Paused: {0}" = "Satt på pause: {0}";
 "Perfectly adequate" = "Helt tilstrekkelig";
+"Period" = "Punktum";
 "Permit to Build" = "Byggetillatelse";
 "Personal best" = "Personlig rekord";
 "Peter Singer argues for reducing suffering and using evidence to find where our resources can do the most good." = "Peter Singer argumenterer for å redusere lidelse og bruke dokumentasjon for å finne ut hvor ressursene våre gjør mest nytte.";
@@ -2091,11 +2100,13 @@
 "Play as {0}" = "Spill som {0}";
 "Play death sound" = "Spill av dødslyd";
 "Play insights" = "Spillinnsikt";
+"Play lesson {0}" = "Spill leksjon {0}";
 "Play main theme" = "Spill hovedtemaet";
 "Play or pause. Space or P." = "Spill eller sett på pause. Mellomrom eller P.";
 "Play replay >" = "Spill av reprise >";
 "Play style" = "Spillestil";
-"Play {0} Beta…" = "Spill {0}-beta …";
+"Play {0}…" = "Spill {0}…";
+"Play/Pause" = "Spill av/pause";
 "Playable" = "Spillbar";
 "Playback" = "Avspilling";
 "Playback behaviour" = "Avspillingsatferd";
@@ -2154,7 +2165,6 @@
 "Practise: {0}" = "Øv: {0}";
 "Precision" = "Presisjon";
 "Precision, required techniques and human deduction are unknown." = "Presisjon, nødvendige teknikker og menneskelige slutninger er ukjente.";
-"PrecisionZoom.v1.{0}" = "PrecisionZoom.v1.{0}";
 "Prefer eligible blockers for bomb skills. L2 Exploder supports blockers, but Bomber does not. L3 uses carried bombs." = "Foretrekk tilgjengelige blokkere som mål for bombeferdigheter. L2-Eksploderer støtter blokkere, men Sprenger gjør ikke det. L3 bruker bomber som bæres.";
 "Prefer lemmings using a skill, and retain their priority until they fall." = "Foretrekk lemminger som bruker en ferdighet, og behold prioriteten til de faller.";
 "Preferences" = "Innstillinger";
@@ -2168,7 +2178,9 @@
 "Preservation well beyond the formal requirement." = "Bevaring langt utover det formelle kravet.";
 "Press F to return to 1×." = "Trykk F for å gå tilbake til 1×.";
 "Press Rewind again to go further back." = "Trykk på Spol tilbake igjen for å gå lenger tilbake.";
+"Press Shift+R to retry." = "Trykk på Shift+R for å prøve igjen.";
 "Press again to switch off" = "Trykk igjen for å slå av";
+"Press {0} + {1} to retry." = "Trykk på {0} + {1} for å prøve igjen.";
 "Preview" = "Forhåndsvisning";
 "Preview only on this device" = "Kun forhåndsvisning på denne enheten";
 "Previous" = "Forrige";
@@ -2196,6 +2208,7 @@
 "Progression not created" = "Framdriften ble ikke opprettet";
 "Progression playlists" = "Framdriftsspillelister";
 "Project supervisor" = "Prosjektleder";
+"Proximity bonus {0}" = "Nærhetsbonus {0}";
 "Psygnosis  presents" = "Psygnosis presenterer";
 "Publish" = "Publiser";
 "Publish the level list and your initials ({0})." = "Publiser listen over nivåer og initialene dine ({0}).";
@@ -2328,8 +2341,10 @@
 "Replay" = "Reprise";
 "Replay Last Game" = "Spill siste spill på nytt";
 "Replay Level" = "Spill brettet på nytt";
+"Replay a lesson" = "Spill en leksjon på nytt";
 "Replay audio could not be buffered." = "Kunne ikke bufre repriselyden.";
 "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes." = "Reprisekontroller. Mellomrom spiller av eller pauser. Minus og pluss endrer farten. S lagrer en film. Escape lukker.";
+"Replay moves after rewind" = "Spill av trekk på nytt etter tilbakespoling";
 "Replay movie" = "Spill av film";
 "Replay position" = "Repriseposisjon";
 "Replay recording stopped because the encoder stalled." = "Opptaket av reprisen stoppet fordi koderen sluttet å svare.";
@@ -2346,6 +2361,7 @@
 "Required classic asset file is missing: {0}." = "Påkrevd Classic-ressursfil mangler: {0}.";
 "Required classic graphics file is missing: {0}." = "Påkrevd Classic-grafikkfil mangler: {0}.";
 "Rescue all {0} lemmings. Saved {1}." = "Redd alle {0} lemmingene. Reddet {1}.";
+"Rescue bonus {0}" = "Redningsbonus {0}";
 "Rescue count met. Complete the level to earn stars." = "Redningsmålet er nådd. Fullfør brettet for å få stjerner.";
 "Rescue every lemming in a level." = "Redd alle lemmingene på et brett.";
 "Rescue lemmings from the preceding level first." = "Redd lemmingene på det forrige brettet først.";
@@ -2381,6 +2397,7 @@
 "Resume Saved Run…" = "Fortsett lagret spill…";
 "Resume journey" = "Fortsett reisen";
 "Resume journey - {0}" = "Fortsett reisen – {0}";
+"Resume lesson" = "Fortsett leksjonen";
 "Resume level" = "Fortsett brettet";
 "Resume level - {0}" = "Fortsett brett – {0}";
 "Resume route" = "Fortsett ruten";
@@ -2475,7 +2492,6 @@
 "SFX off" = "Lydeffekter av";
 "SFX {0}%" = "Lydeffekter {0}%";
 "SH" = "SH";
-"SHADOW" = "SKYGGE";
 "SHARE MOVIE" = "DEL FILM";
 "SHIM" = "HENG";
 "SHIMMIER" = "ARMHENGER";
@@ -2567,6 +2583,7 @@
 "Scaling" = "Skalering";
 "Scan or open this address on a phone or computer" = "Skann eller åpne adressen på en telefon eller datamaskin";
 "Scooper" = "Skuffegraver";
+"Score {0}" = "Poengsum {0}";
 "Scores are saved locally. Retry to finish syncing." = "Poengsummer lagres lokalt. Prøv igjen for å fullføre synkroniseringen.";
 "Scores shared. Some replays remain local." = "Resultater deles. Noen repriser forblir lokale.";
 "Screen" = "Skjerm";
@@ -2591,6 +2608,7 @@
 "Select a skill first." = "Velg en ferdighet først.";
 "Select eight different skills for practice." = "Velg åtte ulike ferdigheter å øve på.";
 "Select player {0}" = "Velg spiller {0}";
+"Select the host to export their Hot Seat progress." = "Velg verten for å eksportere vertens framdrift i Hot Seat.";
 "Select {0}{1}" = "Velg {0}{1}";
 "Selected" = "Valgt";
 "Selected Lix artwork and music use the CC0 dedication." = "Utvalgt grafikk og musikk fra Lix er frigitt under CC0.";
@@ -2734,6 +2752,7 @@
 "Start a new Hot Seat?" = "Starte en ny Hot Seat?";
 "Start a new session?" = "Starte en ny økt?";
 "Start fast-forward at " = "Start hurtigspoling på ";
+"Start here" = "Start her";
 "Start new Hot Seat" = "Start ny Hot Seat";
 "Start new records" = "Start nye rekorder";
 "Start nuke" = "Start atombombe";
@@ -2849,6 +2868,8 @@
 "Tap a lemming to assign the selected skill." = "Trykk på et lemen for å tildele den valgte ferdigheten.";
 "Tap the right trigger to toggle fast-forward. Hold it for a temporary speed boost." = "Trykk på høyre avtrekker for å slå hurtigspoling av/på. Hold den inne for en midlertidig fartsøkning.";
 "Tap to assign. Hold, then slide left or right to browse lemmings. While holding, drag a second finger to pan. Lift the first finger to assign. Drag to pan. Pinch to zoom." = "Trykk for å tildele. Hold og skyv til venstre eller høyre for å bla gjennom lemminger. Dra med en annen finger mens du holder, for å flytte visningen. Løft den første fingeren for å tildele. Dra for å flytte visningen. Knip for å zoome.";
+"Tap {0}" = "Trykk på {0}";
+"Tap {0}. Tap a lemming to give it the skill." = "Trykk på {0}. Trykk på et lemen for å tildele det ferdigheten.";
 "Tap: toggle fast-forward; hold: fixed fast-forward" = "Trykk: slå hurtigspoling av/på; hold: fast hastighet";
 "Tap: toggle fast-forward; hold: ramp up; release: previous speed" = "Trykk: slå hurtigspoling av/på; hold: øk farten gradvis; slipp: forrige fart";
 "Tap: toggle fast-forward; hold: temporary boost" = "Trykk: slå hurtigspoling av/på; hold: midlertidig fartsøkning";
@@ -2922,12 +2943,9 @@
 "The Mysterious Ones only known as the Game Graphics Designers" = "De mystiske, bare kjent som spillgrafikkdesignerne";
 "The NeoLemmix lemming style '{0}' could not be loaded." = "Kunne ikke laste inn NeoLemmix-lemmingstilen '{0}'.";
 "The NeoLemmix lemming style '{0}' has no scheme.nxmi." = "NeoLemmix-lemmingstilen '{0}' mangler scheme.nxmi.";
-"The NeoLemmix lemming style has no animation metadata." = "NeoLemmix-lemmingstilen mangler animasjonsmetadata.";
 "The NeoLemmix lemming style has no {0} animation." = "NeoLemmix-lemmingstilen mangler animasjonen {0}.";
-"The NeoLemmix lemming style {0} could not be loaded." = "Kunne ikke laste inn NeoLemmix-lemmingstilen {0}.";
 "The NeoLemmix pack changed. Open Level Select and choose the level again." = "NeoLemmix-pakken er endret. Åpne Brettvalg og velg brettet på nytt.";
 "The NeoLemmix theme '{0}' could not be loaded." = "Kunne ikke laste inn NeoLemmix-temaet '{0}'.";
-"The NeoLemmix theme {0} could not be loaded." = "Kunne ikke laste inn NeoLemmix-temaet {0}.";
 "The NeoLemmix {0} animation has invalid frame geometry." = "NeoLemmix-animasjonen {0} har ugyldig frame-geometri.";
 "The One who does PC Intros and Frontends" = "Den som lager PC-introer og startmenyer";
 "The Original" = "Originalen";
@@ -2992,10 +3010,10 @@
 "The graphic is not a regular file." = "Grafikken er ikke en vanlig fil.";
 "The iCloud account changed. Existing saves were kept." = "iCloud-kontoen ble endret. Eksisterende lagringer ble beholdt.";
 "The iCloud library keys could not be read. Existing saves were kept." = "Kunne ikke lese iCloud-biblioteksnøklene. Eksisterende lagringer ble beholdt.";
-"The imported NeoLemmix folder has no levels with resolved styles." = "Den importerte NeoLemmix-mappen har ingen brett med fastslåtte stiler.";
 "The imported game data changed. Open Level Select and choose the level again." = "De importerte spilldataene ble endret. Åpne Brettvalg og velg brettet på nytt.";
 "The learning path is missing from this build." = "Læringsstien mangler i denne versjonen.";
 "The legacy NeoLemmix replay format is not supported." = "Det eldre NeoLemmix-repriseformatet støttes ikke.";
+"The level changed. Reload the library." = "Brettet er endret. Last inn biblioteket på nytt.";
 "The level description has an invalid {0} field." = "Brettbeskrivelsen har et ugyldig {0}-felt.";
 "The level description has no {0} field." = "Brettbeskrivelsen mangler {0}-feltet.";
 "The level dimensions must be from 1 through {0}." = "Brettdimensjonene må være fra 1 til og med {0}.";
@@ -3046,7 +3064,6 @@
 "The primary cloud player is missing." = "Den primære skyspilleren mangler.";
 "The prophecy tells" = "Profetien forteller";
 "The purchase could not be completed." = "Kjøpet kunne ikke fullføres.";
-"The purchase is waiting for approval." = "Kjøpet venter på godkjenning.";
 "The recovery key is empty." = "Gjenopprettingsnøkkelen er tom.";
 "The recovery keys conflict." = "Gjenopprettingsnøklene er i konflikt.";
 "The reference concerned a kettle." = "Det ble vist til en vannkoker.";
@@ -3095,7 +3112,6 @@
 "The selected level data changed. Open Level Select and choose it again." = "Dataene for det valgte brettet ble endret. Åpne Brettvalg og velg det på nytt.";
 "The selected level is no longer available." = "Det valgte brettet er ikke lenger tilgjengelig.";
 "The selected level is not available." = "Det valgte brettet er utilgjengelig.";
-"The selected level's graphics style is missing." = "Grafikkstilen for det valgte brettet mangler.";
 "The selected playlist is no longer available." = "Den valgte spillelisten er ikke lenger tilgjengelig.";
 "The selected release is not available." = "Den valgte utgaven er ikke tilgjengelig.";
 "The shared campaign players are missing." = "Spillerne i den delte kampanjen mangler.";
@@ -3238,7 +3254,6 @@
 "This level has an exit outside the decoded terrain. Its lower map boundary is not resolved yet." = "Dette brettet har en utgang utenfor det dekodede terrenget. Den nedre kartgrensen er ennå ikke fastslått.";
 "This level needs NeoLemmix features that are not yet supported: {0}." = "Dette brettet trenger NeoLemmix-funksjoner som ennå ikke støttes: {0}.";
 "This level pack exceeds the import limit." = "Nivåpakken overskrider importgrensen.";
-"This level uses community styles. Choose Add NeoLemmix Packs and select a NeoLemmix folder with its styles." = "Dette brettet bruker felleskapsstiler. Velg Legg til NeoLemmix-pakker, og velg en NeoLemmix-mappe med stilene.";
 "This library needs a newer app or exceeds its limits." = "Dette biblioteket krever en nyere app eller overskrider grensene.";
 "This pack has no playable levels." = "Denne pakken har ingen spillbare brett.";
 "This player's progress is linked to another Game Center account." = "Framdriften til denne spilleren er knyttet til en annen Game Center-konto.";
@@ -3403,6 +3418,7 @@
 "Unused" = "Ubrukt";
 "Unverified" = "Ikke bekreftet";
 "Up" = "Opp";
+"Up and down arrows scroll the text." = "Bruk pil opp og pil ned for å rulle i teksten.";
 "Up-left" = "Opp til venstre";
 "Up-right" = "Opp til høyre";
 "Update" = "Oppdater";
@@ -3414,6 +3430,9 @@
 "Use recreated Macintosh-style artwork in Lemmings 2 and Lemmings 3." = "Bruk gjenskapt Macintosh-grafikk i Lemmings 2 og Lemmings 3.";
 "Use the right stick to aim and the left stick to move the camera." = "Bruk høyre spak til å sikte og venstre spak til å flytte kameraet.";
 "Use tool" = "Bruk verktøy";
+"Use {0} to choose {1}. Aim at a lemming and press {2}." = "Bruk {0} for å velge {1}. Sikt på et lemen og trykk på {2}.";
+"Use {0} to pause. Use {1} to fast-forward." = "Bruk {0} for å sette på pause og {1} for å spole fram.";
+"Use {0} to step back one frame. Use {1} to step forward." = "Bruk {0} for å gå ett bilde tilbake og {1} for å gå ett bilde fram.";
 "Used" = "Brukt";
 "Used a tool" = "Brukte et verktøy";
 "Used {0} skills instead of {1}, with at least as many rescued." = "Brukte {0} ferdigheter i stedet for {1}, med minst like mange reddet.";
@@ -3558,6 +3577,7 @@
 "[MobileHUD] mode={0} bounds={1} safeInsets={2} controls={3} reserved={4}" = "[MobileHUD] mode={0} bounds={1} safeInsets={2} controls={3} reserved={4}";
 "a DOS data directory" = "en DOS-datakatalog";
 "a Macintosh disk image" = "et Macintosh-diskbilde";
+"a skill" = "en ferdighet";
 "already underway" = "allerede i gang";
 "and" = "og";
 "archived level slot mapping" = "arkivert tilordning av brettspor";
@@ -3595,7 +3615,6 @@
 "literal PackBits run exceeds the section" = "bokstavelig PackBits-sekvens overskrider seksjonen";
 "little one" = "lille venn";
 "local header of {0}" = "lokal topptekst for {0}";
-"macOS 12.3 or later on Apple silicon and Intel." = "macOS 12.3 eller nyere på Apple-chip og Intel.";
 "missing completion frame" = "mangler fullføringsframe";
 "missing level ID or version" = "mangler brett-ID eller versjon";
 "missing strip end marker" = "mangler sluttmarkør for stripe";
@@ -3716,13 +3735,12 @@
 "{0} stars   {1} cleared   {2} three-star levels" = "{0} stjerner   {1} fullført   {2} brett med tre stjerner";
 "{0} starts   {1} wins   {2} fails" = "{0} starter   {1} seiere   {2} tap";
 "{0} used skill types; {1} assigned workers; {2} same-worker skill changes." = "{0} ferdighetstyper brukt; {1} arbeidere tildelt; {2} ferdighetsendringer på samme arbeider.";
-"{0} uses a feature that is not supported in this NeoLemmix build." = "{0} bruker en funksjon som ikke støttes i denne NeoLemmix-versjonen.";
 "{0} were never released. Lost counts only those released." = "{0} ble aldri sluppet ut. Tap inkluderer bare dem som ble sluppet ut.";
 "{0} {1}   •   Click or space to begin   •   i: goals and hints" = "{0} {1}   •   Klikk eller mellomrom for å begynne   •   i: mål og hint";
 "{0} {1} unavoidable. None were avoidable." = "{0} {1} uunngåelige. Ingen kunne vært unngått.";
 "{0} {1}. No replacement was chosen." = "{0} {1}. Ingen erstatning ble valgt.";
 "{0} {1}s" = "{0} {1}s";
-"{0} — {1} {2} — Beta" = "{0} — {1} {2} — Beta";
+"{0} — {1} {2}" = "{0} — {1} {2}";
 "{0}'s attempt" = "{0}s forsøk";
 "{0}'s attempt. {1}. {2}. {3} {4}{5} of 3 stars this run. {6}" = "Forsøket til {0}. {1}. {2}. {3} {4}{5} av 3 stjerner dette forsøket. {6}";
 "{0}'s turn" = "{0}s tur";

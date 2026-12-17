@@ -253,11 +253,32 @@ public final class RunRecoveryFile {
     public init(url: URL) { self.url = url }
     private func hash(_ data: Data) -> String { SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
     /// The fields that choose the latest run. Decoding only these skips the engine snapshot.
-    public struct Header: Decodable, Sendable {
+    public struct Header: Decodable, Sendable, Equatable {
+        fileprivate let version: Int
+        public let runID: UUID
         public let profileID: String
-        public var hotSeatID: String? = nil
-        public var sequence: SequenceRunRecovery? = nil
-        public var savedAt = Date()
+        public let hotSeatID: String?
+        public let sequence: SequenceRunRecovery?
+        public let neoPackID: String?
+        public let neoLevelID: String?
+        public let savedAt: Date
+        fileprivate let tick: Int
+        fileprivate let stateHash: String
+        fileprivate let levelFingerprint: String
+
+        public init(_ run: RunRecovery) {
+            version = run.version
+            runID = run.runID
+            profileID = run.profileID
+            hotSeatID = run.hotSeatID
+            sequence = run.sequence
+            neoPackID = run.neoPackID
+            neoLevelID = run.neoLevelID
+            savedAt = run.savedAt
+            tick = run.tick
+            stateHash = run.stateHash
+            levelFingerprint = run.levelFingerprint
+        }
     }
     private func verifiedPayload(_ data: Data) throws -> Data? {
         let document = try JSONDecoder().decode(Document.self, from: data)
@@ -270,7 +291,12 @@ public final class RunRecoveryFile {
     }
     /// Reads the primary file's header without the lock or backup recovery. Callers fall back to `load()`.
     public func header() throws -> Header? {
-        try verifiedPayload(read(url)).map { try JSONDecoder().decode(Header.self, from: $0) }
+        guard let payload = try verifiedPayload(read(url)) else { return nil }
+        let header = try JSONDecoder().decode(Header.self, from: payload)
+        guard header.version == 1 else { throw RunRecoveryError.version }
+        guard (0...120_000).contains(header.tick), !header.profileID.isEmpty,
+            !header.stateHash.isEmpty, !header.levelFingerprint.isEmpty else { throw RunRecoveryError.invalid }
+        return header
     }
     /// Keep ownership verification and removal under the same writer lock.
     /// The lock file stays in place so another process cannot acquire a new inode.
@@ -448,7 +474,7 @@ public final class RunRecoveryStore: @unchecked Sendable {
     /// Run IDs, and a stamp for each primary file, from one directory listing.
     private func listing() throws -> (ids: Set<UUID>, stamps: [UUID: Stamp]) {
         guard FileManager.default.fileExists(atPath: directory.path) else { return ([], [:]) }
-        let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey]
+        let keys = Stamp.keys
         let urls = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
         var ids = Set<UUID>(), stamps: [UUID: Stamp] = [:]
         for url in urls {
@@ -457,9 +483,8 @@ public final class RunRecoveryStore: @unchecked Sendable {
             let isBackup = url.pathExtension == "backup"
             guard let id = UUID(uuidString: isBackup ? stem.deletingPathExtension().lastPathComponent : stem.lastPathComponent) else { continue }
             ids.insert(id)
-            if url.pathExtension == "json", let values = try? url.resourceValues(forKeys: keys),
-               let modified = values.contentModificationDate, let size = values.fileSize {
-                stamps[id] = Stamp(modified: modified, size: size)
+            if url.pathExtension == "json", let values = try? url.resourceValues(forKeys: keys) {
+                stamps[id] = Stamp(values)
             }
         }
         return (ids, stamps)
@@ -478,21 +503,32 @@ public final class RunRecoveryStore: @unchecked Sendable {
     }
     /// A file's identity on disk. Any write, from this process or another, changes it.
     private struct Stamp: Equatable {
+        static let keys: Set<URLResourceKey> = [.contentModificationDateKey, .attributeModificationDateKey,
+                                                .fileSizeKey, .fileResourceIdentifierKey]
         let modified: Date
+        let changed: Date?
+        let identifier: NSObject?
         let size: Int
+
+        init?(_ values: URLResourceValues) {
+            guard let modified = values.contentModificationDate, let size = values.fileSize else { return nil }
+            self.modified = modified
+            self.size = size
+            changed = values.attributeModificationDate
+            identifier = values.fileResourceIdentifier as? NSObject
+        }
     }
     private struct Summary {
         let stamp: Stamp
-        let header: RunRecoveryFile.Header?
+        let result: Result<RunRecoveryFile.Header?, Error>
     }
     private var summaries: [UUID: Summary] = [:]
     private var loadedRun: (id: UUID, stamp: Stamp, value: RunRecovery)?
     private func stamp(_ id: UUID) -> Stamp? {
         var url = directory.appendingPathComponent(id.uuidString + ".json")
         url.removeAllCachedResourceValues()
-        guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
-              let modified = values.contentModificationDate, let size = values.fileSize else { return nil }
-        return Stamp(modified: modified, size: size)
+        guard let values = try? url.resourceValues(forKeys: Stamp.keys) else { return nil }
+        return Stamp(values)
     }
     private final class HeaderReads: @unchecked Sendable {
         private let lock = NSLock()
@@ -510,25 +546,88 @@ public final class RunRecoveryStore: @unchecked Sendable {
         let directory = directory
         DispatchQueue.concurrentPerform(iterations: readable.count) { index in
             let id = readable[index]
-            if let header = try? RunRecoveryFile(url: directory.appendingPathComponent(id.uuidString + ".json")).header() {
+            do {
+                let header = try RunRecoveryFile(url: directory.appendingPathComponent(id.uuidString + ".json")).header()
                 reads.record(header, for: id)
+            } catch {
+                // The serial pass checks the backup.
             }
         }
         var result: [UUID: Result<RunRecoveryFile.Header?, Error>] = [:]
         for id in ids {
-            if !changed.contains(id), let cached = summaries[id] { result[id] = .success(cached.header); continue }
+            if !changed.contains(id), let cached = summaries[id] { result[id] = cached.result; continue }
             let header: RunRecoveryFile.Header?
             if let quick = reads.header(for: id) { header = quick }
             else {
-                do { header = try loadRun(id).map { RunRecoveryFile.Header(profileID: $0.profileID, hotSeatID: $0.hotSeatID, sequence: $0.sequence, savedAt: $0.savedAt) } }
+                do { header = try loadRun(id).map(RunRecoveryFile.Header.init) }
                 catch { result[id] = .failure(error); continue }
             }
+            if let header, header.runID != id { result[id] = .failure(RunRecoveryError.invalid); continue }
             result[id] = .success(header)
             // A write during the read leaves the entry out, so the next scan reads it again.
-            if let settled = stamp(id), listed[id] == nil || settled == listed[id] { summaries[id] = Summary(stamp: settled, header: header) }
+            if let settled = stamp(id), listed[id] == nil || settled == listed[id] {
+                summaries[id] = Summary(stamp: settled, result: .success(header))
+            }
         }
         return result
     }
+    private func candidates(profileIDs: Set<String>, hotSeatID: String?, sequence: SequenceRunRecovery?) throws
+        -> (runs: [RunRecoveryFile.Header], error: Error?) {
+        var runs: [RunRecoveryFile.Header] = []
+        var firstError: Error?
+        let (ids, listed) = try listing()
+        for read in headers(ids, stamps: listed).values {
+            switch read {
+            case .success(let header):
+                guard let header, profileIDs.contains(header.profileID), header.hotSeatID == hotSeatID,
+                      header.sequence == sequence else { continue }
+                runs.append(header)
+            case .failure(let error): if firstError == nil { firstError = error }
+            }
+        }
+        runs.sort { $0.savedAt == $1.savedAt ? $0.runID.uuidString < $1.runID.uuidString : $0.savedAt > $1.savedAt }
+        return (runs, firstError)
+    }
+
+    /// Home reads the owner, date and lesson identity. Check the full engine state on Resume.
+    public func latestHeader(profileID: String, hotSeatID: String? = nil) throws -> RunRecoveryFile.Header? {
+        try queue.sync {
+            let result = try candidates(profileIDs: [profileID], hotSeatID: hotSeatID, sequence: nil)
+            if let newest = result.runs.first { return newest }
+            if let error = result.error { throw error }
+            return nil
+        }
+    }
+
+    /// Refuse a stale menu choice if another writer changed the run or its owner.
+    public func load(_ header: RunRecoveryFile.Header, profileID: String, hotSeatID: String? = nil) throws -> RunRecovery? {
+        guard header.profileID == profileID, header.hotSeatID == hotSeatID else { throw RunRecoveryError.differentSession }
+        return try queue.sync {
+            let current = stamp(header.runID)
+            if let loadedRun, loadedRun.id == header.runID, let current, current == loadedRun.stamp,
+               files[header.runID] != nil, RunRecoveryFile.Header(loadedRun.value) == header { return loadedRun.value }
+            // Only a verified selection may update the writer's expected bytes.
+            let file = RunRecoveryFile(url: directory.appendingPathComponent(header.runID.uuidString + ".json"))
+            let value: RunRecovery
+            do {
+                guard let selected = try file.load() else { return nil }
+                value = selected
+            } catch {
+                // A readable header can hide an invalid engine snapshot. Offer
+                // older runs until this file changes. Transient errors can retry.
+                if error is DecodingError || (error as? RunRecoveryError) == .invalid,
+                   let current, current == stamp(header.runID) {
+                    summaries[header.runID] = Summary(stamp: current, result: .failure(error))
+                }
+                throw error
+            }
+            guard RunRecoveryFile.Header(value) == header else { throw RunRecoveryError.changed }
+            files[header.runID] = file
+            if let current, current == stamp(header.runID) { loadedRun = (header.runID, current, value) }
+            return value
+        }
+    }
+
     /// Chooses the newest run from cached headers, then fully loads only that run.
     public func latest(profileID: String, hotSeatID: String? = nil,
                        sequence: SequenceRunRecovery? = nil) throws -> RunRecovery? {
@@ -538,28 +637,19 @@ public final class RunRecoveryStore: @unchecked Sendable {
     public func latest(profileIDs: Set<String>, hotSeatID: String?,
                        sequence: SequenceRunRecovery?) throws -> RunRecovery? {
         try queue.sync {
-            var candidates: [(id: UUID, savedAt: Date)] = []
-            var firstError: Error?
-            let (ids, listed) = try listing()
-            for (id, read) in headers(ids, stamps: listed) {
-                switch read {
-                case .success(let header):
-                    guard let header, profileIDs.contains(header.profileID), header.hotSeatID == hotSeatID,
-                      header.sequence == sequence else { continue }
-                    candidates.append((id, header.savedAt))
-                case .failure(let error): if firstError == nil { firstError = error }
-                }
-            }
-            for candidate in candidates.sorted(by: { $0.savedAt > $1.savedAt }) {
-                let current = stamp(candidate.id)
-                if let loadedRun, loadedRun.id == candidate.id, let current, loadedRun.stamp == current,
-                   files[candidate.id] != nil {
-                    if loadedRun.value.sequence == sequence { return loadedRun.value }
+            let result = try candidates(profileIDs: profileIDs, hotSeatID: hotSeatID, sequence: sequence)
+            var firstError = result.error
+            for candidate in result.runs {
+                let current = stamp(candidate.runID)
+                if let loadedRun, loadedRun.id == candidate.runID, let current, loadedRun.stamp == current,
+                   files[candidate.runID] != nil {
+                    if RunRecoveryFile.Header(loadedRun.value) == candidate { return loadedRun.value }
                     continue
                 }
                 do {
-                    guard let value = try loadRun(candidate.id), profileIDs.contains(value.profileID), value.hotSeatID == hotSeatID else { continue }
-                    if let settled = stamp(candidate.id), settled == current { loadedRun = (candidate.id, settled, value) }
+                    guard let value = try loadRun(candidate.runID), value.runID == candidate.runID,
+                          profileIDs.contains(value.profileID), value.hotSeatID == hotSeatID else { continue }
+                    if let settled = stamp(candidate.runID), settled == current { loadedRun = (candidate.runID, settled, value) }
                     if value.sequence == sequence { return value }
                 } catch { if firstError == nil { firstError = error } }
             }
@@ -723,7 +813,7 @@ public struct L3RunRecovery: Codable, Sendable {
      */
     private static func runtime(_ initial: Lemmings3Runtime, pickups: [Lemmings3Runtime.Pickup]) throws -> Lemmings3Runtime {
         let configuration = initial.configuration
-        return try Lemmings3Runtime(configuration: .init(
+        let rebuilt = try Lemmings3Runtime(configuration: .init(
             width: configuration.width, height: configuration.height,
             attributes: configuration.attributes, entrance: configuration.entrance, exits: configuration.exits,
             total: configuration.total, releaseInterval: configuration.releaseInterval,
@@ -732,6 +822,7 @@ public struct L3RunRecovery: Codable, Sendable {
             backgroundAttributes: configuration.backgroundAttributes,
             sourceLevelReference: configuration.sourceLevelReference, traps: configuration.traps,
             creatures: configuration.creatures, additionalEntrances: configuration.additionalEntrances))
+        return initial.attemptScore == nil ? rebuilt : rebuilt.withAttemptScoring()
     }
     /// Reconstructs the deterministic L3 state at a recorded tick.
     public static func replay(initial: Lemmings3Runtime, inputs: [Input], through tick: Int) throws -> Lemmings3Runtime {
@@ -839,6 +930,7 @@ public enum RecoveryValueEncoding {
         guard mirror.displayStyle != .class else { throw RunRecoveryError.invalid }
         let children = mirror.children.filter { child in
             !(child.value is LemmingSkillTargetingHistory)
+                && !(value is NeoLemmixSimulation && child.label == "attemptScoring")
                 && !(value is NeoLemmixSimulation && child.label == "bonusSkill"
                 && Mirror(reflecting: child.value).children.isEmpty)
         }
@@ -901,7 +993,8 @@ public struct L2RunRecovery: Codable, Sendable {
                                   encodeFillStreams: Bool) throws -> String {
         var digest = SHA256()
         for child in Mirror(reflecting: game).children {
-            guard child.label != "soundEvents", includeConfiguration || child.label != "configuration" else { continue }
+            guard child.label != "soundEvents", child.label != "attemptScoring",
+                  includeConfiguration || child.label != "configuration" else { continue }
             if child.label == "bonusSkillSlot", game.bonusSkillSlot == nil { continue }
             digest.update(data: Data((child.label ?? "").utf8))
             if encodeFillStreams, child.label == "fillStreams", let state = game.fillCheckpointState {

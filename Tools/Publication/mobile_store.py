@@ -15,6 +15,7 @@ import shutil
 import zipfile
 
 from publication import load_manifest
+import release_evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 TEAM = "54WU29TRTY"
@@ -113,12 +114,15 @@ def verify_resources(app, resources, platform, signatures_required=False):
     verify_loading_intros({row["path"]: (resources / row["path"]).read_bytes()
                            for row in rows if row["path"].startswith("LoadingIntros/")})
     sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
+    from sequel_packs import verify_packaged as verify_sequel_packs
+    verify_sequel_packs({row["path"]: (resources / row["path"]).read_bytes()
+                         for row in rows if row["path"].startswith("SequelFanPacks/")})
     from neo_starter import verify_starter
     import fan_catalogue
     fan_catalogue.verify_manifest(rows)
     from prepare_project_pixel import FONT_PREFIX, verify_packaged_font
     verify_starter({row["path"]: (resources / row["path"]).read_bytes()
-                    for row in rows if row["path"].startswith("NeoLemmix/")})
+                    for row in rows if row["path"].startswith("NeoLemmix/")}, require_community=True)
     require(not any(row["path"].startswith("Ports/ultimate_lemmix_starter/") for row in rows),
             "The Store must use the NeoLemmix starter pack.")
     verify_packaged_font({row["path"]: (resources / row["path"]).read_bytes()
@@ -151,6 +155,8 @@ def verify_resources(app, resources, platform, signatures_required=False):
 
 def prepare_archive(args):
     require(not args.output.exists(), "The prepared archive destination must not exist.")
+    source = release_evidence.pushed_source(ROOT, load_manifest(ROOT), "ultimate-lemmix", args.platform)
+    release_evidence.verify(args.archive, source)
     source_app = next((args.archive / "Products/Applications").glob("*.app"))
     verify_resources(source_app, args.resources, args.platform)
     run("/usr/bin/codesign", "--verify", "--deep", "--strict", source_app)
@@ -171,6 +177,7 @@ def prepare_archive(args):
     require(all(digest(app / path) == value for path, value in source_profiles.items()), "Archive profile changed.")
     resources, signatures = verify_resources(app, args.resources, args.platform, True)
     record = {"sourceArchive": str(args.archive), "preparedArchive": str(args.output),
+              "release": release_evidence.record(args.output, source),
               "platform": args.platform, "entitlementsPreserved": True, "originalProfileHashes": source_profiles, "resources": resources,
               "resourceSignatures": signatures, "helperSHA256": digest(Path(__file__))}
     args.output.with_suffix(".preparation.json").write_text(json.dumps(record, indent=2) + "\n")
@@ -239,6 +246,12 @@ def validate_export(args):
               "checkedUTC": datetime.datetime.now(datetime.timezone.utc).isoformat(), "bundles": records,
               "resources": resources, "resourceSignatures": signatures, "appStoreInfoProductErrors": [],
               "helperSHA256": digest(Path(__file__)), "allChecksPassed": True}
+    source = release_evidence.pushed_source(ROOT, load_manifest(ROOT), "ultimate-lemmix", args.platform)
+    if args.command == "export":
+        release_evidence.verify(args.archive, source)
+        result["release"] = release_evidence.record(ipa, source)
+    else:
+        result["release"] = release_evidence.verify(ipa, source)
     (args.output / "verification.json").write_text(json.dumps(result, indent=2) + "\n")
     shutil.rmtree(inspection)
     print(json.dumps({k: result[k] for k in ["ipa", "sha256", "bytes", "allChecksPassed"]}, indent=2))
@@ -246,6 +259,8 @@ def validate_export(args):
 
 def export_archive(args):
     require(not args.output.exists(), "The export destination must not exist.")
+    source = release_evidence.pushed_source(ROOT, load_manifest(ROOT), "ultimate-lemmix", args.platform)
+    release_evidence.verify(args.archive, source)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.temporary.mkdir(parents=True, exist_ok=True)
     options = args.output.with_suffix(".ExportOptions.plist")

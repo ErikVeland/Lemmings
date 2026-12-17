@@ -10,16 +10,13 @@ import NxlvKit
     static let seenKey = "WhatsNewSeenBuild"
     /// The release these notes describe. A test fails when Info.plist moves on
     /// to a new version and these notes stay behind.
-    static let notesVersion = "3.2.1"
-    static let lemmixNotesVersion = "3.2.1"
+    static let notesVersion = "3.3"
+    static let lemmixNotesVersion = "3.3"
     static var subtitle: String { GameReleaseCopy.invitation }
     static var sections: [(String, String)] {
-        let compatibility = [
-            (L10n.text("Compatibility"), L10n.text("macOS 12.3 or later on Apple silicon and Intel."))
-        ]
-        if AppDistribution.isStore { return GameReleaseCopy.sections + compatibility }
+        if AppDistribution.isStore { return GameReleaseCopy.sections }
         return [GameReleaseCopy.goldenPathSection, GameReleaseCopy.progressSection,
-                GameReleaseCopy.playlistSection, GameReleaseCopy.musicSection] + compatibility
+                GameReleaseCopy.playlistSection, GameReleaseCopy.musicSection]
     }
     private let defaults: UserDefaults
     private let build: Int

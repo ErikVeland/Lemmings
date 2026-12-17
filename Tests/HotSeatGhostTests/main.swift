@@ -101,7 +101,7 @@ import QuartzCore
     keyboard.mainMenu = {}
     keyboard.active = { false } // Before the attempt starts.
     defer { keyboard.removeNavigationControl(); host.orderOut(nil) }
-    for width in [640, 900, 1120] {
+    for width in [640, 900, 959, 960, 1120] {
         host.contentView!.frame.size = CGSize(width: width, height: 720)
         for visible in [true, false] {
             store.hotSeatGhostsVisible = visible
@@ -111,8 +111,20 @@ import QuartzCore
                 .first { $0.title == (visible ? L10n.text("Ghosts on") : L10n.text("Ghosts off")) }!
             try checkGhost(!button.isHidden && root.bounds.contains(button.frame), "Ghost control escaped the pre-play page")
             try checkGhost(button.frame.width >= 44 && button.frame.height >= 44, "Ghost target is too small")
-            try checkGhost(root.hitTest(button.frame.origin.applying(CGAffineTransform(translationX: 20, y: 20))) === button,
-                "Ghost button input target does not match its artwork")
+            let controls = root.subviews.compactMap { $0 as? GameplayMenuButton }.filter { !$0.isHidden }
+            let side: CGFloat = width >= 960 ? 64 : 44
+            try checkGhost(controls.count == 2, "The pre-play page must show Ghosts and Menu.")
+            for control in controls {
+                let frame = control.frame
+                try checkGhost(frame.size == CGSize(width: side, height: side) && root.bounds.contains(frame),
+                    "The control does not fit the pre-play page.")
+                for point in [CGPoint(x: frame.minX + 1, y: frame.minY + 1),
+                              CGPoint(x: frame.midX, y: frame.midY),
+                              CGPoint(x: frame.maxX - 1, y: frame.maxY - 1)] {
+                    try checkGhost(root.hitTest(root.convert(point, to: root.superview)) === control,
+                        "The button does not receive clicks across its full area.")
+                }
+            }
             let image = ReplayFrameCapture.image(size: root.bounds.size) {
                 for control in root.subviews where !control.isHidden {
                     var rect = control.frame

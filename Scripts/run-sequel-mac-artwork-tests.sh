@@ -8,6 +8,7 @@ sparkle_framework="$(SPARKLE_FRAMEWORK_PATH="${SPARKLE_FRAMEWORK_PATH:-}" \
   zsh "$project_dir/Scripts/ensure-sparkle.sh")"
 sparkle_framework_dir="${sparkle_framework:h}"
 mkdir -p "$build_dir/modules" "$build_dir/app-test" "$module_cache"
+ln -sfn "$project_dir/Sources/NxlvKit/Resources/Localization.bundle" "$build_dir/app-test/Localization.bundle"
 cd "$project_dir"
 sparkle_framework="$(zsh "$project_dir/Scripts/ensure-sparkle.sh")"
 sparkle_framework_dir="${sparkle_framework:h}"

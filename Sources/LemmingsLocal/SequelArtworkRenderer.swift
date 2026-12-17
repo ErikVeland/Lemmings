@@ -14,6 +14,19 @@ import NxlvKit
     }
 }
 
+/// Commit the revision with its pixels. Retry a failed frame on the next update.
+@MainActor struct SequelTerrainImage {
+    private(set) var image: NSImage?
+    private(set) var revision: Int?
+
+    mutating func invalidate() { revision = nil }
+
+    mutating func update(revision: Int, render: () throws -> NSImage) rethrows {
+        image = try render()
+        self.revision = revision
+    }
+}
+
 /// Bounded, disposable visual cache. Logical NSImage sizes retain PC anchors.
 /// Content keys include palette, opacity, category and the reconstruction revision.
 @MainActor final class SequelArtworkRenderer {

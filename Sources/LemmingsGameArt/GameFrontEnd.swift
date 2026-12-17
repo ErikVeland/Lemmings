@@ -24,6 +24,9 @@ public struct GameButtonProgress: Equatable, Sendable {
 
 /// Shared bitmap pages. UIKit supplies input over these exact drawing rectangles.
 public struct GameFrontEnd {
+    /// A 280-point pane still fits at 150 percent.
+    static let minimumLogicalWidth: CGFloat = 180
+
     private static let macPlayCaptionInset: CGFloat = 6
 
     public enum GameLogo: String, Equatable, Sendable { case lemmings2, lemmings3 }
@@ -88,6 +91,8 @@ public struct GameFrontEnd {
         public var gameLibrary = false
         public var macTitleMenu = false
         public var macPlayCaptionScale: CGFloat = 1
+        var actionTextScale: CGFloat = 1
+        var increasedContrast = false
         public var homeInitials: String
         public var homeNextPlayerIndex: Int? = nil
         public var homeNextPlayerName: String? {
@@ -192,7 +197,8 @@ public struct GameFrontEnd {
         public var rowHeadings: [(String, CGRect)] = []
         var compactActionPanel = false
         public func action(at point: CGPoint) -> String? {
-            targets.first { $0.action.enabled && $0.frame.contains(point) }?.action.id
+            // The pinned footer draws over the scrolling rows.
+            targets.last { $0.action.enabled && $0.frame.contains(point) }?.action.id
         }
     }
 
@@ -303,32 +309,35 @@ public struct GameFrontEnd {
             if boxedHome { return boxedHomeLayout(page, width: width, minimumHeight: minimumHeight) }
             return homeLayout(page, width: width, minimumHeight: minimumHeight)
         }
-        let width = max(280, width)
-        let inset: CGFloat = width < 600 ? 14 : 32
+        let width = max(minimumLogicalWidth, width)
+        let inset: CGFloat = width < 280 ? 6 : width < 600 ? 14 : 32
         let settings = page.settingsTabs != nil
         let boardWidth = min(settings ? 760 : 1032, width - inset * 2)
         let x = (width - boardWidth) / 2
+        let padding: CGFloat = width < 280 ? 10 : 20
+        let inner = boardWidth - padding * 2
+        let left = x + padding
         let requestedColumns = page.footerColumns ?? (boardWidth >= 620 ? 3 : 2)
         let minimumCaptionWidth = page.footer.map { action in
             action.icon != nil ? 44 : (action.title.split(whereSeparator: \.isWhitespace).map {
                 GameTextLayout.width(of: String($0))
-            }.max() ?? 0) + (action.primary ? 48 : 24)
+            }.max() ?? 0) * page.actionTextScale + (action.primary ? 48 : 24)
         }.max() ?? 44
-        let fittingColumns = max(1, Int((boardWidth - 40 + 12) / (minimumCaptionWidth + 12)))
+        let fittingColumns = max(1, Int((inner + 12) / (minimumCaptionWidth + 12)))
         let footerGrid = GameFooterGrid(actions: page.orderedFooter,
             columns: min(requestedColumns, fittingColumns), spanSingleAction: true)
         // A short, wide screen puts the preview beside its details so the actions stay in view.
-        let compact = page.preview && minimumHeight < 520 && width > minimumHeight * 1.3
+        let compact = page.preview && width >= 280 && minimumHeight < 520 && width > minimumHeight * 1.3
         let textOnly = !page.preview && page.rows.isEmpty
         let compactActions = !page.preview && !page.reading && page.details.isEmpty
             && page.stars == nil && page.listTools.isEmpty && !(page.rows.isEmpty && page.footer.isEmpty)
-        let titleScale = textOnly ? 2 : (boardWidth >= 620 ? 2 : 1)
-        let headingHeight = max(compact ? 40 : 52, GameTextLayout.height(page.title, width: boardWidth - 40, face: .large, scale: titleScale))
-        let heading = CGRect(x: x + 20, y: compact ? 28 : 32, width: boardWidth - 40, height: headingHeight)
-        let subtitleWidth = boardWidth - 40
+        let titleScale = (textOnly && width >= 280) || boardWidth >= 620 || page.actionTextScale >= 1.5 ? 2 : 1
+        let headingHeight = max(compact ? 40 : 52, GameTextLayout.height(page.title, width: inner, face: .large, scale: titleScale))
+        let heading = CGRect(x: left, y: compact ? 28 : 32, width: inner, height: headingHeight)
+        let subtitleWidth = inner
         let subtitleHeight = GameTextLayout.height(page.subtitle, width: subtitleWidth)
         let reservedHeight = page.subtitleSizingText.map { GameTextLayout.height($0, width: subtitleWidth) } ?? 0
-        let subtitle = CGRect(x: x + 20, y: heading.maxY + (compact ? 2 : 8), width: subtitleWidth,
+        let subtitle = CGRect(x: left, y: heading.maxY + (compact ? 2 : 8), width: subtitleWidth,
             height: max(subtitleHeight, reservedHeight))
         var y = subtitle.maxY + (compact ? 8 : 16)
         var stars = CGRect.zero
@@ -337,25 +346,25 @@ public struct GameFrontEnd {
             y = stars.maxY + 12
         }
         var targets: [Target] = []
-        let grid = GameListGrid(actions: page.rows, width: boardWidth - 40,
+        let grid = GameListGrid(actions: page.rows, width: inner,
             columnsEnabled: !page.singleColumnRows && (page.pairsRows || page.rows.count >= 2),
-            minimumColumnWidth: page.settingsIndex ? 164 : 260,
+            minimumColumnWidth: page.settingsIndex ? 164 : 260 * page.actionTextScale,
             minimumHeight: page.settingsIndex ? 44 : 52,
             captionInset: page.settingsIndex ? 24 : 48, rowHeadings: page.rowHeadings,
-            groupStarts: page.rowGroupStarts, alignColumns: page.settingsIndex)
-        targets += grid.targets.map { Target(action: $0.action, frame: $0.frame.offsetBy(dx: x + 20, dy: y)) }
-        let rowHeadings = grid.headings.map { ($0.0, $0.1.offsetBy(dx: x + 20, dy: y)) }
+            groupStarts: page.rowGroupStarts, alignColumns: page.settingsIndex, textScale: page.actionTextScale)
+        targets += grid.targets.map { Target(action: $0.action, frame: $0.frame.offsetBy(dx: left, dy: y)) }
+        let rowHeadings = grid.headings.map { ($0.0, $0.1.offsetBy(dx: left, dy: y)) }
         if !page.rows.isEmpty { y += grid.height + 8 }
         var preview = CGRect.zero
         var details: [CGRect] = []
-        let readingWidth = page.reading ? min(720, boardWidth - 40) : boardWidth - 40
+        let readingWidth = page.reading ? min(720, inner) : inner
         let readingX = x + (boardWidth - readingWidth) / 2
         if compact {
             let footerRows = footerGrid.rows
             let room = max(80, minimumHeight - y - CGFloat(footerRows) * 60 - 36 - 12)
-            let previewWidth = min((boardWidth - 40) * 0.55, room * 2)
-            preview = CGRect(x: x + 20, y: y, width: previewWidth, height: previewWidth / 2)
-            let side = boardWidth - 40 - previewWidth - 16
+            let previewWidth = min(inner * 0.55, room * 2)
+            preview = CGRect(x: left, y: y, width: previewWidth, height: previewWidth / 2)
+            let side = inner - previewWidth - 16
             var detailY = y
             for (index, value) in page.details.enumerated() {
                 let height = GameTextLayout.height(value, width: side, face: page.detailTitles.contains(index) ? .large : .small)
@@ -366,18 +375,18 @@ public struct GameFrontEnd {
             y = max(preview.maxY, detailY) + 12
         } else {
             if page.preview {
-                let previewWidth = boardWidth - 40
+                let previewWidth = inner
                 let detailHeight = page.details.enumerated().reduce(CGFloat.zero) { total, entry in
                     total + GameTextLayout.height(entry.element, width: previewWidth,
                         face: page.detailTitles.contains(entry.offset) ? .large : .small) + page.detailGap
                         + (page.detailHeadings.contains(entry.offset) || page.detailTitles.contains(entry.offset) ? 12 : 0)
                 }
-                let footerCell = (boardWidth - 40 - CGFloat(footerGrid.columns - 1) * 12) / CGFloat(footerGrid.columns)
+                let footerCell = (inner - CGFloat(footerGrid.columns - 1) * 12) / CGFloat(footerGrid.columns)
                 let actionHeight = max(48, page.footer.map {
                     GameTextLayout.height($0.visibleTitle, width: footerCell - ($0.primary ? 48 : 24)) + 8
                 }.max() ?? 48)
                 let room = minimumHeight - y - 16 - detailHeight - CGFloat(footerGrid.rows) * (actionHeight + 12) - 36
-                preview = CGRect(x: x + 20, y: y, width: previewWidth,
+                preview = CGRect(x: left, y: y, width: previewWidth,
                                  height: min(360, previewWidth / 2, max(80, room)))
                 y = preview.maxY + 16
             }
@@ -391,9 +400,12 @@ public struct GameFrontEnd {
         let columns = footerGrid.columns
         let rows = footerGrid.rows
         let loneSettingsBack = settings && page.footer.count == 1 && page.footer[0].isBackNavigation
-        let footerWidth = loneSettingsBack ? min(220, boardWidth - 40) : boardWidth - 40
+        let footerWidth = loneSettingsBack ? min(220, inner) : inner
         let cell = (footerWidth - CGFloat(columns - 1) * 12) / CGFloat(columns)
-        let footerHeight = max(48, page.footer.map { GameTextLayout.height($0.visibleTitle, width: cell - ($0.primary ? 48 : 24)) + 8 }.max() ?? 48)
+        let footerHeight = max(48, page.footer.map {
+            ceil(GameTextLayout.height($0.visibleTitle, width: (cell - ($0.primary ? 48 : 24)) / page.actionTextScale)
+                 * page.actionTextScale) + 8
+        }.max() ?? 48)
         let footerPitch = footerHeight + 12
         let footerSpace = CGFloat(rows) * footerPitch
         let contentHeight = y + (compactActions && rows == 0 ? 16 : footerSpace + 36)
@@ -405,7 +417,7 @@ public struct GameFrontEnd {
             ? max(0, floor((y - 12 + 24 - heading.minY - textOnlyBottom) / 2))
             : 0
         for slot in footerGrid.slots {
-            targets.append(Target(action: slot.action, frame: footerGrid.frame(for: slot, x: x + 20, y: y, width: footerWidth,
+            targets.append(Target(action: slot.action, frame: footerGrid.frame(for: slot, x: left, y: y, width: footerWidth,
                 height: footerHeight, gap: 12, rowGap: 12)))
         }
         var layout = Layout(size: CGSize(width: width, height: height),
@@ -439,11 +451,11 @@ public struct GameFrontEnd {
 
     private static func homeLayout(_ page: Page, width: CGFloat, minimumHeight: CGFloat, compact: Bool = false,
                                    macPlayFont: ClassicMacUserInterface.Font? = nil) -> Layout {
-        let width = max(280, width)
+        let width = max(minimumLogicalWidth, width)
         let boardWidth = min(1100, width - 24), x = (width - boardWidth) / 2
         let inner = boardWidth - 24
         let mac = page.macTitleMenu
-        let portraitPhone = !mac && width < 600 && width < minimumHeight
+        let portraitPhone = !mac && (width < 280 || width < 600 && width < minimumHeight)
         let columns = portraitPhone ? 1 : 2
         let gap: CGFloat = portraitPhone || compact || mac ? 8 : 12
         let groupGap: CGFloat = compact || mac ? 12 : 24
@@ -470,15 +482,19 @@ public struct GameFrontEnd {
         let statusWidth = GameTextLayout.width(of: page.subtitle)
         let headerY: CGFloat = mac ? 14 : 22
         let headerHeight: CGFloat = mac && page.gameLibrary ? 36 : 44
-        let headerBottom = headerY + headerHeight + 4
-        let edgeInset: CGFloat = page.footer.contains { headerIDs.contains($0.id) } ? (mac ? 50 : 62) : 12
+        let hasTools = page.footer.contains { headerIDs.contains($0.id) }
+        let stackTools = width < 280 && hasTools && !mac
+        let edgeInset: CGFloat = hasTools && !stackTools ? (mac ? 50 : 62) : 12
         let titleWidth = page.home ? min(180, inner / 2) : GameTextLayout.width(of: page.title, face: .large)
-        let canShareHeader = boardWidth >= 2 * (edgeInset + statusSlot) + titleWidth
+        let canShareHeader = !stackTools && boardWidth >= 2 * (edgeInset + statusSlot) + titleWidth
         let headerStatus = canShareHeader && !page.subtitle.contains("\n") && statusWidth <= statusSlot
         let headerInset = edgeInset + (headerStatus ? statusSlot : 0)
-        let leadingHeaderInset = max(headerInset, aboutWidth == 0 ? 0 : aboutWidth + 20)
-        let heading = CGRect(x: x + leadingHeaderInset, y: headerY,
-            width: boardWidth - leadingHeaderInset - headerInset, height: headerHeight)
+        let leadingHeaderInset = max(headerInset, aboutWidth == 0 || stackTools ? 0 : aboutWidth + 20)
+        let headingWidth = boardWidth - leadingHeaderInset - headerInset
+        let heading = CGRect(x: x + leadingHeaderInset, y: headerY + (stackTools ? headerHeight + 4 : 0),
+            width: headingWidth, height: width < 280 && !page.home
+                ? max(headerHeight, GameTextLayout.height(page.title, width: headingWidth, face: .large)) : headerHeight)
+        let headerBottom = heading.maxY + 4
         let statusHeight = GameTextLayout.height(!canShareHeader && page.subtitle.isEmpty ? loading : page.subtitle, width: inner)
         let subtitle = headerStatus
             ? CGRect(x: x + boardWidth - edgeInset - statusWidth, y: headerY + floor((headerHeight - statusHeight) / 2),
@@ -521,7 +537,7 @@ public struct GameFrontEnd {
                 || (compact && section > 0 && !logos && width >= 800)
                 || (actions.count == 3 && section == 0 && gameStart > 0 && width >= 600)
             let fullWidthRoutes = mac && page.gameLibrary && !gameSection
-            let sectionColumns = fullWidthRoutes ? 1 : useThreeColumns ? 3 : logos ? 2 : columns
+            let sectionColumns = fullWidthRoutes || width < 280 ? 1 : useThreeColumns ? 3 : logos ? 2 : columns
             let cell = (inner - CGFloat(sectionColumns - 1) * gap) / CGFloat(sectionColumns)
             let stackProgress = compactGames
                 && widestGameCaption > (actions.count == 1 ? inner : cell) - 2 * macPlayCaptionInset
@@ -572,7 +588,7 @@ public struct GameFrontEnd {
         for action in page.orderedFooter where headerIDs.contains(action.id) {
             targets.append(Target(action: action, frame: CGRect(
                 x: action.id == "settings" ? x + boardWidth - 12 - toolSize : x + 12,
-                y: heading.midY - toolSize / 2, width: action.id == "about" ? aboutWidth : toolSize,
+                y: headerY + (headerHeight - toolSize) / 2, width: action.id == "about" ? aboutWidth : toolSize,
                 height: toolSize)))
         }
         let logoGrowth = page.home ? min(height - contentHeight,
@@ -595,14 +611,14 @@ public struct GameFrontEnd {
 
     /// Results reserve room for actions first; the snapshot fills the remaining space.
     private static func resultLayout(_ page: Page, width: CGFloat, minimumHeight: CGFloat, fillsPane: Bool) -> Layout {
-        let width = max(280, width), inset: CGFloat = 20
+        let width = max(minimumLogicalWidth, width), inset: CGFloat = width < 280 ? 10 : 20
         let boardWidth = min(1032, width - 24), x = (width - boardWidth) / 2
         let inner = boardWidth - inset * 2, gap: CGFloat = 8
         let headingHeight = GameTextLayout.height(page.title, width: inner, face: .large)
         let heading = CGRect(x: x + inset, y: 24, width: inner, height: max(32, headingHeight))
         let subtitle = CGRect(x: x + inset, y: heading.maxY + 4, width: inner,
                               height: GameTextLayout.height(page.subtitle, width: inner))
-        let defaultColumns = width >= 600 ? 3 : 2
+        let defaultColumns = width < 280 ? 1 : width >= 600 ? 3 : 2
         let footerColumns = page.footerColumns.map { preferred in
             let minimumWidth = page.footer.map { action in
                 GameTextLayout.width(of: action.visibleTitle) + (action.primary ? 48 : 24)
@@ -717,6 +733,9 @@ public struct GameFrontEnd {
             GameSemanticText.draw(page.titleRuns, in: layout.heading, typography: typography, face: .large,
                 scale: layout.heading.width >= 580 && layout.heading.height >= 52 ? 2 : 1,
                 preservesWords: fullButtonFocus, context: context)
+        } else if page.actionTextScale >= 1.5 {
+            GameTextLayout.draw(page.title, in: layout.heading, typography: typography, face: .large,
+                                scale: 2, palette: .green, context: context)
         } else {
             heading(page.title, box: layout.heading, typography: typography, preservesWords: fullButtonFocus, context: context)
         }
@@ -800,6 +819,11 @@ public struct GameFrontEnd {
             let focused = action.enabled && highlighted == action.id
             GameStoneArt.draw(in: context, frame: target.frame, selected: chosen, pixel: 1, shape: shape,
                               focused: focused && fullButtonFocus, television: fullButtonFocus, reduceFlashes: reduceFlashes)
+            if page.increasedContrast {
+                context.setStrokeColor(CGColor(gray: action.enabled ? 1 : 0.5, alpha: 1))
+                context.setLineWidth(focused ? 3 : 2)
+                shape.stroke(target.frame, inset: focused ? 1.5 : 1, in: context)
+            }
             if let progress = action.downloadProgress {
                 GameStoneArt.drawProgress(progress.fraction, in: context, frame: target.frame, pixel: 1, shape: shape)
                 actionLabel(progress.title, box: target.frame.insetBy(dx: 12, dy: 4), typography: typography,
@@ -859,7 +883,8 @@ public struct GameFrontEnd {
             }
             if let portrait = action.portrait {
                 portraits?.draw(portrait, in: CGRect(x: target.frame.minX + 12,
-                    y: target.frame.minY + 7, width: 30, height: 36), context: context)
+                    y: page.actionTextScale > 1 ? target.frame.midY - 18 : target.frame.minY + 7,
+                    width: 30, height: 36), context: context)
             }
             let compactGame = page.macTitleMenu && page.gameLibrary
                 && action.id.hasPrefix("family.") && action.gameLogo == nil
@@ -900,6 +925,14 @@ public struct GameFrontEnd {
             } else if !action.titleRuns.isEmpty {
                 GameSemanticText.draw(action.titleRuns, in: caption, typography: typography,
                     alpha: action.enabled ? 1 : 0.45, preservesWords: fullButtonFocus, context: context)
+            } else if page.actionTextScale > 1 {
+                let scale = page.actionTextScale
+                context.translateBy(x: caption.minX, y: caption.minY)
+                context.scaleBy(x: scale, y: scale)
+                let box = CGRect(x: 0, y: 0, width: caption.width / scale, height: caption.height / scale)
+                GameTextLayout.draw(action.title, in: box, typography: typography,
+                    palette: chosen || action.portrait != nil ? .green : .blue,
+                    alpha: action.enabled ? 1 : 0.45, context: context)
             } else {
                 actionLabel(action.title, box: caption, typography: typography,
                     palette: chosen || action.portrait != nil ? .green : .blue, alpha: action.enabled ? 1 : 0.45,

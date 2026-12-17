@@ -3,12 +3,15 @@
 import argparse
 from pathlib import Path
 import shutil
+import sys
 
 from ports import stage
 from games import copy_into_app as copy_games, is_source_gate
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKS = ROOT / "Content/LevelPacks"
+sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
+import sequel_packs
 
 
 def copy_into_app(app_resources):
@@ -35,6 +38,7 @@ def copy_into_app(app_resources):
             raise
         print("SKIP Classic catalogue data in the unsigned source-only gate.")
     copy_games(app_resources, source_gate=source_gate)
+    sequel_packs.stage(app_resources)
     if not (PACKS / "packs.json").is_file() and not source_gate:
         raise ValueError("Missing embedded fan level packs in Content/LevelPacks.")
     if PACKS.is_dir():

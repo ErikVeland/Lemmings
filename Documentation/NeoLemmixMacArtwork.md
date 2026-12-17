@@ -1,10 +1,11 @@
 # Macintosh artwork for NeoLemmix
 
-Settings → Graphics → Artwork → Macintosh also applies to NeoLemmix levels.
-It uses native 2× Macintosh pixels where the source graphic matches. Other
-graphics receive a separate 2× recreation based on their authored colours and
-shapes. Changing artwork during play preserves the simulation and rewind
-history. Other artwork settings use the level's NeoLemmix graphics.
+In **Settings → Graphics**, choose **Macintosh** under **Classic artwork**.
+This setting also applies to NeoLemmix levels. The game uses native 2×
+Macintosh artwork where the source graphic matches. For other graphics, it
+recreates the detail at 2× from the original colours and shapes. Changing
+artwork during play preserves the simulation and rewind history. Other
+artwork settings use the level's NeoLemmix graphics.
 
 The substitution covers the original Dirt, Fire, Marble, Pillar and Crystal
 styles, and the Oh No Brick, Rock, Snow and Bubble styles. Each source graphic
@@ -36,14 +37,29 @@ simulation. If a native Mac silhouette leaves a whole solid logical cell
 transparent, the original pixel fills that cell so walkable terrain stays
 visible.
 
-Common lemming actions use native Mac frames when their animation lengths
-correspond. NeoLemmix-only actions, custom sprite themes and trait colours use
-recreated 2× frames with small face, hair and clothing details. The source
-silhouette, foot anchor, direction and frame timing remain unchanged. Skill
-icons in the panel and beside the cursor use the same artwork selection.
+The renderer checks the dimensions, frame count and decoded pixels of each
+default sheet before it selects Mac artwork. Common actions use original
+Mac frames when the resources and palette match. Athletes exchange hair
+and suit colours. The Floater holds the umbrella open before it starts to sway.
+The Stoner shares the Bomber's initial poses and uses a green and grey burst.
+If the level has no statue artwork, Mac mode shades each surviving stone cell.
+
+Jumper, Shimmier, Slider, Swimmer, Glider, Disarmer, Platformer, Stacker,
+Laserer and Fencer have their own 2× poses. These include the reach before
+a shimmy and the turn before a slide. The skill bar and cursor use the same
+poses. The Cloner copies the current action and reverses direction.
+
+The new poses can change the visible outline within a frame. They keep the
+original foot anchor, direction and timing. Other unmatched actions and
+custom sheets use the existing 2× renderer, which retains the source outline.
 Stone sockets and control glyphs also use 2× display pixels in Macintosh mode.
 
 ## Validation
+
+`zsh Scripts/run-neolemmix-sprite-tests.sh` uses the local NeoLemmix styles
+when available. It checks both directions and two palettes for 121 poses.
+It also checks custom sheets, the statue and removed terrain cells. Native
+frame checks need the local Mac artwork export and the Classic DOS files.
 
 `zsh Scripts/run-neolemmix-mac-artwork-tests.sh --all-redux` compares the bundled
 Redux levels' original pixels, collision masks and simulation configurations.

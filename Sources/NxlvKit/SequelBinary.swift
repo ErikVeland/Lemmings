@@ -2,9 +2,19 @@ import Foundation
 
 public enum SequelDataError: LocalizedError, Equatable, CustomStringConvertible {
     case invalid(String)
-    public var errorDescription: String? { description }
+    case unavailableLevel(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case let .invalid(message): message
+        case .unavailableLevel: L10n.text("Level unavailable")
+        }
+    }
+
     public var description: String {
-        switch self { case let .invalid(message): return message }
+        switch self {
+        case let .invalid(message), let .unavailableLevel(message): message
+        }
     }
 }
 

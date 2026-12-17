@@ -3,9 +3,8 @@ import Foundation
 /// Combines the bundled NeoLemmix packs with a player's own folder.
 ///
 /// Sources are in priority order. A later source cannot replace a pack ID that
-/// an earlier source supplied. Each level uses the first styles root that has
-/// every style it names, trying its own source's styles first. A resource
-/// bundle with partial styles also checks each piece before it offers a level.
+/// an earlier source supplied. Each level needs one root with all its pieces.
+/// Check its own source first. Never combine artwork from different roots.
 public enum NeoLemmixLibrary {
     public struct Source: Sendable, Equatable {
         public let levelsRoot: URL
@@ -23,9 +22,12 @@ public enum NeoLemmixLibrary {
         public let pack: NeoLemmixPack
         /// Level ID to styles root. A level without an entry cannot start.
         public let stylesRoots: [String: URL]
+        public let styleErrors: [String: String]
+        fileprivate let revisions: [String: String]
 
         public func stylesRoot(for level: NeoLemmixPackLevel) -> URL? {
-            stylesRoots[level.levelID]
+            guard revisions[level.levelID] == level.sourceRevision else { return nil }
+            return stylesRoots[level.levelID]
         }
     }
 
@@ -34,10 +36,14 @@ public enum NeoLemmixLibrary {
         return packs(in: sources).map { pack, candidates in
             let indexed = candidates.compactMap { styles[$0] }
             var roots: [String: URL] = [:]
+            var errors: [String: String] = [:]
             for level in pack.levels {
-                roots[level.levelID] = readLevel(level.url).flatMap { stylesRoot(for: $0, in: indexed) }
+                let result = resolve(level.url, revision: level.sourceRevision, in: indexed)
+                roots[level.levelID] = result.root
+                errors[level.levelID] = result.error
             }
-            return Pack(pack: pack, stylesRoots: roots)
+            let revisions = Dictionary(uniqueKeysWithValues: pack.levels.map { ($0.levelID, $0.sourceRevision) })
+            return Pack(pack: pack, stylesRoots: roots, styleErrors: errors, revisions: revisions)
         }
     }
 
@@ -47,10 +53,8 @@ public enum NeoLemmixLibrary {
         for (pack, candidates) in packs(in: sources) where pack.id == packID {
             guard let level = pack.levels.first(where: { $0.levelID == levelID }) else { return nil }
             let styles = styleIndex(for: sources)
-            let root = readLevel(level.url).flatMap { parsed in
-                stylesRoot(for: parsed, in: candidates.compactMap { styles[$0] })
-            }
-            return (level, root)
+            let result = resolve(level.url, revision: level.sourceRevision, in: candidates.compactMap { styles[$0] })
+            return (level, result.root)
         }
         return nil
     }
@@ -70,54 +74,40 @@ public enum NeoLemmixLibrary {
         return result
     }
 
-    /// The first candidate that has every style the level names.
     public static func stylesRoot(for levelURL: URL, candidates: [URL]) -> URL? {
-        guard let level = readLevel(levelURL) else { return nil }
-        return stylesRoot(for: level, in: candidates.map {
-            StyleCandidate(root: $0, names: styleNames(in: $0), checksPieces: false)
-        })
+        resolve(levelURL, revision: nil, in: candidates.uniqued().map(NxlvStyleInventory.init)).root
     }
 
-    private struct StyleCandidate {
-        let root: URL
-        let names: Set<String>
-        let checksPieces: Bool
-    }
-
-    private static func styleIndex(for sources: [Source]) -> [URL: StyleCandidate] {
-        var result: [URL: StyleCandidate] = [:]
-        for source in sources {
-            guard let root = source.stylesRoot, result[root] == nil else { continue }
-            result[root] = StyleCandidate(root: root, names: styleNames(in: root),
-                                          checksPieces: source.hasPartialStyles)
+    private static func styleIndex(for sources: [Source]) -> [URL: NxlvStyleInventory] {
+        var result: [URL: NxlvStyleInventory] = [:]
+        for root in sources.compactMap(\.stylesRoot) where result[root] == nil {
+            result[root] = NxlvStyleInventory(root)
         }
         return result
     }
 
-    private static func stylesRoot(for level: NxlvLevel, in candidates: [StyleCandidate]) -> URL? {
-        let scan = level.scanStyleAssetReferences()
-        guard !scan.diagnostics.contains(where: { $0.severity == .error }) else { return nil }
-        let needed = Set(scan.references.map { $0.style.lowercased() })
-        return candidates.first { candidate in
-            needed.isSubset(of: candidate.names) && (!candidate.checksPieces
-                || NxlvStyleResolver(stylesRootURL: candidate.root).resolve(references: scan.references).isComplete)
-        }?.root
-    }
-
-    /// Style folder names, lowercased. The resolver matches styles without case.
-    private static func styleNames(in root: URL) -> Set<String> {
-        let folders = (try? FileManager.default.contentsOfDirectory(
-            at: root, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])) ?? []
-        return Set(folders.filter {
-            (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
-        }.map { $0.lastPathComponent.lowercased() })
-    }
-
-    private static func readLevel(_ url: URL) -> NxlvLevel? {
+    private static func resolve(_ url: URL, revision: String?, in candidates: [NxlvStyleInventory])
+        -> (root: URL?, error: String?) {
         guard let data = try? Data(contentsOf: url),
-              let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1)
-        else { return nil }
-        return NxlvLevel(text: text)
+              revision == nil || NeoLemmixPackLibrary.digest(data) == revision,
+              let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1),
+              let level = NxlvLevel(text: text) else {
+            return (nil, L10n.text("The level changed. Reload the library."))
+        }
+        let scan = level.scanStyleAssetReferences()
+        if let error = scan.diagnostics.first(where: { $0.severity == .error }) {
+            return (nil, error.message)
+        }
+        var firstError: NxlvStyleDiagnostic?
+        for candidate in candidates {
+            guard let error = candidate.firstError(in: scan.references) else { return (candidate.root, nil) }
+            if firstError == nil || firstError?.reference == nil { firstError = error }
+        }
+        if let reference = firstError?.reference ?? scan.references.first {
+            let name = [reference.style, reference.piece].compactMap { $0 }.joined(separator: "/")
+            return (nil, L10n.text("Check style \(String(name.prefix(96)))"))
+        }
+        return (nil, firstError?.message ?? L10n.text("Add NeoLemmix styles."))
     }
 }
 

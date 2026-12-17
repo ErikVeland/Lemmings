@@ -111,6 +111,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
     var settingsReturn: (route: Route, offset: CGPoint, focus: String?)?
     var languageSelectionOriginal: InterfaceLanguage?
+    var controllerEditor = MobileControllerEditor()
     var confirmingRecordsReset = false
     #if os(tvOS)
     let tvBuildInfo = MobileBuildInfo.current()
@@ -159,6 +160,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             ?? NeoLemmixStarter.librarySource(in: GameResources.resourceURL)
     }
     private var selectedImportKind: MobileGameDataKind = .classic
+    #if os(tvOS)
+    let assetAcquisition = MobileAssetAcquisition(store: MobileResourceAccess.isStore, television: true)
+    #else
+    let assetAcquisition = MobileAssetAcquisition(store: MobileResourceAccess.isStore, television: false)
+    #endif
     private var importingResources = false
     private var restoringResources = false
     private var resourceImportStartedAt: DispatchTime?
@@ -180,9 +186,17 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     private var isImportingGameAssets: Bool { gameAssetProgress == .installing }
     var checkpointStore: MobileCheckpointStore?
     var library: (any MobileGameLibrary)?
-    var catalogue: MobileCatalogue?
+    var catalogue: MobileCatalogue? {
+        didSet { fanBrowser = .init() }
+    }
     var currentPack: MobileContentPack?
     var levelsBackRoute = Route.home
+    private var fanBrowser = FanLevelOrganisation.Browser()
+    private var fanNeoPacks: [FanLevelOrganisation.Pack] = []
+    private var fanNeoTask: Task<Void, Never>?
+    var collectionsFromFan = false
+    var catalogueNeoPackID: String?
+    private var sequelFanReturn: (engine: LevelSourceEngine, level: Int)?
     var soundtrackReturn = Route.settingsGroup(.audio)
     var soundtrackSetup = false
     var dataBackRoute = Route.home
@@ -223,6 +237,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var creatingPlayer = false
     var editingPlayerID: String?
     var draftPortrait = 0
+    var guideFirstRescue = false
+    var introductionPack: NeoLemmixMobileLibrary.Introduction?
+    var requestedIntroduction = false
     var storage: MobileStorage { .standard(profile: profiles.active.id) }
     lazy var favourites = MobileFavourites.load(from: storage, legacy: profiles.active.id == MobileProfiles.defaultID)
     lazy var recents = MobileRecents.load(from: storage, legacy: profiles.active.id == MobileProfiles.defaultID)
@@ -236,8 +253,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var hotSeatBackRoute: Route = .players
     /// True after the player opens Play, until they return Home.
     var cameFromPlay = false
-    /// The first profile is saved and the consent answer leads straight into the first level.
-    var firstLevelAfterConsent = false
+    /// Offer optional sharing after a result when the player returns Home.
+    let firstPlay = MobileFirstPlay()
     /// The page that opened What's New. Nil when the app showed it after an update.
     var whatsNewReturn: Route?
     var hotSeatRoster: MobileHotSeatRoster?
@@ -368,6 +385,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
     override func viewDidLoad() {
         super.viewDidLoad()
+        if #available(iOS 17.0, tvOS 17.0, *) {
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitAccessibilityContrast.self]) {
+                (controller: MobileLibraryViewController, _) in
+                if controller.route == .firstPlayer { controller.rebuild() }
+            }
+        }
         if MobileResourceAccess.isStore {
             supportPurchases.onChange = { [weak self] in
                 guard let self, self.route == .home || self.route == .support else { return }
@@ -419,9 +442,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         browser.isHidden = true
         browser.onBack = { [weak self] in self?.handle("back") }
         browser.onPlay = { [weak self] index in self?.playLevelPreview(index) }
+        browser.onFanLevels = { [weak self] in self?.handle("sequelFan.browse") }
         browser.onDetails = { [weak self] in self?.openLevelDetails() }
         browser.personalProgress = { [weak self] index in self?.previewPersonalProgress(index) }
-        browser.verificationStatus = { [weak self] index in self?.previewVerificationStatus(index) }
         browser.onSelect = { [weak self] index in
             guard let self else { return }
             if self.browserShown, self.selectedIndex != index { self.selectLevel(index) }
@@ -467,7 +490,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
         #endif
         beginFirstLaunch()
-        if route != .firstPlayer { _ = saveProfiles() }
+        if route != .firstPlayer, !libraryCloud.hasPendingImport { _ = saveProfiles() }
         reloadPlayerData()
         let target = MobileDisplayLinkTarget { [weak self] in self?.pollLibraryInput($0) }
         inputLink = CADisplayLink(target: target, selector: #selector(MobileDisplayLinkTarget.frame(_:)))
@@ -496,6 +519,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 self.searchField.text = self.syncDraft
             }
             else if self.route == .firstPlayer {
+                guard self.searchField.markedTextRange == nil else { return }
                 let text = (self.searchField.text ?? "").uppercased()
                 self.nameDraft = String(text.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(3))
                 self.searchField.text = self.nameDraft
@@ -508,7 +532,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }
             else {
                 self.searchQuery = self.searchField.text ?? ""
-                if case .fanGroup = self.route { self.route = .family(.fan); self.canvas.focusedID = "search" }
+                if case .fanGroup = self.route {
+                    self.route = self.sequelFanReturn.map { .fanGroup([$0.engine.rawValue]) } ?? .family(.fan)
+                    self.canvas.focusedID = "search"
+                }
                 self.scrollView.setContentOffset(.zero, animated: false)
             }
             self.rebuild()
@@ -775,10 +802,14 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 }
             })
         }
-        for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect,
+        for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect, .GCControllerDidBecomeCurrent,
                      UIAccessibility.reduceMotionStatusDidChangeNotification] {
             activityObservers.append(centre.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.updateLibraryDisplayLink() }
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.updateLibraryDisplayLink()
+                    if self.game == nil, self.route == .controllerMappings { self.rebuild() }
+                }
             })
         }
     }
@@ -818,6 +849,15 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         libraryInput.reset()
         super.pressesCancelled(presses, with: event)
     }
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        if #available(iOS 17.0, tvOS 17.0, *) { return }
+        guard isViewLoaded, route == .firstPlayer,
+              previous?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
+              || previous?.accessibilityContrast != traitCollection.accessibilityContrast else { return }
+        rebuild()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         #if os(iOS)
@@ -1236,17 +1276,19 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             if let requirement = AmigaVersusCampaign.controllerRequirement(rank: level.rank) {
                 stats.append(requirement)
             }
+            let fanActions: [GameFrontEnd.Action] = sequelMenuEngine == nil ? []
+                : [.init("sequelFan.browse", L10n.text("Fan Lemmings"))]
             canvas.page = .init(title: level.title,
                                 subtitle: level.selectionSubtitle(rankCount: rank.count, status: subtitle,
-                                    personalProgress: previewPersonalProgress(selectedIndex),
-                                    verificationStatus: previewVerificationStatus(selectedIndex)),
+                                    personalProgress: previewPersonalProgress(selectedIndex)),
                                 details: stats,
                                 footer: (ranksCount > 1 ? [.init("rankPrevious", L10n.text("< Rank")), .init("rankNext", L10n.text("Rank >"))] : [])
                                     + [.init("previous", L10n.text("< Level"), enabled: rankIndex > 0),
-                                         .init("next", L10n.text("Level >"), enabled: rankIndex + 1 < rank.count && canSelectJourneyLevel(selectedIndex + 1)),
+                                         .init("next", L10n.text("Level >"), enabled: rankIndex + 1 < rank.count && canSelectJourneyLevel(rank[rankIndex + 1].index)),
                                          .init("levelDetails", L10n.text("Details")),
                                          .init("favourite", isFavourite(selectedIndex) ? L10n.text("Remove favourite") : L10n.text("Add favourite"), selected: isFavourite(selectedIndex), icon: .favourite),
                                          .init("addPlaylist", L10n.text("Playlist"), enabled: catalogue != nil && playlistEntryForSelection(selectedIndex) != nil)]
+                                    + fanActions
                                     + (library is Lemmings2MobileLibrary ? [.init("l2Practice", L10n.text("Practice"))] : [])
                                     + (currentPack != nil && activeRun == nil && library.levels.count > 1 ? [.init("random", L10n.text("Random 10"))] : [])
                                     + [.init("back", L10n.text("Back")),
@@ -1288,7 +1330,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = whatsNewPage(); canvas.preview = nil
         case .firstPlayer:
             canvas.page = MobileCareerArt.firstPlayer(initials: nameDraft ?? "", portrait: draftPortrait,
-                status: subtitle, busy: loading)
+                status: subtitle, busy: loading,
+                textScale: UIFontMetrics(forTextStyle: .body).scaledValue(for: 1, compatibleWith: traitCollection),
+                increasedContrast: traitCollection.accessibilityContrast == .high,
+                offersIntroduction: firstPlayerStarterRoot != nil)
             canvas.preview = nil
         case .effectsWelcome:
             canvas.page = effectsWelcomePage(); canvas.preview = nil
@@ -1366,14 +1411,6 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = agreement
             canvas.preview = nil
         case .data:
-            var download: [GameFrontEnd.Action] = MobileResourceAccess.isStore
-                ? [.init("download.gameAssets", GameAssetPack.actionTitle, enabled: !loading, primary: true)] : []
-            if let progress = gameAssetProgress, !download.isEmpty {
-                download[0].downloadProgress = GameButtonProgress(progress)
-            }
-            if gameAssetProgress == .stalledPrimary {
-                download = [.init("gameAssets.alternate", L10n.text("Try another server"), primary: true)]
-            }
             let back: GameFrontEnd.Action
             if gameAssetProgress?.canCancel == true {
                 back = .init("dataBack", L10n.text("Cancel"), backNavigation: true)
@@ -1381,8 +1418,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 back = .init("dataBack", L10n.text("Back"), enabled: !restoringResources)
             }
             canvas.page = .init(title: L10n.text("Game Data"), subtitle: gameAssetProgress == nil ? subtitle : "",
-                                rows: download
-                                + [.init("import.resources", L10n.text("Restore original assets"), enabled: !loading)]
+                                rows: assetAcquisition.actions(loading: loading, progress: gameAssetProgress)
                                 + MobileGameDataKind.allCases.map { kind in
                                     let installed = store.map { FileManager.default.fileExists(atPath: $0.dataDirectory(for: kind).path) } ?? false
                                     let action = installed ? L10n.text("Replace") : L10n.text("Import")
@@ -1405,6 +1441,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         browser.statusText = loading ? L10n.text("Loading...") : notice
         browser.isLoading = loading
         browser.canPlay = selectedPreview != nil
+        browser.showsFanLevels = sequelMenuEngine != nil
         if route == .levels { browser.setPlayTitle(previewPlayTitle(selectedIndex)) }
         let available = MobileSystemRegions.usesFullDisplay(in: view) ? view.bounds : MobileSystemRegions.menuFrame(in: view)
         let coverBrowser = available.width >= 600 && available.height >= 300
@@ -1472,7 +1509,17 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 
     func navigate(_ requested: Route) {
         guard !restoringResources, !confirmingGameAssetLicence else { return }
-        let next = requested
+        let offerSharing = requested == .home && game == nil && hotSeat == nil
+            && firstPlay.offerSharingOnHome(available: AnonymousTelemetry.shared.sharingAvailable,
+                                            decided: AnonymousTelemetry.shared.consentDecided)
+        let next = offerSharing ? .telemetryConsent : requested
+        if next == .home || next == .play || next == .family(.fan) {
+            sequelFanReturn = nil
+            collectionsFromFan = false
+        }
+        if next == .family(.fan), fanNeoPacks.isEmpty || route == .home || route == .play {
+            loadFanNeoPacks()
+        }
         goldenPathMarkerTask?.cancel()
         goldenPathMarkerTask = nil
         if next == .journey, let feed = goldenPathMarkerFeed {
@@ -1563,7 +1610,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         rebuild()
         #if os(iOS)
         // An existing transfer already has licence approval from the player's original tap.
-        if next == .data, MobileResourceAccess.isStore, GameAssetPack.hasPendingDownload {
+        if next == .data, assetAcquisition.canDownload, GameAssetPack.hasPendingDownload {
             beginGameAssetDownload()
         }
         #endif
@@ -1592,9 +1639,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 return
             }
             rebuild()
-            #if os(iOS)
-            if id == "gameAssets.agree" { beginGameAssetDownload() }
-            #endif
+            if id == "gameAssets.agree", assetAcquisition.canDownload { beginGameAssetDownload() }
             return
         }
         #if os(iOS)
@@ -1615,9 +1660,13 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             guard !loading else { return }
             switch id {
             case "playerPortrait": cyclePlayerPortrait()
-            case "nameField": searchField.becomeFirstResponder()
+            case "nameField":
+                searchField.becomeFirstResponder()
+                searchField.selectAll(nil)
             case "cloudSaves": _ = handleCloudSync(id)
             case "firstPlay": startFirstLevel()
+            case "firstGuide": startFirstLevel(guided: true)
+            case "firstLibrary": startFirstLevel(browse: true)
             default: break
             }
             return
@@ -1647,14 +1696,29 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case "addPlaylistBack": navigate(.levels); selectLevel(selectedIndex)
         case "favourite": toggleFavourite(selectedIndex)
         case "favourites": openFavourites()
+        case "fanCollections":
+            collectionsFromFan = true
+            navigate(.collections)
+        case "sequelFan.browse":
+            guard let engine = sequelMenuEngine else { return }
+            sequelFanReturn = (engine, selectedIndex)
+            searchQuery = ""
+            navigate(.fanGroup([engine.rawValue]))
         case "fanGroupBack":
             if case let .fanGroup(path) = route {
-                navigate(path.count > 1 ? .fanGroup(Array(path.dropLast())) : .family(.fan))
+                if let origin = sequelFanReturn, path == [origin.engine.rawValue] {
+                    sequelFanReturn = nil
+                    searchQuery = ""
+                    if origin.engine == .lemmings2 { openLemmings2(at: origin.level) }
+                    else { openLemmings3(at: origin.level) }
+                } else {
+                    navigate(path.count > 1 ? .fanGroup(Array(path.dropLast())) : .family(.fan))
+                }
             }
         case "fanUpdate": checkForFanPacks()
         case "sequelFan.import": chooseSequelFanPack()
         case "sequelFan.sources": navigate(.sequelFanSources)
-        case "sequelFan.back": navigate(.family(.fan))
+        case "sequelFan.back": navigate(.fanGroup(["manage"]))
         case "sequelFan.packSource":
             if let currentPack, case let .sequelFan(listing) = currentPack.source, let url = listing.sourcePage {
                 openSequelFanSource(url)
@@ -1663,6 +1727,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             if searchField.isFirstResponder { searchField.resignFirstResponder() } else { searchField.becomeFirstResponder() }
             rebuild()
         case "searchClear":
+            if case .fanGroup = route {
+                route = sequelFanReturn.map { .fanGroup([$0.engine.rawValue]) } ?? .family(.fan)
+            }
             searchQuery = ""
             searchField.text = ""
             canvas.focusedID = "search"
@@ -1726,7 +1793,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             #endif
         case "data": navigate(.data)
         case "download.gameAssets":
-            guard route == .data, MobileResourceAccess.isStore, !loading else { return }
+            guard route == .data, assetAcquisition.canDownload, !loading else { return }
             confirmGameAssetDownload()
         case "import.resources": chooseResourceData()
         case "import": chooseGameData(for: .classic)
@@ -1778,6 +1845,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 if fanLibraryRoot().group(at: path)?.children.contains(where: { $0.id == childID && $0.packID == nil }) == true {
                     navigate(.fanGroup(path + [childID]))
                 }
+            } else if id.hasPrefix("pack."), let neo = fanNeoPacks.first(where: { $0.id == String(id.dropFirst(5)) }) {
+                openNeoLemmix(fanPackID: neo.id, back: route)
             } else if id.hasPrefix("pack."), let pack = catalogue?.pack(id: String(id.dropFirst(5))) {
                 openPack(pack, back: route)
             }
@@ -1841,9 +1910,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 
     private func packCaption(_ pack: MobileContentPack) -> String {
         let personal = solvedMark(pack)
-        let count = personal.isEmpty ? (pack.levelCount.map { "  \($0)" } ?? "") : personal
-        let warning = (catalogue?.verificationStatus(for: pack))?.engineWarning.map { "  " + $0 } ?? ""
-        return count + warning
+        return personal.isEmpty ? (pack.levelCount.map { "  \($0)" } ?? "") : personal
     }
 
     private func solvedMark(_ pack: MobileContentPack) -> String {
@@ -1858,21 +1925,59 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         return pack.levelCount.map { "  \(done)/\($0)" } ?? "  \(done)"
     }
 
-    func fanLibraryRoot() -> FanLevelOrganisation.Group {
-        FanLevelOrganisation.library((catalogue?.packs(in: .fan) ?? []).map { .init(id: $0.id, title: $0.title) }, query: searchQuery)
+    private var sequelMenuEngine: LevelSourceEngine? {
+        guard activeRun == nil, catalogue != nil else { return nil }
+        if library is Lemmings2MobileLibrary { return .lemmings2 }
+        if library is Lemmings3MobileLibrary { return .lemmings3 }
+        return nil
+    }
+
+    private func loadFanNeoPacks() {
+        let roots = [bundledNeoLemmixSource?.levelsRoot, neoLemmixDirectory.map {
+            MobileNeoLemmixDataLayout.levelsRoot(in: $0)
+        }].compactMap { $0 }
+        fanNeoTask?.cancel()
+        fanNeoTask = Task { [weak self] in
+            let packs = await Task.detached(priority: .userInitiated) {
+                var seen = Set<URL>()
+                return roots.filter { seen.insert($0.standardizedFileURL).inserted }.flatMap { root in
+                    ((try? NeoLemmixPackLibrary.discover(in: root)) ?? []).map { pack in
+                        FanLevelOrganisation.Pack(id: pack.id, title: pack.title, engine: .neolemmix,
+                                                  levelCount: pack.levels.count, creator: pack.author)
+                    }
+                }
+            }.value
+            guard !Task.isCancelled, let self else { return }
+            self.fanNeoPacks = packs
+            switch self.route {
+            case .family(.fan), .fanGroup: self.rebuild()
+            default: break
+            }
+        }
+    }
+
+    private func fanLibraryRoot(_ installed: [MobileContentPack]? = nil) -> FanLevelOrganisation.Group {
+        let packs = (installed ?? catalogue?.packs(in: .fan) ?? []).map(\.fanBrowserPack)
+        if let origin = sequelFanReturn {
+            return fanBrowser.root(packs.filter { $0.engine == origin.engine }, query: searchQuery)
+        }
+        return fanBrowser.root(packs + fanNeoPacks, query: searchQuery, credits: CreatorSpotlight.packCredits)
     }
 
     private func fanLibraryPage(path: [String], subtitle: String) -> GameFrontEnd.Page {
         let packs = catalogue?.packs(in: .fan) ?? []
-        let details = Dictionary(packs.map { ($0.id, packCaption($0)) }, uniquingKeysWith: { first, _ in first })
-        return FanLevelLibraryArt.page(root: fanLibraryRoot(), path: path, query: searchQuery,
-            editing: searchField.isFirstResponder, status: subtitle.isEmpty ? fanUpdateStatus : subtitle,
+        let root = fanLibraryRoot(packs)
+        let visible = Set(root.group(at: path)?.children.compactMap(\.packID) ?? [])
+        let details = Dictionary(packs.filter { visible.contains($0.id) }.map { ($0.id, packCaption($0)) },
+                                 uniquingKeysWith: { first, _ in first })
+        return FanLevelLibraryArt.page(root: root, path: path, query: searchQuery,
+            editing: searchField.isFirstResponder, status: path == ["manage"] && subtitle.isEmpty ? fanUpdateStatus : subtitle,
             updating: fanUpdating, packDetails: details, supportsSequelImport: true)
     }
 
     /// Opens the game asset licence from a playlist and returns there afterwards.
     func downloadGameAssets(cancelReturn: Route, installedReturn: Route) {
-        guard MobileResourceAccess.isStore, MobileResourceAccess.library != nil, !loading else { return }
+        guard assetAcquisition.canDownload, MobileResourceAccess.library != nil, !loading else { return }
         gameAssetReturnRoute = cancelReturn
         gameAssetInstalledRoute = installedReturn
         navigate(.data)
@@ -1881,13 +1986,14 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 
     func showMissingGameData(for action: String) {
         navigate(.data)
-        if MobileResourceAccess.isStore {
+        if assetAcquisition.canDownload {
             gameAssetHomeAction = action
             confirmGameAssetDownload()
         }
     }
 
     private func confirmGameAssetDownload() {
+        guard assetAcquisition.canDownload, !restoringResources else { return }
         confirmingGameAssetLicence = true
         scrollView.setContentOffset(.zero, animated: false)
         rebuild()
@@ -1910,6 +2016,15 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     func openPack(_ pack: MobileContentPack, back: Route, checkpoint: MobileCheckpointEnvelope? = nil,
                   play index: Int? = nil, browse browseIndex: Int? = nil) {
         guard let catalogue else { return }
+        if case let .sequelFan(listing) = pack.source,
+           !(listing.engine == .lemmings2 ? hasLemmings2Data : hasLemmings3Data) {
+            if assetAcquisition.canDownload, MobileResourceAccess.library != nil {
+                downloadGameAssets(cancelReturn: back, installedReturn: .family(.fan))
+            } else {
+                navigate(.data)
+            }
+            return
+        }
         let ports = catalogue.portsRoot, fan = catalogue.fanFolders, sequel = catalogue.sequelStore
         let progressStorage = learningStorage
         let load: @Sendable () throws -> any MobileGameLibrary = {
@@ -2138,8 +2253,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
     }
     func openNeoLemmix(at requestedIndex: Int? = nil, checkpoint: MobileCheckpointEnvelope? = nil,
-                       starterRoot: URL? = nil) {
-        guard let directory = starterRoot ?? neoLemmixDirectory else {
+                       starterRoot: URL? = nil, fanPackID: String? = nil, back: Route = .home, browseLessons: Bool = false) {
+        guard let directory = starterRoot ?? neoLemmixDirectory ?? bundledNeoLemmixSource?.levelsRoot.deletingLastPathComponent() else {
             navigate(.data)
             return
         }
@@ -2165,21 +2280,29 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             currentPack = nil
             activeRun = nil
             levelsBackRoute = .home
-            let firstStarter = starterRoot.flatMap { _ in loaded.firstStarterIndex }
-            selectedIndex = restoredIndex ?? firstStarter ?? requestedIndex ?? loaded.currentLevelIndex
+            introductionPack = loaded.introduction
+            selectedIndex = restoredIndex ?? requestedIndex ?? loaded.currentLevelIndex
             selectedPreview = nil
             browserShown = false
-            let progressStorage = storage
-            previewLoader = MobileMenuPreviewLoader {
-                try NeoLemmixMobileLibrary(directory: directory, storage: progressStorage, bundled: bundled)
-            }
+            previewLoader = loaded.makePreviewLoader()
             if requestedIndex == nil, checkpoint == nil, starterRoot == nil {
-                openLevelCatalogue(back: .home)
+                openLevelCatalogue(back: back, neoPackID: fanPackID)
                 return
             }
-            if let firstStarter {
-                if route != .firstPlayer { navigate(.levels) }
-                startLevel(firstStarter, checkpoint: nil)
+            if starterRoot != nil, checkpoint == nil {
+                let saved = pendingCheckpoint.flatMap { checkpointMatchesSession($0) ? $0 : nil }
+                let wins = arcadeStore.records.clearedNeoLemmixLevels(profileID: hotSeat?.turn ?? profiles.activeID)
+                let destination = browseLessons ? .browse : loaded.introductionDestination(wins: wins, checkpoint: saved)
+                switch destination {
+                case .resume(let index):
+                    navigate(.levels)
+                    startLevel(index, checkpoint: saved)
+                case .play(let index):
+                    if route != .firstPlayer { navigate(.levels) }
+                    startLevel(index, checkpoint: nil)
+                case .browse:
+                    openLevelCatalogue(back: back, neoPackID: loaded.introduction?.pack.id)
+                }
                 return
             }
             navigate(.levels)
@@ -2324,7 +2447,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     private func beginGameAssetDownload() {
-        guard !restoringResources, game == nil, MobileResourceAccess.library != nil else { return }
+        guard assetAcquisition.canDownload, !restoringResources, game == nil, MobileResourceAccess.library != nil else { return }
         gameAssetProgress = .connecting
         restoreResources { [weak self] library in
             try await GameAssetPack.shared.downloadAndInstall(isForeground: {
@@ -2615,11 +2738,6 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         return progress
     }
 
-    private func previewVerificationStatus(_ index: Int) -> LevelContentStatus? {
-        guard index == selectedIndex else { return nil }
-        return selectedPreview?.verificationStatus
-    }
-
     private func playLevelPreview(_ index: Int) {
         guard route == .levels, !loading, index == selectedIndex, selectedPreview != nil else { return }
         startLevel(index, checkpoint: previewCheckpoint(index))
@@ -2749,6 +2867,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             let next = MobileGameViewController(summary: content.summary, session: content.session,
                                                checkpointStore: checkpointStore, restoredCheckpoint: checkpoint,
                                                turn: currentTurn(), settingsProfileID: checkpoint?.owner ?? settingsProfileID)
+            if !inLearning {
+                let catalogue = library is NeoLemmixMobileLibrary || library is SequelFanMobileLibrary
+                    || library is ClassicFanMobileLibrary
+                next.winDestination = MobileLevelDestinations(library).following(index,
+                    terminal: catalogue ? .chooseLevel : (cameFromPlay ? .browseGames : .home))
+            }
             if inLearning, let run = learning.run {
                 next.journeyContext = .init(runID: run.id, position: index)
             } else if let run = activeRun {
@@ -2939,9 +3063,18 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }
             mobileRankings.community.onLevelChange = { [weak next] in next?.refreshLevelLeaderboard() }
             next.onHandover = { [weak self] player in self?.handOver(to: player) ?? false }
-            next.onCompleted = { [weak self] snapshot in
+            next.onCompleted = { [weak self, weak next] snapshot in
                 guard let self else { return }
-                if inLearning { return }
+                self.firstPlay.recordResult()
+                if inLearning {
+                    if snapshot.didWin, !isEasy, let learningRun {
+                        var preview = self.learning
+                        if !preview.advance(excluding: self.easyPuzzleExclusions(for: learningRun)) {
+                            next?.winDestination = .journey
+                        }
+                    }
+                    return
+                }
                 guard snapshot.didWin else { return }
                 if inRun { return }
                 var pack = self.currentPack?.id, real = index
@@ -3040,9 +3173,25 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                         next.onExit?(.returnFromJourneyBreak)
                         return
                     }
-                    if let fan = library as? SequelFanMobileLibrary, !inRun {
-                        if let following = fan.nextLevel(after: index) { self.startLevel(following, checkpoint: nil) }
-                        else { next.onExit?(.library) }
+                    if !inLearning, let destination = next.winDestination {
+                        switch destination {
+                        case let .level(following):
+                            self.startLevel(following, checkpoint: nil, advancingStarterRun: self.isStarterPlaylistRun(self.activeRun))
+                        case .chooseLevel:
+                            if self.levelsBackRoute == .levelCatalogue { self.navigate(.levelCatalogue) }
+                            else { self.openLevelCatalogue(back: self.levelsBackRoute) }
+                            next.onExit?(.library)
+                            let completed = "catalogue.level.\(index)"
+                            let rows = self.canvas.page.rows.filter(\.enabled)
+                            if let focus = rows.first(where: { $0.id == completed }) ?? rows.first {
+                                self.canvas.focusAction(focus.id)
+                            }
+                        case .browseGames, .home:
+                            self.finishRunIfNeeded(afterLast: index)
+                            self.navigate(destination == .home ? .home : .play)
+                            next.onExit?(.library)
+                        case .journey: break
+                        }
                         return
                     }
                     if isEasy, let run = self.learning.run,
@@ -3062,12 +3211,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                             }
                         } catch { self.game?.showPreparationError(error.localizedDescription); return }
                     }
-                    let starterRun = self.isStarterPlaylistRun(self.activeRun) ? self.activeRun : nil
-                    let followingIndex = inLearning ? (self.learning.run?.currentIndex ?? index + 1) : (starterRun?.position ?? index) + 1
-                    if library.levels.indices.contains(followingIndex) {
-                        self.startLevel(followingIndex, checkpoint: nil, advancingStarterRun: starterRun != nil)
+                    if let following = self.learning.run?.currentIndex {
+                        self.startLevel(following, checkpoint: nil)
                     }
-                    else { self.finishRunIfNeeded(afterLast: index); self.handle("home"); self.game?.onExit?(.library) }
                 }
             }
             let previous = game
@@ -3097,7 +3243,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 nameDraft = nil
                 searchField.text = searchQuery
                 route = .levels
-                if hotSeat == nil, checkpoint == nil { next.resumePlay() }
+                if hotSeat == nil, checkpoint == nil {
+                    if guideFirstRescue { next.showGuidedIntroduction() } else { next.resumePlay() }
+                }
+                guideFirstRescue = false
             }
             rememberHomeBackdrop(content.session, at: index)
             syncPages()

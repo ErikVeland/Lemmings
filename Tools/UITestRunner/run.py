@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-def test_environment():
+def test_environment(command=()):
     environment = os.environ.copy()
     environment.setdefault("NSUnbufferedIO", "YES")
     mode = environment.setdefault("LEMMINGS_TEST_WINDOWS", "offscreen")
@@ -17,7 +17,14 @@ def test_environment():
     audio = environment.setdefault("LEMMINGS_TEST_AUDIO", "muted")
     if audio not in {"muted", "audible"}:
         raise SystemExit("LEMMINGS_TEST_AUDIO must be muted or audible")
-    if mode != "foreground" or audio == "muted":
+    simulator = command and Path(command[0]).name == "xcodebuild" and any(
+        arg.startswith(("platform=iOS Simulator,", "platform=tvOS Simulator,")) for arg in command
+    )
+    if simulator:
+        # The simulator runs the app in a separate process. The Mac library cannot load in the driver.
+        environment["SIMCTL_CHILD_LEMMINGS_TEST_WINDOWS"] = mode
+        environment["SIMCTL_CHILD_LEMMINGS_TEST_AUDIO"] = audio
+    elif mode != "foreground" or audio == "muted":
         source = Path(__file__).with_name("WindowPlacement.m").resolve()
         audio_source = source.with_name("AudioSilence.m")
         build = source.parents[2] / ".build" / "ui-test-runner"
@@ -53,8 +60,8 @@ def main():
         except PermissionError:
             # A sandbox may deny priority changes while still allowing offscreen tests.
             pass
-        environment = test_environment()
         command = sys.argv[1:]
+        environment = test_environment(command)
         if Path(command[0]).name == "arch" and "DYLD_INSERT_LIBRARIES" in environment:
             # macOS strips DYLD variables when starting its protected arch tool.
             # Reapply the test library to the child with arch's own env option.

@@ -28,7 +28,7 @@ enum PrecisionZoomScrollOutcome: Equatable {
         suppliedEarnings = earnings
     }
 
-    private static func key(_ profileID: String) -> String { L10n.text("PrecisionZoom.v1.\(profileID)") }
+    private static func key(_ profileID: String) -> String { "PrecisionZoom.v1.\(profileID)" }
 
     private var earnings: PrecisionZoomEarnings {
         guard let profileID else { return .init(threeStarLevels: 0) }
@@ -47,9 +47,10 @@ enum PrecisionZoomScrollOutcome: Equatable {
                 catch { ledger = PrecisionZoomLedger(); storageError = L10n.text("Could not read saved Superzoom uses.") }
             } else { ledger = PrecisionZoomLedger(); storageError = nil }
         }
+        let needsSave = ledger.attemptID != attemptID
         ledger.start(attemptID: attemptID)
         if changesAttempt { zoomMagnification = ledger.active == nil ? 1 : 2 }
-        if storageError == nil { persist() }
+        if needsSave && storageError == nil { persist() }
     }
 
     var active: PrecisionZoomKind? { (ledger.active == .zoom || storageError == nil) ? ledger.active : nil }

@@ -53,16 +53,26 @@ extension MobileLibraryViewController {
         if !inGame { page.footer = [.init("settingsBack", L10n.text("Back"), backNavigation: true)] + externalSettingsActions }
         return page
     }
-    func controllerMappingsPage() -> GameFrontEnd.Page {
+    func controllerMappingsPage(device: MobileControllerEditor.Device? = nil) -> GameFrontEnd.Page {
+        controllerEditor.refresh(mapping: mobileSettings.classic.controllerMappings, player: settingsProfileID,
+                                 device: device ?? libraryInput.controllerDevice)
         #if os(tvOS)
-        var page = MobileSettingsArt.controllerMappings(mobileSettings, television: true)
-        page.rows += page.footer.filter { !$0.isBackNavigation }
-        page.footer.removeAll { !$0.isBackNavigation }
-        page.televisionGrid = true
-        return page
+        // The full button list can exceed the fixed TV settings grid.
+        return MobileSettingsArt.controllerMappings(editor: controllerEditor, television: true)
         #else
-        MobileSettingsArt.controllerMappings(mobileSettings)
+        return MobileSettingsArt.controllerMappings(editor: controllerEditor)
         #endif
+    }
+
+    func editController(_ id: String, device: MobileControllerEditor.Device) -> Bool {
+        guard id.hasPrefix("mapping") || id.hasPrefix("role.") else { return false }
+        var settings = mobileSettings
+        controllerEditor.refresh(mapping: settings.classic.controllerMappings, player: settingsProfileID, device: device)
+        if controllerEditor.handle(id), controllerEditor.mapping != settings.classic.controllerMappings {
+            settings.classic.controllerMappings = controllerEditor.mapping
+            mobileSettings = settings
+        }
+        return true
     }
     func settingsPage(_ group: MobileSettingsGroup, inGame: Bool = false) -> GameFrontEnd.Page {
         #if os(iOS)
@@ -200,7 +210,18 @@ extension MobileLibraryViewController {
             selectedSettingsGroup = group
             navigate(.settingsGroup(group)); return true
         }
-        if id == "controllerMappings" { navigate(.controllerMappings); return true }
+        if id == "controllerMappings" {
+            controllerEditor = .init()
+            navigate(.controllerMappings)
+            return true
+        }
+        if route == .controllerMappings, editController(id, device: libraryInput.controllerDevice) {
+            scrollView.setContentOffset(.zero, animated: false)
+            rebuild()
+            view.layoutIfNeeded()
+            if let focus = controllerEditor.focus { canvas.focusAction(focus) }
+            return true
+        }
         if id == "playInsights" {
             if route == .progress { insightsBackID = "records" }
             else if case .settingsGroup = route { insightsBackID = "settingsGroup.privacy" }
@@ -223,19 +244,13 @@ extension MobileLibraryViewController {
             rebuild(); return true
         }
         var settings = mobileSettings
-        if id == "mappingReset" { settings.classic.controllerMappings = [:] }
-        else if id.hasPrefix("mapping."), let physical = ControllerBindings.Button(rawValue: String(id.dropFirst(8))) {
-            let buttons = ControllerBindings.Button.allCases
-            let current = settings.classic.controllerMappings[physical.rawValue].flatMap(ControllerBindings.Button.init(rawValue:)) ?? physical
-            let index = buttons.firstIndex(of: current) ?? 0
-            settings.classic.controllerMappings = ControllerBindings.swapping(settings.classic.controllerMappings,
-                physical: physical, role: buttons[(index + 1) % buttons.count])
-        } else if id.hasPrefix("setting.") {
+        if id.hasPrefix("setting.") {
             let key = String(id.dropFirst(8))
             switch key {
             case "preset": settings.applyExperiencePreset(modern: settings.classic.experiencePreset != .modern)
             case "cursor": settings.classic.gameplayCursorStyle = cycle(settings.classic.gameplayCursorStyle, GameplayCursorStyle.allCases)
             case "inspect": settings.classic.inspectWhilePaused.toggle()
+            case "replayMovesAfterRewind": settings.classic.replayMovesAfterRewind.toggle()
             case "planning": settings.chooseSkillSelectionPause(!settings.pauseToAssign)
             case "speed": settings.fastSpeed = cycle(settings.fastSpeed, settings.availableFastSpeeds)
             case "ridiculousSpeed":
@@ -309,6 +324,10 @@ extension MobileLibraryViewController {
         MobileMusic.shared.applySettings(profileID: settingsProfileID)
         syncMenuMusic()
         rebuild()
+        if id == "setting.uiSize" {
+            view.layoutIfNeeded()
+            canvas.focusAction(id)
+        }
         return true
     }
 

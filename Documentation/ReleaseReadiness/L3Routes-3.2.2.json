@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-17",
+  "scope": "Isolated LEM3CD resources and the native simulation on Mac",
+  "replaysPerFixture": 2,
+  "standaloneWins": 90,
+  "carriedWins": 328,
+  "failedFixtures": 0,
+  "linkedLevels": 90,
+  "finalSurvivors": {
+    "classic": 50,
+    "shadow": 50,
+    "egyptian": 40
+  },
+  "checks": {
+    "audit-l3-fixtures.sh": "pass",
+    "verify-l3-completion.sh": "pass",
+    "verify-l3-campaign.sh --require-routes": "pass",
+    "verify-l3-campaign.sh --require-all": "fail",
+    "sequelMacArtworkAppTests": "pass"
+  },
+  "endingGaps": [
+    {
+      "level": 230,
+      "population": 40,
+      "requiredSurvivors": 50,
+      "tribe": "Egyptian"
+    }
+  ],
+  "replacedStandaloneLevels": [
+    107,
+    206,
+    213,
+    229
+  ],
+  "newCarriedFixtures": [
+    "230-6.json",
+    "230-34.json"
+  ],
+  "fileSHA256": {
+    "Sources/NxlvKit/Lemmings3Runtime.swift": "3ab822a6221f8b881f933d070cb403aabd77e09cacdd70c96b5e9c6bb3e08af2",
+    "Tools/Lemmings3Completion/Replay.swift": "be1a06c8a5de5a211f5fd915a8030bfa41e1317fcf53715dd844688e53162d67",
+    "Tools/Lemmings3Completion/Audit.swift": "fff56cdbb5ab0b5cdbbea1a14635510624a79795035eadb7d21d324b2089fe6c",
+    "Tools/Lemmings3Completion/Campaign.swift": "10537eb9712dfe5722f33e60996cc3a46b1ec22eb37ba4702059eb6aae01068f",
+    "Documentation/CampaignCompletion/l3-chain-evidence.json": "252358964c50defc7219b0140804e31c873c8eb9dc3ef25a9eb8106e4a2595d3",
+    "Documentation/CampaignCompletion/evidence.json": "0616d6631175a2906d072b1e716cdf254fcc92bae6eb441629f4dccdd046d02a"
+  },
+  "treeHashFormat": "Sort relative paths. For each file, append its lowercase SHA-256, two spaces, the relative path and a newline. Hash the UTF-8 result with SHA-256. Omit .DS_Store.",
+  "trees": [
+    {
+      "root": ".",
+      "files": 418,
+      "selection": "Tests/Lemmings3*Tests/Fixtures/*.json",
+      "sha256": "2c00795b5704afbeb27a0e58f8047d01aa646a408c21b61bf536b7d1d7865ddd"
+    },
+    {
+      "root": "LEM3CD",
+      "files": 555,
+      "selection": "**/*",
+      "sha256": "d27126944bfeb7e57ad4f01f91cf3107068bafcd3e66d9e037f015e50f80f9f5"
+    }
+  ]
+}

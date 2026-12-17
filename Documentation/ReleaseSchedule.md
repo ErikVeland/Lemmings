@@ -11,6 +11,22 @@ Ultimate Lemmix only. Historical Lemmings mobile build counters do not authorize
 new mobile builds or submissions. Keep each product's Mac and store release
 records separate.
 
+## Before any release build
+
+1. Collect all current project work from the working folders, local branches and
+   worktrees. Include unstaged changes and new files.
+2. Merge shared work through `main` into both product release branches.
+3. Consolidate the remaining work for each product on its release branch.
+
+4. Stage all changes for the release, including new files.
+5. Commit the complete release source on each product release branch.
+6. Push the product release branches and any updates to `main`.
+7. Confirm that the remote contains each release commit before you build or submit.
+
+## Platform delivery order
+
+Build and deliver each applicable platform from the pushed source for that product.
+
 | Priority | Release | Scheduling rule |
 | --- | --- | --- |
 | 1 | Mac | Get the release out quickly. Skip tests unless the candidate changes an engine. |
@@ -21,6 +37,15 @@ records separate.
 External processing or review can overlap later work. A pending Apple review or
 store response must not hold the queue idle. Return to higher-priority work when
 it becomes actionable. Lower-priority work must not delay an earlier release.
+
+## Start the next release branch
+
+For each product, confirm that every applicable platform release is live or
+awaiting review. Then create a new release branch from the pushed commit for that
+product.
+
+Collect work for the next version on the new branch. At the start of the next
+release, merge that work into the permanent product release branch.
 
 ## 2.5 — UX overhaul
 

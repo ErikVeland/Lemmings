@@ -70,10 +70,14 @@ private func testHeldAndLoopedSoundsAreNotHits() throws {
     print("PASS held, looping and long samples are not hits")
 }
 
+private let musicRoot = ProcessInfo.processInfo.environment["LEMMINGS_TEST_APP"].map {
+    URL(fileURLWithPath: $0).appendingPathComponent("Contents/Resources/Music", isDirectory: true)
+} ?? URL(fileURLWithPath: "Sources/Music", isDirectory: true)
+
 /// Loads a real module that names a drum, so the tuning is built from data the
 /// game actually ships rather than from something invented here.
 private func moduleNamingADrum() -> (ProTrackerModule, Int)? {
-    let root = URL(fileURLWithPath: "Sources/Music", isDirectory: true).resolvingSymlinksInPath()
+    let root = musicRoot.resolvingSymlinksInPath()
     let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)
     for case let url as URL in walker ?? FileManager.DirectoryEnumerator()
     where url.pathExtension.lowercased() == "mod" {
@@ -129,7 +133,7 @@ private func testModernCentresPercussionAndFaithfulDoesNot() throws {
 }
 
 private func testHolidayModernMix() throws {
-    let root = URL(fileURLWithPath: "Sources/Music/holiday_lemmings_music_mod", isDirectory: true)
+    let root = musicRoot.appendingPathComponent("holiday_lemmings_music_mod", isDirectory: true)
     let jingleBells = try ProTrackerModule(data: Data(contentsOf: root.appendingPathComponent("jb.mod")))
     let rudolph = try ProTrackerModule(data: Data(contentsOf: root.appendingPathComponent("rudi.mod")))
 
