@@ -22,6 +22,11 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(corpus[:2], ["-D", "CLASSIC_SOLVER_STANDALONE"])
         self.assertIn(audit.ROOT / "Tools/ClassicSolver/StandaloneProgressSupport.swift", corpus)
         self.assertTrue(all(source.is_file() for source in corpus[2:]))
+        standalone = (audit.ROOT / "Scripts/run-classic-validation.sh").read_text()
+        self.assertIn(" ".join(corpus[:2]), standalone)
+        self.assertNotIn("Sources/LemmingsLocal/GameResources.swift", standalone)
+        for source in corpus[2:]:
+            self.assertIn(str(source.relative_to(audit.ROOT)), standalone)
 
     def test_fan_audit_matches_retained_release_manifest(self):
         repository = Path(__file__).resolve().parents[2]
