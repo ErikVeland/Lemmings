@@ -1,12 +1,12 @@
 {
   "expected" : {
-    "lost" : 1,
+    "lost" : 11,
     "reserves" : 10,
-    "saved" : 11,
-    "stateHash" : "d13ba7b5a6dae1ed371a354f148f2c3290df80619319b8ae486b282e9a2ef9af",
-    "ticks" : 3191
+    "saved" : 1,
+    "stateHash" : "30e900bb0483231cf96ffed4d10cddbc24b76c8f6900f7f08faa288bbb862c49",
+    "ticks" : 1711
   },
-  "initialStateHash" : "2728b6d0377b3e637efb44673067d4f98831c13ca5c45d52b15d5c5a99e0fb97",
+  "initialStateHash" : "e1f3969f14b2ecf9902b61fd042217c8c4319d1626dfae4d86221cc2b3e9bf77",
   "inputs" : [
     {
       "action" : "drop",
@@ -42,263 +42,84 @@
       "tick" : 1560
     },
     {
-      "action" : "walker",
-      "lemming" : 2,
-      "tick" : 1561
-    },
-    {
-      "action" : "walker",
-      "lemming" : 2,
-      "tick" : 1562
-    },
-    {
-      "action" : "jumper",
-      "lemming" : 2,
-      "tick" : 1563
-    },
-    {
       "action" : "drop",
       "lemming" : 2,
-      "tick" : 1849
+      "tick" : 1590
     },
     {
       "action" : "walker",
       "lemming" : 2,
-      "tick" : 1849
+      "tick" : 1595
     },
     {
       "action" : "jumper",
       "lemming" : 2,
-      "tick" : 1849
+      "tick" : 1595
     },
     {
       "action" : "jumper",
       "lemming" : 2,
-      "tick" : 1913
-    },
-    {
-      "action" : "walker",
-      "lemming" : 2,
-      "tick" : 1962
+      "tick" : 1609
     },
     {
       "action" : "jumper",
       "lemming" : 2,
-      "tick" : 1962
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 1972
+      "tick" : 1624
     },
     {
       "action" : "use",
       "direction" : "right",
       "lemming" : 2,
-      "tick" : 2015
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2015
+      "tick" : 1649
     },
     {
       "action" : "use",
       "direction" : "right",
       "lemming" : 2,
-      "tick" : 2080
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2080
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2145
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2145
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2210
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2210
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2275
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2275
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2340
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2340
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2405
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2405
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2470
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2470
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2535
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2535
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2600
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2600
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2665
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2665
-    },
-    {
-      "action" : "use",
-      "direction" : "right",
-      "lemming" : 2,
-      "tick" : 2730
-    },
-    {
-      "action" : "blocker",
-      "lemming" : 2,
-      "tick" : 2730
-    },
-    {
-      "action" : "use",
-      "direction" : "down",
-      "lemming" : 3,
-      "tick" : 2792
-    },
-    {
-      "action" : "walker",
-      "lemming" : 3,
-      "tick" : 2810
+      "tick" : 1650
     },
     {
       "action" : "jumper",
-      "lemming" : 3,
-      "tick" : 2854
+      "lemming" : 2,
+      "tick" : 1650
     },
     {
       "action" : "use",
-      "direction" : "left",
-      "lemming" : 3,
-      "tick" : 2874
-    },
-    {
-      "action" : "walker",
-      "lemming" : 3,
-      "tick" : 2883
-    },
-    {
-      "action" : "walker",
-      "lemming" : 8,
-      "tick" : 2890
-    },
-    {
-      "action" : "walker",
-      "lemming" : 4,
-      "tick" : 2910
-    },
-    {
-      "action" : "walker",
-      "lemming" : 9,
-      "tick" : 2913
-    },
-    {
-      "action" : "walker",
-      "lemming" : 5,
-      "tick" : 2933
-    },
-    {
-      "action" : "walker",
-      "lemming" : 10,
-      "tick" : 2936
-    },
-    {
-      "action" : "walker",
-      "lemming" : 7,
-      "tick" : 2943
-    },
-    {
-      "action" : "walker",
-      "lemming" : 0,
-      "tick" : 2945
+      "direction" : "right",
+      "lemming" : 2,
+      "tick" : 1667
     },
     {
       "action" : "use",
-      "direction" : "down",
-      "lemming" : 3,
-      "tick" : 3149
+      "direction" : "right",
+      "lemming" : 2,
+      "tick" : 1668
     },
     {
-      "action" : "walker",
-      "lemming" : 5,
-      "tick" : 3174
+      "action" : "jumper",
+      "lemming" : 2,
+      "tick" : 1668
+    },
+    {
+      "action" : "use",
+      "direction" : "right",
+      "lemming" : 2,
+      "tick" : 1685
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 2,
+      "tick" : 1685
+    },
+    {
+      "action" : "use",
+      "direction" : "right",
+      "lemming" : 2,
+      "tick" : 1702
     },
     {
       "action" : "abort",
-      "tick" : 3191
+      "tick" : 1711
     }
   ],
   "level" : 229,
