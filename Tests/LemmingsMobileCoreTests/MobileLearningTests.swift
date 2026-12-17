@@ -5,6 +5,36 @@ import Testing
 @testable import LemmingsMobileCore
 
 struct MobileLearningTests {
+    @Test func localJourneyEditsFollowTheImportedClockThroughCompletion() throws {
+        let entries = try (1...2).map {
+            try LevelPlaylistEntry(identity: .init(engine: .classic, packID: "fixture", levelID: "\($0)"),
+                catalogueRevision: "v1", sourceRevision: "v1", packNameSnapshot: "Fixture",
+                levelNameSnapshot: "Level \($0)", levelNumberSnapshot: $0)
+        }
+        var state = MobileLearningState()
+        try state.start(entries, name: LearningJourney.title, poolID: LearningJourney.version)
+        let incoming = JourneySessionSnapshot(run: state.run, l2Progress: ["carry": Data([5])],
+            updatedAt: Date().addingTimeInterval(3_600))
+        state.importJourneySession(incoming)
+        let advanced = state.advance()
+        try #require(advanced)
+        state.refreshJourneySession()
+        let edited = try #require(state.journeySession)
+        #expect(edited.updatedAt > incoming.updatedAt)
+        #expect(edited.l2Progress == incoming.l2Progress)
+        var reopened = try JSONDecoder().decode(MobileLearningState.self, from: JSONEncoder().encode(state))
+        reopened.importJourneySession(incoming)
+        reopened.refreshJourneySession()
+        #expect(reopened.run?.currentIndex == 1)
+        #expect(reopened.journeySession == edited)
+        let hasNext = reopened.advance()
+        #expect(!hasNext)
+        let done = try #require(reopened.journeySession)
+        #expect(done.run == nil && done.updatedAt > edited.updatedAt)
+        reopened.importJourneySession(edited)
+        #expect(reopened.run == nil && reopened.journeySession == done)
+    }
+
     @Test func journeyBreakReopensNeoLemmixBySourceAndSkipsKnownPuzzles() throws {
         func entry(_ id: String, pack: String, engine: LevelSourceEngine = .classic) throws -> LevelPlaylistEntry {
             try .init(identity: .init(engine: engine, packID: pack, levelID: id), catalogueRevision: "v1",

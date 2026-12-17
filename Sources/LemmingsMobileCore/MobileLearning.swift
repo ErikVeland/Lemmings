@@ -31,7 +31,7 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
         let current = run
         guard journeySession?.run != current else { return }
         let l2 = current.id == journeySession?.run?.id ? journeySession?.l2Progress ?? [:] : [:]
-        journeySession = .init(run: current, l2Progress: l2)
+        journeySession = .init(editing: journeySession, run: current, l2Progress: l2)
     }
     public mutating func importJourneySession(_ snapshot: JourneySessionSnapshot,
                                               excluding excluded: Set<LevelCatalogueIdentity> = LearningJourneyLibrary.excludedIdentities) {
@@ -136,7 +136,7 @@ public struct MobileLearningState: Codable, Equatable, Sendable {
         guard advanced else {
             if EasyPuzzleCatalogue.isJourneyBreak(current) { return false }
             if current.source == .playlist(LearningJourney.playlistID) {
-                journeySession = .init(run: nil)
+                journeySession = .init(editing: journeySession, run: nil)
             }
             run = nil
             return false

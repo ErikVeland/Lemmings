@@ -226,7 +226,7 @@ import NxlvKit
             let run = selected?.run, l2 = selected?.l2Progress ?? [:]
             guard previous[scope]?.run != run || (previous[scope]?.l2Progress ?? [:]) != l2 else { continue }
             if document.journeySessions == nil { document.journeySessions = [:] }
-            document.journeySessions?[scope] = .init(run: run, l2Progress: l2)
+            document.journeySessions?[scope] = .init(editing: previous[scope], run: run, l2Progress: l2)
         }
     }
     public var learningHotSeatIDs: [String] { Array((document.hotSeatLearningProgress ?? [:]).keys) }
@@ -589,7 +589,7 @@ import NxlvKit
             // Explicit completion must not revive an older archived journey.
             let scope = document.activeRunHotSeatID ?? "solo"
             if document.journeySessions == nil { document.journeySessions = [:] }
-            document.journeySessions?[scope] = .init(run: nil)
+            document.journeySessions?[scope] = .init(editing: previous.journeySessions?[scope], run: nil)
         }
         if run?.id != document.activeRun?.id {
             document.activeRunHotSeatID = nil
