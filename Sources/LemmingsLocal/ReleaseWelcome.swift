@@ -15,8 +15,7 @@ import NxlvKit
     static var subtitle: String { GameReleaseCopy.invitation }
     static var sections: [(String, String)] {
         if AppDistribution.isStore { return GameReleaseCopy.sections }
-        return [GameReleaseCopy.goldenPathSection, GameReleaseCopy.progressSection,
-                GameReleaseCopy.playlistSection, GameReleaseCopy.musicSection]
+        return GameReleaseCopy.releaseHighlights
     }
     private let defaults: UserDefaults
     private let build: Int

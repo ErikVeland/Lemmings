@@ -1181,6 +1181,7 @@
 "Host" = "Vert";
 "Hot Seat" = "Hot Seat";
 "Hot Seat ghosts" = "Hot Seat-spøkelser";
+"Hot Seat recovery keeps the player list and the next turn." = "Gjenoppretting av Hot Seat beholder spillerlisten og neste tur.";
 "Hot Seat starts" = "Hot Seat-start";
 "Hot Seat was not saved" = "Hot Seat-økten ble ikke lagret";
 "Hot Seat: {0}" = "Hot Seat: {0}";
@@ -2448,6 +2449,7 @@
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "Belønninger opptjent av {0}. {1} {2}. Side {3} av {4}. Escape går tilbake til resultatet.";
 "Rewind" = "Spol tilbake";
 "Rewind one tick" = "Spol ett tikk tilbake";
+"Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused." = "Tilbakespoling starter en ny gren. Slå på gjentakelse for å se tidligere trekk mens spillet er på pause.";
 "Rewind the current run" = "Spol tilbake i gjeldende forsøk";
 "Rewinds" = "Tilbakespolinger";
 "Rewound {0}" = "Spolet {0} tilbake";
@@ -2583,6 +2585,7 @@
 "Scaling" = "Skalering";
 "Scan or open this address on a phone or computer" = "Skann eller åpne adressen på en telefon eller datamaskin";
 "Scooper" = "Skuffegraver";
+"Score" = "Poengsum";
 "Score {0}" = "Poengsum {0}";
 "Scores are saved locally. Retry to finish syncing." = "Poengsummer lagres lokalt. Prøv igjen for å fullføre synkroniseringen.";
 "Scores shared. Some replays remain local." = "Resultater deles. Noen repriser forblir lokale.";
@@ -2596,6 +2599,7 @@
 "Search levels" = "Søk etter brett";
 "Search playlists" = "Søk etter spillelister";
 "Section ${0} has no matching $END." = "Seksjonen ${0} mangler samsvarende $END.";
+"See your score as you play. Rewind restores the score at that moment." = "Se poengsummen mens du spiller. Tilbakespoling gjenoppretter poengsummen på det tidspunktet.";
 "Sega Genesis / Mega Drive FM" = "Sega Genesis / Mega Drive FM";
 "Sega Genesis FM" = "Sega Genesis FM";
 "Sega VDP 64-Color 320x224" = "Sega VDP, 64 farger, 320 × 224";
