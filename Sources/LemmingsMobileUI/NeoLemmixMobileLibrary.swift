@@ -121,7 +121,24 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             hasPartialStyles: NeoLemmixStarter.root(in: directory.deletingLastPathComponent())?.standardizedFileURL
                 == directory.standardizedFileURL)
         let sources = [bundled, bundled?.levelsRoot == source.levelsRoot ? nil : source].compactMap { $0 }
-        let resolvedPacks = NeoLemmixLibrary.discover(sources)
+        try self.init(directory: directory, storage: storage, isolatesProgress: isolatesProgress,
+                      resolvedPacks: NeoLemmixLibrary.discover(sources))
+    }
+
+    /// The Introduction route must not synchronously scan unrelated NeoLemmix packs.
+    /// Open the same official bundled pack used to choose the next lesson on Home.
+    convenience init(bundledIntroductionIn resources: URL?, storage: MobileStorage,
+                     isolatesProgress: Bool = false) throws {
+        guard let directory = NeoLemmixStarter.root(in: resources),
+              let intro = NeoLemmixStarter.openingPack(in: resources) else {
+            throw NeoLemmixMobileLibraryError.noSupportedLevels
+        }
+        try self.init(directory: directory, storage: storage, isolatesProgress: isolatesProgress,
+                      resolvedPacks: [intro])
+    }
+
+    private convenience init(directory: URL, storage: MobileStorage, isolatesProgress: Bool,
+                             resolvedPacks: [NeoLemmixLibrary.Pack]) throws {
         var entries: [Entry] = []
         var packs: [[MobileLevelSummary]] = []
         for resolvedPack in resolvedPacks {
