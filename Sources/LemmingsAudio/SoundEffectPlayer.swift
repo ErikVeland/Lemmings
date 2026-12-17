@@ -1,3 +1,4 @@
+import Accelerate
 import AVFoundation
 import Foundation
 import NxlvKit
@@ -302,8 +303,21 @@ public final class SoundEffectPlayer: @unchecked Sendable {
 
   // MARK: - Engine
 
+  // Load both vector routines before the first audible cue. A bank can
+  // start silent, so its initial blocks do not otherwise run the mixer.
+  private static let prepareMix: Void = {
+    var samples = [Float](repeating: 0, count: 512)
+    var gain: Float = 1
+    samples.withUnsafeMutableBufferPointer { buffer in
+      let data = buffer.baseAddress!
+      vDSP_vsmul(data, 1, &gain, data, 1, vDSP_Length(buffer.count))
+      vDSP_vadd(data, 1, data, 1, data, 1, vDSP_Length(buffer.count))
+    }
+  }()
+
   public func start() throws {
     guard !isRunning else { return }
+    _ = Self.prepareMix
     let mono = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
     let stereo = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2)!
     engine.attach(environment)
@@ -479,14 +493,18 @@ public final class SoundEffectPlayer: @unchecked Sendable {
       && offset >= 0 && voice.samples.count - offset >= frames + 64 && buffers.count == 1
     let mono = direct ? buffers[0].mData?.assumingMemoryBound(to: Float.self) : nil
     if let output = mono {
-      let volume = Float(gain), level = voice.gain, distance = voice.distanceGain
+      // Keep the gain order. Rewind history omits the output volume.
+      var volume = Float(gain), level = voice.gain, distance = voice.distanceGain
+      let length = vDSP_Length(frames)
       voice.samples.withUnsafeBufferPointer { samples in
         workerHistoryMix.withUnsafeMutableBufferPointer { history in
-          for frame in 0..<frames {
-            let source = samples[offset + frame]
-            output[frame] = source * volume * level * distance
-            history[frame] = source * level * distance
-          }
+          let input = samples.baseAddress! + offset
+          let mix = history.baseAddress!
+          vDSP_vsmul(input, 1, &volume, output, 1, length)
+          vDSP_vsmul(output, 1, &level, output, 1, length)
+          vDSP_vsmul(output, 1, &distance, output, 1, length)
+          vDSP_vsmul(input, 1, &level, mix, 1, length)
+          vDSP_vsmul(mix, 1, &distance, mix, 1, length)
         }
       }
       voice.position += Double(frames)
@@ -547,10 +565,13 @@ public final class SoundEffectPlayer: @unchecked Sendable {
       if slot < 0 { slot += recentSampleLimit }
       recentSamples.withUnsafeMutableBufferPointer { recent in
         workerHistoryMix.withUnsafeBufferPointer { history in
-          for frame in 0..<frames {
-            recent[slot] += history[frame]
-            slot += 1
-            if slot == recent.count { slot = 0 }
+          var frame = 0
+          while frame < frames {
+            let count = min(frames - frame, recent.count - slot)
+            let destination = recent.baseAddress! + slot
+            vDSP_vadd(destination, 1, history.baseAddress! + frame, 1, destination, 1, vDSP_Length(count))
+            frame += count
+            slot = 0
           }
         }
       }

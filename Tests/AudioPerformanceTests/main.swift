@@ -159,6 +159,27 @@ extension SoundEffectPlayer {
         precondition(voices[0].position == 1024 && voices[0].lastSample == recentSamples[(start + 1023) % recentSampleLimit])
         fillVoice(0, buffers: buffers, frames: 64, sampleTime: Double(start + 1024))
         precondition(output.floatChannelData![0][63] == 0 && voices[0].position == 1088)
+        // Check two full voices across the wrap with different output and history gains.
+        let left = (0..<900).map { Float(($0 % 37) - 18) / 19 }
+        let right = (0..<900).map { Float(($0 % 23) - 11) / 17 }
+        voices[0] = Voice(samples: left, position: 7, isActive: true, gain: 0.7, distanceGain: 0.83)
+        voices[1] = Voice(samples: right, position: 13, isActive: true, gain: 0.47, distanceGain: 0.59)
+        level = 0.31
+        let wrap = 2 * recentSampleLimit - 107
+        for voice in 0...1 {
+            fillVoice(voice, buffers: buffers, frames: 512, sampleTime: Double(wrap))
+            for frame in 0..<512 {
+                let sample = voice == 0 ? left[7 + frame] : right[13 + frame]
+                let expected = sample * Float(level) * voices[voice].gain * voices[voice].distanceGain
+                precondition(output.floatChannelData![0][frame] == expected, "Spatial output changed")
+                let slot = (wrap + frame) % recentSampleLimit
+                let a = left[7 + frame] * voices[0].gain * voices[0].distanceGain
+                let b = right[13 + frame] * voices[1].gain * voices[1].distanceGain
+                precondition(recentSamples[slot] == (voice == 0 ? a : a + b), "Rewind mix changed")
+            }
+        }
+        precondition(voices[0].position == 519 && voices[1].position == 525)
+        print("PASS exact spatial gains and two-voice rewind history across the ring boundary")
         silence()
         let begin = DispatchTime.now().uptimeNanoseconds
         for block in 0..<100 {
@@ -219,7 +240,7 @@ extension BufferedAudioSource {
     // Advance the offline clock between worker jobs. AVFoundation can
     // otherwise hold a player lock while the worker schedules a buffer.
     func renderBlock(_ engine: AVAudioEngine, to output: AVAudioPCMBuffer) throws -> AVAudioEngineManualRenderingStatus {
-        let result = try queue.sync { try engine.renderOffline(512, to: output) }
+        let result = try returns.sync { try engine.renderOffline(512, to: output) }
         // A drain alone can finish before AVFoundation submits the completion.
         // Count this wait in the render budget. Allow only the current block in flight.
         let rendered = Int(engine.manualRenderingSampleTime) / frames
@@ -421,7 +442,7 @@ print("PASS synchronous replay capture can re-enter effect controls without bloc
 
 extension BufferedAudioSource {
     func unconsumedBlockCount() -> Int {
-        queue.sync { batches.filter { $0.pending == nodes.count }.count }
+        returns.sync { batches.filter { $0.pending == nodes.count }.count }
     }
 
     func checkStaggeredEffects() {
@@ -527,16 +548,16 @@ try checkOfflineEffectClock()
 
 extension BufferedAudioSource {
     func signalWorker(_ ready: DispatchSemaphore) {
-        queue.async { ready.signal() }
+        returns.async { ready.signal() }
     }
 
     func checkDeliveryWhileBusy(_ engine: AVAudioEngine, to output: AVAudioPCMBuffer,
                                 release: DispatchSemaphore) throws -> Bool {
-        try queue.sync {
+        try returns.sync {
             // Keep the completion queue busy while the worker finishes.
             // The fifth block must reach the mixer before this queue returns.
             release.signal()
-            effectsWorker!.sync {}
+            effectsWorker!.drain()
             for _ in 0..<3 {
                 let result = try engine.renderOffline(512, to: output)
                 precondition(result == .success)
@@ -595,6 +616,51 @@ private func checkCompletionsDuringSynthesis() throws {
     print("PASS the fifth effects block plays while the completion queue is busy")
 }
 try checkCompletionsDuringSynthesis()
+
+private func checkEffectsRefillDuringControlWork() throws {
+    let engine = AVAudioEngine()
+    let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+    let filling = DispatchSemaphore(value: 0)
+    let source = BufferedAudioSource(label: "test.busy-controls", format: format, count: 24) { index, buffer, frame in
+        let replacement = frame >= 4 * 512
+        buffer.floatChannelData![0].update(repeating: replacement && index == 0 ? 0.25 : 0,
+                                           count: Int(buffer.frameLength))
+        if index == 0 && frame == 4 * 512 { filling.signal() }
+    }
+    for node in source.nodes {
+        engine.attach(node)
+        engine.connect(node, to: engine.mainMixerNode, format: format)
+    }
+    try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 512)
+    try engine.start()
+    defer { source.stop(); engine.stop(); engine.disableManualRenderingMode() }
+    source.start()
+    let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 512)!
+    guard try source.renderAcrossBusyControls(engine, to: output, filling: filling) else {
+        print("FAIL the first effects refill waited for the control queue")
+        exit(1)
+    }
+    print("PASS 24 voices replace the startup buffers while the control queue is busy")
+}
+
+extension BufferedAudioSource {
+    fileprivate func renderAcrossBusyControls(_ engine: AVAudioEngine, to output: AVAudioPCMBuffer,
+                                              filling: DispatchSemaphore) throws -> Bool {
+        // Hold the control queue before any completion can request a refill.
+        try queue.sync {
+            for block in 0..<5 {
+                if block == 2 {
+                    guard filling.wait(timeout: .now() + 1) == .success else { return false }
+                    effectsWorker!.drain()
+                }
+                let result = try engine.renderOffline(512, to: output)
+                guard result == .success, output.frameLength == 512 else { return false }
+            }
+            return (0..<512).allSatisfy { output.floatChannelData![0][$0] > 0.01 }
+        }
+    }
+}
+try checkEffectsRefillDuringControlWork()
 
 private func checkQueueDiagnostics() throws {
     var stats = AudioBufferStatistics()
