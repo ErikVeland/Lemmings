@@ -4,7 +4,18 @@
   "developer": "Erik Veland",
   "contact": "erik@veland.au",
   "policy_date": "19 November 2026",
-  "release_state": "Preparing for the App Store",
-  "app_store_url": null,
-  "apple_id": "6836347807"
+  "release_state": "Available for iPhone, iPad and Apple TV",
+  "app_store_url": "https://apps.apple.com/au/app/ultimate-lemmix/id6836347807",
+  "apple_id": "6836347807",
+  "app_store_version": "3.2.1",
+  "tvos_app_store_version": "3.2.1",
+  "mac_version": "3.3",
+  "mac_build": 127,
+  "catalogue": {
+    "introduction": 120,
+    "fan_entries": 5051,
+    "fan_packs": 487,
+    "featured": 80,
+    "mac_neo_files": 874
+  }
 }
