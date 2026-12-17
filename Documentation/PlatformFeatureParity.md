@@ -2090,6 +2090,14 @@ CoreDeviceService initialization timed out. No app was installed or launched,
 and native rendered/input acceptance remains open. Engine suites and release
 audits were skipped for this presentation-only correction.
 
+Duo Tent Desk Clock is landscape-only in both iOS products. It requests
+landscape from its own scene and, if UIKit keeps the outer display portrait
+during handoff or orientation lock, uses a landscape canvas rotated as a unit
+with its Close button and cutout clearance. Other Desk Clock entry points and
+gameplay keep their normal orientation policy. This is iOS-only; no clock
+entry or orientation policy changes on Mac or Apple TV. Physical Duo entry,
+rotation lock and return to the previous game remain device acceptance checks.
+
 The shared iOS and tvOS startup path reuses the verification record for an
 unchanged restored resource bundle. Changes to the file inventory or file
 metadata trigger full verification. A missing record triggers verification
