@@ -8,7 +8,7 @@ import Testing
     @Test func invalidFramePreservesPreviousPixelsAndRetriesRevision() throws {
         let menu = Lemmings2MenuCanvas(frame: .zero)
         let palette = [UInt8](repeating: 255, count: 1024)
-        func make(_ pixels: [UInt8]) throws -> NSImage {
+        @MainActor func make(_ pixels: [UInt8]) throws -> NSImage {
             try menu.makeImage(pixels, width: 2, height: 1, palette: palette)
         }
         #expect(throws: (any Error).self) { try make([1]) }

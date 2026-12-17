@@ -207,10 +207,11 @@ def merge(results, shards):
 
     primary = [r for r in rows if r["gameID"] != "lemmings2" or r["population"] == 60]
     counts = Counter(r["status"] for r in primary)
+    coverage_note = (f"The audit found no winning replay for {counts['UNKNOWN']} levels."
+                     if counts["UNKNOWN"] else "Every campaign level has a winning replay.")
     lines = ["# Rescue maximum verification", "",
              f"This audit covered {len(primary)} bundled level identities. It produced {counts['VERIFIED']} proven maxima "
-             f"and {counts['OBSERVED']} completed solutions without optimality proofs. It collected no winning witness for "
-             f"{counts['UNKNOWN']} levels. Classic Lemmings has a winning replay for every level. Coverage of the other campaigns remains incomplete.", "",
+             f"and {counts['OBSERVED']} completed solutions without optimality proofs. {coverage_note}", "",
              "See the [level-by-level results](levels.md) for every campaign level and the [full evidence data](audit.json) for exact conditions and notes.", "",
              f"The audit tried {sum(r['testedCandidates'] for r in rows):,} candidate runs. Failed searches do not establish an optimum.", "",
              "Maximum saveable means the population minus unavoidable sacrifices. A successful solution "

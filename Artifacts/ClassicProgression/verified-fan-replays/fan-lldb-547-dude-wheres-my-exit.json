@@ -1,0 +1,47 @@
+{
+  "events": [
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 267
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 460
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 653
+    }
+  ],
+  "expected": {
+    "didWin": true,
+    "released": 20,
+    "required": 12,
+    "saved": 20,
+    "stateHash": "6ea95be657d30883dd472816ab009611a7e879c5a041ecc7102386467bb04eb6",
+    "ticks": 1362
+  },
+  "initialLevelFingerprint": "80cc787404b54b49970e28530ae1a4638ba171f0241d781e1f8c9dadfc84eca4",
+  "initialStateHash": "d5fd9683ebb289e83978d88e971d257acc902bd01fd71d0bff506017c997e37a",
+  "number": 14,
+  "rank": "fan:lldb-547",
+  "title": "Dude, where's my exit?"
+}

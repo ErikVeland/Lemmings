@@ -41,7 +41,8 @@ for folder in ["Tests/ClassicDOSCompletionTests/Fixtures", "Tests/ClassicFamilyC
 let candidateSolutions = fixtureRoot.appendingPathComponent("Artifacts/LearningJourney/candidate-solutions.json")
 if FileManager.default.fileExists(atPath: candidateSolutions.path) {
     let candidates = try JSONDecoder().decode([String: ClassicDOSReplay].self, from: Data(contentsOf: candidateSolutions))
-    for (key, replay) in candidates where replay.expected?.didWin == true {
+    // Several keys can match one start. Try them in the same order in every worker.
+    for (key, replay) in candidates.sorted(by: { $0.key < $1.key }) where replay.expected?.didWin == true {
         witnesses[replay.initialStateHash, default: []].append(("Artifacts/LearningJourney/candidate-solutions.json#\(key)", replay))
     }
 }

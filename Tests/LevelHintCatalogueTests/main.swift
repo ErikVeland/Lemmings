@@ -10,8 +10,9 @@ defer { temporary.removeTemporaryFiles() }
 let storage = AppStorage(applicationSupport: temporary.applicationSupport,
     resources: root.appendingPathComponent("Resources"), defaults: temporary.defaults)
 guard let (catalogue, engine) = LevelHintCatalogue.load(storage: storage),
-      !engine.isEmpty, catalogue.engineFingerprint == engine else {
-    print("FAIL The hint catalogue does not match the bundled engine. Run Scripts/generate-level-hints.sh.")
+      !engine.isEmpty, catalogue.engineFingerprint == engine,
+      CommandLine.arguments.count == 3, engine == CommandLine.arguments[2] else {
+    print("FAIL The hints or rescue records use a different engine revision. Check the rescue records and regenerate the hints.")
     exit(1)
 }
 require(catalogue.levels.count == 350, "Expected all official and conversion hint decks")

@@ -129,7 +129,9 @@ Add the player-facing content browser in the same milestone:
 - Let the player defer an update and never interrupt a running game. Keep a
   manual download path for offline use or when an update check is unavailable.
 
-Current source status:
+The [17 December audit](ReleaseReadiness/ClassicValidation-current.md) gives
+the current route counts for both Classic inventories. The results below
+describe the October source and scope.
 
 - The fresh 16 October current-main strict audit verifies 2,403 of 6,020 bundled
   Classic fan routes across 535 packs. It records 3,599 levels without a matching
@@ -151,7 +153,7 @@ Current source status:
 - The saved route for one fan level passed twice against the current-source
   solver on 21 October. Owner decision excludes one exact no-exit source row
   from playable bundled scope, while retaining its source pack and audit row.
-  The current count is 2,404 of 6,019 playable levels, with 3,615 routes open.
+  The October count was 2,404 of 6,019 playable levels, with 3,615 routes open.
   The full-catalogue audit remains dated 16 October. The scope decision closes
   no route. See the [closure record](ReleaseReadiness/ClassicFanPropersisionZeroClosure-2026-10-21.json),
   [scope decision](ReleaseReadiness/ClassicFanPlayableScopeExclusion-2026-10-21.json)
@@ -280,7 +282,10 @@ remains intact; this alternate path stops at 5/10. These bounded searches
 do not prove the level impossible. See the [candidate chain
 reconciliation](Lemmings2Completion/cavelem-candidate-chain-reconciliation-2026-10-16.json).
 
-### Current L3 closure snapshot — 20 October 2026
+### L3 closure snapshot — 20 October 2026
+
+The [3.2.2 check](ReleaseReadiness/L3Routes-3.2.2.json) verified all 418
+fixtures and three campaigns. The October figures below apply to build 76.
 
 Current source `4bf3bddc` passes the L3 runtime suite. The verified bundled
 resource tree is installed Mac build 76; build 85's content comparison matches

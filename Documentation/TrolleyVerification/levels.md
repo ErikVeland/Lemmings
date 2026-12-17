@@ -278,7 +278,7 @@ See [method and limitations](README.md) and [exact conditions and evidence](audi
 | Cavelems 4: A stompin` good time! | 60 | 1 | 26 | — | — | [Observed](witnesses/lemmings2-23-60.json) |
 | Cavelems 5: This Is The Pits ! | 60 | 1 | 57 | — | — | [Observed](witnesses/lemmings2-24-60.json) |
 | Cavelems 5: This Is The Pits ! (carry-over) | 2 | 1 | 2 | 2 | 0 | [Verified](witnesses/lemmings2-24-2.json) |
-| Cavelems 6: Ain`t No Time | 60 | 1 | — | — | — | No witness collected |
+| Cavelems 6: Ain`t No Time | 60 | 1 | 2 | — | — | [Observed](witnesses/lemmings2-25-60.json) |
 | Cavelems 6: Ain`t No Time (carry-over) | 2 | 1 | 2 | 2 | 0 | [Verified](witnesses/lemmings2-25-2.json) |
 | Cavelems 7: Deadly Exit | 60 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-26-60.json) |
 | Cavelems 7: Deadly Exit (carry-over) | 2 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-26-2.json) |
@@ -338,7 +338,7 @@ See [method and limitations](README.md) and [exact conditions and evidence](audi
 | Highland 8: The White Heather Club | 60 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-57-60.json) |
 | Highland 8: The White Heather Club (carry-over) | 1 | 1 | 1 | 1 | 0 | [Verified](witnesses/lemmings2-57-1.json) |
 | Highland 9: TAKE A RUNNING JUMP !! | 60 | 1 | 2 | — | — | [Observed](witnesses/lemmings2-58-60.json) |
-| Highland 10: EAT MY SHRAPNEL !! | 60 | 1 | — | — | — | No witness collected |
+| Highland 10: EAT MY SHRAPNEL !! | 60 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-59-60.json) |
 | Highland 10: EAT MY SHRAPNEL !! (carry-over) | 4 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-59-4.json) |
 | Medieval 1: LEMMING OF NOTTINGHAM | 60 | 1 | 2 | — | — | [Observed](witnesses/lemmings2-60-60.json) |
 | Medieval 2: SIR! I KID YE NOT | 60 | 1 | 60 | 60 | 0 | [Verified](witnesses/lemmings2-61-60.json) |
