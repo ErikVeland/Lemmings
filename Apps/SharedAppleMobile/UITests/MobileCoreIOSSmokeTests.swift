@@ -1,7 +1,11 @@
 import LemmingsMobileCore
 import XCTest
+import notify
 
 final class MobileCoreIOSSmokeTests: XCTestCase {
+    // Allow for floating-point error when XCTest converts screen coordinates to points.
+    private let minimumHitSize = CGFloat(MobileLayoutEngine.minimumControlExtent) - 1e-9
+
     func testProductionPortraitHUDOnOriginalIPadPro() {
         for size in [MobileSize(width: 768, height: 1024), .init(width: 1024, height: 1366)] {
             let layout = MobileHUDLayout.make(container: size, safeArea: MobileInsets(top: 20),
@@ -101,8 +105,8 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
             let button = app.buttons["menu.import.\(game)"]
             XCTAssertTrue(button.waitForExistence(timeout: 5), "Missing import route for \(game)")
             XCTAssertTrue(button.isHittable, "Import route for \(game) must be reachable")
-            XCTAssertGreaterThanOrEqual(button.frame.width, 44)
-            XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(button.frame.width, minimumHitSize)
+            XCTAssertGreaterThanOrEqual(button.frame.height, minimumHitSize)
         }
     }
 
@@ -122,8 +126,8 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
             let button = app.buttons["game.l3.direction.\(identifier)"]
             XCTAssertTrue(button.waitForExistence(timeout: 5), "Missing L3 direction target \(identifier)")
             XCTAssertTrue(button.isHittable, "L3 direction target \(identifier) must be reachable")
-            XCTAssertGreaterThanOrEqual(button.frame.width, 44)
-            XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(button.frame.width, minimumHitSize)
+            XCTAssertGreaterThanOrEqual(button.frame.height, minimumHitSize)
             XCTAssertEqual(button.label, label)
         }
 
@@ -159,9 +163,9 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
         XCTAssertEqual(playfield.label, "Game playfield")
         let isLemmix = Bundle(for: Self.self).bundleIdentifier?.contains("ultimatelemmix") == true
         let target = isLemmix ? "Eligible Lemmix 1 of 1" : "Eligible lemming 1 of 1"
-        let value = playfield.value as? String ?? ""
-        XCTAssertTrue(value.contains(target), value)
-        XCTAssertTrue(value.contains("Skill: Use"), value)
+        let selected = NSPredicate(format: "value CONTAINS %@ AND value CONTAINS %@", target, "Skill: Use")
+        let selection = XCTNSPredicateExpectation(predicate: selected, object: playfield)
+        XCTAssertEqual(XCTWaiter.wait(for: [selection], timeout: 5), .completed, playfield.value as? String ?? "")
     }
 
     @MainActor func testLemmings3AccessibleAssignmentOpensNativeDirectionPicker() {
@@ -174,23 +178,36 @@ final class MobileCoreIOSSmokeTests: XCTestCase {
         let up = app.buttons["game.l3.direction.up"]
         XCTAssertTrue(up.waitForExistence(timeout: 5))
         XCTAssertTrue(up.isHittable)
-        XCTAssertGreaterThanOrEqual(up.frame.width, 44)
-        XCTAssertGreaterThanOrEqual(up.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(up.frame.width, minimumHitSize)
+        XCTAssertGreaterThanOrEqual(up.frame.height, minimumHitSize)
     }
 
     @MainActor func testLemmings3DirectionPickerCancelsAfterRotation() {
         let device = XCUIDevice.shared
         let originalOrientation = device.orientation
-        defer { device.orientation = originalOrientation }
+        defer { device.orientation = originalOrientation == .unknown ? .portrait : originalOrientation }
+        device.orientation = .portrait
 
         let app = XCUIApplication()
         app.launchEnvironment["LEMMINGS_TEST_AUDIO"] = "muted"
         app.launchArguments.append("--ui-test-l3-direction-picker")
+        let landscape = "academy.glasscode.uitest.landscape." + UUID().uuidString
+        app.launchEnvironment["LEMMINGS_TEST_LANDSCAPE"] = landscape
         app.launch()
 
         let up = app.buttons["game.l3.direction.up"]
         XCTAssertTrue(up.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch
+        let rotated = NSPredicate { _, _ in window.frame.width > window.frame.height }
+        XCTAssertFalse(rotated.evaluate(with: window), "Fixture must begin in portrait")
         device.orientation = .landscapeLeft
-        XCTAssertFalse(up.waitForExistence(timeout: 2), "A layout change must close a picker anchored to the old playfield")
+        if !rotated.evaluate(with: window) { notify_post(landscape) }
+        guard XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: rotated, object: window)], timeout: 5) == .completed else {
+            XCTFail("The game window stayed in portrait. Its frame is \(window.frame).")
+            return
+        }
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: up)
+        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 2), .completed,
+                       "The direction picker stayed open after the playfield rotated.")
     }
 }

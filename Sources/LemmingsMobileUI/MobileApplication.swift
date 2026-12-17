@@ -3,6 +3,9 @@ import Foundation
 import LemmingsMobileCore
 import NxlvKit
 import UIKit
+#if DEBUG && os(iOS) && targetEnvironment(simulator)
+import notify
+#endif
 
 /**
  * Selects the app's content and player-data boundary.
@@ -256,9 +259,42 @@ public enum LemmingsMobileApplication {
         presentedPicker = true
         if let activationObserver { NotificationCenter.default.removeObserver(activationObserver) }
         activationObserver = nil
+        #if os(iOS)
+        if #available(iOS 27.1, *) {
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                // Wait for Duo to report the cutout before the test selects a target.
+                let deadline = ContinuousClock.now + .seconds(1)
+                while MobileSystemRegions.read(in: game.view).isEmpty && ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(20))
+                }
+                guard game.view.window?.windowScene?.activationState == .foregroundActive else { return }
+                game.view.setNeedsLayout()
+                game.view.layoutIfNeeded()
+                runInteraction()
+            }
+            return
+        }
+        #endif
+        runInteraction()
+    }
+
+    private func runInteraction() {
         game.applyLifecycle(.becameActive)
         game.resumePlay()
         if opensDirectionPicker {
+            #if os(iOS) && targetEnvironment(simulator)
+            // The Duo simulator can rotate the device without rotating the scene.
+            if let name = ProcessInfo.processInfo.environment["LEMMINGS_TEST_LANDSCAPE"] {
+                var token: Int32 = 0
+                notify_register_dispatch(name, &token, .main) { [weak self] token in
+                    notify_cancel(token)
+                    MainActor.assumeIsolated {
+                        self?.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+                    }
+                }
+            }
+            #endif
             _ = game.beginL3ToolDirectionSelection(control: control, target: selection.id, selection: selection)
         } else {
             game.performCommand(.skill(control))

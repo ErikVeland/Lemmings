@@ -1249,8 +1249,14 @@ applies to iPhone, iPad and Apple TV. Mac uses its own control views.
 
 Four muted, windowless UIKit tests on the Duo simulator passed. The checks
 cover bitmap redraw, touch targets, selection and cancellation of held
-controls across layout changes. Physical Duo fold and rotation transitions
-remain device checks.
+controls across layout changes.
+
+The iOS tests select a Lemmings 3 tool holder through the playfield’s
+accessibility actions. They check the product wording and open the direction
+picker. The rotation test checks that the game window changes from portrait
+to landscape and that the picker closes. If the simulator changes only the
+device orientation, the debug test host asks UIKit to rotate the scene.
+Physical Duo fold and rotation transitions still need device checks.
 
 ## Remaining source work
 
