@@ -1119,6 +1119,8 @@ extension Lemmings3PlayWindow {
         timer?.invalidate(); timer = nil
         canvas.menuRows = nil; canvas.variableSpeedEnabled = true
         let rect = canvas.speedTestRect
+        try assertArtwork(canvas.bounds.contains(rect) && !canvas.skillGroupFrame.intersects(rect),
+            "The L3 speed control is clipped or overlaps a skill.")
         try checkSpeedMouse(view: canvas, rect: rect, speed: speedControl)
         print("PASS L3 native mouse speed controls")
     }
@@ -1129,9 +1131,13 @@ try Lemmings2PlayWindow(root: l2root).checkOriginalPreset()
 try Lemmings3PlayWindow(root: l3root).checkOriginalPreset()
 
 extension Lemmings2Canvas { fileprivate var speedTestRect: CGRect { speedRect } }
-extension Lemmings3Canvas { fileprivate var speedTestRect: CGRect {
-    CGRect(x: screenOrigin.x + 214 * zoom, y: screenOrigin.y + 172 * zoom, width: 35 * zoom, height: 40 * zoom)
-} }
+extension Lemmings3Canvas {
+    fileprivate var speedTestRect: CGRect {
+        let center = artworkTestPoint(6)
+        let width = CGFloat(Lemmings3Panel.edges[7] - Lemmings3Panel.edges[6]) * zoom
+        return CGRect(x: center.x - width / 2, y: panelRect.minY, width: width, height: panelRect.height)
+    }
+}
 
 
 extension Lemmings2PlayWindow {

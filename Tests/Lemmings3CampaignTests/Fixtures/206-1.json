@@ -1,27 +1,80 @@
 {
-  "expected": {
-    "lost": 0,
-    "reserves": 0,
-    "saved": 2,
-    "stateHash": "4631a8246266fb609e983b3546cbc7340b9fa6c47770b5aa5f967ea8fa04df88",
-    "ticks": 2892
+  "expected" : {
+    "lost" : 0,
+    "reserves" : 0,
+    "saved" : 2,
+    "stateHash" : "7b4e421bb04fe953882bfeee177673ac4b238e241bbf84f67b50e159722d2d2c",
+    "ticks" : 2206
   },
-  "initialStateHash": "4d07ac3ceb2a3d11fe681027ec47126d19c2d609b19a2cb327bad0f88b257716",
-  "inputs": [
+  "initialStateHash" : "648c952ffc4d56578130434c3b8450611df63879a8c89b5269d259daf2e39d2c",
+  "inputs" : [
     {
-      "action": "use",
-      "direction": "up",
-      "lemming": 1,
-      "tick": 425
+      "action" : "use",
+      "direction" : "up",
+      "lemming" : 1,
+      "tick" : 532
     },
     {
-      "action": "walker",
-      "lemming": 1,
-      "tick": 441
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 757
+    },
+    {
+      "action" : "use",
+      "direction" : "right",
+      "lemming" : 1,
+      "tick" : 832
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 843
+    },
+    {
+      "action" : "walker",
+      "lemming" : 1,
+      "tick" : 862
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 1618
+    },
+    {
+      "action" : "use",
+      "direction" : "down",
+      "lemming" : 1,
+      "tick" : 1720
+    },
+    {
+      "action" : "use",
+      "direction" : "down",
+      "lemming" : 1,
+      "tick" : 2000
+    },
+    {
+      "action" : "walker",
+      "lemming" : 1,
+      "tick" : 2021
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 2021
+    },
+    {
+      "action" : "walker",
+      "lemming" : 0,
+      "tick" : 2022
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 0,
+      "tick" : 2022
     }
   ],
-  "level": 206,
-  "levelSHA256": "b4b60edccc38a649d0a5f3a7e6a7f5ab8da57c77402b7eb8cf94302e718fa7ad",
-  "population": 1,
-  "version": 1
+  "level" : 206,
+  "levelSHA256" : "b4b60edccc38a649d0a5f3a7e6a7f5ab8da57c77402b7eb8cf94302e718fa7ad",
+  "population" : 1,
+  "version" : 1
 }

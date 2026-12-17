@@ -2692,13 +2692,13 @@
     },
     {
       "fixture": "Tests/Lemmings3CompletionTests/Fixtures/107.json",
-      "sha256": "6d54cd6410096fd66e3a5cb48b81c6c9923f1da733334cc79dc5d0a3e3bffb69",
+      "sha256": "bd39f717fb271d4bff9786b6fdb3c6b6a54a72d9bdc1a68120ae081fe6934ee2",
       "game": "lemmings3",
       "level": 107,
-      "saved": 5,
-      "lost": 12,
-      "reserves": 4,
-      "ticks": 2300
+      "saved": 10,
+      "lost": 1,
+      "reserves": 10,
+      "ticks": 986
     },
     {
       "fixture": "Tests/Lemmings3CompletionTests/Fixtures/108.json",
@@ -2982,13 +2982,13 @@
     },
     {
       "fixture": "Tests/Lemmings3CompletionTests/Fixtures/206.json",
-      "sha256": "145b3789bfe8b22ed0c50aa814c1ee7ef09b2feae308b89213a70cca8c81bd2e",
+      "sha256": "ff77c07a2616341228bc9002d7eca42c049fbd3fc30407f4d4fb13855b0fb363",
       "game": "lemmings3",
       "level": 206,
       "saved": 11,
       "lost": 0,
       "reserves": 10,
-      "ticks": 2949
+      "ticks": 2241
     },
     {
       "fixture": "Tests/Lemmings3CompletionTests/Fixtures/207.json",
@@ -3052,13 +3052,13 @@
     },
     {
       "fixture": "Tests/Lemmings3CompletionTests/Fixtures/213.json",
-      "sha256": "64265497f1ff45aa67a69881dcc847a55068460683e274665e21f13d2fd13402",
+      "sha256": "4df1887c5544b83239817de13da0074d8a2fbf3face5353fe0afade98dae8596",
       "game": "lemmings3",
       "level": 213,
       "saved": 1,
-      "lost": 20,
-      "reserves": 0,
-      "ticks": 4140
+      "lost": 10,
+      "reserves": 10,
+      "ticks": 1081
     },
     {
       "fixture": "Tests/Lemmings3CompletionTests/Fixtures/214.json",
@@ -3212,13 +3212,13 @@
     },
     {
       "fixture": "Tests/Lemmings3CompletionTests/Fixtures/229.json",
-      "sha256": "1e15ac3247c01a3ac70f2ff16a502c45e148ab3f3b779af00c7360828745a036",
+      "sha256": "e711656a145343e14038f91ed532bfa1e3e667aaf703b75fdd0b28655060c86f",
       "game": "lemmings3",
       "level": 229,
-      "saved": 11,
-      "lost": 1,
+      "saved": 1,
+      "lost": 11,
       "reserves": 10,
-      "ticks": 3191
+      "ticks": 1711
     },
     {
       "fixture": "Tests/Lemmings3CompletionTests/Fixtures/230.json",
