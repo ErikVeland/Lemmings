@@ -16,8 +16,12 @@ def main():
     assert original['version'] == 2
     with tempfile.TemporaryDirectory(prefix='lemmings-certificate-events-') as temporary:
         project = Path(temporary)
-        for name in ['Sources', 'Tools', 'Resources']:
+        for name in ['Sources', 'Tools']:
             (project / name).symlink_to(root / name, target_is_directory=True)
+        proofs = project / 'Resources/Trolley'
+        proofs.mkdir(parents=True)
+        catalogue = proofs / 'verified-maxima.json'
+        catalogue.write_text(json.dumps({'levels': []}))
         fixtures = project / 'Tests/Lemmings2CompletionTests/Fixtures'
         fixtures.mkdir(parents=True)
         fixture = fixtures / 'outdoor-01.json'
@@ -34,8 +38,8 @@ def main():
             assert row['rank'] == 'Outdoor' and row['number'] == 1
             return row, output
 
-        row, output = run('valid', original)
-        witness = row['witness']
+        valid, output = run('valid', original)
+        witness = valid['witness']
         assert witness['saved'] == original['expectedSaved'] and witness['ticks'] == original['expectedTicks']
         replay = json.loads((output / witness['path']).read_text())
         assert replay['version'] == 2 and replay['events'] == original['events']
@@ -45,14 +49,23 @@ def main():
         invalid['events'].insert(0, {'tick': 0, 'event': {'assign': {'skill': 9999, 'lemming': 0}}})
         row, _ = run('refused', invalid)
         assert any('rejectedInput' in n for n in row['notes']), row
-        assert row.get('witness') is None or row['witness']['ticks'] != original['expectedTicks']
+        assert row.get('witness') is None, row
         print('PASS refused L2 event cannot become a winning certificate')
 
         unused = json.loads(json.dumps(original))
         unused['events'].append({'tick': 999999, 'event': {'nuke': {}}})
         row, _ = run('unused', unused)
         assert any('before all inputs' in n for n in row['notes']), row
+        assert row.get('witness') is None, row
         print('PASS unused late L2 event cannot become a winning certificate')
+
+        (proofs / 'witnesses').symlink_to(output / 'witnesses', target_is_directory=True)
+        catalogue.write_text(json.dumps({'levels': [dict(valid, status='REPLAY_RECORD')]}))
+        row, recovered = run('fallback', invalid)
+        assert any('rejectedInput' in n for n in row['notes']), row
+        assert row['witness'] == witness
+        assert (recovered / witness['path']).read_bytes() == (output / witness['path']).read_bytes()
+        print('PASS a rejected route preserves the verified replay and its exact inputs')
 
 
 if __name__ == "__main__":

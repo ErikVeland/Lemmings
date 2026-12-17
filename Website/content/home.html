@@ -8,9 +8,9 @@
     <picture><source type="image/webp" srcset="/assets/logo-480.webp 480w, /assets/logo-960.webp 960w" sizes="210px"><img class="woodland-wordmark" src="/assets/logo.png" alt="Ultimate Lemmix" width="2172" height="724"></picture>
     <h1 id="hello">Ultimate Lemmix</h1>
     <p class="hero-tagline">A Thousand Ways home</p>
-    <p>Discover 5,051 puzzles in the Classic fan catalogue. Import a favourite pack, give the crowd their skills, and mind the drop.</p>
+    <p>Select Play Introduction to start offline. Explore the Classic fan catalogue or import a favourite pack.</p>
     <div class="download-links">
-        <a class="moss-button" href="{{app_store_url}}"><span>Get it on the App Store <span aria-hidden="true">↗</span><small class="download-level-count">{{lemmix_level_count}} levels</small></span></a>
+        <a class="moss-button" href="{{app_store_url}}"><span>Get it on the App Store <span aria-hidden="true">↗</span><small class="download-level-count">{{introduction}} lessons · {{fan_entries}} Classic fan levels</small></span></a>
         <a class="moss-button" href="{{mac_download_url}}" aria-describedby="mac-download-licence-hero"><span>Download Ultimate Lemmings for Mac <span aria-hidden="true">↓</span><small class="download-level-count">{{lemmings_level_count}} levels</small></span></a>
     </div>
     <p class="platform-note" id="mac-download-licence-hero">Requires a valid licence for the original Lemmings game.</p>
@@ -38,15 +38,15 @@
   <div class="community-board">
   <div class="community-intro">
     <h2 id="community-heading">Meet the<br> level makers.</h2>
-    <p class="lead">Our community collection spans <strong>5,051 Classic puzzles in 487 packs</strong>. Try a contest entry, tackle a whole campaign, or see what happens when the author gives you a single builder.</p>
+    <p class="lead">Our community collection spans <strong>{{fan_entries}} Classic entries in {{fan_packs}} packs</strong>. Try a contest entry, tackle a whole campaign, or see what happens when the author gives you a single builder.</p>
   </div>
   {{community}}
   <div class="community-library">
-    <p>For a guided route into NeoLemmix, IchoTolot’s Introduction Pack has <strong>120 levels</strong> of its own.</p>
+    <p>For a guided route into NeoLemmix, IchoTolot’s Introduction Pack has <strong>{{introduction}} lessons</strong>. <a href="/release-notes#mobile">See what comes with the game</a>, including Fiat Lem!</p>
     <p>Get packs from their authors and add them to your library. Some packs need their own styles or music. NeoLemmix support is in beta.</p>
     <ul class="community-links">
       <li><a href="https://www.lemmingsforums.net/index.php?topic=3233.0">Find Classic levels</a></li>
-      <li><a href="https://www.lemmingsforums.net/index.php?topic=5204.0">Get the NeoLemmix Introduction Pack</a></li>
+      <li><a href="https://www.lemmingsforums.net/index.php?topic=5204.0">Visit the Introduction Pack forum</a></li>
       <li><a href="https://www.lemmingsforums.net/index.php?board=28.0">Browse NeoLemmix packs</a></li>
       <li><a href="/manual#import-data">Read the import guide</a></li>
     </ul>
@@ -110,7 +110,7 @@
     <h2>Where to next?</h2>
     <p>The level maker has drawn you a map. That last bridge is in pencil.</p>
     <div class="download-links">
-        <a class="moss-button" href="{{app_store_url}}"><span>Get it on the App Store <span aria-hidden="true">↗</span><small class="download-level-count">{{lemmix_level_count}} levels</small></span></a>
+        <a class="moss-button" href="{{app_store_url}}"><span>Get it on the App Store <span aria-hidden="true">↗</span><small class="download-level-count">{{introduction}} lessons · {{fan_entries}} Classic fan levels</small></span></a>
         <a class="moss-button" href="{{mac_download_url}}" aria-describedby="mac-download-licence-end"><span>Download Ultimate Lemmings for Mac <span aria-hidden="true">↓</span><small class="download-level-count">{{lemmings_level_count}} levels</small></span></a>
     </div>
     <p class="platform-note" id="mac-download-licence-end">Requires a valid licence for the original Lemmings game.</p>

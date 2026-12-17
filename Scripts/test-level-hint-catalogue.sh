@@ -18,4 +18,5 @@ swiftc -swift-version 6 -I "$build_dir" -L "$build_dir" -lNxlvKit \
   "$project_dir/Sources/LemmingsAppCore/AppStorage.swift" \
   "$project_dir/Tests/LevelHintCatalogueTests/main.swift" \
   -o "$build_dir/hint-tests"
-"$build_dir/hint-tests" "$project_dir"
+engine="$(python3 "$project_dir/Tools/TrolleyVerification/catalogue.py" fingerprint)"
+"$build_dir/hint-tests" "$project_dir" "$engine"

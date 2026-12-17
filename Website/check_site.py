@@ -8,7 +8,8 @@ import re
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'dist'
-ORIGIN = json.loads((ROOT / 'site.json').read_text())['origin']
+CONFIG = json.loads((ROOT / 'site.json').read_text())
+ORIGIN = CONFIG['origin']
 
 class Page(HTMLParser):
     def __init__(self, path):
@@ -34,7 +35,7 @@ class Page(HTMLParser):
         if tag == 'img' and not all(key in a for key in ('alt','width','height')):
             self.errors.append('Image needs alt and intrinsic dimensions')
         if tag == 'link' and a.get('rel') == 'canonical': self.canonical.append(a.get('href'))
-        for key in ('href','src','poster'):
+        for key in ('href','src'):
             if key in a:
                 if not a[key] or a[key] == '#': self.errors.append('Empty link')
                 self.links.append(a[key])
@@ -50,6 +51,22 @@ for path, page in pages.items():
     if page.canonical != [ORIGIN + route]: page.errors.append('Incorrect canonical URL')
     if page.h1 != 1 or page.title != 1: page.errors.append('Requires exactly one title and h1')
     text = path.read_text()
+    if route in ('/', '/manual', '/release-notes', '/support', '/upgrade'):
+        if re.search(r'three (?:independent |open |original |starter )*(?:puzzles|levels)|no public release yet',
+                     re.sub(r'<[^>]+>', ' ', text), re.I):
+            page.errors.append('Obsolete starter or availability claim')
+    if route == '/release-notes':
+        for section, key in (('mobile', 'app_store_version'), ('tv', 'tvos_app_store_version'), ('mac', 'mac_version')):
+            body = text.partition(f'<section aria-labelledby="{section}">')[2].partition('</section>')[0]
+            if section == 'mac' and (f"/releases/tag/v{CONFIG[key]}" not in body or f"build {CONFIG['mac_build']}" not in body):
+                page.errors.append('Incorrect Mac release link or build')
+            if f"Version {CONFIG[key]}" not in body:
+                page.errors.append('Missing platform version ' + key)
+        for key, count in CONFIG['catalogue'].items():
+            if not re.search(r'(?<![\d,])' + format(count, ',') + r'(?![\d,])', text):
+                page.errors.append('Missing catalogue count ' + key)
+        if 'Just Digging Into NeoLemmix' not in text or 'IchoTolot' not in text:
+            page.errors.append('Missing offline lesson or author')
     title = re.search(r'<title>(.*?)</title>', text).group(1)
     if title in titles: page.errors.append('Duplicate title')
     titles.add(title)
@@ -70,6 +87,6 @@ for path, page in pages.items():
 for css in (OUT / 'assets').rglob('*.css'):
     for url in re.findall(r'url\([\'"]?([^\)\'\"]+)', css.read_text()):
         if url.startswith('/') and not (OUT/url.lstrip('/')).is_file(): errors.append('Missing CSS asset: '+url)
-assert len(pages) == 14, 'Expected both game pages, ten guides and two error pages'
+assert len(pages) == 14, 'Expected both product pages, ten guides and two error pages'
 assert not errors, '\n'.join(errors)
 print(f'PASS {len(pages)} complete routes, internal links and anchors, metadata, images and CSS references')

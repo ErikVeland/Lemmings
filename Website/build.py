@@ -106,7 +106,7 @@ def build():
     manifest = json.loads((ROOT / 'content/manifest.json').read_text())
     if isinstance(manifest, dict):
         manifest = manifest['pages']
-    pages = [{'route':'/', 'file':'home.html', 'title':'296 Journey lessons and thousands of fan puzzles', 'description':'Discover 5,051 Classic fan puzzles in 487 packs, import NeoLemmix adventures, and follow the 296-lesson Journey. Free on iPhone, iPad and Apple TV.'}] + manifest
+    pages = [{'route':'/', 'file':'home.html', 'title':'296 Journey lessons and thousands of fan puzzles', 'description':'Start with the offline NeoLemmix Introduction Pack. Explore Classic fan levels or follow the guided Journey. Free on iPhone, iPad and Apple TV.'}] + manifest
     pages.append({'route': '/lemmings', 'file': 'lemmings.html', 'title': 'Mind the drop.',
                   'description': 'Guide the original little crowd through Classic Lemmings, The Tribes and more in Ultimate Lemmings.'})
     pages += [{'route':'/404', 'file':'404.html', 'title':'This way is blocked.', 'description':'That page is not here. Return to Ultimate Lemmix.'}, {'route':'/503', 'file':'503.html', 'title':'A short pause.', 'description':'The site is temporarily unavailable. Try again shortly.'}]
@@ -139,10 +139,11 @@ def build():
         canonical = ORIGIN + route
         title = product + ' · ' + page['title']
         body = (ROOT / 'content' / page['file']).read_text()
-        for key in ('app_store_url', 'mac_release_url', 'mac_download_url', 'contact', 'policy_date', 'tvos_app_store_version'):
-            body = body.replace('{{' + key + '}}', html.escape(CONFIG[key], quote=True))
-        for key in ('lemmix_level_count', 'lemmings_level_count'):
-            body = body.replace('{{' + key + '}}', f'{CONFIG[key]:,}')
+        for key in ('app_store_url', 'mac_release_url', 'mac_download_url', 'contact', 'policy_date', 'tvos_app_store_version', 'app_store_version', 'mac_version', 'mac_build'):
+            body = body.replace('{{' + key + '}}', html.escape(str(CONFIG[key]), quote=True))
+        body = body.replace('{{lemmings_level_count}}', format(CONFIG['lemmings_level_count'], ','))
+        for key, count in CONFIG['catalogue'].items():
+            body = body.replace('{{' + key + '}}', format(count, ','))
         if classic:
             captures = json.loads((ROOT / 'content/lemmings-screenshots.json').read_text())['captures']
             body = body.replace('{{platform-gallery}}', screenshot_gallery(captures))
@@ -179,7 +180,7 @@ def build():
         if classic:
             schema.append({'@context':'https://schema.org','@type':'SoftwareApplication','name':product,
                            'url':canonical,'applicationCategory':'GameApplication','operatingSystem':'macOS',
-                           'installUrl':CONFIG['mac_release_url'],'description':page['description'],
+                           'softwareVersion':CONFIG['mac_version'],'installUrl':CONFIG['mac_release_url'],'description':page['description'],
                            'image':ORIGIN+'/assets/'+social})
         elif home:
             for systems, version_key in (

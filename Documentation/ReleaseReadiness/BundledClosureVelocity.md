@@ -13,7 +13,7 @@ uses explicit engine, version, format and feature gates.
 
 The [L3 route check](L3Routes-3.2.2.json) verified all 90 standalone
 levels, 328 carried fixtures and three continuous campaigns. The
-[Classic audit](ClassicValidation-current.md) verified 2,404 of 6,016
+[Classic audit](ClassicValidation-current.md) verified 2,413 of 6,016
 playable fan levels. Four exact exclusions remain in the source archives.
 Use the [release scope](../ReleaseScope.md#current-bundled-route-counts)
 for current counts. The October rates below apply to the older inventories.
