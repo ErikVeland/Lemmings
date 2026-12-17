@@ -2175,3 +2175,13 @@ offline and with an existing imported library. Confirm visible terrain (not
 merely accessibility controls), skill selection and assignment, pause/resume,
 flat fallback and the 3D/table presentation; retain screenshots or recordings
 and verify no saves are lost. Physical-device acceptance remains open.
+
+### visionOS 1.1 build 8
+
+The visionOS 27.0 simulator reproduced the green screen in build 7. The
+Options button occupied 976 × 528 points while the first level ran behind it.
+The simulator reported a 52 × 55 point target for Place on Table.
+Build 8 limits the Lemmix glyph canvas to 46 × 55 points. The button style
+adds six points of horizontal padding. Check both targets and the visible
+terrain during a live level. The level preview and results can look correct
+even when Options covers the game.

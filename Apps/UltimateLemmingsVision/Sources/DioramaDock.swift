@@ -595,6 +595,8 @@ struct DioramaDock: View {
                         drawIcon(glyph, in: rect, limit: 27, context: cg)
                     }
                 }
+                // The button style adds three points on each side. An unbounded canvas covers the playfield.
+                .frame(width: 46, height: 55)
             } else if let image = glyph.cgImage(scale: 2) {
                 Image(decorative: image, scale: 2).interpolation(.none)
                     .resizable().scaledToFit().frame(width: 32, height: 27)
