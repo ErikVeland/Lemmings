@@ -1,57 +1,101 @@
 {
   "expected" : {
-    "lost" : 20,
-    "reserves" : 0,
+    "lost" : 10,
+    "reserves" : 10,
     "saved" : 1,
-    "stateHash" : "32856a25b68d0dc31b2cbeff2acc5e5318092f189d45d1708a1a6c18c6dcd3da",
-    "ticks" : 4140
+    "stateHash" : "f5fc270f6fbf286c8ced695090ad9afa8f6a323c526622e00daf244e7982488e",
+    "ticks" : 1081
   },
-  "initialStateHash" : "2b08748f653580befb7f52825af8b25064eb431787be635252b5ac2e03e6cdf2",
+  "initialStateHash" : "3cbde29be4078495c73780cdf5d69786d91808a2848f4b9beec641c6e663a1da",
   "inputs" : [
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 120
+      "tick" : 119
     },
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 145
+      "tick" : 136
     },
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 207
+      "tick" : 157
     },
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 290
+      "tick" : 292
     },
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 405
+      "tick" : 431
     },
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 515
+      "tick" : 455
     },
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 550
+      "tick" : 476
     },
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 560
+      "tick" : 495
     },
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 750
+      "tick" : 513
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 530
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 547
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 613
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 653
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 670
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 696
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 713
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 730
+    },
+    {
+      "action" : "abort",
+      "tick" : 1081
     }
   ],
   "level" : 213,

@@ -1,7 +1,7 @@
 {
-  "engineSourceFingerprint": "77280dc530a97350723107592733ec7c73151901836c6ed756473eda357e0630",
+  "engineSourceFingerprint": "acc7822bcbab0ff14c89da897d9fd641aa30d39aa3629cf091419b685af5d72f",
   "exhaustive": false,
-  "generatedAt": "2026-12-16T23:19:20Z",
+  "generatedAt": "2026-12-17T02:18:41Z",
   "levels": [
     {
       "bestSaved": 10,
@@ -26228,6 +26228,7 @@
       }
     },
     {
+      "bestSaved": 11,
       "conditions": {
         "gameID": "lemmings3",
         "levelFingerprint": "b4b60edccc38a649d0a5f3a7e6a7f5ab8da57c77402b7eb8cf94302e718fa7ad:bd15add79b7e121297e584730fead5286335ed54cede3c8e78e473427fc5c41e",
@@ -26248,16 +26249,28 @@
         "timeLimitSeconds": 420
       },
       "gameID": "lemmings3",
+      "lossesInBestSolution": 0,
       "notes": [
-        "L3 replay identity, initial state or input order differs."
+        "Chronicles retains unreleased reserves. Population minus saved must not be labelled necessary sacrifices. Fixed-input fixtures are replayed twice. Uncovered levels receive a no-input check."
       ],
       "number": 6,
       "population": 21,
       "rank": "Egyptian",
       "required": 1,
-      "status": "UNKNOWN",
+      "status": "OBSERVED",
       "testedCandidates": 1,
-      "title": "Egyptian 6"
+      "title": "Egyptian 6",
+      "witness": {
+        "completed": true,
+        "didWin": true,
+        "lost": 0,
+        "path": "witnesses/lemmings3-206.json",
+        "released": 11,
+        "retainedReserves": 10,
+        "saved": 11,
+        "sha256": "ff77c07a2616341228bc9002d7eca42c049fbd3fc30407f4d4fb13855b0fb363",
+        "ticks": 2241
+      }
     },
     {
       "bestSaved": 10,
@@ -26530,6 +26543,7 @@
       }
     },
     {
+      "bestSaved": 1,
       "conditions": {
         "gameID": "lemmings3",
         "levelFingerprint": "68932677dea3deace2a41af328d3003d6c4baf19db411cdf8177eed048d0f78d:bd15add79b7e121297e584730fead5286335ed54cede3c8e78e473427fc5c41e",
@@ -26550,16 +26564,28 @@
         "timeLimitSeconds": 180
       },
       "gameID": "lemmings3",
+      "lossesInBestSolution": 10,
       "notes": [
-        "L3 replay identity, initial state or input order differs."
+        "Chronicles retains unreleased reserves. Population minus saved must not be labelled necessary sacrifices. Fixed-input fixtures are replayed twice. Uncovered levels receive a no-input check."
       ],
       "number": 13,
       "population": 21,
       "rank": "Egyptian",
       "required": 1,
-      "status": "UNKNOWN",
+      "status": "OBSERVED",
       "testedCandidates": 1,
-      "title": "Egyptian 13"
+      "title": "Egyptian 13",
+      "witness": {
+        "completed": true,
+        "didWin": true,
+        "lost": 10,
+        "path": "witnesses/lemmings3-213.json",
+        "released": 11,
+        "retainedReserves": 10,
+        "saved": 1,
+        "sha256": "4df1887c5544b83239817de13da0074d8a2fbf3face5353fe0afade98dae8596",
+        "ticks": 1081
+      }
     },
     {
       "bestSaved": 13,
@@ -27237,6 +27263,7 @@
       }
     },
     {
+      "bestSaved": 1,
       "conditions": {
         "gameID": "lemmings3",
         "levelFingerprint": "9ac56b12beeb8e5bb8ee10f375b53d49a80b4c79300c1c1130a54a805f484505:bd15add79b7e121297e584730fead5286335ed54cede3c8e78e473427fc5c41e",
@@ -27257,16 +27284,28 @@
         "timeLimitSeconds": 420
       },
       "gameID": "lemmings3",
+      "lossesInBestSolution": 11,
       "notes": [
-        "L3 replay identity, initial state or input order differs."
+        "Chronicles retains unreleased reserves. Population minus saved must not be labelled necessary sacrifices. Fixed-input fixtures are replayed twice. Uncovered levels receive a no-input check."
       ],
       "number": 29,
       "population": 22,
       "rank": "Egyptian",
       "required": 1,
-      "status": "UNKNOWN",
+      "status": "OBSERVED",
       "testedCandidates": 1,
-      "title": "Egyptian 29"
+      "title": "Egyptian 29",
+      "witness": {
+        "completed": true,
+        "didWin": true,
+        "lost": 11,
+        "path": "witnesses/lemmings3-229.json",
+        "released": 12,
+        "retainedReserves": 10,
+        "saved": 1,
+        "sha256": "e711656a145343e14038f91ed532bfa1e3e667aaf703b75fdd0b28655060c86f",
+        "ticks": 1711
+      }
     },
     {
       "bestSaved": 16,
@@ -27584,6 +27623,7 @@
       }
     },
     {
+      "bestSaved": 10,
       "conditions": {
         "gameID": "lemmings3",
         "levelFingerprint": "e6ee864c342e7cf63e65047b7d1a03fcbd350d86b294ad67ecb1181a1d3badd3:bd15add79b7e121297e584730fead5286335ed54cede3c8e78e473427fc5c41e",
@@ -27604,16 +27644,28 @@
         "timeLimitSeconds": 420
       },
       "gameID": "lemmings3",
+      "lossesInBestSolution": 1,
       "notes": [
-        "L3 replay identity, initial state or input order differs."
+        "Chronicles retains unreleased reserves. Population minus saved must not be labelled necessary sacrifices. Fixed-input fixtures are replayed twice. Uncovered levels receive a no-input check."
       ],
       "number": 7,
       "population": 21,
       "rank": "Shadow",
       "required": 1,
-      "status": "UNKNOWN",
+      "status": "OBSERVED",
       "testedCandidates": 1,
-      "title": "Shadow 7"
+      "title": "Shadow 7",
+      "witness": {
+        "completed": true,
+        "didWin": true,
+        "lost": 1,
+        "path": "witnesses/lemmings3-107.json",
+        "released": 11,
+        "retainedReserves": 10,
+        "saved": 10,
+        "sha256": "bd39f717fb271d4bff9786b6fdb3c6b6a54a72d9bdc1a68120ae081fe6934ee2",
+        "ticks": 986
+      }
     },
     {
       "bestSaved": 10,
