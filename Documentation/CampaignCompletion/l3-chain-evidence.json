@@ -1,6 +1,11 @@
 {
   "gaps" : [
-
+    {
+      "level" : 230,
+      "population" : 40,
+      "requiredSurvivors" : 50,
+      "tribe" : "Egyptian"
+    }
   ],
   "schemaVersion" : 1,
   "steps" : [
@@ -50,13 +55,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/005-24.json",
-      "fixtureSHA256" : "ea8df96ab8530ee865f0e83d0db7a723d6c886efdb4f3825c8f97b1ad325dbdc",
+      "fixtureSHA256" : "81bebf30171f1cf687978a13583fddd6c8254da3ab213b0047421c6a022c1d1b",
       "level" : 5,
       "lost" : 0,
       "population" : 24,
       "reserves" : 14,
       "saved" : 10,
-      "stateHash" : "00b3499d81e828b08e078e6471a89c68ccac05171efab8dc316608ecbed91a46",
+      "stateHash" : "6a018ba26839b696233cfe9dc8da452487b6037449af0b56351c3a8898967b5f",
       "ticks" : 1157
     },
     {
@@ -94,13 +99,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/009-25.json",
-      "fixtureSHA256" : "4165fc9bb9ace68c0ab5f11f097bc9283b122590270f94de57733c0f011ccbe5",
+      "fixtureSHA256" : "ecfe503d97cf95d5ce19fbfa9cb83ac1e49201993b3c69e90aaaef3652cceff7",
       "level" : 9,
       "lost" : 1,
       "population" : 25,
       "reserves" : 15,
       "saved" : 10,
-      "stateHash" : "3b99d0e29fff5ef84be5c2faf57486b7684de120d63e03e20f73891a1c117977",
+      "stateHash" : "f803dbb3f74e45fa1a398fe3ac3a03e0c49c373732a939128019caa8353d7b30",
       "ticks" : 9660
     },
     {
@@ -116,24 +121,24 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/011-25.json",
-      "fixtureSHA256" : "eeefd4e6033335594d3102bbc39cd6567f9ec16c00757f46a5f2875638de75d9",
+      "fixtureSHA256" : "2016dc1e2f86eb47a8f66544f486f12194cc1f40983981f1004e56dd698efca6",
       "level" : 11,
       "lost" : 0,
       "population" : 25,
       "reserves" : 15,
       "saved" : 11,
-      "stateHash" : "46d3dd3d7583bd56c5eb795ad5a6ca18c0e4c4e5339f5299b2133885371bba58",
+      "stateHash" : "d390ffa09aff092c15297a70942c677f2d7a4894b22ec37fbacd959f3ec8bf1e",
       "ticks" : 3523
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/012-26.json",
-      "fixtureSHA256" : "3cc3ed0b5eafa6dc744b943dbc3ac5f64132d6a7fab30942d280bc8284bc888b",
+      "fixtureSHA256" : "ab654eac2a37cd11e925ff9838efeb85fabd1733f5485bb9320a51bcfedc071f",
       "level" : 12,
       "lost" : 0,
       "population" : 26,
       "reserves" : 16,
       "saved" : 10,
-      "stateHash" : "3e95d0d96ec4a5b7da5d46e0470654a9138c9beaeaff58776495dd44eea3eea7",
+      "stateHash" : "033ed7449c985de3b33b5d87623e3bd8eb1e31a169e9331fc0e5d120381bbbcd",
       "ticks" : 3467
     },
     {
@@ -149,35 +154,35 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/014-28.json",
-      "fixtureSHA256" : "339e4ca69944f418b3899e372ed869c5e5f414869b590972ac93628688f56913",
+      "fixtureSHA256" : "a04980466b6a809a46945c03086dab74d6b1d445fdea06c55494872f86e74de1",
       "level" : 14,
       "lost" : 1,
       "population" : 28,
       "reserves" : 18,
       "saved" : 11,
-      "stateHash" : "56a56072669b8c21c1a661548cdc116c488f3bb1bac3943d4b42649b3b23ca2f",
+      "stateHash" : "853e7f549e04ecd3c3b3d55d383bf9c48e8c08069a40381cf462ac56c942f360",
       "ticks" : 1004
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/015-29.json",
-      "fixtureSHA256" : "b9a0c3384185ffaf008fba0ca65ad4caee70f96fcf214de53e123a0d2e372b23",
+      "fixtureSHA256" : "2a524fb6dd24233e0f70b01462acac9316fa1d51918a115458ef06070797465a",
       "level" : 15,
       "lost" : 0,
       "population" : 29,
       "reserves" : 19,
       "saved" : 13,
-      "stateHash" : "03c30d739aae0bb65b1a78a0c0be3a028e02d004e0dfe673d4bac577dec87202",
+      "stateHash" : "e5470c51b21a1c7d0325ab0344fff9fc6e15da8180d3cddebd24cc951f9104fe",
       "ticks" : 2033
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/016-32.json",
-      "fixtureSHA256" : "cdd440c95a7d1fa3f0bd991909663bc891d1d0f38dfdee54a02385da3dedf5f4",
+      "fixtureSHA256" : "bdcdbc671a12cb57d5131881eeccc6ce195fec827b50810a83b59c962a316c45",
       "level" : 16,
       "lost" : 2,
       "population" : 32,
       "reserves" : 22,
       "saved" : 10,
-      "stateHash" : "c7cd6820efa4408456cfab94c75e9b6ad338a665111db495be7a6b44a3a16d9f",
+      "stateHash" : "5c1e4a480fc29f9b49a9691717a3117f657e78c90d9e6ffac9601b4b621ace60",
       "ticks" : 5520
     },
     {
@@ -193,46 +198,46 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/018-32.json",
-      "fixtureSHA256" : "9b273a63e43a73661190d43b2731c8e3d781c10d82c24edec5bd4732841fbd43",
+      "fixtureSHA256" : "70d1dcb6eeceac979b31c2970f8ccbb157cd62ee2e285800542c4f94d3670441",
       "level" : 18,
       "lost" : 0,
       "population" : 32,
       "reserves" : 22,
       "saved" : 10,
-      "stateHash" : "36cefbb1793866da54aa368abe5e0339faf91999ad42686d8db0831a8b43ffc0",
+      "stateHash" : "55072f2d6492b3125cdd734773041f72eca0faa3757febaa60f9822f22bda635",
       "ticks" : 1948
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/019-32.json",
-      "fixtureSHA256" : "b31d402b7ac9786c097e8f94d58be466243aab26949efdd3cf913dba6f0d0f31",
+      "fixtureSHA256" : "40aa3c61933c3cc04ac4cf2fd02217b8722ff32adfa1d5cef69458119614d876",
       "level" : 19,
       "lost" : 0,
       "population" : 32,
       "reserves" : 22,
       "saved" : 12,
-      "stateHash" : "1f91ab731d5eb79b8cbbff9ed7c8c65823ed10f4e91bd89653bf2435c2d8359c",
+      "stateHash" : "bbd01be2de6973d7ff3c458f31773d7193423ba03bc6ab456134c0000f45b08e",
       "ticks" : 2993
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/020-34.json",
-      "fixtureSHA256" : "29dd8329426d3fdeeee4c350a19d5e20d6465eb9831326cdc95920e7f1bdec33",
+      "fixtureSHA256" : "9b3920eea1ebbe87f835d6bc0571cb475ec0a2b05407ce0d30ed66313b782b42",
       "level" : 20,
       "lost" : 0,
       "population" : 34,
       "reserves" : 24,
       "saved" : 12,
-      "stateHash" : "d208096c6533363e678b4e098b786d7a78d78448ad7ae38dca3d5787601606ac",
+      "stateHash" : "f1881d137897aadbfc7d198406ab4b9740e43f4617101e09441ba23be4066c4b",
       "ticks" : 2343
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/021-36.json",
-      "fixtureSHA256" : "0f4dd87b8c2b33537fa9575bf31b8eb01a9928ecc75a9dd96c8697ea92e3448e",
+      "fixtureSHA256" : "29b4a22586f52a2fdf12ac84bf3b901a379f5eeb65765f4dd9ec79c4fd9c4b4d",
       "level" : 21,
       "lost" : 0,
       "population" : 36,
       "reserves" : 26,
       "saved" : 10,
-      "stateHash" : "4fec23c69dffd60090061f18cc535e293a9e5b024334390555c2db5e5ba6cc66",
+      "stateHash" : "fda45941f6eaebffeaa63e57eccbc86091b0dbff167c29c6c0d01ddfad305cde",
       "ticks" : 5775
     },
     {
@@ -259,13 +264,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/024-38.json",
-      "fixtureSHA256" : "5838375226edab164e5001848766769ccfdd4e70ecd3f44dd2f43a993cedd38d",
+      "fixtureSHA256" : "30daee0ddd32bcc350a7e5cb8717ff56e6b6ac695cf156a305a4b0f802f1eac2",
       "level" : 24,
       "lost" : 0,
       "population" : 38,
       "reserves" : 28,
       "saved" : 10,
-      "stateHash" : "3f3d8c188c5445237f25e494c25d19093beeb0245f8f66c11cd4e67c0990d19c",
+      "stateHash" : "a079eabea51d7201128ea83143987ed32ea563c892d4f6fd9fd2db8ac80615b3",
       "ticks" : 2328
     },
     {
@@ -314,24 +319,24 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/029-46.json",
-      "fixtureSHA256" : "fa6c4f8d9e283b625c09063d7a4d5b2148a6e424f9205de1cd1f6c98f441628c",
+      "fixtureSHA256" : "d323da57b14d09e799f498adc814c05d85a2514767d32def81d2c09c47cb2e0e",
       "level" : 29,
       "lost" : 0,
       "population" : 46,
       "reserves" : 36,
       "saved" : 12,
-      "stateHash" : "1531ee7b3ec186264890bad6061e5bb61ddcc61ee96ded721322fa7a4879e961",
+      "stateHash" : "23f70b8b36a4d8da41bef6a8e6b54e2a3d85c09f827b2777a4df1389b4d79495",
       "ticks" : 7601
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/030-48.json",
-      "fixtureSHA256" : "b90e07e9525868645cb74819f6887208c252716a4987832810418d507ac149e4",
+      "fixtureSHA256" : "a52885f9c3eb7dd3200a64cbd1bb3be16b669a1894ced139b98f7fde42fd9fe8",
       "level" : 30,
       "lost" : 0,
       "population" : 48,
       "reserves" : 38,
       "saved" : 12,
-      "stateHash" : "9f947d25b774760ef41a4e6eff245c47709a6a8f641ce1f0f8bb2a26a863f644",
+      "stateHash" : "213a7ceb4f9fdf633b91726cc5663d20f316f5bf43cc28bbeea1e8ed15de3fc3",
       "ticks" : 3743
     },
     {
@@ -369,13 +374,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CompletionTests\/Fixtures\/104.json",
-      "fixtureSHA256" : "f3fdfd5232e52441c743a13f2302e15f6b3a6ee33c014f3243948aa624f4222d",
+      "fixtureSHA256" : "f9bce6410b0465d0ad061d5f9478683e1dc35538f868976144ed3b0286416f00",
       "level" : 104,
       "lost" : 0,
       "population" : 20,
       "reserves" : 10,
       "saved" : 12,
-      "stateHash" : "8a0cef321c7a5e67b422931ac809b5f5ce013947dce9b61e0982f6c0779af5cb",
+      "stateHash" : "1319a7d6d970761523a0f429cc1d894539b2c90aa8c217770795da02af50bfc7",
       "ticks" : 834
     },
     {
@@ -402,14 +407,14 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/107-23.json",
-      "fixtureSHA256" : "32b6b7b7a0dd0194f50ed446bab7e666c3fb081764d5c6d1d52ee625e05f0c6d",
+      "fixtureSHA256" : "be77238dbb00d160ff986f9baefb2e279b574419a2590f1ad11bffc03805a06d",
       "level" : 107,
       "lost" : 1,
       "population" : 23,
       "reserves" : 13,
       "saved" : 10,
-      "stateHash" : "fe1a9951a851e168d6fade6a0de55833a6e1bccd41df51653850eef07cb6e49f",
-      "ticks" : 9660
+      "stateHash" : "008298d45eed445503fa555e0c083c632af094824df4ebbaafb19b1daf4daf1f",
+      "ticks" : 986
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/108-23.json",
@@ -435,13 +440,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/110-25.json",
-      "fixtureSHA256" : "01f33bdcd99ef00324fccbdbc47380289a4447bc62d2d0b7a078ac686f3e16a9",
+      "fixtureSHA256" : "27f491c237e9d1da60fc926f025f56b8abda4692c2a2dc21aae72f8788149455",
       "level" : 110,
       "lost" : 0,
       "population" : 25,
       "reserves" : 15,
       "saved" : 11,
-      "stateHash" : "63f8710ebbc95b688f1c6ae3d5c8e5f76138de675abc1865367413d6712a8a04",
+      "stateHash" : "ef5978a508b4454cbf00a426787d9793dd5ba5d8193322117f7a32565e6201bf",
       "ticks" : 1175
     },
     {
@@ -457,35 +462,35 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/112-26.json",
-      "fixtureSHA256" : "73200f129c0ebd1ac36c27ee70bc3754f94e2467021a0faee024841a2c0dfc5e",
+      "fixtureSHA256" : "ff5d7de675594b5592accab042af1ad864cf0369504240810b147ead851ce0f1",
       "level" : 112,
       "lost" : 0,
       "population" : 26,
       "reserves" : 16,
       "saved" : 10,
-      "stateHash" : "fa06b50886a5d0bc65de1ba3e6bc542291db5d6de499faa2cdd3eb1062b4b558",
+      "stateHash" : "3fa3cc46f8c6cbc98f4295ca23881150acca323fe95204143b7d054bbba81a0c",
       "ticks" : 4657
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/113-26.json",
-      "fixtureSHA256" : "9c96a73e00eef2177aeb1b3768d5673b46e1b67a163cb02d60783966af549549",
+      "fixtureSHA256" : "eb53a46f83deb68931885255b3782490598d44dd2612ff51736a031e4a9317d7",
       "level" : 113,
       "lost" : 0,
       "population" : 26,
       "reserves" : 16,
       "saved" : 10,
-      "stateHash" : "3efa62af14e236781f483ed377e85e5013a322ef10b1f8cfa9d456e2ae68caf7",
+      "stateHash" : "fdcdf89aa666f9047e338da883133eb03c66d30830a6f5708dccb39e49c8fc21",
       "ticks" : 443
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/114-26.json",
-      "fixtureSHA256" : "0e7d54b96a33578083d7e4f6dbe571826d4a0dda2e1f22b242de8c2d72b64d18",
+      "fixtureSHA256" : "0891c0a0ee57333029934675db06b2461259b667a9390907797640422ba9c78b",
       "level" : 114,
       "lost" : 0,
       "population" : 26,
       "reserves" : 16,
       "saved" : 11,
-      "stateHash" : "10059a046942b41eabffbd4d4597f5aa08c0e70f205d616db44839b92ee67115",
+      "stateHash" : "324d4b129c0f2e82094d52a23d6e733c0c063a3a878b06136ca567eec7daf6b8",
       "ticks" : 779
     },
     {
@@ -501,35 +506,35 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/116-29.json",
-      "fixtureSHA256" : "946e69d936aa3096e2750807348035e3960c57e4cc6e68da0f51be9a4a144133",
+      "fixtureSHA256" : "1c9dec2d00e182d5f7222ad10e006aba751ec0cfda2729d022be089973d9b6f2",
       "level" : 116,
       "lost" : 0,
       "population" : 29,
       "reserves" : 19,
       "saved" : 12,
-      "stateHash" : "45aea78e4b312a5f0decc76580ab6704ca2c18f3bdcae05e87d02e0413f2f5e7",
+      "stateHash" : "33b6feb54aa43cf0f465916323778c1144c900988ba74836024df5d5651bd030",
       "ticks" : 1268
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/117-31.json",
-      "fixtureSHA256" : "a735b1810cd4380cad1be5924259ff8043f1d2aa3d6f3d0f3ee6f441681136ff",
+      "fixtureSHA256" : "0fa1c2e6d0f544a474943ce7c4c8785b7f20ad7abb9b7a7d59427a02a03ebd12",
       "level" : 117,
       "lost" : 0,
       "population" : 31,
       "reserves" : 21,
       "saved" : 10,
-      "stateHash" : "40bfcfd8dd39a2d6823abf61d50649316ca58c3ff3cb52a3f8caf4e7df401944",
+      "stateHash" : "c61dcfb02613d65c58684a0692e9e9623b0a9f09b64dca1dd658ac0eb279136d",
       "ticks" : 1600
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/118-31.json",
-      "fixtureSHA256" : "c167ff75da7f7c75d532e064dd3770b6c506cd656aa637f209b847356219d1a6",
+      "fixtureSHA256" : "b003019ce5a0e99ff21dcd252acc9221c60dfb064eeca7628daf245d5b1f27e3",
       "level" : 118,
       "lost" : 0,
       "population" : 31,
       "reserves" : 21,
       "saved" : 18,
-      "stateHash" : "5d0cbdcc5e985e1380c4232baf195d5992a074423de8bbfceaa0e19734798607",
+      "stateHash" : "512e167180613e8dd48a6f135590d6396699efabe0af5cf2df2332f1ecdbe240",
       "ticks" : 2898
     },
     {
@@ -545,46 +550,46 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/120-43.json",
-      "fixtureSHA256" : "cd5c4516f6ca345dbddd260dd807924b65f2a9c095214cbca0475fe9c5e5096e",
+      "fixtureSHA256" : "2a14e95d92123a3d62bfbb56634fd0c23cabd4af90ff264cc534ad748fbd7b2f",
       "level" : 120,
       "lost" : 0,
       "population" : 43,
       "reserves" : 33,
       "saved" : 11,
-      "stateHash" : "5c0cb899396e84ded6279a976138f3d03479888241081a92fcd8d6c08f31e46f",
+      "stateHash" : "cf12ecf4a7ffc0ac8db7242a59a463121b720b58649af2c01737e282f70ded3f",
       "ticks" : 1515
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/121-44.json",
-      "fixtureSHA256" : "f65e7404807521f8df56efc0f5af3fac574bddc1387f04e3494b319547afd299",
+      "fixtureSHA256" : "22e731423c42c63f69fedcf920824376dd2cb64df8fcc6758e34c17346a4ec58",
       "level" : 121,
       "lost" : 0,
       "population" : 44,
       "reserves" : 34,
       "saved" : 11,
-      "stateHash" : "99704103f2c8b61000dd90f1ec3a7b7b57da0970ae900c2e458e3b7acd212d88",
+      "stateHash" : "436d98ac15095f804f866faf273c64ea41cb59bf6a091ae3abcb7f67f84c333d",
       "ticks" : 2634
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/122-45.json",
-      "fixtureSHA256" : "d0971927750353ac932e5acfcab1e2c7e7dff06aa39a83b4ad22acfb1f62215e",
+      "fixtureSHA256" : "c3d80caf48f0624f2fdb0686e465cc121e2c7f4f2b7a2180f2e4ae7c6ccd35c7",
       "level" : 122,
       "lost" : 2,
       "population" : 45,
       "reserves" : 33,
       "saved" : 11,
-      "stateHash" : "bfce414e87e35e594712c87ea1a1e854a643ef57c96fd8d46a56cc411136cd99",
+      "stateHash" : "9b71a390779b337e332eb960e5e2b227db180f9e3db5cef35d46f982e38b31a1",
       "ticks" : 2096
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/123-44.json",
-      "fixtureSHA256" : "dfef969e231862fbce38efab63e69ca65e8f62b6f4bd7731476882d0d6733a0a",
+      "fixtureSHA256" : "7646be09bd230dbedf444670257d5345735dbf24c7a59a56293f20145d9ddf68",
       "level" : 123,
       "lost" : 0,
       "population" : 44,
       "reserves" : 34,
       "saved" : 11,
-      "stateHash" : "14f173a6486c2b359966e2e538b9fa45b43eb55fb4b88d114655d90d49c36c58",
+      "stateHash" : "62100e1024d61e28d5e636b476b46cdd4d1010f18de8abdabd16a91799d0c1b0",
       "ticks" : 2576
     },
     {
@@ -600,13 +605,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/125-46.json",
-      "fixtureSHA256" : "995e8288e63e2454d93e0ad44aa108955e9ef7d6725cfac835c7d64b938c4867",
+      "fixtureSHA256" : "37d280f8be849846d3852dc4f724771cda644b263778ac0f82e1db9f6e8f2245",
       "level" : 125,
       "lost" : 2,
       "population" : 46,
       "reserves" : 36,
       "saved" : 10,
-      "stateHash" : "81bf068c58310efffec7ac37f72d58595aa626108fc767105b233384b9d1cf77",
+      "stateHash" : "9025f9312ba36ad2b97b2d5ae44d964bb5061694a8ebf951b29771ba63b02557",
       "ticks" : 798
     },
     {
@@ -633,24 +638,24 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/128-47.json",
-      "fixtureSHA256" : "c7431cc934ddb1ed2fc3056e28d570ee52cd8ef527193aeb038bd5146484c152",
+      "fixtureSHA256" : "5db129e347689a40b6df4032e633f04aa65be34f5039a9fd376bd56e1ac46451",
       "level" : 128,
       "lost" : 0,
       "population" : 47,
       "reserves" : 37,
       "saved" : 12,
-      "stateHash" : "e5a889f2cd66ce184b0df1060a4f9fb0197cfdf1b17a7235703647dc52b64053",
+      "stateHash" : "f5ea3d6ee2708166cdfad7bdec996642180ea2e11686157bef92dbaab733654f",
       "ticks" : 2214
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/129-49.json",
-      "fixtureSHA256" : "da97077015b17af6a2e00e994a3ffc2bfb336c3a111dce48577b7d7deed0c5b1",
+      "fixtureSHA256" : "427c23650d3ceb60a2e047d3eab2b12a0ec1fa6e5159bb365f8bc7fe2ebbe145",
       "level" : 129,
       "lost" : 1,
       "population" : 49,
       "reserves" : 38,
       "saved" : 11,
-      "stateHash" : "4bbf61901c86cc50e4bdc983fa82cd46dfea0588332452fe828d65ec60aad91c",
+      "stateHash" : "0808a66eebcee161071bd76da5ae661bc215937e7ff3f39b9420cfafae3c7a1f",
       "ticks" : 6773
     },
     {
@@ -721,14 +726,14 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/206-23.json",
-      "fixtureSHA256" : "fe6868f47a88b74b84cfdd0ad2c50d3d5bcf0015c822281b3069bccab072a4b4",
+      "fixtureSHA256" : "7969e2f65354f357fc7efd684670957f31c25b39478ce6c244e6dd437673da72",
       "level" : 206,
       "lost" : 0,
       "population" : 23,
       "reserves" : 13,
       "saved" : 11,
-      "stateHash" : "297b4f57e1b054e1bc15d939dc6470a439f2b1431bb41fbccff559e23d9fc601",
-      "ticks" : 2949
+      "stateHash" : "ad857e7469368f0141d9725bbaf17d85523f2c64c111deafd44203fe3a7e8dfe",
+      "ticks" : 2241
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/207-24.json",
@@ -743,13 +748,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/208-24.json",
-      "fixtureSHA256" : "7b295627d53ef2b1496e1fad2c1840f2f82717611377bd1736acd03a9910fab6",
+      "fixtureSHA256" : "00fd47deef0cbc4cfd783f46e44cd1a4fba0d78506787cab98aeeab6a1c234fb",
       "level" : 208,
       "lost" : 5,
       "population" : 24,
       "reserves" : 14,
       "saved" : 5,
-      "stateHash" : "f1bd0ed00798ae787cc2a14e2cc976f58d822c6ed9f9487fd8616ad3419eb3f0",
+      "stateHash" : "ea77f47370dd7c1f3ff9c4eb0e27765bf53cfdf7e661daae72d8afdfe33caded",
       "ticks" : 4830
     },
     {
@@ -765,47 +770,47 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/210-21.json",
-      "fixtureSHA256" : "32d57be16b6fe8b11410bad011932e080343a310823d91bc0c6c20576f29edbf",
+      "fixtureSHA256" : "ee47930e5ed7916f0c715eb93a2dce421b0915c1f2d3059b1adef556c605f4d9",
       "level" : 210,
       "lost" : 1,
       "population" : 21,
       "reserves" : 11,
       "saved" : 10,
-      "stateHash" : "f9b8e30bdaca4dee2c0bc468012b817420d89b722d38af5a882fa900368cfab5",
+      "stateHash" : "17ddc2ba82f53cde68cb3c10b46eb90941ba35dc772c26e12cdc09f0270c3edb",
       "ticks" : 6900
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/211-21.json",
-      "fixtureSHA256" : "31768807143667911eab89dd95afd52121cb8c52661709c2e63a983a80820714",
+      "fixtureSHA256" : "00385763ce1f5e5d91002251d0f9fba5d4426de9deffe58cc16bf25d3ea2c406",
       "level" : 211,
       "lost" : 0,
       "population" : 21,
       "reserves" : 11,
       "saved" : 10,
-      "stateHash" : "59fd3418705bfec3f0116e2df6987dee0f9f43343c32926cc00a03d7dc518eb5",
+      "stateHash" : "eef71b959ff5d020e91284d36c3498aad859718bc200f341a6b78d3acad27fca",
       "ticks" : 1705
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/212-21.json",
-      "fixtureSHA256" : "2eee25e1df7bd5b7029ff8ea5a6455a1e0d5c7c7a86867aedf61ae7309d65ae9",
+      "fixtureSHA256" : "25336f2517a4de78a101ac9e0d35963bb32a034702afee4e0b24dba66eba16b1",
       "level" : 212,
       "lost" : 0,
       "population" : 21,
       "reserves" : 11,
       "saved" : 11,
-      "stateHash" : "e92e79229bf68b71a069d978a6412a70b84a02cad3daff3795af1c35de3e9d38",
+      "stateHash" : "1d4ff898ce46146ebe8969faaaaf2fc1be489b3bcd6362818d5f76e7c350f87a",
       "ticks" : 2468
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/213-22.json",
-      "fixtureSHA256" : "1775d33ba3b538481da63d951ce38bd8f577e8e51a20ac76ebec8ed50afbc44c",
+      "fixtureSHA256" : "323e6104972e7cec0baebabe64fd390c198850ddb84853581a77dcdd51b454ba",
       "level" : 213,
       "lost" : 10,
       "population" : 22,
       "reserves" : 12,
       "saved" : 1,
-      "stateHash" : "adc3a09ec54f42b8659296b40d31b3166aad9d3e2d690764dfb8769ba1b3c4b1",
-      "ticks" : 1300
+      "stateHash" : "67b925246fdc22a39a9926416f77ca81b25e1b70517f3f6c998744f198a8a94e",
+      "ticks" : 1081
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/214-13.json",
@@ -820,13 +825,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/215-16.json",
-      "fixtureSHA256" : "6f3542c701f7abf379290cb16de117cd81db0de4dc48039e2becc020e4f15d6a",
+      "fixtureSHA256" : "19c918b02d92428ca7926f11b484dba93f0c6612a9d3b0c20ea9868172dc10ea",
       "level" : 215,
       "lost" : 0,
       "population" : 16,
       "reserves" : 6,
       "saved" : 11,
-      "stateHash" : "8a9582585bd26b01ebac34d1077ea0e4e6e00169877eb928f7c0f7af28eb6c29",
+      "stateHash" : "9e36fa3b1ed63db80fe2a3ea1d54f586e73c2ceacc6d17a6cbe28d9337a112fa",
       "ticks" : 2956
     },
     {
@@ -842,13 +847,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/217-17.json",
-      "fixtureSHA256" : "c1fe97fc70dd8db7affb00eff2f1d5200c962aac3b516760ebc744ce59984866",
+      "fixtureSHA256" : "a9c0bac5de25eeec9662a547376df19878822ea2c051a57fb83d899475435e92",
       "level" : 217,
       "lost" : 0,
       "population" : 17,
       "reserves" : 7,
       "saved" : 14,
-      "stateHash" : "cb39348cb6eef5bb71766149aa5493d4668bce7c34a46b1943bd40f99be25963",
+      "stateHash" : "b02155b106aed9af34c1900865c90bfd66c2de42be7c94d2f41c48f623ba68fa",
       "ticks" : 1463
     },
     {
@@ -875,13 +880,13 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/220-29.json",
-      "fixtureSHA256" : "51482a4c6f174fc6ea492a652706e737d3f7772ce35c076a48e1440b3971cff0",
+      "fixtureSHA256" : "6b6340ac480ea62d162d46b1d7aa5ad362782bac77405a881a4b2fb2d15994bd",
       "level" : 220,
       "lost" : 0,
       "population" : 29,
       "reserves" : 19,
       "saved" : 12,
-      "stateHash" : "83d1f99081c82ecdc84ec14149ba6f61a05460cd611b5ec2e37b5757cc32156b",
+      "stateHash" : "e31bc35d78aaf0269fcf58bb4cf0f7c2c106bd00af52bfc53df9fa190e97c64a",
       "ticks" : 2425
     },
     {
@@ -919,24 +924,24 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/224-35.json",
-      "fixtureSHA256" : "bdc717de1dbfeb100b2e4e1ccf4e82e8d847579083cb874d0ddc0175f3b264bb",
+      "fixtureSHA256" : "0a7476f22059bc4683fb233fd1c9b84c77fb98ea9fe2beae127bf9fd59a04a13",
       "level" : 224,
       "lost" : 0,
       "population" : 35,
       "reserves" : 25,
       "saved" : 10,
-      "stateHash" : "d1b979bc8ea4a4ffff79ebd4d6b0f9d40c19b9edfe1da559ecfaa9298a4304f5",
+      "stateHash" : "5d06e2881fa62c3381e44441ac500eeaabfbabd727ba46205462d3c0b368b39d",
       "ticks" : 2390
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/225-35.json",
-      "fixtureSHA256" : "36456ae103cbc7b41fda76ed700deae22ee52b99caeac843b8d578700a938f80",
+      "fixtureSHA256" : "1bce81c5f7c95e8de0458622898fc8e790a3b37aa266cfeaafcb2a28cf475c84",
       "level" : 225,
       "lost" : 0,
       "population" : 35,
       "reserves" : 25,
       "saved" : 13,
-      "stateHash" : "8089aefe1f56f0ce21fb77cd1bc4971b601745e38055437c58c136a6e31f7de2",
+      "stateHash" : "71e5386f859a16901248e9d6c96a3d0cb22873a184b3b03666ccead5fda1ee87",
       "ticks" : 8015
     },
     {
@@ -952,46 +957,46 @@
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/227-38.json",
-      "fixtureSHA256" : "1e35152111aed2527600fb894724fd966178c4e3d227867b6eb6e4e7bec11ff5",
+      "fixtureSHA256" : "dce1794cf0473f2baa67695613ef1c094ffd746e8dc0e41c4ad4779860b73f8c",
       "level" : 227,
       "lost" : 0,
       "population" : 38,
       "reserves" : 28,
       "saved" : 11,
-      "stateHash" : "48d14ef94e57347f4b2c5edf61b78a98016d22f414ca99c768a371fe5d9a62cc",
+      "stateHash" : "d828c86dfbd11774ef262b374addb3ace28ebc7fac67a83fe239a1cbad4b6593",
       "ticks" : 3178
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/228-39.json",
-      "fixtureSHA256" : "4b648ed80b98f479880587208ff45f7bb392c1c8cd32c2a257867c2ccfa44082",
+      "fixtureSHA256" : "9c9e1f9d0f19c21863543e65088eb950524c9f0fdc174db0726d1ba4740d62b9",
       "level" : 228,
       "lost" : 0,
       "population" : 39,
       "reserves" : 29,
       "saved" : 14,
-      "stateHash" : "cff1ad957dd57cf8d75221991e66a1bf633569704c089a752a30b01c09bea290",
+      "stateHash" : "341e596069d8d55f4bb0083604dcc1cfb2a815cc3f459c5b9c102b91a6091602",
       "ticks" : 1896
     },
     {
       "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/229-43.json",
-      "fixtureSHA256" : "2192309a58c86fcec3917d6dd1687a7f83b0b10afa2492ceca85818cd1b63e46",
+      "fixtureSHA256" : "322e0024c138ae2f84b1632846c7619dd9d15c9b1bd2be0588f13657b7c11eb7",
       "level" : 229,
-      "lost" : 1,
+      "lost" : 11,
       "population" : 43,
       "reserves" : 33,
-      "saved" : 11,
-      "stateHash" : "e1b18451e832db0d4aa974c6bb55bb812591f33055fb02417fbb3744823ad442",
-      "ticks" : 3191
+      "saved" : 1,
+      "stateHash" : "9831c3eeed07a021b9fdaaeffb886c87f59d0ce2b3b610ee97c1fbdc9880a672",
+      "ticks" : 1711
     },
     {
-      "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/230-44.json",
-      "fixtureSHA256" : "b43989d1266a515f80df1888ddea9611682c341de5b617651e91c49474608e7d",
+      "fixture" : "Tests\/Lemmings3CampaignTests\/Fixtures\/230-34.json",
+      "fixtureSHA256" : "0d003bc8fcbf8186ce33788b3a926f8bf1095fbd9bd5a7bd6ac6307bb78ea855",
       "level" : 230,
       "lost" : 0,
-      "population" : 44,
-      "reserves" : 34,
+      "population" : 34,
+      "reserves" : 24,
       "saved" : 16,
-      "stateHash" : "d6840d62a1873cb205314a04710dba707ffb7f7452206945cf758467e14412a5",
+      "stateHash" : "93a596f9274f72487d1d32dd03529757eed28f3520ce5f3ae50e9c1b7d93d1ff",
       "ticks" : 2256
     }
   ]

@@ -3,7 +3,7 @@ import NxlvKit
 
 private struct NeoLemmixBundleManifest: Decodable {
     let levels: Int
-    let dmaStyleLevels: Int
+    let styles: [String]
 }
 
 func check(_ condition: Bool, _ message: String) {
@@ -63,7 +63,7 @@ do {
             let neo = try BundledGameResources.neoLemmix(in: bundle)
             let neoStyles = try FileManager.default.contentsOfDirectory(atPath: neo.stylesRoot!.path)
                 .filter { !$0.hasPrefix(".") }
-            check(neoStyles.count == 26, "The bundle must carry exactly the 26 DMA NeoLemmix styles")
+
             check(FileManager.default.fileExists(atPath: neo.levelsRoot.deletingLastPathComponent()
                 .appendingPathComponent("License.txt").path), "The NeoLemmix CE licence is missing")
             let neoManifestURL = neo.levelsRoot.deletingLastPathComponent()
@@ -85,7 +85,8 @@ do {
                   && fiat?.stylesRoots.count == 80, "Fiat Lem! must have 80 levels with bundled styles")
             check(neoPacks.count == 4 && discoveredLevelCount == 874
                   && discoveredLevelCount == neoLevelFiles.count
-                  && neoManifest.levels == 794 && neoManifest.dmaStyleLevels == 719,
+                  && neoManifest.levels == 874 && neoManifest.styles.count == 70
+                  && Set(neoManifest.styles + ["flopsy_soniclems", "gigalem_millas"]).isSubset(of: neoStyles),
                   "Embedded NeoLemmix must include the three CE packs and Fiat Lem!")
             var neoReady = 0
             for pack in neoPacks {
@@ -98,7 +99,7 @@ do {
                     neoReady += 1
                 }
             }
-            check(neoReady == 799, "Expected 799 ready NeoLemmix levels, found \(neoReady)")
+            check(neoReady == 874, "Expected 874 ready NeoLemmix levels, found \(neoReady)")
             for name in ["Graphics", "Levels"] {
                 let fork = resources.appendingPathComponent("Ports/MacResourceForks/mac_extracted/Holiday_Lem93_94/Extras/X-Mas Demo '92/" + name + ".rsrc")
                 let bytes = try Data(contentsOf: fork)

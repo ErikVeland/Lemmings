@@ -18,7 +18,7 @@ public struct GameListGrid {
                 captionInset: CGFloat = 48, rowHeadings: [String: String] = [:],
                 sectionGap: CGFloat = 12, headingGap: CGFloat = 8,
                 groupStarts: Set<String> = [], alignColumns: Bool = false,
-                font: ClassicMacUserInterface.Font? = nil) {
+                font: ClassicMacUserInterface.Font? = nil, textScale: CGFloat = 1) {
         var targets: [GameFrontEnd.Target] = [], headings: [(String, CGRect)] = [], rows: [Row] = []
         func textInset(_ action: GameFrontEnd.Action) -> CGFloat {
             captionInset + (action.toggleValue == nil ? 0 : 28) + (action.portrait == nil ? 0 : 36)
@@ -26,7 +26,7 @@ public struct GameListGrid {
         func minimumWidth(_ actions: ArraySlice<GameFrontEnd.Action>) -> CGFloat {
             let longestWord = actions.map { action in
                 (action.visibleTitle.split(whereSeparator: \.isWhitespace).map {
-                    GameTextLayout.width(of: String($0), font: font)
+                    GameTextLayout.width(of: String($0), font: font) * textScale
                 }.max() ?? 0) + textInset(action)
             }.max() ?? 0
             return max(minimumColumnWidth, longestWord)
@@ -59,7 +59,8 @@ public struct GameListGrid {
                 let usedTracks = alignColumns ? tracks : count
                 let cell = (width - CGFloat(usedTracks - 1) * gap) / CGFloat(usedTracks)
                 let height = max(minimumHeight, actions[start..<end].map {
-                    GameTextLayout.height($0.visibleTitle, width: max(1, cell - textInset($0)), font: font) + 12
+                    ceil(GameTextLayout.height($0.visibleTitle, width: max(1, cell - textInset($0)) / textScale,
+                                               font: font) * textScale) + 12
                 }.max() ?? minimumHeight)
                 for index in start..<end {
                     targets.append(.init(action: actions[index], frame: CGRect(x: CGFloat(index - start) * (cell + gap),

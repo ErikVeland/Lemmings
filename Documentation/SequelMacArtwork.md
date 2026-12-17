@@ -85,13 +85,14 @@ set or a claim of Macintosh pixel equivalence.
 
 Four curated treatments supplement the tables:
 
-1. Characters separate the warm face from pale sleeves and shoes. The exact
-   Macintosh face and eye colours are `#FFAA22` and `#660011`. Green hair and
-   nearby pale pixels identify the head. The three-colour L2 walker uses its
-   defined palette roles for clothing, hair and skin. This also handles tan
-   skin and red, blue or dark hair. Its cuffs and shoes become pale while
-   the hair keeps its tribe colour. A centred face receives no guessed facing
-   direction. L3 creatures use the general object rules.
+1. L2 characters use palette entries 1, 2 and 3 for clothing, hair and skin
+   across all twelve tribes. The renderer finds the face from the fringe and
+   the body position, even when the lemming hangs upside down. It keeps the
+   tribe's hair colour and leaves the eye hidden during a face-down stroke.
+   The Macintosh face and eye colours are `#FFAA22` and `#660011`. L3 uses
+   the pupil positions in each original frame and the tribe's own palette.
+   The Shadow hood keeps its cool colours. A raised arm can cover the eye.
+   Creatures and direction arrows use the object rules.
 2. Organic terrain uses measured small highlight and shadow clusters. Gradient
    tables select marks for recognised neighbourhoods. A tone stencil records
    mark spacing from the opaque dirt patch at source coordinate `(13, 12)`.
@@ -131,20 +132,52 @@ have no collision masks. It never runs on gameplay terrain or actors. This is
 discrete reconstruction, not hand-drawn Macintosh sequel artwork.
 
 L2 rope, pole and fill particles use 2× pixel marks inside their original
-one-pixel positions. L3 blast rings and fireballs use fixed pixel art inside
-their original 40×40 and 6×4 bounds. These effects keep their source timing and
-positions. They use inferred colours and shapes because no matching Macintosh
-sequel frames exist. L3's contextual tool picker uses the eight green directional
+one-pixel positions. L3 blast rings use 40×40 pixel art. The palm strike uses
+the six original fireball frames in `TRIBE` strip 90. A bank without these
+frames uses the small fallback effect. L3's contextual tool picker uses the eight green directional
 frames in the original `TRIBE` sprite bank. Its pickup and carried-tool icons use
 decoded `PERM` object frames. Thrown bombs and grenades still use pickup art
 because their native effect animation and anchor mapping is unverified. The red
 direction frames exist in the source bank, but their state mapping is unverified.
 
+## Character animation
+
+Mac and mobile use the same frame and anchor for each actor in both artwork
+modes. The simulation supplies the state, direction and age. The renderer
+uses those values without changing the timing of movement or terrain edits.
+
+`Lemmings2ActorPose` selects the native animation for each state. The Shimmier
+uses all 20 swing frames in each direction. The Archer uses a separate set
+of 16 preparation frames for each direction, then shares the aim and release.
+The renderer applies the crop offsets after it positions the actor.
+
+`Lemmings3ActorPose` selects frames from the tribe's `TRIBE` bank for walking,
+charmed walking, falling, blocking, jumping, floating, climbing, shimmying,
+swimming, drowning, building, digging and exiting. The suction cup cycle
+preserves the holds in `LEMDATA3.DAT`. The builder's reach, spade strokes and
+exit timing are estimates that fit the current simulation.
+
+The game keeps one short animation per lemming. A turn, landing, Blocker
+release, pickup, drop, throw or palm strike can continue while the lemming
+walks. A new command can interrupt it. The game also shows the dive, turn
+in water, climb onto land, final Sucker pull and Builder shrug. A vertical
+Builder uses all 16 frames of strip 23. The simulation still applies tool
+effects on the original port's tick. It does not wait for a hand to move.
+
+The game records the start tick in the runtime. Pausing and drawing a frame
+again leave the animation in place. Rewind copies the active cue. A replay
+recreates it from the same commands and contacts. The save format and
+gameplay hashes stay unchanged.
+
+The [nine trap reactions](Lemmings3TrapEvidence.md) use the subtype in the
+object flags. The trap can keep moving after the lemming disappears.
+
 ## Using the artwork
 
 The option is on by default, including upgrades from the earlier opt-in release.
-It covers gameplay, menus, intro screens and level briefings. Choose **Options → Graphics → Lemmings 2 + 3 →
-Macintosh-style 2× artwork**. L2 also exposes it on its Preferences screen.
+It covers gameplay, menus, intro screens and level briefings. In **Graphics**,
+find **Sequel artwork** and select **Macintosh-style 2× artwork** for
+**Lemmings 2 + 3**. L2 also has this option on its Preferences screen.
 L3 has an artwork choice in its in-game menu. All controls use the same
 saved preference. Switching during play preserves the simulation, camera,
 skill selection and progress.
@@ -266,6 +299,6 @@ gameplay notice; this presentation change does not change L3 physics or
 campaign-credit rules. Single-step remains a keyboard-only developer shortcut.
 
 Validation covers all three tribe panels, original/2× artwork restoration,
-nine panel hit regions, pause and fast-forward callbacks, double-click end-run,
+eight controls and the inactive clock, pause and fast-forward callbacks, double-click end-run,
 menu pause, direction-picker isolation from panel pixels, and existing sequel
 result/progression checks.

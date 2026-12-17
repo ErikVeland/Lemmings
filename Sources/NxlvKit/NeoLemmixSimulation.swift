@@ -1296,6 +1296,8 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
     public private(set) var secondaryAnimationStates: [Int: [NeoLemmixSecondaryAnimationState]]?
     public private(set) var queuedCommands: [NeoLemmixReplayCommand]
     public private(set) var lastTickEvents: [NeoLemmixEvent]
+    private var attemptScoring: AttemptScoring?
+    public var attemptScore: AttemptScore? { attemptScoring?.score }
 
     private var assignedThisFrame: Bool?
     private var nextCommandSequence: UInt64
@@ -1318,6 +1320,30 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
     /// Remaining capacity for finite entrances to exits. Optional so states
     /// written before exit limits were implemented still decode.
     private var remainingZoneLemmingCounts: [Int: Int]?
+
+    public func withAttemptScoring() -> Self {
+        guard tickCount == 0, attemptScoring == nil else { return self }
+        let exits = configuration.zones.compactMap { zone -> AttemptScoring.Exit? in
+            guard zone.effect == .exit || zone.effect == .lockedExit else { return nil }
+            let bounds = zone.bounds
+            return .init(left: bounds.x, top: bounds.y, right: bounds.x + bounds.width, bottom: bounds.y + bounds.height)
+        }
+        var scoring = AttemptScoring(population: configuration.totalLemmings,
+            ticksPerSecond: Double(NeoLemmixRules.ticksPerSecond), exits: exits)
+        for lemming in lemmings where !lemming.traits.contains(.zombie) {
+            scoring.observe(id: lemming.id, x: lemming.position.x, y: lemming.position.y, tick: 0)
+        }
+        var game = self
+        game.attemptScoring = scoring
+        return game
+    }
+
+    /// Replay validation compares the simulation without the attempt score.
+    public func withoutAttemptScoring() -> Self {
+        var game = self
+        game.attemptScoring = nil
+        return game
+    }
 
     public func canGrantBonusSkill(_ skill: NeoLemmixSkill) -> Bool {
         guard !isComplete, !isNuking, !bonusSkillUsed,
@@ -1553,6 +1579,12 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
         }
         updateNuke()
         applyZombieInfection()
+        if attemptScoring != nil {
+            for lemming in lemmings where lemming.isActive && lemming.cloneParentID == nil && !lemming.traits.contains(.zombie) {
+                attemptScoring?.observe(id: lemming.id, x: lemming.position.x, y: lemming.position.y, tick: tickCount)
+            }
+            attemptScoring?.recordRescues(savedCount, required: configuration.requiredToSave, tick: tickCount)
+        }
         updateGadgetAnimations()
         updateSecondaryAnimations()
         // CE processes the last exit frame before the deadline closes.
@@ -2149,6 +2181,9 @@ private extension NeoLemmixSimulation {
         lemming.fallDistance = 1
         lemming.trueFallDistance = 1
         lemming.initialFall = true
+        if !lemming.traits.contains(.zombie) {
+            attemptScoring?.observe(id: lemming.id, x: lemming.position.x, y: lemming.position.y, tick: tickCount)
+        }
         lemmings.append(lemming)
         nextLemmingID += 1
         releasedCount += 1

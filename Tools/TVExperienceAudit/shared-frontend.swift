@@ -46,7 +46,7 @@ extension TVExperienceAudit {
             journey: .init("journey", "Journey  29/295 solved"),
             families: [.init("classic", "Classic Lemmings"), .init("ohNo", "Oh No! More Lemmings"),
                        .init("holiday", "Holiday Lemmings"), .init("ohYes", "Oh Yes! More Lemmings"),
-                       .init("fan", "Fan Lemmings"), .init("neolemmix", "NeoLemmix Preview"),
+                       .init("fan", "Fan Lemmings"), .init("neolemmix", "NeoLemmix"),
                        .init("l2", "Lemmings 2"), .init("l3", "Lemmings 3 Preview")], initials: "P1")
         var pages: [(String, GameFrontEnd.Page)] = [
             ("home", home), ("settings", MobileSettingsArt.groups()),
@@ -82,7 +82,10 @@ extension TVExperienceAudit {
         pages.append(("player-controller", MobileSettingsArt.page(.controller, settings: personalSettings)))
         pages.append(("player-accessibility", MobileSettingsArt.page(.accessibility, settings: personalSettings)))
         pages.append(("dj-shuffle-all", MobileSettingsArt.page(.audio, settings: personalSettings)))
-        pages.append(("controller-help", .init(title: "Controls", details: TVControllerBindings.help.components(separatedBy: "\n"),
+        personalSettings.classic.controllerMappings = ControllerBindings.swapping([:], physical: .a, role: .x)
+        let help = TVControllerBindings.remoteHelp + MobileSettingsArt.controllerHelp(personalSettings.classic,
+            device: .init(), television: true, rewind: true, hasRate: true, readOnly: false)
+        pages.append(("controller-help", .init(title: "Controls", details: help,
             footer: [.init("back", "Back")])))
         pages.append(("controller-triggers", .init(title: "Controller", rows: [
             .init("setting.tvTriggerFeedback", "Adaptive triggers", selected: true),

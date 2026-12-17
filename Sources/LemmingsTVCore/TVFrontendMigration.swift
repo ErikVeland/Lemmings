@@ -44,6 +44,7 @@ import LemmingsMobileCore
             var settings = MobileSettings(pauseToAssign: old.preferences.planningOnSkillChange,
                                           musicEnabled: old.preferences.musicEnabled,
                                           skillSelectionPauseChoiceMade: true)
+            settings.classic.replayMovesAfterRewind = old.preferences.replayMovesAfterRewind == true
             settings.classic.controllerSwapSticks = old.preferences.swapSticks
             settings.classic.controllerMappings = old.preferences.validated.mappings
             settings.classic.interfaceSize = old.preferences.validated.textScale > 1 ? .large : .standard

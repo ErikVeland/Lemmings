@@ -53,12 +53,12 @@ extension SoundEffectPlayer {
         let samples: [Float] = [0.25, -0.25, 0.5, -0.5]
         var controls = [Voice(identity: 1, samples: samples, isActive: true), Voice()]
         bridge.publish(controls, previous: [], muted: false, gain: 0.75)
-        var worker = Voice()
-        worker.rescueLayers.reserveCapacity(64)
-        let state = bridge.consume(0, into: &worker)
-        precondition(state.0 == false && state.1 == 0.75 && worker.samples == samples)
-        worker.position = 2; worker.lastSample = 0.5
-        bridge.report(0, voice: worker)
+        var bank = [Voice(), Voice()]
+        bank[0].rescueLayers.reserveCapacity(64)
+        let state = bridge.consume(into: &bank)!
+        precondition(state.0 == false && state.1 == 0.75 && bank[0].samples == samples)
+        bank[0].position = 2; bank[0].lastSample = 0.5
+        bridge.report(bank)
         bridge.progress(into: &controls)
         precondition(controls[0].position == 2 && controls[0].lastSample == 0.5)
         let previous = controls
@@ -66,30 +66,30 @@ extension SoundEffectPlayer {
         controls[0].rescueLayers.append(RescueLayer(identity: 2, samples: samples, increment: 1,
             gain: 0.6, distanceGain: 0.5))
         bridge.publish(controls, previous: previous, muted: false, gain: 1)
-        _ = bridge.consume(0, into: &worker)
-        precondition(worker.position == 2 && worker.distanceGain == 0.25)
-        precondition(worker.rescueLayers.count == 1 && worker.rescueLayers[0].position == 0)
-        worker.rescueLayers[0].position = 1
-        bridge.report(0, voice: worker)
+        _ = bridge.consume(into: &bank)!
+        precondition(bank[0].position == 2 && bank[0].distanceGain == 0.25)
+        precondition(bank[0].rescueLayers.count == 1 && bank[0].rescueLayers[0].position == 0)
+        bank[0].rescueLayers[0].position = 1
+        bridge.report(bank)
         bridge.progress(into: &controls)
         let beforeCamera = controls
         controls[0].distanceGain = 0.8
         controls[0].rescueLayers[0].distanceGain = 0.2
         bridge.publish(controls, previous: beforeCamera, muted: false, gain: 1)
-        _ = bridge.consume(0, into: &worker)
-        precondition(worker.position == 2 && worker.rescueLayers[0].position == 1)
-        precondition(worker.rescueLayers[0].distanceGain == 0.2)
+        _ = bridge.consume(into: &bank)!
+        precondition(bank[0].position == 2 && bank[0].rescueLayers[0].position == 1)
+        precondition(bank[0].rescueLayers[0].distanceGain == 0.2)
         // A layer completed and removed by PCM must not be resurrected by a
         // later camera command using the control side's older layer list.
-        worker.rescueLayers.removeAll(keepingCapacity: true)
-        bridge.report(0, voice: worker)
+        bank[0].rescueLayers.removeAll(keepingCapacity: true)
+        bridge.report(bank)
         bridge.progress(into: &controls)
         precondition(controls[0].rescueLayers.isEmpty)
         let completed = controls
         controls[0].distanceGain = 0.4
         bridge.publish(controls, previous: completed, muted: false, gain: 1)
-        _ = bridge.consume(0, into: &worker)
-        precondition(worker.rescueLayers.isEmpty && worker.position == 2)
+        _ = bridge.consume(into: &bank)!
+        precondition(bank[0].rescueLayers.isEmpty && bank[0].position == 2)
         // Progress from the previous worker voice cannot overwrite an
         // unconsumed replacement command.
         controls[0] = Voice(identity: 3, samples: samples, isActive: true)
@@ -101,13 +101,13 @@ extension SoundEffectPlayer {
             controls[0] = Voice(identity: UInt64(identity), samples: samples, isActive: true)
             bridge.publish(controls, previous: [], muted: false, gain: 1)
         }
-        _ = bridge.consume(0, into: &worker)
-        precondition(worker.identity == 10_000 && worker.position == 0 && worker.rescueLayers.isEmpty)
+        _ = bridge.consume(into: &bank)!
+        precondition(bank[0].identity == 10_000 && bank[0].position == 0 && bank[0].rescueLayers.isEmpty)
         let beforeSilence = controls
         controls[0].isActive = false
         bridge.publish(controls, previous: beforeSilence, muted: true, gain: 0)
-        let silent = bridge.consume(0, into: &worker)
-        precondition(silent.0 && silent.1 == 0 && !worker.isActive)
+        let silent = bridge.consume(into: &bank)!
+        precondition(silent.0 && silent.1 == 0 && !bank[0].isActive)
         print("PASS worker-owned playheads, camera/gain updates, rescue completion, pending replacement, 10,000 bounded commands and silence")
     }
 }
@@ -173,6 +173,54 @@ extension SoundEffectPlayer {
     }
 }
 
+extension SoundEffectPlayer {
+    private func renderPair(at time: Double) {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 512)!
+        buffer.frameLength = 512
+        for index in 0..<2 {
+            fillVoice(index, buffers: UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList),
+                      frames: 512, sampleTime: time)
+            precondition(buffer.floatChannelData![0][511] > 0.01, "An active voice went silent")
+        }
+    }
+
+    static func checkBusyControlTransfer() {
+        let player = SoundEffectPlayer(voiceCount: 2)
+        let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
+        player.bufferedSource = BufferedAudioSource(label: "test.busy-transfer", format: format, count: 2) { _, _, _ in }
+        let tone = [Float](repeating: 0.25, count: 4096)
+        var controls = [Voice(identity: 1, samples: tone, isActive: true),
+                        Voice(identity: 2, samples: tone, isActive: true)]
+        player.voiceBridge.publish(controls, previous: [], muted: false, gain: 1)
+        player.renderPair(at: 0)
+        let previous = controls
+        controls[1] = Voice(identity: 3, samples: tone, isActive: true)
+        player.voiceBridge.publish(controls, previous: previous, muted: false, gain: 0.5)
+        let completed = DispatchSemaphore(value: 0)
+        player.voiceBridge.lock.lock()
+        DispatchQueue.global().async {
+            player.renderPair(at: 512)
+            completed.signal()
+        }
+        let timely = completed.wait(timeout: .now() + .milliseconds(250)) == .success
+        player.voiceBridge.lock.unlock()
+        guard timely else {
+            _ = completed.wait(timeout: .now() + 2)
+            print("FAIL a control transfer blocked effects playback")
+            exit(1)
+        }
+        precondition(player.workerVoices.map(\.position) == [1024, 1024] && player.workerGain == 1)
+        player.renderPair(at: 1024)
+        precondition(player.workerVoices.map(\.identity) == [1, 3] && player.workerGain == 0.5)
+        player.renderPair(at: 1536)
+        player.voiceBridge.progress(into: &controls)
+        precondition(controls.map(\.position) == [2048, 1024], "A deferred cue was lost or repeated")
+        print("PASS a busy transfer preserves both voices and applies the pending cue and gain once")
+    }
+}
+
+SoundEffectPlayer.checkBusyControlTransfer()
 SoundEffectPlayer.checkWorkerBridge()
 SoundEffectPlayer.checkUnchangedNukeDoesNotWaitForWorker()
 try SoundEffectPlayer.checkActiveResumeDoesNotWaitForVoiceHandoff()

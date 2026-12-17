@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import LemmingsAppCore
+import LemmingsGameArt
 import NxlvKit
 
 @MainActor extension ArcadeView {
@@ -119,6 +120,22 @@ import NxlvKit
         header(L10n.text("Details"), subtitle: run.level.title)
         drawResultLevelCard(c)
         drawResultCareerCard(c)
+        if let score = resultAttemptScore {
+            let values = [AttemptScoreText.total(score)] + AttemptScoreText.bonuses(score)
+            let columns = values.contains { value in
+                let caption = MacInterfaceRenderer.menuText(value)
+                let width = font.map { CGFloat($0.width(of: caption, face: .small, scale: 1)) }
+                    ?? CGFloat(GamePixelTypography.width(of: caption) + 1) * 2
+                return width > 228
+            } ? 2 : 4
+            let columnWidth = 960 / CGFloat(columns)
+            let top = resultCardsY + (columns == 2 ? 120 : 128)
+            for (index, value) in values.enumerated() {
+                text(value, 80 + CGFloat(index % columns) * columnWidth, top + CGFloat(index / columns) * 24,
+                     columnWidth - 12, height: 24,
+                     palette: index == 0 ? .green : .blue)
+            }
+        }
         if let entry = LevelCollections.entry(attemptID: run.id) {
             let saved = LevelCollections.isFavourite(entry, profileID: run.profileID)
             button(saved ? L10n.text("Remove favourite") : L10n.text("Add favourite"), CGRect(x: 996, y: resultCardsY + 120, width: 44, height: 44), selected: saved, icon: .favourite) { [weak self] in

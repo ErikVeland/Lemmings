@@ -2,7 +2,7 @@ import Foundation
 import LemmingsAppCore
 import NxlvKit
 
-/// Presentation only. A proof describes the source or engine, never a player's run.
+/// Tracks source and engine verification separately from player progress.
 public enum LevelVerificationPolicy {
     public static func isShippedClassic(directory: URL, title: ClassicTitle?, bundle: Bundle = GameResources.bundle) -> Bool {
         let directory = normalise(directory)

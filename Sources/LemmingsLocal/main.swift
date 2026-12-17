@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import AVFoundation
+import GameController
 import LemmingsAppCore
 import LemmingsAudio
 import LemmingsGameArt
@@ -33,6 +34,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var launchTask: Task<Void, Never>?
   private static let firstProfileKey = "FirstLaunchProfileCompleteV1"
   private weak var firstProfilePage: ArcadeView?
+  private var introductionPack: NeoLemmixLibrary.Pack?
 
   private func traceLaunch(_ stage: String) {
     guard ProcessInfo.processInfo.environment["LEMMINGS_LAUNCH_TRACE"] == "1" else { return }
@@ -190,7 +192,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     case resume
     case resumeSequence
     case fullQuest
-    case neoStarter
+    case neoStarter, neoReplay
     case collections
     case browse(HomeContentFamily)
     case play
@@ -445,6 +447,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var levelBrowserFanEntries: [String: [FanLevelLibrary.Entry]] = [:]
   private var levelBrowserInvalidFanPacks: Set<String> = []
   private var levelBrowserInvalidFanPackRevisions: [String: String] = [:]
+  private var neoFanPacks: [FanLevelOrganisation.Pack] = []
   private var fanGroupPages: [FanLevelGroupPage] = []
   private var levelBrowserPackSelection: String?
   private var levelBrowserLevelSelections: [String: String] = [:]
@@ -574,7 +577,34 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
   }
 
-  private var menuRecovery: RunRecovery?
+  private var menuRecoveryHeader: RunRecoveryFile.Header?
+  private var preparedRecovery: RunRecovery?
+  private var menuRecovery: RunRecovery? {
+    get {
+      guard let header = menuRecoveryHeader else { return nil }
+      if let preparedRecovery { return preparedRecovery }
+      return try? recoveryStore.load(header, profileID: ArcadeStore.shared.playingProfileID,
+                                     hotSeatID: ArcadeStore.shared.hotSeatID)
+    }
+    set {
+      preparedRecovery = newValue
+      menuRecoveryHeader = newValue.map { RunRecoveryFile.Header($0) }
+    }
+  }
+
+  private func resumeMenuCheckpoint() {
+    do {
+      guard let header = menuRecoveryHeader,
+            let checkpoint = try recoveryStore.load(header, profileID: ArcadeStore.shared.playingProfileID,
+                                                     hotSeatID: ArcadeStore.shared.hotSeatID) else {
+        throw RunRecoveryError.changed
+      }
+      restoreRun(checkpoint)
+    } catch {
+      renderScreen()
+      GameScreen.shared.message(L10n.text("Cannot read saved run"), detail: error.localizedDescription)
+    }
+  }
 
   @objc private func resumeSavedRun() {
     guard allowNavigationAwayFromSequence() else { return }
@@ -810,24 +840,25 @@ let achievementProgressKey = "ClassicAchievementProgress"
     default: return false
     }
   }
+  private func classicWins(profileID: String, sessionID: String? = nil) -> GameProgressPreferences {
+    var extra = GameProgressPreferences()
+    for entry in dataSets {
+      let set = entry.set
+      guard let title = set.title, !dataSetID(entry).contains(":source-") else { continue }
+      let legacy = dataSetClaimCount(for: set.legacyIdentifierKey) == 1
+        ? "\(flowProgressKey).\(set.legacyIdentifierKey)" : nil
+      extra.captureClassicWins(defaults: .standard, profileID: profileID, sessionID: sessionID,
+        key: "\(flowProgressKey).\(set.identifierKey)", legacyKey: legacy, pack: "release/" + title.rawValue,
+        ranks: ClassicGameFlow(campaign: set.campaign).ranks)
+    }
+    return extra
+  }
   private func startCloudProgress() {
     let service = GameCenterProgressSync(store: ArcadeStore.shared, transport: cloudTransport)
     cloudProgress = service
     service.canImport = { [weak self] in self?.cloudCanImport == true }
     service.captureExtra = { [weak self] profileID in
-      guard let self else { return .init() }
-      var extra = GameProgressPreferences()
-      for entry in self.dataSets {
-        guard let title = entry.set.title, !self.dataSetID(entry).contains(":source-") else { continue }
-        let key = ArcadeStore.progressKey("\(flowProgressKey).\(entry.set.identifierKey)", profileID: profileID)
-        guard let data = UserDefaults.standard.data(forKey: key),
-          let saved = try? JSONDecoder().decode(ClassicGameFlow.Progress.self, from: data) else { continue }
-        let passed = Set(saved.passed)
-        extra.addCompleted(entry.set.campaign.levels.enumerated().compactMap { index, level in
-          passed.contains("\(level.rank)#\(level.number - 1)") ? index : nil
-        }, pack: "release/" + title.rawValue)
-      }
-      return extra
+      self?.classicWins(profileID: profileID) ?? .init()
     }
     service.onImported = { [weak self] in
       guard let self else { return }
@@ -854,20 +885,28 @@ let achievementProgressKey = "ClassicAchievementProgress"
       return !screen.isPresented || self.libraryCloudView.map { screen.contains($0) } == true
     }
     library.captureExtra = { [weak self] profileID, seatID in
-      guard let self else { return .init() }
-      var extra = GameProgressPreferences()
-      for entry in self.dataSets {
-        guard let title = entry.set.title, !self.dataSetID(entry).contains(":source-") else { continue }
-        let base = "\(flowProgressKey).\(entry.set.identifierKey)"
-        let key = seatID.map { L10n.text("HotSeat.\($0).\(base)") } ?? ArcadeStore.progressKey(base, profileID: profileID)
-        guard let data = UserDefaults.standard.data(forKey: key),
-          let saved = try? JSONDecoder().decode(ClassicGameFlow.Progress.self, from: data) else { continue }
-        let passed = Set(saved.passed)
-        extra.addCompleted(entry.set.campaign.levels.enumerated().compactMap { index, level in
-          passed.contains("\(level.rank)#\(level.number - 1)") ? index : nil
-        }, pack: "release/" + title.rawValue)
+      self?.classicWins(profileID: profileID, sessionID: seatID) ?? .init()
+    }
+    library.importSeats = { [weak self] seats in
+      guard let self else { throw CancellationError() }
+      for (host, sessions) in Dictionary(grouping: seats, by: \.host) {
+        let queues = sessions.compactMap { seat in
+          GameProgressPreferences.journeySession(profileID: host, sessionID: seat.id).map { (seat.id, $0) }
+        }
+        guard !queues.isEmpty else { continue }
+        let store: LevelPlaylistStore
+        if let cached = self.playlistStoreCache, cached.profileID == host { store = cached.store }
+        else {
+          store = try LevelPlaylistStore(profileID: host, recoveryHotSeatIDs: sessions.map(\.id),
+            won: self.learningWins(profileID: host))
+        }
+        let notify = store.onChange
+        store.onChange = nil
+        defer { store.onChange = notify }
+        for (id, queue) in queues {
+          try store.importJourneySession(queue, hotSeatID: id, resolvedHandover: true)
+        }
       }
-      return extra
     }
     library.onImported = { [weak self, weak service] restoredPrimary in
       if restoredPrimary, let self, let page = self.firstProfilePage {
@@ -1001,6 +1040,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
       name: NSWorkspace.willSleepNotification, object: nil)
     NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(wakeAudioOutput),
       name: NSWorkspace.didWakeNotification, object: nil)
+    NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(motionPreferenceChanged),
+      name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
+    NotificationCenter.default.addObserver(self, selector: #selector(motionPreferenceChanged),
+      name: NSApplication.didBecomeActiveNotification, object: nil)
 
     if let saved = UserDefaults.standard.string(forKey: contentPathKey) {
       contentDirectory = URL(fileURLWithPath: saved, isDirectory: true)
@@ -1102,34 +1145,59 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   private func presentFirstProfile() {
     firstProfilePage = Self.presentFirstProfile(in: window, storage: .current(), consent: .shared,
-      worldwide: SavedLemmingsCounter.worldwideText(homeGlobalSaved)) { [weak self] in
-      self?.firstProfilePage = nil
-      self?.playFirstLevel()
-    }
+      worldwide: SavedLemmingsCounter.worldwideText(homeGlobalSaved),
+      introduction: shouldOfferNeoStarter ? { [weak self] destination in
+        self?.firstProfilePage = nil
+        if destination == .library { self?.returnToLibrary() }
+        else { self?.playFirstLevel(guided: destination == .guide) }
+      } : nil) { [weak self] in
+        self?.firstProfilePage = nil
+        self?.playFirstLevel()
+      }
   }
 
   @discardableResult static func presentFirstProfile(in window: NSWindow, storage: AppStorage,
-    consent: TelemetryConsentWindow, worldwide: String, onPlay: @escaping () -> Void) -> ArcadeView {
+    consent: TelemetryConsentWindow, worldwide: String,
+    introduction: ((ArcadeView.FirstDestination) -> Void)? = nil, onPlay: @escaping () -> Void) -> ArcadeView {
     let page = ArcadeView()
     page.mode = .profiles
     page.selectProfile(ArcadeStore.shared.records.activeProfile)
+    page.offersIntroduction = introduction != nil
     page.onFirstPlay = { [weak window, weak page] in
       guard let window, let page else { return }
       storage.defaults.set(true, forKey: firstProfileKey)
+      let destination = page.firstDestination
       GameScreen.shared.dismiss(page)
-      consent.showIfNeeded(in: window, worldwide: worldwide, completion: onPlay)
+      if destination == .library, let introduction { introduction(destination); return }
+      consent.showIfNeeded(in: window, worldwide: worldwide) {
+        if let introduction { introduction(destination) } else { onPlay() }
+      }
     }
     GameScreen.shared.present(page, owner: window, focus: page)
     return page
   }
 
-  private func playFirstLevel() {
-    if AppDistribution.isStore, !GameMenuLogo.usesRestoredArtwork,
-       let intro = NeoLemmixStarter.pack(), let first = intro.pack.levels.first,
-       let styles = intro.stylesRoot(for: first),
-       loadNxlv(first.url, stylesDirectory: styles,
-                catalogueIdentity: .init(engine: .neolemmix, packID: intro.pack.id, levelID: first.levelID),
-                packName: intro.pack.title, expectedSourceRevision: first.sourceRevision) {
+  private func playFirstLevel(guided: Bool = false, browse: Bool = false) {
+    if shouldOfferNeoStarter {
+      if let intro = introductionPack {
+        openIntroduction(intro, guided: guided, browse: browse)
+        return
+      }
+      let loading = GameScreen.shared.beginLoading(owner: window, gameLaunch: !browse)
+      levelBrowserLoadTask = Task { [weak self] in
+        let intro = await Task.detached(priority: .userInitiated) { NeoLemmixStarter.openingPack() }.value
+        GameScreen.shared.endLoading(loading)
+        guard let self, !Task.isCancelled else { return }
+        self.levelBrowserLoadTask = nil
+        guard let intro else {
+          self.returnToLibrary()
+          GameScreen.shared.message(L10n.text("Introduction unavailable"),
+            detail: L10n.text("Check the introduction pack and its styles."))
+          return
+        }
+        self.introductionPack = intro
+        self.openIntroduction(intro, guided: guided, browse: browse)
+      }
       return
     }
     let preferred = nonFanQuestDataSetIndex(for: .lemmings)
@@ -1253,7 +1321,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     levelsMenu = levels
     // The sequel titles keep their exact names, as they did in the app menu.
     for (title, action, key) in [(L10n.text("Play Lemmings 2…"), #selector(chooseNativeL2), "2"),
-      (L10n.text("Play \(Lemmings3Brand.current.displayName) Beta…"), #selector(chooseNativeL3), "3")] {
+      (L10n.text("Play \(Lemmings3Brand.current.displayName)…"), #selector(chooseNativeL3), "3")] {
       let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
       item.keyEquivalentModifierMask = [.command, .shift]; item.target = self
       playMenu.addItem(item)
@@ -1564,6 +1632,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let classicUnlockChanged = settings.unlockAllClassicLevels != updated.unlockAllClassicLevels
     let reduceMotionChanged = settings.reduceMotion != updated.reduceMotion
     let previousSound = settings.sound
+    if settings.replayMovesAfterRewind && !updated.replayMovesAfterRewind {
+      session?.resumeFromRewind()
+      rewindOriginTick = nil
+    }
     settings = updated
     GameAccessibility.interfaceSize = settings.interfaceSize
     GameScreen.shared.reattach(relayout: true)
@@ -1592,7 +1664,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     panel.modernControlsEnabled = settings.modernControlsEnabled
     playfield.scrollWheelZoomEnabled = settings.scrollWheelZoomEnabled
     panel.counterStyle = settings.counterStyle
-    playfield.reduceMotion = settings.reduceMotion
+    playfield.reduceMotion = presentationSettings.reduceMotion
     playfield.staticHomeScreen = settings.staticHomeScreen
     playfield.reduceFlashes = settings.reduceFlashes
     playfield.hdEffectsEnabled = settings.hdEffectsEnabled
@@ -1604,7 +1676,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     playfield.favorApproachingLemmings = settings.favorApproachingLemmings
     playfield.favorBombBlockers = settings.favorBombBlockers
     playfield.favorBuilders = settings.favorBuilders
-    if !settings.hdEffectsEnabled { screenFlash.clear() }
+    if !settings.hdEffectsEnabled || playfield.reduceMotion { screenFlash.clear() }
     else if !settings.cinematicExplosionsEnabled { screenFlash.clearExplosions() }
     applyAudioSettings()
     if updated.sound != previousSound { loadSoundEffects(for: updated.sound) }
@@ -1681,7 +1753,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     speedControl.ridiculousEnabled = settings.ridiculousSpeedEnabled
     panel.modernControlsEnabled = settings.modernControlsEnabled
     playfield.scrollWheelZoomEnabled = settings.scrollWheelZoomEnabled
-    playfield.reduceMotion = settings.reduceMotion
+    playfield.reduceMotion = presentationSettings.reduceMotion
     playfield.staticHomeScreen = settings.staticHomeScreen
     playfield.reduceFlashes = settings.reduceFlashes
     playfield.hdEffectsEnabled = settings.hdEffectsEnabled
@@ -1945,7 +2017,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func showLaunchError(_ title: String, _ error: Error) {
-    GameScreen.shared.message(title, detail: String(describing: error))
+    GameScreen.shared.message(title, detail: (error as? LocalizedError)?.errorDescription ?? String(describing: error))
   }
 
   private func setSequencePlayingIdentity(_ identity: LevelCatalogueIdentity?) {
@@ -2163,10 +2235,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
       let available = title == .lemmings2TheTribes ? (try? AppDistribution.lemmings2()) != nil
         : title == .lemmings3TheChronicles ? (try? AppDistribution.lemmings3()) != nil : false
-      // The menu is set in the game's own fixed-width font, so a row holds
-      // only a short note. One word says as much as a sentence here.
-      let detail = title == .lemmings2TheTribes ? L10n.text("COMPLETE")
-        : title == .lemmings3TheChronicles ? L10n.text("BETA") : L10n.text("NO DATA")
+      let detail = available ? "" : L10n.text("NO DATA")
       return .init(title: title, total: title.expectedLevelCount ?? 0,
         passed: sequelCompletion[title] ?? 0, available: available, detail: detail)
     })
@@ -2384,7 +2453,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     GameScreen.shared.onMainMenu = { [weak self] in self?.goToMainMenu() }
     GameScreen.shared.loadingIntroReducesMotion = { [weak self] in
       guard let self else { return true }
-      return self.settings.reduceMotion || self.settings.reduceFlashes
+      return self.presentationSettings.reduceMotion || self.settings.reduceFlashes
     }
     GameScreen.shared.loadingIntroFallbackHost = { [weak self] owner in
       guard let self, owner === self.window, !self.sequelIsActive else { return nil }
@@ -3272,7 +3341,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         }
       }
       guard let ground = groundOverride ?? grounds[level.groundStyle] else {
-        setStatus(L10n.text("Level error: missing graphics style \(level.groundStyle)"))
+        setStatus(L10n.text("Level unavailable"))
         return false
       }
       let rendered = try ClassicLevelRenderer.render(
@@ -3427,6 +3496,17 @@ let achievementProgressKey = "ClassicAchievementProgress"
     openLevelBrowser(family: nil)
   }
 
+  private var currentPreparedDiscovery: LevelBrowserDiscovery? {
+    guard let prepared = preparedLevelBrowserDiscovery,
+      prepared.classic.map({ $0.directory }) == dataSets.map({ $0.directory }),
+      prepared.neoLemmixRoot?.standardizedFileURL == neoLevelsDirectory?.standardizedFileURL,
+      prepared.lemmings2Root == (try? AppDistribution.lemmings2())?.standardizedFileURL,
+      prepared.lemmings3Root == (try? AppDistribution.lemmings3())?.standardizedFileURL,
+      prepared.nativeProgress == nativeBrowserProgressSnapshot(lemmings2Root: prepared.lemmings2Root,
+        lemmings3Root: prepared.lemmings3Root) else { return nil }
+    return prepared
+  }
+
   private func openLevelBrowser(family: HomeContentFamily?, showsPlaylists: Bool = false, showsJourney: Bool = false) {
     guard allowNavigationAwayFromSequence() else { return }
     if let page = fanGroupPages.first, GameScreen.shared.contains(page) { GameScreen.shared.dismiss(page) }
@@ -3435,11 +3515,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if let page = levelBrowserPackPage, GameScreen.shared.contains(page) {
       GameScreen.shared.dismiss(page)
     }
-    if let prepared = preparedLevelBrowserDiscovery,
-       prepared.nativeProgress == nativeBrowserProgressSnapshot(lemmings2Root: prepared.lemmings2Root,
-         lemmings3Root: prepared.lemmings3Root),
-       prepared.classic.map({ $0.directory }) == dataSets.map({ $0.directory }),
-       prepared.neoLemmixRoot?.standardizedFileURL == neoLevelsDirectory?.standardizedFileURL {
+    if let prepared = currentPreparedDiscovery {
       presentPreparedLevelBrowser(prepared, family: family, showsPlaylists: showsPlaylists, showsJourney: showsJourney)
       return
     }
@@ -3463,9 +3539,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
         GameScreen.shared.endLoading(loading)
         openLevelBrowser(family: family, showsPlaylists: showsPlaylists, showsJourney: showsJourney)
         return
-      }
-      if discovery.classic.allSatisfy({ $0.isVerified && $0.sourceFingerprint == nil }) {
-        preparedLevelBrowserDiscovery = discovery
       }
       rebuildLevelCatalogue(discovery)
       if showsJourney {
@@ -3602,6 +3675,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
           self.preparedLevelBrowserDiscovery = discovery
         }
         self.neoCatalogueTotal = discovery.neoLemmix.reduce(0) { $0 + $1.pack.levels.count }
+        if self.shouldOfferNeoStarter, self.introductionPack == nil {
+          self.introductionPack = NeoLemmixStarter.bundledPack(in: discovery.neoLemmix)
+        }
         if self.flow?.screen == .title { self.renderScreen() }
       }
     }
@@ -3677,7 +3753,80 @@ let achievementProgressKey = "ClassicAchievementProgress"
     else { GameScreen.shared.message(title, detail: L10n.text("No level packs are available.")) }
   }
 
+  private func registerNeoPack(_ neoEntry: NeoLemmixLibrary.Pack) -> LevelCataloguePack {
+    let neoPack = neoEntry.pack
+    let levels = neoPack.levels.enumerated().map { index, level in
+      let neoStyles = neoEntry.stylesRoot(for: level)
+      let identity = LevelCatalogueIdentity(
+        engine: .neolemmix,
+        packID: neoPack.id,
+        levelID: level.levelID)
+      levelBrowserRoutes[identity] = .neolemmix(
+        level: level,
+        packRoot: neoPack.rootURL,
+        packID: neoPack.id,
+        packName: neoPack.title,
+        packRevision: neoPack.sourceRevision,
+        stylesRoot: neoStyles)
+      if let neoStyles {
+        registerLevelPreview(
+          identity: identity,
+          source: .neolemmix(
+            level: level.url,
+            styles: neoStyles,
+            expectedSourceRevision: level.sourceRevision))
+      }
+      return LevelCatalogueEntry(
+        identity: identity,
+        packName: neoPack.title,
+        levelName: level.title.isEmpty ? L10n.text("Level \(index + 1)") : level.title,
+        number: index + 1,
+        status: LevelVerificationPolicy.campaign(engine: .neolemmix) ?? .unverified,
+        availability: neoStyles == nil ? .unavailable : .available)
+    }
+    let pack = LevelCataloguePack(engine: .neolemmix, id: neoPack.id, name: neoPack.title,
+      status: LevelVerificationPolicy.campaign(engine: .neolemmix) ?? .unverified, levels: levels)
+    levelBrowserPackFamilies[browserPackKey(pack)] = .neolemmix
+    return pack
+  }
+
+  private func introductionDestination(_ intro: NeoLemmixLibrary.Pack) -> NeoLemmixStarter.Destination {
+    let store = ArcadeStore.shared
+    let saved = menuRecoveryHeader.flatMap { checkpoint -> LevelCatalogueIdentity? in
+      guard checkpoint.profileID == store.playingProfileID, checkpoint.hotSeatID == store.hotSeatID,
+            checkpoint.sequence == nil, checkpoint.neoPackID == intro.pack.id,
+            let id = checkpoint.neoLevelID else { return nil }
+      return .init(engine: .neolemmix, packID: intro.pack.id, levelID: id)
+    }
+    return NeoLemmixStarter.destination(in: intro.pack,
+      wins: store.records.clearedNeoLemmixLevels(profileID: store.playingProfileID), saved: saved,
+      available: { intro.stylesRoot(for: $0) != nil })
+  }
+
+  private func openIntroduction(_ intro: NeoLemmixLibrary.Pack, guided: Bool, browse: Bool) {
+    let pack = registerNeoPack(intro)
+    let others = levelCatalogue.packs.filter { $0.engine != .neolemmix || $0.id != pack.id }
+    levelCatalogue = LevelCatalogue(revision: Self.levelCatalogueRevision, packs: others + [pack])
+    switch browse ? .browse : introductionDestination(intro) {
+    case .resume:
+      resumeMenuCheckpoint()
+    case .browse:
+      presentLevelBrowser(for: pack)
+    case .play(let index):
+      let lesson = intro.pack.levels[index]
+      guard let styles = intro.stylesRoot(for: lesson),
+            loadNxlv(lesson.url, stylesDirectory: styles, catalogueIdentity: pack.levels[index].identity,
+              packName: pack.name, expectedSourceRevision: lesson.sourceRevision) else {
+        presentLevelBrowser(for: pack)
+        return
+      }
+      if guided, !ArcadeStore.shared.hotSeatIsActive { presentLevelHints(guided: true) }
+    }
+  }
+
   private func rebuildLevelCatalogue(_ discovery: LevelBrowserDiscovery) {
+    preparedLevelBrowserDiscovery = discovery.classic.allSatisfy { $0.isVerified && $0.sourceFingerprint == nil }
+      ? discovery : nil
     levelBrowserRoutes = [:]
     levelPreviewRequests = [:]
     levelBrowserPackFamilies = [:]
@@ -3737,45 +3886,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
         ? .classic : HomeContentFamily.family(for: dataSet.title, kind: dataSet.kind)
     }
 
+    neoFanPacks = discovery.neoLemmix.map {
+      .init(id: $0.pack.id, title: $0.pack.title, engine: .neolemmix,
+            levelCount: $0.pack.levels.count, creator: $0.pack.author)
+    }
     for neoEntry in discovery.neoLemmix {
-      let neoPack = neoEntry.pack
-      let levels = neoPack.levels.enumerated().map { index, level in
-        let neoStyles = neoEntry.stylesRoot(for: level)
-        let identity = LevelCatalogueIdentity(
-          engine: .neolemmix,
-          packID: neoPack.id,
-          levelID: level.levelID)
-        levelBrowserRoutes[identity] = .neolemmix(
-          level: level,
-          packRoot: neoPack.rootURL,
-          packID: neoPack.id,
-          packName: neoPack.title,
-          packRevision: neoPack.sourceRevision,
-          stylesRoot: neoStyles)
-        if let neoStyles {
-          registerLevelPreview(
-            identity: identity,
-            source: .neolemmix(
-              level: level.url,
-              styles: neoStyles,
-              expectedSourceRevision: level.sourceRevision))
-        }
-        return LevelCatalogueEntry(
-          identity: identity,
-          packName: neoPack.title,
-          levelName: level.title.isEmpty ? L10n.text("Level \(index + 1)") : level.title,
-          number: index + 1,
-          status: LevelVerificationPolicy.campaign(engine: .neolemmix) ?? .unverified,
-          availability: neoStyles == nil ? .unavailable : .available)
-      }
-      packs.append(LevelCataloguePack(
-        engine: .neolemmix,
-        id: neoPack.id,
-        name: neoPack.title,
-        status: LevelVerificationPolicy.campaign(engine: .neolemmix) ?? .unverified,
-        levels: levels))
-      levelBrowserPackFamilies["neolemmix:" + neoPack.id] = .neolemmix
-      neoCatalogueTotal += levels.count
+      let pack = registerNeoPack(neoEntry)
+      packs.append(pack)
+      neoCatalogueTotal += pack.levels.count
     }
 
     if let root = discovery.lemmings2Root, !discovery.lemmings2.isEmpty {
@@ -3927,7 +4045,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func levelPackItems(
     for packs: [LevelCataloguePack]
   ) -> [LevelCoverFlowItem] {
-    let fanCount = packs.filter { levelBrowserPackFamilies[browserPackKey($0)] == .fan }.count
+    let classicFans = packs.filter { levelBrowserPackFamilies[browserPackKey($0)] == .fan }.count
+    let fanCount = classicFans == 0 ? 0 : classicFans + SequelFanPackStore.standard().listings().count + neoFanPacks.count
     let visible = fanCount > 1 ? packs.filter { levelBrowserPackFamilies[browserPackKey($0)] != .fan } : packs
     let total = visible.count + (fanCount > 1 ? 1 : 0)
     var items = visible.enumerated().map { index, pack in
@@ -3974,9 +4093,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func fanLevelGroups(query: String = "") -> FanLevelOrganisation.Group {
-    let classic = levelBrowserPacks(for: .fan).map { FanLevelOrganisation.Pack(id: $0.id, title: $0.name) }
-    let sequels = SequelFanPackStore.standard().listings().map { FanLevelOrganisation.Pack(id: $0.id, title: $0.title) }
-    return FanLevelOrganisation.library(classic + sequels, query: query)
+    let counts = FanLevelLibrary.Progress.counts
+    let classic = levelBrowserPacks(for: .fan).map { pack in
+      let count = levelBrowserFanPacks[pack.id].flatMap { counts[FanLevelLibrary.Progress.countKey($0)] }
+      return FanLevelOrganisation.Pack(id: pack.id, title: pack.name, levelCount: count)
+    }
+    let sequels = SequelFanPackStore.standard().listings().map {
+      FanLevelOrganisation.Pack(id: $0.id, title: $0.title, engine: $0.engine, levelCount: $0.levelCount, creator: $0.creator)
+    }
+    return FanLevelOrganisation.guide(classic + sequels + neoFanPacks, query: query, credits: CreatorSpotlight.packCredits)
   }
 
   private func presentFanLevelGroups(path: [String] = [], query: String = "") {
@@ -3988,7 +4113,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     page.onSelect = { [weak self, weak page] group in
       guard let self else { return }
-      if let id = group.packID, id.hasPrefix("fan:sequel-") {
+      if let command = group.command {
+        switch command {
+        case .collections: self.presentLevelCollections()
+        case .importPack: self.chooseSequelFanPack()
+        case .sources: self.presentSequelFanSources()
+        case .update: self.startFanUpdates()
+        }
+      } else if let id = group.packID, id.hasPrefix("fan:sequel-") {
         do { self.presentSequelFanPack(try SequelFanPackStore.standard().pack(id: id)) }
         catch { self.showLaunchError(group.title, error) }
       } else if let id = group.packID, let pack = self.levelCatalogue.packs.first(where: { $0.id == id }) {
@@ -3997,12 +4129,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
         self.presentFanLevelGroups(path: path + [group.id], query: page?.query ?? "")
       }
     }
-    if path.isEmpty {
-      page.addSecondaryAction(L10n.text("Find sequel packs")) { [weak self] in self?.presentSequelFanSources() }
-      page.addSecondaryAction(L10n.text("Import fan pack")) { [weak self] in self?.chooseSequelFanPack() }
-      page.addSecondaryAction(L10n.text("Playlists")) { [weak self] in self?.presentPlaylistLibrary() }
-      page.addPrimaryAction(L10n.text("Shuffle all")) { [weak self] in self?.prepareShuffleAllFanLevels() }
+    if path == ["browse"] {
+      page.addSecondaryAction(L10n.text("Shuffle all")) { [weak self] in self?.prepareShuffleAllFanLevels() }
     }
+    if path == ["manage"] { page.setSubtitle(fanUpdateStatus) }
     fanGroupPages.append(page)
     GameScreen.shared.present(page, owner: window, onDismiss: { [weak self, weak page] in
       self?.fanGroupPages.removeAll { $0 === page }
@@ -4053,6 +4183,12 @@ let achievementProgressKey = "ClassicAchievementProgress"
     primary.keyEquivalent = "\r"
     primary.keyEquivalentModifierMask = []
     page.preferControllerControl(primary)
+    if let engine = packs.first?.engine, engine == .lemmings2 || engine == .lemmings3,
+       packs.allSatisfy({ $0.engine == engine }) {
+      page.addSecondaryAction(L10n.text("Fan Lemmings")) { [weak self] in
+        self?.presentFanLevelGroups(path: ["browse", engine.rawValue])
+      }
+    }
     page.addSecondaryAction(L10n.text("Playlists")) { [weak self] in
       self?.presentPlaylistLibrary()
     }
@@ -4328,9 +4464,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
           id: entry.identity.levelID,
           title: entry.levelName,
           subtitle: entry.identity.originLabel + " / " + entry.packName + " / " + entry.identity.engine.displayName,
-          detail: summary.selectionDetail(rankCount: displayedLevels.count,
-            personalProgress: progress,
-            verificationStatus: entry.status),
+          detail: summary.selectionDetail(rankCount: displayedLevels.count, personalProgress: progress),
           isAvailable: entry.isAvailable,
           artworkKey: self.levelPreviewRequests[entry.identity]?.artworkKey,
           availability: entry.availability)
@@ -4339,7 +4473,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     configureLevelPreviewLoader(carousel)
     let selectionKey = rating.map { pack.id + "#" + $0 } ?? pack.id
-    let reducedMotion = settings.reduceMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     if filterable {
       let controls = CatalogueFilterBar(searchTitle: L10n.text("Search levels"), progressEnabled: true)
       let empty = controls.install(in: page.body, above: carousel, emptyTitle: L10n.text("No matching levels"))
@@ -4351,7 +4484,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
           completed: { presentation.clearedIDs.contains($0.id) })
         let prior = self.levelBrowserLevelSelections[selectionKey]
         let selected = matches.first(where: { $0.id == prior }) ?? matches.first
-        carousel.configure(items: matches, selectedID: selected?.id, reduceMotion: reducedMotion)
+        carousel.configure(items: matches, selectedID: selected?.id, reduceMotion: self.presentationSettings.reduceMotion)
         let available = carousel.selectedItem?.isAvailable == true
         details?.isEnabled = selected != nil
         primary?.isEnabled = available
@@ -4366,7 +4499,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         controls.onChange?(controls.search.stringValue, controls.progress)
       }
     } else {
-      carousel.configure(items: makeItems().items, selectedID: levelBrowserLevelSelections[selectionKey], reduceMotion: reducedMotion)
+      carousel.configure(items: makeItems().items, selectedID: levelBrowserLevelSelections[selectionKey], reduceMotion: presentationSettings.reduceMotion)
       add.isEnabled = carousel.selectedItem?.isAvailable == true
       refreshBrowserProgress = { [weak self, weak page, weak carousel] in
         guard let self, let page, let carousel,
@@ -4530,7 +4663,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   private func presentLevelCollections() {
     let page = GameMenuPage(title: L10n.text("Collections"), subtitle: ArcadeStore.shared.playingProfile?.initials ?? "")
-    let playlists = page.addListAction(L10n.text("Playlists"), at: 0) { [weak self] in self?.openLevelBrowser(family: nil, showsPlaylists: true) }
+    let playlists = page.addListAction(L10n.text("Playlists"), at: 0) { [weak self] in
+      guard let self else { return }
+      if fanGroupPages.isEmpty { openLevelBrowser(family: nil, showsPlaylists: true) }
+      else { presentPlaylistLibrary() }
+    }
     page.addListAction(L10n.text("Favourites"), at: 1) { [weak self] in self?.openLevelCollection(recent: false) }
     page.addListAction(L10n.text("Recently Played"), at: 2) { [weak self] in self?.openLevelCollection(recent: true) }
     if !CreatorSpotlight.published().isEmpty {
@@ -4887,14 +5024,28 @@ let achievementProgressKey = "ClassicAchievementProgress"
     levelCatalogue = LevelCatalogue(revision: levelCatalogue.revision, packs: packs)
   }
 
+  private var presentationSettings: ClassicSettings {
+    settings.presentation(systemReduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+  }
+
+  @objc private func motionPreferenceChanged() {
+    let reduced = presentationSettings.reduceMotion
+    if playfield.reduceMotion != reduced {
+      playfield.reduceMotion = reduced
+      if reduced { screenFlash.clear() }
+    }
+    nativeL2Window?.refreshMotion()
+    nativeL3Window?.refreshMotion()
+    updateLevelSelectionReducedMotion()
+  }
+
   private func updateLevelSelectionReducedMotion() {
-    let enabled = settings.reduceMotion
-      || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    let enabled = presentationSettings.reduceMotion
     func update(_ view: NSView) {
       (view as? LevelCoverFlowView)?.setReducedMotion(enabled)
       view.subviews.forEach(update)
     }
-    if let contentView = window.contentView { update(contentView) }
+    if let contentView = window?.contentView { update(contentView) }
   }
 
   private func playlistMutationDate(_ playlist: LevelPlaylist) -> Date {
@@ -6227,7 +6378,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
             arcade.prepareHotSeat()
             guard arcade.startNewHotSeat() else {
               self.playMusicForCurrentLevel()
-              GameScreen.shared.message(L10n.text("Session not started"), detail: L10n.text("Choose at least two players for Hot Seat."))
+              GameScreen.shared.message(L10n.text("Session not started"), detail: arcade.newSessionError ?? L10n.text("Choose at least two players for Hot Seat."))
               return
             }
           } else { arcade.endHotSeat() }
@@ -6813,16 +6964,23 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     let owner = ArcadeStore.shared.records.activeProfileID
     let hotSeat = ArcadeStore.shared.hotSeatID
-    let discoveryTask = levelBrowserWarmTask ?? makeLevelBrowserDiscoveryTask()
+    if let prepared = currentPreparedDiscovery {
+      rebuildLevelCatalogue(prepared)
+      startActiveSequence()
+      return
+    }
+    let discoveryTask = levelBrowserWarmTask.flatMap { $0.isCancelled ? nil : $0 } ?? makeLevelBrowserDiscoveryTask()
     levelBrowserDiscoveryTask = discoveryTask
     let loading = GameScreen.shared.beginLoading(owner: window, gameLaunch: true)
     levelBrowserLoadTask = Task { [weak self] in
       defer { GameScreen.shared.endLoading(loading) }
-      guard let discovery = await discoveryTask.value, !Task.isCancelled, let self,
-        ArcadeStore.shared.records.activeProfileID == owner, ArcadeStore.shared.hotSeatID == hotSeat,
-        store.activeRun?.id == run.id else { return }
+      let result = await discoveryTask.value
+      guard !Task.isCancelled, let self, self.levelBrowserDiscoveryTask == discoveryTask else { return }
       self.levelBrowserLoadTask = nil
       self.levelBrowserDiscoveryTask = nil
+      guard let discovery = result, self.playlistStoreCache?.store === store,
+        ArcadeStore.shared.records.activeProfileID == owner, ArcadeStore.shared.hotSeatID == hotSeat,
+        store.activeRun?.id == run.id, store.activeRun?.currentEntry.identity == run.currentEntry.identity else { return }
       self.rebuildLevelCatalogue(discovery)
       GameScreen.shared.endLoading(loading)
       self.startActiveSequence()
@@ -7084,7 +7242,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
       try Task.checkCancellation()
       guard let ground = prepared.grounds[campaignLevel.level.groundStyle] else {
-        return .failed(L10n.text("The selected level's graphics style is missing."))
+        return .failed(L10n.text("Level unavailable"))
       }
       let rendered = try ClassicLevelRenderer.render(
         campaignLevel.level,
@@ -7153,6 +7311,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
         level: level, ground: ground, special: special, assets: assets))
     } catch is CancellationError {
       return .failed(L10n.text("The level load was cancelled."))
+    } catch FanLevelError.missingStyle {
+      return .failed(L10n.text("Level unavailable"))
     } catch {
       return .failed(L10n.text("The selected fan level could not load: \(error)"))
     }
@@ -7306,7 +7466,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }()
     guard canStart else {
       playMusicForCurrentLevel()
-      GameScreen.shared.message(entry.levelName, detail: L10n.text("Complete the preceding level or choose an available level."))
+      GameScreen.shared.message(entry.levelName, detail: entry.availability == .locked
+        ? L10n.text("Complete the preceding level or choose an available level.")
+        : L10n.text("Level unavailable"))
       return
     }
     switch route {
@@ -7425,9 +7587,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     case let .neolemmix(level, packRoot, packID, packName, _, neoStyles):
       guard let neoStyles else {
         playMusicForCurrentLevel()
-        GameScreen.shared.message(
-          L10n.text("NeoLemmix styles needed"),
-          detail: L10n.text("This level uses community styles. Choose Add NeoLemmix Packs and select a NeoLemmix folder with its styles."))
+        GameScreen.shared.message(entry.levelName, detail: L10n.text("Level unavailable"))
         return
       }
       guard beginSequenceLaunch(runID: sequenceRunID, identity: identity) else { return }
@@ -7707,11 +7867,18 @@ let achievementProgressKey = "ClassicAchievementProgress"
       result.total += entry.set.campaign.levels.count
       result.passed += homeClassicPassedCount(for: entry, journeyWins: wins)
     }
-    guard !packs.isEmpty || imported.total > 0 else {
+    let sequels = SequelFanPackStore.standard().listings()
+    guard !packs.isEmpty || imported.total > 0 || !sequels.isEmpty else {
       return L10n.text("No packs")
     }
-    let passed = FanLevelLibrary.Progress.passedCount(for: packs, learningEntries: lessons) + imported.passed
-    let total = FanLevelLibrary.Progress.total(for: packs) + imported.total
+    let sequelIDs = Set(sequels.map(\.id))
+    let sequelWins = Set(ArcadeStore.shared.records.trolley.attempts.compactMap { attempt -> String? in
+      guard attempt.run.profileID == ArcadeStore.shared.records.activeProfileID, attempt.run.didWin,
+            let conditions = attempt.run.level.conditions, sequelIDs.contains(conditions.packID) else { return nil }
+      return conditions.packID + "\u{0}" + conditions.levelID
+    })
+    let passed = FanLevelLibrary.Progress.passedCount(for: packs, learningEntries: lessons) + imported.passed + sequelWins.count
+    let total = FanLevelLibrary.Progress.total(for: packs) + imported.total + sequels.reduce(0) { $0 + $1.levelCount }
     let count = "\(passed)/\(total)"
     if FanLevelLibrary.Progress.isComplete(for: packs) { return count }
     return count + "  " + L10n.text("Counting levels")
@@ -7755,7 +7922,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func homeContinueAction(journey: LevelSequenceRun?, sequence: LevelSequenceRun?,
-                                  recovery: RunRecovery?) -> HomeMenuAction? {
+                                  recovery: RunRecoveryFile.Header?) -> HomeMenuAction? {
     let attempt = { (run: LevelSequenceRun?) in
       recovery.flatMap { run != nil && $0.sequence?.runID == run?.id ? $0.savedAt : nil }
     }
@@ -7849,10 +8016,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let journey = store?.resumableLearningJourney(hotSeatID: ArcadeStore.shared.hotSeatID)?.run
     var items = [HomeMenuItem(title: MobileHomeArt.journeyAction(run: journey).title.uppercased(), action: .fullQuest)]
     if shouldOfferNeoStarter {
-      items.append(HomeMenuItem(title: L10n.text("Play Introduction"), action: .neoStarter))
+      let destination = introductionPack.map { introductionDestination($0) }
+      items.append(HomeMenuItem(title: NeoLemmixStarter.menuTitle(for: destination), action: .neoStarter))
+      if destination != .browse {
+        items.append(HomeMenuItem(title: L10n.text("Replay a lesson"), action: .neoReplay))
+      }
     }
     let savedSequence = store?.resumableRun(hotSeatID: ArcadeStore.shared.hotSeatID)?.run
-    let recovery = menuRecovery.flatMap {
+    let recovery = menuRecoveryHeader.flatMap {
       $0.hotSeatID == ArcadeStore.shared.hotSeatID && $0.profileID == ArcadeStore.shared.playingProfileID ? $0 : nil
     }
     if let savedSequence, savedSequence.source != .playlist(LearningJourney.playlistID) {
@@ -7919,7 +8090,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
         allowedPackIDs: AppDistribution.isStore && !GameResources.hasFanCatalogue ? [] : nil)
       guard !Task.isCancelled, let self else { return }
       FanLevelLibrary.Progress.mergeCounts(outcome.counts)
+      self.fanUpdateTask = nil
       self.fanUpdateStatus = outcome.status
+      for page in self.fanGroupPages where page.path == ["manage"] {
+        page.setSubtitle(outcome.status)
+      }
       let selected = self.fanPacks.indices.contains(self.fanChoice) ? self.fanPacks[self.fanChoice] : nil
       self.fanPacks = FanLevelLibrary.packs()
       self.refreshFanGroupPacks()
@@ -7974,8 +8149,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   private func presentSequelFanPack(_ pack: SequelFanPack) {
     let listing = SequelFanPackStore.standard().listings().first { $0.id == pack.id }
-    let status = LevelVerificationPolicy.sequelFan(engine: pack.engine)
-    let subtitle = [pack.engine.displayName, listing?.creator, status.engineWarning].compactMap { $0 }.joined(separator: " · ")
+    let subtitle = [pack.engine.displayName, listing?.creator].compactMap { $0 }.joined(separator: " · ")
     let page = GameMenuPage(title: pack.title, subtitle: subtitle)
     if let source = listing?.sourcePage {
       page.addSecondaryAction(L10n.text("Pack source")) { NSWorkspace.shared.open(source) }
@@ -8006,9 +8180,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         let button = page.addListAction(title, at: address.index) { [weak self] in
           self?.continueSequelFanPack(pack, at: address.index)
         }
-        if !level.isAvailable {
-          button.toolTip = SequelFanPack.Failure.missingObjects(level.missingObjects).localizedDescription
-        }
+        button.isEnabled = level.isAvailable
         button.setAccessibilityLabel(title + (level.isAvailable ? "" : "\n" + L10n.text("Unavailable")))
         buttons.append(button)
       }
@@ -8042,6 +8214,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func continueSequelFanPack(_ pack: SequelFanPack, at index: Int?) {
     guard let index else { returnToBrowsing(); return }
     guard allowNavigationAwayFromSequence() else { return }
+    if AppDistribution.isStore,
+       (pack.engine == .lemmings2 ? try? AppDistribution.lemmings2() : try? AppDistribution.lemmings3()) == nil {
+      showOwnedGameImport(promptForDownload: true)
+      return
+    }
     do { startSequelFanLevel(try SequelFanSelection(pack: pack, index: index)) }
     catch { showLaunchError(pack.title, error) }
   }
@@ -8532,9 +8709,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
         return false
       }
       let resolution = NxlvStyleResolver(stylesRootURL: stylesDirectory).resolve(level: level)
-      let missing = resolution.diagnostics.filter { $0.severity == .error }
       guard resolution.isComplete else {
-        setStatus(L10n.text("Missing style data: \(missing.first?.message ?? "unknown")"))
+        setStatus(L10n.text("Level unavailable"))
         return false
       }
       let wantsMacArtwork = settings.graphics == .macintosh
@@ -8610,7 +8786,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       gameplayKeyboard?.focusGameplay(tubeIsActive ? crtView : playfield)
       return true
     } catch {
-      setStatus(L10n.text("NeoLemmix error: \(error)"))
+      setStatus(L10n.text("Level unavailable"))
       return false
     }
   }
@@ -8836,7 +9012,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
       playfield.phase = .briefing
       playfield.overlayShowsLemmings = !homeShowsPlay
       playfield.overlayTitle = L10n.text("LEMMINGS")
-      menuRecovery = try? recoveryStore.latest(profileID: ArcadeStore.shared.playingProfileID, hotSeatID: ArcadeStore.shared.hotSeatID)
+      preparedRecovery = nil
+      menuRecoveryHeader = try? recoveryStore.latestHeader(profileID: ArcadeStore.shared.playingProfileID,
+                                                            hotSeatID: ArcadeStore.shared.hotSeatID)
       let homeItems = homeMenuItems()
       if homeShowsPlay, !AppDistribution.isStore, !CreatorSpotlight.published().isEmpty {
         playfield.onCreatorSpotlight = { [weak self] in self?.presentCreatorSpotlights() }
@@ -9059,13 +9237,13 @@ let achievementProgressKey = "ClassicAchievementProgress"
       case .resumeSequence:
         resumeHomeSequence()
       case .resume:
-        if let checkpoint = menuRecovery { restoreRun(checkpoint) }
+        resumeMenuCheckpoint()
       case .fullQuest:
         if (try? playlistStore().resumableLearningJourney(hotSeatID: ArcadeStore.shared.hotSeatID)) != nil {
           resumeHomeSequence(journeyOnly: true)
         } else { openLevelBrowser(family: nil, showsJourney: true) }
-      case .neoStarter:
-        playFirstLevel()
+      case .neoStarter, .neoReplay:
+        playFirstLevel(browse: homeItems[launchChoice].action == .neoReplay)
       case .collections:
         presentLevelCollections()
       case .play:
@@ -9325,7 +9503,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       screenFlash.autoresizingMask = [.width, .height]
       root.addSubview(screenFlash)
     }
-    let superSpeed = settings.speedEffectsEnabled && isFastForward && !isPaused && phase == .playing && session?.isComplete == false
+    let superSpeed = !playfield.reduceMotion && settings.hdEffectsEnabled && isFastForward && !isPaused && phase == .playing && session?.isComplete == false
     playfield.isFastForward = superSpeed
     playfield.updateSpeedTrails()
     let speedField = tubeIsActive
@@ -9375,9 +9553,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     while accumulator >= interval {
       accumulator -= interval
       let before = session.remainingSeconds
-      let previousExplosions = settings.cinematicExplosionsEnabled
+      let previousExplosions = !playfield.reduceMotion && settings.cinematicExplosionsEnabled
         ? Set(session.lemmings.filter { $0.pose == .explosion }.map(\.id)) : []
-      let previousRate = session.rate
+      let previousRate = (session as? NeoLemmixSession)?.simulation.spawnInterval ?? session.rate
       session.tick()
       completeRateFeedback(from: previousRate, session: session)
       playfield.updateSpeedTrails()
@@ -9409,7 +9587,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func flashExplosions(previous: Set<Int>) {
-    guard settings.cinematicExplosionsEnabled, let session else { return }
+    guard !playfield.reduceMotion, settings.cinematicExplosionsEnabled, let session else { return }
     let fresh = session.lemmings.filter { $0.pose == .explosion && !previous.contains($0.id) }
     let cores = fresh.map { CGRect(x: $0.x - 3, y: $0.y - 9, width: 6, height: 6) }
     guard !cores.isEmpty else { return }
@@ -9658,7 +9836,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       L10n.text("Home \(session.saved)/\(session.required)") + " (\(session.saved * 100 / max(1, session.total))%)",
       "\(session.rateLabel) \(session.rate)",
     ]
-    let active = session.lemmings.count
+    let active = session.activeCount
     let deathCounter = FailureMoodDecision.deathCounter(
       saved: session.saved, active: active,
       unreleased: session.total - session.released, required: session.required, total: session.total,
@@ -9678,7 +9856,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     panel.gameplayStatus = (.init(tick: 0, released: session.released, total: session.total,
       saved: session.saved, required: session.required, remainingSeconds: session.remainingSeconds,
       releaseRate: session.rate, isComplete: session.isComplete, didWin: session.didWin,
-      isEndingRun: session.isNuking, skills: []), .init(lostCount: max(0, session.released - session.saved - active),
+      isEndingRun: session.isNuking, skills: [], attemptScore: session.attemptScore),
+      .init(lostCount: max(0, session.released - session.saved - active),
       deathCounter: deathCounter, engineIdentifier: session is NeoLemmixSession ? "neo-interval" : "classic",
       clockLimitSeconds: panel.clockLimitSeconds))
   }
@@ -10538,7 +10717,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         sideAction = learning?.takeBreak.map { (L10n.text("Take a break"), $0) }
       }
       ArcadeWindow.shared.showResult(
-        arcadeReport,
+        arcadeReport, attemptScore: session?.attemptScore,
         hotSeatID: arcadeHotSeatID, owner: window,
         retry: { [weak self] in self?.retry() },
         next: { [weak self] in self?.advancePhase() },
@@ -10576,7 +10755,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         ArcadeWindow.shared.close()
         _ = Task { await AppleWeeklyRescue.invite() }
       }) : nil
-      ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window,
+      ArcadeWindow.shared.showResult(arcadeReport, attemptScore: session?.attemptScore, hotSeatID: arcadeHotSeatID, owner: window,
         retry: { [weak self] in self?.retryWeeklyRescue(round) },
         next: { [weak self] in self?.retryWeeklyRescue(round) },
         replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
@@ -10589,7 +10768,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     let hasNext = currentNxlvURL != nil ? nextNeoPackIdentity != nil : fanPlaying ? fanQueueIndex + 1 < fanQueue.count
       : flow.map { $0.currentNumber < ($0.currentRank?.levelIndices.count ?? 0) } ?? false
-    ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retry() },
+    ArcadeWindow.shared.showResult(arcadeReport, attemptScore: session?.attemptScore, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retry() },
       next: { [weak self] in self?.advancePhase() }, replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
             storedReplay: { [weak self] url, title in self?.runMovie.reviewStored(url, title: title) },
       continueTitle: hasNext ? L10n.text("Next level") : currentNxlvURL != nil ? L10n.text("Library") : fanPlaying ? L10n.text("Level select") : L10n.text("Continue"), background: playfield.levelImage, rewardVolume: effects.muted ? 0 : effects.volume,
@@ -10827,6 +11006,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var gameplayKeyboard: GameplayKeyboard?
 
   @objc private func showLevelHints() {
+    presentLevelHints(guided: false)
+  }
+
+  private func presentLevelHints(guided: Bool) {
     if let nativeL2Window { nativeL2Window.showLevelHints(); return }
     if let nativeL3Window { nativeL3Window.showLevelHints(); return }
     guard let session, phase == .playing || phase == .briefing || phase == .results else {
@@ -10836,10 +11019,29 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let checked = LevelHintCatalogue.load().flatMap { catalogue, engine in
       catalogue.level(for: arcadeLevel?.conditions?.levelFingerprint ?? "", engine: engine)
     }
-    let deck = checked?.deck ?? .practice(title: arcadeLevel?.title ?? L10n.text("Current level"),
+    var deck = checked?.deck ?? .practice(title: arcadeLevel?.title ?? L10n.text("Current level"),
       skills: session.skills.filter { $0.count > 0 || $0.isInfinite }.map(\.name))
+    if session is NeoLemmixSession, let level = neoArtworkContext?.level,
+       let lesson = NeoLemmixLesson(level: level) {
+      var input: NeoLemmixLesson.Input = .mouse
+      if settings.controllerEnabled, GCController.controllers().contains(where: { $0.extendedGamepad != nil }) {
+        let names = Dictionary(uniqueKeysWithValues: ControllerBindings.Button.allCases.map {
+          ($0, ControllerDevicePresentation.name($0))
+        })
+        input = NeoLemmixLessonArt.controller(settings, device: .init(names: names), television: false)
+      }
+      if let stage = lesson.stage(for: input) { deck = deck.addingLesson(stage) }
+    }
     isPaused = true; panel.isPaused = true; accumulator = 0
     screenFlash.clear(); pointerCapture.reset(); panel.needsDisplay = true
+    if guided, deck.includesLesson {
+      playfield.startCountdown.cancel()
+      LevelHintWindow.shared.showIntroduction(deck, owner: window, play: { [weak self, weak session] in
+        guard let self, let session, self.session === session, self.isPaused else { return }
+        self.togglePause()
+      }, library: { [weak self] in self?.returnToLibrary() })
+      return
+    }
     LevelHintWindow.shared.show(deck, image: hintMap, owner: window,
       solutionSession: session as? ClassicSession, solutionSource: playfield, solutionEffects: effects,
       allows25x: settings.ridiculousSpeedEnabled,
@@ -11337,7 +11539,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       return false
     }
     guard !rewindHeld else { return false }
-    if !preservingOrigin { rewindOriginTick = session.currentTick }
+    if settings.replayMovesAfterRewind && !preservingOrigin { rewindOriginTick = session.currentTick }
     rewindHeld = true
     rewindTimer?.invalidate()
     playfield.beginRewindCue(at: session.currentTick)
@@ -11402,6 +11604,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       if rewindHeld { endContinuousRewind() }
       return false
     }
+    if !settings.replayMovesAfterRewind { session.resumeFromRewind() }
     effects.playRewindScrub()
     isPaused = true
     panel.isPaused = true
@@ -11415,7 +11618,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       setStatus(L10n.text("This ruleset cannot rewind yet."))
       return
     }
-    rewindOriginTick = rewindOriginTick ?? session.currentTick
+    if settings.replayMovesAfterRewind { rewindOriginTick = rewindOriginTick ?? session.currentTick }
     playfield.beginRewindCue(at: session.currentTick)
     guard performRewind(seconds: seconds) else {
       playfield.endRewindCue()
@@ -11429,13 +11632,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
   @discardableResult
   private func stepBackward() -> Bool {
     guard let session, session.supportsRewind else { return false }
-    rewindOriginTick = rewindOriginTick ?? session.currentTick
+    if settings.replayMovesAfterRewind { rewindOriginTick = rewindOriginTick ?? session.currentTick }
     playfield.beginRewindCue(at: session.currentTick)
     playfield.prepareRewindEffects()
     guard session.stepBackward() else {
       playfield.endRewindCue()
       return false
     }
+    if !settings.replayMovesAfterRewind { session.resumeFromRewind() }
     isPaused = true
     panel.isPaused = true
     refreshAfterSeek()
@@ -11450,7 +11654,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     guard phase == .playing, let session else { return false }
     let previousExplosions = Set(session.lemmings.filter { $0.pose == .explosion }.map(\.id))
     countdownWarning.reset(seconds: session.remainingSeconds)
-    let previousRate = session.rate
+    let previousRate = (session as? NeoLemmixSession)?.simulation.spawnInterval ?? session.rate
+    if !settings.replayMovesAfterRewind { session.resumeFromRewind() }
     guard session.stepForward() else { return false }
     completeRateFeedback(from: previousRate, session: session)
     playfield.startCountdown.cancel()

@@ -300,6 +300,8 @@ struct MobileCoreTests {
         #expect(inactive.contains(.saveCheckpoint(.suspension)))
         #expect(state.isPaused)
         #expect(state.requiresPlayerResume)
+        let generation = state.beginCheckpoint(.suspension)
+        #expect(state.finishCheckpoint(generation, saved: true) == true)
         #expect(!state.handle(.enteredBackground).contains(.saveCheckpoint(.suspension)))
 
         let active = state.handle(.becameActive)
@@ -572,6 +574,172 @@ struct MobileCoreTests {
             #expect(copy.stepBackward())
             #expect(game.snapshot == copy.snapshot)
         }
+    }
+
+    @Test(arguments: ["lemmings2", "lemmings3", "neolemmix"])
+    @MainActor func pausedStepsReplayAssignmentsUntilPlayOrAnAcceptedEdit(engine: String) throws {
+        func makeSession() throws -> any MobileGameSession {
+            switch engine {
+            case "lemmings2":
+                return Lemmings2MobileSession(runtime: try Self.lemmings2Runtime(), engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            case "lemmings3":
+                return Lemmings3MobileSession(runtime: try Self.lemmings3Runtime(), engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            default:
+                var terrain = try NeoLemmixTerrain(width: 256, height: 64)
+                for x in 0..<256 { terrain.setSolid(true, x: x, y: 48) }
+                let simulation = try NeoLemmixSimulation(terrain: terrain, configuration: .init(
+                    totalLemmings: 1, requiredToSave: 1, spawnInterval: 30, entrances: [],
+                    zones: [.init(id: 0, effect: .exit, bounds: .init(x: 160, y: 43, width: 12, height: 7))],
+                    preplacedLemmings: [.init(position: .init(x: 30, y: 48))], skills: [.builder: .finite(2)]))
+                return NeoLemmixMobileSession(simulation: simulation, controls: [.builder], engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            }
+        }
+
+        let game = try makeSession()
+        let control = engine == "lemmings3" ? 2 : 0
+        for _ in 0..<80 where !game.targetCandidates(for: control).contains(where: { $0.assignment == .eligible }) {
+            game.tick()
+        }
+        let target = try #require(game.targetCandidates(for: control).first { $0.assignment == .eligible })
+        game.tick()
+        game.tick()
+        let tick = game.snapshot.tick
+        if engine == "neolemmix" { #expect(game.adjustReleaseRate(by: 1)) }
+        try #require(game.assign(control: control, to: target.id))
+        let assigned = game.snapshot
+        let recorded = try #require(try game.actionCapture())
+        let hash = try recorded.final.hash()
+
+        let seek = try #require(game.prepareSeek(to: tick - 1))
+        while try !seek.advance(seconds: 0) {}
+        game.finishInteractiveRewind(replayingMoves: true)
+        #expect(game.assignedSkillCount == 0)
+        #expect(try game.actionCapture()?.commands.isEmpty == true)
+        let earlier = try game.checkpointPayload()
+        #expect(!game.assign(control: control, to: -1))
+        #expect(game.stepBackward())
+        #expect(game.stepForward())
+        #expect(game.stepForward())
+        #expect(game.snapshot == assigned)
+        let replayed = try #require(try game.actionCapture())
+        #expect(try replayed.final.hash() == hash)
+        #expect(replayed.commands.map(\.action) == recorded.commands.map(\.action))
+        #expect(game.assignedSkillCount == 1 && game.usedRewind)
+
+        let reopened = try makeSession()
+        try reopened.restoreCheckpointPayload(game.checkpointPayload())
+        #expect(reopened.snapshot == assigned)
+        #expect(reopened.stepBackward())
+        reopened.finishInteractiveRewind(replayingMoves: ClassicSettings().replayMovesAfterRewind)
+        #expect(reopened.stepForward())
+        #expect(reopened.assignedSkillCount == 0)
+        if engine != "lemmings3" {
+            let beforeNuke = reopened.snapshot
+            try #require(reopened.beginEndRun())
+            let ending = reopened.snapshot
+            #expect(reopened.stepBackward())
+            #expect(reopened.stepForward())
+            #expect(reopened.snapshot == ending && reopened.nukeCount == 1)
+            #expect(reopened.undoEndRun())
+            #expect(reopened.snapshot == beforeNuke && reopened.undoCount == 1)
+        }
+
+        #expect(game.stepBackward())
+        try game.restoreCheckpointPayload(earlier)
+        #expect(game.stepForward())
+        #expect(game.assignedSkillCount == 0)
+        try #require(game.assign(control: control, to: target.id))
+        #expect(game.stepBackward())
+        try #require(game.assign(control: control, to: target.id))
+        #expect(game.stepForward())
+        #expect(try game.actionCapture()?.commands.map(\.tick) == [tick - 1])
+    }
+
+    @Test(arguments: ["classic", "lemmings2", "lemmings3", "neolemmix"])
+    @MainActor func liveAttemptScoreSurvivesCheckpointTransferAndRewind(engine: String) async throws {
+        func makeSession() throws -> any MobileGameSession {
+            switch engine {
+            case "classic":
+                let exit = ClassicDOSTrigger(id: 0, effect: .exit, bounds: .init(x1: 120, y1: 44, x2: 133, y2: 55))
+                return ClassicMobileSession(simulation: try Self.classicSimulation(triggers: [exit]),
+                    levelIdentifier: engine, levelIndex: 0)
+            case "lemmings2":
+                return Lemmings2MobileSession(runtime: try Self.lemmings2Runtime(), engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            case "lemmings3":
+                return Lemmings3MobileSession(runtime: try Self.lemmings3Runtime(), engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            default:
+                var terrain = try NeoLemmixTerrain(width: 256, height: 64)
+                for x in 0..<256 { terrain.setSolid(true, x: x, y: 48) }
+                let simulation = try NeoLemmixSimulation(terrain: terrain, configuration: .init(
+                    totalLemmings: 2, requiredToSave: 1, spawnInterval: 30, firstSpawnDelay: 120,
+                    entrances: [.init(id: 0, position: .init(x: 30, y: 48))],
+                    zones: [.init(id: 0, effect: .exit, bounds: .init(x: 110, y: 43, width: 12, height: 7))],
+                    preplacedLemmings: [.init(position: .init(x: 30, y: 48))]))
+                return NeoLemmixMobileSession(simulation: simulation, controls: [], engineFingerprint: engine,
+                    levelIdentifier: engine, levelIndex: 0, levelFingerprint: engine)
+            }
+        }
+        let game = try makeSession()
+        #expect(game.snapshot.attemptScore?.total == 0)
+        for _ in 0..<160 where game.snapshot.attemptScore?.proximity == 0 && !game.snapshot.isComplete {
+            game.tick()
+        }
+        let progress = try #require(game.snapshot.attemptScore)
+        #expect(progress.proximity > 0 && progress.rescue == 0 && progress.solved == 0)
+
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("source/current.json")
+        let destination = root.appendingPathComponent("destination/current.json")
+        let envelope = MobileCheckpointEnvelope(runID: UUID(), engine: game.engineIdentifier,
+            engineFingerprint: game.engineFingerprint, levelIdentifier: game.levelIdentifier, levelIndex: game.levelIndex,
+            levelFingerprint: game.levelFingerprint, tick: game.snapshot.tick, selectedControl: 0,
+            camera: .init(origin: game.initialCameraOrigin, zoom: 2), payload: try game.checkpointPayload(),
+            scope: "hotseat.fixture", owner: "guest", journeyContext: .init(runID: UUID(), position: 3))
+        try await MobileCheckpointStore(url: source).save(envelope)
+        let reopened = try #require(await MobileCheckpointStore(url: source).load())
+        #expect(reopened == envelope)
+        let receiver = MobileCheckpointStore(url: destination)
+        #expect(try await receiver.load() == nil)
+        try await receiver.save(reopened)
+        let imported = try #require(await MobileCheckpointStore(url: destination).load())
+        #expect(imported == envelope)
+        let restored = try makeSession()
+        try restored.restoreCheckpointPayload(imported.payload)
+        #expect(restored.snapshot == game.snapshot)
+
+        var beforeRescue = game.snapshot
+        for _ in 0..<500 where game.snapshot.saved == 0 && !game.snapshot.isComplete {
+            beforeRescue = game.snapshot
+            game.tick()
+            restored.tick()
+        }
+        let atRescue = game.snapshot
+        let score = try #require(atRescue.attemptScore)
+        #expect(atRescue.saved >= atRescue.required)
+        #expect(score.rescue > 0 && score.solved == score.rescue * 2)
+        #expect(restored.snapshot == atRescue)
+        #expect(restored.stepBackward())
+        #expect(restored.snapshot == beforeRescue)
+        #expect(restored.stepForward())
+        #expect(restored.snapshot == atRescue)
+    }
+
+    @Test func anUnreachableExitStillAwardsProximityOnACompletedFailure() throws {
+        let exit = ClassicDOSTrigger(id: 0, effect: .exit, bounds: .init(x1: 140, y1: 5, x2: 150, y2: 12))
+        let simulation = try Self.classicSimulation(triggers: [exit])
+        let game = ClassicMobileSession(simulation: simulation, levelIdentifier: "unreachable", levelIndex: 0)
+        for _ in 0..<1_000 where !game.isSimulationComplete { game.tick() }
+        let score = try #require(game.snapshot.attemptScore)
+        #expect(game.snapshot.isComplete && !game.snapshot.didWin && game.snapshot.saved == 0)
+        #expect(score.total == score.proximity && score.proximity > 0)
+        game.tick()
+        #expect(game.snapshot.attemptScore == score)
     }
 
     @Test @MainActor func sequelSessionsDeliverSoundEventsWithoutReplayNoise() throws {
@@ -1132,6 +1300,9 @@ struct MobileCoreTests {
         for _ in 0..<40 { upward.tick() }
         let upwardFrame = try upward.render(highlight: nil)
         let checkpoint = try upward.checkpointPayload()
+        #expect(upward.rewind(seconds: 41 / upward.ticksPerSecond))
+        for _ in 0..<41 { try #require(upward.stepForward()) }
+        #expect(try upward.render(highlight: nil) == upwardFrame)
         let restored = makeSession()
         try restored.restoreCheckpointPayload(checkpoint)
         #expect(try restored.render(highlight: nil) == upwardFrame)
@@ -1362,6 +1533,77 @@ struct MobileCoreTests {
         )
     }
 
+    @MainActor @Test(arguments: [false, true])
+    func suspensionReopensTheLastDurableTickAcrossEngines(retrySucceeds: Bool) async throws {
+        var terrain = try NeoLemmixTerrain(width: 64, height: 32)
+        for x in 0..<64 { terrain.setSolid(true, x: x, y: 20) }
+        let neo = try NeoLemmixSimulation(terrain: terrain, configuration: .init(
+            totalLemmings: 1, requiredToSave: 0, spawnInterval: 30, entrances: [],
+            preplacedLemmings: [.init(position: .init(x: 20, y: 20))], skills: [.builder: .infinite]))
+        let factories: [() throws -> any MobileGameSession] = [
+            { ClassicMobileSession(simulation: try Self.classicSimulation(), levelIdentifier: "fixture", levelIndex: 0) },
+            { Lemmings2MobileSession(runtime: try Self.lemmings2Runtime(), engineFingerprint: "l2",
+                levelIdentifier: "l2", levelIndex: 0, levelFingerprint: "l2") },
+            { Lemmings3MobileSession(runtime: try Self.lemmings3Runtime(), engineFingerprint: "l3",
+                levelIdentifier: "l3", levelIndex: 0, levelFingerprint: "l3") },
+            { NeoLemmixMobileSession(simulation: neo, controls: [.builder], engineFingerprint: "neo",
+                levelIdentifier: "neo", levelIndex: 0, levelFingerprint: "neo") }
+        ]
+        for make in factories {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let url = root.appendingPathComponent("current.json")
+            let store = MobileCheckpointStore(url: url)
+            let session = try make()
+            let run = UUID(), queue = UUID()
+            var seats = MobileHotSeatStore()
+            let started = seats.start(roster: .init(host: "host", players: ["guest"]))
+            var seat = try #require(started)
+            seat.pass(to: "guest")
+            seats.update(seat)
+            try seats.save(to: MobileStorage(directory: root))
+            func capture() throws -> MobileCheckpointEnvelope {
+                var saved = checkpoint(tick: session.snapshot.tick, payload: try session.checkpointPayload(),
+                                       runID: run, engine: session.engineIdentifier)
+                saved.scope = seat.scope
+                saved.owner = seat.turn
+                saved.journeyContext = .init(runID: queue, position: 3)
+                return saved
+            }
+            session.tick()
+            let previous = try capture()
+            try await store.save(previous)
+            session.tick()
+            let current = try capture()
+            var lifecycle = MobileLifecycleState()
+            _ = lifecycle.handle(.becameInactive)
+            let generation = lifecycle.beginCheckpoint(.suspension)
+            let request = MobileCheckpointWrite { Task { current } }
+            #expect(!lifecycle.handle(.enteredBackground).contains(.saveCheckpoint(.suspension)))
+            var writes = 0
+            do {
+                try await request.save(canRetry: { true }) { envelope in
+                    writes += 1
+                    guard retrySucceeds, writes == 2 else { throw CocoaError(.fileWriteOutOfSpace) }
+                    try await store.save(envelope)
+                }
+                lifecycle.finishCheckpoint(generation, saved: true)
+            } catch {
+                lifecycle.finishCheckpoint(generation, saved: false)
+            }
+            #expect(writes == 2)
+            #expect(lifecycle.durableCheckpoint == (retrySucceeds ? generation : nil))
+            #expect(lifecycle.failedCheckpoint == (retrySucceeds ? nil : generation))
+            let loaded = try await MobileCheckpointStore(url: url).load(owner: "host", scope: seat.scope, sequenceID: queue)
+            let reopened = try #require(loaded)
+            #expect(reopened == (retrySucceeds ? current : previous))
+            #expect(MobileHotSeatStore.load(from: MobileStorage(directory: root)) == seats)
+            let restored = try make()
+            try restored.restoreCheckpointPayload(reopened.payload)
+            #expect(restored.snapshot.tick == reopened.tick)
+        }
+    }
+
     @MainActor @Test func completedResultsSaveAndReopenAcrossAllEngines() throws {
         let sessions: [any MobileGameSession] = [
             ClassicMobileSession(simulation: try Self.classicSimulation(), levelIdentifier: "classic/fixture", levelIndex: 0),
@@ -1438,7 +1680,7 @@ struct MobileCoreTests {
         }
     }
 
-    private static func classicSimulation() throws -> ClassicDOSSimulation {
+    private static func classicSimulation(triggers: [ClassicDOSTrigger] = []) throws -> ClassicDOSSimulation {
         let width = 160
         let height = 80
         var solid = [UInt8](repeating: 0, count: width * height)
@@ -1457,6 +1699,7 @@ struct MobileCoreTests {
             timeLimitTicks: 1_000,
             initialReleaseRate: 50,
             entrances: [ClassicDOSPoint(x: 20, y: 20)],
+            triggers: triggers,
             initialSkills: [.climber: 5, .builder: 5],
             maximumX: width - 1,
             maximumY: height - 1

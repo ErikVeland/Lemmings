@@ -86,6 +86,14 @@ public struct MobileHUDLayout: Equatable, Sendable {
     /// The panel keeps its Mac layout on wide screens. A narrow screen keeps touch-sized cells.
     public var canPlay: Bool { !interface.controlFrames.isEmpty && interface.playfieldFrame.height >= 88 }
     public let reservedRegions: [MobileReservedRegion]
+
+    /// A late status bar report can change the layout without moving or blocking the playfield.
+    public func preservesPlayfieldInput(from previous: Self) -> Bool {
+        let field = interface.playfieldFrame
+        guard canPlay, previous.canPlay, field == previous.interface.playfieldFrame else { return false }
+        return reservedRegions.filter { $0.frame.intersects(field) }
+            == previous.reservedRegions.filter { $0.frame.intersects(field) }
+    }
     public let supportsRewind: Bool
     public let isDiorama: Bool
     public private(set) var showsMenuButton = true

@@ -346,6 +346,16 @@ func testRecursiveAliasesAndDefaults(_ fixture: URL) throws {
     try expect(result.isComplete, "Valid recursive aliases reported an error: \(result.diagnostics)")
     try expect(result.assets.count == 5, "Expected all five aliased asset kinds to resolve.")
 
+    let staged = NxlvStyleResolver.forStagedImport(stylesRootURL: styles)
+    for _ in 0..<2 {
+        let next = staged.resolve(references: references)
+        try expect(next.isComplete && next.assets.count == 5, "A later level lost its aliased assets.")
+        try expect(next.assets.map(\.graphicURLs) == result.assets.map(\.graphicURLs),
+                   "An import resolved different graphics.")
+        try expect(next.assets.map(\.aliasDefaultWidth) == result.assets.map(\.aliasDefaultWidth),
+                   "A repeated alias lost its size.")
+    }
+
     let theme = try result.assets.first { $0.reference.kind == .theme }
         .unwrap("The aliased theme did not resolve.")
     try expect(theme.reference.style == "oldtheme", "The original theme reference was not preserved.")
@@ -515,6 +525,30 @@ func testAliasSafetyAndAmbiguity(_ fixture: URL) throws {
     try expect(contains(.missingAliasField, in: malformed.diagnostics), "A missing alias field was not diagnosed.")
 }
 
+func testStagedStyleIndex(_ fixture: URL) throws {
+    let styles = fixture.appendingPathComponent("import-styles")
+    let piece = styles.appendingPathComponent("rock/terrain/block.png")
+    try touch(piece)
+    let level = try NxlvLevel(text: """
+    TITLE Import
+    $TERRAIN
+      STYLE rock
+      PIECE block
+    $END
+    """).unwrap("The import fixture did not parse.")
+    let staged = NxlvStyleResolver.forStagedImport(stylesRootURL: styles)
+    for _ in 0..<2 {
+        let result = staged.resolve(level: level)
+        try expect(result.isComplete && result.assets.count == 1, "Each level must receive the terrain asset.")
+    }
+    try FileManager.default.removeItem(at: piece)
+    let next = NxlvStyleResolver.forStagedImport(stylesRootURL: styles)
+    try expect(!next.resolve(level: level).isComplete, "The next import reused a missing piece.")
+    try touch(piece)
+    let restored = NxlvStyleResolver.forStagedImport(stylesRootURL: styles)
+    try expect(restored.resolve(level: level).isComplete, "The next import missed a restored piece.")
+}
+
 func testReferenceScan() throws {
     let level = try NxlvLevel(text: """
     TITLE Reference Scan
@@ -564,6 +598,7 @@ struct NxlvStyleResolverTests {
         try testAliasCycleAndDepthDiagnostics(fixture)
         try testAliasSafetyAndAmbiguity(fixture)
         try testReferenceScan()
+        try testStagedStyleIndex(fixture)
         print("NXLV style resolver tests passed.")
     }
 }

@@ -203,46 +203,50 @@ public struct Lemmings3MobileSceneRenderer: Sendable {
                            width: width, height: height, category: .mechanical, into: &rgba)
         }
         for fireball in runtime.fireballs {
+            let strip = Lemmings3Runtime.Fireball.animation
+            if animations.indices.contains(strip), animations[strip].frames.indices.contains(fireball.animationFrame) {
+                let animation = animations[strip]
+                Self.composite(animation.frames[fireball.animationFrame], animation: animation, palette: palette,
+                               x: fireball.x - animation.width / 2, y: fireball.y - animation.height / 2,
+                               width: width, height: height, category: .mechanical, into: &rgba)
+                continue
+            }
             Self.compositeFireball(x: fireball.x - 3, y: fireball.y - 2,
                                    width: width, height: height, into: &rgba)
         }
         for ghost in ghosts where SceneRasterContext.drawActors.wrappedValue {
             for lemming in ghost.state.lemmings where lemming.active {
-                let animationIndex = lemming.direction > 0 ? 0 : 1
-                guard animations.indices.contains(animationIndex),
-                      !animations[animationIndex].frames.isEmpty else { continue }
-                let animation = animations[animationIndex]
-                let index = (lemming.state == .blocking ? 0 : lemming.age) % animation.frames.count
-                guard let pixels = ghostCache.ghost(key: "\(scale)/\(animationIndex)-\(index)", colour: ghost.colour, sprite: {
+                guard let pose = actorPose(lemming, in: ghost.state) else { continue }
+                let animation = animations[pose.animation]
+                guard let pixels = ghostCache.ghost(key: "\(scale)/\(pose.animation)-\(pose.frame)", colour: ghost.colour, sprite: {
                     var sprite = [UInt8](repeating: 0, count: animation.width * animation.height * 4)
-                    Self.composite(animation.frames[index], animation: animation, palette: palette, x: 0, y: 0,
+                    Self.composite(animation.frames[pose.frame], animation: animation, palette: palette, x: 0, y: 0,
                                    width: animation.width, height: animation.height, into: &sprite)
                     if scale == 2, let art = try? Self.macFrames.frame(width: animation.width, height: animation.height,
-                        rgba: sprite, palette: palette, category: .sprite) { return ([UInt8](art.rgba), art.width, art.height) }
+                        rgba: sprite, palette: palette, category: .lemmings3Actor) { return ([UInt8](art.rgba), art.width, art.height) }
                     return (sprite, animation.width, animation.height)
                 }) else { continue }
-                MobileGhostSpriteCache.blend(pixels, atX: (lemming.x - animation.width / 2) * scale,
-                    y: (lemming.y - animation.height) * scale, into: &rgba, width: width * scale, height: height * scale)
+                MobileGhostSpriteCache.blend(pixels, atX: (lemming.x + pose.offsetX - animation.width / 2) * scale,
+                    y: (lemming.y + pose.offsetY - animation.height) * scale, into: &rgba, width: width * scale, height: height * scale)
             }
         }
         var crowdShadow = MobileCrowdShadow()
         for lemming in runtime.lemmings where lemming.active && SceneRasterContext.drawActors.wrappedValue {
-            let animationIndex = lemming.direction > 0 ? 0 : 1
-            guard animations.indices.contains(animationIndex),
-                  !animations[animationIndex].frames.isEmpty else { continue }
-            let animation = animations[animationIndex]
-            let frame = animation.frames[(lemming.state == .blocking ? 0 : lemming.age) % animation.frames.count]
+            guard let pose = actorPose(lemming, in: runtime) else { continue }
+            let animation = animations[pose.animation]
+            let frame = animation.frames[pose.frame]
+            let x = lemming.x + pose.offsetX - animation.width / 2
+            let y = lemming.y + pose.offsetY - animation.height
             if frame.opaque.count == animation.width * animation.height {
                 rgba.withUnsafeMutableBytes { pixels in
                     crowdShadow.cast(spriteWidth: animation.width * scale, spriteHeight: animation.height * scale,
-                        x: (lemming.x - animation.width / 2) * scale, y: (lemming.y - animation.height) * scale,
+                        x: x * scale, y: y * scale,
                         width: width * scale, height: height * scale, pixels: pixels,
                         opaque: { sx, sy in frame.opaque[sy / scale * animation.width + sx / scale] })
                 }
             }
-            Self.composite(frame, animation: animation, palette: palette,
-                           x: lemming.x - animation.width / 2,
-                           y: lemming.y - animation.height, width: width, height: height, into: &rgba)
+            Self.composite(frame, animation: animation, palette: palette, x: x, y: y,
+                           width: width, height: height, category: .lemmings3Actor, into: &rgba)
         }
         if let highlight, let lemming = runtime.lemmings.first(where: { $0.id == highlight.id && $0.active }) {
             Self.drawMarker(x: lemming.x, y: lemming.y - 12, width: width, height: height, into: &rgba)
@@ -250,22 +254,25 @@ public struct Lemmings3MobileSceneRenderer: Sendable {
         return try MobilePixelFrame(width: width * scale, height: height * scale, rgba: Data(rgba))
     }
 
+    private func actorPose(_ actor: Lemmings3Runtime.Lemming, in runtime: Lemmings3Runtime) -> Lemmings3ActorPose? {
+        Lemmings3ActorPose.select(actor, in: runtime) { animations.indices.contains($0) ? animations[$0].frames.count : 0 }
+    }
+
     public func spriteHighlight(_ runtime: Lemmings3Runtime, actor: Int) -> MobileSpriteHighlight? {
         guard let lemming = runtime.lemmings.first(where: { $0.id == actor && $0.active }),
               lemming.state != .trapped, lemming.state != .exiting, lemming.state != .drowning else { return nil }
-        let animationIndex = lemming.direction > 0 ? 0 : 1
-        guard animations.indices.contains(animationIndex), !animations[animationIndex].frames.isEmpty else { return nil }
-        let animation = animations[animationIndex]
-        let index = (lemming.state == .blocking ? 0 : lemming.age) % animation.frames.count
-        let key = "l3-\(animationIndex)-\(index)"
+        guard let pose = actorPose(lemming, in: runtime) else { return nil }
+        let animation = animations[pose.animation]
+        let key = "l3-\(pose.animation)-\(pose.frame)"
         guard let pixels = spriteCache.frame(key: key, make: {
             var rgba = [UInt8](repeating: 0, count: animation.width * animation.height * 4)
-            Self.composite(animation.frames[index], animation: animation, palette: palette, x: 0, y: 0,
+            Self.composite(animation.frames[pose.frame], animation: animation, palette: palette, x: 0, y: 0,
                 width: animation.width, height: animation.height, into: &rgba)
             return try? MobilePixelFrame(width: animation.width, height: animation.height, rgba: Data(rgba))
         }) else { return nil }
         return .init(frame: pixels,
-            rect: .init(x: Double(lemming.x - animation.width / 2), y: Double(lemming.y - animation.height),
+            rect: .init(x: Double(lemming.x + pose.offsetX - animation.width / 2),
+                y: Double(lemming.y + pose.offsetY - animation.height),
                 width: Double(animation.width), height: Double(animation.height)), cacheKey: key, time: nil,
             direction: lemming.direction)
     }

@@ -266,10 +266,14 @@ extension ReplayMovieWindow {
     let testApp = ProcessInfo.processInfo.environment["LEMMINGS_TEST_APP"].map { URL(fileURLWithPath: $0) }
       ?? URL(fileURLWithPath: ".build/local/Ultimate Lemmings.app")
     let artwork = try ClassicMacArtwork(directory: testApp.appendingPathComponent("Contents/Resources/MacArtwork/lemmings"))
-    bar.useTestArtwork(artwork)
-    bar.frame.size = CGSize(width: 1120, height: 154)
+    guard let interface = ClassicMacUserInterface(artwork: artwork) else {
+      throw ReplayMovieError.message("Cannot load the replay control artwork.")
+    }
+    bar.frame.size = CGSize(width: 1120, height: bar.preferredHeight(for: 1120))
     refresh()
-    let image = ReplayFrameCapture.image(size: bar.bounds.size) { bar.draw(bar.bounds) }!
+    let image = try GameMenuArtwork.withRenderer(MacInterfaceRenderer(interface: interface)) {
+      try bar.captureControls()
+    }
     let bitmap = NSBitmapImageRep(cgImage: image)
     try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: ".build/replay-movie-tests/controls.png"))
     try require(root.window === host && NSApp.windows.count == windowCount, "Replay created a separate window")
@@ -279,5 +283,12 @@ extension ReplayMovieWindow {
   }
 }
 extension ReplayBar {
-  fileprivate func useTestArtwork(_ artwork: ClassicMacArtwork) { font = ClassicMacUserInterface(artwork: artwork).map(MacInterfaceRenderer.init(interface:)) }
+  fileprivate func captureControls() throws -> CGImage {
+    guard font != nil, let image = ReplayFrameCapture.image(size: bounds.size, draw: { self.draw(self.bounds) }) else {
+      throw ReplayMovieError.message("Cannot draw the replay controls.")
+    }
+    try require(buttons.count == choices.count && buttons.allSatisfy { !$0.1.isEmpty && bounds.contains($0.1) },
+                "A replay control is missing or clipped.")
+    return image
+  }
 }

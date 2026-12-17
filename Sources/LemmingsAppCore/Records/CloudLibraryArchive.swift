@@ -66,6 +66,39 @@ public struct CloudLibraryIdentity: Codable, Equatable, Sendable {
 
 public struct CloudLibraryArchive: Codable, Equatable, Sendable {
     public static let maximumBytes = 8 * 1024 * 1024
+    public static let maximumSeats = 200
+    public static var seatLimitMessage: String {
+        L10n.text("200 Hot Seats saved. Resume one or export your progress.")
+    }
+    enum CapacityError: LocalizedError {
+        case seats, bytes
+
+        var errorDescription: String? {
+            switch self {
+            case .seats: CloudLibraryArchive.seatLimitMessage
+            case .bytes: L10n.text("Cloud saves exceed 8 MiB. Export your progress from Saved Hot Seats.")
+            }
+        }
+    }
+
+    // The smallest new session has two UUIDs, no progress and no ancestors.
+    // The complete projected archive still goes through encoded() before commit.
+    private static let minimumSeatBytes: Int = {
+        let id = UUID().uuidString, host = UUID().uuidString
+        let seat = Seat(id: id, host: host, players: [host, UUID().uuidString], turn: host, everyLevel: true,
+            progress: .init(), stamp: .init(counter: 1, device: UUID().uuidString), savedAt: .init(timeIntervalSinceReferenceDate: 0))
+        let bytes = try? JSONEncoder().encode([id: [seat]])
+        return (bytes?.count ?? 2) - 2
+    }()
+
+    func newSessionError(encodedBytes: Int) -> String? {
+        if seats.count >= Self.maximumSeats { return Self.seatLimitMessage }
+        let remaining = Self.maximumBytes - encodedBytes
+        guard remaining >= Self.minimumSeatBytes + (seats.isEmpty ? 0 : 1) else {
+            return L10n.text("Cloud saves cannot fit another Hot Seat. Export your progress from Saved Hot Seats.")
+        }
+        return nil
+    }
     public struct Stamp: Codable, Equatable, Comparable, Sendable {
         public let counter: UInt64
         public let device: String
@@ -113,16 +146,28 @@ public struct CloudLibraryArchive: Codable, Equatable, Sendable {
         /// One seat from offline revisions of the same roster. The result does not depend
         /// on the order or the device, so every device makes the same revision.
         public static func merging(_ branches: [Self]) throws -> Self {
-            let newest = branches.max { $0.stamp < $1.stamp }!
+            // The queue and turn must come from the same revision. A device
+            // without a journey cannot retire the run on another device.
+            let key = "LearningJourneySession"
+            let journeys = branches.filter { $0.progress.values[key] != nil }
+            guard let newest = (journeys.isEmpty ? branches : journeys).max(by: {
+                ($0.stamp, $0.revision) < ($1.stamp, $1.revision)
+            }) else { throw SequelDataError.invalid("Invalid shared campaign.") }
+            if branches.count == 1 { return newest }
             var progress = GameProgressPreferences()
-            for branch in branches.sorted(by: { $0.revision < $1.revision }) { try progress.merge(branch.progress) }
+            for branch in branches.sorted(by: { $0.revision < $1.revision }) {
+                var independent = branch.progress
+                independent.values[key] = nil
+                try progress.merge(independent)
+            }
+            progress.values[key] = newest.progress.values[key]
             let revisions = branches.map(\.revision).sorted()
             let hex = SHA256.hash(data: Data((newest.id + revisions.joined()).utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
             let revision = "\(hex.prefix(8))-\(hex.dropFirst(8).prefix(4))-\(hex.dropFirst(12).prefix(4))-\(hex.dropFirst(16).prefix(4))-\(hex.dropFirst(20))"
             return Self(id: newest.id, host: newest.host, players: newest.players, turn: newest.turn,
                 everyLevel: newest.everyLevel, progress: progress, revision: revision,
                 ancestors: branches.reduce(into: Set(revisions)) { $0.formUnion($1.ancestors) },
-                stamp: newest.stamp, savedAt: branches.map(\.savedAt).max()!)
+                stamp: newest.stamp, savedAt: newest.savedAt)
         }
         public func sameState(as other: Self) -> Bool {
             id == other.id && host == other.host && players == other.players && turn == other.turn
@@ -144,7 +189,8 @@ public struct CloudLibraryArchive: Codable, Equatable, Sendable {
         max(players.values.map(\.stamp.counter).max() ?? 0, seats.values.flatMap { $0 }.map(\.stamp.counter).max() ?? 0)
     }
     public func validate() throws {
-        guard version == 2, players.count <= 8, deleted.count <= 10_000, seats.count <= 200 else {
+        guard seats.count <= Self.maximumSeats else { throw CapacityError.seats }
+        guard version == 2, players.count <= 8, deleted.count <= 10_000 else {
             throw SequelDataError.invalid(L10n.text("This library needs a newer app or exceeds its limits."))
         }
         guard primary.map({ players[$0] != nil }) ?? true else { throw SequelDataError.invalid(L10n.text("The primary cloud player is missing.")) }
@@ -162,7 +208,7 @@ public struct CloudLibraryArchive: Codable, Equatable, Sendable {
             try GameProgressArchive(owner: id, records: player.records, preferences: player.progress).validate(owner: id)
         }
         let merged = mergedSeats ?? [:]
-        guard merged.count <= 200, merged.allSatisfy({ UUID(uuidString: $0.key) != nil && UUID(uuidString: $0.value) != nil
+        guard merged.count <= Self.maximumSeats, merged.allSatisfy({ UUID(uuidString: $0.key) != nil && UUID(uuidString: $0.value) != nil
             && $0.key != $0.value && merged[$0.value] == nil }) else { throw SequelDataError.invalid("Invalid shared campaign.") }
         for (id, branches) in seats {
             guard UUID(uuidString: id) != nil, !branches.isEmpty, branches.count <= 32,
@@ -234,7 +280,7 @@ public struct CloudLibraryArchive: Codable, Equatable, Sendable {
         try validate()
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         let data = try encoder.encode(self)
-        guard data.count <= Self.maximumBytes else { throw SequelDataError.invalid(L10n.text("The cloud save is too large.")) }
+        guard data.count <= Self.maximumBytes else { throw CapacityError.bytes }
         return data
     }
     public static func decode(_ data: Data) throws -> Self {

@@ -54,6 +54,35 @@ struct MobileHotSeatTests {
         #expect(roster.players == ["a", "c"])
     }
 
+    @Test(arguments: [false, true])
+    func newSetupKeepsTheOldTurnAndRuleAfterReopening(changeGuest: Bool) throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let storage = MobileStorage(directory: folder)
+        var store = MobileHotSeatStore()
+        let existing = MobileHotSeatRoster(host: "a", players: ["b"])
+        let first = try required(store.start(roster: existing))
+        var current = try required(store.start(roster: existing))
+        current.pass(to: "b")
+        store.update(current)
+        try store.save(to: storage)
+        #expect(existing.continues(store.current))
+        var draft = MobileHotSeatRoster(host: "a", players: current.players, newSessionPolicy: store.policy)
+        #expect(!draft.continues(store.current))
+        if changeGuest { draft.toggle("b"); draft.toggle("c") }
+        draft.newSessionPolicy = .atFirstFail
+        #expect(store == MobileHotSeatStore.load(from: storage))
+        let fresh = try required(store.start(roster: draft))
+        #expect(fresh.id != current.id && fresh.turn == "a")
+        #expect(fresh.players == draft.players && fresh.policy == .atFirstFail)
+        try store.save(to: storage)
+        var reopened = MobileHotSeatStore.load(from: storage)
+        #expect(reopened.current == fresh)
+        #expect(reopened.saved == [current, first])
+        let resumed = reopened.resume(id: current.id)
+        #expect(resumed == current && reopened.policy == .everyLevel)
+    }
+
     @Test func turnsRotateAndWrap() throws {
         var seat = try #require(MobileHotSeat(host: "a", players: ["b", "c"]))
         #expect(seat.turn == "a")

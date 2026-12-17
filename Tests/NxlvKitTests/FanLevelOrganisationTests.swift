@@ -79,4 +79,31 @@ struct FanLevelOrganisationTests {
             #expect(FanLevelOrganisation.library(order).packIDs == ["clam", "clem", "conway"])
         }
     }
+
+    @Test func guideKeepsTheFirstChoiceSmallAndSearchCrossesOrigins() throws {
+        let packs: [FanLevelOrganisation.Pack] = [
+            .init(id: "lldb-400", title: "TUT", levelCount: 1),
+            .init(id: "lldb-409", title: "Building Practice", levelCount: 1),
+            .init(id: "neo", title: "NeoLemmix Introduction Pack", engine: .neolemmix, levelCount: 120),
+            .init(id: "fiat", title: "Fiat Lem!", engine: .neolemmix, levelCount: 80, creator: "Pieuw & Dodochacalo"),
+            .init(id: "two", title: "Quest From Kieran 2", engine: .lemmings2, levelCount: 120, creator: "Kieran Millar"),
+            .init(id: "three", title: "The Other Pack", engine: .lemmings3, levelCount: 90, creator: "Kieran Millar")
+        ]
+        let root = FanLevelOrganisation.guide(packs + [packs[0]])
+        #expect(root.children.map(\.id) == ["start", "browse", "creators", "collections", "manage"])
+        #expect(root.group(at: ["start"])?.packIDs == ["lldb-409", "lldb-400", "neo"])
+        #expect(root.group(at: ["browse", "classic"])?.levelCount == 2)
+        #expect(root.group(at: ["browse", "neolemmix"])?.levelCount == 200)
+        #expect(root.group(at: ["browse", "all"])?.packIDs == root.packIDs)
+        #expect(root.packIDs.count == packs.count)
+        #expect(root.group(at: ["creators", "creator:Kieran Millar"])?.packIDs == ["two", "three"])
+        #expect(FanLevelOrganisation.guide(packs, query: "millar").packIDs == ["two", "three"])
+        for query in ["FIATLEM", "Pieuw dodo", "Dodochacalo"] {
+            let match = FanLevelOrganisation.guide(packs, query: query)
+            #expect(match.children.first?.packID == "fiat")
+        }
+        #expect(FanLevelOrganisation.guide(packs, query: "Unidentified").packIDs == ["lldb-400"])
+        #expect(FanLevelOrganisation.guide(packs, query: "LLDB 409").packIDs == ["lldb-409"])
+        #expect(FanLevelOrganisation.guide(packs, query: "unknown").children.isEmpty)
+    }
 }

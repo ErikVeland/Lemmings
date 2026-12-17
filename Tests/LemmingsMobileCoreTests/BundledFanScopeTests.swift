@@ -25,7 +25,10 @@ struct BundledFanScopeTests {
         }
         try JSONEncoder().encode(counts).write(to: bundled.appendingPathComponent("level-counts.json"))
         let scope = try BundledPlayableScope(directory: bundled, manifest: manifest)
-        let ports = resources.appendingPathComponent("Ports")
+        let ports = root.appendingPathComponent("Ports")
+        let assets = resources.appendingPathComponent("Ports")
+        try FileManager.default.createSymbolicLink(at: ports, withDestinationURL: assets)
+        try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("FanRuntime"), withDestinationURL: assets)
         let catalogue = MobileCatalogue(portsRoot: ports, fanFolders: [bundled], bundledScope: scope)
         var expected = 0
         for item in catalogue.packs(in: .fan) {

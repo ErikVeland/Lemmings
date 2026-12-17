@@ -10,22 +10,36 @@ struct GlobalNavigationArtTests {
     func sequelPackActionsRenderAndRemainReachable(installed: Bool) throws {
         let packs: [FanLevelOrganisation.Pack] = installed
             ? [.init(id: "fan:sequel-quest", title: "Quest From Kieran 2")] : []
-        let root = FanLevelOrganisation.library(packs)
-        let page = FanLevelLibraryArt.page(root: root, path: [], supportsSequelImport: true)
+        let root = FanLevelOrganisation.guide(packs)
+        let entry = FanLevelLibraryArt.page(root: root, path: [], supportsSequelImport: true)
+        #expect(entry.listTools.map(\.id) == ["search"])
+        #expect(entry.rows.contains { $0.id == "fanGroup.manage" })
+        let page = FanLevelLibraryArt.page(root: root, path: ["manage"], supportsSequelImport: true)
+        #expect(page.listTools.isEmpty)
         for width: CGFloat in [280, 390, 760, 834, 1920] {
-            let scale: CGFloat = width == 1920 ? 2 : 1
-            let layout = GameListToolsArt.layout(width: width, actions: page.listTools, scale: scale)
+            let layout = GameFrontEnd.layout(page, width: width, minimumHeight: 600)
             let bounds = CGRect(origin: .zero, size: layout.size)
-            let context = try #require(CGContext(data: nil, width: Int(width), height: Int(layout.size.height),
-                bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-            for id in ["sequelFan.import", "sequelFan.sources"] {
+            for id in ["sequelFan.import", "sequelFan.sources", "fanUpdate"] {
                 let target = try #require(layout.targets.first { $0.action.id == id })
                 #expect(bounds.contains(target.frame))
                 #expect(layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == id)
                 #expect(layout.targets.allSatisfy { $0.action.id == id || !$0.frame.intersects(target.frame) })
-                GameListToolsArt.draw(layout, typography: nil, highlighted: id, scale: scale, in: context)
-                #expect(context.makeImage() != nil)
+            }
+        }
+    }
+
+    @Test func wideSequelMenuFitsBesideTheExistingActions() {
+        for size in [CGSize(width: 600, height: 300), .init(width: 834, height: 549), .init(width: 1920, height: 1080)] {
+            let bounds = CGRect(origin: .zero, size: size)
+            let ranks = size.height >= 430
+            let labels = ["Back"] + (ranks ? ["< Rank", "Rank >"] : []) + ["Details", "", "Playlist", "Fan Lemmings", "Play"]
+            let geometry = LevelBrowserGeometry(safe: bounds, actionCount: labels.count, titleText: "The Tribes",
+                subtitleText: "Beach", actionTitles: labels, includesBack: true, rankActions: ranks ? 1..<3 : nil)
+            #expect(geometry.stage.height > 0)
+            for (index, frame) in geometry.actions.enumerated() {
+                #expect(bounds.contains(frame))
+                #expect(frame.width >= 44 && frame.height >= 44)
+                #expect(!geometry.actions.dropFirst(index + 1).contains { $0.intersects(frame) })
             }
         }
     }
@@ -46,7 +60,7 @@ struct GlobalNavigationArtTests {
             #expect(page.rows.count <= 10)
             #expect(page.rows.allSatisfy { $0.id.hasPrefix("pack.") || $0.id.hasPrefix("fanGroup.") })
             #expect(page.footer.allSatisfy { $0.isBackNavigation })
-            #expect(page.listTools.map(\.id) == ["search", "shuffleAll", "fanUpdate"])
+            #expect(page.listTools.map(\.id) == ["search"])
             for width: CGFloat in [280, 320, 390, 760, 834, 1920] {
                 let actions = GameNavigationArt.actions(back: true)
                 let navigation = GameNavigationArt.layout(width: width, actions: actions, television: width == 1920)

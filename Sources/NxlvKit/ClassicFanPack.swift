@@ -398,7 +398,7 @@ public struct ClassicFanPack: Sendable {
     } else {
       switch ClassicStyleResolver(portsRoot: portsRoot).resolve(styleNamed: name == "special" ? "dirt" : name) {
       case let .found(root, slot), let .packSupplied(root, slot): directory = root; index = slot
-      default: throw FanLevelError.invalidField(L10n.text("Unsupported or missing fan graphics style: \(name)"))
+      default: throw FanLevelError.missingStyle(name)
       }
     }
     let slot = named == nil ? level.groundStyle : index

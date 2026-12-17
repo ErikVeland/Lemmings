@@ -1,72 +1,130 @@
 {
-  "expected": {
-    "lost": 0,
-    "reserves": 1,
-    "saved": 11,
-    "stateHash": "4f966cfabd40a919cdcf0e92fb1e5e68d21dc0d7deef1ce099d09f093b049713",
-    "ticks": 2949
+  "expected" : {
+    "lost" : 0,
+    "reserves" : 1,
+    "saved" : 11,
+    "stateHash" : "f548f72df55602606ab808023be84aea2bd290bcde654581e9a8eb203d3e27e2",
+    "ticks" : 2241
   },
-  "initialStateHash": "82f4b52be15f5c3f0bf5870c392fff775a63ef4ae040f375f2afbffee77a9fe9",
-  "inputs": [
+  "initialStateHash" : "9b07d93e859f5eeea0f9b21c219233dd657d016c759021a0670d139d743c1623",
+  "inputs" : [
     {
-      "action": "use",
-      "direction": "up",
-      "lemming": 1,
-      "tick": 425
+      "action" : "use",
+      "direction" : "up",
+      "lemming" : 1,
+      "tick" : 532
     },
     {
-      "action": "walker",
-      "lemming": 1,
-      "tick": 441
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 757
     },
     {
-      "action": "jumper",
-      "lemming": 2,
-      "tick": 446
+      "action" : "use",
+      "direction" : "right",
+      "lemming" : 1,
+      "tick" : 832
     },
     {
-      "action": "jumper",
-      "lemming": 3,
-      "tick": 469
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 843
     },
     {
-      "action": "jumper",
-      "lemming": 4,
-      "tick": 492
+      "action" : "walker",
+      "lemming" : 1,
+      "tick" : 862
     },
     {
-      "action": "jumper",
-      "lemming": 5,
-      "tick": 515
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 1618
     },
     {
-      "action": "jumper",
-      "lemming": 6,
-      "tick": 538
+      "action" : "use",
+      "direction" : "down",
+      "lemming" : 1,
+      "tick" : 1720
     },
     {
-      "action": "jumper",
-      "lemming": 7,
-      "tick": 561
+      "action" : "use",
+      "direction" : "down",
+      "lemming" : 1,
+      "tick" : 2000
     },
     {
-      "action": "jumper",
-      "lemming": 8,
-      "tick": 584
+      "action" : "walker",
+      "lemming" : 9,
+      "tick" : 2019
     },
     {
-      "action": "jumper",
-      "lemming": 9,
-      "tick": 607
+      "action" : "jumper",
+      "lemming" : 9,
+      "tick" : 2019
     },
     {
-      "action": "jumper",
-      "lemming": 10,
-      "tick": 630
+      "action" : "walker",
+      "lemming" : 1,
+      "tick" : 2021
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 1,
+      "tick" : 2021
+    },
+    {
+      "action" : "walker",
+      "lemming" : 0,
+      "tick" : 2022
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 0,
+      "tick" : 2022
+    },
+    {
+      "action" : "walker",
+      "lemming" : 6,
+      "tick" : 2023
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 6,
+      "tick" : 2023
+    },
+    {
+      "action" : "walker",
+      "lemming" : 8,
+      "tick" : 2024
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 8,
+      "tick" : 2024
+    },
+    {
+      "action" : "walker",
+      "lemming" : 5,
+      "tick" : 2032
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 5,
+      "tick" : 2032
+    },
+    {
+      "action" : "walker",
+      "lemming" : 10,
+      "tick" : 2043
+    },
+    {
+      "action" : "jumper",
+      "lemming" : 10,
+      "tick" : 2043
     }
   ],
-  "level": 206,
-  "levelSHA256": "b4b60edccc38a649d0a5f3a7e6a7f5ab8da57c77402b7eb8cf94302e718fa7ad",
-  "population": 11,
-  "version": 1
+  "level" : 206,
+  "levelSHA256" : "b4b60edccc38a649d0a5f3a7e6a7f5ab8da57c77402b7eb8cf94302e718fa7ad",
+  "population" : 11,
+  "version" : 1
 }

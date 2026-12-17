@@ -127,16 +127,16 @@ def prepare(output, alternatives, store=False):
     sys.path.insert(0, str(ROOT / 'Tools/LoadingIntros'))
     from loading_intro_resources import copy_into as copy_loading_intros
     copy_loading_intros(output)
+    from sequel_packs import stage as stage_sequel_packs
+    stage_sequel_packs(output)
     neo_source = os.environ.get('ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES')
     if neo_source:
         for name, data in starter_files(Path(neo_source)).items():
             write(output / name, data)
-        stage_neo_community(output)
-    elif store:
-        raise ValueError('Set ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES to the pinned NeoLemmix Store resources.')
-    else:
+    elif not store:
         for name, data in starter_resources().items():
             write(output / 'Ports/ultimate_lemmix_starter' / name, data)
+    stage_neo_community(output)
     copy_tree(ROOT / 'Resources/UltimateLemmix/MenuArtwork', output / 'MenuArtwork')
     if store:
         from store_resources import clean_icon

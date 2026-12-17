@@ -94,6 +94,7 @@ import NxlvKit
     }
     public func toggleSessionProfile(_ id: String) {
         guard id != records.activeProfileID, records.profile(id) != nil else { return }
+        guard hotSeatID != nil || newSessionError == nil else { return }
         if sessionProfileIDs.count == 2, sessionProfileIDs.contains(id) { endHotSeat(); return }
         if sessionProfileIDs.isEmpty { sessionProfileIDs = [records.activeProfileID] }
         if sessionProfileIDs.contains(id) { sessionProfileIDs.removeAll { $0 == id } }
@@ -167,8 +168,38 @@ import NxlvKit
     public var libraryHotSeats: [SavedHotSeat] {
         records.profiles.flatMap { savedSessionHistory(host: $0.id) }
     }
+    public internal(set) var cloudCapacityError: String?
+    public var newSessionError: String? {
+        cloudCapacityError ?? (Set(libraryHotSeats.map(\.id)).count >= CloudLibraryArchive.maximumSeats
+            ? CloudLibraryArchive.seatLimitMessage : nil)
+    }
+
+    /// A local copy of hosted sessions. Exclude solo records, credentials and player names.
+    public struct HotSeatProgress: Codable, Sendable {
+        public let session: SavedHotSeat
+        public let progress: GameProgressPreferences
+    }
+
+    public func exportHotSeatProgress(sessions: [SavedHotSeat]? = nil,
+                                      extra: (String, String) throws -> GameProgressPreferences = { _, _ in .init() }) throws -> Data {
+        let owner = records.activeProfileID
+        let hosted = (sessions ?? libraryHotSeats).filter { $0.host == owner }
+        guard !hosted.isEmpty else {
+            throw SequelDataError.invalid(L10n.text("Select the host to export their Hot Seat progress."))
+        }
+        let snapshot = GameProgressPreferences.CaptureSnapshot(defaults: defaults, profileIDs: records.profiles.map(\.id))
+        let exported = try hosted.map { seat in
+            var progress = snapshot.capture(profileID: owner, sessionID: seat.id)
+            try progress.merge(extra(owner, seat.id))
+            return HotSeatProgress(session: seat, progress: progress)
+        }
+        return try JSONEncoder().encode(exported)
+    }
     public func importLibraryHotSeats(_ incoming: [SavedHotSeat]) throws {
         guard canWrite, storageError == nil else { throw SequelDataError.invalid(L10n.text("Local saves are not writable.")) }
+        guard Set(libraryHotSeats.map(\.id)).union(incoming.map(\.id)).count <= CloudLibraryArchive.maximumSeats else {
+            throw SequelDataError.invalid(CloudLibraryArchive.seatLimitMessage)
+        }
         let encoder = JSONEncoder()
         // Encode all histories before changing any preferences.
         let histories = try records.profiles.map { profile -> (String, Data) in
@@ -279,6 +310,7 @@ import NxlvKit
         guard sessionProfileIDs.count < 2, records.profiles.count >= 2 else { return }
         if restoreSession(activeOnly: false) { persistSession(); return }
         if let saved = savedHotSeats.first, resumeHotSeat(id: saved.id) { return }
+        guard newSessionError == nil else { return }
         let host = records.activeProfileID
         let guest = records.profiles.map(\.id).first { $0 != host }
         sessionProfileIDs = [host] + (guest.map { [$0] } ?? [])
@@ -287,12 +319,19 @@ import NxlvKit
     }
     /// A fresh namespace starts every shared campaign at the beginning.
     @discardableResult public func startNewHotSeat() -> Bool {
-        guard hotSeatIsActive, canWrite, storageError == nil else { return false }
+        startNewHotSeat(players: sessionProfileIDs, policy: turnPolicy)
+    }
+    @discardableResult public func startNewHotSeat(players: [String], policy: TurnPolicy) -> Bool {
+        guard canWrite, storageError == nil, newSessionError == nil,
+              players.count >= 2, Set(players).count == players.count,
+              players.contains(records.activeProfileID),
+              players.allSatisfy({ records.profile($0) != nil }) else { return false }
         persistSession(active: false)
         hotSeatID = UUID().uuidString
         hotSeatHostID = records.activeProfileID
+        sessionProfileIDs = players
         sessionTurnID = nil
-        persistSession()
+        turnPolicy = policy
         return true
     }
     public func nextSessionProfile(after id: String) -> ArcadeProfile? {
@@ -352,9 +391,8 @@ import NxlvKit
     }
     private func adoptBundledProofs() {
         records.retainBundledTrolleyMaxima(bundledProofs?.maxima ?? [:])
-        for entry in bundledProofs?.catalogue.levels ?? [] {
-            if let conditions = entry.conditions { acceptBundledProof(for: conditions) }
-        }
+        guard let bundledProofs else { return }
+        for conditions in bundledProofs.targets.keys { acceptBundledProof(for: conditions) }
     }
     /// Reads the records file again, for example after another copy of the app changed it.
     @discardableResult public func reloadRecords() -> Bool {
@@ -407,7 +445,7 @@ import NxlvKit
     @discardableResult public func deleteProfile(_ id: String, backgroundCleanup: Bool = false) -> Bool {
         guard canWrite, storageError == nil else { return false }
         let previous = records
-        guard let replays = records.removeProfile(id) else { return false }
+        guard let replays = records.removeProfile(id, requestedByPlayer: true) else { return false }
         save()
         guard storageError == nil else { records = previous; return false }
         hooks.profileDeleted(id)
@@ -542,9 +580,8 @@ import NxlvKit
                 else { profiles.append(profile) }
             }
             guard !profiles.isEmpty, profiles.count <= 8 else { throw SequelDataError.invalid(L10n.text("A library can contain up to eight players.")) }
-            // Add replacements before removing a deleted last local profile.
-            try records.importProfiles(profiles, activeID: profiles.contains(where: { $0.id == active }) ? active : profiles[0].id)
-            for id in deleted where records.profile(id) != nil { _ = records.removeProfile(id) }
+            let selected = profiles.contains(where: { $0.id == active }) ? active : profiles[0].id
+            try records.importProfiles(profiles, activeID: selected, removing: deleted)
             for (profile, cloud) in incoming { try records.mergeCloudRecords(cloud, profileID: profile.id) }
             guard records != previous else { return false }
             save()

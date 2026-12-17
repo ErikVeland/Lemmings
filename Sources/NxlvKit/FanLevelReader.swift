@@ -1,11 +1,17 @@
 import Foundation
 
-public enum FanLevelError: Error, Equatable, CustomStringConvertible {
+public enum FanLevelError: LocalizedError, Equatable, CustomStringConvertible {
     case wrongSize(bytes: Int)
     case missingField(String)
     case invalidField(String)
+    case missingStyle(String)
     case tooMuchTerrain(count: Int)
     case tooManyObjects(count: Int)
+
+    public var errorDescription: String? {
+        if case .missingStyle = self { return L10n.text("Level unavailable") }
+        return description
+    }
 
     public var description: String {
         switch self {
@@ -15,6 +21,8 @@ public enum FanLevelError: Error, Equatable, CustomStringConvertible {
             return L10n.text("The level description has no \(name) field.")
         case let .invalidField(name):
             return L10n.text("The level description has an invalid \(name) field.")
+        case let .missingStyle(name):
+            return L10n.text("Unsupported or missing fan graphics style: \(name)")
         case let .tooMuchTerrain(count):
             return L10n.text("A level holds at most 400 terrain pieces. This one lists \(count).")
         case let .tooManyObjects(count):

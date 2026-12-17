@@ -41,15 +41,18 @@ extension MenuAudit {
                         : [.init("library", "Library"), .init("hint", "Hint"), .init("restart", "Restart level"),
                            pose == "tv" ? .init("controls", "Game controls") : .init("controlsHelp", "Controls help"),
                            .init("settings", "Settings"), .init("resume", "Resume", primary: true)]
-                    let page = MobileTurnArt.page(MobilePauseArt.page(info, actions: footer), playerName: replay ? nil : "ERI")
+                    let page = MobileTurnArt.page(MobilePauseArt.organizingActions(MobilePauseArt.page(info, actions: footer)),
+                        playerName: replay ? nil : "ERI")
+                    let pinned = Set(page.footer.map(\.id))
                     let base = GameFrontEnd.layout(page, width: logicalSize.width, minimumHeight: logicalSize.height)
                     guard replay ? page.title == "Replay" : page.title.hasPrefix("Paused"),
                           page.subtitle.contains("95"), page.details.contains(info.level.title),
                           page.details.contains("Lost: \(info.lost)"), page.details.contains(info.track),
-                          replay || page.footer.contains(where: { $0.id == "restart" }) else { throw invalidTargets(line: #line) }
+                          replay || page.rows.contains(where: { $0.id == "restart" }) else { throw invalidTargets(line: #line) }
                     guard base.details.count == page.details.count,
                           base.details.allSatisfy({ base.board.contains($0) }),
-                          base.details.last!.maxY + 8 < base.targets.first!.frame.minY else { throw invalidTargets(line: #line) }
+                          base.details.last!.maxY + 8 < base.targets.first(where: { pinned.contains($0.action.id) })!.frame.minY
+                    else { throw invalidTargets(line: #line) }
                     let countWidth = max(28, CGFloat(info.supplies.map { $0.value.count }.max() ?? 0) * 12)
                     for (index, stock) in info.supplies.enumerated() {
                         guard typography.width(of: stock.label, face: .small, scale: 1) <= base.details[12 + index].width - countWidth - 4
@@ -57,13 +60,14 @@ extension MenuAudit {
                     }
                     for offset in [CGFloat(0), max(0, base.size.height - logicalSize.height)] {
                         let viewport = CGRect(x: 0, y: offset, width: logicalSize.width, height: logicalSize.height)
-                        let layout = MobilePauseArt.pinningFooter(base, viewport: viewport)
+                        let layout = MobilePauseArt.pinningFooter(base, viewport: viewport, actionIDs: pinned)
                         guard layout.targets.last?.action.id == "resume",
                               layout.targets.filter({ $0.action.primary }).count == 1,
                               footerNavigationIsValid(page, layout: layout),
-                              layout.targets.allSatisfy({ viewport.contains($0.frame) && $0.frame.height >= 44 && $0.frame.width >= 44 })
+                              layout.targets.allSatisfy({ (!pinned.contains($0.action.id) || viewport.contains($0.frame))
+                                  && $0.frame.height >= 44 && $0.frame.width >= 44 })
                         else { throw invalidTargets(line: #line) }
-                        for (index, target) in layout.targets.enumerated() {
+                        for (index, target) in base.targets.enumerated() {
                             // Captions may wrap at word boundaries. A word wider than its button is
                             // broken by the renderer; report it rather than hide it.
                             let captionWidth = target.frame.width - (target.action.primary ? 48 : 24)
@@ -73,8 +77,12 @@ extension MenuAudit {
                                 typography.width(of: String($0), face: .small, scale: 1) <= captionWidth }) {
                                 wordBreaks.insert("\(pose)-\(interface.rawValue): \(target.action.title)")
                             }
-                            guard layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == target.action.id,
-                                  layout.targets.dropFirst(index + 1).allSatisfy({ !$0.frame.intersects(target.frame) }) else { throw invalidTargets(line: #line) }
+                            guard base.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == target.action.id,
+                                  base.targets.dropFirst(index + 1).allSatisfy({ !$0.frame.intersects(target.frame) }) else { throw invalidTargets(line: #line) }
+                        }
+                        for target in layout.targets where pinned.contains(target.action.id) {
+                            guard layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == target.action.id
+                            else { throw invalidTargets(line: #line) }
                         }
                         guard layout.action(at: CGPoint(x: layout.board.minX + 2, y: viewport.midY)) == nil else { throw invalidTargets(line: #line) }
                         guard let context = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,

@@ -6,6 +6,27 @@ import LemmingsMobileCore
 @testable import LemmingsMobileUI
 
 @MainActor struct MobileMenuPreviewTargetTests {
+    @Test func sequelShortcutFollowsTheWideBrowserLayout() throws {
+        for size in [CGSize(width: 600, height: 300), .init(width: 834, height: 549), .init(width: 1920, height: 1080)] {
+            let browser = MobileLevelBrowserView(frame: CGRect(origin: .zero, size: size))
+            browser.artworkLoadingEnabled = false
+            var opened = false
+            browser.onFanLevels = { opened = true }
+            browser.showsFanLevels = true
+            browser.layoutIfNeeded()
+            let buttons = browser.subviews.compactMap { $0 as? MobilePixelButton }.filter { !$0.isHidden }
+            let shortcut = try #require(buttons.first { $0.title == L10n.text("Fan Lemmings") })
+            #expect(browser.bounds.contains(shortcut.frame))
+            #expect(shortcut.bounds.width >= 44 && shortcut.bounds.height >= 44)
+            #expect(buttons.allSatisfy { $0 === shortcut || !$0.frame.intersects(shortcut.frame) })
+            #expect(shortcut.accessibilityActivate())
+            #expect(opened)
+            browser.showsFanLevels = false
+            browser.layoutIfNeeded()
+            #expect(shortcut.isHidden)
+        }
+    }
+
     @Test func browserRequiresAPreparedPreviewForButtonAndCoverActivation() throws {
         let browser = MobileLevelBrowserView(frame: CGRect(x: 0, y: 0, width: 834, height: 549))
         browser.artworkLoadingEnabled = false

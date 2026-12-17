@@ -119,18 +119,37 @@ func require(_ condition: @autoclosure () -> Bool, _ message: String) throws {
         // Expected.
     }
 
-    let expectedBackup = try Data(contentsOf: file.appendingPathExtension("backup"))
+    let latestFile = file.appendingPathExtension("latest-backup")
+    let previousFile = file.appendingPathExtension("backup")
+    let committed = try Data(contentsOf: file)
+    let latest = try Data(contentsOf: latestFile)
+    let previous = try Data(contentsOf: previousFile)
+    try require(latest == committed && previous != committed, "The test needs two different playlist generations.")
     try Data("broken".utf8).write(to: file, options: .atomic)
     let recovered = try LevelPlaylistStore(file: file)
     let recoveredData = try Data(contentsOf: file)
-    try require(recovered.recovered && recoveredData == expectedBackup,
-        "A damaged playlist file was not restored from its last good backup")
+    let reopened = try LevelPlaylistStore(file: file)
+    try require(recovered.recovered && recoveredData == committed && !reopened.recovered
+        && reopened.playlists == [first] && reopened.selectedPlaylistID == first.id,
+        "Recovery lost the last saved playlist.")
     let preserved = try FileManager.default.contentsOfDirectory(
         at: directory, includingPropertiesForKeys: nil)
         .filter { $0.lastPathComponent.hasPrefix("playlists.json.unreadable-") }
     let preservedData = try preserved.first.map { try Data(contentsOf: $0) }
     try require(preserved.count == 1 && preservedData == Data("broken".utf8),
         "Playlist recovery did not preserve the unreadable primary")
+    try Data("broken again".utf8).write(to: file, options: .atomic)
+    try Data("broken latest".utf8).write(to: latestFile, options: .atomic)
+    let fallback = try LevelPlaylistStore(file: file)
+    let repaired = try Data(contentsOf: file)
+    let repairedLatest = try Data(contentsOf: latestFile)
+    try require(fallback.recovered && repaired == previous && repairedLatest == previous,
+        "Recovery did not restore the previous playlist generation.")
+    let damage = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        .filter { $0.lastPathComponent.hasPrefix("playlists.json.unreadable-") }
+        .map { try Data(contentsOf: $0) }
+    try require(damage.count == 3 && Set(damage) == Set(["broken", "broken again", "broken latest"].map { Data($0.utf8) }),
+        "Recovery did not preserve all damaged playlist files.")
     let heldLock = open(
         file.appendingPathExtension("lock").path,
         O_CREAT | O_RDWR,
@@ -151,6 +170,7 @@ func require(_ condition: @autoclosure () -> Bool, _ message: String) throws {
         at: directory, includingPropertiesForKeys: nil).filter {
             $0.lastPathComponent == file.lastPathComponent
                 || $0.lastPathComponent == file.appendingPathExtension("backup").lastPathComponent
+                || $0.lastPathComponent == latestFile.lastPathComponent
                 || $0.lastPathComponent.hasPrefix(file.lastPathComponent + ".unreadable-")
         }
     try require(playlistRemainders.isEmpty,

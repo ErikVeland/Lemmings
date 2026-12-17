@@ -122,6 +122,7 @@ struct MobileRewindTests {
         let initialStateHash: String
         let simulation: ClassicDOSSimulation
         let beforeEndRun: ClassicDOSSimulation?
+        var history: ClassicDOSRewind? = nil
     }
 
     @Test func oldCheckpointRestoresAfterRewindChange() throws {
@@ -142,10 +143,56 @@ struct MobileRewindTests {
         #expect(current.tickCount == previousBuild.tickCount)
         #expect(current.lemmings == previousBuild.lemmings)
         #expect(ClassicDOSReplayRecorder.stateHash(of: current) == ClassicDOSReplayRecorder.stateHash(of: previousBuild))
+        #expect(restored.snapshot.attemptScore == nil)
         #expect(!restored.stepBackward())
         restored.tick()
         #expect(restored.stepBackward())
         #expect(try decodeSimulation(restored).lemmings == previousBuild.lemmings)
+    }
+
+    @Test func legacyHistoryRecoversTheSameScoreAsLivePlay() throws {
+        let initial = try fixture(winning: true)
+        var history = ClassicDOSRewind(simulation: initial)
+        let live = session(initial)
+        for _ in 0..<75 {
+            history.tick()
+            live.tick()
+        }
+        let data = try JSONEncoder().encode(LegacyCheckpoint(
+            initialStateHash: ClassicDOSReplayRecorder.stateHash(of: initial),
+            simulation: history.simulation, beforeEndRun: nil, history: history))
+        let restored = session(initial)
+        try restored.restoreCheckpointPayload(data)
+        #expect(live.snapshot.attemptScore?.proximity ?? 0 > 0)
+        #expect(restored.snapshot == live.snapshot)
+        #expect(restored.stepBackward() && live.stepBackward())
+        #expect(restored.snapshot == live.snapshot)
+    }
+
+    @Test func rewindBranchingDefaultsOffAndCanBeOptedInto() throws {
+        let legacy = try JSONDecoder().decode(ClassicSettings.self, from: Data(#"{"musicVolume":0.31}"#.utf8))
+        #expect(!legacy.replayMovesAfterRewind)
+        #expect(legacy.musicVolume == 0.31)
+        var enabled = legacy
+        enabled.replayMovesAfterRewind = true
+        let restored = try JSONDecoder().decode(ClassicSettings.self, from: JSONEncoder().encode(enabled))
+        #expect(restored.replayMovesAfterRewind)
+        #expect(MobileSettings(classic: restored).classic.replayMovesAfterRewind)
+        let initial = try fixture()
+        for replaying in [legacy.replayMovesAfterRewind, restored.replayMovesAfterRewind] {
+            let game = session(initial)
+            for _ in 0..<60 { game.tick() }
+            let id = try #require(game.targetCandidates(for: 0).first).id
+            try #require(game.assign(control: 0, to: id))
+            for _ in 0..<10 { game.tick() }
+            let origin = game.snapshot.tick
+            try #require(game.rewind(seconds: 11 / game.ticksPerSecond))
+            game.finishInteractiveRewind(replayingMoves: replaying)
+            while game.snapshot.tick < origin { try #require(game.stepForward()) }
+            let replay = try JSONDecoder().decode(ClassicDOSReplay.self, from: #require(try game.replayDocument()))
+            #expect(replay.events.count == (replaying ? 1 : 0))
+            #expect(game.usedRewind)
+        }
     }
 
     @Test func rewindThenAssignDropsTheFuture() throws {

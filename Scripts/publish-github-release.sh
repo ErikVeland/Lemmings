@@ -30,7 +30,7 @@ fail() {
 [[ "$repository" == */* ]] || fail "GITHUB_REPOSITORY must be OWNER/REPOSITORY."
 if (( ! check_only )); then
   [[ "$approval" == 1 ]] || fail "Set RELEASE_APPROVED=1 only after the release checks are recorded."
-  python3 "$project_dir/Tools/Publication/publication.py" guard ultimate-lemmings --release
+  python3 "$project_dir/Tools/Publication/release_evidence.py" verify "$source_revision" "$update_zip" "$download_zip" --feed "$appcast_path"
   python3 "$project_dir/Tools/Localisation/catalogue.py" --release
 fi
 git -C "$project_dir" rev-parse --verify "$source_revision^{commit}" >/dev/null 2>&1 ||
@@ -103,9 +103,17 @@ if (( check_only )); then
   exit 0
 fi
 command -v gh >/dev/null 2>&1 || fail "The GitHub CLI is required for publishing."
-gh auth status >/dev/null 2>&1 || fail "Authenticate the GitHub CLI before publishing."
+export GH_HOST=github.com
+gh auth status --hostname github.com >/dev/null 2>&1 || fail "Authenticate the GitHub CLI before publishing."
+
+destination=(python3 "$project_dir/Tools/Publication/release_destination.py"
+  "$repository" "$release_tag" "$version" "$build_number" "$source_revision"
+  "$appcast_path" "$update_zip" "${delta_files[@]}")
+remote_sha="$("${destination[@]}")"
+content="$(base64 < "$appcast_path" | tr -d '\n')"
 
 if gh release view "$release_tag" --repo "$repository" >/dev/null 2>&1; then
+  "${destination[@]}" --require-tag >/dev/null
   print "==> Updating GitHub release $release_tag"
   gh release upload "$release_tag" "$update_zip" "$download_zip" "${delta_files[@]}" --repo "$repository" --clobber
 else
@@ -117,16 +125,15 @@ else
     --notes-file "$release_notes"
 fi
 
+"${destination[@]}" --require-tag >/dev/null
 print "==> Publishing appcast.xml to the main branch"
-remote_sha="$(gh api "repos/$repository/contents/appcast.xml?ref=main" --jq '.sha' 2>/dev/null || true)"
-content="$(base64 < "$appcast_path" | tr -d '\n')"
 request=(
   --method PUT
   "repos/$repository/contents/appcast.xml"
   -f "message=Publish $version update feed"
   -f "content=$content"
   -f "branch=main"
+  -f "sha=$remote_sha"
 )
-[[ -n "$remote_sha" ]] && request+=(-f "sha=$remote_sha")
 gh api "${request[@]}"
 print "Published $release_tag and appcast.xml to $repository"

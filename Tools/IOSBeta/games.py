@@ -1,6 +1,4 @@
 """Bundle the same sequel and NeoLemmix data used by the Mac app."""
-import hashlib
-import json
 import os
 from pathlib import Path
 import shutil
@@ -18,8 +16,6 @@ REQUIRED = {
               "FRONTEND/GFXIFFS/MENU.IFF", "FRONTEND/SCREENS/MENU.DAT", "PROCESS.RKO", "VGA.RKO"),
     "LEM3CD": ("LEVELS/LEVEL001.DAT", "STYLES", "GRAPHICS"),
 }
-SOUNDS = {name + ".wav" for name in
-          ("chain", "electric", "fire", "slurp", "teleporter", "tenton", "thud", "thunk", "weedgulp")}
 
 
 def ignored(directory, names):
@@ -52,21 +48,15 @@ def copy_into_app(app_resources, source_gate=False):
             subprocess.run([sys.executable, str(ROOT / "Tools/Lemmings2Reference/prepare-assets.py"),
                             str(source), str(target)], check=True)
 
-    required = ("manifest.json", "levels", "styles/default")
-    if not all((NEOLEMMIX / path).exists() for path in required):
-        if source_gate:
+    if source_gate:
+        if not (NEOLEMMIX / "manifest.json").is_file():
             print("SKIP NeoLemmix data in the unsigned source-only gate.")
             return
-        raise ValueError("Missing NeoLemmix data. Run Scripts/prepare-neolemmix-content.sh.")
-    manifest = json.loads((NEOLEMMIX / "manifest.json").read_text())
-    hashes = manifest.get("soundSHA256", {})
-    if set(hashes) != SOUNDS:
-        raise ValueError("Missing NeoLemmix stock sound manifest. Run Scripts/prepare-neolemmix-content.sh.")
-    for name, expected in hashes.items():
-        path = NEOLEMMIX / "sound" / name
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
-            raise ValueError(f"Invalid NeoLemmix stock sound: {name}")
-    shutil.copytree(NEOLEMMIX, app_resources / "NeoLemmix", ignore=shutil.ignore_patterns(".DS_Store"))
+        shutil.copytree(NEOLEMMIX, app_resources / "NeoLemmix", ignore=shutil.ignore_patterns(".DS_Store"))
+        return
+    sys.path.insert(0, str(ROOT / "Tools/AlternativeAssets"))
+    from neo_community import stage
+    stage(app_resources)
 
 
 def is_source_gate():

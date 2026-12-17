@@ -187,11 +187,6 @@ public enum MobileHUDAction: Hashable, Sendable {
         descriptors.append((.step, nil, L10n.text("Step forward")))
         if layout.showsMenuButton { descriptors.append((.menu, nil, L10n.text("Menu"))) }
 
-        if layout.portrait != nil {
-            descriptors = descriptors.map { action, cell, label in
-                (action, cell, action == .endRun ? label + (snapshot.isEndingRun ? L10n.text(", tap or hold") : L10n.text(", tap twice or hold")) : label)
-            }
-        }
         var items = zip(descriptors, layout.interface.controlFrames).map { descriptor, frame in
             Item(
                 action: descriptor.0,
@@ -766,7 +761,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             drawStoneSocket(frame, selected: false, pixel: pixel, face: delta < 0 ? .rateDown : .rateUp, context: context)
         }
         context.saveGState()
-        if !monochrome { context.setAlpha(readOnly ? 0.35 : 1) }
+        if !snapshot.canAdjustReleaseRate || (readOnly && !monochrome) { context.setAlpha(0.35) }
         drawGameLabel(delta < 0 ? "-" : "+", in: GameStoneArt.well(contentFrame(frame), pixel: pixel), context: context)
         context.restoreGState()
     }
@@ -1046,7 +1041,8 @@ public enum MobileHUDAction: Hashable, Sendable {
     /// left aligned in that slot. Changing digits, states or speeds never moves another statistic.
     public static func statusFields(in frame: CGRect, snapshot: MobileGameSnapshot, details: StatusDetails?,
                                     engineIdentifier: String, paused: Bool, speed: Double,
-                                    typography: GameMenuTypography?, enlargesText: Bool = false) -> [StatusField] {
+                                    typography: GameMenuTypography?, enlargesText: Bool = false,
+                                    showsAttemptScore: Bool = true) -> [StatusField] {
         guard frame.width >= 24, frame.height >= 8 else { return [] }
         let compact = frame.width < 440
         let gap: CGFloat = compact || enlargesText ? 8 : 20
@@ -1078,6 +1074,9 @@ public enum MobileHUDAction: Hashable, Sendable {
         let scoreCount = String(repeating: scoreDigit, count: count.count)
         let percentBound = String(repeating: scoreDigit, count: 3)
         let fullScoreWidth = width(scoreText(scoreCount, percentBound, full: true), face: scoreFace)
+        let compactScoreWidth = width(scoreText(scoreCount, percentBound, full: false), face: scoreFace)
+        let points = showsAttemptScore ? snapshot.attemptScore?.total : nil
+        let pointsWidth = points.map { width(AttemptScoreText.hud(wide(max(999_999, $0)))) } ?? 0
         // The state slot is reserved even while empty so a pause never shifts its neighbours.
         let states = [L10n.text("COMPLETE"), L10n.text("FAILED"), L10n.text("NUKING"), L10n.text("PAUSED")]
         let state = snapshot.isComplete ? (snapshot.didWin ? states[0] : states[1])
@@ -1107,23 +1106,37 @@ public enum MobileHUDAction: Hashable, Sendable {
         if enlargesText {
             scale = bitmap ? 2 : 1
             let largerScale = scale + 1
-            let fullWidth = candidates.reduce(fullScoreWidth) { $0 + $1.slot }
+            let fullWidth = candidates.reduce(fullScoreWidth + pointsWidth) { $0 + $1.slot }
             let cellHeight = bitmap ? 7 : typography?.height(face: .small, scale: 1) ?? 18
-            if fullWidth * largerScale + gap * CGFloat(candidates.count) <= row.width,
+            if fullWidth * largerScale + gap * CGFloat(candidates.count + (points == nil ? 0 : 1)) <= row.width,
                cellHeight * largerScale <= row.height {
                 scale = largerScale
             }
         }
         let scoreScale = bitmap ? max(2, scale) : scale
         let clockWidth = clockSlot * scale
-        let full = fullScoreWidth * scoreScale + clockWidth + gap <= row.width
+        let pointsSlot = pointsWidth * scale
+        let inlinePoints = points != nil && compactScoreWidth * scoreScale + clockWidth + pointsSlot + gap * 2 <= row.width
+        let lineHeight = bitmap ? 7 * scoreScale : (typography?.height(face: .small, scale: 1) ?? 18) * scale
+        let stackedPoints = points != nil && !inlinePoints && row.height >= 2 * lineHeight
+        let primaryHeight = stackedPoints ? floor(row.height / 2) : row.height
+        let reservedPoints = inlinePoints ? pointsSlot + gap : 0
+        let full = fullScoreWidth * scoreScale + clockWidth + gap + reservedPoints <= row.width
         let score = scoreText("\(snapshot.saved)", "\(percent)", full: full)
-        let scoreWidth = full ? fullScoreWidth : width(scoreText(scoreCount, percentBound, full: false), face: scoreFace)
+        let scoreWidth = full ? fullScoreWidth : compactScoreWidth
         let scoreSlot = min(row.width, scoreWidth * scoreScale)
-        let scoreFrame = CGRect(x: row.maxX - scoreSlot, y: row.minY, width: scoreSlot, height: row.height)
+        let scoreFrame = CGRect(x: row.maxX - scoreSlot, y: row.minY, width: scoreSlot, height: primaryHeight)
         var fields = [StatusField(id: "score", text: score, frame: scoreFrame,
                                   palette: .green, bitmapOnly: bitmap, scale: scoreScale, face: scoreFace)]
-        let available = max(0, scoreFrame.minX - gap - row.minX)
+        if let points, inlinePoints || stackedPoints {
+            let frame = stackedPoints
+                ? CGRect(x: row.minX, y: row.minY + primaryHeight, width: row.width, height: row.height - primaryHeight)
+                : CGRect(x: scoreFrame.minX - reservedPoints, y: row.minY, width: pointsSlot, height: primaryHeight)
+            let compactDigits = bitmap || (stackedPoints && pointsSlot > frame.width)
+            fields.append(StatusField(id: "points", text: AttemptScoreText.hud(String(points)), frame: frame,
+                                      palette: .blue, bitmapOnly: compactDigits, scale: scale, face: .small))
+        }
+        let available = max(0, scoreFrame.minX - reservedPoints - gap - row.minX)
         guard available >= clockWidth else { return fields }
         var selected: [(id: String, text: String, slot: CGFloat)] = []
         var used: CGFloat = 0
@@ -1136,7 +1149,7 @@ public enum MobileHUDAction: Hashable, Sendable {
         let spacing = selected.count > 1 ? (available - selected.reduce(0) { $0 + $1.slot }) / CGFloat(selected.count - 1) : 0
         var x = selected.count == 1 ? row.minX + available - clockWidth : row.minX
         for candidate in selected {
-            let slot = CGRect(x: floor(x), y: row.minY, width: candidate.slot, height: row.height)
+            let slot = CGRect(x: floor(x), y: row.minY, width: candidate.slot, height: primaryHeight)
             if !candidate.text.isEmpty {
                 fields.append(StatusField(id: candidate.id, text: candidate.text, frame: slot,
                     palette: .blue, bitmapOnly: bitmap, scale: scale, face: .small))
@@ -1149,7 +1162,8 @@ public enum MobileHUDAction: Hashable, Sendable {
     private func drawStatus(in frame: CGRect, context: CGContext) {
         let fields = Self.statusFields(in: frame, snapshot: snapshot, details: statusDetails,
             engineIdentifier: statusDetails?.engineIdentifier ?? (layout.panel?.style == .lemmings3 ? "lemmings3" : "classic"),
-            paused: paused, speed: speed, typography: typography, enlargesText: layout.television)
+            paused: paused, speed: speed, typography: typography, enlargesText: layout.television,
+            showsAttemptScore: !readOnly)
         for field in fields {
             if monochrome {
                 GamePixelTypography.draw(field.text, in: field.frame, context: context, typography: nil,
@@ -1193,11 +1207,13 @@ public enum MobileHUDAction: Hashable, Sendable {
     }
 
     public static func televisionStatusLines(snapshot: MobileGameSnapshot, details: StatusDetails?,
-                                            engineIdentifier: String, paused: Bool, speed: Double) -> [String] {
+                                            engineIdentifier: String, paused: Bool, speed: Double,
+                                            showsAttemptScore: Bool = true) -> [String] {
         let percent = snapshot.saved * 100 / max(1, snapshot.total)
         let time = snapshot.remainingSeconds.map { String(format: "%d:%02d", max(0, $0) / 60, max(0, $0) % 60) } ?? "--:--"
         var counts = [L10n.text("OUT \(snapshot.released)/\(snapshot.total)"),
                       L10n.text("HOME \(snapshot.saved)/\(snapshot.required)") + " (\(percent)%)"]
+        if showsAttemptScore, let score = snapshot.attemptScore { counts.append(AttemptScoreText.total(score)) }
         if engineIdentifier == "lemmings3" { counts.append(L10n.text("LEFT \(max(0, snapshot.total - snapshot.released))")) }
         counts.append(L10n.text("TIME \(time)"))
         var state: [String] = []

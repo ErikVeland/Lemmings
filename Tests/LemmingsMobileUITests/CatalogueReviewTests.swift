@@ -70,7 +70,7 @@ struct CatalogueReviewTests {
     @Test func longActionTitlesLeaveAStageInShortLandscape() {
         let safe = CGRect(x: 0, y: 0, width: 600, height: 300)
         let geometry = LevelBrowserGeometry(safe: safe, actionCount: 5, titleText: "Level",
-            subtitleText: "Source\nRank 1/30 Attempted\nEngine: Unverified",
+            subtitleText: "Source\nRank 1/30 Attempted",
             actionTitles: Array(repeating: String(repeating: "Wide translated action ", count: 4), count: 5))
         #expect(geometry.stage.height > 0)
         #expect(geometry.actions.count == 5)
@@ -81,7 +81,7 @@ struct CatalogueReviewTests {
         }
     }
 
-    @Test func personalProgressAndEngineWarningsFitLevelPagesWithoutCoveringActions() throws {
+    @Test func personalProgressFitsLevelPagesWithoutCoveringActions() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let typography = try #require(GameMenuTypography(directory: root.appendingPathComponent(".build/mac-artwork/export/lemmings")))
         let output = root.appendingPathComponent(".build/catalogue-review/progress")
@@ -108,55 +108,54 @@ struct CatalogueReviewTests {
         }
         for (device, width, height) in devices {
             for (stateIndex, progress) in [LevelPersonalProgress.notPlayed, .attempted, .finished].enumerated() {
-                for verification in [LevelContentStatus.complete, .beta, .unverified] {
-                    let subtitle = level.selectionSubtitle(rankCount: 30, personalProgress: progress, verificationStatus: verification)
-                    let page = GameFrontEnd.Page(title: level.title, subtitle: subtitle,
-                        details: [NxlvKit.L10n.text("\(80) Lemmings   Save \(10)"), NxlvKit.L10n.text("No time limit")],
-                        footer: actions, preview: true, footerColumns: 2)
-                    let layout = GameFrontEnd.layout(page, width: width, minimumHeight: height)
-                    let bounds = CGRect(origin: .zero, size: layout.size)
-                    expectCompleteText(page.subtitle, in: layout.subtitle, television: device == "tv")
-                    #expect(bounds.contains(layout.subtitle))
-                    #expect(!layout.subtitle.intersects(layout.preview))
-                    #expect(layout.preview.width > 0 && layout.preview.height > 0)
-                    #expect(Set(layout.targets.map { $0.action.id }) == Set(actions.map(\.id)))
-                    for target in layout.targets {
-                        #expect(target.frame.width >= 44 && target.frame.height >= 44)
-                        #expect(bounds.contains(target.frame))
-                        #expect(!target.frame.intersects(layout.subtitle))
-                        let point = CGPoint(x: target.frame.midX, y: target.frame.midY)
-                        #expect(layout.action(at: point) == (target.action.enabled ? target.action.id : nil))
-                    }
-                    if width >= 600 {
-                        let hasRankButtons = height >= 430
-                        let titles = [NxlvKit.L10n.text("Back")]
-                            + (hasRankButtons ? [NxlvKit.L10n.text("< Rank"), NxlvKit.L10n.text("Rank >")] : [])
-                            + [NxlvKit.L10n.text("Details"), "", NxlvKit.L10n.text("Playlist"), NxlvKit.L10n.text("Play")]
-                        let geometry = LevelBrowserGeometry(safe: CGRect(x: 0, y: 0, width: width, height: height),
-                            actionCount: titles.count, titleText: level.title, subtitleText: page.subtitle,
-                            actionTitles: titles, rankActions: hasRankButtons ? 1..<3 : nil)
-                        expectCompleteText(page.subtitle, in: geometry.subtitle, television: device == "tv")
-                        #expect(geometry.stage.height > 0)
-                        #expect(!geometry.stage.intersects(geometry.subtitle))
-                        for (index, frame) in geometry.actions.enumerated() {
-                            #expect(frame.width >= 44 && frame.height >= 44)
-                            #expect(geometry.board.contains(frame))
-                            #expect(!frame.intersects(geometry.subtitle) && !frame.intersects(geometry.stage))
-                            let point = CGPoint(x: frame.midX, y: frame.midY)
-                            #expect(geometry.actions.firstIndex { $0.contains(point) } == index)
-                        }
-                    }
-                    let context = try #require(CGContext(data: nil, width: Int(ceil(layout.size.width)), height: Int(ceil(layout.size.height)),
-                        bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
-                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-                    context.translateBy(x: 0, y: layout.size.height)
-                    context.scaleBy(x: 1, y: -1)
-                    GameFrontEnd.draw(page, layout: layout, typography: typography, fullButtonFocus: device == "tv", in: context)
-                    let url = output.appendingPathComponent("\(device)-\(stateIndex)-\(verification.rawValue).png")
-                    let writer = try #require(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
-                    CGImageDestinationAddImage(writer, try #require(context.makeImage()), nil)
-                    #expect(CGImageDestinationFinalize(writer))
+                let subtitle = level.selectionSubtitle(rankCount: 30, personalProgress: progress)
+                #expect(subtitle == "\(level.sourceLabel)\nFun  1/30  \(progress.label)")
+                let page = GameFrontEnd.Page(title: level.title, subtitle: subtitle,
+                    details: [NxlvKit.L10n.text("\(80) Lemmings   Save \(10)"), NxlvKit.L10n.text("No time limit")],
+                    footer: actions, preview: true, footerColumns: 2)
+                let layout = GameFrontEnd.layout(page, width: width, minimumHeight: height)
+                let bounds = CGRect(origin: .zero, size: layout.size)
+                expectCompleteText(page.subtitle, in: layout.subtitle, television: device == "tv")
+                #expect(bounds.contains(layout.subtitle))
+                #expect(!layout.subtitle.intersects(layout.preview))
+                #expect(layout.preview.width > 0 && layout.preview.height > 0)
+                #expect(Set(layout.targets.map { $0.action.id }) == Set(actions.map(\.id)))
+                for target in layout.targets {
+                    #expect(target.frame.width >= 44 && target.frame.height >= 44)
+                    #expect(bounds.contains(target.frame))
+                    #expect(!target.frame.intersects(layout.subtitle))
+                    let point = CGPoint(x: target.frame.midX, y: target.frame.midY)
+                    #expect(layout.action(at: point) == (target.action.enabled ? target.action.id : nil))
                 }
+                if width >= 600 {
+                    let hasRankButtons = height >= 430
+                    let titles = [NxlvKit.L10n.text("Back")]
+                        + (hasRankButtons ? [NxlvKit.L10n.text("< Rank"), NxlvKit.L10n.text("Rank >")] : [])
+                        + [NxlvKit.L10n.text("Details"), "", NxlvKit.L10n.text("Playlist"), NxlvKit.L10n.text("Play")]
+                    let geometry = LevelBrowserGeometry(safe: CGRect(x: 0, y: 0, width: width, height: height),
+                        actionCount: titles.count, titleText: level.title, subtitleText: page.subtitle,
+                        actionTitles: titles, rankActions: hasRankButtons ? 1..<3 : nil)
+                    expectCompleteText(page.subtitle, in: geometry.subtitle, television: device == "tv")
+                    #expect(geometry.stage.height > 0)
+                    #expect(!geometry.stage.intersects(geometry.subtitle))
+                    for (index, frame) in geometry.actions.enumerated() {
+                        #expect(frame.width >= 44 && frame.height >= 44)
+                        #expect(geometry.board.contains(frame))
+                        #expect(!frame.intersects(geometry.subtitle) && !frame.intersects(geometry.stage))
+                        let point = CGPoint(x: frame.midX, y: frame.midY)
+                        #expect(geometry.actions.firstIndex { $0.contains(point) } == index)
+                    }
+                }
+                let context = try #require(CGContext(data: nil, width: Int(ceil(layout.size.width)), height: Int(ceil(layout.size.height)),
+                    bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.translateBy(x: 0, y: layout.size.height)
+                context.scaleBy(x: 1, y: -1)
+                GameFrontEnd.draw(page, layout: layout, typography: typography, fullButtonFocus: device == "tv", in: context)
+                let url = output.appendingPathComponent("\(device)-\(stateIndex).png")
+                let writer = try #require(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
+                CGImageDestinationAddImage(writer, try #require(context.makeImage()), nil)
+                #expect(CGImageDestinationFinalize(writer))
             }
         }
     }
@@ -204,9 +203,7 @@ struct CatalogueReviewTests {
         var played: [Int] = []
         browser.onPlay = { played.append($0) }
         var progress = LevelPersonalProgress.notPlayed
-        var verification = LevelContentStatus.complete
         browser.personalProgress = { _ in progress }
-        browser.verificationStatus = { _ in verification }
         browser.configure(levels: [level], selected: level.index)
         let selector = try #require(browser.subviews.compactMap { $0 as? MobileCoverFlowView }.first)
         for size in [CGSize(width: 375, height: 667), .init(width: 465, height: 700),
@@ -215,25 +212,22 @@ struct CatalogueReviewTests {
             let canvas = MobileMenuCanvas()
             for state in [LevelPersonalProgress.notPlayed, .attempted, .finished] {
                 progress = state
-                for engine in [LevelContentStatus.complete, .beta, .unverified] {
-                    verification = engine
-                    let subtitle = level.selectionSubtitle(rankCount: 1, personalProgress: state, verificationStatus: engine)
-                    canvas.page = .init(title: level.title, subtitle: subtitle,
-                        footer: [.init("back", NxlvKit.L10n.text("Back")), .init("play", NxlvKit.L10n.text("Play"), primary: true)], preview: true)
-                    canvas.frame = CGRect(origin: .zero, size: canvas.size(width: size.width, minimumHeight: size.height))
-                    canvas.layoutIfNeeded()
-                    let expected = GamePresentationText.display(subtitle)
-                    let reading = canvas.accessibilityElements?.compactMap { $0 as? UIAccessibilityElement } ?? []
-                    #expect(reading.contains { $0.accessibilityLabel == expected && $0.accessibilityTraits.contains(.staticText) })
-                    browser.refreshSelectionDetails()
-                    browser.layoutIfNeeded()
-                    #expect(browser.selectedLevel == level.index)
-                    #expect(selector.accessibilityValue == GamePresentationText.display(
-                        [level.title, subtitle].joined(separator: "\n")))
-                    #expect(browser.subviews.compactMap { $0 as? MobilePixelLabel }.contains {
-                        $0.accessibilityLabel == expected
-                    })
-                }
+                let subtitle = level.selectionSubtitle(rankCount: 1, personalProgress: state)
+                canvas.page = .init(title: level.title, subtitle: subtitle,
+                    footer: [.init("back", NxlvKit.L10n.text("Back")), .init("play", NxlvKit.L10n.text("Play"), primary: true)], preview: true)
+                canvas.frame = CGRect(origin: .zero, size: canvas.size(width: size.width, minimumHeight: size.height))
+                canvas.layoutIfNeeded()
+                let expected = GamePresentationText.display(subtitle)
+                let reading = canvas.accessibilityElements?.compactMap { $0 as? UIAccessibilityElement } ?? []
+                #expect(reading.contains { $0.accessibilityLabel == expected && $0.accessibilityTraits.contains(.staticText) })
+                browser.refreshSelectionDetails()
+                browser.layoutIfNeeded()
+                #expect(browser.selectedLevel == level.index)
+                #expect(selector.accessibilityValue == GamePresentationText.display(
+                    [level.title, subtitle].joined(separator: "\n")))
+                #expect(browser.subviews.compactMap { $0 as? MobilePixelLabel }.contains {
+                    $0.accessibilityLabel == expected
+                })
             }
             if size.width >= 600 {
                 let controls = browser.subviews.compactMap { $0 as? MobilePixelButton }.filter { !$0.isHidden }

@@ -134,7 +134,7 @@ struct ReticleFeedback {
   }
   var reduceMotion = false {
     didSet {
-      if reduceMotion { speedTrails.reset() }
+      if reduceMotion { speedTrails.reset(); precisionZoomAnimation.finish() }
       needsDisplay = true
     }
   }
@@ -217,7 +217,8 @@ struct ReticleFeedback {
         + (deathCountdownAccessibilityText.isEmpty ? "" : ". " + deathCountdownAccessibilityText)
       let rewind = rewindCueIsVisible ? RewindCue(currentTick: rewindCurrentTick, originTick: rewindOriginTick,
         ticksPerSecond: Double(session?.ticksPerSecond ?? ClassicDOSRules.ticksPerSecond)) : nil
-      let status = text + (rewind.map { ". " + $0.accessibilityLabel } ?? "")
+      let score = crtAttemptScore.map { ". " + AttemptScoreText.total($0) } ?? ""
+      let status = text + score + (rewind.map { ". " + $0.accessibilityLabel } ?? "")
       return [accessibleElements.element(id: "status", owner: owner, label: status, frame: transform(bounds))]
     }
     var items: [Any] = []
@@ -553,6 +554,7 @@ struct ReticleFeedback {
   var deathCountdownText = "" { didSet { if oldValue != deathCountdownText { needsDisplay = true } } }
   var deathCountdownAccessibilityText = ""
   var showsDeathCountdownOverlay = false { didSet { needsDisplay = true } }
+  private var crtAttemptScore: AttemptScore? { showsDeathCountdownOverlay ? session?.attemptScore : nil }
   var soundViewport: GameplaySoundViewport {
     let topLeft = viewport.levelPoint(from: precisionLens.source(bounds.origin))
     let bottomRight = viewport.levelPoint(from: precisionLens.source(CGPoint(x: bounds.maxX, y: bounds.maxY)))
@@ -1108,9 +1110,13 @@ struct ReticleFeedback {
         let zoomBadgeSize = precisionStatus.draw(at: CGPoint(x: 12, y: 12),
           scale: bounds.width >= 960 ? 2 : 1, opacity: precisionStatusOpacity)
         var noticeY = max(12 + zoomBadgeSize.height + 4, rewindBottom)
-        if showsDeathCountdownOverlay && !deathCountdownText.isEmpty {
-          GameTypography.annotation(deathCountdownText, at: CGPoint(x: 12, y: noticeY), palette: .blue)
-          noticeY += 20
+        if showsDeathCountdownOverlay {
+          let points = crtAttemptScore.map { AttemptScoreText.hud(String($0.total)) } ?? ""
+          let readout = [deathCountdownText, points].filter { !$0.isEmpty }.joined(separator: "   ")
+          if !readout.isEmpty {
+            GameTypography.annotation(readout, at: CGPoint(x: 12, y: noticeY), palette: .blue)
+            noticeY += 20
+          }
         }
         assignmentHighlight.drawNotice(at: CGPoint(x: 12, y: noticeY))
       }

@@ -48,6 +48,15 @@ public enum MobileMusicAssignment {
         return LevelMusicSelection.cycle(index: index, titles: titles, holiday: tune.game == "holiday", ohNo: tune.game == "ohno")
     }
 
+    /// The module names on disk stay the same in every interface language.
+    public static func lemmings3Modules(for tribe: Lemmings3ClassicCampaign.Tribe) -> (prefix: String, count: Int) {
+        switch tribe {
+        case .classic: ("classic", 3)
+        case .shadow: ("shadow", 2)
+        case .egyptian: ("egypt", 2)
+        }
+    }
+
     public static func sequel(identifier: String, index: Int) -> (tune: Tune, cycle: Int, showcaseIndex: Int?)? {
         guard index >= 0 else { return nil }
         if identifier.hasPrefix("lemmings2/"), !identifier.hasPrefix("lemmings2/practice/"),
@@ -58,11 +67,7 @@ public enum MobileMusicAssignment {
             return (tune, level, LevelMusicSelection.lemmings2ShowcaseIndex(tribe: index / 10, level: level))
         }
         if identifier.hasPrefix("lemmings3/"), let tribe = Lemmings3ClassicCampaign.Tribe(rawValue: index / 30 + 1) {
-            let (prefix, count) = switch tribe {
-            case .classic: ("classic", 3)
-            case .shadow: ("shadow", 2)
-            case .egyptian: ("egypt", 2)
-            }
+            let (prefix, count) = lemmings3Modules(for: tribe)
             let level = index % 30
             let tune = Tune(folder: "lemmings_3_music_mod_tsyu",
                             track: prefix + String(level % count + 1), game: "lemmings3")

@@ -107,10 +107,19 @@ extension MobileLibraryViewController {
             return library?.levels.filter { $0.index == run.position } ?? []
         }
         if levelsBackRoute == .levelCatalogue, !cataloguePreviewLevels.isEmpty { return cataloguePreviewLevels }
-        return library?.levels ?? []
+        guard let library else { return [] }
+        return MobileLevelDestinations(library).previews(library.levels)
     }
 
-    func openLevelCatalogue(back: Route) {
+    private var catalogueChoices: MobileLevelDestinations {
+        if let id = catalogueNeoPackID, let neo = library as? NeoLemmixMobileLibrary {
+            return MobileLevelDestinations(packs: [neo.levels(inPack: id)], unavailable: neo.unavailableIndices)
+        }
+        return MobileLevelDestinations(library)
+    }
+
+    func openLevelCatalogue(back: Route, neoPackID: String? = nil) {
+        catalogueNeoPackID = neoPackID
         cataloguePreviewLevels = []
         catalogueReturn = back
         catalogueQuery = ""
@@ -121,11 +130,10 @@ extension MobileLibraryViewController {
     }
 
     func levelCataloguePage(subtitle: String) -> GameFrontEnd.Page {
-        let neo = library as? NeoLemmixMobileLibrary
-        let packs = neo?.cataloguePacks ?? [library?.levels ?? []]
-        let unavailable = neo?.unavailableIndices ?? (library as? SequelFanMobileLibrary)?.unavailableIndices ?? []
-        var page = CatalogueLevelArt.page(title: currentPack?.title ?? library?.displayName ?? L10n.text("Levels"),
-            packs: packs, cleared: cataloguePersonalCleared, unavailable: unavailable, query: catalogueQuery, filter: catalogueFilter,
+        let choices = catalogueChoices
+        let title = catalogueNeoPackID == nil ? currentPack?.title : choices.packs.first?.first?.packName
+        var page = CatalogueLevelArt.page(title: title ?? library?.displayName ?? L10n.text("Levels"),
+            packs: choices.packs, cleared: cataloguePersonalCleared, unavailable: choices.unavailable, query: catalogueQuery, filter: catalogueFilter,
             editing: searchField.isFirstResponder, pageIndex: cataloguePageIndex, status: subtitle)
         if let currentPack, case let .sequelFan(listing) = currentPack.source, listing.sourcePage != nil {
             page.listTools.append(.init("sequelFan.packSource", L10n.text("Pack source")))
@@ -159,10 +167,9 @@ extension MobileLibraryViewController {
             let prefix = "catalogue.level."
             guard id.hasPrefix(prefix), let index = Int(id.dropFirst(prefix.count)),
                   canvas.page.rows.contains(where: { $0.id == id && $0.enabled }) else { return false }
-            let neo = library as? NeoLemmixMobileLibrary
-            let unavailable = neo?.unavailableIndices ?? []
-            cataloguePreviewLevels = CatalogueLevelArt.matchingLevels(packs: neo?.cataloguePacks ?? [library?.levels ?? []],
-                cleared: cataloguePersonalCleared, query: catalogueQuery, filter: catalogueFilter).filter { !unavailable.contains($0.index) }
+            let choices = catalogueChoices
+            cataloguePreviewLevels = choices.previews(CatalogueLevelArt.matchingLevels(packs: choices.packs,
+                cleared: cataloguePersonalCleared, query: catalogueQuery, filter: catalogueFilter))
             selectedIndex = index
             selectedPreview = nil
             browserShown = false

@@ -7,10 +7,10 @@ Starter play needs no game folder, account or download.
 | Platform | Project | Bundle identifier | Minimum OS |
 | --- | --- | --- | --- |
 | iPhone and iPad | `Apps/UltimateLemmixIOS/UltimateLemmixIOS.xcodeproj` | `academy.glasscode.ultimatelemmix` | iOS 16 |
-| Apple TV | `Apps/UltimateLemmixTVOS/UltimateLemmixTVOS.xcodeproj` | `academy.glasscode.ultimatelemmix` | tvOS 16 |
+| Apple TV | `Apps/UltimateLemmixTVOS/UltimateLemmixTVOS.xcodeproj` | `academy.glasscode.ultimatelemmix` | tvOS 17 for the 3.2.1 listing |
 
-Both display the name **Ultimate Lemmix**. Current candidate metadata is 2.4.2,
-build 108. The 0.1 records below are historical. The existing
+Both display the name **Ultimate Lemmix**. The December 2026 App Store
+listings show 3.2.1. The 0.1 records below are historical. The existing
 Ultimate Lemmings iOS target remains separate. The
 [macOS edition](UltimateLemmix.md) shares the Lemmix App Store app identity.
 Each platform retains its own target and signed package.
@@ -19,10 +19,22 @@ rights review remains open.
 
 ## Content and controls
 
-The three starter puzzles teach walking, floating and climbing through the
-normal Classic simulation. Their scenes use actual Lix brick, earth and wood
-tiles, animated hatches and exits. They need no original graphics, sound
-samples or destruction masks.
+The 3.2.1 Store introduction opens IchoTolot’s *Just Digging Into NeoLemmix*.
+The public iOS package contains 120 introduction lessons and lists 5,051
+Classic fan levels in 487 packs. It also has 80 Fiat Lem! level files.
+Keep those featured files separate from the introductory and Classic counts.
+The older three-puzzle Classic fixture remains available for source tests.
+Do not advertise it as part of the Store package.
+
+### English Store description for the introduction
+
+Guide a crowd through pixel puzzles. Choose Play Introduction to start
+offline with *Just Digging Into NeoLemmix* by IchoTolot. Select a skill,
+then choose the walker who should use it. Pause to plan your next move.
+Explore the included Classic fan packs or bring your own compatible game
+files for the original campaigns.
+
+### Artwork and controls
 
 Settings offers Lix artwork and music. The starter always uses Lix.
 After a Classic import, the player can choose the original artwork.

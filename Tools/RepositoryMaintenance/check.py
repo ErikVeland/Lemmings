@@ -66,13 +66,27 @@ def check_files(root, paths):
 
 
 def check_release(root):
-    info = plistlib.loads((root / "Resources/Info.plist").read_bytes())
-    version, build = info["CFBundleShortVersionString"], info["CFBundleVersion"]
-    welcome = (root / "Sources/LemmingsLocal/ReleaseWelcome.swift").read_text()
+    try:
+        product = json.loads((root / "Product.json").read_text())["product"]
+        welcome_key, prefix = {
+            "ultimate-lemmings": ("notesVersion", ""),
+            "ultimate-lemmix": ("lemmixNotesVersion", "UltimateLemmix-"),
+        }[product]
+        index = json.loads((root / "Resources/Publishing/editions.json").read_text())
+        edition = json.loads((root / index["editions"][product]).read_text())
+        mac = edition["platforms"]["macos"]
+        version, build = edition["version"], str(mac["build"])
+        info = plistlib.loads((root / mac["infoPlist"]).read_bytes())
+        welcome = (root / "Sources/LemmingsLocal/ReleaseWelcome.swift").read_text()
+    except (ValueError, TypeError, KeyError, OSError, plistlib.InvalidFileException) as error:
+        return [f"Cannot read the marked product metadata. Check Product.json and Resources/Publishing. {error}"]
     errors = []
-    if f'static let notesVersion = "{version}"' not in welcome:
-        errors.append("ReleaseWelcome.swift: version differs from Resources/Info.plist")
-    notes = root / f"Documentation/ReleaseNotes-{version}-build{build}.md"
+    if (info.get("CFBundleShortVersionString"), str(info.get("CFBundleVersion")), info.get("CFBundleIdentifier")) != (
+            version, build, mac["bundleIdentifier"]):
+        errors.append(f"{mac['infoPlist']} differs from the {product} manifest.")
+    if not re.search(rf'^\s*static let {welcome_key} = "{re.escape(version)}"\s*$', welcome, re.M):
+        errors.append(f"Update {welcome_key} in ReleaseWelcome.swift to match {product}.")
+    notes = root / f"Documentation/ReleaseNotes-{prefix}{version}-build{build}.md"
     if not notes.is_file() or notes.read_text().splitlines().count(f"Build: {build}") != 1:
         errors.append(f"{notes.relative_to(root)}: matching release notes are required")
     return errors

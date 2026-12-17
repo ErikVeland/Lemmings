@@ -125,11 +125,24 @@ public struct LevelHintDeck: Sendable {
     public init(title: String, checked: Bool, stages: [Stage]) {
         self.title = title; self.checked = checked; self.stages = stages
     }
+    public func addingLesson(_ lesson: Stage) -> Self {
+        guard !checked else { return self }
+        var deck = Self(title: title, checked: false, stages: [lesson] + stages)
+        deck.includesLesson = true
+        return deck
+    }
+    public private(set) var includesLesson = false
     public var evidenceTitle: String {
-        checked ? L10n.text("Checked example route") : L10n.text("General coaching")
+        if includesLesson { return L10n.text("Level help") }
+        return checked ? L10n.text("Checked example route") : L10n.text("General coaching")
     }
     public func presentation(at index: Int) -> Presentation {
         let stage = stages[index]
+        if includesLesson {
+            return .init(title: evidenceTitle,
+                progress: index == 0 ? L10n.text("Lesson") : L10n.text("General coaching"),
+                section: stage.title, body: stage.body)
+        }
         return .init(title: evidenceTitle,
             progress: checked ? L10n.text("HINT \(index + 1) OF \(stages.count)") : L10n.text("COACHING \(index + 1) OF \(stages.count)"),
             section: stage.title,
@@ -181,5 +194,116 @@ public struct LevelHintDeck: Sendable {
                 : L10n.text("Match the first obstacle to an available skill. Check what happens after that skill finishes. Keep some supplies for the next obstacle.")),
             .init(title: L10n.text("Practise"), body: L10n.text("\(advice)\n\nChange one part of your plan at a time when you retry."))
         ])
+    }
+}
+
+/// Opening notes belong to the loaded level. They never enter the simulation or a replay.
+public struct NeoLemmixLesson: Sendable {
+    public enum Input: Sendable {
+        case mouse, touch, remote
+        case controller(assign: String, pause: String, nextSkill: String, speed: String, modifier: String,
+                        previousSkill: String, restart: String)
+    }
+    private let paragraphs: [String]
+    private let author: String
+    private let firstSkill: String?
+
+    public init?(level: NxlvLevel, packAuthor: String? = nil) {
+        guard !level.preTextBlocks.isEmpty else { return nil }
+        var remaining = 4096
+        var notes: [String] = []
+        var lines: [String] = []
+        func finishParagraph() {
+            guard !lines.isEmpty else { return }
+            notes.append(lines.joined(separator: " "))
+            lines.removeAll()
+        }
+        for block in level.preTextBlocks.prefix(8) {
+            for line in block.lines.prefix(128) {
+                guard remaining > 0 else { break }
+                let text = Self.plain(line, limit: min(512, remaining))
+                remaining -= text.utf8.count + 1
+                if text.isEmpty { finishParagraph() } else { lines.append(text) }
+            }
+            finishParagraph()
+        }
+        guard !notes.isEmpty else { return nil }
+        paragraphs = notes
+        let credit = Self.plain(level.author.isEmpty ? packAuthor ?? "" : level.author, limit: 96)
+        author = credit.lowercased().contains("[hotkey") ? "" : credit
+        let choices = NxlvSkill.allCases.filter { (level.skillQuantities[$0]?.legacyCount ?? 0) > 0 }
+        firstSkill = choices.count == 1 ? SkillVocabulary.title(choices[0].rawValue.lowercased()) : nil
+    }
+
+    private static func plain(_ text: String, limit: Int) -> String {
+        String(decoding: text.utf8.prefix(limit), as: UTF8.self)
+            .components(separatedBy: .controlCharacters).joined(separator: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    public func stage(for input: Input) -> LevelHintDeck.Stage? {
+        let pause: String, speed: String, backward: String, forward: String
+        let select: String, retry: String
+        let skill = firstSkill ?? L10n.text("a skill")
+        switch input {
+        case .mouse:
+            pause = L10n.text("Space")
+            speed = "F"
+            backward = L10n.text("Comma")
+            forward = L10n.text("Period")
+            select = L10n.text("Choose \(skill). Click a lemming to give it the skill.")
+            retry = L10n.text("Press Shift+R to retry.")
+        case .touch:
+            pause = L10n.text("Pause")
+            speed = L10n.text("Speed")
+            backward = L10n.text("Step back")
+            forward = L10n.text("Step forward")
+            select = L10n.text("Tap \(skill). Tap a lemming to give it the skill.")
+            retry = L10n.text("Open the game menu and choose Restart level to retry.")
+        case .remote:
+            pause = L10n.text("Play/Pause")
+            speed = L10n.text("Speed")
+            backward = L10n.text("Step back")
+            forward = L10n.text("Step forward")
+            select = L10n.text("Choose \(skill). Aim at a lemming and press Select.")
+            retry = L10n.text("Open the game menu and choose Restart level to retry.")
+        case let .controller(assign, pauseKey, next, speedKey, modifier, previous, restart):
+            pause = pauseKey
+            speed = speedKey
+            backward = modifier.isEmpty ? L10n.text("Step back") : modifier + " + " + previous
+            forward = modifier.isEmpty ? L10n.text("Step forward") : modifier + " + " + next
+            select = L10n.text("Use \(next) to choose \(skill). Aim at a lemming and press \(assign).")
+            retry = modifier.isEmpty ? L10n.text("Open the game menu and choose Restart level to retry.")
+                : L10n.text("Press \(modifier) + \(restart) to retry.")
+        }
+
+        // Keep supported shortcuts. Omit whole CE-only instructions, including their follow-up lines.
+        let names = ["[HOTKEY:Pause]": pause, "[HOTKEY:FastForward]": speed,
+                     "[HOTKEY:SKIP:-1]": backward, "[HOTKEY:SKIP:1]": forward]
+        let text = paragraphs.compactMap { paragraph -> String? in
+            let raw = paragraph.lowercased()
+            if raw.contains("[hotkey:skip:1]") && raw.contains("[hotkey:skip:-1]") {
+                return L10n.text("Use \(backward) to step back one frame. Use \(forward) to step forward.")
+            }
+            if raw.contains("[hotkey:fastforward]") && raw.contains("[hotkey:pause]") {
+                return L10n.text("Use \(pause) to pause. Use \(speed) to fast-forward.")
+            }
+            var body = paragraph
+            for (token, name) in names {
+                body = body.replacingOccurrences(of: token, with: name, options: .caseInsensitive)
+            }
+            if case .touch = input {
+                body = body.replacingOccurrences(of: "Press \(pause)", with: L10n.text("Tap \(pause)"))
+            }
+            let unsupported = ["hotkey", "mouse", "cursor", "skillbar", "clicking on", "double-click",
+                               "press f3", "select walkers key", "holding a button", "train these buttons"]
+            guard !unsupported.contains(where: body.lowercased().contains) else { return nil }
+            return body
+        }
+        guard !text.isEmpty else { return nil }
+        let credit = author.isEmpty ? L10n.text("Level notes")
+            : author.lowercased().hasPrefix("by ") ? author : L10n.text("By \(author)")
+        let controls = select + " " + retry
+        return .init(title: L10n.text("Controls"), body: ([controls, credit] + text).joined(separator: "\n\n"))
     }
 }

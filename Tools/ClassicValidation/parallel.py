@@ -11,15 +11,26 @@ from report import report
 
 
 def merge(parts, output):
-    rows, packs = {}, {}
+    rows, packs, replays = {}, {}, {}
+    filename = "fingerprinted-winning-replays.jsonl"
     for part in parts:
+        local = {f"{filename}#{index}": line for index, line in enumerate(
+            (part / filename).read_text().splitlines(), 1)}
         for line in (part / "levels.jsonl").read_text().splitlines():
             row = json.loads(line)
             key = (row["collection"], row["source"])
+            # Workers number replays independently. Compare the recordings before assigning new numbers.
+            if row["status"] == "winning-replay":
+                witness = row.pop("witness", None)
+                replay = local.pop(witness, None)
+                if not replay or replays.setdefault(key, replay) != replay:
+                    raise ValueError("Missing or conflicting replay for " + str(key))
             if key in rows:
                 if row["collection"] == "fan" or rows[key] != row:
                     raise ValueError("Duplicate or conflicting level evidence: " + str(key))
             rows[key] = row
+        if local:
+            raise ValueError("Unreferenced replay in " + str(part))
         for pack in json.loads((part / "packs.json").read_text()):
             if pack["pack"] in packs:
                 raise ValueError("Duplicate pack partition: " + pack["pack"])
@@ -27,6 +38,10 @@ def merge(parts, output):
     counts = collections.defaultdict(collections.Counter)
     for row in rows.values():
         counts[row["collection"]][row["status"]] += 1
+    with (output / filename).open("w") as stream:
+        for index, key in enumerate(sorted(replays), 1):
+            rows[key]["witness"] = f"{filename}#{index}"
+            stream.write(replays[key] + "\n")
     (output / "levels.jsonl").write_text("".join(json.dumps(rows[key], sort_keys=True) + "\n" for key in sorted(rows)))
     (output / "packs.json").write_text(json.dumps(list(packs.values()), indent=2) + "\n")
     (output / "summary.json").write_text(json.dumps(counts, indent=2) + "\n")

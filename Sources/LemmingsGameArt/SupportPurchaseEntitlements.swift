@@ -1,3 +1,4 @@
+import Foundation
 import StoreKit
 
 @MainActor public final class SupportPurchaseEntitlements {
@@ -11,6 +12,7 @@ import StoreKit
     public private(set) var hasCoffee = false
     public private(set) var isSubscriber = false
     public var onChange: (() -> Void)?
+    public var onVerifiedTransaction: ((Offer, Date) -> Void)?
     private var listener: Task<Void, Never>?
     private var refreshID = 0
 
@@ -24,8 +26,9 @@ import StoreKit
             for await update in Transaction.updates {
                 guard let self else { return }
                 guard case let .verified(transaction) = update,
-                      Offer.allCases.contains(where: { $0.id == transaction.productID }) else { continue }
+                      let offer = Offer.allCases.first(where: { $0.id == transaction.productID && $0.type == transaction.productType }) else { continue }
                 await self.refresh()
+                self.onVerifiedTransaction?(offer, transaction.purchaseDate)
                 await transaction.finish()
             }
         }

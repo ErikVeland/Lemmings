@@ -27,6 +27,13 @@ public struct CreatorSpotlight: Sendable {
 
     public var title: String { "\(creator) · \(monthLabel)" }
 
+    public static var packCredits: [String: String] {
+        let pairs = published().flatMap { issue in
+            issue.levels.map { ($0.identity.packID, issue.creator) }
+        }
+        return Dictionary(pairs, uniquingKeysWith: { first, _ in first })
+    }
+
     public static func published(at date: Date = Date()) -> [Self] {
         let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month], from: date)
         guard let year = parts.year, let month = parts.month else { return [] }

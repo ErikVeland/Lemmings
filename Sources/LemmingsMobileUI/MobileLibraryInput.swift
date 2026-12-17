@@ -51,7 +51,9 @@ extension MobileLibraryViewController {
             #if os(iOS)
             self.deskClockEntry.noteInput()
             #endif
-            if let focused = self.globalNavigation.focusedID { self.globalNavigation.activate(focused) }
+            if let focused = self.globalNavigation.focusedID, self.globalNavigation.actions.contains(where: { $0.id == focused }) {
+                self.globalNavigation.activate(focused)
+            }
             else if self.browserShown { self.startLevel(self.selectedIndex, checkpoint: nil) }
             else { self.canvas.activateFocused() }
         }

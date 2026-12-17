@@ -18,7 +18,7 @@ import NxlvKit
         self.query = query
         self.path = path
         let group = root.group(at: path) ?? root
-        super.init(title: group.title)
+        super.init(title: group.title, subtitle: group.levelCount == nil ? "" : group.countLabel)
         listMinimumHeight = 76
         if path.isEmpty {
             listTopInset = 56
@@ -39,12 +39,10 @@ import NxlvKit
         groupButtons.forEach { $0.removeFromSuperview() }
         groups = root.group(at: path)?.children ?? []
         groupButtons = groups.enumerated().map { index, group in
-            let label = group.packID == nil
-                ? group.title + "  (\(group.packIDs.count)) >" : group.title
-            let button = addListAction(label, at: index) { [weak self] in self?.onSelect?(group) }
+            let button = addListAction(group.navigationTitle, at: index) { [weak self] in self?.onSelect?(group) }
             (button as? GameActionButton)?.wrapsTitle = true
-            button.setAccessibilityLabel(group.packID == nil
-                ? group.title + ", " + L10n.plural("count.packs", count: group.packIDs.count, one: "%ld pack", other: "%ld packs")
+            button.setAccessibilityLabel(group.showsCount
+                ? group.title + ", " + group.countLabel
                 : group.title)
             return button
         }

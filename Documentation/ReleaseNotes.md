@@ -1,6 +1,11 @@
 # Release notes
-The current source version is **3.2.1** (Mac build 126, iOS build 48, tvOS build 23).
 
+The current source version is **3.3** (Mac build 127, iOS build 48, tvOS build 23).
+The mobile build numbers are archival; Ultimate Lemmings 3.3 ships for Mac.
+
+## [3.3 build 127](ReleaseNotes-3.3-build127.md)
+
+Live scoring, safer Hot Seat recovery, optional replay of earlier moves and refined animations.
 
 ## [3.2.1 build 126](ReleaseNotes-3.2.1-build126.md)
 

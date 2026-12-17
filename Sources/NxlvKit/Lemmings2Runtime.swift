@@ -311,7 +311,20 @@ public struct Lemmings2Runtime: Sendable {
             soundEvents.append(lemming.map { request.positioned(x: $0.x, y: $0.y) } ?? request)
         }
     }
-    public var saved: Int { lemmings.filter { $0.state == .saved }.count }
+    private var attemptScoring: AttemptScoring?
+    public var attemptScore: AttemptScore? { attemptScoring?.score }
+
+    public func withAttemptScoring() -> Self {
+        guard tick == 0, attemptScoring == nil else { return self }
+        let exits = configuration.exits.compactMap {
+            AttemptScoring.Exit(left: $0.x, top: $0.y, right: $0.x + $0.width, bottom: $0.y + $0.height)
+        }
+        var game = self
+        game.attemptScoring = .init(population: configuration.total, ticksPerSecond: Self.ticksPerSecond, exits: exits)
+        return game
+    }
+
+    public var saved: Int { lemmings.lazy.filter { $0.state == .saved }.count }
     public var lost: Int { lemmings.filter { $0.state == .dead }.count }
     // L2.RKO 034b and 0694: the displayed second is fifteen simulation ticks,
     // even though the engine runs at 17.5 ticks per real second.
@@ -409,7 +422,7 @@ public struct Lemmings2Runtime: Sendable {
                 entrances.append(Rect(x: placed.x - 16 + offset.0, y: placed.y - 16 + offset.1, width: 1, height: 1))
             case 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15: break
             default:
-                throw SequelDataError.invalid(L10n.text("Object type \(object.type) is not yet supported by the native preview."))
+                throw SequelDataError.unavailableLevel(L10n.text("Object type \(object.type) is not yet supported by the native preview."))
             }
         }
         // L2.RKO 18e8–19ad replaces map tiles with ordinary object graphics.
@@ -442,7 +455,7 @@ public struct Lemmings2Runtime: Sendable {
         let skills = try practiceSkills ?? level.skills.map { slot -> Skill in
             if slot.count == 0 { return .unused }
             guard let skill = Skill(rawValue: slot.identifier) else {
-                throw SequelDataError.invalid(L10n.text("Skill \(slot.identifier) is not yet supported by the native preview."))
+                throw SequelDataError.unavailableLevel(L10n.text("Skill \(slot.identifier) is not yet supported by the native preview."))
             }
             return skill
         }
@@ -1158,6 +1171,7 @@ public struct Lemmings2Runtime: Sendable {
         if !isNuking && released < configuration.total && tick >= configuration.firstReleaseTick &&
             (tick - configuration.firstReleaseTick) % configuration.releaseInterval == 0 {
             let entrance = configuration.entrances[released % configuration.entrances.count]
+            attemptScoring?.observe(id: released, x: entrance.x, y: entrance.y, tick: tick)
             lemmings.append(Lemming(id: released, x: entrance.x, y: entrance.y))
             released += 1
         }
@@ -2081,6 +2095,7 @@ public struct Lemmings2Runtime: Sendable {
                 }
             }
             applyClassicBlockerField(&lem)
+            if lem.active { attemptScoring?.observe(id: lem.id, x: lem.x, y: lem.y, tick: tick) }
             lemmings[index] = lem
             if let blast { applyBlast(x: blast.x, y: blast.y) }
         }
@@ -2103,6 +2118,10 @@ public struct Lemmings2Runtime: Sendable {
             isComplete = true
         } else if (released == configuration.total || isNuking) && !lemmings.contains(where: \.active) {
             isComplete = true
+        }
+        if attemptScoring != nil {
+            let rescued = saved
+            attemptScoring?.recordRescues(rescued, required: 1, tick: tick)
         }
     }
 }

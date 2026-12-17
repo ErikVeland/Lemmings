@@ -11,6 +11,23 @@ spec.loader.exec_module(audit)
 
 
 class AuditTests(unittest.TestCase):
+    def test_classic_quest_and_corpus_include_standalone_dependencies(self):
+        quest = audit.classic_quest_sources()
+        script = (audit.ROOT / "Scripts/verify-official-classic.sh").read_text()
+        for source in quest:
+            self.assertTrue(source.is_file())
+            self.assertIn(str(source.relative_to(audit.ROOT)), script)
+        self.assertIn(audit.ROOT / "Sources/LemmingsAppCore/SkillRejectionFeedback.swift", quest)
+        corpus = audit.classic_corpus_inputs()
+        self.assertEqual(corpus[:2], ["-D", "CLASSIC_SOLVER_STANDALONE"])
+        self.assertIn(audit.ROOT / "Tools/ClassicSolver/StandaloneProgressSupport.swift", corpus)
+        self.assertTrue(all(source.is_file() for source in corpus[2:]))
+        standalone = (audit.ROOT / "Scripts/run-classic-validation.sh").read_text()
+        self.assertIn(" ".join(corpus[:2]), standalone)
+        self.assertNotIn("Sources/LemmingsLocal/GameResources.swift", standalone)
+        for source in corpus[2:]:
+            self.assertIn(str(source.relative_to(audit.ROOT)), standalone)
+
     def test_fan_audit_matches_retained_release_manifest(self):
         repository = Path(__file__).resolve().parents[2]
         readiness = repository / "Documentation/ReleaseReadiness"

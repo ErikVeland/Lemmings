@@ -4,6 +4,7 @@ import LemmingsGameArt
 import LemmingsMobileCore
 import NxlvKit
 import UIKit
+import GameController
 
 actor MobileTeachingLoader {
     static let shared = MobileTeachingLoader()
@@ -24,6 +25,33 @@ actor MobileTeachingLoader {
 }
 
 extension MobileGameViewController {
+    private var neoLesson: LevelHintDeck.Stage? {
+        guard !session.isReadOnly, let lesson = (session as? NeoLemmixMobileSession)?.lesson else { return nil }
+        #if os(tvOS)
+        let television = true
+        let input = NeoLemmixLesson.Input.remote
+        #else
+        let television = false
+        let input = NeoLemmixLesson.Input.touch
+        #endif
+        if gameSettings.classic.controllerEnabled, GCController.current?.extendedGamepad != nil {
+            return lesson.stage(for: NeoLemmixLessonArt.controller(gameSettings.classic,
+                device: inputAdapter.controllerDevice, television: television))
+        }
+        return lesson.stage(for: input)
+    }
+
+    func showGuidedIntroduction() {
+        guard let lesson = neoLesson else { resumePlay(); return }
+        let page = NeoLemmixLessonArt.guidedPage(lesson,
+            textScale: UIFontMetrics(forTextStyle: .body).scaledValue(for: 1, compatibleWith: traitCollection),
+            increasedContrast: traitCollection.accessibilityContrast == .high)
+        showOverlay(title: page.title, actions: [
+            (page.footer[0].title, { [weak self] in self?.resumePlay() }),
+            (page.footer[1].title, { [weak self] in self?.leaveToLibrary() })
+        ], customPage: page)
+    }
+
     func showHints(stage: Int = 0, returningTo caller: (() -> Void)? = nil) {
         guard !session.isReadOnly else { pausePlay(showControls: true); return }
         let returnToCaller = caller ?? overlayReturnAction()
@@ -36,7 +64,8 @@ extension MobileGameViewController {
             let (deck, solution) = await MobileTeachingLoader.shared.load(initial: initial, title: title, skills: skills,
                 chronicles: self?.session is Lemmings3MobileSession)
             guard let self, self.hintRequestID == request, self.paused else { return }
-            self.presentHints(deck: deck, solution: solution, stage: stage, returningTo: returnToCaller)
+            let help = self.neoLesson.map { deck.addingLesson($0) } ?? deck
+            self.presentHints(deck: help, solution: solution, stage: stage, returningTo: returnToCaller)
         }
     }
 

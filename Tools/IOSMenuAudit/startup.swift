@@ -48,7 +48,7 @@ extension MenuAudit {
                       // Identity comes before community: the worldwide total belongs to the consent step.
                       !page.subtitle.contains("123,456"), !page.subtitle.contains("—"), total != -1 else { throw invalidTargets(line: #line) }
                 for target in layout.targets {
-                    let enabled = !busy && (target.action.id != "firstPlay" || !initials.isEmpty)
+                    let enabled = !busy
                     guard target.action.enabled == enabled, target.frame.height >= 44, target.frame.width >= 44,
                           CGRect(origin: .zero, size: size).contains(target.frame),
                           layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == (enabled ? target.action.id : nil)
