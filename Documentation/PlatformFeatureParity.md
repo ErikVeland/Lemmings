@@ -5,6 +5,13 @@
 - **Mac, iPhone, iPad, Duo and Apple TV.** A recovered records file can
   restore a missing player. Only a recorded deletion can remove a mapped
   player from the cloud. Hot Seat keeps the queue and next turn together.
+  First sync keeps distinct session IDs even when the same players start
+  both games. A local journey edit or completion follows the imported
+  revision even when the device clock runs behind. Check signed upgrades
+  and reconnects on two devices with the same product.
+  A device with both legacy tester and private credentials keeps saves
+  locally. It does not exchange records with either library. Check the
+  two identities separately on clean test installations.
   An interrupted import retries before the next download. See
   [Cloud saves](CloudProgress.md#merge-and-safety).
 - **Shared Apple gameplay.** Classic, Lemmings 2, Lemmings 3 and NeoLemmix

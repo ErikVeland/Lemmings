@@ -4146,7 +4146,7 @@
   "Cloud sync is unavailable in this build.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:711"
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:690"
     ]
   },
   "Cloud sync state could not be read. Existing saves were kept.": {
@@ -4158,7 +4158,7 @@
   "Cloud tribes do not match.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:72"
+      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:80"
     ]
   },
   "Club Basher": {
@@ -4414,7 +4414,7 @@
   "Connect to the internet to link a device.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:676"
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:654"
     ]
   },
   "Connected as {0}. Records synced.": {
@@ -8600,7 +8600,7 @@
   "Invalid cloud progress key.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:212"
+      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:220"
     ]
   },
   "Invalid cloud record counts.": {
@@ -14527,9 +14527,9 @@
   "Private device linking is unavailable for this library.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:677",
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:682",
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:685",
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:655",
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:660",
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:663",
       "Sources/LemmingsGameArt/CloudSyncArt.swift:11"
     ]
   },
@@ -16082,7 +16082,7 @@
   "Return to the library before linking devices.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:681"
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:659"
     ]
   },
   "Return to the library to change players. The current attempt keeps its owner and is saved for later.": {
@@ -16100,7 +16100,7 @@
   "Return to the library to restore a recovery key.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:759"
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:738"
     ]
   },
   "Return: Repeat assignment": {
@@ -18736,7 +18736,7 @@
   "Sync this library before saving its recovery key.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:754"
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:733"
     ]
   },
   "Synced": {
@@ -19693,13 +19693,13 @@
   "The cloud progress format does not match.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:76"
+      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:84"
     ]
   },
   "The cloud progress is too large.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:210"
+      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:218"
     ]
   },
   "The cloud response is too large.": {
@@ -20200,13 +20200,13 @@
   "The recovery key is empty.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:762"
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:741"
     ]
   },
   "The recovery keys conflict.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:767"
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:746"
     ]
   },
   "The reference concerned a kettle.": {
@@ -20508,7 +20508,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:319",
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:659",
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:637",
       "Sources/LemmingsMobileCore/MobileCloudImport.swift:42"
     ]
   },
@@ -21167,7 +21167,7 @@
   "This code belongs to the shared tester library.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:689"
+      "Sources/LemmingsAppCore/Records/CloudLibrarySync.swift:667"
     ]
   },
   "This code expired or was used. Create a new code on your other device.": {
@@ -22361,7 +22361,7 @@
   "Unsupported cloud progress key.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:242"
+      "Sources/LemmingsAppCore/Records/GameProgressPreferences.swift:250"
     ]
   },
   "Unsupported or missing fan graphics style: {0}": {

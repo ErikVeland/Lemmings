@@ -41,6 +41,14 @@ remain readable. A tester library displays its separate status and cannot
 create or redeem a private device link. The legacy tester API remains available
 for controlled testing; it must not become the public setup path.
 
+If one installation has both tester and private credentials, sync keeps the
+keys and local saves. It shows **Saved on this device** and stops before it
+reads or writes either library's game records. Older records do not identify
+their intended recipients. A restart with only one of the keys cannot safely
+resolve that ambiguity. Keep the local backup and recovery keys. Use separate
+installations for the two libraries. This safeguard cannot recall earlier
+uploads or assign mixed records to an account.
+
 Local saves finish before uploads. Launch, foreground activation and local
 changes request sync. Mac quit allows up to 20 seconds for a final pass.
 Mobile and TV request system background time. Force-quit, network failures and
@@ -153,21 +161,29 @@ observed count rather than guessing how many distinct attempts occurred.
 
 A Hot Seat stores its roster, host, turn, rule and separate progress for all
 three games. Each revision records its ancestry. A newer descendant replaces
-its ancestor. If two offline revisions have the same host and players, the
-merge selects one queue, roster order, turn and rule together. It uses the
-logical clock and revision ID to break ties between journey revisions.
-Completions from both revisions survive. A different roster keeps a separate
-campaign ID. A journey with missing players stays pending until its exported
+its ancestor. If two offline revisions of one session have the same host and
+players, the merge selects one queue, roster order, turn and rule together. It
+uses the logical clock and revision ID to break ties between journey
+revisions. Completions from both revisions survive. Two sessions keep their
+own IDs even if the host, players and rules match. Sync honours a recorded
+merge from an older build. It leaves both sessions available when their origin
+is unclear. A journey with missing players stays pending until its exported
 roster and handover match the saved queue.
-When a copied save has no sync revision file, an identical Hot Seat state reuses
-the existing revision. It then receives later descendants without creating a
-duplicate campaign. iOS reads Hot Seat learning progress from the shared
-session. It applies the chosen queue even if the local clock runs ahead.
-Journey queues, their current position and Mac L2 carry-over snapshots now travel
-with that same session. Completed/cleared queues carry a timestamped empty state
-so an older device cannot resurrect the map. Mac keeps solo and each Hot Seat's
-lesson progress separately. Previously mixed Mac lesson history cannot be
-reliably assigned back to old sessions and remains in the legacy solo history.
+
+When a copied save has no sync revision file, an identical Hot Seat state
+reuses the existing revision. It then receives later descendants without
+creating a duplicate campaign. iOS reads Hot Seat learning progress from the
+shared session. It applies the chosen queue even if the local clock runs
+ahead.
+
+Journey queues, their current position and Mac L2 carry-over snapshots now
+travel with that same session. A local edit or completion gets a timestamp
+later than the snapshot it changes, even when the device clock runs behind. An
+unchanged read keeps its timestamp. A completed queue retains an empty
+snapshot so that an older copy cannot restore the map. Mac keeps solo and each
+Hot Seat's lesson progress separately. Previously mixed Mac lesson history
+cannot be reliably assigned back to old sessions and remains in the legacy
+solo history.
 
 Home and Journey actions resolve only the selected session. They never fall
 back to another solo run or saved Hot Seat. A current non-journey run hides the
