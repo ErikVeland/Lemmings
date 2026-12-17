@@ -1,5 +1,14 @@
 # iOS distribution
 
+## Ultimate Lemmix 3.3, 17 December 2026
+
+[AltStore Classic](https://raw.githubusercontent.com/ErikVeland/Lemmings/main/altstore.json)
+lists [build 134](https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-3.3-build134-ios/UltimateLemmixIOS.ipa) for iOS 16 or later.
+The public IPA matches the signed Apple upload. The app and widget are
+unencrypted. The download contains 73,938,189 bytes.
+SHA-256 is `17f074722b212ba2f784820a1994c479e9c17b4e690163b7f9d007579cfb7460`.
+Installation, refresh and updates on physical devices remain unverified.
+
 ## Ultimate Lemmix 3.2.1, 15 December 2026
 
 [AltStore Classic](https://raw.githubusercontent.com/ErikVeland/Lemmings/main/altstore.json)

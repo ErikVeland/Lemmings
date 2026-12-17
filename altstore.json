@@ -19,6 +19,15 @@
       "category": "games",
       "versions": [
         {
+          "version": "3.3",
+          "buildVersion": "134",
+          "date": "2026-12-17T10:08:19Z",
+          "localizedDescription": "See scores and progress more clearly, with new skill animations for The Tribes, The Chronicles and NeoLemmix. First Play opens without scanning the full NeoLemmix catalogue.",
+          "downloadURL": "https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-3.3-build134-ios/UltimateLemmixIOS.ipa",
+          "size": 73938189,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "3.2.1",
           "buildVersion": "133",
           "date": "2026-12-15T00:33:35Z",
