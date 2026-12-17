@@ -288,9 +288,16 @@ extension ModuleMusicPlayer {
         setTempoScale(1)
         fill(buffers, frames: 512)
         let normal = sourceFrames
+        precondition(scheduledFrames == 512, "The tracker did not publish its first output block")
         setTempoScale(0.5)
         fill(buffers, frames: 512)
         precondition(sourceFrames - normal == 256, "Tempo was not applied to generated music")
+        precondition(scheduledFrames == 1024, "Tracker tempo changed the output clock")
+        setMuted(true)
+        fill(buffers, frames: 512)
+        precondition(sourceFrames == normal + 256 && scheduledFrames == 1536,
+                     "A muted block must advance only the output clock")
+        print("PASS tracker fills publish source and output counts together at both speeds and on mute")
         print("PASS tempo update does not wait for tracker synthesis")
     }
 }
@@ -448,11 +455,39 @@ extension BufferedAudioSource {
         }
         print("PASS staggered voices retain their buffers and service a pending refill exactly once")
     }
+
+    func checkEarlyRequest() {
+        queue.sync {
+            // Two 512-frame renders at 48 kHz consume about 941 source
+            // frames at 44.1 kHz. The next callback can arrive on time.
+            consumedEnd = 4096
+            requestRefill(played: 4096 + 941)
+            precondition(refillsDue == 2 && requestedEarly, "Late completion lost the partial render")
+            requestRefill(played: 4096 + 1024)
+            precondition(refillsDue == 2 && !requestedEarly, "The next callback repeated a refill")
+            requestRefill(played: 4096 + 1791)
+            precondition(refillsDue == 3 && !requestedEarly)
+            requestRefill(played: 4096 + 2304)
+            requestRefill(played: 4096 + 2816)
+            precondition(refillsDue == 6 && requestedEarly)
+            requestRefill(played: nil)
+            precondition(refillsDue == 6 && !requestedEarly, "An unavailable clock repeated a refill")
+            requestRefill(played: 4096 + 4096)
+            precondition(refillsDue == 7 && !requestedEarly, "A complete block has its own callback")
+            requestRefill(played: 4096 + 4096 + 24576)
+            precondition(refillsDue == 8 && !requestedEarly, "An old clock increased the playback depth")
+        }
+        print("PASS late completions request one early refill and skip the duplicate")
+    }
 }
 BufferedAudioSource(label: "test.staggered",
     format: AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!, count: 2) { _, _, _ in
     preconditionFailure("A buffer ownership check should not synthesize audio")
 }.checkStaggeredEffects()
+BufferedAudioSource(label: "test.partial-render",
+    format: AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!, count: 2) { _, _, _ in
+    preconditionFailure("A refill count check must not synthesize samples")
+}.checkEarlyRequest()
 
 private func checkOfflineEffectClock() throws {
     let engine = AVAudioEngine()
@@ -481,6 +516,11 @@ private func checkOfflineEffectClock() throws {
         print("FAIL expected 441 source frames after 480 output frames. Got \(source.playedFrame).")
         exit(1)
     }
+    source.start()
+    let resumed = try engine.renderOffline(480, to: buffer)
+    precondition(resumed == .success)
+    source.stop()
+    precondition(source.playedFrame == 4 * 512 + 441, "The restarted clock included an earlier render")
     print("PASS offline effects count source frames from the start of playback")
 }
 try checkOfflineEffectClock()
@@ -488,6 +528,21 @@ try checkOfflineEffectClock()
 extension BufferedAudioSource {
     func signalWorker(_ ready: DispatchSemaphore) {
         queue.async { ready.signal() }
+    }
+
+    func checkDeliveryWhileBusy(_ engine: AVAudioEngine, to output: AVAudioPCMBuffer,
+                                release: DispatchSemaphore) throws -> Bool {
+        try queue.sync {
+            // Keep the completion queue busy while the worker finishes.
+            // The fifth block must reach the mixer before this queue returns.
+            release.signal()
+            effectsWorker!.sync {}
+            for _ in 0..<3 {
+                let result = try engine.renderOffline(512, to: output)
+                precondition(result == .success)
+            }
+            return (0..<512).allSatisfy { output.floatChannelData![0][$0] > 0.01 }
+        }
     }
 }
 
@@ -501,7 +556,7 @@ private func checkCompletionsDuringSynthesis() throws {
             filling.signal()
             _ = release.wait(timeout: .now() + 2)
         }
-        buffer.floatChannelData![0].update(repeating: 0, count: Int(buffer.frameLength))
+        buffer.floatChannelData![0].update(repeating: 0.1, count: Int(buffer.frameLength))
     }
     for node in source.nodes {
         engine.attach(node)
@@ -520,14 +575,24 @@ private func checkCompletionsDuringSynthesis() throws {
     let ready = DispatchSemaphore(value: 0)
     source.signalWorker(ready)
     let responsive = ready.wait(timeout: .now() + 0.1) == .success
-    release.signal()
-    source.drain()
     guard responsive else {
+        release.signal()
         print("FAIL a slow fill blocked effects completions")
         exit(1)
     }
+    guard try source.checkDeliveryWhileBusy(engine, to: output, release: release) else {
+        print("FAIL effects delivery waited for the completion queue")
+        exit(1)
+    }
+    source.drain()
     precondition(source.unconsumedBlockCount() == 5)
+    let stats = source.diagnostics
+    guard (stats.minimumReserveFrames ?? 0) > 0, stats.emptyReserveObservations == 0 else {
+        print("FAIL the reserve did not match the samples at delivery")
+        exit(1)
+    }
     print("PASS effects completions continue while a fill is blocked")
+    print("PASS the fifth effects block plays while the completion queue is busy")
 }
 try checkCompletionsDuringSynthesis()
 

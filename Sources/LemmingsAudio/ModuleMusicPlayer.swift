@@ -31,8 +31,6 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
   private let synthesisQueue = DispatchQueue(label: "Lemmings.module-pcm", qos: .userInteractive)
   // Only the synthesis queue accesses these values.
   private var bufferGeneration = 0
-  private let bufferClockLock = NSLock()
-  private var scheduledFrames: Int64 = 0
   private var bufferStatistics = AudioBufferStatistics()
   public var audioDiagnostics: AudioBufferStatistics { synthesisQueue.sync { bufferStatistics } }
   public var rewindDiagnostics: AudioBufferStatistics { rewindAudio.audioDiagnostics }
@@ -55,6 +53,7 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
   private var isMuted = false
   private var level: Double = 1.0
   private var sourceFrames: Int64 = 0
+  private var scheduledFrames: Int64 = 0
   /// Turntable speed and level during a vinyl stop or start.
   private var vinylRateLocked = 1.0
   private var vinylGain: Float = 1
@@ -165,7 +164,7 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     bufferGeneration += 1
     bufferStatistics.starts += 1
     node.stop()
-    bufferClockLock.lock(); scheduledFrames = 0; bufferClockLock.unlock()
+    lock.withLock { scheduledFrames = 0 }
     for _ in 0..<bufferCount {
       let buffer = PCMBuffer(format: format, frames: bufferedFrameCount)
       queueBuffer(buffer, node: node, generation: bufferGeneration)
@@ -180,7 +179,6 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     fill(UnsafeMutableAudioBufferListPointer(buffer.value.mutableAudioBufferList), frames: bufferedFrameCount)
     bufferStatistics.recordRefill(seconds: ProcessInfo.processInfo.systemUptime - began,
       reserveSeconds: Double(bufferedFrameCount * (bufferCount - 1)) / sampleRate)
-    bufferClockLock.lock(); scheduledFrames += Int64(bufferedFrameCount); bufferClockLock.unlock()
     node.scheduleBuffer(buffer.value, completionCallbackType: .dataConsumed) { [weak self] _ in
       guard let self else { return }
       let submitted = DispatchTime.now().uptimeNanoseconds
@@ -193,15 +191,19 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     }
   }
 
-  /// Compensate the tracker/DJ clock for samples waiting in the player node.
-  private var bufferedSeconds: Double {
-    guard let node = sourceNode, isRunning else { return 0 }
-    bufferClockLock.lock(); let scheduled = scheduledFrames; bufferClockLock.unlock()
-    let played = node.lastRenderTime.flatMap { time -> AVAudioTime? in
+  // Read the device clock outside the synthesis lock. Read the two frame
+  // counts together so that a refill cannot advance only one of them.
+  private var playedSample: AVAudioFramePosition? {
+    guard let node = sourceNode, isRunning else { return nil }
+    return node.lastRenderTime.flatMap { time -> AVAudioTime? in
       guard time.isSampleTimeValid || time.isHostTimeValid else { return nil }
       return node.playerTime(forNodeTime: time)
     }?.sampleTime ?? 0
-    return Double(min(Int64(bufferedFrameCount * bufferCount), max(0, scheduled - played))) / sampleRate
+  }
+
+  private func queuedFramesLocked(played: AVAudioFramePosition?) -> Int {
+    guard let played else { return 0 }
+    return Int(min(Int64(bufferedFrameCount * bufferCount), max(0, scheduledFrames - played)))
   }
 
   public func stop() {
@@ -257,7 +259,7 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
       reverb.wetDryMix = 0
       return
     }
-    let queuedFrames = min(bufferedFrameCount * bufferCount, Int(bufferedSeconds * sampleRate))
+    let played = playedSample
     lock.lock()
     if rhythmOnly, player?.hasRhythm == true {
       pauseWorkItem?.cancel()
@@ -272,6 +274,7 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     let brakeSeconds = spinDownDuration.flatMap { $0.isFinite ? min(0.5, max(0.02, $0)) : nil } ?? vinylStopSeconds
     pauseWorkItem?.cancel()
     outputSuspended = true
+    let queuedFrames = queuedFramesLocked(played: played)
     rewindBufferedFrames = queuedFrames
     pauseFadeTotalFrames = Int(sampleRate * brakeSeconds)
     pauseFadeFrames = pauseFadeTotalFrames
@@ -325,7 +328,10 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
   private func fill(_ buffers: UnsafeMutableAudioBufferListPointer, frames: Int) {
     let tempo = tempoLock.withLock { tempoScale }
     lock.lock()
-    defer { lock.unlock() }
+    defer {
+      scheduledFrames += Int64(frames)
+      lock.unlock()
+    }
 
     let left = buffers.count > 0 ? buffers[0].mData?.assumingMemoryBound(to: Float.self) : nil
     let right = buffers.count > 1 ? buffers[1].mData?.assumingMemoryBound(to: Float.self) : left
@@ -599,10 +605,12 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
 
   /// Scratches recent mixed tracker samples without replaying the tracker on the UI thread.
   @MainActor public func playRewind() {
-    let queuedFrames = min(bufferedFrameCount * bufferCount, Int(bufferedSeconds * sampleRate))
+    let played = playedSample
     // A parked player has no render clock. Retain the queue offset measured
     // before the pause instead of treating its whole lifetime as queued audio.
-    let skip = lock.withLock { outputSuspended ? rewindBufferedFrames : queuedFrames }
+    let skip = lock.withLock {
+      outputSuspended ? rewindBufferedFrames : queuedFramesLocked(played: played)
+    }
     guard isRunning, !muted, volume > 0,
       rewindAudio.trigger(skipping: skip) else { return }
     spatialMixer.outputVolume = 0
@@ -637,7 +645,7 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
 
   /// Tracker beat timing, including tempo commands on the opening row.
   public var beatInfo: (bpm: Double, delay: Double)? {
-    let buffered = bufferedSeconds
+    let played = playedSample
     let tempoScale = tempoLock.withLock { self.tempoScale }
     lock.lock(); defer { lock.unlock() }
     guard let player else { return nil }
@@ -647,13 +655,15 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
       return (clock.musicalBPM * tempoScale, 0)
     }
     let bpm = clock.musicalBPM * tempoScale
+    let buffered = Double(queuedFramesLocked(played: played)) / sampleRate
     let delay = (clock.secondsUntilNextBeat / tempoScale + buffered).truncatingRemainder(dividingBy: 60 / bpm)
     return (bpm, delay)
   }
   public var sourceSeconds: Double {
-    let buffered = bufferedSeconds
+    let played = playedSample
     let tempoScale = tempoLock.withLock { self.tempoScale }
     lock.lock(); defer { lock.unlock() }
+    let buffered = Double(queuedFramesLocked(played: played)) / sampleRate
     return max(0, Double(sourceFrames) / sampleRate - buffered * tempoScale)
   }
   /// Independent of the DJ bass swap and the user's normal music mix.

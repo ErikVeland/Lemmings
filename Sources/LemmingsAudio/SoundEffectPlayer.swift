@@ -76,10 +76,12 @@ public final class SoundEffectPlayer: @unchecked Sendable {
     // Only the serial control side uses these snapshots. Copy scalar progress
     // under the bridge lock, then reconcile mutable arrays after releasing it.
     let controlProgress: [Progress]
+    private var commands: [Voice?]
     var muted = false
     var gain = 1.0
     init(count: Int) {
       slots = (0..<count).map { _ in Slot() }
+      commands = Array(repeating: nil, count: count)
       controlProgress = (0..<count).map { _ in Progress() }
     }
 
@@ -88,7 +90,7 @@ public final class SoundEffectPlayer: @unchecked Sendable {
       for index in voices.indices {
         let slot = slots[index]
         let progress = controlProgress[index]
-        progress.readable = slot.pending == nil && voices[index].identity == slot.identity
+        progress.readable = slot.readable && slot.pending == nil && voices[index].identity == slot.identity
         guard progress.readable else { continue }
         progress.position = slot.position
         progress.isActive = slot.isActive
@@ -146,43 +148,60 @@ public final class SoundEffectPlayer: @unchecked Sendable {
       withExtendedLifetime(retired) {}
     }
 
-    func consume(_ index: Int, into voice: inout Voice) -> (Bool, Double) {
-      lock.lock()
-      let pending = slots[index].pending
-      slots[index].pending = nil
+    // The worker keeps its current playheads if controls are busy. Take
+    // all pending commands together so a block uses one mute and gain state.
+    func consume(into voices: inout [Voice]) -> (Bool, Double)? {
+      guard lock.try() else { return nil }
+      for index in slots.indices {
+        let slot = slots[index]
+        if slot.pending != nil {
+          slot.readable = false
+          swap(&commands[index], &slot.pending)
+        }
+      }
       let state = (muted, gain)
       lock.unlock()
-      if let command = pending {
-        let starts = command.identity != voice.identity
-        if starts {
-          voice.identity = command.identity; voice.samples = command.samples
-          voice.position = command.position; voice.increment = command.increment
-          voice.transitionFrom = command.transitionFrom; voice.transitionRemaining = command.transitionRemaining
-          voice.rewindSequence = command.rewindSequence; voice.rewindHead = command.rewindHead
-          voice.priority = command.priority; voice.isRescue = command.isRescue; voice.isReleaseRate = command.isReleaseRate
-        }
-        if !starts, command.position >= Double(command.samples.count) { voice.position = max(voice.position, command.position) }
-        voice.isActive = command.isActive; voice.gain = command.gain; voice.distanceGain = command.distanceGain
-        voice.rescueLayers.removeAll { layer in !command.rescueLayers.contains { $0.identity == layer.identity } }
-        for layer in command.rescueLayers {
-          if let existing = voice.rescueLayers.firstIndex(where: { $0.identity == layer.identity }) {
-            voice.rescueLayers[existing].gain = layer.gain
-            voice.rescueLayers[existing].distanceGain = layer.distanceGain
-          } else if voice.rescueLayers.count < 64 { voice.rescueLayers.append(layer) }
-        }
+      for index in commands.indices {
+        guard let command = commands[index] else { continue }
+        apply(command, to: &voices[index])
+        commands[index] = nil
       }
       return state
     }
 
-    func report(_ index: Int, voice: Voice) {
-      lock.lock()
-      let slot = slots[index]
-      slot.identity = voice.identity; slot.position = voice.position
-      slot.isActive = voice.isActive; slot.lastSample = voice.lastSample
-      slot.layerCount = min(64, voice.rescueLayers.count)
-      for layer in 0..<slot.layerCount {
-        slot.layerIDs[layer] = voice.rescueLayers[layer].identity
-        slot.layerPositions[layer] = voice.rescueLayers[layer].position
+    private func apply(_ command: Voice, to voice: inout Voice) {
+      let starts = command.identity != voice.identity
+      if starts {
+        voice.identity = command.identity; voice.samples = command.samples
+        voice.position = command.position; voice.increment = command.increment
+        voice.transitionFrom = command.transitionFrom; voice.transitionRemaining = command.transitionRemaining
+        voice.rewindSequence = command.rewindSequence; voice.rewindHead = command.rewindHead
+        voice.priority = command.priority; voice.isRescue = command.isRescue; voice.isReleaseRate = command.isReleaseRate
+      }
+      if !starts, command.position >= Double(command.samples.count) { voice.position = max(voice.position, command.position) }
+      voice.isActive = command.isActive; voice.gain = command.gain; voice.distanceGain = command.distanceGain
+      voice.rescueLayers.removeAll { layer in !command.rescueLayers.contains { $0.identity == layer.identity } }
+      for layer in command.rescueLayers {
+        if let existing = voice.rescueLayers.firstIndex(where: { $0.identity == layer.identity }) {
+          voice.rescueLayers[existing].gain = layer.gain
+          voice.rescueLayers[existing].distanceGain = layer.distanceGain
+        } else if voice.rescueLayers.count < 64 { voice.rescueLayers.append(layer) }
+      }
+    }
+
+    func report(_ voices: [Voice]) {
+      guard lock.try() else { return }
+      for index in slots.indices {
+        let voice = voices[index]
+        let slot = slots[index]
+        slot.identity = voice.identity; slot.position = voice.position
+        slot.isActive = voice.isActive; slot.lastSample = voice.lastSample
+        slot.layerCount = min(64, voice.rescueLayers.count)
+        for layer in 0..<slot.layerCount {
+          slot.layerIDs[layer] = voice.rescueLayers[layer].identity
+          slot.layerPositions[layer] = voice.rescueLayers[layer].position
+        }
+        slot.readable = true
       }
       lock.unlock()
     }
@@ -400,8 +419,7 @@ public final class SoundEffectPlayer: @unchecked Sendable {
       // The PCM worker never takes the control/library lock and never copies its voice array.
       if workerBlockStart != sampleTime || index == 0 {
         workerBlockStart = sampleTime
-        for slot in workerVoices.indices {
-          let state = voiceBridge.consume(slot, into: &workerVoices[slot])
+        if let state = voiceBridge.consume(into: &workerVoices) {
           workerMuted = state.0; workerGain = state.1
         }
         workerReverseCount = workerVoices.reduce(0) { $0 + ($1.isActive && $1.rewindSequence != nil ? 1 : 0) }
@@ -409,8 +427,8 @@ public final class SoundEffectPlayer: @unchecked Sendable {
       workerVoices.withUnsafeMutableBufferPointer { voices in
         renderVoice(index, voice: &voices[index], rewindCount: workerReverseCount, muted: workerMuted, gain: workerGain,
           buffers: buffers, frames: frames, sampleTime: sampleTime)
-        voiceBridge.report(index, voice: voices[index])
       }
+      if index == workerVoices.count - 1 { voiceBridge.report(workerVoices) }
     }
   }
 
