@@ -2344,6 +2344,7 @@
 "Replay a lesson" = "Repetir una lección";
 "Replay audio could not be buffered." = "No se pudo almacenar el audio de la repetición en el búfer.";
 "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes." = "Controles de repetición. Espacio reproduce o pausa. Menos y más cambian la velocidad. S guarda una película. Escape cierra.";
+"Replay moves after rewind" = "Repetir acciones después de rebobinar";
 "Replay movie" = "Repetir vídeo";
 "Replay position" = "Posición de repetición";
 "Replay recording stopped because the encoder stalled." = "La grabación de la repetición se detuvo porque el codificador dejó de responder.";

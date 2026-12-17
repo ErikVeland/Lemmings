@@ -615,6 +615,7 @@ struct MobileCoreTests {
 
         let seek = try #require(game.prepareSeek(to: tick - 1))
         while try !seek.advance(seconds: 0) {}
+        game.finishInteractiveRewind(replayingMoves: true)
         #expect(game.assignedSkillCount == 0)
         #expect(try game.actionCapture()?.commands.isEmpty == true)
         let earlier = try game.checkpointPayload()
@@ -632,7 +633,7 @@ struct MobileCoreTests {
         try reopened.restoreCheckpointPayload(game.checkpointPayload())
         #expect(reopened.snapshot == assigned)
         #expect(reopened.stepBackward())
-        reopened.resumeFromCurrentTick()
+        reopened.finishInteractiveRewind(replayingMoves: ClassicSettings().replayMovesAfterRewind)
         #expect(reopened.stepForward())
         #expect(reopened.assignedSkillCount == 0)
         if engine != "lemmings3" {

@@ -5,6 +5,7 @@ import NxlvKit
 /// Couch controls keep planning separate from Ready, recovery and results.
 public struct TVPreferences: Codable, Equatable, Sendable {
     public var planningOnSkillChange = false
+    public var replayMovesAfterRewind: Bool? = nil
     public var aimSensitivity = 1.0
     public var deadZone = 0.15
     public var textScale = 1.0
@@ -119,7 +120,13 @@ public struct TVGameCapabilities: Equatable, Sendable {
     public private(set) var speed = 1.0
     public private(set) var lastAssignment: (control: Int, actor: Int)?
     public private(set) var assignmentPulse = 0.0
-    public var preferences: TVPreferences
+    public var preferences: TVPreferences {
+        didSet {
+            if oldValue.replayMovesAfterRewind == true && preferences.replayMovesAfterRewind != true {
+                session.finishInteractiveRewind(replayingMoves: false)
+            }
+        }
+    }
     public var targetingSettings: ClassicSettings { didSet { applySpeedSettings(); refreshTarget() } }
     private var targetLock = TVTargetLock()
     private var lockedActor: Int? {
@@ -315,8 +322,14 @@ public struct TVGameCapabilities: Equatable, Sendable {
     public func step(backward: Bool = false) {
         guard foreground, !interrupted, play.canEdit else { return }
         pause()
-        if backward { guard capabilities.rewind else { return }; _ = session.stepBackward() }
-        else { _ = session.stepForward() }
+        if backward {
+            guard capabilities.rewind else { return }
+            if session.stepBackward() { session.finishInteractiveRewind(replayingMoves: preferences.replayMovesAfterRewind == true) }
+        }
+        else {
+            session.finishInteractiveRewind(replayingMoves: preferences.replayMovesAfterRewind == true)
+            _ = session.stepForward()
+        }
         lockedActor = nil
         if session.snapshot.isComplete { play.complete() }
         refreshTarget()
@@ -324,7 +337,9 @@ public struct TVGameCapabilities: Equatable, Sendable {
 
     public func rewind() {
         guard canInteract, capabilities.rewind else { return }
-        pause(); _ = session.rewind(seconds: 1); lockedActor = nil; refreshTarget()
+        pause()
+        if session.rewind(seconds: 1) { session.finishInteractiveRewind(replayingMoves: preferences.replayMovesAfterRewind == true) }
+        lockedActor = nil; refreshTarget()
     }
 
     public func rate(_ delta: Int) {

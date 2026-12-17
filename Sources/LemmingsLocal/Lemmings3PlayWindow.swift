@@ -728,6 +728,9 @@ import NxlvKit
         try require(GameScreen.shared.controllerPage(in: window) == nil
             && store.records.extraSkills(profileID: owner).available == balance - 1,
             "L3 offered or spent a second bonus skill")
+        let previousRewindPreference = audioSettings.replayMovesAfterRewind
+        audioSettings.replayMovesAfterRewind = true
+        defer { audioSettings.replayMovesAfterRewind = previousRewindPreference }
         try require(rewind(seconds: 1), "L3 bonus attempt could not rewind before its grant")
         syncPrecisionZoom()
         try require(!game.bonusSkillUsed && arcadeLevel.conditions?.bonusSkillID == "bricks"
@@ -738,7 +741,10 @@ import NxlvKit
         try require(stepForward(seconds: 1) && game.bonusTool == .bricks
             && skillAssignments["bonusTool"] == nil,
             "L3 forward replay counted the grant as an assigned skill")
-        try require(rewind(seconds: 1), "L3 forward replay could not return before its grant")
+        discardRewindOrigin()
+        audioSettings.replayMovesAfterRewind = false
+        try require(rewind(seconds: 1) && !canStepForward && !stepForward(seconds: 1),
+            "L3 default rewind must not replay the abandoned bonus grant")
         restart()
         try require(arcadeRunID != attemptID && L3RunRecovery.stateHash(game) == L3RunRecovery.stateHash(base)
             && !game.bonusSkillUsed && arcadeLevel.conditions?.bonusSkillID == nil && paused
@@ -1081,6 +1087,7 @@ import NxlvKit
         ArcadeWindow.shared.arcadeView.onReadySound = { [weak self] in self?.playReadySound() }
         let sourceChanged = !audioConfigured || audioSettings.music != settings.music
         audioConfigured = true
+        if audioSettings.replayMovesAfterRewind && !settings.replayMovesAfterRewind { discardRewindOrigin() }
         audioSettings = settings
         movieMusicMuted = muted
         if let root = GameResources.resourceURL?.appendingPathComponent("Music") {
@@ -1255,7 +1262,7 @@ import NxlvKit
     @objc private func singleStep() { canvas.startCountdown.cancel(); paused = true; updateUserMusicPause(); advanceTick(); refresh() }
     private func beginContinuousRewind(advanceImmediately: Bool = true) -> Bool {
         guard game.tick > 0, !rewindHeld else { return false }
-        captureRewindOrigin()
+        if audioSettings.replayMovesAfterRewind { captureRewindOrigin() }
         rewindHeld = true
         rewindTimer?.invalidate()
         rewindTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 15.0, repeats: true) { [weak self] _ in
@@ -1337,7 +1344,7 @@ import NxlvKit
     @discardableResult
     private func rewind(seconds: Double) -> Bool {
         guard game.tick > 0 else { return false }
-        captureRewindOrigin()
+        if audioSettings.replayMovesAfterRewind { captureRewindOrigin() }
         let target = max(0, game.tick - Int((seconds * Lemmings3Runtime.ticksPerSecond).rounded()))
         guard target < game.tick else { return false }
         let prefix = recoveryInputs.prefix { $0.tick <= target }

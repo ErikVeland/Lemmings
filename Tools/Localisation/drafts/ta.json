@@ -2343,6 +2343,7 @@
   "Replay a lesson": "பாடத்தை மீண்டும் விளையாடு",
   "Replay audio could not be buffered.": "மறு இயக்க ஒலியை இடையகத்தில் வைக்க முடியவில்லை.",
   "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes.": "மறுபதிப்பு கட்டுப்பாடுகள். Space விளையாடுகிறது அல்லது இடைநிறுத்துகிறது. குறைவு மற்றும் பிளஸ் மாற்றம் வேகம். S ஒரு திரைப்படம் சேமிக்கிறது. Escape மூடுகிறது.",
+  "Replay moves after rewind": "பின்னோக்கிச் சென்ற பின் நகர்வுகளை மீண்டும் செய்",
   "Replay movie": "மறு இயக்கக் காணொளி",
   "Replay position": "மறு இயக்க இடம்",
   "Replay recording stopped because the encoder stalled.": "பதிவிறக்கம் நிறுத்தப்பட்டது ஏனெனில் குறியீட்டு நிறுத்தப்பட்டது.",

@@ -386,6 +386,12 @@ public extension MobileGameSession {
     func stepBackward() -> Bool { false }
     func stepForward() -> Bool { tick(); return true }
     func resumeFromCurrentTick() {}
+
+    /// Commit an interactive rewind without replaying abandoned moves unless explicitly enabled.
+    /// A recorded solution remains immutable and freely seekable.
+    func finishInteractiveRewind(replayingMoves: Bool) {
+        if !replayingMoves && !isReadOnly { resumeFromCurrentTick() }
+    }
     func replayDocument() throws -> Data? {
         guard let capture = try actionCapture(), capture.initial.tick == 0 else { return nil }
         return try JSONEncoder().encode(MobileActionReplayDocument(session: self, capture: capture))

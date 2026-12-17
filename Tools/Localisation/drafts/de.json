@@ -2343,6 +2343,7 @@
   "Replay a lesson": "Lektion wiederholen",
   "Replay audio could not be buffered.": "Das Audio der Wiederholung konnte nicht gepuffert werden.",
   "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes.": "Wiedergabesteuerung. Leertaste startet oder pausiert. Minus und Plus ändern das Tempo. S speichert einen Film. Escape schließt.",
+  "Replay moves after rewind": "Züge nach dem Zurückspulen wiederholen",
   "Replay movie": "Film wiedergeben",
   "Replay position": "Wiedergabeposition",
   "Replay recording stopped because the encoder stalled.": "Die Replay-Aufnahme wurde beendet, weil der Encoder nicht mehr reagierte.",

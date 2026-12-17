@@ -65,6 +65,7 @@ public enum MobileSettingsArt {
                     choice("preset", L10n.text("Presentation"), c.experiencePreset.title),
                     toggle("inspect", L10n.text("Inspect lemmings while paused"), c.inspectWhilePaused),
                     toggle("planning", L10n.text("Pause to assign"), settings.pauseToAssign),
+                    toggle("replayMovesAfterRewind", L10n.text("Replay moves after rewind"), c.replayMovesAfterRewind),
                     choice("speed", L10n.text("Fast speed"), "\(settings.fastSpeed)X"),
                     toggle("variableSpeed", L10n.text("Variable speed"), c.variableSpeedEnabled),
                     toggle("ridiculousSpeed", L10n.text("Ridiculous speed (25×)"), c.ridiculousSpeedEnabled, enabled: c.variableSpeedEnabled),

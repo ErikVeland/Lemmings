@@ -2344,6 +2344,7 @@
 "Replay a lesson" = "Les opnieuw spelen";
 "Replay audio could not be buffered." = "Replay-audio kon niet worden gebufferd.";
 "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes." = "Replaybediening. Spatie speelt af of pauzeert. Min en plus wijzigen de snelheid. S slaat een film op. Escape sluit.";
+"Replay moves after rewind" = "Zetten herhalen na terugspoelen";
 "Replay movie" = "Film afspelen";
 "Replay position" = "Replaypositie";
 "Replay recording stopped because the encoder stalled." = "De opname van de replay is gestopt omdat de encoder vastliep.";

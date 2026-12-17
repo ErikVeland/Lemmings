@@ -2343,6 +2343,7 @@
   "Replay a lesson": "Repeteix una lliçó",
   "Replay audio could not be buffered.": "No s’ha pogut desar l’àudio de la repetició a la memòria intermèdia.",
   "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes.": "Controls de repetició. Espai reprodueix o posa en pausa. Menys i més canvien la velocitat. S desa un vídeo. Esc tanca.",
+  "Replay moves after rewind": "Repeteix les accions després de rebobinar",
   "Replay movie": "Vídeo de la repetició",
   "Replay position": "Posició de la repetició",
   "Replay recording stopped because the encoder stalled.": "L’enregistrament de la repetició s’ha aturat perquè el codificador no responia.",

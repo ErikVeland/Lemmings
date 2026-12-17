@@ -2343,6 +2343,7 @@
   "Replay a lesson": "Ripeti una lezione",
   "Replay audio could not be buffered.": "Impossibile bufferizzare l’audio del replay.",
   "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes.": "Comandi replay. Spazio avvia o mette in pausa. Meno e più cambiano la velocità. S salva un filmato. Esc chiude.",
+  "Replay moves after rewind": "Ripeti le mosse dopo il riavvolgimento",
   "Replay movie": "Riproduci filmato",
   "Replay position": "Posizione del replay",
   "Replay recording stopped because the encoder stalled.": "La registrazione del replay si è interrotta perché il codificatore si è bloccato.",

@@ -940,6 +940,7 @@ import NxlvKit
         ArcadeWindow.shared.arcadeView.onReadySound = { [weak self] in self?.playReadySound() }
         let musicChanged = !audioConfigured || audioSettings.music != settings.music
         audioConfigured = true
+        if audioSettings.replayMovesAfterRewind && !settings.replayMovesAfterRewind { discardRewindOrigin() }
         audioSettings = settings
         speedControl.variableEnabled = settings.modernControlsEnabled && settings.variableSpeedEnabled
         speedControl.ridiculousEnabled = settings.ridiculousSpeedEnabled
@@ -1829,7 +1830,7 @@ import NxlvKit
     }
     private func beginContinuousRewind(advanceImmediately: Bool = true) -> Bool {
         guard screen == .playing, game?.tick ?? 0 > 0, !rewindHeld else { return false }
-        captureRewindOrigin()
+        if audioSettings.replayMovesAfterRewind { captureRewindOrigin() }
         rewindHeld = true
         rewindTimer?.invalidate()
         rewindTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 15.0, repeats: true) { [weak self] _ in
@@ -1924,7 +1925,7 @@ import NxlvKit
     @discardableResult
     private func rewind(seconds: Double) -> Bool {
         guard screen == .playing, let initial, let current = game, current.tick > 0 else { return false }
-        captureRewindOrigin()
+        if audioSettings.replayMovesAfterRewind { captureRewindOrigin() }
         let target = max(0, current.tick - Int((seconds * Lemmings2Runtime.ticksPerSecond).rounded()))
         guard target < current.tick else { return false }
         let prefix = recoveryInputs.prefix { $0.tick <= target }

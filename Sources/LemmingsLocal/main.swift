@@ -1632,6 +1632,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let classicUnlockChanged = settings.unlockAllClassicLevels != updated.unlockAllClassicLevels
     let reduceMotionChanged = settings.reduceMotion != updated.reduceMotion
     let previousSound = settings.sound
+    if settings.replayMovesAfterRewind && !updated.replayMovesAfterRewind {
+      session?.resumeFromRewind()
+      rewindOriginTick = nil
+    }
     settings = updated
     GameAccessibility.interfaceSize = settings.interfaceSize
     GameScreen.shared.reattach(relayout: true)
@@ -11535,7 +11539,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       return false
     }
     guard !rewindHeld else { return false }
-    if !preservingOrigin { rewindOriginTick = session.currentTick }
+    if settings.replayMovesAfterRewind && !preservingOrigin { rewindOriginTick = session.currentTick }
     rewindHeld = true
     rewindTimer?.invalidate()
     playfield.beginRewindCue(at: session.currentTick)
@@ -11600,6 +11604,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       if rewindHeld { endContinuousRewind() }
       return false
     }
+    if !settings.replayMovesAfterRewind { session.resumeFromRewind() }
     effects.playRewindScrub()
     isPaused = true
     panel.isPaused = true
@@ -11613,7 +11618,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       setStatus(L10n.text("This ruleset cannot rewind yet."))
       return
     }
-    rewindOriginTick = rewindOriginTick ?? session.currentTick
+    if settings.replayMovesAfterRewind { rewindOriginTick = rewindOriginTick ?? session.currentTick }
     playfield.beginRewindCue(at: session.currentTick)
     guard performRewind(seconds: seconds) else {
       playfield.endRewindCue()
@@ -11627,13 +11632,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
   @discardableResult
   private func stepBackward() -> Bool {
     guard let session, session.supportsRewind else { return false }
-    rewindOriginTick = rewindOriginTick ?? session.currentTick
+    if settings.replayMovesAfterRewind { rewindOriginTick = rewindOriginTick ?? session.currentTick }
     playfield.beginRewindCue(at: session.currentTick)
     playfield.prepareRewindEffects()
     guard session.stepBackward() else {
       playfield.endRewindCue()
       return false
     }
+    if !settings.replayMovesAfterRewind { session.resumeFromRewind() }
     isPaused = true
     panel.isPaused = true
     refreshAfterSeek()
@@ -11649,6 +11655,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let previousExplosions = Set(session.lemmings.filter { $0.pose == .explosion }.map(\.id))
     countdownWarning.reset(seconds: session.remainingSeconds)
     let previousRate = (session as? NeoLemmixSession)?.simulation.spawnInterval ?? session.rate
+    if !settings.replayMovesAfterRewind { session.resumeFromRewind() }
     guard session.stepForward() else { return false }
     completeRateFeedback(from: previousRate, session: session)
     playfield.startCountdown.cancel()

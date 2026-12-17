@@ -169,6 +169,32 @@ struct MobileRewindTests {
         #expect(restored.snapshot == live.snapshot)
     }
 
+    @Test func rewindBranchingDefaultsOffAndCanBeOptedInto() throws {
+        let legacy = try JSONDecoder().decode(ClassicSettings.self, from: Data(#"{"musicVolume":0.31}"#.utf8))
+        #expect(!legacy.replayMovesAfterRewind)
+        #expect(legacy.musicVolume == 0.31)
+        var enabled = legacy
+        enabled.replayMovesAfterRewind = true
+        let restored = try JSONDecoder().decode(ClassicSettings.self, from: JSONEncoder().encode(enabled))
+        #expect(restored.replayMovesAfterRewind)
+        #expect(MobileSettings(classic: restored).classic.replayMovesAfterRewind)
+        let initial = try fixture()
+        for replaying in [legacy.replayMovesAfterRewind, restored.replayMovesAfterRewind] {
+            let game = session(initial)
+            for _ in 0..<60 { game.tick() }
+            let id = try #require(game.targetCandidates(for: 0).first).id
+            try #require(game.assign(control: 0, to: id))
+            for _ in 0..<10 { game.tick() }
+            let origin = game.snapshot.tick
+            try #require(game.rewind(seconds: 11 / game.ticksPerSecond))
+            game.finishInteractiveRewind(replayingMoves: replaying)
+            while game.snapshot.tick < origin { try #require(game.stepForward()) }
+            let replay = try JSONDecoder().decode(ClassicDOSReplay.self, from: #require(try game.replayDocument()))
+            #expect(replay.events.count == (replaying ? 1 : 0))
+            #expect(game.usedRewind)
+        }
+    }
+
     @Test func rewindThenAssignDropsTheFuture() throws {
         let game = session(try fixture())
         for _ in 0..<60 { game.tick() }

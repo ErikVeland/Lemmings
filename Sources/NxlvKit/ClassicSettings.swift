@@ -215,6 +215,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
     public var variableSpeedEnabled: Bool
     public var ridiculousSpeedEnabled: Bool
     public var inspectWhilePaused: Bool
+    public var replayMovesAfterRewind: Bool
     public var pauseOnInterruption: Bool
     public var gameplayCursorStyle: GameplayCursorStyle
     public var showClassicSkillBackpacks: Bool
@@ -290,6 +291,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
         variableSpeedEnabled: Bool = true,
         ridiculousSpeedEnabled: Bool = false,
         inspectWhilePaused: Bool = true,
+        replayMovesAfterRewind: Bool = false,
         pauseOnInterruption: Bool = true,
         gameplayCursorStyle: GameplayCursorStyle = .modern,
         showClassicSkillBackpacks: Bool = true,
@@ -339,6 +341,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
         self.variableSpeedEnabled = variableSpeedEnabled
         self.ridiculousSpeedEnabled = ridiculousSpeedEnabled
         self.inspectWhilePaused = inspectWhilePaused
+        self.replayMovesAfterRewind = replayMovesAfterRewind
         self.pauseOnInterruption = pauseOnInterruption
         self.gameplayCursorStyle = gameplayCursorStyle
         self.showClassicSkillBackpacks = showClassicSkillBackpacks
@@ -419,6 +422,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
         variableSpeedEnabled = try values.decodeIfPresent(Bool.self, forKey: .variableSpeedEnabled) ?? fallback.variableSpeedEnabled
         ridiculousSpeedEnabled = try values.decodeIfPresent(Bool.self, forKey: .ridiculousSpeedEnabled) ?? false
         inspectWhilePaused = try values.decodeIfPresent(Bool.self, forKey: .inspectWhilePaused) ?? true
+        replayMovesAfterRewind = source(.replayMovesAfterRewind, false)
         pauseOnInterruption = try values.decodeIfPresent(Bool.self, forKey: .pauseOnInterruption) ?? modernControlsEnabled
         let savedExperience = try? values.decodeIfPresent(ClassicExperiencePreset.self, forKey: .experiencePreset)
         let modernPresentation = savedExperience == .original ? false : savedExperience == .modern ? true : modernControlsEnabled

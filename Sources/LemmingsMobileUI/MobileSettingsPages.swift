@@ -250,6 +250,7 @@ extension MobileLibraryViewController {
             case "preset": settings.applyExperiencePreset(modern: settings.classic.experiencePreset != .modern)
             case "cursor": settings.classic.gameplayCursorStyle = cycle(settings.classic.gameplayCursorStyle, GameplayCursorStyle.allCases)
             case "inspect": settings.classic.inspectWhilePaused.toggle()
+            case "replayMovesAfterRewind": settings.classic.replayMovesAfterRewind.toggle()
             case "planning": settings.chooseSkillSelectionPause(!settings.pauseToAssign)
             case "speed": settings.fastSpeed = cycle(settings.fastSpeed, settings.availableFastSpeeds)
             case "ridiculousSpeed":

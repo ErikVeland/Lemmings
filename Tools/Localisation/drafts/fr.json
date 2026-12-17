@@ -2343,6 +2343,7 @@
   "Replay a lesson": "Rejouer une leçon",
   "Replay audio could not be buffered.": "Impossible de mettre l’audio du replay en mémoire tampon.",
   "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes.": "Commandes du replay. Espace lance ou met en pause. Moins et plus changent la vitesse. S enregistre un film. Échap ferme.",
+  "Replay moves after rewind": "Rejouer les actions après un retour en arrière",
   "Replay movie": "Lire le film",
   "Replay position": "Position du replay",
   "Replay recording stopped because the encoder stalled.": "L’enregistrement du replay s’est arrêté car l’encodeur ne répondait plus.",

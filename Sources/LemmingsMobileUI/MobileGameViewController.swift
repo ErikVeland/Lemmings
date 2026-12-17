@@ -2452,6 +2452,9 @@ typealias MobileGameControllerBase = UIViewController
         if inputSpeed.variableEnabled != settings.classic.variableSpeedEnabled {
             inputSpeed.cancelInput(at: ProcessInfo.processInfo.systemUptime)
         }
+        if gameSettings.classic.replayMovesAfterRewind && !settings.classic.replayMovesAfterRewind {
+            session.finishInteractiveRewind(replayingMoves: false)
+        }
         gameSettings = settings
         inputSpeed.variableEnabled = settings.classic.variableSpeedEnabled
         inputSpeed.ridiculousEnabled = settings.classic.ridiculousSpeedEnabled
@@ -3016,6 +3019,7 @@ typealias MobileGameControllerBase = UIViewController
         let started = startSeek(to: request.tick, backwardSteps: request.backwardSteps, isQueuedRewind: true) { [weak self] in
             guard let self else { return }
             self.rewindQueue.didCommit()
+            self.session.finishInteractiveRewind(replayingMoves: self.gameSettings.classic.replayMovesAfterRewind)
             MobileMusic.shared.playRewind()
             self.effects.update(session: self.session, viewport: self.playfieldView.gameViewport, rewinding: true)
             self.clock.suspend()
@@ -3143,6 +3147,7 @@ typealias MobileGameControllerBase = UIViewController
             guard playState.canStep else { return }
             cancelSeek()
             playfieldView.cancelInteraction()
+            session.finishInteractiveRewind(replayingMoves: gameSettings.classic.replayMovesAfterRewind)
             var advanced = false
             for _ in 0..<count { guard session.stepForward() else { break }; advanced = true }
             guard advanced else { return }

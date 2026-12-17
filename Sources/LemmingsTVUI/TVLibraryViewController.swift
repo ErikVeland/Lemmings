@@ -224,7 +224,7 @@ import UIKit
             if game.capabilities.releaseRate { page.footer += [.init("rateDown", L10n.text("Rate -")), .init("rateUp", L10n.text("Rate +"))] }
         case .settings:
             page.title = L10n.text("Settings")
-            page.rows = [.init("planning", L10n.text("Pause on skill change"), selected: local.preferences.planningOnSkillChange), .init("sensitivity", L10n.text("Aim \(String(format: "%.1f", local.preferences.aimSensitivity))")),
+            page.rows = [.init("replayMovesAfterRewind", L10n.text("Replay moves after rewind"), selected: local.preferences.replayMovesAfterRewind == true), .init("planning", L10n.text("Pause on skill change"), selected: local.preferences.planningOnSkillChange), .init("sensitivity", L10n.text("Aim \(String(format: "%.1f", local.preferences.aimSensitivity))")),
                 .init("text", L10n.text("Large menu text"), selected: local.preferences.textScale > 1), .init("swap", L10n.text("Swap sticks"), selected: local.preferences.swapSticks), .init("audio", L10n.text("Audio"))]
             page.footer = [back]
         case .audio:
@@ -329,6 +329,7 @@ import UIKit
         case "effects": local.preferences.effectsEnabled.toggle(); audio.apply(local.preferences); persist(); show(.audio)
         case "gameplayHaptics": GameplayHapticsPreference.enabled.toggle(); if !GameplayHapticsPreference.enabled { audio.pause() }; show(.audio)
         case "planning": local.preferences.planningOnSkillChange.toggle(); settingsChanged()
+        case "replayMovesAfterRewind": local.preferences.replayMovesAfterRewind = local.preferences.replayMovesAfterRewind != true; settingsChanged()
         case "sensitivity": local.preferences.aimSensitivity = local.preferences.aimSensitivity >= 2 ? 0.5 : local.preferences.aimSensitivity + 0.5; settingsChanged()
         case "text": local.preferences.textScale = local.preferences.textScale == 1 ? 1.25 : 1; settingsChanged()
         case "swap": local.preferences.swapSticks.toggle(); settingsChanged()
