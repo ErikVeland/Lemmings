@@ -1181,6 +1181,7 @@
 "Host" = "புரவலன்";
 "Hot Seat" = "மாறிமுறை";
 "Hot Seat ghosts" = "மாறிமுறை நிழல் உருவங்கள்";
+"Hot Seat recovery keeps the player list and the next turn." = "மாறிமாறி விளையாடும் ஆட்டத்தை மீட்டால் வீரர் பட்டியலும் அடுத்த முறையும் பாதுகாக்கப்படும்.";
 "Hot Seat starts" = "மாறிமுறைத் தொடக்கங்கள்";
 "Hot Seat was not saved" = "மாறிமுறை ஆட்டம் சேமிக்கப்படவில்லை";
 "Hot Seat: {0}" = "மாறிமுறை: {0}";
@@ -2448,6 +2449,7 @@
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "{0} பெற்ற வெகுமதிகள். {1} {2}. {4} இல் பக்கம் {3}. Escape முடிவிற்குத் திரும்பும்.";
 "Rewind" = "பின்னோக்கு";
 "Rewind one tick" = "ஒரு நேரப்படியைப் பின்னோக்கு";
+"Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused." = "பின்னோக்கிச் சென்றால் புதிய பாதை தொடங்கும். இடைநிறுத்தத்தில் பழைய நகர்வுகளைப் பார்க்க மீண்டும் செய் விருப்பத்தை இயக்குங்கள்.";
 "Rewind the current run" = "தற்போதைய ஓட்டத்தை மீண்டும் இயக்கவும்";
 "Rewinds" = "பின்னோக்குகள்";
 "Rewound {0}" = "{0} பின்னோக்கிச் சென்றது";
@@ -2583,6 +2585,7 @@
 "Scaling" = "அளவு மாற்றம்";
 "Scan or open this address on a phone or computer" = "தொலைபேசி அல்லது கணினியில் இந்த முகவரியை ஸ்கேன் செய் அல்லது திற";
 "Scooper" = "அள்ளுபவர்";
+"Score" = "மதிப்பெண்";
 "Score {0}" = "மதிப்பெண் {0}";
 "Scores are saved locally. Retry to finish syncing." = "மதிப்பெண்கள் உள்ளூரில் சேமிக்கப்படும். மீண்டும் ஒத்திசைவை முடிக்க முயற்சிக்கவும்.";
 "Scores shared. Some replays remain local." = "மதிப்பெண்கள் பகிரப்பட்டன. சில மறு இயக்கங்கள் உள்ளூரிலேயே இருக்கும்.";
@@ -2596,6 +2599,7 @@
 "Search levels" = "நிலைகளைத் தேடு";
 "Search playlists" = "நிலைப்பட்டியல்களைத் தேடு";
 "Section ${0} has no matching $END." = "பிரிவு ${0} பொருந்தும் $END இல்லை.";
+"See your score as you play. Rewind restores the score at that moment." = "விளையாடும்போதே மதிப்பெண்ணைப் பாருங்கள். பின்னோக்கிச் சென்றால் அந்த நேரத்தின் மதிப்பெண் திரும்பும்.";
 "Sega Genesis / Mega Drive FM" = "செகா ஜெனெசிஸ் / மெகா டிரைவ் எஃப்எம்";
 "Sega Genesis FM" = "Sega Genesis FM";
 "Sega VDP 64-Color 320x224" = "செகா VDP 64-வண்ண 320x224";
