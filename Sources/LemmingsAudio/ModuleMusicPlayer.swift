@@ -365,8 +365,8 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     if engineStopped { try engine.start() }
     let lostSchedule = engineStopped && !wasSuspended
     if let node = sourceNode, lostSchedule || !node.isPlaying {
-      synthesisQueue.async { [weak self] in
-        guard let self else { return }
+      synthesisQueue.async { [weak self, nodeID = ObjectIdentifier(node)] in
+        guard let self, let node = self.sourceNode, ObjectIdentifier(node) == nodeID else { return }
         // Restore a discarded schedule on its worker. Resume must not wait for PCM.
         let active = self.lock.withLock { !self.outputSuspended }
         if active, self.engine.isRunning, lostSchedule || !node.isPlaying {
