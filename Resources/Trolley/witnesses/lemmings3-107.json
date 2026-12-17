@@ -3,36 +3,31 @@
     "lost" : 1,
     "reserves" : 10,
     "saved" : 10,
-    "stateHash" : "db5e66052cc17cb82c1ebffc8495a52f50c7d4851b190807237e39d5bb216f03",
-    "ticks" : 9660
+    "stateHash" : "9732e418f03471b1cd8ee4238fbbc2f1665b25ec7635c4313998925c29fb3a4b",
+    "ticks" : 986
   },
-  "initialStateHash" : "f3b9279e1380422eac6bd5afaf892ee6602369c75cab23060ae6a4d69e9e2029",
+  "initialStateHash" : "9d0512610878f1d81be20cff8025924bc885ed485c2f03ccece8a32a69fc8689",
   "inputs" : [
     {
       "action" : "use",
-      "direction" : "up",
+      "direction" : "upRight",
       "lemming" : 1,
-      "tick" : 1590
+      "tick" : 571
     },
     {
       "action" : "jumper",
       "lemming" : 1,
-      "tick" : 1666
+      "tick" : 593
     },
     {
-      "action" : "walker",
-      "lemming" : 8,
-      "tick" : 2366
+      "action" : "use",
+      "direction" : "down",
+      "lemming" : 10,
+      "tick" : 753
     },
     {
-      "action" : "walker",
-      "lemming" : 3,
-      "tick" : 2370
-    },
-    {
-      "action" : "walker",
-      "lemming" : 5,
-      "tick" : 2372
+      "action" : "abort",
+      "tick" : 986
     }
   ],
   "level" : 107,
