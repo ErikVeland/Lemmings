@@ -1,11 +1,23 @@
 # Release notes
 
-The current source version is **2.7.6** (Mac build 115, iOS build 48, tvOS build 23).
-Read the [2.7.6 release notes](ReleaseNotes-2.7.6-build115.md).
+The current source version is **3.3** (Mac build 127, iOS build 48, tvOS build 23).
+The mobile build numbers are archival; Ultimate Lemmings 3.3 ships for Mac.
 
-## 3.2
+## [3.3 build 127](ReleaseNotes-3.3-build127.md)
 
-- For 'Check your hints' you can now ...check your hints
+Live scoring, safer Hot Seat recovery, optional replay of earlier moves and refined animations.
+
+## [3.2.1 build 126](ReleaseNotes-3.2.1-build126.md)
+
+Golden Path keeps your music playing when you retry a solo lesson.
+When the next lesson uses a different track, the music changes smoothly.
+Hot Seat stays quiet until the next player selects Ready.
+
+The Christmas logo appears throughout December.
+
+## [3.2 build 124](ReleaseNotes-3.2-build124.md)
+
+- You can check hints before you start a level.
 - The final hint shows when to change the release rate and where to assign the Digger.
 - Golden Path results count all cleared levels, including clears beyond a gap.
 - Hot Seat distinguishes active and retired saves.
