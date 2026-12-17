@@ -67,12 +67,24 @@ struct AnimatedPrecisionZoomLens {
     private var task: Task<Void, Never>?
     private var generation = 0
     private var target: CGFloat?
+    private var finishUpdate: (@MainActor (CGFloat) -> Void)?
+
+    func finish() {
+        guard let target, let finishUpdate else { return }
+        generation &+= 1
+        task?.cancel()
+        task = nil
+        self.finishUpdate = nil
+        finishUpdate(target)
+    }
 
     func start(from: CGFloat, to: CGFloat, reduceMotion: Bool,
                update: @escaping @MainActor (CGFloat) -> Void) {
-        if task != nil, target == to { return }
+        if !reduceMotion, task != nil, target == to { return }
         target = to
         task?.cancel()
+        task = nil
+        finishUpdate = nil
         generation &+= 1
         let currentGeneration = generation
         guard !reduceMotion, abs(to - from) > 0.0001 else {
@@ -80,6 +92,7 @@ struct AnimatedPrecisionZoomLens {
             return
         }
         let started = ProcessInfo.processInfo.systemUptime
+        finishUpdate = update
         let duration = 0.18
         update(from)
         task = Task { [weak self] in
@@ -91,7 +104,10 @@ struct AnimatedPrecisionZoomLens {
                 if progress >= 1 { break }
                 try? await Task.sleep(nanoseconds: 8_333_333)
             }
-            if self?.generation == currentGeneration { self?.task = nil }
+            if self?.generation == currentGeneration {
+                self?.task = nil
+                self?.finishUpdate = nil
+            }
         }
     }
 }

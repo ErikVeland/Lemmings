@@ -62,7 +62,8 @@ import LemmingsGameArt
         let buttons = canvas.subviews.compactMap { $0 as? UIButton }
         let name = try #require(buttons.first { $0.accessibilityIdentifier == "menu.nameField" })
         let play = try #require(buttons.first { $0.accessibilityIdentifier == "menu.firstPlay" })
-        #expect(!play.isEnabled)
+        #expect(play.isEnabled)
+        #expect(canvas.preferredFocusEnvironments.first === play)
         canvas.focusAction("nameField")
         canvas.page = MobileCareerArt.firstPlayer(initials: "TV", portrait: 2, status: "", busy: false)
         canvas.layoutIfNeeded()

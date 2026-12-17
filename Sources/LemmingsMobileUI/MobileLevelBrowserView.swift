@@ -17,10 +17,13 @@ import UIKit
     var onPlay: ((Int) -> Void)?
     var onSelect: ((Int) -> Void)?
     var onDetails: (() -> Void)?
+    var onFanLevels: (() -> Void)?
+    var showsFanLevels = false {
+        didSet { if oldValue != showsFanLevels { setNeedsLayout() } }
+    }
     var onFavourite: ((Int) -> Void)?
     var onPlaylist: ((Int) -> Void)?
     var personalProgress: ((Int) -> LevelPersonalProgress?)?
-    var verificationStatus: ((Int) -> LevelContentStatus?)?
     var showsBack = true { didSet { if showsBack != oldValue { setNeedsLayout() } } }
 
     var playerName: String? { didSet { if oldValue != playerName { updateSubtitle() } } }
@@ -48,6 +51,7 @@ import UIKit
     private let details = MobilePixelButton()
     private let favourite = MobilePixelButton()
     private let playlist = MobilePixelButton()
+    private let fanLevels = MobilePixelButton()
     private let play = MobilePixelButton()
     #if os(tvOS)
     override var preferredFocusEnvironments: [any UIFocusEnvironment] { [flow] }
@@ -67,6 +71,9 @@ import UIKit
         rankNext.title = L10n.text("RANK >")
         favourite.title = L10n.text("FAVOURITE")
         favourite.icon = .favourite
+        fanLevels.title = L10n.text("Fan Lemmings")
+        fanLevels.isHidden = true
+        fanLevels.onPress = { [weak self] in self?.onFanLevels?() }
         details.title = L10n.text("Details")
         details.onPress = { [weak self] in self?.onDetails?() }
         playlist.title = L10n.text("PLAYLIST")
@@ -97,7 +104,7 @@ import UIKit
             guard let self, self.canPlay, !self.isLoading, self.levels.indices.contains(index) else { return }
             self.onPlay?(self.levels[index].index)
         }
-        [backdrop, titleLabel, subtitleLabel, flow, back, rankPrevious, rankNext, details, favourite, playlist, play].forEach(addSubview)
+        [backdrop, titleLabel, subtitleLabel, flow, back, rankPrevious, rankNext, details, favourite, playlist, fanLevels, play].forEach(addSubview)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -157,8 +164,7 @@ import UIKit
         let level = levels[flow.selectedIndex]
         let rank = levels.filter { $0.rank == level.rank }
         let subtitle = [level.selectionSubtitle(rankCount: rank.count, status: statusText,
-                            personalProgress: personalProgress?(level.index),
-                            verificationStatus: verificationStatus?(level.index)),
+                            personalProgress: personalProgress?(level.index)),
             AmigaVersusCampaign.controllerRequirement(rank: level.rank)].compactMap { $0 }.joined(separator: "\n")
         subtitleLabel.text = MobileTurnArt.subtitle(subtitle, playerName: playerName, role: .next)
         flow.accessibilityValue = GamePresentationText.display(
@@ -180,7 +186,8 @@ import UIKit
         // The carousel itself still reaches every level.
         let wideRoom = bounds.height >= 430
         let buttons = (showsBack ? [back] : []) + (hasRanks && wideRoom ? [rankPrevious, rankNext] : [])
-            + [details, favourite, playlist, play]
+            + [details, favourite, playlist] + (showsFanLevels ? [fanLevels] : []) + [play]
+        fanLevels.isHidden = !showsFanLevels
         back.isHidden = !showsBack
         for button in [rankPrevious, rankNext] { button.isHidden = !(hasRanks && wideRoom) }
         let fullDisplay = MobileSystemRegions.usesFullDisplay(in: self)

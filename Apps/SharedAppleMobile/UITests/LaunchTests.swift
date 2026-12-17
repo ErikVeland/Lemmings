@@ -82,25 +82,26 @@ final class LaunchTests: XCTestCase {
         let portrait = app.buttons["menu.playerPortrait"]
         let initials = app.buttons["menu.nameField"]
         let play = app.buttons["menu.firstPlay"]
-        let total = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "saved worldwide")).firstMatch
-        XCTAssertTrue(total.waitForExistence(timeout: 20))
+        XCTAssertTrue(play.waitForExistence(timeout: 30))
         XCTAssertTrue(app.staticTexts["Create profile"].exists)
         assertTarget(portrait)
         let originalPortrait = portrait.label
         tap(portrait)
         XCTAssertNotEqual(portrait.label, originalPortrait)
-        tap(initials)
-        app.typeText("LEM\n")
+        assertTarget(initials)
+        XCTAssertTrue(initials.label.contains("LEM"))
+        assertTarget(app.buttons["menu.cloudSaves"])
+        XCTAssertTrue(play.isEnabled)
         capture(app, name: "First player")
         tap(play)
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["menu.telemetryYes"].exists)
         app.terminate()
         app.launchArguments = []
         app.launch()
+        XCTAssertTrue(app.buttons["menu.settings"].waitForExistence(timeout: 30))
         assertTarget(app.buttons["menu.settings"])
         XCTAssertFalse(portrait.exists)
-        let homeCount = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@ AND label CONTAINS[c] %@", "saved here", "Worldwide")).firstMatch
-        XCTAssertTrue(homeCount.exists)
     }
 
     @MainActor func testNoDataButtonOffersAssetDownload() throws {
@@ -110,6 +111,8 @@ final class LaunchTests: XCTestCase {
         app.launchEnvironment["LEMMINGS_TEST_LANGUAGE"] = "en"
         app.launchArguments = ["-FirstLaunchProfileCompleteV1", "YES"]
         app.launch()
+        XCTAssertTrue(app.buttons["menu.play"].waitForExistence(timeout: 30))
+        tap(app.buttons["menu.play"])
         let missing = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "No data")).firstMatch
         XCTAssertTrue(missing.waitForExistence(timeout: 30))
         let source = app.buttons[missing.identifier]

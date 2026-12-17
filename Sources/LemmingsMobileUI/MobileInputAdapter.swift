@@ -56,6 +56,42 @@ import UIKit
     private var rewindChordStartedAt: Double?
     private var rewindChordHeld = false
 
+    static func unavailableButtons(_ pad: GCExtendedGamepad) -> Set<ControllerBindings.Button> {
+        var missing: Set<ControllerBindings.Button> = []
+        if pad.buttonOptions == nil { missing.insert(.options) }
+        if pad.leftThumbstickButton == nil { missing.insert(.leftStick) }
+        if pad.rightThumbstickButton == nil { missing.insert(.rightStick) }
+        return missing
+    }
+
+    private static func buttons(_ pad: GCExtendedGamepad) -> [(ControllerBindings.Button, GCControllerButtonInput?)] {
+        [
+            (.a, pad.buttonA), (.b, pad.buttonB), (.x, pad.buttonX), (.y, pad.buttonY),
+            (.leftShoulder, pad.leftShoulder), (.rightShoulder, pad.rightShoulder),
+            (.leftTrigger, pad.leftTrigger), (.rightTrigger, pad.rightTrigger),
+            (.menu, pad.buttonMenu), (.options, pad.buttonOptions),
+            (.leftStick, pad.leftThumbstickButton), (.rightStick, pad.rightThumbstickButton),
+            (.up, pad.dpad.up), (.down, pad.dpad.down), (.left, pad.dpad.left), (.right, pad.dpad.right),
+        ]
+    }
+
+    var controllerDevice: MobileControllerEditor.Device {
+        #if os(tvOS)
+        let active = tvInput.owner
+        #else
+        let active = activeController
+        #endif
+        let pads = GCController.controllers().filter { $0.extendedGamepad != nil }
+        guard let controller = pads.first(where: { $0 === active }) ?? pads.first(where: { $0 === GCController.current }) ?? pads.first,
+              let pad = controller.extendedGamepad else { return .init() }
+        var names: [ControllerBindings.Button: String] = [:]
+        for (button, input) in Self.buttons(pad) {
+            if let name = input?.localizedName, !name.isEmpty { names[button] = name }
+        }
+        return .init(names: names, unavailable: Self.unavailableButtons(pad),
+                     hasTouchpad: ControllerStepFeedback.hasTouchpadButton(controller))
+    }
+
     func reset() {
         updateAssignmentHeld(false)
         onBoost?(false)
@@ -121,16 +157,11 @@ import UIKit
         let elapsed = min(0.05, max(0, lastPoll == 0 ? 0 : now - lastPoll))
         lastPoll = now
         var pressed = Set<ControllerBindings.Button>()
-        let buttons: [(ControllerBindings.Button, GCControllerButtonInput?)] = [
-            (.a, pad.buttonA), (.b, pad.buttonB), (.x, pad.buttonX), (.y, pad.buttonY),
-            (.leftShoulder, pad.leftShoulder), (.rightShoulder, pad.rightShoulder),
-            (.leftTrigger, pad.leftTrigger), (.rightTrigger, pad.rightTrigger),
-            (.menu, pad.buttonMenu), (.options, pad.buttonOptions),
-            (.leftStick, pad.leftThumbstickButton), (.rightStick, pad.rightThumbstickButton),
-            (.up, pad.dpad.up), (.down, pad.dpad.down), (.left, pad.dpad.left), (.right, pad.dpad.right),
-        ]
-        for (button, input) in buttons where input?.isPressed == true { pressed.insert(button) }
-        if !isMenu() { pressed = ControllerBindings.remap(pressed, using: settings().controllerMappings) }
+        for (button, input) in Self.buttons(pad) where input?.isPressed == true { pressed.insert(button) }
+        if !isMenu() {
+            pressed = ControllerBindings.remap(pressed, using: settings().controllerMappings,
+                                               unavailable: Self.unavailableButtons(pad))
+        }
         updateAssignmentHeld(!isMenu() && pressed.contains(.a))
         let rewindChord = !isMenu() && pressed.contains(.leftTrigger) && pressed.contains(.b)
         if rewindChord {

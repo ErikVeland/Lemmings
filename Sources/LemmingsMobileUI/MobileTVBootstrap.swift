@@ -34,7 +34,8 @@ import UIKit
         view.addSubview(scrollView)
         scrollView.addSubview(canvas)
         canvas.onAction = { [weak self] id in
-            guard let self, !self.migrating, self.content == nil else { return }
+            guard let self, !self.migrating, self.content == nil,
+                  self.canvas.page.footer.contains(where: { $0.id == id && $0.enabled }) else { return }
             if id == "continue" { self.openLibrary() }
             else if id == "retry" { self.migrate() }
         }
@@ -64,14 +65,17 @@ import UIKit
                 loadingIntro.stop()
                 migrating = false
             }
+            var canContinue = false
             do {
                 let store = try MobileContentStore()
+                try TVSaveBackup.recoverInterruptedRestore(root: store.root.deletingLastPathComponent(), defaults: .standard)
+                canContinue = true
                 try await TVMobileMigration.migrate(defaults: .standard, players: .standard(profile: "_players"),
                     legacyCheckpoint: MobileCheckpointStore(url: TVMobileMigration.legacyCheckpointURL),
                     destination: MobileCheckpointStore(url: store.checkpointURL))
                 openLibrary()
             } catch {
-                canvas.page = GameRecoveryArt.migrationFailure(error.localizedDescription)
+                canvas.page = GameRecoveryArt.migrationFailure(error.localizedDescription, canContinue: canContinue)
                 view.setNeedsLayout()
                 view.layoutIfNeeded()
                 scrollView.setContentOffset(.zero, animated: false)

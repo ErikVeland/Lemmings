@@ -93,12 +93,17 @@ from hosted-service verification and physical-device acceptance.
 
 # Release schedule
 
-Follow `Documentation/ReleaseSchedule.md`. The owner's priority order is:
+Start every release by consolidating all current work into the product release
+branches. Stage, commit and push the complete source before any release build or
+submission. Follow `Documentation/ReleaseSchedule.md` for the release order.
 
 1. Ship the Mac release quickly. Skip tests unless the candidate changes an engine.
 2. Deliver iOS.
 3. Deliver tvOS.
 4. Deliver sideloading stores and installers from `Documentation/IOSDistribution.md`.
+
+For each product, create a new release branch for the next version once every
+applicable platform release is live or awaiting review.
 
 Publish each platform when ready. Lower-priority delivery must not delay Mac.
 For a Mac candidate without engine changes, skip test suites and test-running

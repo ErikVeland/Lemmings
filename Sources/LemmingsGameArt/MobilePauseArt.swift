@@ -5,13 +5,12 @@ import NxlvKit
 
 /// A level portrait, rescue ledger and music sleeve, drawn with the shipped lettering.
 public enum MobilePauseArt {
-    /// Landscape keeps the action shelf within the viewport at large lettering settings.
+    /// The TV shelf stays within its viewport. Touch menus scroll behind Resume.
     public static func interfaceScale(_ size: ClassicInterfaceSize, width: CGFloat, height: CGFloat,
                                       television: Bool = false) -> CGFloat {
         let preferred = MobileSettingsArt.interfaceScale(size, width: width, television: television)
         if television { return min(preferred, max(1, floor(min(width / 560, height / 240)))) }
-        guard width > height else { return preferred }
-        return min(preferred, max(1, min(width / 560, height / 240)))
+        return preferred
     }
 
     public static func page(_ summary: MobilePauseSummary, actions: [GameFrontEnd.Action]) -> GameFrontEnd.Page {
@@ -42,29 +41,32 @@ public enum MobilePauseArt {
 
     public static func layout(_ page: GameFrontEnd.Page, width: CGFloat, minimumHeight: CGFloat,
                               television: Bool = false) -> GameFrontEnd.Layout {
-        let width = max(280, width)
-        let boardWidth = min(960, width - 28)
+        let width = max(GameFrontEnd.minimumLogicalWidth, width)
+        let boardWidth = min(960, width - (width < 280 ? 12 : 28))
         let x = (width - boardWidth) / 2
         let compact = television || minimumHeight < 520
-        let inset: CGFloat = compact ? 12 : 16
+        let inset: CGFloat = width < 280 ? 8 : compact ? 12 : 16
         let inner = boardWidth - inset * 2
         let left = x + inset
         let wide = inner >= 560
         let sideBySide = wide && (television || width > minimumHeight)
-        let heading = CGRect(x: left, y: 26, width: inner, height: compact ? 32 : 44)
-        let subtitle = CGRect(x: left, y: heading.maxY + 2, width: inner, height: max(compact ? 20 : 24, textHeight(page.subtitle, width: inner, lineHeight: 22)))
-        var y = subtitle.maxY + 10
-        var details: [CGRect] = []
-        let titleHeight = GameTextLayout.height(page.details[0], width: inner, face: .large)
-        details.append(CGRect(x: left, y: y, width: inner, height: titleHeight))
-        y += titleHeight + 12
+        // Keep the first tools above Resume on short screens. The level name stays with the preview.
+        let toolsFirst = !television && !page.rows.isEmpty && width > minimumHeight && minimumHeight < 320
+        let heading = CGRect(x: left, y: toolsFirst ? 22 : 26, width: inner,
+            height: max(toolsFirst ? 26 : compact ? 32 : 44, GameTextLayout.height(page.title, width: inner, face: .large)))
         let tools = GameListGrid(actions: page.rows, width: inner, columnsEnabled: true,
             maximumColumns: 4, minimumColumnWidth: compact ? 104 : 180,
             minimumHeight: 48, captionInset: 24, rowHeadings: page.rowHeadings,
-            sectionGap: television ? 6 : 12, headingGap: television ? 3 : 8)
-        var targets = tools.targets.map { GameFrontEnd.Target(action: $0.action, frame: $0.frame.offsetBy(dx: left, dy: y)) }
-        let toolHeadings = tools.headings.map { ($0.0, $0.1.offsetBy(dx: left, dy: y)) }
-        if !page.rows.isEmpty { y += tools.height + 24 }
+            sectionGap: television || toolsFirst ? 6 : 12, headingGap: television ? 3 : toolsFirst ? 4 : 8)
+        let toolsHeight = page.rows.isEmpty ? 0 : tools.height + 24
+        let subtitle = CGRect(x: left, y: heading.maxY + (toolsFirst ? toolsHeight : 2), width: inner,
+            height: max(compact ? 20 : 24, textHeight(page.subtitle, width: inner, lineHeight: 22)))
+        let titleHeight = GameTextLayout.height(page.details[0], width: inner, face: .large)
+        var details = [CGRect(x: left, y: subtitle.maxY + 10, width: inner, height: titleHeight)]
+        let toolsY = toolsFirst ? heading.maxY : details[0].maxY + 12
+        var targets = tools.targets.map { GameFrontEnd.Target(action: $0.action, frame: $0.frame.offsetBy(dx: left, dy: toolsY)) }
+        let toolHeadings = tools.headings.map { ($0.0, $0.1.offsetBy(dx: left, dy: toolsY)) }
+        var y = details[0].maxY + 12 + (toolsFirst ? 0 : toolsHeight)
         let previewWidth = sideBySide ? floor(inner * 0.44) : inner
         let previewHeight = min(compact ? 92 : wide ? (sideBySide ? 156 : 320) : 132, floor(previewWidth / 2))
         let preview = CGRect(x: left, y: y, width: previewWidth, height: previewHeight)
@@ -137,7 +139,8 @@ public enum MobilePauseArt {
         let footer = layout.targets.filter { actionIDs?.contains($0.action.id) ?? true }
         guard let first = footer.first, let last = footer.last else { return layout }
         let height = last.frame.maxY - first.frame.minY
-        let top = max(viewport.minY + 8, viewport.maxY - height - 24)
+        let bottomInset: CGFloat = viewport.height < 240 ? 12 : 24
+        let top = max(viewport.minY + 8, viewport.maxY - height - bottomInset)
         let delta = top - first.frame.minY
         let targets = layout.targets.map { GameFrontEnd.Target(action: $0.action,
             frame: actionIDs?.contains($0.action.id) == false ? $0.frame : $0.frame.offsetBy(dx: 0, dy: delta)) }

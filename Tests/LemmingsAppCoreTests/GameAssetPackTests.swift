@@ -124,8 +124,14 @@ final class GameAssetPackTests: XCTestCase {
         let manager = FileManager.default
         let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? manager.removeItem(at: root) }
-        let base = root.appendingPathComponent("Base", isDirectory: true)
-        try manager.createDirectory(at: base, withIntermediateDirectories: true)
+        let environment = ProcessInfo.processInfo.environment
+        let base: URL
+        if let staged = environment["LEMMINGS_TEST_MOBILE_RESOURCES"] {
+            base = URL(fileURLWithPath: staged, isDirectory: true)
+        } else {
+            base = root.appendingPathComponent("Base", isDirectory: true)
+            try manager.createDirectory(at: base, withIntermediateDirectories: true)
+        }
         let archive = URL(fileURLWithPath: path)
         try GameAssetPack.verifyArchive(archive)
         let library = OwnedResourceLibrary(root: root.appendingPathComponent("Installed"), bundledResources: base)
@@ -134,6 +140,14 @@ final class GameAssetPackTests: XCTestCase {
         let local = root.appendingPathComponent("Local fan packs")
         let store = SequelFanPackStore(directory: local, restoration: directory)
         let listings = store.listings()
+        if environment["LEMMINGS_TEST_MOBILE_RESOURCES"] != nil {
+            let bundled = base.appendingPathComponent(SequelFanPackStore.restorationFolder)
+            XCTAssertEqual(SequelFanPackStore(directory: local, bundled: bundled).listings(), listings)
+            XCTAssertEqual(SequelFanPackStore(directory: local, restoration: directory, bundled: bundled).listings(), listings)
+            let app = try XCTUnwrap(environment["LEMMINGS_TEST_APP"])
+            try compareLevels(in: receipt.resourcesDirectory,
+                              with: URL(fileURLWithPath: app).appendingPathComponent("Contents/Resources"))
+        }
         XCTAssertEqual(listings.count, 17)
         XCTAssertEqual(listings.filter { $0.engine.rawValue == "lemmings2" }.reduce(0) { $0 + $1.levelCount }, 408)
         XCTAssertEqual(listings.filter { $0.engine.rawValue == "lemmings3" }.reduce(0) { $0 + $1.levelCount }, 125)
@@ -151,6 +165,29 @@ final class GameAssetPackTests: XCTestCase {
         let filename = try XCTUnwrap(record["file"] as? String)
         try Data("altered".utf8).write(to: directory.appendingPathComponent(filename))
         XCTAssertThrowsError(try store.pack(id: first.id))
+    }
+
+    private func compareLevels(in restored: URL, with full: URL) throws {
+        let folders = ["LevelPacks", SequelFanPackStore.restorationFolder, "NeoLemmix/levels",
+                       "NeoLemmix/styles", "NeoLemmix/sound",
+                       "Ports/Lemm2/LEVELS", "Ports/LEM3CD/LEVELS", "Ports/Genesis-Sunsoft",
+                       "Ports/lemmings_dos_1991-07-30", "Ports/oh_no_more_lemmings_dos-1991-11-14_2232",
+                       "Ports/xmas_dos_XmasLemmingsV1.9", "Ports/xmas_dos_XmasLemmingsV1.9a1",
+                       "Ports/holiday_native_1993", "Ports/holiday_native_1994"]
+        let manager = FileManager.default
+        for folder in folders {
+            let expected = full.appendingPathComponent(folder)
+            let actual = restored.appendingPathComponent(folder)
+            let paths = try manager.subpathsOfDirectory(atPath: expected.path).sorted()
+            XCTAssertFalse(paths.isEmpty, folder)
+            XCTAssertEqual(try manager.subpathsOfDirectory(atPath: actual.path).sorted(), paths, folder)
+            for path in paths {
+                let source = expected.appendingPathComponent(path)
+                guard try source.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else { continue }
+                XCTAssertTrue(manager.contentsEqual(atPath: source.path, andPath: actual.appendingPathComponent(path).path),
+                              "Different game data in \(folder)/\(path)")
+            }
+        }
     }
 
     /// Set LEMMINGS_TEST_ASSET_DOWNLOAD=1 to download the real pack through the app's own transfer path.

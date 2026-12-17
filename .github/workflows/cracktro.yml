@@ -72,7 +72,7 @@ jobs:
               run: python3 -m unittest discover -s Tools/LoadingIntros -p 'test_loading_intro_resources.py' -v
             - name: Verify restoration export preserves intro modules
               run: python3 -m unittest discover -s Tools/OwnedResources -p 'test_export.py' -v
-            - name: Verify source fixtures carry the original intro collection
+            - name: Check source fixtures and intro modules without Store assets
               run: python3 -m unittest discover -s Tools/Publication -p 'test_ios_source_gate.py' -v
 
     macos-build:

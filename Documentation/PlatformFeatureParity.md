@@ -1,5 +1,159 @@
 # Cross-platform feature parity
 
+## 3.3 recovery and controls
+
+- **Mac, iPhone, iPad, Duo and Apple TV.** A recovered records file can
+  restore a missing player. Only a recorded deletion can remove a mapped
+  player from the cloud. Hot Seat keeps the queue and next turn together.
+  An interrupted import retries before the next download. See
+  [Cloud saves](CloudProgress.md#merge-and-safety).
+- **Shared Apple gameplay.** Classic, Lemmings 2, Lemmings 3 and NeoLemmix
+  keep the selected actor through assignment. The game checks the actor
+  again before it spends a skill. System Reduce Motion and the game setting
+  can each stop motion. Flash settings and the TV effects budget stay separate.
+- **Mobile and TV.** Play accepts the default initials. Profile labels follow
+  the text size and contrast settings. A missing next level leads to a choice.
+  A failed suspension save allows a retry. NeoLemmix preserves the last
+  accepted action when a second command fails at the same tick.
+- **Store editions.** Apple TV offers file transfer for missing data.
+  iPhone and iPad keep each pending Support request across launches.
+  Apple TV retains Restore purchases. A pending request can remain visible
+  if the store sends no decision.
+- **Mac.** Ghosts and Menu keep 44-point targets in compact windows.
+  Offscreen checks cover both states at widths from 640 to 1120 points.
+  Confirm native mouse delivery and keyboard focus after Retry on a Mac.
+  Home can reuse a verified catalogue when the content, player, session
+  and progress still match. Solo and Hot Seat checks cover the checkpoint,
+  owner and paused state in Classic, Lemmings 2 and Lemmings 3.
+- **Lemmings 3 music.** All Apple platforms use the same file prefixes for
+  the three tribes. The Mac test selects each opening track in French after
+  Ready. The shared tests cover track order across 90 levels. Check audible
+  transitions and output changes on each device.
+- **Mobile and TV imports.** A linked parent directory no longer changes
+  the content fingerprint. The importer still rejects a symbolic link at
+  the content root or inside it. Check real transfers and reconnects on
+  each device.
+
+Isolated tests cover offline recovery, repeated imports, full rosters,
+checkpoint failures and actor selection. Offscreen checks cover profile
+controls at phone, tablet, Duo and TV sizes. The Lemmix Store simulator
+opened the first puzzle on iPhone and returned Home on relaunch. The L3
+direction picker handled Cancel and Up through its accessibility actions
+in English and Norwegian. The iPad and TV simulators showed the first
+profile screen. Physical input, VoiceOver, system termination, production
+cloud sync and StoreKit still need device or service checks.
+
+## Recovery, input and lessons in the current source
+
+- **All five configurations.** A shared check limits a cloud library to
+  200 Hot Seat sessions and 8 MiB. A host can export progress at capacity.
+  The export omits names, solo records and binary checkpoints. Keep the
+  original saves. A menu can read a recovery header before it opens the
+  full checkpoint. Resume still checks ownership and decodes the save.
+  Periodic sync stops when the library closes.
+- **Mobile and Apple TV.** An interrupted content replacement keeps a
+  recovery copy. After an incomplete TV restore, Retry is the only action.
+  The game menu keeps the available target actions after a refresh.
+  End Run waits for a decision. Cancel restores the previous pause state.
+  A controller swap shows both changes before Apply. The pause menu keeps
+  Resume visible at 100%, 125% and 150% text size.
+  On Lemmings 2, Lemmings 3 and NeoLemmix, stepping forward while paused
+  restores later commands. Play or an accepted edit clears them. A saved
+  checkpoint contains only the commands through its current tick.
+- **Accessible controls.** The level map reports its centre along the
+  scrolling axis. When both axes scroll, adjustment moves horizontally.
+  A fully visible map has no adjustment. Apple TV gives a remote hint.
+  Mobile and TV show a locked NeoLemmix rate without offering a change.
+- **NeoLemmix.** The catalogue checks each level against one complete
+  style source. Guided play offers the next unfinished lesson or a saved
+  attempt. The menu shows Introduction until it knows the lesson order.
+  Replay opens a separate lesson choice. On Mac, the frame
+  controls retain up to 30 keyframes within a memory limit. A new action
+  or a return to play discards later moves. Counts include preplaced
+  lemmings, clones and lemmings in transit. Paused interval edits accumulate.
+- **Mac.** Both Classic completion paths use the same rank mapping.
+  Lemmings 2 can retry a failed image update and keep the last valid image.
+
+Isolated tests covered capacity, repeated sync, rollback and the four
+gameplay engines. The iPhone simulator exercised the accessible target
+actions and delayed confirmation. Offscreen checks covered both bitmap
+fonts and the phone, tablet, Duo and TV control layouts. The performance
+measurements used one Mac. Check a second Mac, connected controllers,
+live assistive input, TV focus, physical Duo layouts and service recovery
+before platform sign-off. The first-rescue study still needs participants.
+
+## Audio reserve under load
+
+Mac, iPhone, iPad, Duo and Apple TV share the effects worker. Its first
+completion requests a refill and one extra block for multi-voice playback.
+The TV effects budget stays unchanged.
+The [timing checks](RuntimePerformance.md) used muted Mac playback with
+concurrent compiler jobs. The shared module compiled for the iOS and tvOS
+simulator targets. Device wake, output changes and audible playback still
+need device checks.
+
+## Lemmings 2 and 3 character artwork
+
+Mac, iPhone, iPad, Duo and Apple TV share the frame selection and actor
+positions for the original and Macintosh-style artwork. Lemmings 2 uses
+the tribe palette for faces and hair. Lemmings 3 uses the tribe's own
+action frames and pupil positions. Both renderers use the same short gestures,
+trap reactions and palm-strike fireball. The [animation notes](SequelMacArtwork.md#character-animation)
+describe how the original frames fit the current game timing.
+
+The offscreen Mac views and the shared mobile renderer restored the original
+pixels after a switch to 2× and back in one level per tribe. This covers all
+twelve Lemmings 2 tribes and all three Lemmings 3 tribes. The mobile selection
+outline matched the walking, jumping, blocking and falling poses in Lemmings 3.
+Physical devices and TV playback still need verification.
+
+## NeoLemmix character artwork
+
+Macintosh mode on Mac uses original Mac frames and 121 new poses across
+the 21 skills. The [artwork notes](NeoLemmixMacArtwork.md) list the sheet
+checks, colour changes and Stoner fallback. The Mac skill bar and cursor use
+the same frames. The original artwork setting keeps the level's sprites.
+
+On iPhone, iPad, Duo and Apple TV, `NeoLemmixMobileSceneRenderer` draws the
+original sprites at 1×. It has no 2× Macintosh character layer. The Mac
+sprite checks do not cover physical devices.
+
+## Live attempt score
+
+Classic, supported NeoLemmix, Lemmings 2 and Lemmings 3 show one points
+total near the rescue counter. Mac uses the native bitmap readouts.
+The Classic CRT view shows points with the playfield status.
+iPhone, iPad, Duo and Apple TV use the shared status bar. Narrow phones
+can place the points on a second line inside the same bar. Open Details
+after an attempt to see its rescue, proximity and clear bonuses. The
+rescue objective still controls clears and stars. Existing records and
+leaderboards keep their scoring rules.
+
+Each rescue starts with a value of 100 points. Each pixel of average progress
+toward the nearest exit starts at one point. The average uses the starting
+population. Each lemming earns points only by improving on its closest distance.
+Unreleased and lost lemmings still count toward the average. NeoLemmix
+clones earn rescue points. The proximity average uses the original roster.
+
+Divide 120 by 120 plus the elapsed game seconds to get the award multiplier.
+After two minutes, that gives half the starting value. Earned points hold
+their value. The first tick that meets the rescue target adds twice the
+rescue bonus at that tick. Later rescues add their own points.
+
+The score can increase before a rescue and on a failed attempt. The
+proximity bonus measures geometric distance from each lemming to the
+nearest exit trigger.
+
+Rewind and undo restore the score at the restored tick. New checkpoints
+retain the score or replay the saved inputs to recover it. An older
+checkpoint with only a mid-attempt state resumes without points.
+
+The checks covered an unreachable exit, rewind, older saves and checkpoint
+transfer in all four engines. The HUD check rendered 256 phone, tablet
+and TV states. It checked the score and Hint target in 12 Duo layouts.
+Offscreen Mac checks covered the Classic CRT readout and result details.
+Physical input and VoiceOver remain open.
+
 ## 3.2.1 Golden Path music
 
 On Mac, solo retries keep the current track position. The outgoing track
@@ -35,8 +189,8 @@ and four offscreen rendering tests passed. The iOS package serves iPhone,
 iPad and Duo.
 
 All 80 Fiat Lem! level files match by path and SHA-256 across the two Mac
-editions and the iOS and tvOS packages. Ultimate Lemmix needs imported
-styles for the full pack. The [CE comparison](LevelCollections.md#independent-ce-frame-check)
+editions and the iOS and tvOS packages. The 14 December build needed
+imported styles. Current builds include them. The [CE comparison](LevelCollections.md#independent-ce-frame-check)
 covers 229,359 ticks in each product with all required styles available.
 The recordings assign 10 of 21 skills.
 
@@ -54,18 +208,12 @@ Finished after later failed attempts. Recorded starts and matching, personally
 owned recovery saves count as attempts. A preview whose record identity is
 still loading makes no claim about personal progress.
 
-Successful engine verification is hidden in pack and level captions. Other
-known verification states use **Engine:** before their status, independently
-of personal progress, locked levels and unavailable content. Loading and error
-messages retain precedence over the normal level subtitle. The selected pack,
-source and position remain visible when no such message is active.
-
-Mac, iOS and tvOS resolve these states with the same source policy. Shipped
-or exact canonical Classic campaigns and the original L2 campaign hide
-successful verification. Classic fan packs show their shipped catalogue
-evidence or stay unverified; L3 and NeoLemmix retain the Beta warning. A
-successful preview does not establish verification. The optional TV fixture
-shell remains separate from the shipped shared front end.
+Pack and level captions show the game, source, position and personal progress
+where applicable. Engine verification stays in the internal catalogue. Menus,
+window titles, level cards and accessibility labels omit verification ratings.
+The browser keeps campaign locks and loading or save errors separate from
+progress. An incomplete import can leave a level unavailable. The browser
+keeps the pack order and omits the technical details of missing graphics.
 
 Personal history is scoped to the selected profile or current Hot Seat player,
 using the existing engine, pack and level record identities. Public proof
@@ -79,11 +227,10 @@ needs its own recorded source or an unambiguous solo legacy clear. Sequel fan
 records match the desktop member path and fingerprint or the mobile fingerprint
 that binds the member path and contents. Stored records are not rewritten.
 
-The new states and engine prefix are present in English and all ten translated
-locales. The same full subtitle reaches compact-page accessibility and the
-touch/TV carousel; carousel selection updates its accessible value before
-announcing the layout change. Mac cards include personal progress, engine
-warnings and availability in their accessible names.
+The three progress labels are available in English and all ten translated
+locales. Compact pages and the touch and TV carousels announce the same
+subtitle. Mac cards include personal progress and availability in their
+accessible names.
 
 Regression tests cover state precedence, profile and checkpoint ownership,
 record identity, legacy native validation, catalogue filters, localisation,
@@ -250,10 +397,9 @@ optional. The normal NeoLemmix catalogue keeps the pack available after an
 import. Existing NeoLemmix checkpoints use their original pack and level IDs.
 A legacy starter checkpoint needs the original starter resources.
 
-The isolated runtime check opens all 120 levels and resolves their styles.
-The mobile library checks individual pieces in a partial Store style set.
-The tested Store resources resolve two of the 80 Fiat Lem! levels alone.
-The full style import resolves all 80. The Mac fixture also resolves all 80.
+The release resources include the graphics for all four packs. The isolated
+runtime check opens the 120 introductory levels and all 80 Fiat Lem! levels
+without an import. The library can also use an imported pack's own graphics.
 Store-installed first play, controller input, and save and reopen on physical
 devices still need acceptance.
 
@@ -506,7 +652,7 @@ touch, Duo pose changes, VoiceOver and Siri Remote acceptance remain open.
 | Browse then play | Campaign and collection previews inspect neighbouring levels without changing the active level. An eligible saved attempt can resume from its cover. The preview and its forward button use the same action. | Mac result footers, shared preview actions and Apple TV input geometry run headlessly. VoiceOver has owner sign-off. Physical touch has a separate check. |
 | Recognise the sequel logos | The Play menu renders the original Lemmings 2 lettering at 2× resolution with a transparent background, a continuous copper stroke around the subtitle and coloured edge pixels with partial opacity. | Offscreen Play renders check both sequel targets at Mac, iPhone, iPad, Duo and Apple TV sizes. Physical-device checks remain open. |
 | Find a fan level or a personal record | Fan and NeoLemmix catalogues offer search and completion filters. Profile → Statistics counts recorded attempts, distinct clears, stars and three-star levels. | Native Mac controls and shared phone, iPad, Duo and TV renderers. Legacy records contribute the information they retained. |
-| Import and play native sequel fan packs | Fan Levels includes author source links and an import action. Mac and iOS read ZIPs, loose DAT files and folders. TV reads ZIPs and loose DAT files through its transfer page. Pack-specific results, carry-over and checkpoint identities use the native L2 or L3 engine. | Offscreen import, render, tick and reopen passed for one level per download. The scan constructed 533 native runtimes across 17 downloads. One archived L2 file has no exit. Store SDK checks passed. Physical devices, cross-device service acceptance and signed packages remain open. See the [sequel fan inventory](FanLevels.md#lemmings-2-and-3-in-30). |
+| Play native sequel fan packs | Choose Fan Lemmings in either sequel menu or select the game under Fan Lemmings → Browse packs. Lemmings 2 lists 408 fan levels and Lemmings 3 lists 125. All app profiles include the same 17 packs before the player installs original game data. Play requires the native game data. Players can still import additional packs. | All 533 levels loaded and advanced one tick with native assets. One checkpoint per pack reopened and rendered. The library lists each pack ID once after restoration. Signed builds, physical devices and cross-device service acceptance remain open. See the [sequel fan inventory](FanLevels.md#lemmings-2-and-3-in-30). |
 | Resume a multiplayer Journey | Manual Apple TV transfer preserves an archived roster, turn, house rule, completions and a compatible mid-level checkpoint. Automatic cloud sync covers Journey progress. | Two isolated roots restored an exact Classic checkpoint. Offline and reconnect used a mock service. Physical transfers and production sync remain open. |
 | Navigate while data arrives | A late preview or community total preserves the selected action. Cancelling a load prevents a delayed result reopening it. | Headless AppKit, shared bitmap geometry and portable load tests. UIKit routes compile against both SDKs. |
 | Keep a focused menu action in view | VoiceOver focus on an enabled menu action is saved for the existing Back restoration. Scrollable menus anchor a width change to the visible focused row. Disabled actions can still be read. | The UIKit regression checks focus, its scroll position, the resized hit target and a late page refresh. Physical VoiceOver has owner sign-off. The Duo fold has a separate hardware check. |
@@ -798,6 +944,44 @@ Applicable capabilities belong on Mac, iPhone, iPad, Duo and Apple TV. Input,
 layout and file transfer may adapt to the device. An engine label, shared
 protocol or visible settings choice does not prove that its implementation is
 connected. Check the session, renderer, input route and persistence path.
+
+## Level catalogue checks — 17 December 2026
+
+The full build and the Store installation with v2 game data contain the
+same campaign, Classic fan, sequel fan and NeoLemmix level files. The
+installation test compared the paths and file contents in temporary storage.
+It also checked the NeoLemmix styles, character sets and sounds after restoration.
+Before setup, the Store app already includes the 17 sequel fan packs. The
+original game data supplies the assets that both native engines need.
+
+The [fan library](FanLevels.md#browsing) has one entry for new players,
+an alphabetical pack index across engines, credited creators and a link to
+collections and playlists. Search accepts pack names, creators, engines and
+LLDB numbers. The sequel menus open the matching fan library. The compact
+and wide mobile menus use the same action.
+
+The five prepared resource sets have identical paths and SHA-256 hashes
+for all 9,818 NeoLemmix files. The [NeoLemmix inventory](NeoLemmixBundling.md)
+includes 70 styles and two additional character sets.
+
+The shared runtime opened all 7,985 catalogue entries, advanced each simulation
+and rendered a frame. The tests used temporary storage and the release data.
+For Lemmings 2, the test used Skip to advance through each tribe.
+
+| Engine | Campaign levels | Fan levels | Entries checked |
+| --- | ---: | ---: | ---: |
+| Classic | 352 | 6,016 | 6,368 |
+| Lemmings 2 | 120 | 408 | 528 |
+| Lemmings 3 | 90 | 125 | 215 |
+| NeoLemmix | — | 874 | 874 |
+| Total | 562 | 7,423 | 7,985 |
+
+Set `LEMMINGS_RELEASE_RESOURCES` to the prepared app resources directory.
+Run `NativeReleaseCatalogueTests` and `NeoLemmixReleaseCatalogueTests`
+through `Tools/UITestRunner/run.py` with its default muted, offscreen settings.
+The artwork check also rendered all 874 NeoLemmix levels in both artwork modes.
+Complete solution replays, signed builds and physical device input remain
+separate checks.
 
 ## Lemmix Mac launch and lettering — 18 November 2026
 

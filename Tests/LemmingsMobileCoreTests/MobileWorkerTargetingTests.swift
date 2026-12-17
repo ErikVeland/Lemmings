@@ -17,6 +17,39 @@ struct MobileWorkerTargetingTests {
             isBombBlocker: bombBlocker, hasTool: tool)
     }
 
+    @Test func cyclingAndAssignmentKeepTheRequestedActorWhenWalkersOverlapOrMove() throws {
+        var camera = viewport
+        let crowd = [actor(3, state: .unavailable), actor(2), actor(1), actor(4, direction: -1)]
+        var id: Int?
+        for (direction, expected) in [(1, 1), (1, 2), (1, 4), (1, 1), (-1, 4), (-1, 2)] {
+            let pick = try #require(MobileTargetSelector.nextEligible(crowd, after: id, direction: direction, viewport: &camera))
+            #expect(pick.id == expected)
+            id = pick.id
+        }
+        #expect(camera == viewport)
+        let moved = [actor(1, x: 91), actor(2, x: 91, direction: -1), actor(4)]
+        let picked = MobileTargetSelector.focused(id: 2, candidates: moved, viewport: camera)
+        #expect(picked?.id == 2 && picked?.point.x == 91)
+        #expect(MobileTargetSelector.select(candidates: moved, touch: point, viewport: camera, input: .precision)?.id == 4)
+    }
+
+    @Test func cyclingRevealsOffscreenActorsButLostTargetsCannotSpendSkills() throws {
+        var camera = MobileViewport(levelSize: .init(width: 500, height: 200),
+            viewSize: .init(width: 160, height: 100), zoom: 2, pixelAspect: 1.2)
+        let crowd = [actor(1, x: 20), actor(2, x: 495)]
+        let picked = try #require(MobileTargetSelector.nextEligible(crowd, after: 1, direction: 1, viewport: &camera))
+        #expect(picked.id == 2 && camera.visibleLevelRect.contains(picked.point))
+        #expect(camera.zoom == 2 && camera.pixelAspect == 1.2)
+        #expect(MobileTargetSelector.focused(id: 1, candidates: crowd, viewport: camera) == nil)
+        let neighbour = actor(1, x: 495)
+        for state in [MobileAssignmentState.unavailable, .alreadyAssigned] {
+            let changed = [neighbour, actor(2, x: 495, state: state)]
+            #expect(MobileTargetSelector.focused(id: 2, candidates: changed, viewport: camera) == nil)
+        }
+        #expect(MobileTargetSelector.focused(id: 2, candidates: [neighbour], viewport: camera) == nil)
+        #expect(MobileTargetSelector.nextEligible(crowd, after: 1, direction: 0, viewport: &camera) == nil)
+    }
+
     @Test(arguments: [MobileTargetInput.touch, .precision])
     func activeWorkerBeatsCloserApproachingAndRetainedWalker(input: MobileTargetInput) {
         let worker = actor(2, x: 76, direction: -1, working: true)

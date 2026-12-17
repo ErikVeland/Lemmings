@@ -11,14 +11,26 @@ public enum MobileCareerArt {
         return ClassicTitle(rawValue: conditions.gameID) == nil ? "" : L10n.text("Official")
     }
 
+    public static func firstInitials(_ draft: String) -> String {
+        ArcadeProfile(id: MobileProfiles.defaultID, initials: draft == "Player 1" ? "" : draft).initials
+    }
+
     public static func firstPlayer(initials: String, portrait: Int,
-                                   status: String, busy: Bool) -> GameFrontEnd.Page {
-        .init(title: L10n.text("Create profile"), subtitle: "",
+                                   status: String, busy: Bool, textScale: CGFloat = 1,
+                                   increasedContrast: Bool = false, offersIntroduction: Bool = false) -> GameFrontEnd.Page {
+        var page = GameFrontEnd.Page(title: L10n.text("Create profile"), subtitle: "",
               rows: [.init("playerPortrait", L10n.text("Portrait: \(ArcadeProfile.portraitNames[portrait])"), enabled: !busy, portrait: portrait),
-                     .init("nameField", L10n.text("Initials: \(initials)_"), enabled: !busy),
+                     .init("nameField", L10n.text("Initials: \(firstInitials(initials))_"), enabled: !busy),
                      .init("cloudSaves", L10n.text("Cloud saves"), enabled: !busy)],
               details: status.isEmpty ? [] : [status],
-              footer: [.init("firstPlay", L10n.text("Play"), enabled: !busy && !initials.isEmpty, primary: true)])
+              footer: [.init("firstPlay", L10n.text("Play"), enabled: !busy, primary: true)])
+        if offersIntroduction {
+            page.footer.append(.init("firstGuide", L10n.text("Guided play"), enabled: !busy))
+            page.footer.append(.init("firstLibrary", L10n.text("Library"), enabled: !busy))
+        }
+        page.actionTextScale = min(2, max(1, textScale))
+        page.increasedContrast = increasedContrast
+        return page
     }
 
     public static func players(_ profiles: MobileProfiles, subtitle: String, draft: String? = nil,
@@ -59,7 +71,7 @@ public enum MobileCareerArt {
 
     public static func savedHotSeats(_ profiles: MobileProfiles, sessions: [MobileHotSeat],
                                      subtitle: String, backID: String, activeID: String? = nil,
-                                     cleared: [String: Int] = [:]) -> GameFrontEnd.Page {
+                                     cleared: [String: Int] = [:], atCapacity: Bool = false) -> GameFrontEnd.Page {
         var rows = sessions.map { seat -> GameFrontEnd.Action in
             let names = seat.players.map { id in
                 profiles.players.first { $0.id == id }?.name ?? L10n.text("Player")
@@ -73,38 +85,48 @@ public enum MobileCareerArt {
         }
         // With no active session, keep the newest first for focus, not as a saved selection.
         if activeID == nil, !rows.isEmpty { rows[0].primary = true }
+        let action = atCapacity ? GameFrontEnd.Action("seatExport", L10n.text("Export") + " · " + profiles.active.name)
+            : GameFrontEnd.Action("seatFresh", L10n.text("New Hot Seat"))
         return .init(title: L10n.text("Saved Hot Seats"), subtitle: subtitle, rows: rows,
-            footer: [.init(backID, L10n.text("Back"), backNavigation: true), .init("seatFresh", L10n.text("New Hot Seat"))])
+            footer: [.init(backID, L10n.text("Back"), backNavigation: true), action])
     }
 
     public static func hotSeat(_ profiles: MobileProfiles, subtitle: String, roster: MobileHotSeatRoster,
                                policy: MobileHotSeat.TurnPolicy, active: Bool, hasSaved: Bool,
                                confirmingRestart: Bool = false, ghostsVisible: Bool = true) -> GameFrontEnd.Page {
+        let fresh = roster.newSessionPolicy != nil
+        let rule = roster.newSessionPolicy ?? policy
         var rows = profiles.players.map { player in
             GameFrontEnd.Action("seat." + player.id, player.name + (player.id == roster.host ? "  " + L10n.text("Host") : ""),
                                 enabled: player.id != roster.host, selected: roster.contains(player.id), portrait: player.portrait)
         }
         rows.append(.init("seatNew", L10n.text("New player"), enabled: profiles.players.count < MobileProfiles.maximum,
                           primary: profiles.players.count < MobileHotSeat.minimumPlayers))
-        rows.append(.init("seatRule", L10n.text("Turns: \(policy.title)")))
+        rows.append(.init("seatRule", L10n.text("Turns: \(rule.title)")))
         rows.append(.init("seatGhosts", ghostsVisible ? L10n.text("Ghosts on") : L10n.text("Ghosts off"), selected: ghostsVisible))
-        if hasSaved { rows.append(.init("seatSaved", L10n.text("Saved Hot Seats"))) }
-        if active {
+        if hasSaved && !fresh { rows.append(.init("seatSaved", L10n.text("Saved Hot Seats"))) }
+        if active && !fresh {
             rows.append(.init("seatRestart", confirmingRestart ? L10n.text("Confirm new Hot Seat") : L10n.text("New Hot Seat"), selected: confirmingRestart))
             rows.append(.init("seatSolo", L10n.text("Return to solo")))
         }
-        return .init(title: L10n.text("Hot Seat"), subtitle: subtitle.isEmpty ? L10n.text("Players: \(roster.players.count) / 2 minimum") : subtitle, rows: rows,
+        return .init(title: fresh ? L10n.text("New Hot Seat") : L10n.text("Hot Seat"),
+                     subtitle: subtitle.isEmpty ? L10n.text("Players: \(roster.players.count) / 2 minimum") : subtitle, rows: rows,
                      footer: [.init("seatBack", L10n.text("Back"), backNavigation: true),
                               .init("seatStart", L10n.text("Choose a game"), enabled: roster.canStart, primary: roster.canStart)])
     }
 
     /// Leaderboards rank players. The toolbar picks who (World or This device) and what (category).
     /// Rows are the ranking itself. Back is the only footer navigation.
-    public static func resultDetails(footer: [GameFrontEnd.Action], board: (metric: String, lines: [String])?) -> GameFrontEnd.Page {
+    public static func resultDetails(footer: [GameFrontEnd.Action], board: (metric: String, lines: [String])?,
+                                     attemptScore: AttemptScore? = nil) -> GameFrontEnd.Page {
         var page = GameFrontEnd.Page(title: L10n.text("Details"), footer: footer)
         if let board {
             page.rows = [.init("levelBoardMetric", L10n.text("Level leaderboard: \(board.metric)"))]
             page.details = board.lines
+        }
+        if let attemptScore {
+            page.detailHeadings.insert(page.details.count)
+            page.details += [AttemptScoreText.total(attemptScore)] + AttemptScoreText.bonuses(attemptScore)
         }
         return page
     }

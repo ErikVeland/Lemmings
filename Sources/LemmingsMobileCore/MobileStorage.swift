@@ -8,11 +8,13 @@ import Foundation
 public struct MobileStorage: Sendable {
     public let directory: URL
     private let defaultsKey: String?
+    private let defaults: @Sendable () -> UserDefaults
 
-    public init(directory: URL) { self.directory = directory; defaultsKey = nil }
+    public init(directory: URL) { self.init(directory: directory, defaultsKey: nil) }
 
-    private init(directory: URL, defaultsKey: String?) {
+    init(directory: URL, defaultsKey: String?, defaults: @escaping @Sendable () -> UserDefaults = { .standard }) {
         self.directory = directory; self.defaultsKey = defaultsKey
+        self.defaults = defaults
     }
 
     public static var localDirectory: FileManager.SearchPathDirectory {
@@ -40,52 +42,105 @@ public struct MobileStorage: Sendable {
     private func main(_ name: String) -> URL { directory.appendingPathComponent(name + ".json") }
     private func backup(_ name: String) -> URL { directory.appendingPathComponent(name + ".json.bak") }
 
-    private func decode<T: Decodable>(_ type: T.Type, at url: URL) -> T? {
-        (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    private struct Document<Value> {
+        let bytes: Data
+        let value: Value?
+    }
+
+    private struct Header: Decodable {
+        let version: Int?
+        let schemaVersion: Int?
+    }
+
+    private func decode<T: Decodable>(_ type: T.Type, data: Data) throws -> Document<T> {
+        let decoder = JSONDecoder()
+        // A decoder can ignore new keys in an otherwise compatible document.
+        if let header = try? decoder.decode(Header.self, from: data),
+           (header.schemaVersion ?? 1) > 1 || (header.version ?? 1) > 1 {
+            throw MobileCheckpointError.version
+        }
+        do { return Document(bytes: data, value: try decoder.decode(type, from: data)) }
+        catch MobileCheckpointError.version { throw MobileCheckpointError.version }
+        catch { return Document(bytes: data, value: nil) }
+    }
+
+    private func read<T: Decodable>(_ type: T.Type, at url: URL) throws -> Document<T>? {
+        let bytes: Data
+        do { bytes = try Data(contentsOf: url) }
+        catch CocoaError.fileReadNoSuchFile { return nil }
+        return try decode(type, data: bytes)
+    }
+
+    private func roster<T: Decodable>(_ type: T.Type, name: String) throws -> Document<T>? {
+        guard let defaultsKey, let stored = defaults().object(forKey: defaultsKey + "." + name) else { return nil }
+        guard let bytes = stored as? Data else { throw CocoaError(.fileReadCorruptFile) }
+        return try decode(type, data: bytes)
+    }
+
+    private func preserve(_ bytes: Data, name: String) throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let evidence = directory.appendingPathComponent(name + ".invalid-" + UUID().uuidString + ".json")
+        try bytes.write(to: evidence, options: .atomic)
     }
 
     /// Reads a saved document for a summary without recovering or changing any files.
     public func readOnly<T: Codable>(_ type: T.Type, name: String) -> T? {
-        if let defaultsKey, let data = UserDefaults.standard.data(forKey: defaultsKey + "." + name),
-           let value = try? JSONDecoder().decode(type, from: data) { return value }
-        return decode(type, at: main(name)) ?? decode(type, at: backup(name))
+        try? loadChecked(type, name: name, recover: false)
     }
 
     public func load<T: Codable>(_ type: T.Type, name: String) -> T? {
-        if let defaultsKey, let data = UserDefaults.standard.data(forKey: defaultsKey + "." + name),
-           let value = try? JSONDecoder().decode(type, from: data) { return value }
-        let fileManager = FileManager.default
-        if let value = decode(type, at: main(name)) { return value }
-        // A main file that exists but does not decode is kept for inspection.
-        if fileManager.fileExists(atPath: main(name).path) {
-            let stamp = String(Int(Date().timeIntervalSince1970))
-            try? fileManager.moveItem(at: main(name), to: directory.appendingPathComponent(name + ".invalid-" + stamp + ".json"))
+        try? loadChecked(type, name: name)
+    }
+
+    /// Only a missing document returns nil. Read and recovery errors stop migration.
+    public func loadChecked<T: Codable>(_ type: T.Type, name: String) throws -> T? {
+        try loadChecked(type, name: name, recover: true)
+    }
+
+    private func loadChecked<T: Codable>(_ type: T.Type, name: String, recover: Bool) throws -> T? {
+        let stored = try roster(type, name: name)
+        if let value = stored?.value { return value }
+        let primary = try read(type, at: main(name))
+        let source = primary?.value == nil ? try read(type, at: backup(name)) : primary
+        guard let source, let value = source.value else {
+            if stored != nil || primary != nil || source != nil { throw CocoaError(.fileReadCorruptFile) }
+            return nil
         }
-        return decode(type, at: backup(name))
+        guard recover else { return value }
+        if let stored { try preserve(stored.bytes, name: name) }
+        if let primary, primary.value == nil {
+            try preserve(primary.bytes, name: name)
+            try source.bytes.write(to: main(name), options: .atomic)
+        }
+        if stored != nil, let defaultsKey { defaults().set(source.bytes, forKey: defaultsKey + "." + name) }
+        return value
     }
 
     public func save<T: Codable>(_ value: T, name: String) throws {
-        let fileManager = FileManager.default
-        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         let data = try JSONEncoder().encode(value)
         // Keep only the small roster/session metadata in TV defaults. Large saves stay in caches.
         if defaultsKey != nil {
             guard data.count <= 128 * 1_024 else { throw CocoaError(.fileWriteOutOfSpace) }
         }
-        // Keep the previous copy only when it is itself valid.
-        if let previous = try? Data(contentsOf: main(name)), (try? JSONDecoder().decode(T.self, from: previous)) != nil {
-            try previous.write(to: backup(name), options: .atomic)
-        } else if !fileManager.fileExists(atPath: backup(name).path) {
-            try data.write(to: backup(name), options: .atomic)
-        }
+        // Check all copies before changing any of them. A read error leaves every copy in place.
+        let copies = try [roster(T.self, name: name), read(T.self, at: main(name)),
+                          read(T.self, at: backup(name))].compactMap { $0 }
+        let previous = copies.first { $0.value != nil }
+        guard copies.isEmpty || previous != nil else { throw CocoaError(.fileReadCorruptFile) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for copy in copies where copy.value == nil { try preserve(copy.bytes, name: name) }
+        try (previous?.bytes ?? data).write(to: backup(name), options: .atomic)
         try data.write(to: main(name), options: .atomic)
-        if let defaultsKey { UserDefaults.standard.set(data, forKey: defaultsKey + "." + name) }
+        if let defaultsKey { defaults().set(data, forKey: defaultsKey + "." + name) }
     }
 
     /// Reads a document, importing an older copy from app defaults the first time.
     public func loadMigrating<T: Codable>(_ type: T.Type, name: String, defaults: UserDefaults, legacyKey: String) -> T? {
-        if let value = load(type, name: name) { return value }
-        guard let data = defaults.data(forKey: legacyKey), let value = try? JSONDecoder().decode(type, from: data) else { return nil }
+        do {
+            if let value = try loadChecked(type, name: name) { return value }
+        } catch { return nil }
+        guard let data = defaults.data(forKey: legacyKey),
+              let value = try? decode(type, data: data).value else { return nil }
         // Retain the defaults copy for older builds, including when the file save fails.
         try? save(value, name: name)
         return value
@@ -123,6 +178,21 @@ public struct MobileProfiles: Codable, Equatable, Sendable {
         activeID = Self.defaultID
     }
 
+    private enum CodingKeys: String, CodingKey { case players, activeID }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        players = try values.decode([MobileProfile].self, forKey: .players)
+        activeID = try values.decode(String.self, forKey: .activeID)
+        guard Self.validRoster(players, active: activeID) else { throw CocoaError(.fileReadCorruptFile) }
+    }
+
+    private static func validRoster(_ players: [MobileProfile], active: String) -> Bool {
+        guard (1...maximum).contains(players.count) else { return false }
+        let ids = Set(players.map(\.id))
+        return ids.count == players.count && !ids.contains("") && ids.contains(active)
+    }
+
     public var active: MobileProfile { players.first { $0.id == activeID } ?? players[0] }
 
     /// Appended to a storage key. The first player keeps the original keys, so existing data stays theirs.
@@ -136,7 +206,7 @@ public struct MobileProfiles: Codable, Equatable, Sendable {
 
     @discardableResult
     public mutating func add(name: String, id: String = UUID().uuidString.lowercased()) -> String? {
-        guard players.count < Self.maximum, !players.contains(where: { $0.id == id }) else { return nil }
+        guard !id.isEmpty, players.count < Self.maximum, !players.contains(where: { $0.id == id }) else { return nil }
         players.append(MobileProfile(id: id, name: Self.clean(name)))
         return id
     }
@@ -155,8 +225,7 @@ public struct MobileProfiles: Codable, Equatable, Sendable {
         if players.contains(where: { $0.id == id }) { activeID = id }
     }
     public mutating func importCloudProfiles(_ profiles: [MobileProfile], active: String) {
-        guard !profiles.isEmpty, profiles.count <= Self.maximum,
-            Set(profiles.map(\.id)).count == profiles.count, profiles.contains(where: { $0.id == active }) else { return }
+        guard Self.validRoster(profiles, active: active) else { return }
         players = profiles; activeID = active
     }
 

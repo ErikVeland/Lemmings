@@ -34,7 +34,15 @@ public enum LevelCoverArt {
             stackDepthStep: max(8, width * 0.04))
     }
 
-    public static func placement(offset: CGFloat, selected: Bool, geometry: Geometry) -> Placement {
+    public static func releaseIndex(position: CGFloat, velocity: CGFloat, pitch: CGFloat, reduceMotion: Bool) -> Int {
+        let projected = reduceMotion ? position : position - velocity / max(1, pitch) * 0.18
+        return Int(projected.rounded())
+    }
+
+    public static func placement(offset: CGFloat, selected: Bool, geometry: Geometry, reduceMotion: Bool = false) -> Placement {
+        if reduceMotion {
+            return Placement(x: offset * (geometry.cardSize.width + 8), angle: 0, scale: 1, depth: 0, zPosition: 0)
+        }
         let distance = abs(offset)
         let direction: CGFloat = offset == 0 ? 0 : offset > 0 ? 1 : -1
         let spacing = min(distance, 1) * geometry.nearPitch + max(0, distance - 1) * geometry.outerPitch

@@ -47,12 +47,19 @@ extension MobileLibraryViewController {
             }
         case "syncTVRestoreCancel": tvBackupDraft = nil; rebuild()
         case "syncTVRestoreConfirm":
-            guard game == nil, let backup = tvBackupDraft else { return true }
+            guard game == nil, let backup = tvBackupDraft, let window = view.window else { return true }
+            tvBackupDraft = nil
             do {
                 try backup.restore(root: tvSaveRoot, defaults: .standard)
-                tvBackupDraft = nil
-                view.window?.rootViewController = LemmingsMobileApplication.makeRootViewController()
-            } catch { syncMessage = error.localizedDescription; tvBackupDraft = nil; rebuild() }
+            } catch {
+                if !TVSaveBackup.hasInterruptedRestore(root: tvSaveRoot) {
+                    syncMessage = error.localizedDescription
+                    rebuild()
+                    return true
+                }
+            }
+            libraryCloud.stop()
+            window.rootViewController = LemmingsMobileApplication.makeRootViewController(configuration: configuration)
         default: return false
         }
         return true

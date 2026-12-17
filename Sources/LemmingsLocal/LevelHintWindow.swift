@@ -101,6 +101,31 @@ import NxlvKit
         }
     }
 
+    func showIntroduction(_ deck: LevelHintDeck, owner: NSWindow, play: @escaping () -> Void,
+                          library: @escaping () -> Void) {
+        guard page == nil, deck.includesLesson else { return }
+        clearSolution()
+        let page = GameMenuPage(title: L10n.text("First rescue"), subtitle: deck.title)
+        page.backTitle = L10n.text("Back to library")
+        let content = LevelHintContent(deck: deck, image: nil)
+        content.frame = page.body.bounds
+        content.autoresizingMask = [.width, .height]
+        page.body.addSubview(content)
+        revealedTier = 0
+        let choose = { [weak self, weak page] (action: () -> Void) in
+            guard let page, self?.page === page else { return }
+            GameScreen.shared.dismiss(page)
+            action()
+        }
+        page.addPrimaryAction(L10n.text("Play")) { choose(play) }
+        page.onBack = { choose(library) }
+        self.page = page
+        if !GameScreen.shared.present(page, owner: owner, focus: content,
+                                      onDismiss: { [weak self] in self?.page = nil }) {
+            self.page = nil
+        }
+    }
+
     func show(_ deck: LevelHintDeck, image: CGImage? = nil, owner: NSWindow,
               solutionSession: ClassicSession? = nil, solutionSource: PlayfieldView? = nil,
               solutionEffects: SoundEffectPlayer? = nil, allows25x: Bool = false,
@@ -132,6 +157,7 @@ import NxlvKit
                 : deck.stages[self.revealedTier + 1].isFullSolution ? L10n.text("Show full solution")
                 : self.revealedTier == 1 ? (deck.checked ? L10n.text("Reveal opening moves") : L10n.text("Show practice tips"))
                 : (deck.checked ? L10n.text("Reveal the approach") : L10n.text("Make a small plan"))
+            if deck.includesLesson { next.title = final ? L10n.text("All coaching shown") : L10n.text("Next coaching") }
             next.isEnabled = !final || solution != nil
             next.needsDisplay = true
         }
@@ -163,6 +189,7 @@ import NxlvKit
                 GameScreen.shared.present(warning, owner: owner, focus: warning.controllerBackButton)
             }
         }
+        if deck.includesLesson { refreshAction() }
         if let solutionSession {
             let initial = solutionSession.initialSimulation
             let root = Bundle.main.resourceURL
@@ -261,7 +288,9 @@ import NxlvKit
         setAccessibilityRole(.group)
         setAccessibilityLabel(GamePresentationText.display(presentation.title))
         setAccessibilityValue(presentation.accessibilityText)
-        setAccessibilityHelp(L10n.text("Left and right arrows change hints. Up and down arrows scroll the text."))
+        setAccessibilityHelp(deck.includesLesson
+            ? L10n.text("Up and down arrows scroll the text.")
+            : L10n.text("Left and right arrows change hints. Up and down arrows scroll the text."))
         resetScroll = true
         needsLayout = true; needsDisplay = true
         NSAccessibility.post(element: heading, notification: .valueChanged)

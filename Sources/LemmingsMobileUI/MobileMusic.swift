@@ -389,8 +389,12 @@ import AVFAudio
         applyOutputState()
     }
 
+    var canShuffle: Bool {
+        usingDJ && isEnabled && !paused && !inactive && !resultComplete && !isTestAudioMuted
+    }
+
     @discardableResult func shuffle(scope: SoundtrackCatalogue.ShuffleScope) -> Bool {
-        guard isEnabled, !isTestAudioMuted, usingDJ, !paused, !inactive, !resultComplete else { return false }
+        guard canShuffle else { return false }
         return dj.shuffle(scope: scope, fallbackTrackID: compositionID)
     }
 

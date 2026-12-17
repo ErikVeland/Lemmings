@@ -4,6 +4,24 @@ import Testing
 @testable import LemmingsMobileCore
 
 struct MobilePortraitHUDTests {
+    @Test func statusBarUpdateKeepsTargetButRotationAndPlayfieldObstructionsCancelIt() {
+        func layout(_ regions: [MobileReservedRegion]) -> MobileHUDLayout {
+            MobileHUDLayout.make(container: .init(width: 390, height: 844),
+                safeArea: .init(top: 47, bottom: 34), hasRate: false, skillCount: 5,
+                reservedRegions: regions, supportsRewind: true)
+        }
+        let initial = layout([])
+        let active = layout([.init(kind: .occlusion, frame: .init(x: 0, y: 0, width: 390, height: 47))])
+        #expect(initial != active)
+        #expect(active.preservesPlayfieldInput(from: initial))
+        #expect(initial.preservesPlayfieldInput(from: active))
+        let blocked = layout([.init(kind: .occlusion, frame: .init(x: 0, y: 200, width: 20, height: 100))])
+        #expect(!blocked.preservesPlayfieldInput(from: active))
+        let rotated = MobileHUDLayout.make(container: .init(width: 844, height: 390),
+            safeArea: .init(left: 47, bottom: 21, right: 47), hasRate: false, skillCount: 5, supportsRewind: true)
+        #expect(!rotated.preservesPlayfieldInput(from: active))
+    }
+
     @Test func releaseRateDoubleTapReplacesSecondStepAndDoesNotRepeat() {
         var press = MobileHUDPress(.releaseRate)
         let first = press.begin(at: 0)

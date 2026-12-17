@@ -5,8 +5,15 @@ func require(_ condition: @autoclosure () -> Bool, _ message: String) {
 }
 
 let root = URL(fileURLWithPath: CommandLine.arguments[1])
-let catalogue = try JSONDecoder().decode(LevelHintCatalogue.self,
-    from: Data(contentsOf: root.appendingPathComponent("Resources/Hints/classic.json")))
+let temporary = try AppStorage.temporary(named: "hint-catalogue")
+defer { temporary.removeTemporaryFiles() }
+let storage = AppStorage(applicationSupport: temporary.applicationSupport,
+    resources: root.appendingPathComponent("Resources"), defaults: temporary.defaults)
+guard let (catalogue, engine) = LevelHintCatalogue.load(storage: storage),
+      !engine.isEmpty, catalogue.engineFingerprint == engine else {
+    print("FAIL The hint catalogue does not match the bundled engine. Run Scripts/generate-level-hints.sh.")
+    exit(1)
+}
 require(catalogue.levels.count == 350, "Expected all official and conversion hint decks")
 for (rank, count) in [("Lemmings Versus", 20), ("Oh No! More Lemmings Versus", 10), ("Mega Drive Sunsoft", 30)] {
     require(Set(catalogue.levels.filter { $0.rank == rank }.map(\.number)) == Set(1...count),
@@ -23,7 +30,7 @@ for rank in ["Tame", "Crazy", "Wild", "Wicked", "Havoc", "Xmas", "Flurry", "Bliz
     require(catalogue.levels.contains { $0.rank == rank }, "Missing supported campaign rank \(rank)")
 }
 for level in catalogue.levels {
-    require(catalogue.level(for: level.fingerprint, engine: catalogue.engineFingerprint) != nil,
+    require(catalogue.level(for: level.fingerprint, engine: engine) != nil,
         "Invalid checked hint markers for \(level.title)")
 }
 var rateContexts = 0

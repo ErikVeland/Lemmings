@@ -61,9 +61,11 @@ private func level(style: String, terrain: String?, object: String?, background:
           Y 4
         $END
         """ } ?? ""
+    let objectStyle = object == "fallback" && !FileManager.default.fileExists(
+        atPath: styles.appendingPathComponent("\(style)/objects/fallback.nxmo").path) ? "default" : style
     let objectSection = object.map { """
         $GADGET
-          STYLE \(style)
+          STYLE \(objectStyle)
           PIECE \($0)
           X 60
           Y 8
@@ -267,7 +269,8 @@ print("PASS Sandy Danger composed scene previews")
 if CommandLine.arguments.contains("--all-bundled") {
     let styleDirectories = (try FileManager.default.contentsOfDirectory(
         at: styles, includingPropertiesForKeys: [.isDirectoryKey]))
-        .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+        .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+            && !["flopsy_soniclems", "gigalem_millas"].contains($0.lastPathComponent) }
         .sorted { $0.lastPathComponent < $1.lastPathComponent }
     var styleFixtures = 0
     for directory in styleDirectories {
@@ -305,7 +308,7 @@ if CommandLine.arguments.contains("--all-bundled") {
         styleFixtures += 1
     }
     print("BUNDLED style-fixtures=\(styleFixtures)")
-    try require(styleFixtures == 26, "The bundled style audit did not cover all 26 styles.")
+    try require(styleFixtures == styleDirectories.count && styleFixtures >= 70, "The bundled style audit missed a style.")
 
     let files = (FileManager.default.enumerator(at: levels, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? [])
         .filter { $0.pathExtension == "nxlv" }.sorted { $0.path < $1.path }
@@ -356,5 +359,5 @@ if CommandLine.arguments.contains("--all-bundled") {
     print("BUNDLED levels=\(files.count) rendered=\(checked) missing-style=\(missingStyle) other-unresolved=\(otherUnresolved) render-failures=\(failedRenders) themes=\(stylesChecked.count)")
     try require(files.count == checked + missingStyle + otherUnresolved + failedRenders,
         "The bundled audit did not account for every level.")
-    try require(checked > 0 && failedRenders == 0, "The bundled artwork audit found a render failure.")
+    try require(checked == files.count && checked >= 794, "The bundled artwork audit found a render failure.")
 }

@@ -37,10 +37,10 @@ let tribes = ["CLASSIC","BEACH","CAVEMAN","CIRCUS","EGYPTIAN","HIGHLAND","MEDIEV
 let bank = try Lemmings2Sprites(data: read(l2,"VLEMMS.DAT"))
 let palette = try Lemmings2Style(data: read(l2,"STYLES/CLASSIC.DAT")).palette
 let walker = try Lemmings2Walker(data: read(l2,"WALKER.DAT"))
-for (i,f) in walker.frames.prefix(8).enumerated() { try save("l2-walker-\(i)",frame(f,palette),.sprite) }
+for (i,f) in walker.frames.prefix(8).enumerated() { try save("l2-walker-\(i)",frame(f,palette),.lemmings2Walker) }
 for key in ["LM00","LM01","LM05","LM0E","LM19","LM26","LM20"] {
     for (i,f) in (bank.animations[key] ?? []).prefix(4).enumerated() {
-        try save("l2-\(key)-\(i)",frame(f,palette),.sprite)
+        try save("l2-\(key)-\(i)",frame(f,palette),.lemmings2Actor)
     }
 }
 var objectKinds = Set<String>()
@@ -115,10 +115,11 @@ for styleNumber in 1...3 {
     let sprite = [1:4,2:10,3:5][styleNumber]!
     let prefix=String(format:"GRAPHICS/TRIBE%03d",sprite)
     let sprites=try Lemmings3Sprites(index:read(l3,prefix+".IND"),commands:read(l3,prefix+".CMP"))
-    for id in [0,1,2,4,8,12] where sprites.animations.indices.contains(id) {
+    let actorPalette = try Lemmings3Sprites.palette(read(l3,prefix+".PAL"),over:style.palette)
+    for id in [0,1,2,4,8,12,36,47,61] where sprites.animations.indices.contains(id) {
         let a=sprites.animations[id]
         for (i,f) in a.frames.prefix(4).enumerated() {
-            try save("l3-sprite-\(styleNumber)-\(id)-\(i)",.init(width:a.width,height:a.height,pixels:f.pixels,palette:style.palette,opaque:f.opaque),.sprite)
+            try save("l3-sprite-\(styleNumber)-\(id)-\(i)",.init(width:a.width,height:a.height,pixels:f.pixels,palette:actorPalette,opaque:f.opaque),.lemmings3Actor)
         }
     }
     var chosen=0

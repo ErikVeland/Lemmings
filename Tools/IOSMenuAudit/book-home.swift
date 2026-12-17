@@ -35,7 +35,7 @@ extension MenuAudit {
                         .init("family.ohNo", "Oh No! More Lemmings 0/100"),
                         .init("family.holiday", "Holiday Lemmings 0/8"),
                         .init("family.ohYes", "Oh Yes! More Lemmings 0/60"),
-                        .init("family.fan", "Fan Lemmings 0/6020"), .init("neolemmix", "NeoLemmix Preview"),
+                        .init("family.fan", "Fan Lemmings 0/6020"), .init("neolemmix", "NeoLemmix"),
                         .init("l2", "Lemmings 2", enabled: state != "unavailable", gameLogo: .lemmings2),
                         .init("l3", Lemmings3Brand.allNewWorld.displayName, gameLogo: .lemmings3)]
                     var resume: [GameFrontEnd.Action] = state == "solo" ? []
@@ -100,7 +100,7 @@ extension MenuAudit {
         let families: [GameFrontEnd.Action] = [
             .init("family.classic", "Classic Lemmings 0/120"), .init("family.ohNo", "Oh No! More Lemmings 0/100"),
             .init("family.holiday", "Holiday Lemmings 0/72"), .init("family.ohYes", "Oh Yes! More Lemmings 0/60"),
-            .init("family.fan", "Fan Lemmings 0/6020"), .init("neolemmix", "NeoLemmix Preview"),
+            .init("family.fan", "Fan Lemmings 0/6020"), .init("neolemmix", "NeoLemmix"),
             .init("l2", "Lemmings 2", gameLogo: .lemmings2), .init("l3", "Lemmings 3", gameLogo: .lemmings3)]
         let page = MobileHomeArt.page(journey: .init("journey", "Resume Journey"), families: families,
                                       initials: "PLA")

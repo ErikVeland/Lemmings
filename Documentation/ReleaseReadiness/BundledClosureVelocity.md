@@ -9,7 +9,16 @@ bundled level, plus source-behaviour evidence for each bundled engine. It does
 not measure imported-content completeness. Imported content stays open-ended and
 uses explicit engine, version, format and feature gates.
 
-## Current scope snapshot — 21 October 2026
+## Source check on 17 December 2026
+
+The [L3 route check](L3Routes-3.2.2.json) verified all 90 standalone
+levels, 328 carried fixtures and three continuous campaigns. The
+[Classic audit](ClassicValidation-current.md) verified 2,404 of 6,016
+playable fan levels. Four exact exclusions remain in the source archives.
+Use the [release scope](../ReleaseScope.md#current-bundled-route-counts)
+for current counts. The October rates below apply to the older inventories.
+
+## Scope snapshot on 21 October 2026
 
 The solver and L2 work began at `99f92797b6dd200933761019fbb744327c0f77ba`.
 The source tree, including the standalone solver adapter, is now committed as

@@ -275,6 +275,11 @@ import NxlvKit
 
 /// Choices open in a scrollable game page, including when activated by keyboard.
 @MainActor final class GamePopUpButton: NSPopUpButton {
+    @discardableResult override func scrollToVisible(_ rect: NSRect) -> Bool {
+        // AppKit rounds the scroll offset to a display pixel on a scaled game canvas.
+        super.scrollToVisible(rect.insetBy(dx: 0, dy: -2))
+    }
+
     override func accessibilityTitle() -> String? {
         super.accessibilityTitle().map { GamePresentationText.display($0) }
     }

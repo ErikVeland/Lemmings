@@ -35,16 +35,8 @@ public extension ArcadeRecords {
     }
 }
 
-public extension LevelContentStatus {
-    var engineWarning: String? {
-        self == .complete ? nil : L10n.text("Engine: \(displayName)")
-    }
-}
-
 public extension LevelCataloguePack {
-    var selectionSubtitle: String {
-        [engine.displayName, status.engineWarning].compactMap { $0 }.joined(separator: " / ")
-    }
+    var selectionSubtitle: String { engine.displayName }
 }
 
 /// A level's briefing and library entry, independent of its simulation engine.
@@ -67,19 +59,15 @@ public struct MobileLevelSummary: Codable, Equatable, Sendable {
 
     /// Phone and carousel pages show preparation status in the same briefing slot.
     public func selectionSubtitle(rankCount: Int, status: String = "",
-                                  personalProgress: LevelPersonalProgress? = .notPlayed,
-                                  verificationStatus: LevelContentStatus? = nil) -> String {
+                                  personalProgress: LevelPersonalProgress? = .notPlayed) -> String {
         if !status.isEmpty { return status }
-        return [sourceLabel, selectionDetail(rankCount: rankCount, personalProgress: personalProgress,
-                                             verificationStatus: verificationStatus)]
+        return [sourceLabel, selectionDetail(rankCount: rankCount, personalProgress: personalProgress)]
             .filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
-    public func selectionDetail(rankCount: Int, personalProgress: LevelPersonalProgress? = .notPlayed,
-                                verificationStatus: LevelContentStatus? = nil) -> String {
+    public func selectionDetail(rankCount: Int, personalProgress: LevelPersonalProgress? = .notPlayed) -> String {
         let position = L10n.text("\(rank == packName ? L10n.text("Level") : rank)  \(number)/\(rankCount)")
-        let progress = [position, personalProgress?.label].compactMap { $0 }.joined(separator: "  ")
-        return [progress, verificationStatus?.engineWarning].compactMap { $0 }.joined(separator: "\n")
+        return [position, personalProgress?.label].compactMap { $0 }.joined(separator: "  ")
     }
 
     private enum CodingKeys: String, CodingKey { case index, rank, number, title, origin, packName }

@@ -117,7 +117,7 @@ import NxlvKit
             .init("family.holiday", "Holiday Lemmings  0/72"),
             .init("family.ohYes", "Oh Yes! More Lemmings  0/60"),
             .init("family.fan", "Fan Lemmings  0/15000"),
-            .init("neolemmix", "NeoLemmix Preview"),
+            .init("neolemmix", "NeoLemmix"),
             .init("l2", "Lemmings 2  120 levels"),
             .init("l3", "Lemmings 3 Preview  90 levels")]
         let journey = Action("journey", "Journey  29/295 solved")

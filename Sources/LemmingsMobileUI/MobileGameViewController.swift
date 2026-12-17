@@ -75,6 +75,7 @@ typealias MobileGameControllerBase = UIViewController
     var onSpendExtraSkill: ((MobileExtraSkillChoice) -> Bool)?
     var onExtraSkillUse: (() -> ExtraSkillUse?)?
     var onResultRewards: (() -> [ResultAwards.EarnedReward])?
+    var winDestination: MobileLevelDestination?
     var onResultProgress: (() -> MobileResultProgress)?
     var onRefreshResultProgress: (@MainActor () async -> MobileResultProgress?)?
     private var resultProgressTask: Task<Void, Never>?
@@ -139,7 +140,8 @@ typealias MobileGameControllerBase = UIViewController
     func refreshLevelLeaderboard() {
         guard !overlay.isHidden, overlayCanvas.page.rows.contains(where: { $0.id == "levelBoardMetric" }),
               let board = onLevelLeaderboard?() else { return }
-        overlayCanvas.page = MobileCareerArt.resultDetails(footer: overlayCanvas.page.footer, board: board)
+        overlayCanvas.page = MobileCareerArt.resultDetails(footer: overlayCanvas.page.footer, board: board,
+            attemptScore: session.snapshot.attemptScore)
         layoutOverlay()
     }
 
@@ -159,7 +161,8 @@ typealias MobileGameControllerBase = UIViewController
         onOpenResultDetails?()
         showOverlay(title: L10n.text("Details"), actions: actions)
         let footer = actions.enumerated().map { GameFrontEnd.Action(String($0.offset), $0.element.0) }
-        overlayCanvas.page = MobileCareerArt.resultDetails(footer: footer, board: onLevelLeaderboard?())
+        overlayCanvas.page = MobileCareerArt.resultDetails(footer: footer, board: onLevelLeaderboard?(),
+            attemptScore: session.snapshot.attemptScore)
         layoutOverlay()
     }
 
@@ -220,15 +223,32 @@ typealias MobileGameControllerBase = UIViewController
     let overlayCanvas = MobileMenuCanvas()
     var onOriginalMovies: (() -> Void)?
     private var overlayActions: [() -> Void] = []
+    var refreshControllerPage: (() -> Void)?
     private var latestFrame: MobilePixelFrame?
 
     private var lastHUDLayout: MobileHUDLayout?
     private var hudArtworkSource: ClassicGraphicsSource?
-    private var playfieldAccessibilityActionNames: [String]?
+    // A Classic session can decode the installed artwork when it checks these choices.
+    private(set) lazy var graphicsChoices = session.availableGraphics
+    enum TargetAction: CaseIterable { case previous, next, assign, shuffle, graphics }
+    private(set) var targetActions = [TargetAction: UIAccessibilityCustomAction]()
+    private struct AccessibilityActions: Equatable {
+        let hasTargets: Bool
+        let canShuffle: Bool
+        let canChangeGraphics: Bool
+        let assignmentID: Int?
+        let control: Int
+        let skill: String
+        let language: String
+    }
+    private var accessibilityActions: AccessibilityActions?
     private struct AccessibilitySummary: Equatable {
+        let language: String
         let count: Int
         let selectedIndex: Int?
         let skill: String
+        let position: MobilePoint?
+        let direction: Int?
     }
     private var accessibilitySummary: AccessibilitySummary?
     private var layoutSuspended = false
@@ -264,7 +284,7 @@ typealias MobileGameControllerBase = UIViewController
     private var framePacing = MobileFramePacing()
     private var appliedFrameRate = 0
     private var checkpointSaveTask: Task<Void, Never>?
-    private var checkpointSaveGeneration = UUID()
+    private var reportedCheckpointFailure: UUID?
     private var leaveRequestID = UUID()
     var playState = MobilePlayState()
     var paused: Bool { playState.isPaused }
@@ -284,7 +304,10 @@ typealias MobileGameControllerBase = UIViewController
     var replayExportRequestID = UUID()
     var lastAssignmentControl: Int?
     var lastInputAssignment: MobileTargetSelection?
-    var previewPoint: MobilePoint?
+    var previewPoint: MobilePoint? {
+        didSet { if previewPoint == nil { focusedTargetID = nil } }
+    }
+    var focusedTargetID: Int?
     var previewInput: MobileTargetInput = .touch
     var hoverAimActive = false
     var highlightedTarget: MobileTargetSelection?
@@ -321,7 +344,6 @@ typealias MobileGameControllerBase = UIViewController
     private var controllerHUDPending = false
     private var controllerCheckpointPending = false
     private var lastCheckpointTick = -1
-    private var endRunArmedUntil = 0.0
     var isChoosingToolDirection: Bool { pendingL3Use != nil }
     #if os(tvOS)
     private var tvControllerBackPress = false
@@ -499,7 +521,11 @@ typealias MobileGameControllerBase = UIViewController
         MobileMusic.shared.onTrackChange = { [weak self] title, soundtrack in
             guard let self else { return }
             if self.overlayCanvas.page.pause != nil, !self.overlay.isHidden {
-                self.overlayCanvas.page = MobilePauseArt.page(self.pauseSummary(), actions: self.overlayCanvas.page.footer)
+                var page = self.overlayCanvas.page
+                let summary = self.pauseSummary()
+                page.pause = summary
+                page.details = MobilePauseArt.page(summary, actions: page.footer).details
+                self.overlayCanvas.page = page
                 self.layoutOverlay()
                 return
             }
@@ -512,10 +538,7 @@ typealias MobileGameControllerBase = UIViewController
         hud.onHold = { [weak self] action in
             guard let self, self.overlay.isHidden, self.playState.canEdit,
                   self.lifecycle.isForeground, !self.lifecycle.isInterrupted else { return }
-            if action == .endRun {
-                if !self.session.snapshot.isEndingRun { self.endRunArmedUntil = ProcessInfo.processInfo.systemUptime + 1.5 }
-                self.handle(.endRun)
-            }
+            if action == .endRun { self.handle(.endRun, endRunConfirmed: true) }
         }
         hud.onAction = { [weak self] action in self?.handle(action) }
         hud.onToolDirection = { [weak self] direction in self?.completeL3ToolDirection(direction) }
@@ -565,6 +588,7 @@ typealias MobileGameControllerBase = UIViewController
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         becomeFirstResponder()
+        reportCheckpointFailureIfNeeded()
         #if os(tvOS)
         updateTVInputRouting()
         #endif
@@ -661,13 +685,15 @@ typealias MobileGameControllerBase = UIViewController
             print(L10n.text("[MobileHUD] mode=\(mode) bounds=\(view.bounds) safeInsets=\(insets) controls=\(layout.interface.controlsFrame) reserved=\(layout.reservedRegions)"))
         }
 #endif
-        if lastHUDLayout != nil, layoutChanged {
-            cancelPendingL3ToolDirection()
+        if let previous = lastHUDLayout, layoutChanged {
             hud.cancelHeldControls()
-            playfieldView.cancelInteraction(clearHover: true)
-            previewPoint = nil
-            highlightedTarget = nil
-            touchLoupe.isHidden = true
+            if !layout.preservesPlayfieldInput(from: previous) {
+                cancelPendingL3ToolDirection()
+                playfieldView.cancelInteraction(clearHover: true)
+                previewPoint = nil
+                highlightedTarget = nil
+                touchLoupe.isHidden = true
+            }
         }
         lastHUDLayout = layout
         // A layout transition changes the viewport, never the session or its Ready boundary.
@@ -688,7 +714,7 @@ typealias MobileGameControllerBase = UIViewController
         countdownLabel.frame = CGRect(x: floor(playfieldView.frame.midX - 40), y: floor(playfieldView.frame.midY - 48), width: 80, height: 96)
         let replayTargets = MobileHUDRenderer.targets(layout: layout, snapshot: session.snapshot,
             selectedSkill: selectedControl, paused: paused, speed: inputSpeed.target,
-            endRunArmed: endRunArmedUntil > ProcessInfo.processInfo.systemUptime)
+            endRunArmed: false)
         replaySkillInfo.frame = MobileReplaySkillArt.frame(in: playfieldView.frame,
             below: playfieldView.frame.minY,
             avoiding: replayTargets.map(\.inputFrame) + layout.reservedRegions.map { Self.cgRect($0.frame) }
@@ -853,10 +879,6 @@ typealias MobileGameControllerBase = UIViewController
             repeatHeldRewind()
             return
         }
-        if endRunArmedUntil > 0, link.timestamp > endRunArmedUntil {
-            endRunArmedUntil = 0
-            updateHUD()
-        }
         guard overlay.isHidden, simulationPresentationPending else { return }
         simulationPresentationPending = false
         let snapshot = session.snapshot
@@ -925,7 +947,7 @@ typealias MobileGameControllerBase = UIViewController
         return session.isReadOnly ? layout : layout.addingHintButton()
     }
 
-    func handle(_ action: MobileHUDAction) {
+    func handle(_ action: MobileHUDAction, endRunConfirmed: Bool = false) {
         if action != .rewind && action != .stepBackward { cancelSeek() }
         guard overlay.isHidden, playState.canEdit,
               lifecycle.isForeground, !lifecycle.isInterrupted,
@@ -948,7 +970,7 @@ typealias MobileGameControllerBase = UIViewController
                 gameSettings.recordSkillSelectionPause(wasRunning: wasRunning, isReadOnly: session.isReadOnly)
                 if gameSettings != previous { gameSettings.save(to: .standard, profileID: settingsProfileID) }
             }
-            highlightedTarget = previewPoint.flatMap(target)
+            if focusedTargetID == nil { highlightedTarget = previewPoint.flatMap(target) }
             showControlTip(.assignment)
             saveCheckpoint(reason: .periodic)
             renderCurrentFrame(force: true, presentationOnly: true)
@@ -990,20 +1012,11 @@ typealias MobileGameControllerBase = UIViewController
                 UIAccessibility.post(notification: .screenChanged, argument: hud.hintButton)
             }
         case .endRun:
-            if session.snapshot.isEndingRun {
-                _ = session.undoEndRun()
-                effects.nukeChanged(session)
-                endRunArmedUntil = 0
-            } else {
-                let now = ProcessInfo.processInfo.systemUptime
-                if now <= endRunArmedUntil {
-                    _ = session.beginEndRun()
-                    effects.nukeChanged(session)
-                    endRunArmedUntil = 0
-                } else {
-                    endRunArmedUntil = now + 1.5
-                }
-            }
+            guard !session.isReadOnly else { return }
+            let undo = session.snapshot.isEndingRun
+            guard undo || endRunConfirmed else { showEndRunConfirmation(); return }
+            guard undo ? session.undoEndRun() : session.beginEndRun() else { return }
+            effects.nukeChanged(session)
             renderCurrentFrame(force: true)
         case .speed:
             inputSpeed.variableEnabled = gameSettings.classic.variableSpeedEnabled
@@ -1036,6 +1049,31 @@ typealias MobileGameControllerBase = UIViewController
         }
         updateHUD()
         if session.snapshot.isComplete, !session.isReadOnly { presentCompletion() }
+    }
+
+    private func showEndRunConfirmation() {
+        let wasRunning = playState.phase == .running
+        pauseForPlanning(preservingCountdown: true)
+        showCustomOverlay(title: L10n.text("End run?"), details: [], actions: [
+            (L10n.text("CANCEL"), { [weak self] in self?.finishEndRunConfirmation(false, wasRunning: wasRunning) }),
+            (L10n.text("END RUN"), { [weak self] in self?.finishEndRunConfirmation(true, wasRunning: wasRunning) }),
+        ])
+        overlayCanvas.focusAction(globalNavigation.showsBack ? "navigation.back" : "0")
+    }
+
+    private func finishEndRunConfirmation(_ confirm: Bool, wasRunning: Bool) {
+        guard !overlay.isHidden, lifecycle.isForeground, !lifecycle.isInterrupted, !deskClockVisible else { return }
+        guard playState.phase == .planning, !lifecycle.requiresPlayerResume else {
+            pausePlay(showControls: true)
+            return
+        }
+        revealGameplayHUD()
+        if confirm, !session.snapshot.isEndingRun { handle(.endRun, endRunConfirmed: true) }
+        guard !session.snapshot.isComplete, overlay.isHidden else { return }
+        if wasRunning { resumePlay(offerSkillSelectionChoice: false) }
+        else { updateHUD(); view.setNeedsLayout() }
+        view.layoutIfNeeded()
+        UIAccessibility.post(notification: .screenChanged, argument: hud.endRunButton)
     }
 
     @discardableResult
@@ -1073,6 +1111,7 @@ typealias MobileGameControllerBase = UIViewController
             hud.hideToolDirectionPicker()
             restoreGameplayOverlayOrder()
             updateHUD()
+            UIAccessibility.post(notification: .layoutChanged, argument: playfieldView)
             return
         }
         let accepted = chronicles.useTool(direction: direction, to: pendingL3Use.target)
@@ -1091,6 +1130,7 @@ typealias MobileGameControllerBase = UIViewController
         saveCheckpoint(reason: .periodic)
         renderCurrentFrame(force: true)
         updateHUD()
+        UIAccessibility.post(notification: .layoutChanged, argument: playfieldView)
     }
 
     func cancelPendingL3ToolDirection() {
@@ -1113,6 +1153,7 @@ typealias MobileGameControllerBase = UIViewController
 
     func handle(_ touchEffects: [MobileTouchEffect], input: MobileTargetInput? = nil) {
         guard !touchEffects.isEmpty else { return }
+        focusedTargetID = nil
         if seekOperation != nil || rewindPresentationTask != nil { cancelSeek() }
         if touchEffects.contains(.cancelPreview) {
             (session as? Lemmings2MobileSession)?.releasePointerInput()
@@ -1411,7 +1452,11 @@ typealias MobileGameControllerBase = UIViewController
             } else if let previewPoint { highlightedTarget = selectTarget(at: previewPoint, candidates: candidates) }
             else { highlightedTarget = nil }
             #else
-            if browsingTouchSelection { highlightedTarget = touchSelection?.selection(in: candidates) }
+            if let focusedTargetID {
+                highlightedTarget = MobileTargetSelector.focused(id: focusedTargetID, candidates: candidates,
+                    viewport: playfieldView.gameViewport, requireEligible: highlightedTarget?.state == .eligible)
+                previewPoint = highlightedTarget.map { playfieldView.gameViewport.viewPoint(fromLevel: $0.point) }
+            } else if browsingTouchSelection { highlightedTarget = touchSelection?.selection(in: candidates) }
             else if let previewPoint { highlightedTarget = selectTarget(at: previewPoint, candidates: candidates) }
             else { highlightedTarget = nil }
             #endif
@@ -1932,7 +1977,8 @@ typealias MobileGameControllerBase = UIViewController
         var actions: [(String, () -> Void)]
         if let turn {
             actions = turn.choices(snapshot.didWin).map { entry in
-                (entry.label, { [weak self] in
+                let label = entry.choice.kind == .next ? winDestination?.turnTitle(entry.label) ?? entry.label : entry.label
+                return (label, { [weak self] in
                     self?.finish(entry.choice.kind == .next ? .next : .retry, handingTo: entry.choice.player)
                 })
             }
@@ -1941,7 +1987,7 @@ typealias MobileGameControllerBase = UIViewController
             actions.append((L10n.text("BACK"), { [weak self] in self?.finish(.library, handingTo: following) }))
         } else if snapshot.didWin {
             actions = [
-                (L10n.text("NEXT LEVEL"), { [weak self] in self?.finish(.next) }),
+                (winDestination?.title ?? L10n.text("NEXT LEVEL"), { [weak self] in self?.finish(.next) }),
                 (L10n.text("RETRY"), { [weak self] in self?.finish(.retry) }),
                 (L10n.text("BACK"), { [weak self] in self?.finish(.library) }),
             ]
@@ -2151,6 +2197,23 @@ typealias MobileGameControllerBase = UIViewController
         showOverlay(title: message, actions: [(L10n.text("BACK"), overlayReturnAction())])
     }
 
+    @MainActor private final class CheckpointBackgroundTime {
+        private var token: UIBackgroundTaskIdentifier = .invalid
+        var available: Bool { token != .invalid }
+
+        init() {
+            token = UIApplication.shared.beginBackgroundTask(withName: L10n.text("Save Lemmings run")) { [weak self] in
+                Task { @MainActor in self?.end() }
+            }
+        }
+
+        func end() {
+            guard available else { return }
+            UIApplication.shared.endBackgroundTask(token)
+            token = .invalid
+        }
+    }
+
     private func saveCheckpoint(reason: MobileCheckpointReason) {
         guard !session.isReadOnly, !session.snapshot.isComplete else { return }
         #if os(tvOS)
@@ -2158,37 +2221,44 @@ typealias MobileGameControllerBase = UIViewController
         #endif
         controllerCheckpointPending = false
         if reason == .periodic, checkpointSaveTask != nil { return }
-        do {
-            let encoding = try makeCheckpoint()
-            let previousSave = checkpointSaveTask
-            let generation = UUID()
-            checkpointSaveGeneration = generation
-            lastCheckpointTick = session.snapshot.tick
-            let backgroundTask: UIBackgroundTaskIdentifier
-            if reason == .suspension || reason == .sceneDisconnect || reason == .audioInterruption {
-                backgroundTask = UIApplication.shared.beginBackgroundTask(withName: L10n.text("Save Lemmings run"))
-            } else {
-                backgroundTask = .invalid
-            }
-            checkpointSaveTask = Task {
-                defer {
-                    if checkpointSaveGeneration == generation { checkpointSaveTask = nil }
-                    if backgroundTask != .invalid {
-                        UIApplication.shared.endBackgroundTask(backgroundTask)
-                    }
+        let generation = lifecycle.beginCheckpoint(reason)
+        let previousSave = checkpointSaveTask
+        let backgroundTime = reason.suspendsPlay ? CheckpointBackgroundTime() : nil
+        let request = MobileCheckpointWrite(prepare: makeCheckpoint)
+        lastCheckpointTick = session.snapshot.tick
+        checkpointSaveTask = Task {
+            defer { backgroundTime?.end() }
+            await previousSave?.value
+            let saved: Bool
+            do {
+                try await request.save(canRetry: {
+                    reason.suspendsPlay && self.lifecycle.activeCheckpoint == generation
+                        && (self.lifecycle.isForeground || backgroundTime?.available == true)
+                        && !self.session.isSimulationComplete
+                }) { envelope in
+                    try await self.checkpointStore.save(envelope)
                 }
-                await previousSave?.value
-                do {
-                    let envelope = try await encoding.value
-                    try await checkpointStore.save(envelope)
-                } catch {
-                    // Retry on the next periodic or lifecycle save.
-                    lastCheckpointTick = min(lastCheckpointTick, session.snapshot.tick - Int(session.ticksPerSecond * 5))
-                }
-            }
-        } catch {
-            // The current run stays in memory. A later lifecycle save can retry.
+                saved = true
+            } catch { saved = false }
+            guard lifecycle.finishCheckpoint(generation, saved: saved) else { return }
+            checkpointSaveTask = nil
+            if !saved, reason != .periodic { reportCheckpointFailureIfNeeded() }
         }
+    }
+
+    private func reportCheckpointFailureIfNeeded() {
+        guard let failure = lifecycle.failedCheckpoint, failure != reportedCheckpointFailure,
+              lifecycle.activeCheckpoint == nil, lifecycle.isForeground, viewIsVisible,
+              !displayUpdatesSuspended, !transitionInFlight, !session.isSimulationComplete else { return }
+        reportedCheckpointFailure = failure
+        if overlay.isHidden { pausePlay(showControls: false) }
+        let title = L10n.text("SAVE FAILED")
+        showRecoveryOverlay(title: title) { [weak self] in
+            guard let self else { return }
+            self.pausePlay(showControls: true)
+            self.saveCheckpoint(reason: .suspension)
+        }
+        UIAccessibility.post(notification: .announcement, argument: title)
     }
 
     private func makeCheckpoint() throws -> Task<MobileCheckpointEnvelope, Error> {
@@ -2248,9 +2318,13 @@ typealias MobileGameControllerBase = UIViewController
         observe(UIScene.didActivateNotification, .becameActive, sceneOnly: true)
         observe(UIScene.didDisconnectNotification, .sceneDisconnected, sceneOnly: true)
         observe(UIApplication.didReceiveMemoryWarningNotification, .memoryWarning)
-        for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect] {
+        for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect, .GCControllerDidBecomeCurrent] {
             observers.append(centre.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.updateDisplayLinkState() }
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.updateDisplayLinkState()
+                    if !self.overlay.isHidden { self.refreshControllerPage?() }
+                }
             })
         }
         observers.append(centre.addObserver(
@@ -2287,6 +2361,7 @@ typealias MobileGameControllerBase = UIViewController
         }
         inputAdapter.reset()
         applyEffects(lifecycle.handle(event))
+        if event == .becameActive { reportCheckpointFailureIfNeeded() }
         updateDisplayLinkState()
         if !lifecycle.isForeground || lifecycle.isInterrupted {
             achievementTask?.cancel(); achievementTask = nil
@@ -2443,7 +2518,7 @@ typealias MobileGameControllerBase = UIViewController
             selectedSkill: selectedControl,
             paused: paused,
             speed: inputSpeed.target,
-            endRunArmed: endRunArmedUntil > ProcessInfo.processInfo.systemUptime,
+            endRunArmed: false,
             panel: session.panelFrame,
             pressedPanel: (session as? Lemmings3MobileSession)?.pressedPanelFrame,
             readOnly: session.isReadOnly
@@ -2452,73 +2527,94 @@ typealias MobileGameControllerBase = UIViewController
     }
 
     /** Keeps non-visual target selection and assignment available to assistive input. */
-    private func updatePlayfieldAccessibility(snapshot: MobileGameSnapshot? = nil, candidates: [MobileTargetCandidate]? = nil) {
+    func updatePlayfieldAccessibility(snapshot: MobileGameSnapshot? = nil, candidates: [MobileTargetCandidate]? = nil) {
         let snapshot = snapshot ?? session.snapshot
         let candidates = candidates ?? session.targetCandidates(for: selectedControl)
-        var eligibleCount = 0, precedingCount = 0
-        var selectedEligible = false
+        var eligibleCount = 0, precedingCount = 0, selected: MobileTargetCandidate?
         for candidate in candidates where candidate.assignment == .eligible {
             eligibleCount += 1
             if let highlightedTarget {
                 if candidate.id < highlightedTarget.id { precedingCount += 1 }
-                if candidate.id == highlightedTarget.id { selectedEligible = true }
+                if candidate.id == highlightedTarget.id { selected = candidate }
             }
         }
         let skillName = snapshot.skills.indices.contains(selectedControl)
             ? SkillVocabulary.title(snapshot.skills[selectedControl].name) : L10n.text("selected skill")
-        let selectedIndex: Int? = selectedEligible ? precedingCount : nil
-        let summary = AccessibilitySummary(count: eligibleCount, selectedIndex: selectedIndex, skill: skillName)
+        #if os(tvOS)
+        let selectedIndex = selected.flatMap { actor in
+            TVTargetLock.eligibleOrder(candidates).firstIndex { $0.id == actor.id }
+        }
+        #else
+        let selectedIndex = selected == nil ? nil : precedingCount
+        #endif
+        let language = L10n.interface.language
+        let summary = AccessibilitySummary(language: language, count: eligibleCount, selectedIndex: selectedIndex, skill: skillName,
+            position: selected?.point, direction: selected?.direction)
         if accessibilitySummary != summary {
             accessibilitySummary = summary
-            if let selectedIndex {
+            if let selectedIndex, let selected {
+                let facing = selected.direction < 0 ? L10n.text("Left") : L10n.text("Right")
                 playfieldView.accessibilityValue = L10n.text("Eligible lemming \(selectedIndex + 1) of \(eligibleCount). Skill: \(skillName).")
+                    + " \(facing). X \(Int(selected.point.x)), Y \(Int(selected.point.y))."
             } else {
                 playfieldView.accessibilityValue = L10n.text("\(eligibleCount) eligible lemmings. Skill: \(skillName).")
             }
         }
-        let canAssign = !session.isReadOnly && !snapshot.isComplete && playState.canEdit
-            && highlightedTarget?.state == .eligible && selectedEligible
-        var actionNames = (eligibleCount == 0) ? [] : ["Previous eligible lemming", "Next eligible lemming"]
-        if canAssign { actionNames.append("Assign \(skillName)") }
-        guard actionNames != playfieldAccessibilityActionNames else { return }
-        playfieldAccessibilityActionNames = actionNames
-        var actions: [UIAccessibilityCustomAction] = []
-        if eligibleCount > 0 {
-            actions.append(UIAccessibilityCustomAction(name: L10n.text("Previous eligible lemming")) { [weak self] _ in
+        let active = overlay.isHidden && playState.canEdit && !snapshot.isComplete && !isChoosingToolDirection
+            && lifecycle.isForeground && !lifecycle.isInterrupted && !deskClockVisible
+        let canAssign = active && !session.isReadOnly && !fanMode && highlightedTarget?.state == .eligible
+        let actions = AccessibilityActions(hasTargets: active && eligibleCount > 0,
+            canShuffle: active && !paused && playfieldView.djShuffle?.available() == true,
+            canChangeGraphics: active && playfieldView.cycleGraphics?.available() == true,
+            assignmentID: canAssign ? selected?.id : nil, control: selectedControl, skill: skillName, language: language)
+        guard actions != accessibilityActions else { return }
+        let previous = accessibilityActions
+        accessibilityActions = actions
+        if previous?.language != language { targetActions.removeAll(keepingCapacity: true) }
+        if !actions.hasTargets {
+            targetActions[.previous] = nil
+            targetActions[.next] = nil
+        } else if targetActions[.previous] == nil {
+            targetActions[.previous] = UIAccessibilityCustomAction(name: L10n.text("Previous eligible lemming")) { [weak self] _ in
                 self?.moveAccessibleTarget(-1) ?? false
-            })
-            actions.append(UIAccessibilityCustomAction(name: L10n.text("Next eligible lemming")) { [weak self] _ in
+            }
+            targetActions[.next] = UIAccessibilityCustomAction(name: L10n.text("Next eligible lemming")) { [weak self] _ in
                 self?.moveAccessibleTarget(1) ?? false
-            })
+            }
         }
-        if canAssign {
-            actions.append(UIAccessibilityCustomAction(name: L10n.text("Assign \(skillName)")) { [weak self] _ in
-                self?.assignAccessibleTarget() ?? false
-            })
+        if previous?.control != actions.control || previous?.skill != actions.skill || previous?.assignmentID != actions.assignmentID {
+            targetActions[.assign] = nil
         }
-        playfieldView.accessibilityCustomActions = actions.isEmpty ? nil : actions
+        if let id = actions.assignmentID, targetActions[.assign] == nil {
+            targetActions[.assign] = UIAccessibilityCustomAction(name: L10n.text("Assign \(skillName)")) { [weak self] _ in
+                guard let self, self.selectedControl == actions.control, self.highlightedTarget?.id == id else { return false }
+                self.cancelSeek()
+                return self.performAssignment(requestedID: id)
+            }
+        }
+        if !actions.canShuffle { targetActions[.shuffle] = nil }
+        else if targetActions[.shuffle] == nil {
+            targetActions[.shuffle] = UIAccessibilityCustomAction(name: L10n.text("DJ shuffle")) { [weak self] action in
+                guard let self, self.targetActions[.shuffle] === action, self.overlay.isHidden, !self.paused else { return false }
+                return self.playfieldView.djShuffle?.activate() ?? false
+            }
+        }
+        if !actions.canChangeGraphics { targetActions[.graphics] = nil }
+        else if targetActions[.graphics] == nil {
+            targetActions[.graphics] = UIAccessibilityCustomAction(name: L10n.text("Graphics")) { [weak self] action in
+                guard let self, self.targetActions[.graphics] === action, self.overlay.isHidden else { return false }
+                return self.playfieldView.cycleGraphics?.activate() ?? false
+            }
+        }
+        let targets = TargetAction.allCases.compactMap { targetActions[$0] }
+        playfieldView.accessibilityCustomActions = targets.isEmpty ? nil : targets
     }
 
     /** Selects an eligible target and announces its position in the current skill's target list. */
     func moveAccessibleTarget(_ direction: Int) -> Bool {
-        let candidates = session.targetCandidates(for: selectedControl).filter { $0.assignment == .eligible }
-        guard overlay.isHidden, playState.canEdit, lifecycle.isForeground, !lifecycle.isInterrupted,
-              !session.snapshot.isComplete, !candidates.isEmpty else { return false }
-        performCommand(.focusUnassigned(direction))
-        updatePlayfieldAccessibility()
+        cancelSeek()
+        guard focusTarget(direction: direction), highlightedTarget?.state == .eligible else { return false }
         UIAccessibility.post(notification: .announcement, argument: playfieldView.accessibilityValue)
-        return highlightedTarget?.state == .eligible
-    }
-
-    /** Runs the same typed assignment command as touch, keyboard and controller input. */
-    func assignAccessibleTarget() -> Bool {
-        guard !session.isReadOnly, !session.snapshot.isComplete, playState.canEdit,
-              lifecycle.isForeground, !lifecycle.isInterrupted,
-              let selection = highlightedTarget, selection.state == .eligible,
-              session.targetCandidates(for: selectedControl).contains(where: {
-                  $0.id == selection.id && $0.assignment == .eligible
-              }) else { return false }
-        performCommand(.assign)
         return true
     }
 
@@ -3089,6 +3185,7 @@ typealias MobileGameControllerBase = UIViewController
 
     func showOverlay(title: String, actions: [(String, () -> Void)], results: Bool = false, pauseOverview: Bool = false,
                      customPage: GameFrontEnd.Page? = nil, previewImage: CGImage? = nil) {
+        refreshControllerPage = nil
         hintRequestID = UUID()
         replayExportRequestID = UUID()
         inspectionHover.isHidden = true
@@ -3224,6 +3321,7 @@ typealias MobileGameControllerBase = UIViewController
         guard !overlay.isHidden else { return { [weak self] in self?.pausePlay(showControls: true) } }
         let page = overlayCanvas.page
         let actions = overlayActions
+        let controllerPage = refreshControllerPage
         let onAction = overlayCanvas.onAction
         let help = overlayCanvas.actionHelp
         let focus = overlayCanvas.focusedID
@@ -3235,6 +3333,7 @@ typealias MobileGameControllerBase = UIViewController
             guard let self else { return }
             self.showOverlay(title: page.title, actions: [])
             self.overlayActions = actions
+            self.refreshControllerPage = controllerPage
             self.overlayCanvas.page = page
             if page.result { self.overlayCanvas.page.resultProgress = self.onResultProgress?() }
             self.overlayCanvas.onAction = onAction

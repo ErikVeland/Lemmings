@@ -73,6 +73,26 @@ def campaign_command(scope):
     return command
 
 
+def classic_quest_sources():
+    return [ROOT / name for name in (
+        "Sources/LemmingsLocal/GameSession.swift",
+        "Sources/LemmingsAppCore/SkillRejectionFeedback.swift",
+        "Sources/LemmingsAppCore/Recovery/RunRecovery.swift",
+        "Sources/LemmingsAppCore/AppStorage.swift",
+        "Sources/LemmingsAudio/FailureMusic.swift",
+        "Sources/LemmingsLocal/FailureMood.swift",
+    )]
+
+
+def classic_corpus_inputs():
+    # Keep the solver independent of modules left by earlier app tests.
+    return ["-D", "CLASSIC_SOLVER_STANDALONE",
+            ROOT / "Tools/ClassicSolver/StandaloneProgressSupport.swift",
+            ROOT / "Sources/LemmingsLocal/GameAssetCache.swift",
+            ROOT / "Sources/LemmingsAppCore/Collections/ClassicSourceRevision.swift",
+            ROOT / "Sources/LemmingsLocal/FanLevelLibrary.swift"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / ".build/release-audit" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
@@ -187,10 +207,7 @@ def main():
             quest_verifier = library / "OfficialClassicQuest"
             checks.append(run("official-classic-quest", [
                 compile_command(ROOT / "Tools/OfficialClassicQuest/main.swift", quest_verifier,
-                                [ROOT / "Sources/LemmingsLocal/GameSession.swift",
-                                 ROOT / "Sources/LemmingsAppCore/Recovery/RunRecovery.swift",
-                                 ROOT / "Sources/LemmingsAppCore/AppStorage.swift",
-                                 ROOT / "Sources/LemmingsAudio/FailureMusic.swift"]),
+                                classic_quest_sources()),
                 [quest_verifier, ports, base / "official-classic-quest.json"],
                 [quest_verifier, ports, base / "classic-conversion-quest.json", "--include-conversions"],
                 [sys.executable, "Tests/ClassicFamilyCompletionTests/test_official_quest.py", quest_verifier, ports, "--include-conversions"]]))
@@ -199,9 +216,7 @@ def main():
             corpus_verifier = library / "ClassicCorpus"
             checks.append(run("classic-fan-conversion-completion", [
                 compile_command(ROOT / "Tools/ClassicValidation/main.swift", corpus_verifier,
-                                [ROOT / "Sources/LemmingsLocal/GameAssetCache.swift",
-                                 ROOT / "Sources/LemmingsAppCore/Collections/ClassicSourceRevision.swift",
-                                 ROOT / "Sources/LemmingsLocal/FanLevelLibrary.swift"]),
+                                classic_corpus_inputs()),
                 [sys.executable, "Tools/ClassicValidation/parallel.py", corpus_verifier,
                  app / "Contents/Resources", corpus, ROOT, "4"]]))
             if args.scope in ("all", "macos-2.0"):

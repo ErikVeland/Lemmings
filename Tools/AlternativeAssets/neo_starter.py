@@ -1,25 +1,28 @@
-"""Reuse the exact NeoLemmix starter resources from the Store resource profile."""
+"""Check the exact NeoLemmix inventory in prepared and packaged resources."""
 
 import hashlib
 import json
 
-from neo_community import PREFIX as COMMUNITY_PREFIX, community_files
-
 STARTER_DIRECTORY = "NeoLemmix"
-PIN = "c6da61ae676225440f1aa70a82e1513bc7486379afd3eb2e650858a83161a05b"
+LEGACY_STARTER = "c6da61ae676225440f1aa70a82e1513bc7486379afd3eb2e650858a83161a05b"
+CE_ONLY = "fa92120b052b2a3e57375ea5741bb2016917e8974c09a35cc71faca2be432033"
+RELEASE = "788a7df1ad0e4e6579e88b16d7cc472f9844c7ffdd8497b76570a8ab931f8b3d"
 
 
 def verify_starter(files, *, require_community=False):
-    """Check the published pack and style inventory as a single pinned tree."""
-    included = {path: data for path, data in files.items() if path.startswith(COMMUNITY_PREFIX)}
-    if (included or require_community) and included != community_files():
-        raise ValueError("The bundled Fiat Lem! levels differ from the pinned release.")
+    """Only the old build input may omit the complete release catalogue."""
     prefix = STARTER_DIRECTORY + "/"
     rows = sorted((path.removeprefix(prefix), hashlib.sha256(data).hexdigest())
-                  for path, data in files.items() if path.startswith(prefix) and not path.startswith(COMMUNITY_PREFIX))
+                  for path, data in files.items() if path.startswith(prefix))
     digest = hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
-    if digest != PIN:
-        raise ValueError("NeoLemmix starter resources differ from the pinned Store resource profile.")
+    if digest == RELEASE or (not require_community and digest in (LEGACY_STARTER, CE_ONLY)):
+        return
+    if not require_community:
+        from neo_community import PREFIX, fiat_files
+        if {p: b for p, b in files.items() if p.startswith(PREFIX)} == fiat_files():
+            verify_starter({p: b for p, b in files.items() if not p.startswith(PREFIX)})
+            return
+    raise ValueError("Check the NeoLemmix inventory. Releases require all 874 levels and their graphics.")
 
 
 def starter_files(resource_root):

@@ -25,14 +25,70 @@ import NxlvKit
     private var idleWaiters: [UUID: CheckedContinuation<Void, Never>] = [:]
     private var task: Task<Void, Never>?
     private var timer: Task<Void, Never>?
+    private var wait: @MainActor @Sendable (UInt64) async throws -> Void = { try await Task.sleep(nanoseconds: $0) }
+    private var generation: UInt64 = 0
     private var requested = false
     private var stopped = false
     private var stateReadFailed = false
+    private var pendingImport: PendingImport?
+    private var appliedRevision: UInt64?
+    private var journalFile: URL { stateFile.deletingLastPathComponent().appendingPathComponent("pending-import-v1.json") }
+    public var hasPendingImport: Bool { stateReadFailed || pendingImport != nil }
+    private struct PendingImport: Codable, Sendable {
+        var local: LocalState
+        var restoredPrimary: Bool
+        // Compare identities of local writes. Device clocks can disagree.
+        var before: [String: Handover]? = nil
+    }
+    private struct Handover: Codable, Sendable {
+        struct Queue: Codable, Equatable, Sendable {
+            let id: UUID?
+            let index: Int?
+            let updated: Date
+        }
+        let savedAt: Date?
+        let queue: Queue?
+
+        init(savedAt: Date?, progress: GameProgressPreferences) {
+            self.savedAt = savedAt
+            if case let .journeySession(snapshot) = progress.values["LearningJourneySession"] {
+                queue = .init(id: snapshot.run?.id, index: snapshot.run?.currentIndex, updated: snapshot.updatedAt)
+            } else { queue = nil }
+        }
+    }
     private struct LocalState: Codable, Equatable, Sendable {
         var mapping: [String: String] = [:]
         var archive = CloudLibraryArchive()
         var seatRevisions: [String: String] = [:]
         var device = UUID().uuidString.lowercased()
+
+        // A conflict can turn one cloud ID into two local sessions. Resolve it
+        // before the first write so the count and byte limits include both.
+        mutating func resolveSeats() throws -> [CloudLibraryArchive.Seat] {
+            var result: [CloudLibraryArchive.Seat] = []
+            for (id, original) in archive.seats {
+                var branches = original
+                if branches.count > 1, Set(branches.map { [$0.host] + $0.players.sorted() }).count == 1 {
+                    branches = [try CloudLibraryArchive.Seat.merging(branches)]
+                    archive.seats[id] = branches
+                }
+                let localRevision = seatRevisions[id]
+                let chosen = branches.first(where: { branch in
+                    branch.revision == localRevision || localRevision.map { branch.ancestors.contains($0) } == true
+                }) ?? branches.sorted { $0.stamp > $1.stamp }.first!
+                for var branch in branches {
+                    if branch.revision != chosen.revision {
+                        let destination = branch.branchID
+                        guard archive.seats[destination] == nil else { continue }
+                        branch.id = destination
+                        archive.seats[destination] = [branch]
+                    }
+                    seatRevisions[branch.id] = branch.revision
+                    result.append(branch)
+                }
+            }
+            return result
+        }
     }
     public init(store: ArcadeStore, storage: AppStorage = .current(), transport: any CloudLibraryTransport,
                 identities: [CloudLibraryIdentity] = []) {
@@ -41,9 +97,21 @@ import NxlvKit
         defaultEnabled = !storage.isIntegrationTestBuild
         enabledKey = storage.isPreviewBuild ? "CloudLibrary.preview.enabled" : "CloudLibrary.enabled"
         stateFile = storage.applicationSupport.appendingPathComponent("\(storage.isPreviewBuild ? "Cloud Library Preview" : "Cloud Library")/local-state-v2.json")
-        if let data = try? Data(contentsOf: stateFile) {
-            do { saved = try JSONDecoder().decode(LocalState.self, from: data); try saved.archive.validate() }
-            catch { stateReadFailed = true; state = .failed(L10n.text("Cloud sync state could not be read. Existing saves were kept.")) }
+        func read<T: Decodable>(_ type: T.Type, at url: URL) throws -> T? {
+            do { return try JSONDecoder().decode(type, from: Data(contentsOf: url)) }
+            catch CocoaError.fileReadNoSuchFile { return nil }
+        }
+        do {
+            if let value = try read(LocalState.self, at: stateFile) {
+                try value.archive.validate()
+                saved = value
+            }
+            pendingImport = try read(PendingImport.self, at: journalFile)
+            try pendingImport?.local.archive.validate()
+            if pendingImport != nil { state = .pending }
+        } catch {
+            stateReadFailed = true
+            state = .failed(L10n.text("Cloud sync state could not be read. Existing saves were kept."))
         }
     }
     /// Explicit retirement records from the validated cloud archive.
@@ -84,15 +152,34 @@ import NxlvKit
     }
     /// A queue without its roster cannot be offered on another device.
     /// Do not report complete sync while that recoverable local save is omitted.
+    private var currentSeats: [ArcadeStore.SavedHotSeat] {
+        // A mobile session can also have a previous import in Mac preferences.
+        let mobile = captureSeats()
+        let ids = Set(mobile.map(\.id))
+        return store.libraryHotSeats.filter { !ids.contains($0.id) } + mobile
+    }
     private var hasUnlinkedJourneys: Bool {
-        let known = Set((store.libraryHotSeats + captureSeats()).map(\.id))
+        let rosters = Dictionary(grouping: currentSeats, by: \.id)
+        let existing = Set(store.records.profiles.map(\.id))
         let prefix = "HotSeat.", suffix = ".LearningJourneySession"
         return defaults.dictionaryRepresentation().contains { key, value in
             guard key.hasPrefix(prefix), key.hasSuffix(suffix), let data = value as? Data,
                 let snapshot = try? JSONDecoder().decode(JourneySessionSnapshot.self, from: data),
                 snapshot.run != nil else { return false }
             let session = String(key.dropFirst(prefix.count).dropLast(suffix.count))
-            return !known.contains(session)
+            // An archived roster may still name a deleted guest. Require the
+            // exported revision to carry the live queue and a usable handover.
+            guard let branches = saved.archive.seats[session], let seats = rosters[session] else { return true }
+            return !seats.contains { seat in
+                guard seat.players.allSatisfy(existing.contains),
+                      let host = saved.mapping[seat.host], let turn = saved.mapping[seat.turn ?? seat.host] else { return false }
+                let players = seat.players.compactMap { saved.mapping[$0] }
+                return players.count == seat.players.count && branches.contains { branch in
+                    branch.host == host && branch.players == players && branch.turn == turn
+                        && branch.everyLevel == (seat.policy != .atFirstFail)
+                        && branch.progress.values["LearningJourneySession"] == .journeySession(snapshot)
+                }
+            }
         }
     }
     public var providerNames: String {
@@ -102,19 +189,29 @@ import NxlvKit
     }
     public func start() {
         guard ProcessInfo.processInfo.environment["LEMMINGS_TEST_AUDIO"] != "muted" else { return }
+        start(wait: { try await Task.sleep(nanoseconds: $0) })
+    }
+    func start(wait: @escaping @MainActor @Sendable (UInt64) async throws -> Void) {
+        guard timer == nil else { return }
+        self.wait = wait
         stopped = false
         // Sync is automatic in normal builds. Retire the old manual pause switch.
         if defaultEnabled && !enabled { enabled = true }
         requestSync(immediately: true)
         timer = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 30_000_000_000)
-                guard !Task.isCancelled else { break }
-                self?.requestSync()
+                do { try await wait(30_000_000_000) } catch { return }
+                guard !Task.isCancelled, let self else { return }
+                self.requestSync()
             }
         }
     }
+    deinit {
+        timer?.cancel()
+        task?.cancel()
+    }
     public func stop() {
+        generation &+= 1
         stopped = true; requested = false
         timer?.cancel(); timer = nil; task?.cancel(); task = nil
         resumeIdleWaiters()
@@ -123,8 +220,8 @@ import NxlvKit
         guard !stopped else { return }
         requested = true
         guard task == nil, !running else { return }
-        task = Task { [weak self] in
-            if !immediately { try? await Task.sleep(nanoseconds: 1_000_000_000) }
+        task = Task { [weak self, wait, generation] in
+            if !immediately { try? await wait(1_000_000_000) }
             guard let self, !Task.isCancelled else { return }
             // A save during import/upload gets another pass. An unchanged offline
             // provider waits for the periodic retry or next foreground activation.
@@ -134,7 +231,8 @@ import NxlvKit
                 self.requested = false; await self.syncNow()
                 if self.state == .offline || { if case .failed = self.state { return true }; return false }() { break }
             }
-            self.task = nil
+            // A cancelled upload can return after the owner has restarted sync.
+            if self.generation == generation { self.task = nil }
         }
     }
     /// Finish an active pass, then capture again so exit-time saves are included.
@@ -160,49 +258,149 @@ import NxlvKit
         }.value
         saved = value
     }
+    // Keep the last committed identity map until all local stores accept this
+    // revision. Replaying an import uses the original IDs, even without a network.
+    private func stageImport(_ candidate: PendingImport, revision: UInt64) async throws -> Bool {
+        let file = journalFile
+        let temporary = file.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        try await Task.detached(priority: .utility) {
+            _ = try candidate.local.archive.encoded()
+            if candidate.local.archive.seats.values.contains(where: { $0.count > 1 }) {
+                var projected = candidate.local
+                _ = try projected.resolveSeats()
+                _ = try projected.archive.encoded()
+            }
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(candidate).write(to: temporary)
+        }.value
+        try checkSyncCancellation()
+        guard enabled, revision == store.progressRevision, canImport() else {
+            requested = enabled && revision != store.progressRevision
+            setState(enabled ? .pending : .paused)
+            return false
+        }
+        try FileManager.default.moveItem(at: temporary, to: file)
+        pendingImport = candidate
+        return true
+    }
+    private func reconcileRetry(_ local: inout LocalState, seats: inout [CloudLibraryArchive.Seat],
+                                before: [String: Handover]) throws {
+        let current = Dictionary(grouping: currentSeats, by: \.id)
+        let snapshot = GameProgressPreferences.CaptureSnapshot(defaults: defaults, profileIDs: store.records.profiles.map(\.id))
+        let stamp = CloudLibraryArchive.Stamp(counter: local.archive.counter + 1, device: local.device)
+        let key = "LearningJourneySession"
+        for index in seats.indices {
+            let original = seats[index]
+            guard let seat = current[original.id]?.first else { continue }
+            let staged = Handover(savedAt: original.savedAt, progress: original.progress)
+            let previous = before[seat.id]
+            var progress = snapshot.capture(profileID: seat.host, sessionID: seat.id)
+            let extra = try captureExtra(seat.host, seat.id)
+            try progress.merge(extra)
+            // A partial mobile write can leave the old queue in one of the two stores.
+            // A third queue was saved after the journal, even if its clock is behind.
+            let newer = [extra, snapshot.capture(profileID: seat.host, sessionID: seat.id)].first { value in
+                let queue = Handover(savedAt: nil, progress: value).queue
+                return queue != nil && queue != staged.queue && queue != previous?.queue
+            }
+            let moved = seat.savedAt != nil && seat.savedAt != staged.savedAt && seat.savedAt != previous?.savedAt
+            var merged = original.progress
+            progress.values[key] = nil
+            try merged.merge(progress)
+            if let newer { merged.values[key] = newer.values[key] }
+            guard moved || newer != nil || merged != original.progress else { continue }
+            var branch = original
+            if moved || newer != nil {
+                let players = seat.players.map { local.mapping[$0] ?? $0 }
+                let turn = seat.turn ?? seat.host
+                guard original.host == (local.mapping[seat.host] ?? seat.host), players == original.players,
+                      players.contains(local.mapping[turn] ?? turn) else {
+                    throw SequelDataError.invalid(L10n.text("The shared campaign players are missing."))
+                }
+                branch.turn = local.mapping[turn] ?? turn
+                branch.everyLevel = seat.policy != .atFirstFail
+                branch.savedAt = seat.savedAt ?? original.savedAt
+            }
+            branch.progress = merged
+            guard !original.sameState(as: branch) else { continue }
+            branch.ancestors.insert(original.revision)
+            branch.revision = UUID().uuidString.lowercased()
+            branch.stamp = stamp
+            local.archive.seats[seat.id] = [branch]
+            local.seatRevisions[seat.id] = branch.revision
+            seats[index] = branch
+        }
+    }
+    private func finishImport(_ candidate: PendingImport, recovering: Bool) async throws -> (LocalState, UInt64) {
+        var local = candidate.local
+        var seats = try local.resolveSeats()
+        // Check journals from older builds before replaying them.
+        if recovering {
+            if let before = candidate.before { try reconcileRetry(&local, seats: &seats, before: before) }
+            _ = try local.archive.encoded()
+            if local != candidate.local {
+                var updated = candidate
+                updated.local = local
+                try JSONEncoder().encode(updated).write(to: journalFile, options: .atomic)
+                pendingImport = updated
+            }
+        }
+        let changed = try apply(&local, resolvedSeats: seats)
+        let revision = store.progressRevision
+        try checkSyncCancellation()
+        try await persist(local)
+        defaults.set(true, forKey: Self.journeySplitRepairKey)
+        try FileManager.default.removeItem(at: journalFile)
+        pendingImport = nil
+        appliedRevision = revision
+        if changed || recovering || candidate.restoredPrimary { onImported?(candidate.restoredPrimary) }
+        return (local, revision)
+    }
     static let journeySplitRepairKey = "CloudLibrary.journeySplitRepair.v1"
     /// Older Mac builds started the Golden Path in a new session with the same host and
     /// players. Once per device, merge each such session without a journey into the one
     /// Journey session. Sessions started later with "Start new Hot Seat" stay separate.
-    private func mergeJourneySplits(_ local: inout LocalState) throws {
-        guard !defaults.bool(forKey: Self.journeySplitRepairKey) else { return }
+    private func mergeJourneySplits(_ local: inout LocalState, snapshot: GameProgressPreferences.CaptureSnapshot) throws -> [String: GameProgressPreferences] {
+        guard !defaults.bool(forKey: Self.journeySplitRepairKey) else { return [:] }
+        var repaired: [String: GameProgressPreferences] = [:]
         func hasJourney(_ id: String) -> Bool {
             guard let data = defaults.data(forKey: "HotSeat.\(id).LearningJourneySession"),
                   let snapshot = try? JSONDecoder().decode(JourneySessionSnapshot.self, from: data) else { return false }
             return snapshot.run != nil
         }
         var merged = local.archive.mergedSeats ?? [:]
-        let profileIDs = store.records.profiles.map(\.id)
         let groups = Dictionary(grouping: store.libraryHotSeats.filter { merged[$0.id] == nil }) { [$0.host] + $0.players.sorted() }
         for group in groups.values where group.count > 1 {
             let journeys = group.filter { hasJourney($0.id) }
             guard journeys.count == 1, let target = journeys.first else { continue }
-            var progress = GameProgressPreferences.capture(defaults: defaults, profileID: target.host,
-                profileIDs: profileIDs, sessionID: target.id)
+            var progress = snapshot.capture(profileID: target.host, sessionID: target.id)
             try progress.merge(captureExtra(target.host, target.id))
             for seat in group where seat.id != target.id {
-                var retired = GameProgressPreferences.capture(defaults: defaults, profileID: seat.host,
-                    profileIDs: profileIDs, sessionID: seat.id)
+                var retired = snapshot.capture(profileID: seat.host, sessionID: seat.id)
                 try retired.merge(captureExtra(seat.host, seat.id))
                 // The retired session has no journey. Its empty snapshot must not replace the run.
                 retired.values["LearningJourneySession"] = nil
                 try progress.merge(retired)
                 merged[seat.id] = target.id
             }
-            try progress.apply(defaults: defaults, profileID: target.host, sessionID: target.id)
+            // Defer the write and retirement until the import journal is durable.
+            repaired[target.id] = progress
         }
         if !merged.isEmpty {
             local.archive.mergedSeats = merged
             local.archive.seats = local.archive.seats.filter { merged[$0.key] == nil }
-            try store.retireLibraryHotSeats(merged)
         }
-        defaults.set(true, forKey: Self.journeySplitRepairKey)
+        return repaired
     }
-    private func capture(_ base: LocalState) throws -> LocalState {
+    private func capture(_ base: LocalState, snapshot: GameProgressPreferences.CaptureSnapshot,
+                         repaired: [String: GameProgressPreferences]) throws -> LocalState {
         var local = base
         let next = CloudLibraryArchive.Stamp(counter: base.archive.counter + 1, device: base.device)
         let localIDs = Set(store.records.profiles.map(\.id))
-        for (id, global) in local.mapping where !localIDs.contains(id) {
+        // A recovered generation can predate a mapped player. Keep their archived
+        // records available for import unless the local delete committed.
+        for (id, global) in local.mapping where !localIDs.contains(id) && store.records.locallyDeletedProfileIDs.contains(id) {
             local.archive.deleted.formUnion(local.archive.players[global]?.sourceProfileIDs ?? [])
             local.archive.deleted.insert(global); local.archive.players[global] = nil
         }
@@ -213,7 +411,7 @@ import NxlvKit
                 ?? UUID().uuidString.lowercased()
             local.mapping[profile.id] = global
             guard !local.archive.deleted.contains(global) else { continue }
-            var progress = GameProgressPreferences.capture(defaults: defaults, profileID: profile.id, profileIDs: Array(localIDs))
+            var progress = snapshot.capture(profileID: profile.id)
             try progress.merge(captureExtra(profile.id, nil))
             let metadata = ArcadeProfile(id: global, initials: profile.initials, portrait: profile.portrait)
             let previous = local.archive.players[global]
@@ -229,11 +427,11 @@ import NxlvKit
             }
             local.archive.players[global] = player
         }
-        let seats = store.libraryHotSeats + captureSeats()
-        for seat in seats where local.archive.mergedSeats?[seat.id] == nil {
+        for seat in currentSeats where local.archive.mergedSeats?[seat.id] == nil {
             guard let host = local.mapping[seat.host], seat.players.allSatisfy({ local.mapping[$0] != nil }) else { continue }
-            var progress = GameProgressPreferences.capture(defaults: defaults, profileID: seat.host, profileIDs: Array(localIDs), sessionID: seat.id)
+            var progress = snapshot.capture(profileID: seat.host, sessionID: seat.id)
             try progress.merge(captureExtra(seat.host, seat.id))
+            if let repair = repaired[seat.id] { try progress.merge(repair) }
             var value = CloudLibraryArchive.Seat(id: seat.id, host: host, players: seat.players.compactMap { local.mapping[$0] },
                 turn: local.mapping[seat.turn ?? seat.host] ?? host, everyLevel: seat.policy != .atFirstFail,
                 progress: progress, stamp: next, savedAt: seat.savedAt ?? Date())
@@ -258,12 +456,19 @@ import NxlvKit
     public func syncNow() async {
         guard !stopped, !Task.isCancelled else { return }
         guard enabled else { setState(.paused); return }
-        if let apple = transport as? AppleCloudLibraryTransport, !apple.available { setState(.offline); return }
         guard !running else { requested = true; return }
         guard !stateReadFailed else { return }
         running = true; defer { finishOperation() }
         setState(.syncing)
+        var localOperation = true
         do {
+            if let pendingImport {
+                guard canImport() else { setState(.pending); return }
+                _ = try await finishImport(pendingImport, recovering: true)
+                try checkSyncCancellation()
+            }
+            localOperation = false
+            if let apple = transport as? AppleCloudLibraryTransport, !apple.available { setState(.offline); return }
             if identities.isEmpty, let apple = transport as? AppleCloudLibraryTransport {
                 let keys = try await apple.credentials()
                 try checkSyncCancellation()
@@ -298,12 +503,13 @@ import NxlvKit
                 } catch {
                     try checkSyncCancellation()
                     // Corrupt, unknown or unauthorized saves remain untouched.
-                    if error is DecodingError || error is SequelDataError { throw error }
+                    if error is DecodingError || error is SequelDataError || error is CloudLibraryArchive.CapacityError { throw error }
                 }
             }
             guard !writable.isEmpty else { setState(.offline); return }
             try checkSyncCancellation()
             guard enabled, revision == store.progressRevision else { requested = enabled; setState(enabled ? .pending : .paused); return }
+            localOperation = true
             var base = saved
             // Recover a copied player's identity before assigning a new one. A
             // matching name is not evidence: only a portable ID or an immutable
@@ -328,10 +534,11 @@ import NxlvKit
             var restoredPrimary: CloudLibraryArchive.Player?
             var shouldCaptureLocal = true
             let records = store.records
+            let snapshot = GameProgressPreferences.CaptureSnapshot(defaults: defaults, profileIDs: records.profiles.map(\.id))
             if base.mapping.isEmpty, records.profiles.count == 1, !hasPlayerHistory(records),
                 store.libraryHotSeats.isEmpty, captureSeats().isEmpty {
                 let profile = records.activeProfile
-                let localProgress = GameProgressPreferences.capture(defaults: defaults, profileID: profile.id, profileIDs: [profile.id])
+                let localProgress = snapshot.capture(profileID: profile.id)
                 let extra = try captureExtra(profile.id, nil)
                 if !localProgress.hasRecordedProgress && !extra.hasRecordedProgress {
                     if let player = restorationCandidate(in: remote) {
@@ -347,8 +554,8 @@ import NxlvKit
                     }
                 }
             }
-            if canImport() { try mergeJourneySplits(&base) }
-            var local = shouldCaptureLocal ? try capture(base) : base
+            let repaired = canImport() ? try mergeJourneySplits(&base, snapshot: snapshot) : [:]
+            var local = shouldCaptureLocal ? try capture(base, snapshot: snapshot, repaired: repaired) : base
             // A copied Hot Seat can have its progress and roster but no local
             // revision file. Reuse an identical revision instead of creating a fork.
             for (id, branches) in local.archive.seats where saved.seatRevisions[id] == nil {
@@ -375,19 +582,31 @@ import NxlvKit
             // Keep first-player setup eligible for restoration until the import commits.
             if restoredPrimary != nil, !safe { setState(.pending); return }
             var uploadRevision = revision
-            if safe {
-                let changed = try apply(&local)
-                uploadRevision = store.progressRevision
-                // Notify while the import and its UI refresh are still one main-actor turn.
-                if changed || restoredPrimary != nil { onImported?(restoredPrimary != nil) }
-                try await persist(local)
-            } else {
-                // Retain identity mappings and lineage, but keep unimported remote
-                // players out of the deletion detector until a safe-menu pass.
-                try await persist(captured)
+            // The first safe pass after a restart still checks every local store.
+            if safe && (local != saved || appliedRevision != revision || restoredPrimary != nil) {
+                let before = captured.archive.seats.compactMapValues { branches in
+                    branches.first(where: { $0.revision == captured.seatRevisions[$0.id] })
+                        .map { Handover(savedAt: $0.savedAt, progress: $0.progress) }
+                }
+                let candidate = PendingImport(local: local, restoredPrimary: restoredPrimary != nil, before: before)
+                guard try await stageImport(candidate, revision: revision) else { return }
+                (local, uploadRevision) = try await finishImport(candidate, recovering: false)
             }
-            let payload = try await Task.detached(priority: .utility) { try merged.encoded() }.value
+            let exported = safe ? local.archive : merged
+            let payload = try await Task.detached(priority: .utility) { try exported.encoded() }.value
             try checkSyncCancellation()
+            if !safe {
+                // Keep unimported players out of the deletion detector. Both
+                // revisions must fit before changing the last local archive.
+                if captured.archive != exported {
+                    _ = try await Task.detached(priority: .utility) { try captured.archive.encoded() }.value
+                    try checkSyncCancellation()
+                }
+                try await persist(captured)
+                try checkSyncCancellation()
+            }
+            store.cloudCapacityError = exported.newSessionError(encodedBytes: payload.count)
+            localOperation = false
             var uploaded = 0
             for identity in writable {
                 guard enabled else { setState(.paused); return }
@@ -410,13 +629,16 @@ import NxlvKit
                 && !hasUnlinkedJourneys
             if complete { lastSynced = Date() }
             setState(complete ? .synced : .pending)
+        } catch let error as CloudLibraryArchive.CapacityError {
+            store.cloudCapacityError = error.localizedDescription
+            setState(.failed(error.localizedDescription))
         } catch {
             if error is CancellationError { setState(enabled ? .pending : .paused) }
-            else if error is SequelDataError || error is DecodingError { setState(.failed(error.localizedDescription)) }
+            else if localOperation || error is SequelDataError || error is DecodingError { setState(.failed(error.localizedDescription)) }
             else { setState(.offline) }
         }
     }
-    private func apply(_ local: inout LocalState) throws -> Bool {
+    private func apply(_ local: inout LocalState, resolvedSeats: [CloudLibraryArchive.Seat]) throws -> Bool {
         let previousRecords = store.records
         let beforeDefaults = defaults.dictionaryRepresentation() as NSDictionary
         var incoming: [(ArcadeProfile, ArcadeRecords)] = []
@@ -427,39 +649,23 @@ import NxlvKit
         }
         let deleted = Set(local.mapping.filter { local.archive.deleted.contains($0.value) }.map(\.key))
         _ = try store.mergeLibraryPlayers(incoming, deleted: deleted)
+        try checkSyncCancellation()
         for (id, global) in local.mapping where local.archive.players[global] != nil {
             try local.archive.players[global]!.progress.apply(defaults: defaults, profileID: id)
         }
         var seats: [ArcadeStore.SavedHotSeat] = []
-        for (id, original) in local.archive.seats {
-            var branches = original
-            // Offline revisions of one roster are one session. Only a changed roster keeps a separate branch.
-            if branches.count > 1, Set(branches.map { [$0.host] + $0.players.sorted() }).count == 1 {
-                branches = [try CloudLibraryArchive.Seat.merging(branches)]
-                local.archive.seats[id] = branches
-            }
-            let localRevision = local.seatRevisions[id]
-            let chosen = branches.first(where: { branch in
-                branch.revision == localRevision || localRevision.map { branch.ancestors.contains($0) } == true
-            })
-                ?? branches.sorted { $0.stamp > $1.stamp }.first!
-            for branch in branches {
-                let destination = branch.revision == chosen.revision ? id : branch.branchID
-                if destination != id, local.archive.seats[destination] != nil { continue }
-                let reverse = Dictionary(local.mapping.map { ($0.value, $0.key) }, uniquingKeysWith: { a, _ in a })
-                guard let host = reverse[branch.host], let turn = reverse[branch.turn] else { throw SequelDataError.invalid(L10n.text("The shared campaign players are missing.")) }
-                try branch.progress.apply(defaults: defaults, profileID: host, sessionID: destination)
-                seats.append(.init(id: destination, host: host, players: branch.players.compactMap { reverse[$0] }, turn: turn,
-                    active: false, savedAt: branch.savedAt, policy: branch.everyLevel ? .everyLevel : .atFirstFail))
-                local.seatRevisions[destination] = branch.revision
-                if destination != id {
-                    var fork = branch; fork.id = destination
-                    local.archive.seats[destination] = [fork]
-                }
-            }
+        let reverse = Dictionary(local.mapping.map { ($0.value, $0.key) }, uniquingKeysWith: { a, _ in a })
+        for branch in resolvedSeats {
+            guard let host = reverse[branch.host], let turn = reverse[branch.turn] else { throw SequelDataError.invalid(L10n.text("The shared campaign players are missing.")) }
+            try branch.progress.apply(defaults: defaults, profileID: host, sessionID: branch.id)
+            seats.append(.init(id: branch.id, host: host, players: branch.players.compactMap { reverse[$0] }, turn: turn,
+                active: false, savedAt: branch.savedAt, policy: branch.everyLevel ? .everyLevel : .atFirstFail))
         }
+        try checkSyncCancellation()
         try store.retireLibraryHotSeats(local.archive.mergedSeats ?? [:])
-        try store.importLibraryHotSeats(seats); try importSeats(seats)
+        try store.importLibraryHotSeats(seats)
+        try checkSyncCancellation()
+        try importSeats(seats)
         return previousRecords != store.records || !(beforeDefaults.isEqual(to: defaults.dictionaryRepresentation()))
     }
     public func makeLink() async throws -> String {

@@ -13,7 +13,7 @@ final class MacCatalogueReviewTests: XCTestCase {
         let carousel = LevelCoverFlowView(frame: CGRect(x: 0, y: 0, width: 900, height: 500))
         for progress in [LevelPersonalProgress.notPlayed, .attempted, .finished] {
             let item = LevelCoverFlowItem(id: "one", title: summary.title, subtitle: summary.sourceLabel,
-                detail: summary.selectionDetail(rankCount: 30, personalProgress: progress, verificationStatus: .complete))
+                detail: summary.selectionDetail(rankCount: 30, personalProgress: progress))
             carousel.configure(items: [item], selectedID: "one", reduceMotion: true)
             let card = try XCTUnwrap(carousel.subviews.compactMap { $0 as? NSButton }.first)
             XCTAssertEqual(carousel.selectedItem?.id, "one")
@@ -28,14 +28,15 @@ final class MacCatalogueReviewTests: XCTestCase {
         }
     }
 
-    @MainActor func testEngineWarningsAndAvailabilityRemainDistinctFromPersonalCompletion() throws {
+    @MainActor func testAvailabilityAndProgressExcludeVerificationRatings() throws {
         _ = NSApplication.shared
         let summary = MobileLevelSummary(index: 0, rank: "Fun", number: 1, title: "Just dig!",
             origin: .official, packName: "Lemmings")
         for availability in [LevelAvailability.locked, .unavailable] {
-            for status in [LevelContentStatus.playable, .preview, .beta, .unverified] {
-                let item = LevelCoverFlowItem(id: "one", title: summary.title, subtitle: summary.sourceLabel,
-                    detail: summary.selectionDetail(rankCount: 30, personalProgress: .finished, verificationStatus: status),
+            for status in LevelContentStatus.allCases {
+                let pack = LevelCataloguePack(engine: .classic, id: "one", name: "Lemmings", status: status, levels: [])
+                let item = LevelCoverFlowItem(id: "one", title: summary.title, subtitle: pack.selectionSubtitle,
+                    detail: summary.selectionDetail(rankCount: 30, personalProgress: .finished),
                     availability: availability)
                 let carousel = LevelCoverFlowView(frame: CGRect(x: 0, y: 0, width: 900, height: 500))
                 carousel.configure(items: [item], selectedID: "one", reduceMotion: true)
@@ -43,7 +44,7 @@ final class MacCatalogueReviewTests: XCTestCase {
                 let label = try XCTUnwrap(card.accessibilityLabel())
                 XCTAssertEqual(label, item.accessibilityName)
                 XCTAssertTrue(label.contains(LevelPersonalProgress.finished.label))
-                XCTAssertTrue(label.contains(try XCTUnwrap(status.engineWarning)))
+                XCTAssertFalse(label.contains(status.displayName))
                 XCTAssertTrue(label.contains(availability.displayName))
                 var launched = false
                 carousel.onStart = { _ in launched = true }

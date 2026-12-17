@@ -168,6 +168,29 @@ public struct ClassicDOSRewind: Codable, Sendable {
     /// Commands that belong to the current point, excluding a future kept for scrubbing.
     public var appliedCommands: [LoggedCommand] { Array(commands.prefix(appliedCommandCount)) }
 
+    /// Restores the score when an older checkpoint retains the start and its input log.
+    public mutating func recoverAttemptScoring() {
+        guard simulation.attemptScore == nil, let first = keyframes.first, first.tick == 0,
+              (0...ClassicDOSReplayPlayer.defaultTickLimit).contains(currentTick) else { return }
+        var replay = self
+        replay.simulation = first.state.withAttemptScoring()
+        replay.keyframes = [Keyframe(tick: first.tick, state: replay.simulation, commandCount: first.commandCount)]
+        replay.appliedCommandCount = first.commandCount
+        replay.applyPendingCommands()
+        while replay.currentTick < currentTick, !replay.simulation.isComplete {
+            if Task.isCancelled { return }
+            replay.tick()
+        }
+        guard replay.currentTick == currentTick,
+              ClassicDOSReplayRecorder.stateHash(of: replay.simulation)
+                == ClassicDOSReplayRecorder.stateHash(of: simulation) else { return }
+        simulation.recoverAttemptScoring(from: replay.simulation)
+        if simulation.terrain.visualErasureMask.isEmpty, !replay.simulation.terrain.visualErasureMask.isEmpty {
+            simulation.recoverVisualErasures(from: replay.simulation)
+        }
+        keyframes = replay.keyframes
+    }
+
     /// Rebuilds artwork edits in an older checkpoint from its retained commands.
     public mutating func recoverVisualErasures() {
         let start = earliestTick

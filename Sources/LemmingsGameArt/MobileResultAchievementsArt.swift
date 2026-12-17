@@ -38,9 +38,10 @@ public enum MobileResultAchievementsArt {
     }
 
     public static func layout(_ page: GameFrontEnd.Page, width: CGFloat, minimumHeight: CGFloat) -> GameFrontEnd.Layout {
-        let width = max(280, width), inset: CGFloat = 28, gap: CGFloat = 12
+        let width = max(GameFrontEnd.minimumLogicalWidth, width), inset: CGFloat = width < 280 ? 18 : 28, gap: CGFloat = 12
         let inner = width - inset * 2
-        let heading = CGRect(x: inset, y: 28, width: inner, height: 36)
+        let heading = CGRect(x: inset, y: 28, width: inner,
+            height: max(36, GameTextLayout.height(page.title, width: inner, face: .large)))
         let items = page.achievementItems ?? []
         let columns = inner >= 640 ? 3 : inner >= 430 ? 2 : 1
         let cell = floor((inner - CGFloat(columns - 1) * gap) / CGFloat(columns))

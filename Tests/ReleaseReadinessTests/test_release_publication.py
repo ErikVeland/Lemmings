@@ -1,7 +1,9 @@
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from xml.etree import ElementTree
@@ -26,6 +28,13 @@ class ReleasePublicationTests(unittest.TestCase):
         localisation.parent.mkdir()
         localisation.write_text("import sys\nassert sys.argv[1:] == ['--release']\n"
                                 "print('Fixture localisation gate ran')\n")
+        (self.repository / "Product.json").write_text('{"product":"ultimate-lemmings"}')
+        (self.repository / "appcast.xml").write_text("<rss><channel/></rss>")
+        metadata = self.repository / "Resources/Publishing/ultimate-lemmings.json"
+        manifest = json.loads(metadata.read_text())
+        manifest["version"] = "1.5"
+        manifest["platforms"]["macos"]["build"] = 45
+        metadata.write_text(json.dumps(manifest))
         subprocess.run(["git", "init", "-q", "-b", "release/ultimate-lemmings"], cwd=self.repository, check=True)
         # Prevent detached maintenance from writing during fixture cleanup.
         subprocess.run(["git", "config", "maintenance.auto", "false"], cwd=self.repository, check=True)
@@ -63,7 +72,9 @@ class ReleasePublicationTests(unittest.TestCase):
     def run_publication(self, *options, **extra):
         env = dict(os.environ, RELEASE_TAG="v1.5.0", RELEASE_VERSION="1.5",
                    RELEASE_COMMIT=self.commit, RELEASE_NOTES_PATH=str(self.notes),
-                   APPCAST_PATH=str(self.appcast), DOWNLOAD_ZIP=str(self.slim))
+                   APPCAST_PATH=str(self.appcast), DOWNLOAD_ZIP=str(self.slim),
+                   RELEASE_APPROVED="0", GITHUB_REPOSITORY="ErikVeland/Lemmings",
+                   GIT_ALLOW_PROTOCOL="file", PYTHONDONTWRITEBYTECODE="1")
         env.update(extra)
         return subprocess.run(
             ["zsh", "Scripts/publish-github-release.sh", *options, str(self.archive)],
@@ -136,7 +147,50 @@ class ReleasePublicationTests(unittest.TestCase):
         subprocess.run(["git", "switch", "-qc", "release/ultimate-lemmix"], cwd=self.repository, check=True)
         result = self.run_publication(RELEASE_APPROVED="1")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("belongs to ultimate-lemmix", result.stderr)
+        self.assertIn("Publish from release/ultimate-lemmings", result.stderr)
+
+    def prepare_publication(self):
+        root = self.archive.parent
+        remote = root / "origin.git"
+        subprocess.run(["git", "clone", "-q", "--bare", ".", str(remote)], cwd=self.repository, check=True)
+        subprocess.run(["git", "remote", "add", "origin", str(remote)], cwd=self.repository, check=True)
+        self.base = subprocess.check_output(["git", "rev-parse", "HEAD:appcast.xml"],
+                                            cwd=self.repository, text=True).strip()
+        self.appcast.write_text(self.appcast.read_text().replace(
+            "https://example.invalid/", "https://github.com/ErikVeland/Lemmings/releases/download/v1.5/"))
+        subprocess.run([sys.executable, "-B", "Tools/Publication/release_evidence.py", "record", self.commit,
+                        str(self.archive), str(self.slim), "--feed", str(self.appcast)],
+                       env=dict(os.environ, GIT_ALLOW_PROTOCOL="file"), cwd=self.repository, check=True)
+        binary = root / "bin"
+        binary.mkdir()
+        self.log = root / "gh.log"
+        gh = binary / "gh"
+        gh.write_text("""#!/bin/zsh
+set -eu
+print -rl -- "$@" >> "$GH_TEST_LOG"
+case "$1 $2" in
+  'auth status') ;;
+  'release view') [[ "$GH_TEST_RELEASE" == existing ]] ;;
+  'release create'|'release upload') touch "$GH_TEST_LOG.upload" ;;
+  'api repos/ErikVeland/Lemmings/git/matching-refs/tags/v1.5')
+    if [[ "$GH_TEST_RELEASE" == existing || -f "$GH_TEST_LOG.upload" ]]; then
+      print -r -- "$GH_TEST_TAG"
+    fi ;;
+  'api repos/ErikVeland/Lemmings/contents/appcast.xml?ref=main')
+    if [[ -f "$GH_TEST_LOG.upload" ]]; then
+      print -r -- "$GH_TEST_AFTER"
+    else
+      print -r -- "$GH_TEST_BASE"
+    fi ;;
+  'api --method') [[ "$3" == PUT && "${@[-1]}" == "sha=${GH_TEST_CURRENT:-$GH_TEST_BASE}" ]] ;;
+  *) exit 9 ;;
+esac
+""")
+        gh.chmod(0o755)
+        return dict(RELEASE_APPROVED="1", RELEASE_TAG="v1.5", GH_TEST_LOG=str(self.log),
+                    GH_TEST_BASE=self.base, GH_TEST_AFTER=self.base, GH_TEST_RELEASE="existing",
+                    GH_TEST_TAG=json.dumps({"type": "commit", "sha": self.commit}),
+                    PATH=f"{binary}:{os.environ['PATH']}")
 
     def test_publication_uploads_delta_with_spaces_in_name(self):
         patch = self.archive.with_name("Ultimate Lemmings45-44.delta")
@@ -150,18 +204,49 @@ class ReleasePublicationTests(unittest.TestCase):
             "length": "5", f"{{{SPARKLE}}}deltaFrom": "44",
             f"{{{SPARKLE}}}edSignature": "signed"})
         tree.write(self.appcast)
-        binary = self.archive.parent / "bin"
-        binary.mkdir()
-        log = self.archive.parent / "gh.log"
-        gh = binary / "gh"
-        gh.write_text('#!/bin/zsh\nprint -rl -- "$@" >> "$GH_TEST_LOG"\n'
-                      'if [[ "$1" == api && "$2" == repos/* ]]; then print fake-sha; fi\n')
-        gh.chmod(0o755)
-        result = self.run_publication(RELEASE_APPROVED="1", GH_TEST_LOG=str(log),
-                                      PATH=f"{binary}:{os.environ['PATH']}")
+        result = self.run_publication(**self.prepare_publication())
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Fixture localisation gate ran", result.stdout)
-        self.assertIn(str(patch.resolve()), log.read_text().splitlines())
+        self.assertIn(str(patch.resolve()), self.log.read_text().splitlines())
+        self.assertIn("sha=" + self.base, self.log.read_text().splitlines())
+
+    def test_new_release_checks_tag_after_creation(self):
+        env = self.prepare_publication()
+        result = self.run_publication(**dict(env, GH_TEST_RELEASE="new"))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("create", self.log.read_text().splitlines())
+        self.assertIn("PUT", self.log.read_text().splitlines())
+
+    def test_mismatched_destination_blocks_upload(self):
+        env = self.prepare_publication()
+        for change, message in [
+            (dict(RELEASE_TAG="v1.4"), "Publish v1.5"),
+            (dict(GITHUB_REPOSITORY="example/fork"), "Publish v1.5"),
+            (dict(GH_TEST_TAG=json.dumps({"type": "commit", "sha": "a" * 40})), "different release commit"),
+            (dict(GH_TEST_TAG=""), "no matching tag"),
+            (dict(GH_TEST_BASE="b" * 40), "published appcast changed"),
+        ]:
+            with self.subTest(change=change):
+                result = self.run_publication(**dict(env, **change))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertFalse({"upload", "create", "PUT"}.intersection(self.log.read_text().splitlines()))
+
+    def test_feed_change_during_upload_prevents_write(self):
+        env = self.prepare_publication()
+        result = self.run_publication(**dict(env, GH_TEST_AFTER="c" * 40))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("published appcast changed", result.stderr)
+        self.assertIn("upload", self.log.read_text().splitlines())
+        self.assertNotIn("PUT", self.log.read_text().splitlines())
+
+    def test_feed_change_at_write_fails_without_retry(self):
+        env = self.prepare_publication()
+        result = self.run_publication(**dict(env, GH_TEST_CURRENT="d" * 40))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.log.read_text().splitlines().count("PUT"), 1)
+        self.assertIn("sha=" + self.base, self.log.read_text().splitlines())
+        self.assertNotIn("Published v1.5", result.stdout)
 
 
 if __name__ == "__main__":

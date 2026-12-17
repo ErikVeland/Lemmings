@@ -9,6 +9,8 @@ import tempfile
 import unittest
 
 import loading_intro_resources as collection
+sys.path.insert(0, str(collection.ROOT / "Tools/AlternativeAssets"))
+import sequel_packs
 
 
 class LoadingIntroResourceTests(unittest.TestCase):
@@ -122,10 +124,12 @@ class LoadingIntroResourceTests(unittest.TestCase):
 
     def test_both_mobile_products_receive_modules_and_widgets_exclude_them(self):
         files = collection.resources()
+        files.update(sequel_packs.files())
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "prepared"
             collection.copy_into(source)
+            sequel_packs.stage(source)
             rows = [{"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
                     for name, data in sorted(files.items())]
             (source / "ultimate-lemmix-mobile-resources.json").write_text(json.dumps({
@@ -144,6 +148,7 @@ class LoadingIntroResourceTests(unittest.TestCase):
                     if scope == "app":
                         self.assertEqual(receipt["files"], rows)
                         collection.verify_packaged({name: (destination / name).read_bytes() for name in files})
+                        sequel_packs.verify_packaged({name: (destination / name).read_bytes() for name in files})
                     else:
                         self.assertEqual(receipt["files"], [])
                         self.assertFalse((destination / "LoadingIntros").exists())

@@ -111,7 +111,7 @@ import NxlvKit
             modifiers: ["releaseInterval": String(c.releaseInterval), "releaseDelay": String(c.releaseDelay),
                         "reserves": String(c.total), "extras": String(c.extras.count)])
         return ArcadeLevel(id: sequelFan?.recordID ?? "l3:" + hash, title: sequelFan?.entry.title ?? "\(campaign.tribe.title) \(campaign.index + 1)",
-            game: Lemmings3Brand.current.displayName, rules: L10n.text("L3 native beta v1"),
+            game: Lemmings3Brand.current.displayName, rules: Lemmings3Brand.current.displayName,
             total: c.total + c.extras.count, required: 1, conditions: conditions)
     }
     private let warningSound = SoundEffectPlayer()
@@ -222,7 +222,7 @@ import NxlvKit
           let progress = try? JSONDecoder().decode(Lemmings3ClassicCampaign.Progress.self, from: data) { try? sequence.restore(progress) }
         let availability = decoded.availability
         if availability[sequence.index] != nil {
-            guard let available = availability.firstIndex(where: { $0 == nil }) else { throw SequelDataError.invalid(L10n.text("No supported levels in the \(tribe.title) tribe yet.")) }
+            guard let available = availability.firstIndex(where: { $0 == nil }) else { throw SequelDataError.invalid(L10n.text("Level unavailable")) }
             try sequence.select(available)
         }
         return Session(campaign: sequence, style: decoded.style, sprites: decoded.sprites, availability: availability, progressKey: key)
@@ -295,7 +295,7 @@ import NxlvKit
         let level = sequence.levels[sequence.index]
         let (permanent, temporary) = try Self.objects(for: level, root: root, fan: sequelFan?.entry)
         game = try Lemmings3Runtime(level: level, style: style, permanent: permanent, temporary: temporary,
-                                   total: sequelFan?.population ?? sequence.population)
+                                   total: sequelFan?.population ?? sequence.population).withAttemptScoring()
         initial = game
         freshInitial = game
         if let recovery, let saved = recovery.l3 {
@@ -337,7 +337,7 @@ import NxlvKit
             self.warningSound.setViewport(self.canvas.soundViewport)
         }
 
-        window.title = L10n.text("\(Lemmings3Brand.current.displayName) — \(campaign.tribe.title) \(campaign.index + 1) — Beta")
+        window.title = L10n.text("\(Lemmings3Brand.current.displayName) — \(campaign.tribe.title) \(campaign.index + 1)")
         window.delegate = self; window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 850, height: 540)
         NotificationCenter.default.addObserver(self, selector: #selector(artworkChanged),
@@ -1071,6 +1071,12 @@ import NxlvKit
         music.setMuted(muted)
         dj.setMuted(muted)
     }
+    func refreshMotion() {
+        let effects = audioSettings.presentation(systemReduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        if canvas.reduceMotion != effects.reduceMotion { canvas.reduceMotion = effects.reduceMotion }
+        canvas.fullScreenHDRFlashes = effects.cinematicExplosionsEnabled
+    }
+
     func setAudioSettings(_ settings: ClassicSettings, muted: Bool) {
         ArcadeWindow.shared.arcadeView.onReadySound = { [weak self] in self?.playReadySound() }
         let sourceChanged = !audioConfigured || audioSettings.music != settings.music
@@ -1100,11 +1106,10 @@ import NxlvKit
         }
         if userPausedMusic && paused { updateUserMusicPause() }
         canvas.confinePointer = settings.confinePointer
-        canvas.reduceMotion = settings.reduceMotion
+        refreshMotion()
         canvas.scrollWheelZoomEnabled = settings.scrollWheelZoomEnabled
         canvas.reduceFlashes = settings.reduceFlashes
         canvas.hdEffectsEnabled = settings.hdEffectsEnabled
-        canvas.fullScreenHDRFlashes = settings.cinematicExplosionsEnabled
         canvas.gameplayCursorStyle = settings.gameplayCursorStyle
         canvas.showReticleCount = settings.showReticleCount
         canvas.skillCursorIconSize = settings.skillCursorIconSize
@@ -1164,12 +1169,7 @@ import NxlvKit
         manualDJHandoff.cancel()
         music.setVolume(audioSettings.musicVolume)
         dj.setVolume(audioSettings.musicVolume)
-        let prefix: String
-        switch campaign.tribe {
-        case .classic: prefix = L10n.text("CLASSIC")
-        case .shadow: prefix = L10n.text("SHADOW")
-        case .egyptian: prefix = L10n.text("EGYPT")
-        }
+        let prefix = MobileMusicAssignment.lemmings3Modules(for: campaign.tribe).prefix.uppercased()
         let tracks = music.library.filter { $0.lastPathComponent.uppercased().hasPrefix(prefix) }
         let assigned = tracks.isEmpty ? nil : tracks[campaign.index % tracks.count]
         if dj.startDownloadedTrack(attempt: arcadeRunID, matching: assigned.map {
@@ -1440,7 +1440,8 @@ import NxlvKit
             let level = session.campaign.levels[session.campaign.index]
             let perm = try Lemmings3Objects(data: Data(contentsOf: dataRoot.appendingPathComponent(String(format: "LEVELS/PERM%03d.OBS", level.permanentObjectsReference))))
             let temp = try Lemmings3Objects(data: Data(contentsOf: dataRoot.appendingPathComponent(String(format: "LEVELS/TEMP%03d.OBS", level.temporaryObjectsReference))))
-            let replacement = try Lemmings3Runtime(level: level, style: session.style, permanent: perm, temporary: temp, total: session.campaign.population)
+            let replacement = try Lemmings3Runtime(level: level, style: session.style, permanent: perm,
+                temporary: temp, total: session.campaign.population).withAttemptScoring()
             let scene = try Lemmings3Scene(level: level, style: session.style, permanent: perm, temporary: temp)
             try canvas.load(scene: scene, style: session.style, permanent: perm, temporary: temp, sprites: session.sprites, root: dataRoot, terrainStyle: level.style)
             save()
@@ -1450,7 +1451,7 @@ import NxlvKit
                 UserDefaults.standard.set(tribe.rawValue, forKey: ArcadeStore.shared.progressKey(
                     "nativeL3SelectedTribe.v1." + Self.storageIdentity(dataRoot)))
             }
-            window?.title = L10n.text("\(Lemmings3Brand.current.displayName) — \(tribe.title) \(campaign.index + 1) — Beta")
+            window?.title = L10n.text("\(Lemmings3Brand.current.displayName) — \(tribe.title) \(campaign.index + 1)")
             restart()
         } catch {
             message = String(describing: error); refresh()
@@ -1496,11 +1497,12 @@ import NxlvKit
         let level = proposed.levels[proposed.index]
         let perm = try Lemmings3Objects(data: Data(contentsOf: dataRoot.appendingPathComponent(String(format: "LEVELS/PERM%03d.OBS", level.permanentObjectsReference))))
         let temp = try Lemmings3Objects(data: Data(contentsOf: dataRoot.appendingPathComponent(String(format: "LEVELS/TEMP%03d.OBS", level.temporaryObjectsReference))))
-        let replacement = try Lemmings3Runtime(level: level, style: style, permanent: perm, temporary: temp, total: proposed.population)
+        let replacement = try Lemmings3Runtime(level: level, style: style, permanent: perm,
+            temporary: temp, total: proposed.population).withAttemptScoring()
         let scene = try Lemmings3Scene(level: level, style: style, permanent: perm, temporary: temp)
         try canvas.load(scene: scene, style: style, permanent: perm, temporary: temp, sprites: sprites, root: dataRoot, terrainStyle: level.style)
         campaign = proposed; initial = replacement; freshInitial = replacement; save()
-        window?.title = L10n.text("\(Lemmings3Brand.current.displayName) — \(campaign.tribe.title) \(campaign.index + 1) — Beta")
+        window?.title = L10n.text("\(Lemmings3Brand.current.displayName) — \(campaign.tribe.title) \(campaign.index + 1)")
         restart()
     }
     private func assign(x: Int, y: Int) {
@@ -1550,7 +1552,7 @@ import NxlvKit
             paused = true; onReturnToLibrary(); return
         }
         if canvas.menuRows != nil { canvas.menuRows = nil; canvas.needsDisplay = true; return }
-        canvas.menuNotice = L10n.text("EXPERIMENTAL GAMEPLAY")
+        canvas.menuNotice = ""
         menuTribe = campaign.tribe.rawValue - 1; menuLevel = campaign.index
         rebuildMenu()
     }
@@ -1898,7 +1900,7 @@ import NxlvKit
                 commands: recoveryInputs.map(LeaderboardActionReplay.Command.l3))
         }
         ArcadeWindow.shared.actionReplayContext = { [weak self] in self?.leaderboardReplayContext() }
-        ArcadeWindow.shared.showResult(arcadeReport, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retryLevel() },
+        ArcadeWindow.shared.showResult(arcadeReport, attemptScore: game.attemptScore, hotSeatID: arcadeHotSeatID, owner: window, retry: { [weak self] in self?.retryLevel() },
             next: { [weak self] in self?.continueArcadeResult() },
             replay: runMovie.hasFrames ? { [weak self] save in self?.runMovie.review(save: save) } : nil,
             storedReplay: { [weak self] url, title in self?.runMovie.reviewStored(url, title: title) }, continueTitle: resultContinueTitle, background: arcadeBackdrop, rewardVolume: warningSound.muted ? 0 : warningSound.volume,
@@ -2097,7 +2099,8 @@ import NxlvKit
         let accessibility = audioSettings.scrollWheelZoomEnabled
             ? L10n.text("\(Lemmings3Brand.current.displayName). \(campaign.tribe.title) level \(campaign.index + 1). \(game.saved) saved, \(game.reserve) in reserve, \(game.remainingSeconds) seconds. \(deathCounter.accessibility). Selected \(Lemmings3Panel.names[selected]). \(message) \(canvas.precisionStatus.accessibility). Space pauses. F changes speed. Z or scroll up zooms. Scroll down switches Zoom off. Shift-Z superzooms. \(transport) Escape returns to the main menu. Double-click End Run to finish.")
             : L10n.text("\(Lemmings3Brand.current.displayName). \(campaign.tribe.title) level \(campaign.index + 1). \(game.saved) saved, \(game.reserve) in reserve, \(game.remainingSeconds) seconds. \(deathCounter.accessibility). Selected \(Lemmings3Panel.names[selected]). \(message) \(canvas.precisionStatus.accessibility). Space pauses. F changes speed. Z switches Zoom on or off. Shift-Z superzooms. \(transport) Escape returns to the main menu. Double-click End Run to finish.")
-        canvas.setAccessibilityLabel(accessibility)
+        let score = game.attemptScore.map { " " + AttemptScoreText.total($0) + "." } ?? ""
+        canvas.setAccessibilityLabel(accessibility + score)
         let turn = ArcadeStore.shared.hotSeatIsActive ? ArcadeStore.shared.records.profile(arcadeProfileID) : nil
         canvas.turnBadge.show(initials: turn?.initials, portrait: turn.flatMap { ArcadeWindow.shared.arcadeView.portraitImage($0.portrait) })
         canvas.speedMultiplier = speedControl.multiplier
@@ -2148,7 +2151,7 @@ import NxlvKit
     }
     var reduceMotion = false {
         didSet {
-            if reduceMotion { speedTrails.reset() }
+            if reduceMotion { speedTrails.reset(); precisionZoomAnimation.finish() }
             syncSpeedEffects(); needsDisplay = true
         }
     }
@@ -2320,7 +2323,7 @@ import NxlvKit
             if menuRows != nil { NSCursor.arrow.set() }
         }
     }
-    var menuNotice = L10n.text("EXPERIMENTAL GAMEPLAY")
+    var menuNotice = ""
     var directionPoint: CGPoint?
     private var pointerPosition: CGPoint?
     private var controllerPointer: CGPoint?
@@ -2499,12 +2502,16 @@ import NxlvKit
         let digit = (0...9).map(String.init).max { width($0) < width($1) } ?? "8"
         let count = String(repeating: digit, count: String(game.configuration.total).count)
         let percent = game.saved * 100 / max(1, game.configuration.total)
-        return [(L10n.text("OUT \(game.released)"), L10n.text("OUT \(count)")),
+        var columns = [(L10n.text("OUT \(game.released)"), L10n.text("OUT \(count)")),
                 (L10n.text("SAVE \(game.saved)") + " \(percent)%", L10n.text("SAVE \(count)") + " " + String(repeating: digit, count: 3) + "%"),
                 (L10n.text("LEFT \(game.reserve)"), L10n.text("LEFT \(count)")),
                 (L10n.text("LOST \(game.lost)"), L10n.text("LOST \(count)")),
                 (menuRows == nil ? deathCountdownText : "", "\(count)/\(count) 💀")]
-            .map { ($0.0, max(width($0.1), width("SAFE")) + 5) }
+        if !readOnlyReplay, let score = game.attemptScore {
+            let points = String(repeating: digit, count: max(6, String(score.total).count))
+            columns.insert((AttemptScoreText.hud(String(score.total)), AttemptScoreText.hud(points)), at: 2)
+        }
+        return columns.map { ($0.0, max(width($0.1), width("SAFE")) + 5) }
     }
     private func statusLayout(_ columns: [(text: String, width: CGFloat)])
         -> (frame: CGRect, rows: [[(text: String, width: CGFloat)]], scale: CGFloat) {
@@ -2586,32 +2593,37 @@ import NxlvKit
             lastBlastTick = -1
             speedTrails.reset()
         }
-        panelArt = try Lemmings3Panel(root: root, tribe: spriteStyle ?? [1: 4, 2: 10, 3: 5][terrainStyle] ?? 4,
+        let tribe = spriteStyle ?? [1: 4, 2: 10, 3: 5][terrainStyle] ?? 4
+        panelArt = try Lemmings3Panel(root: root, tribe: tribe,
                                      renderer: artworkRenderer)
         terrainCategory = .lemmings3Terrain(style: terrainStyle)
         reloadArtwork = { [weak self] in
             try self?.load(scene: scene, style: style, permanent: permanent, temporary: temporary,
-                           sprites: bank, root: root, terrainStyle: terrainStyle, resetPresentation: false)
+                           sprites: bank, root: root, terrainStyle: terrainStyle, spriteStyle: tribe, resetPresentation: false)
         }
         let staged = Lemmings3Canvas()
         staged.terrainCategory = terrainCategory
-        try staged.populate(scene: scene, style: style, permanent: permanent, sprites: bank, root: root)
+        let colours = try Data(contentsOf: root.appendingPathComponent(String(format: "GRAPHICS/TRIBE%03d.PAL", tribe)))
+        let actorPalette = try Lemmings3Sprites.palette(colours, over: style.palette)
+        try staged.populate(scene: scene, style: style, permanent: permanent, sprites: bank, actorPalette: actorPalette, root: root)
         terrain = staged.terrain; sprites = staged.sprites; objects = staged.objects
         foreground = staged.foreground; foregroundPixels = staged.foregroundPixels
         palette = staged.palette; brickPixels = staged.brickPixels; renderedEdits = [:]
         pickupImages = staged.pickupImages; creatureImages = staged.creatureImages
         mapWidth = staged.mapWidth; mapHeight = staged.mapHeight
     }
-    private func populate(scene: Lemmings3Scene, style: Lemmings3Style, permanent: Lemmings3Objects, sprites bank: Lemmings3Sprites, root: URL) throws {
+    private func populate(scene: Lemmings3Scene, style: Lemmings3Style, permanent: Lemmings3Objects,
+                          sprites bank: Lemmings3Sprites, actorPalette: [UInt8], root: URL) throws {
         objects = []; pickupImages = [:]; creatureImages = [:]; renderedEdits = [:]
         mapWidth = scene.image.width; mapHeight = scene.image.height; palette = style.palette
         terrain = try image(width: mapWidth, height: mapHeight, pixels: scene.background.pixels, palette: style.palette, category: terrainCategory)
         foregroundPixels = scene.foreground
         // Native 8x8 construction tile. Its placement rules remain experimental.
         brickPixels = try style.constructionTile().pixels
-        sprites = try bank.animations.map { animation in
+        sprites = try bank.animations.enumerated().map { index, animation in
             try animation.frames.map { try image(width: animation.width, height: animation.height,
-                pixels: $0.pixels, palette: style.palette, opaque: $0.opaque) }
+                pixels: $0.pixels, palette: actorPalette, opaque: $0.opaque,
+                category: index < 90 ? .lemmings3Actor : .mechanical) }
         }
         for (placementIndex, placed) in permanent.placements.enumerated() {
             if let kind = Lemmings3Runtime.Creature.Kind(rawValue: placed.identifier / 2 * 2), creatureImages[kind.rawValue] == nil {
@@ -2751,18 +2763,15 @@ import NxlvKit
                 enabled: gameplayCursorStyle == .modern && menuRows == nil)
         }
         for lem in game.lemmings where lem.active {
-            // Animation IDs and anchors remain provisional. The bytes are native.
-            let animation = lem.direction > 0 ? 0 : 1
-            let frames = sprites.indices.contains(animation) ? sprites[animation] : []
-            let index = frames.isEmpty ? 0 : (lem.state == .blocking ? 0 : lem.age) % frames.count
-            let nativeSprite = frames.indices.contains(index) ? frames[index] : nil
+            let pose = Lemmings3ActorPose.select(lem, in: game) { sprites.indices.contains($0) ? sprites[$0].count : 0 }
+            if lem.state == .trapped && pose == nil { continue }
             let lixMapping = LixArtworkRenderer.l3Mapping(lem.state)
             let lix = GameArtworkSkin.lixEnabled ? LixArtworkRenderer.shared.frame(
                 activity: lixMapping.activity, animationFrame: lem.age, facingLeft: lem.direction < 0) : nil
-            guard let sprite = lix?.image ?? nativeSprite else { continue }
-            let spriteX = CGFloat(lem.x) - (lix?.footX ?? sprite.size.width / 2)
-            let spriteY = CGFloat(lem.y) - (lix?.footY ?? sprite.size.height)
-            let spriteKey = lix?.cacheKey ?? "\(animation)-\(index)"
+            guard let sprite = lix?.image ?? pose.map({ sprites[$0.animation][$0.frame] }) else { continue }
+            let spriteX = CGFloat(lem.x) - (lix?.footX ?? sprite.size.width / 2 - CGFloat(pose?.offsetX ?? 0))
+            let spriteY = CGFloat(lem.y) - (lix?.footY ?? sprite.size.height - CGFloat(pose?.offsetY ?? 0))
+            let spriteKey = lix?.cacheKey ?? "\(pose?.animation ?? 0)-\(pose?.frame ?? 0)"
             if ghostsOnly {
                 let motion = speedTrails.motion(actor: lem.id)
                 let rect = CGRect(x: origin.x + (spriteX - cameraX) * zoom,
@@ -2873,6 +2882,12 @@ import NxlvKit
                 pixel: CGSize(width: zoom, height: zoom))
         }
         for shot in game.fireballs {
+            let strip = Lemmings3Runtime.Fireball.animation
+            if sprites.indices.contains(strip), sprites[strip].indices.contains(shot.animationFrame) {
+                let sprite = sprites[strip][shot.animationFrame]
+                drawImage(sprite, x: CGFloat(shot.x) - sprite.size.width / 2, y: CGFloat(shot.y) - sprite.size.height / 2)
+                continue
+            }
             let rect = NSRect(x: origin.x + (CGFloat(shot.x - 3) - cameraX) * zoom,
                 y: origin.y + (CGFloat(shot.y - 2) - cameraY) * zoom, width: 6 * zoom, height: 4 * zoom)
             if SequelArtworkPreference.enabled, let fireball = SequelEffectArtwork.fireballImage {
@@ -3167,7 +3182,7 @@ import NxlvKit
                 let top = height == 8 ? 42 : 39 + (16 - height) / 2
                 art.text(row, x: 39, y: CGFloat(top + index * 16))
             }
-            art.text(menuNotice, x: 36, y: 182, scale: 0.75)
+            if !menuNotice.isEmpty { art.text(menuNotice, x: 36, y: 182, scale: 0.75) }
         }
         NSGraphicsContext.restoreGraphicsState()
     }

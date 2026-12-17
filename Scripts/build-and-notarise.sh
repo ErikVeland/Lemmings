@@ -170,6 +170,7 @@ git_root="$(git -C "$project_dir" rev-parse --show-toplevel 2>/dev/null)" ||
 [[ "$git_root" == "$project_dir" ]] || fail "The script must run from the project worktree."
 current_head="$(git -C "$project_dir" rev-parse HEAD)"
 current_short="${current_head[1,7]}"
+python3 "$project_dir/Tools/Publication/release_evidence.py" check "$current_head"
 [[ -z "$(git -C "$project_dir" status --porcelain --untracked-files=all)" ]] ||
   fail "Release packaging requires a clean worktree. Commit the release source first."
 # publish-github-release.sh writes the feed to main. Start from that copy, or
@@ -487,6 +488,7 @@ fi
 check_release_snapshot
 zsh "$project_dir/Scripts/check-release-inputs.sh" ||
   fail "The signed update feed changed during packaging. Discard these archives."
+python3 "$project_dir/Tools/Publication/release_evidence.py" record "$current_head" "$update_zip" "$slim_zip" --feed "$project_dir/appcast.xml"
 
 print
 print "Target archives created in $downloads_dir:"

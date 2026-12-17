@@ -74,6 +74,27 @@ struct MobilePresentationParityTests {
         }
     }
 
+    @Test(arguments: [true, false])
+    func neoRateControlsReflectLockedAndQueuedIntervals(locked: Bool) throws {
+        let terrain = try NeoLemmixTerrain(width: 96, height: 40)
+        let initial = try NeoLemmixSimulation(terrain: terrain, configuration: .init(
+            totalLemmings: 2, requiredToSave: 1, spawnInterval: 30, spawnIntervalLocked: locked,
+            entrances: [.init(id: 0, position: .init(x: 40, y: 20))], skills: [.builder: .finite(2)]))
+        let game = NeoLemmixMobileSession(simulation: initial, controls: [.builder], engineFingerprint: "fixture",
+            levelIdentifier: "neo", levelIndex: 0, levelFingerprint: "neo-fixture")
+        #expect(game.snapshot.releaseRate == 46)
+        #expect(game.snapshot.canAdjustReleaseRate == !locked)
+        #expect(game.adjustReleaseRate(by: 99) == !locked)
+        #expect(game.snapshot.releaseRate == (locked ? 46 : 98))
+        #expect(game.snapshot.atMaximumReleaseRate == !locked)
+        #expect(game.actualSpawnInterval == 30)
+        game.tick()
+        #expect(game.actualSpawnInterval == (locked ? 30 : NeoLemmixRules.minimumSpawnInterval))
+        #expect(game.adjustReleaseRate(by: -99) == !locked)
+        #expect(game.snapshot.releaseRate == 46)
+        #expect(!game.snapshot.atMaximumReleaseRate)
+    }
+
     @Test func neoCaptureReplaysRateChangesAtTheSameTickAndPreservesGhostScope() throws {
         var terrain = try NeoLemmixTerrain(width: 96, height: 40)
         for x in 0..<96 { terrain.setSolid(true, x: x, y: 24) }

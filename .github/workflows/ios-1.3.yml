@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+      - release/3.2.2
+      - release/ultimate-lemmix
   workflow_dispatch:
 
 permissions:
@@ -16,6 +18,7 @@ concurrency:
 
 env:
   LEMMINGS_TEST_AUDIO: muted
+  LEMMINGS_TEST_WINDOWS: offscreen
   IOS_SOURCE_GATE_ONLY: "1"
   IOS_MUSIC_SCOPE: main
 
@@ -73,4 +76,85 @@ jobs:
           name: ios-${{ matrix.device }}-test-results
           path: ${{ runner.temp }}/ios-${{ matrix.device }}.xcresult
           if-no-files-found: ignore
+          retention-days: 7
+
+  lemmix-store:
+    name: Lemmix Store starter and launch
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: candidate
+          persist-credentials: false
+
+      # Keep the shipping product marker, assets and Xcode targets together.
+      - uses: actions/checkout@v5
+        if: github.ref != 'refs/heads/release/ultimate-lemmix'
+        with:
+          ref: 65362c94a48790455b54ecb9674f0863d3e40881
+          path: product
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/Sources/
+            !/Apps/SharedAppleMobile/
+
+      - name: Select the product and shared sources
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/release/ultimate-lemmix ]]; then
+            echo "STORE_PRODUCT=candidate" >> "$GITHUB_ENV"
+          else
+            cp -R candidate/Sources product/
+            cp -R candidate/Apps/SharedAppleMobile product/Apps/
+            cp candidate/Tools/Publication/{publication,release_evidence,ios_source_gate,test_ios_source_gate,ios_store_integration}.py product/Tools/Publication/
+            cp candidate/Tools/UITestRunner/run.py product/Tools/UITestRunner/
+            echo "STORE_PRODUCT=product" >> "$GITHUB_ENV"
+          fi
+          python3 -m unittest discover -s candidate/Tools/UITestRunner -v
+
+      - name: Verify the candidate NeoLemmix levels, characters and sequel packs
+        env:
+          LEMMINGS_V2_ASSET_ARCHIVE: ${{ vars.LEMMINGS_V2_ASSET_ARCHIVE }}
+        run: |
+          set -eo pipefail
+          {
+            echo "Candidate revision $(git -C candidate rev-parse HEAD)"
+            cat candidate/Product.json
+            echo "Store revision $(git -C "$STORE_PRODUCT" rev-parse HEAD)"
+            cat "$STORE_PRODUCT/Product.json" "$STORE_PRODUCT/Resources/Publishing/ultimate-lemmix.json"
+            python3 candidate/Tools/Publication/ios_source_gate.py inventory
+          } 2>&1 | tee "$RUNNER_TEMP/Store-inventory.log"
+
+      - name: Check the verified starter and run the Store cases
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+          LEMMINGS_V2_ASSET_ARCHIVE: ${{ vars.LEMMINGS_V2_ASSET_ARCHIVE }}
+          ULTIMATE_LEMMIX_FAN_RUNTIME: ${{ vars.ULTIMATE_LEMMIX_FAN_RUNTIME }}
+        run: |
+          set -eo pipefail
+          if [[ -z "$ULTIMATE_LEMMIX_FAN_RUNTIME" ]]; then
+            export ULTIMATE_LEMMIX_FAN_RUNTIME="$RUNNER_TEMP/FanRuntime.zip"
+            python3 candidate/Tools/Publication/prepare_store_runtime.py "$ULTIMATE_LEMMIX_FAN_RUNTIME" \
+              2>&1 | tee -a "$RUNNER_TEMP/Store-inventory.log"
+          fi
+          cd "$STORE_PRODUCT"
+          python3 Tools/Publication/ios_source_gate.py project --store
+          (cd Tools/Publication && python3 -m unittest -v test_ios_source_gate ios_store_integration) 2>&1 | tee -a "$RUNNER_TEMP/Store-inventory.log"
+          device="$(xcrun simctl create "Store-$GITHUB_RUN_ID" com.apple.CoreSimulator.SimDeviceType.iPhone-17e)"
+          trap 'xcrun simctl delete "$device"' EXIT
+          python3 Tools/Publication/ios_source_gate.py ui --store --device "$device" \
+            --result-bundle "$RUNNER_TEMP/Store.xcresult" 2>&1 | tee "$RUNNER_TEMP/Store-launch.log"
+
+      - name: Retain Store launch and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lemmix-store-launch
+          path: |
+            ${{ runner.temp }}/Store.xcresult
+            ${{ runner.temp }}/Store-launch.log
+            ${{ runner.temp }}/Store-inventory.log
+          if-no-files-found: warn
           retention-days: 7

@@ -6,6 +6,9 @@ trap 'rm -rf "$build_dir"' EXIT
 swiftc -swift-version 6 -parse-as-library -emit-module -emit-library -module-name NxlvKit \
   "$project_dir/Sources/NxlvKit/InterfaceLocalisation.swift" \
   "$project_dir/Sources/NxlvKit/SkillVocabulary.swift" \
+  "$project_dir/Sources/NxlvKit/NxlvDocument.swift" \
+  "$project_dir/Sources/NxlvKit/NxlvTypes.swift" \
+  "$project_dir/Sources/NxlvKit/NxlvLevel.swift" \
   -emit-module-path "$build_dir/NxlvKit.swiftmodule" \
   -Xlinker -install_name -Xlinker @rpath/libNxlvKit.dylib -o "$build_dir/libNxlvKit.dylib"
 

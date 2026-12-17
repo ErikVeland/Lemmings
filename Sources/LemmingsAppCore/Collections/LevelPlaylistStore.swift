@@ -173,10 +173,13 @@ import NxlvKit
         guard document.journeySessions != previous.journeySessions else { return }
         do { try save(refreshJourneySnapshots: false) } catch { document = previous; throw error }
     }
-    @discardableResult public func importJourneySession(_ snapshot: JourneySessionSnapshot, hotSeatID: String?) throws -> Bool {
+    @discardableResult public func importJourneySession(_ snapshot: JourneySessionSnapshot, hotSeatID: String?,
+                                                       resolvedHandover: Bool = false) throws -> Bool {
         let incoming = try snapshot.removingExcludedJourneyLessons(excludedJourneyLessons)
         let scope = hotSeatID ?? "solo"
-        guard incoming.updatedAt > (document.journeySessions?[scope]?.updatedAt ?? .distantPast) else { return false }
+        let current = document.journeySessions?[scope]
+        guard incoming != current,
+              (resolvedHandover && hotSeatID != nil) || incoming.updatedAt > (current?.updatedAt ?? .distantPast) else { return false }
         // A cloud copy can remain under an old Hot Seat ID. Keep the local queue's owner.
         if let id = incoming.run?.id, let saved = resumableRun(id: id), saved.hotSeatID != hotSeatID {
             return false

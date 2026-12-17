@@ -142,7 +142,7 @@ func checkGameplayQuickControl(_ value: Bool, _ message: String) throws {
       try check(root.bounds.contains(frame) && !navigation.intersects(frame),
         name + " status text or game-menu target was covered by the icon row")
     }
-    let expectedSide: CGFloat = root.bounds.width >= 960 ? 64 : 32
+    let expectedSide: CGFloat = root.bounds.width >= 960 ? 64 : 44
     for button in sorted {
       try check(root.bounds.contains(button.frame) && button.frame.width == expectedSide && button.frame.height == expectedSide
         && button.frame.minY == sorted[0].frame.minY

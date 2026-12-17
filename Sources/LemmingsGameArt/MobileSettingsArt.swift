@@ -12,12 +12,12 @@ public enum MobileSettingsArt {
         page.backActionID = "1"
         return page
     }
-    /// Compact panes retain a full-width canvas when the requested lettering size cannot fit.
+    /// Compact menus wrap their labels and scroll at the requested size.
     public static func interfaceScale(_ size: ClassicInterfaceSize, width: CGFloat, television: Bool = false) -> CGFloat {
         if television {
             switch size { case .standard: return 2; case .large: return 3; case .extraLarge: return 4 }
         }
-        return min(CGFloat(size.scale), max(1, width / 280))
+        return min(CGFloat(size.scale), max(1, width / GameFrontEnd.minimumLogicalWidth))
     }
     /// About-the-app actions live in Settings rather than on Home.
     public static var aboutActions: [GameFrontEnd.Action] {
@@ -174,12 +174,101 @@ public enum MobileSettingsArt {
     }
 
     public static func controllerMappings(_ settings: MobileSettings, television: Bool = false) -> GameFrontEnd.Page {
-        var page = GameFrontEnd.Page(title: L10n.text("Remap buttons"), rows: ControllerBindings.Button.allCases.map { button in
-            let role = settings.classic.controllerMappings[button.rawValue].flatMap(ControllerBindings.Button.init(rawValue:)) ?? button
-            return .init("mapping." + button.rawValue, buttonTitle(button, television: television) + ": " + roleTitle(role, television: television))
-        }, footer: [.init("mappingReset", L10n.text("Reset")), .init("settingsGroup.controller", L10n.text("Back"))])
+        controllerMappings(editor: .init(mapping: settings.classic.controllerMappings), television: television)
+    }
+
+    public static func controllerMappings(editor: MobileControllerEditor, television: Bool = false) -> GameFrontEnd.Page {
+        typealias Button = ControllerBindings.Button
+        func name(_ button: Button) -> String {
+            editor.device.names[button] ?? buttonTitle(button, television: television)
+        }
+        func role(_ button: Button) -> String { roleTitle(button, television: television) }
+        let cancel = GameFrontEnd.Action("mappingCancel", L10n.text("Cancel"), backNavigation: true)
+        if let physical = editor.physical {
+            let current = editor.assigned(to: physical)
+            if let choice = editor.role, let displaced = editor.displaced {
+                return .init(title: L10n.text("Button mapping"), details: [
+                    name(physical) + "  /  " + role(choice),
+                    name(displaced) + "  /  " + role(current)
+                ], footer: [cancel, .init("mappingApply", L10n.text("Apply"), primary: true)])
+            }
+            return .init(title: L10n.text("Gameplay action"), subtitle: name(physical),
+                rows: Button.allCases.map { button in
+                    .init("role." + button.rawValue, role(button), enabled: !editor.device.unavailable.contains(button),
+                          selected: button == current)
+                }, footer: [cancel])
+        }
+        var page = GameFrontEnd.Page(title: L10n.text("Remap buttons"), rows: Button.allCases.map { button in
+            let enabled = !editor.device.unavailable.contains(button)
+            let title = enabled ? role(editor.assigned(to: button)) : L10n.text("Unavailable")
+            return .init("mapping." + button.rawValue, name(button) + "  /  " + title, enabled: enabled)
+        }, footer: [.init("mappingReset", L10n.text("Reset"), enabled: !editor.mapping.isEmpty),
+                    .init("settingsGroup.controller", L10n.text("Back"), backNavigation: true)])
+        if editor.previous != nil { page.footer.insert(.init("mappingUndo", L10n.text("Restore")), at: 0) }
         page.pairsRows = true
         return page
+    }
+
+    public static func controllerHelp(_ settings: ClassicSettings, device: MobileControllerEditor.Device,
+                                      television: Bool, rewind: Bool, hasRate: Bool, readOnly: Bool) -> [String] {
+        typealias Button = ControllerBindings.Button
+        func name(_ button: Button) -> String {
+            device.names[button] ?? buttonTitle(button, television: television)
+        }
+        let mapping = ControllerBindings.effectiveMapping(settings.controllerMappings, unavailable: device.unavailable)
+        func key(_ role: Button) -> String {
+            name(Button.allCases.first { (mapping[$0.rawValue] ?? $0.rawValue) == role.rawValue } ?? role)
+        }
+        var lines = [L10n.text("Controller")]
+        if settings.controllerEnabled {
+            lines.append(L10n.text("Sticks: aim and pan, following the Swap sticks setting."))
+            for role in Button.allCases where !device.unavailable.contains(role) {
+                if readOnly && [.a, .y, .leftShoulder, .rightShoulder].contains(role) { continue }
+                if (!hasRate || readOnly) && ([.up, .down].contains(role) || television && [.left, .right].contains(role)) { continue }
+                if television && role == .leftTrigger && !rewind { continue }
+                let title: String
+                if role == .rightTrigger {
+                    if settings.variableSpeedEnabled {
+                        title = settings.controllerTapSpeed ? L10n.text("Tap: toggle fast-forward; hold: ramp up; release: previous speed")
+                            : L10n.text("Hold: ramp up; release: previous speed")
+                    } else {
+                        title = settings.controllerTapSpeed ? L10n.text("Tap: toggle fast-forward; hold: fixed fast-forward")
+                            : L10n.text("Hold: fixed fast-forward")
+                    }
+                } else if !television && role == .b { title = ControllerBindings.roleName(role) }
+                else { title = roleTitle(role, television: television) }
+                lines.append(key(role) + "  /  " + title)
+            }
+            let modifier: Button = television ? .options : .leftTrigger
+            func chord(_ button: Button, _ title: String) {
+                guard !device.unavailable.contains(modifier), !device.unavailable.contains(button) else { return }
+                lines.append(key(modifier) + " + " + key(button) + "  /  " + title)
+            }
+            if !readOnly {
+                chord(.a, L10n.text("Repeat last assignment"))
+                chord(.y, L10n.text("Level hints"))
+                chord(.menu, L10n.text("Retry"))
+            }
+            if rewind { chord(.leftShoulder, L10n.text("Step back")) }
+            chord(.rightShoulder, L10n.text("Step forward"))
+            if settings.variableSpeedEnabled {
+                chord(.left, L10n.text("Decrease speed"))
+                chord(.right, L10n.text("Increase speed"))
+            }
+            chord(.up, television ? L10n.text("Previous unassigned lemming") : L10n.text("Entrance"))
+            chord(.down, television ? L10n.text("Next unassigned lemming") : L10n.text("Goal"))
+            chord(.x, L10n.text("Reset speed"))
+            if television || rewind { chord(.b, television ? L10n.text("Focus last assignment") : L10n.text("Rewind")) }
+            chord(.leftStick, L10n.text("DJ shuffle"))
+            chord(.rightStick, television ? L10n.text("Settings") : L10n.text("Focus last assignment"))
+            if !television { chord(.options, L10n.text("Settings")) }
+            if device.hasTouchpad {
+                lines.append(L10n.text("DualSense touchpad click: Next tune"))
+                lines.append(L10n.text("DualSense touchpad swipe: step back / forward"))
+            }
+        }
+        lines.append(L10n.text("Menus always use standard controls: D-pad selects, \(name(.a)) confirms, \(name(.b)) returns."))
+        return lines
     }
 
     public static func buttonTitle(_ button: ControllerBindings.Button, television: Bool = false) -> String {
@@ -204,7 +293,7 @@ public enum MobileSettingsArt {
         case .rightShoulder: "RB"
         case .leftTrigger: "LT"
         case .rightTrigger: "RT"
-        case .up: "Up"
+        case .up: L10n.text("Up")
         case .down: L10n.text("Down")
         case .left: L10n.text("Left")
         case .right: L10n.text("Right")
@@ -220,7 +309,7 @@ public enum MobileSettingsArt {
         if television && button == .options { return L10n.text("Help / extra actions") }
         if television && button == .b { return L10n.text("Pause / play") }
         if television && button == .x { return L10n.text("Reset speed") }
-        if television && button == .y { return L10n.text("Nuke / undo") }
+        if television && button == .y { return L10n.text("End run / undo") }
         if television && button == .left { return L10n.text("Minimum release rate") }
         if television && button == .right { return L10n.text("Maximum release rate") }
         if television && button == .menu { return L10n.text("Menu") }
@@ -228,7 +317,7 @@ public enum MobileSettingsArt {
         case .a: L10n.text("Assign")
         case .b: L10n.text("Pause / play")
         case .x: L10n.text("Reset speed")
-        case .y: L10n.text("Nuke / undo")
+        case .y: L10n.text("End run / undo")
         case .leftShoulder: L10n.text("Previous skill")
         case .rightShoulder: L10n.text("Next skill")
         case .leftTrigger: L10n.text("Extra actions")

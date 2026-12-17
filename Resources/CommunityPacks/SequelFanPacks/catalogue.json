@@ -1,0 +1,192 @@
+{
+  "packs": [
+    {
+      "creator": null,
+      "engine": "lemmings2",
+      "file": "0329fdfe891a698cda8c2883d45ef0ce8376cc0e0bc269c60f48e11890a48289.zip",
+      "id": "fan:sequel-lemmings2-888d98007ab8c3056e46cbdfdd5c625dbc95479e5b20123b40e05adec66620b6",
+      "levelCount": 80,
+      "sha256": "442f0d6a48df0ea35d905be3072db48f1179cf836413b34fd209fdc14d7efbf3",
+      "source": "https://www.lemmingsforums.net/index.php?topic=990.0",
+      "sourceSHA256": "0329fdfe891a698cda8c2883d45ef0ce8376cc0e0bc269c60f48e11890a48289",
+      "title": "Lemmings 2 Custom Levels"
+    },
+    {
+      "creator": "geoo",
+      "engine": "lemmings2",
+      "file": "0b4e74eae11689da1588fda188b537ba35843aef3b415e4a21948407eefa6167.zip",
+      "id": "fan:sequel-l2-0b4e74eae11689da1588fda188b537ba35843aef3b415e4a21948407eefa6167",
+      "levelCount": 1,
+      "sha256": "4407d683742811b659d6bedca1d0f5b286a0f2a1e8a578db2ca19a0493e3f149",
+      "source": "https://www.lemmingsforums.net/index.php?msg=33027",
+      "sourceSHA256": "0b4e74eae11689da1588fda188b537ba35843aef3b415e4a21948407eefa6167",
+      "title": "Recycling Plant"
+    },
+    {
+      "creator": "weirdybeardy",
+      "engine": "lemmings2",
+      "file": "19eeb154537c5c72a3e81367d9904ec847547eb545b2cb5f1b0747447724bab4.zip",
+      "id": "fan:sequel-l2-19eeb154537c5c72a3e81367d9904ec847547eb545b2cb5f1b0747447724bab4",
+      "levelCount": 1,
+      "sha256": "84061d7842476bde5ac9f3459a33b8c7ad195fa3c7add341c1f87c7b2d026ba3",
+      "source": "https://www.lemmingsforums.net/index.php?msg=32520",
+      "sourceSHA256": "19eeb154537c5c72a3e81367d9904ec847547eb545b2cb5f1b0747447724bab4",
+      "title": "You Only Lem Twice (revised edition)"
+    },
+    {
+      "creator": "geoo",
+      "engine": "lemmings2",
+      "file": "1b4ef1935945f9af287c5f76c8f87b35e4ed66f1421b0683a3d8f71c239b28e2.zip",
+      "id": "fan:sequel-l2-1b4ef1935945f9af287c5f76c8f87b35e4ed66f1421b0683a3d8f71c239b28e2",
+      "levelCount": 1,
+      "sha256": "ee5dd19ae94c6371f3d7cd807cc2f03e28dab528a1ba06168775dea4191dc512",
+      "source": "https://www.lemmingsforums.net/index.php?msg=33063",
+      "sourceSHA256": "1b4ef1935945f9af287c5f76c8f87b35e4ed66f1421b0683a3d8f71c239b28e2",
+      "title": "Give-And-Take"
+    },
+    {
+      "creator": "Clam",
+      "engine": "lemmings3",
+      "file": "20934c3fe633e66cdd6a7af40f32a10f64430f81cfb0c2f6894750b522e84515.zip",
+      "id": "fan:sequel-lemmings3-ee41cb8c3f22f1ac47ee85a9d7e818b01f16b16aac395a5519ce4a66faac9879",
+      "levelCount": 5,
+      "sha256": "49c4cf9db276fd6026633018fb4bdb0bc385f55ac9a9ef4635b3355641213db3",
+      "source": "https://www.lemmingsforums.net/index.php?topic=897.0",
+      "sourceSHA256": "20934c3fe633e66cdd6a7af40f32a10f64430f81cfb0c2f6894750b522e84515",
+      "title": "Clam Spammer’s Egyptian Tribe Demo"
+    },
+    {
+      "creator": "Ste Woz Ere",
+      "engine": "lemmings2",
+      "file": "2ebcb777abd78b5e432830c63d809f095b2f1b4bf48340655dd54fceb9d4cb82.zip",
+      "id": "fan:sequel-lemmings2-379db9998053938563860ff5b5ae6407559969a0f81a239296b85fe060fa293a",
+      "levelCount": 120,
+      "sha256": "10c562e7701722892b064c6abd026d756ce1700e026a9f479bf32131477c65ec",
+      "source": "https://www.lemmingsforums.net/index.php?topic=5664.0",
+      "sourceSHA256": "2ebcb777abd78b5e432830c63d809f095b2f1b4bf48340655dd54fceb9d4cb82",
+      "title": "Tribes of Steel"
+    },
+    {
+      "creator": "Clam",
+      "engine": "lemmings3",
+      "file": "3aa3ce433e87dbc0e2811019fefc0974af8c3ad7aed36fc71bccf176798a72e8.zip",
+      "id": "fan:sequel-lemmings3-e594738191c779f4f185585b80458fda48d389cfc4b8c092ebfa0b41ff1bae21",
+      "levelCount": 30,
+      "sha256": "32992326d663e40d2681206c519b5330d9c6cafce9b565562cd4995f1d83ba90",
+      "source": "https://www.lemmingsforums.net/index.php?topic=897.0",
+      "sourceSHA256": "3aa3ce433e87dbc0e2811019fefc0974af8c3ad7aed36fc71bccf176798a72e8",
+      "title": "Clam Spammer’s Egyptian Tribe"
+    },
+    {
+      "creator": "weirdybeardy",
+      "engine": "lemmings2",
+      "file": "3dfc6b4996f7edc655bd223717f4b0190b96c0be52e0edb85036a6ac1c3f7bfe.zip",
+      "id": "fan:sequel-l2-3dfc6b4996f7edc655bd223717f4b0190b96c0be52e0edb85036a6ac1c3f7bfe",
+      "levelCount": 1,
+      "sha256": "6af7f2c1be4b52685945b0124e01e19b94b2b8dc7247ed3aa232191974651007",
+      "source": "https://www.lemmingsforums.net/index.php?msg=32064",
+      "sourceSHA256": "3dfc6b4996f7edc655bd223717f4b0190b96c0be52e0edb85036a6ac1c3f7bfe",
+      "title": "You Only Lem Twice (early revision)"
+    },
+    {
+      "creator": "Chris Hodges",
+      "engine": "lemmings2",
+      "file": "48d557d85c788cedb980485417b4c0ef6d775cb223e8463bf3fe82659a8a3d59.zip",
+      "id": "fan:sequel-lemmings2-792e6de5549470e8465b6a937d1eb0019798ef17ff9d94ff1f39fda2f72f0304",
+      "levelCount": 33,
+      "sha256": "1331fcbb17d794ed9aeb3088814c00263562ea5c81e8251efdc8139dc92aa738",
+      "source": "https://www.lemmingsforums.net/index.php?topic=3261.0",
+      "sourceSHA256": "48d557d85c788cedb980485417b4c0ef6d775cb223e8463bf3fe82659a8a3d59",
+      "title": "Lemmings 2 Pack"
+    },
+    {
+      "creator": "Kieran Millar",
+      "engine": "lemmings2",
+      "file": "513c46edc46d3ea792757c0a13ae51cfc27188f9afd540a5c4705a53eeb5a2ec.zip",
+      "id": "fan:sequel-lemmings2-11cc500b4b4cbc488f94a13da8171ce5e25ab43349a0822ee86696f8f8aceb17",
+      "levelCount": 10,
+      "sha256": "976366f8b17feb80f37d016c4d2d25b3cb6e1c66dd624138a71a1c11b43f0329",
+      "source": "https://www.lemmingsforums.net/index.php?topic=3604.0",
+      "sourceSHA256": "513c46edc46d3ea792757c0a13ae51cfc27188f9afd540a5c4705a53eeb5a2ec",
+      "title": "Holiday Tribe 2017"
+    },
+    {
+      "creator": "Kieran Millar",
+      "engine": "lemmings2",
+      "file": "69fcc024676e1e335fd87b5c830a69af3b6e390b2b075714467020024f259732.zip",
+      "id": "fan:sequel-lemmings2-162a09016d64e6ebe5c1c5d454bd1f0c699df838062201cf453a94aa52edf79a",
+      "levelCount": 10,
+      "sha256": "04546cccfc5d6233519ab5ffa0aa77261de9a08ff1cc7d3afba988226392c632",
+      "source": "https://www.lemmingsforums.net/index.php?topic=4113.0",
+      "sourceSHA256": "69fcc024676e1e335fd87b5c830a69af3b6e390b2b075714467020024f259732",
+      "title": "Fun With Blockers"
+    },
+    {
+      "creator": "Kieran Millar",
+      "engine": "lemmings2",
+      "file": "9e53949f2ac2482993adf28e4c9e7ad8e6ed5dc6afe3f3f278346c810b6ce46a.zip",
+      "id": "fan:sequel-lemmings2-e0f57258f5cf05e0f4884323f819b62c71564949c111be4bcbb8bfdd2917e403",
+      "levelCount": 120,
+      "sha256": "d0bb56a9d665512fb0522e912e6408a6625ba0f421ebc23468e31006067d7df9",
+      "source": "https://www.lemmingsforums.net/index.php?topic=3655.0",
+      "sourceSHA256": "9e53949f2ac2482993adf28e4c9e7ad8e6ed5dc6afe3f3f278346c810b6ce46a",
+      "title": "Quest From Kieran 2"
+    },
+    {
+      "creator": "Kieran Millar",
+      "engine": "lemmings2",
+      "file": "a3a6ce89677f4d77fd5752b2de463823bc41b526cbcea574caafabc6d3bca188.zip",
+      "id": "fan:sequel-lemmings2-23a7feb95790b28143fe6f9a26c4418a94473f993b05931564da496dd61eec78",
+      "levelCount": 10,
+      "sha256": "0a0661a8c1a367b8ab5a7a121727f57b84d3d8bdd098e8c1a0992b5fbc9d4b8d",
+      "source": "https://www.lemmingsforums.net/index.php?topic=5247.0",
+      "sourceSHA256": "a3a6ce89677f4d77fd5752b2de463823bc41b526cbcea574caafabc6d3bca188",
+      "title": "Holiday Tribe 2020"
+    },
+    {
+      "creator": "weirdybeardy",
+      "engine": "lemmings2",
+      "file": "bf479f476c29aacf69a06225de7ebe35d36e71aad70ab5b167f12d1d86c116b7.zip",
+      "id": "fan:sequel-l2-bf479f476c29aacf69a06225de7ebe35d36e71aad70ab5b167f12d1d86c116b7",
+      "levelCount": 1,
+      "sha256": "bc1852d9fd2cea0069114585da48dc02b021cd285785db9bc0855446bd918a69",
+      "source": "https://www.lemmingsforums.net/index.php?msg=32520",
+      "sourceSHA256": "bf479f476c29aacf69a06225de7ebe35d36e71aad70ab5b167f12d1d86c116b7",
+      "title": "Oot 'n' Aboot!"
+    },
+    {
+      "creator": "Kieran Millar",
+      "engine": "lemmings3",
+      "file": "c6383ae0eb2029910f7ad5ca754f04883fd87734ae6b71db79026f4653cbb4d4.zip",
+      "id": "fan:sequel-lemmings3-ca96cc6118968dd235c67b0d7716087f94ec7582b0f7cb4de7cb02782292dcd9",
+      "levelCount": 90,
+      "sha256": "e79db6113730df9e99b3e2feb5491df010484957170f559516124c8710e217b2",
+      "source": "https://www.lemmingsforums.net/index.php?topic=4072.0",
+      "sourceSHA256": "c6383ae0eb2029910f7ad5ca754f04883fd87734ae6b71db79026f4653cbb4d4",
+      "title": "Quest From Kieran 3"
+    },
+    {
+      "creator": "Kieran Millar",
+      "engine": "lemmings2",
+      "file": "dd7121452fe93f8d6935f98902bcc4a7801cbe9c155229936513e589313daf1c.zip",
+      "id": "fan:sequel-lemmings2-c530ca8e52b4ae60ea430d829a09c8c0d90a7d005bccff57bcf0479186d7e751",
+      "levelCount": 10,
+      "sha256": "ea31fe1db085fb5d67b27e7cbfffa7e7cc815d25fec18d6e428f9bfbab92d484",
+      "source": "https://www.lemmingsforums.net/index.php?topic=4135.0",
+      "sourceSHA256": "dd7121452fe93f8d6935f98902bcc4a7801cbe9c155229936513e589313daf1c",
+      "title": "Lemmings ... In Space!"
+    },
+    {
+      "creator": "Kieran Millar",
+      "engine": "lemmings2",
+      "file": "fecf745a826e20709ba3badd0b527220443abfa11bcffba70659451686bb0112.zip",
+      "id": "fan:sequel-lemmings2-ddbd7a7483bed2c3b6524c05736ace6551a8013ab4641cc5a13685ea9b602e62",
+      "levelCount": 10,
+      "sha256": "a03f7eebd266457f04f16239bf0d81e50ef5de6dfcb25ad606b88e3895008ba2",
+      "source": "https://www.lemmingsforums.net/index.php?topic=3655.0",
+      "sourceSHA256": "fecf745a826e20709ba3badd0b527220443abfa11bcffba70659451686bb0112",
+      "title": "The Lost Tribe"
+    }
+  ],
+  "schemaVersion": 1
+}

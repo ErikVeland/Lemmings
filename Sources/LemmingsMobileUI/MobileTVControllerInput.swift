@@ -8,7 +8,7 @@ import UIKit
 /// UIKit handles menu focus; only the owning controller can edit a running attempt.
 @MainActor final class MobileTVControllerInput {
     private weak var adapter: MobileInputAdapter?
-    private var owner: GCController?
+    private(set) var owner: GCController?
     private var lastMenuDevice: GCController?
     private var bindings = TVControllerBindings()
     private var timeline = TVTimelineTransport()
@@ -114,8 +114,10 @@ import UIKit
         let elapsed = buttonState == nil ? min(0.05, max(0, lastTime == 0 ? 0 : time - lastTime)) : 0
         if buttonState == nil { lastTime = time }
         let buttons = buttonState ?? buttonEvents.pressedButtons
-        let roles = owner.extendedGamepad == nil ? buttons
-            : ControllerBindings.remap(buttons, using: settings.controllerMappings)
+        let roles = owner.extendedGamepad.map {
+            ControllerBindings.remap(buttons, using: settings.controllerMappings,
+                                     unavailable: MobileInputAdapter.unavailableButtons($0))
+        } ?? buttons
         adapter.updateAssignmentHeld(roles.contains(.a))
         let actions = bindings.update(pressed: roles, at: time)
         applyTimeline(timeline.update(pressed: roles, at: time, speed: adapter.controllerSpeed()))

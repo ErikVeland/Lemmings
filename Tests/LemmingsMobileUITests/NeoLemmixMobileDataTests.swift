@@ -106,7 +106,7 @@ struct NeoLemmixMobileDataTests {
     }
 
     @Test
-    func keepsImportedLevelsWithMissingStylesVisibleAndGated() throws {
+    func keepsImportedLevelsWithMissingStylesVisibleAndGated() async throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("NeoLemmixMissingStyle-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -139,12 +139,28 @@ struct NeoLemmixMobileDataTests {
         #expect(library.levels.count == 1)
         #expect(library.levels[0].title == "Community level")
         #expect(library.styleResolvedLevelIndices.isEmpty)
+        #expect(library.styleErrors[0]?.contains("missing_community_style/block") == true)
 
         do {
             _ = try library.loadLevel(at: 0)
             Issue.record("A level with a missing style started without a gate.")
         } catch {
-            #expect(error.localizedDescription.contains("Community level"))
+            #expect(error.localizedDescription == NxlvKit.L10n.text("Level unavailable") + " — Community level")
+        }
+
+        // The worker must load the revision selected in the menu, even if
+        // an import replaces the file before the first preview starts.
+        let loader = library.makePreviewLoader()
+        let level = pack.appendingPathComponent("community.nxlv")
+        let replacement = try String(contentsOf: level, encoding: .utf8)
+            .replacingOccurrences(of: "Community level", with: "Different level")
+        try replacement.write(to: level, atomically: true, encoding: .utf8)
+        do {
+            _ = try await loader.prepare(0)
+            Issue.record("The worker opened a replacement level.")
+        } catch MobileSessionError.changedLevel {
+        } catch {
+            Issue.record("The worker rescanned the replacement. \(error.localizedDescription)")
         }
     }
 

@@ -14,6 +14,27 @@ Publish supplemental downloads as releases in this repository. Set
 `make_latest` to `false` so an artwork handoff or historical import cannot
 replace the latest app release. Keep unpublished drafts as drafts.
 
+## Evidence and optional media
+
+The shared engine maintainers keep replay inputs in
+[LearningJourney](../Artifacts/LearningJourney). The
+[Classic validation tool](../Tools/ClassicValidation/manifest.py) reads
+[candidate solutions](../Artifacts/LearningJourney/candidate-solutions.json).
+The [journey generator](../Scripts/generate-learning-journey.sh) records
+[fan evidence](../Artifacts/LearningJourney/fan-evidence.json),
+[scenarios](../Artifacts/LearningJourney/scenarios.json) and
+[native replay results](../Artifacts/LearningJourney/native-replay-validation.json).
+Retain those files with the source that reads them. Keep small product
+receipts with the release gate that cites them.
+
+Store media belongs to the product team. Keep existing references to
+tracked masters. Put new optional recordings, screenshot sets and source
+archives outside the source tree. For an approved public handoff, use a
+separate tag in this repository and set `--latest=false` on
+`gh release create`. Record the asset URL and SHA-256 in the handoff.
+Leave the appcast and sideloading feeds unchanged. Keep restricted
+artwork private.
+
 ## Download repositories
 
 The public releases repository was consolidated on 21 October 2026. The private

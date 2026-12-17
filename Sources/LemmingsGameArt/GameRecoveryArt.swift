@@ -10,11 +10,10 @@ public enum GameRecoveryArt {
         ] + (includesMenu ? [.init("menu", L10n.text("MENU"))] : []))
     }
 
-    public static func migrationFailure(_ message: String) -> GameFrontEnd.Page {
-        .init(title: L10n.text("Saved data could not be opened"), details: [message], footer: [
-            .init("retry", L10n.text("Retry")),
-            .init("continue", L10n.text("Continue"), primary: true),
-        ])
+    public static func migrationFailure(_ message: String, canContinue: Bool = true) -> GameFrontEnd.Page {
+        var actions = [GameFrontEnd.Action("retry", L10n.text("Retry"), primary: !canContinue)]
+        if canContinue { actions.append(.init("continue", L10n.text("Continue"), primary: true)) }
+        return .init(title: L10n.text("Saved data could not be opened"), details: [message], footer: actions)
     }
 
     public static func recordsReset(_ message: String) -> GameFrontEnd.Page {

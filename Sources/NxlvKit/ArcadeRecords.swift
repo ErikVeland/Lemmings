@@ -151,6 +151,8 @@ public struct ArcadeRecords: Codable, Equatable, Sendable {
     public private(set) var trolley = TrolleyHistory()
     public private(set) var profiles: [ArcadeProfile]
     public private(set) var activeProfileID: String
+    /// Local deletion requests travel with the records write that removed the player.
+    public private(set) var locallyDeletedProfileIDs: Set<String> = []
     /// Keep each player's best solution for every board, plus their latest run.
     public private(set) var runs: [ArcadeRun] = []
     public private(set) var statistics: [String: ArcadeLevelStats] = [:]
@@ -163,13 +165,14 @@ public struct ArcadeRecords: Codable, Equatable, Sendable {
         let first = ArcadeProfile(id: ArcadeProfile.legacyID, initials: "LEM")
         profiles = [first]; activeProfileID = first.id
     }
-    private enum CodingKeys: String, CodingKey { case version, profiles, activeProfileID, runs, statistics, trolley, skippedLevels, extraSkillUses }
+    private enum CodingKeys: String, CodingKey { case version, profiles, activeProfileID, runs, statistics, trolley, skippedLevels, extraSkillUses, locallyDeletedProfileIDs }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let oldVersion = try c.decode(Int.self, forKey: .version)
         guard (1...2).contains(oldVersion) else { throw SequelDataError.invalid(L10n.text("Unsupported arcade records version.")) }
         profiles = try c.decode([ArcadeProfile].self, forKey: .profiles)
         activeProfileID = try c.decode(String.self, forKey: .activeProfileID)
+        locallyDeletedProfileIDs = try c.decodeIfPresent(Set<String>.self, forKey: .locallyDeletedProfileIDs) ?? []
         runs = try c.decode([ArcadeRun].self, forKey: .runs)
         statistics = try c.decode([String: ArcadeLevelStats].self, forKey: .statistics)
         trolley = oldVersion == 1 ? (try c.decodeIfPresent(TrolleyHistory.self, forKey: .trolley) ?? TrolleyHistory())
@@ -207,8 +210,9 @@ public struct ArcadeRecords: Codable, Equatable, Sendable {
     }
     public func profile(_ id: String) -> ArcadeProfile? { profiles.first { $0.id == id } }
     /// Imports existing device identities without deriving ownership from display names.
-    public mutating func importProfiles(_ imported: [ArcadeProfile], activeID: String) throws {
-        guard !imported.isEmpty, imported.count <= 8,
+    public mutating func importProfiles(_ imported: [ArcadeProfile], activeID: String,
+                                        removing deleted: Set<String> = []) throws {
+        guard !imported.isEmpty, imported.count <= 8, deleted.isDisjoint(with: imported.map(\.id)),
               Set(imported.map(\.id)).count == imported.count,
               imported.allSatisfy({ !$0.id.isEmpty }), imported.contains(where: { $0.id == activeID }) else {
             throw SequelDataError.invalid(L10n.text("The player identities are invalid."))
@@ -218,10 +222,14 @@ public struct ArcadeRecords: Codable, Equatable, Sendable {
         if pristine { profiles = imported }
         else {
             let missing = imported.filter { profile($0.id) == nil }
-            guard profiles.count + missing.count <= 8 else { throw SequelDataError.invalid(L10n.text("The player limit was reached.")) }
+            // Install replacements before removing the last local player.
+            let survivors = profiles.filter { !deleted.contains($0.id) }
+            guard survivors.count + missing.count <= 8 else { throw SequelDataError.invalid(L10n.text("The player limit was reached.")) }
             profiles.append(contentsOf: missing)
+            for id in deleted where profile(id) != nil { _ = removeProfile(id) }
             for value in imported { updateProfile(value.id, initials: value.initials, portrait: value.portrait) }
         }
+        locallyDeletedProfileIDs.subtract(imported.map(\.id))
         activeProfileID = activeID
     }
     public mutating func addProfile(initials: String, portrait: Int, select: Bool = true) -> ArcadeProfile? {
@@ -233,8 +241,9 @@ public struct ArcadeRecords: Codable, Equatable, Sendable {
     }
     /// Removes a player and everything recorded for them. The last player cannot be removed.
     /// Returns the removed replay references, or nil when nothing was removed.
-    public mutating func removeProfile(_ id: String) -> [TrolleyReplayReference]? {
+    public mutating func removeProfile(_ id: String, requestedByPlayer: Bool = false) -> [TrolleyReplayReference]? {
         guard profiles.count > 1, profile(id) != nil else { return nil }
+        if requestedByPlayer { locallyDeletedProfileIDs.insert(id) }
         profiles.removeAll { $0.id == id }
         if activeProfileID == id { activeProfileID = profiles[0].id }
         runs.removeAll { $0.profileID == id }
@@ -366,6 +375,7 @@ public struct ArcadeRecords: Codable, Equatable, Sendable {
         var copy = self
         copy.profiles = [ArcadeProfile(id: Self.cloudProfileID, initials: "LEM")]
         copy.activeProfileID = Self.cloudProfileID
+        copy.locallyDeletedProfileIDs = []
         copy.runs = runs.filter { $0.profileID == profileID }.map { $0.cloudOwned(by: Self.cloudProfileID) }
             .sorted { $0.id.uuidString < $1.id.uuidString }
         copy.statistics = [:]

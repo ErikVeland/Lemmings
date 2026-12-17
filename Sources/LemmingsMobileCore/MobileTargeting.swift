@@ -92,6 +92,39 @@ public struct MobileTargetSelection: Codable, Equatable, Sendable {
 }
 
 public enum MobileTargetSelector {
+    public static func nextEligible(_ candidates: [MobileTargetCandidate], after id: Int?,
+                                    direction: Int, viewport: inout MobileViewport) -> MobileTargetSelection? {
+        let sorted = candidates.filter { $0.assignment == .eligible }.sorted { $0.id < $1.id }
+        guard !sorted.isEmpty, direction != 0 else { return nil }
+        let current = sorted.firstIndex { $0.id == id } ?? (direction > 0 ? -1 : 0)
+        let candidate = sorted[(current + direction.signum() + sorted.count) % sorted.count]
+        return reveal(candidate, viewport: &viewport)
+    }
+
+    /// Move only the camera axes that hide the actor. Leave room for the sprite.
+    public static func reveal(_ candidate: MobileTargetCandidate, viewport: inout MobileViewport) -> MobileTargetSelection {
+        let visible = viewport.visibleLevelRect
+        func offset(_ point: Double, _ lower: Double, _ upper: Double) -> Double {
+            let margin = min(12, (upper - lower) / 2)
+            if point < lower { return point - lower - margin }
+            if point > upper { return point - upper + margin }
+            return 0
+        }
+        viewport.origin.x += offset(candidate.point.x, visible.minX, visible.maxX)
+        viewport.origin.y += offset(candidate.point.y, visible.minY, visible.maxY)
+        viewport.clamp()
+        return .init(id: candidate.id, point: candidate.point, state: candidate.assignment)
+    }
+
+    /// An explicit choice follows one actor. A neighbour cannot inherit a lost selection.
+    public static func focused(id: Int, candidates: [MobileTargetCandidate], viewport: MobileViewport,
+                               requireEligible: Bool = true) -> MobileTargetSelection? {
+        guard let candidate = candidates.first(where: { $0.id == id }),
+              !requireEligible || candidate.assignment == .eligible,
+              viewport.visibleLevelRect.contains(candidate.point) else { return nil }
+        return .init(id: candidate.id, point: candidate.point, state: candidate.assignment)
+    }
+
     /// Fingers use a screen-space allowance. Precision input uses each game's
     /// level-space pick box, which follows zoom and pixel aspect.
     public static func select(

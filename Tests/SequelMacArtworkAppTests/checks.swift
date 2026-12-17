@@ -8,6 +8,15 @@ import CryptoKit
 }
 @MainActor private extension Lemmings3Canvas {
     func parkArtworkTestPointer() { controllerPointer = CGPoint(x: -1000, y: -1000) }
+    var artworkTestPanel: CGRect { panelRect }
+    func artworkTestPoint(_ slot: Int) -> NSPoint {
+        if slot < 5 {
+            let rect = skillFrame(slot)
+            return NSPoint(x: rect.midX, y: rect.midY)
+        }
+        let x = CGFloat(Lemmings3Panel.edges[slot] + Lemmings3Panel.edges[slot + 1]) / 2
+        return NSPoint(x: panelRect.maxX - (320 - x) * zoom, y: panelRect.midY)
+    }
 }
 
 let app = NSApplication.shared
@@ -142,7 +151,7 @@ try assertArtwork(SequelArtworkPreference.enabled, "Sequel artwork must default 
 private let menuCanvas = Lemmings2MenuCanvas(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
 for (name, pixels) in l2front.pictures {
     let colours = l2front.banks["MENU"]!.palettes[0]
-    let upgraded = menuCanvas.makeImage(pixels, width: 320, height: 200, palette: colours)
+    let upgraded = try menuCanvas.makeImage(pixels, width: 320, height: 200, palette: colours)
     let backing = upgraded.cgImage(forProposedRect: nil, context: nil, hints: nil)!
     try assertArtwork(backing.width == 640 && backing.height == 400 && upgraded.size == NSSize(width: 320, height: 200),
                       "L2 \(name) must use 2x artwork by default without changing layout")
@@ -225,17 +234,21 @@ for number in [1,101,201] {
     SequelArtworkPreference.setEnabled(false)
     try view.load(scene:scene,style:style,permanent:perm,temporary:temp,sprites:sprites,root:l3root,terrainStyle:level.style)
     view.resetCamera(level); view.game = game
-    try assertArtwork(view.playfieldRect.maxY == view.panelRect.minY, "L3 playfield must stop at the panel")
+    let panelRect = view.artworkTestPanel
+    // A fractional zoom can round the two edges to adjacent floating-point values.
+    try assertArtwork(abs(view.playfieldRect.maxY - panelRect.minY) <= panelRect.minY.ulp,
+                      "L3 playfield must stop at the panel")
     var panelClick: Int?, gameClicks = 0
     view.onPanel = { slot, _ in panelClick = slot }
     view.onSpeedPress = { _, _ in panelClick = 6 }
     view.onClick = { _, _ in gameClicks += 1 }
     for slot in 0..<9 {
-        let x = CGFloat(Lemmings3Panel.edges[slot] + Lemmings3Panel.edges[slot + 1]) / 2
-        let p = view.convert(NSPoint(x: view.panelRect.minX + x * view.panelRect.width / 320, y: view.panelRect.midY), to: nil)
+        panelClick = nil
+        let p = view.convert(view.artworkTestPoint(slot), to: nil)
         view.mouseDown(with: NSEvent.mouseEvent(with: .leftMouseDown, location: p, modifierFlags: [], timestamp: 0,
             windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
-        try assertArtwork(panelClick == slot && gameClicks == 0, "L3 panel click leaked into the playfield")
+        // Slot five shows the clock and has no action.
+        try assertArtwork(panelClick == (slot == 5 ? nil : slot) && gameClicks == 0, "L3 panel click reached the wrong target in slot \(slot).")
     }
     let original = try shot(view,"l3-\(number)-pc")
     SequelArtworkPreference.setEnabled(true); try view.refreshArtwork()
@@ -263,7 +276,7 @@ for number in [1,101,201] {
         "L3 normal speed retained a afterimages frame")
     let normalBitmap = NSBitmapImageRep(data: restored)!, speedBitmap = NSBitmapImageRep(data: afterimages)!
     let panelScale = CGFloat(normalBitmap.pixelsHigh) / view.bounds.height
-    for y in Int(ceil(view.panelRect.minY * panelScale))..<Int(view.panelRect.maxY * panelScale) {
+    for y in Int(ceil(panelRect.minY * panelScale))..<Int(panelRect.maxY * panelScale) {
         for x in 0..<normalBitmap.pixelsWide {
             try assertArtwork(normalBitmap.colorAt(x: x, y: y) == speedBitmap.colorAt(x: x, y: y),
                 "L3 fast-forward changed a panel pixel")
@@ -279,7 +292,7 @@ for number in [1,101,201] {
     let picker = try shot(view, "l3-\(number)-direction")
     let plainPixels = NSBitmapImageRep(data: restored)!, pickerPixels = NSBitmapImageRep(data: picker)!
     let pixelScale = CGFloat(plainPixels.pixelsHigh) / view.bounds.height
-    for y in Int(ceil(view.panelRect.minY * pixelScale))..<Int(view.panelRect.maxY * pixelScale) {
+    for y in Int(ceil(panelRect.minY * pixelScale))..<Int(panelRect.maxY * pixelScale) {
         for x in stride(from: 0, to: plainPixels.pixelsWide, by: 4) {
             try assertArtwork(plainPixels.colorAt(x: x, y: y) == pickerPixels.colorAt(x: x, y: y), "L3 direction picker overwrote panel counters")
         }
@@ -717,13 +730,18 @@ extension Lemmings3PlayWindow {
     }
 }
 extension Lemmings3PlayWindow {
-    fileprivate func checkMusic() throws {
+    fileprivate func checkMusic(expectedModule: String) throws {
         defer { stop() }
+        timer?.invalidate()
         var settings = ClassicSettings(); settings.music = .amigaModules
         setAudioSettings(settings, muted: true)
         try assertArtwork(music.library.count == 8, "L3 did not load its eight bundled modules")
-        try assertArtwork(music.currentURL?.lastPathComponent.uppercased().hasPrefix("CLASSIC") == true,
-            "L3 Classic started another tribe's music")
+        try assertArtwork(paused && !music.isRunning && !dj.isPlaying, "L3 began the level music before Ready.")
+        canvas.startCountdown.cancel()
+        paused = false
+        playLevelMusic()
+        try assertArtwork(music.currentURL?.lastPathComponent == expectedModule,
+            "L3 did not select \(expectedModule) after Ready.")
         settings.music = .silent
         setAudioSettings(settings, muted: false)
         try assertArtwork(music.muted, "L3 ignored silent music")
@@ -741,7 +759,19 @@ extension Lemmings3PlayWindow {
         print("PASS L3 module playback, silence, global mute, replay suspension and stopped-player safety")
     }
 }
-try Lemmings3PlayWindow(root: l3root, selection: .init(tribe: .classic, level: 0), recordsCampaignProgress: false).checkMusic()
+do {
+    let original = L10n.currentLanguagePreference
+    defer { L10n.setLanguage(original) }
+    L10n.setLanguage(.french)
+    try assertArtwork(L10n.interface.language == "fr", "The music test could not load French.")
+    let modules: [(Lemmings3ClassicCampaign.Tribe, String)] = [
+        (.classic, "CLASSIC1.mod"), (.shadow, "SHADOW1.mod"), (.egyptian, "EGYPT1.mod")
+    ]
+    for (tribe, module) in modules {
+        try Lemmings3PlayWindow(root: l3root, selection: .init(tribe: tribe, level: 0),
+            recordsCampaignProgress: false).checkMusic(expectedModule: module)
+    }
+}
 try Lemmings3PlayWindow(root: l3root).checkArcadeResult()
 
 private final class L3VoiceCapture: @unchecked Sendable {
@@ -756,8 +786,13 @@ private final class L3VoiceCapture: @unchecked Sendable {
 extension Lemmings3PlayWindow {
     fileprivate func checkOriginalMedia() throws {
         defer { GameScreen.shared.dismissAll(); stop() }
+        timer?.invalidate()
         var settings = ClassicSettings(); settings.music = .amigaModules; settings.soundVolume = 0.2
         setAudioSettings(settings, muted: false)
+        canvas.startCountdown.cancel()
+        paused = false
+        playLevelMusic()
+        try assertArtwork(music.isOutputRunning, "The movie test needs active level music.")
         try assertArtwork(Set(Lemmings3SoundBank.filenames.keys).isSubset(of: Set(warningSound.loadedEffects)), "L3 voices were not installed")
         let captures = L3VoiceCapture()
         warningSound.onPlay = { captures.add($0, $1, $2) }
@@ -799,6 +834,13 @@ extension Lemmings3PlayWindow {
         player.close()
         try assertArtwork(originalMovie == nil && music.isOutputRunning && GameScreen.shared.isPresented,
             "Movie did not return to its gallery and restore audio")
+        paused = true
+        updateUserMusicPause()
+        playOriginalMovie(.shadow)
+        guard let pausedMovie = originalMovie else { throw SequelDataError.invalid("Cannot open a movie during pause.") }
+        pausedMovie.close()
+        try assertArtwork(originalMovie == nil && paused && !music.isOutputRunning && game.tick == tick,
+            "Closing a movie resumed a paused level or its music.")
         GameScreen.shared.dismissAll()
         playOriginalMovie(.introduction)
         stop(); try resumeAudioOutput()
@@ -1077,6 +1119,8 @@ extension Lemmings3PlayWindow {
         timer?.invalidate(); timer = nil
         canvas.menuRows = nil; canvas.variableSpeedEnabled = true
         let rect = canvas.speedTestRect
+        try assertArtwork(canvas.bounds.contains(rect) && !canvas.skillGroupFrame.intersects(rect),
+            "The L3 speed control is clipped or overlaps a skill.")
         try checkSpeedMouse(view: canvas, rect: rect, speed: speedControl)
         print("PASS L3 native mouse speed controls")
     }
@@ -1087,9 +1131,13 @@ try Lemmings2PlayWindow(root: l2root).checkOriginalPreset()
 try Lemmings3PlayWindow(root: l3root).checkOriginalPreset()
 
 extension Lemmings2Canvas { fileprivate var speedTestRect: CGRect { speedRect } }
-extension Lemmings3Canvas { fileprivate var speedTestRect: CGRect {
-    CGRect(x: screenOrigin.x + 214 * zoom, y: screenOrigin.y + 172 * zoom, width: 35 * zoom, height: 40 * zoom)
-} }
+extension Lemmings3Canvas {
+    fileprivate var speedTestRect: CGRect {
+        let center = artworkTestPoint(6)
+        let width = CGFloat(Lemmings3Panel.edges[7] - Lemmings3Panel.edges[6]) * zoom
+        return CGRect(x: center.x - width / 2, y: panelRect.minY, width: width, height: panelRect.height)
+    }
+}
 
 
 extension Lemmings2PlayWindow {

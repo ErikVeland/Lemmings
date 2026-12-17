@@ -48,12 +48,16 @@ public struct TVTargetLock: Sendable {
     public static func nextEligible(
         _ candidates: [MobileTargetCandidate], after currentID: Int?, direction: Int
     ) -> MobileTargetCandidate? {
-        let ordered = alternateFacing(candidates.filter { $0.assignment == .eligible })
+        let ordered = eligibleOrder(candidates)
         guard !ordered.isEmpty, direction != 0 else { return nil }
         guard let currentID, let index = ordered.firstIndex(where: { $0.id == currentID }) else {
             return direction < 0 ? ordered.last : ordered.first
         }
         return ordered[(index + (direction < 0 ? -1 : 1) + ordered.count) % ordered.count]
+    }
+
+    public static func eligibleOrder(_ candidates: [MobileTargetCandidate]) -> [MobileTargetCandidate] {
+        alternateFacing(candidates.filter { $0.assignment == .eligible })
     }
 
     private static func alternateFacing(_ candidates: [MobileTargetCandidate]) -> [MobileTargetCandidate] {

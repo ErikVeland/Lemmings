@@ -13,8 +13,17 @@ public struct ControllerBindings {
         guard Set(targets).count == Button.allCases.count else { return [:] }
         return value.filter { $0.key != $0.value }
     }
-    public static func remap(_ pressed: Set<Button>, using mapping: [String: String]) -> Set<Button> {
-        let mapping = validatedMapping(mapping)
+    /// Keep an absent button out of the permutation without changing the player's saved layout.
+    public static func effectiveMapping(_ value: [String: String], unavailable: Set<Button>) -> [String: String] {
+        var mapping = validatedMapping(value)
+        for button in unavailable where mapping[button.rawValue] != nil {
+            mapping = swapping(mapping, physical: button, role: button)
+        }
+        return mapping
+    }
+    public static func remap(_ pressed: Set<Button>, using mapping: [String: String],
+                             unavailable: Set<Button> = []) -> Set<Button> {
+        let mapping = effectiveMapping(mapping, unavailable: unavailable)
         return Set(pressed.map { mapping[$0.rawValue].flatMap(Button.init(rawValue:)) ?? $0 })
     }
     public static func swapping(_ mapping: [String: String], physical: Button, role: Button) -> [String: String] {
