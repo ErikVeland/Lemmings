@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "contentDate": "2026-11-19",
+  "contentDate": "2026-12-17",
   "language": "en-AU",
-  "releaseStatus": "candidate",
+  "releaseStatus": "published",
   "pages": [
     {
       "route": "/upgrade",
@@ -19,7 +19,7 @@
     {
       "route": "/manual",
       "title": "Manual",
-      "description": "A practical guide to starter levels, controls, imports, journeys, Hot Seat and saved progress.",
+      "description": "A guide to the first lesson, controls, imports, journeys, Hot Seat and saved progress.",
       "file": "manual.html"
     },
     {
@@ -49,7 +49,7 @@
     {
       "route": "/release-notes",
       "title": "Release notes",
-      "description": "Changes and current release status for Ultimate Lemmix 2.4.2, build 108.",
+      "description": "Release notes and included levels for Ultimate Lemmix and the separate Mac download.",
       "file": "release-notes.html"
     },
     {

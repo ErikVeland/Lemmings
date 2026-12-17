@@ -43,8 +43,8 @@ def merge(parts, output):
             rows[key]["witness"] = f"{filename}#{index}"
             stream.write(replays[key] + "\n")
     (output / "levels.jsonl").write_text("".join(json.dumps(rows[key], sort_keys=True) + "\n" for key in sorted(rows)))
-    (output / "packs.json").write_text(json.dumps(list(packs.values()), indent=2) + "\n")
-    (output / "summary.json").write_text(json.dumps(counts, indent=2) + "\n")
+    (output / "packs.json").write_text(json.dumps([packs[key] for key in sorted(packs)], indent=2) + "\n")
+    (output / "summary.json").write_text(json.dumps(counts, sort_keys=True, indent=2) + "\n")
 
 
 def main():

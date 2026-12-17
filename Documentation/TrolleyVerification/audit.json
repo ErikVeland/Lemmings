@@ -1,7 +1,7 @@
 {
   "engineSourceFingerprint": "acc7822bcbab0ff14c89da897d9fd641aa30d39aa3629cf091419b685af5d72f",
   "exhaustive": false,
-  "generatedAt": "2026-12-17T02:18:41Z",
+  "generatedAt": "2026-12-17T02:43:05Z",
   "levels": [
     {
       "bestSaved": 10,
@@ -12187,6 +12187,7 @@
       }
     },
     {
+      "bestSaved": 2,
       "conditions": {
         "gameID": "lemmings2",
         "levelFingerprint": "4bef01e752f528767a3e4adeead5e5c5d8d269495aeef9c4b4ef5028cb15feb5:0bb7cc6c13d4226d3c039ccc8a90141278a6780258465a14accfe2f8847d51b4",
@@ -12216,6 +12217,7 @@
         "timeLimitSeconds": 180
       },
       "gameID": "lemmings2",
+      "lossesInBestSolution": 58,
       "notes": [
         "rejectedInput(5)",
         "The medal loss allowance is not an optimality proof."
@@ -12224,9 +12226,20 @@
       "population": 60,
       "rank": "Cavelems",
       "required": 1,
-      "status": "UNKNOWN",
-      "testedCandidates": 2,
-      "title": "Ain`t No Time"
+      "status": "OBSERVED",
+      "testedCandidates": 3,
+      "title": "Ain`t No Time",
+      "witness": {
+        "completed": true,
+        "didWin": true,
+        "lost": 58,
+        "path": "witnesses/lemmings2-25-60.json",
+        "released": 60,
+        "retainedReserves": 0,
+        "saved": 2,
+        "sha256": "0d612362fc9c4e5e40f3d49b1d7deee1482ad89aec514cf96a2c9cc64ca3b109",
+        "ticks": 2700
+      }
     },
     {
       "bestSaved": 2,
@@ -15365,6 +15378,7 @@
       }
     },
     {
+      "bestSaved": 1,
       "conditions": {
         "gameID": "lemmings2",
         "levelFingerprint": "fdc73ee404a049418416830ed016f17d91d2bf96a597e04ea7d840eacff4c8c8:0bb7cc6c13d4226d3c039ccc8a90141278a6780258465a14accfe2f8847d51b4",
@@ -15394,6 +15408,7 @@
         "timeLimitSeconds": 240
       },
       "gameID": "lemmings2",
+      "lossesInBestSolution": 59,
       "notes": [
         "rejectedInput(53)",
         "The medal loss allowance is not an optimality proof."
@@ -15402,9 +15417,20 @@
       "population": 60,
       "rank": "Highland",
       "required": 1,
-      "status": "UNKNOWN",
-      "testedCandidates": 2,
-      "title": "EAT MY SHRAPNEL !!"
+      "status": "OBSERVED",
+      "testedCandidates": 3,
+      "title": "EAT MY SHRAPNEL !!",
+      "witness": {
+        "completed": true,
+        "didWin": true,
+        "lost": 59,
+        "path": "witnesses/lemmings2-59-60.json",
+        "released": 60,
+        "retainedReserves": 0,
+        "saved": 1,
+        "sha256": "ca6694624cb4176da5b20b9de34824775dca2ebe8ab1695ed84dc8dfe44357b0",
+        "ticks": 1628
+      }
     },
     {
       "bestSaved": 1,

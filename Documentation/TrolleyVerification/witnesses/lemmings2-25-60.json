@@ -1,0 +1,218 @@
+{
+  "events" : [
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 29
+        }
+      },
+      "tick" : 1461
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 1,
+          "skill" : 43
+        }
+      },
+      "tick" : 1482
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 1
+        }
+      },
+      "tick" : 1542
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 3
+        }
+      },
+      "tick" : 1557
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 1,
+          "skill" : 1
+        }
+      },
+      "tick" : 1637
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 19
+        }
+      },
+      "tick" : 1771
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 9,
+          "skill" : 3
+        }
+      },
+      "tick" : 1858
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 9,
+          "skill" : 3
+        }
+      },
+      "tick" : 1911
+    },
+    {
+      "event" : {
+        "aim" : {
+          "held" : true,
+          "x" : 288,
+          "y" : 64
+        }
+      },
+      "tick" : 1969
+    },
+    {
+      "event" : {
+        "fan" : {
+          "active" : false,
+          "x" : 288,
+          "y" : 64
+        }
+      },
+      "tick" : 1969
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 9,
+          "skill" : 45
+        }
+      },
+      "tick" : 1969
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 43
+        }
+      },
+      "tick" : 1970
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 9,
+          "skill" : 19
+        }
+      },
+      "tick" : 2011
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 29
+        }
+      },
+      "tick" : 2129
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 48
+        }
+      },
+      "tick" : 2138
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 1
+        }
+      },
+      "tick" : 2200
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 48
+        }
+      },
+      "tick" : 2206
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 9,
+          "skill" : 1
+        }
+      },
+      "tick" : 2218
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 9,
+          "skill" : 1
+        }
+      },
+      "tick" : 2257
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 9,
+          "skill" : 1
+        }
+      },
+      "tick" : 2268
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 3
+        }
+      },
+      "tick" : 2271
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 3
+        }
+      },
+      "tick" : 2383
+    },
+    {
+      "event" : {
+        "assign" : {
+          "lemming" : 0,
+          "skill" : 1
+        }
+      },
+      "tick" : 2449
+    }
+  ],
+  "expectedSaved" : 2,
+  "expectedTicks" : 2700,
+  "levelSHA256" : "4bef01e752f528767a3e4adeead5e5c5d8d269495aeef9c4b4ef5028cb15feb5",
+  "population" : 60,
+  "version" : 2
+}

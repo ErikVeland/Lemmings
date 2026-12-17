@@ -1,0 +1,127 @@
+{
+  "events": [
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 267
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 460
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 653
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "blocker"
+        }
+      },
+      "afterTick": true,
+      "tick": 892
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 895
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 1088
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "miner"
+        }
+      },
+      "afterTick": true,
+      "tick": 1288
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 1573
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 1766
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 1,
+          "skill": "bomber"
+        }
+      },
+      "afterTick": true,
+      "tick": 1910
+    },
+    {
+      "action": {
+        "assign": {
+          "lemmingID": 0,
+          "skill": "builder"
+        }
+      },
+      "afterTick": true,
+      "tick": 1959
+    }
+  ],
+  "expected": {
+    "didWin": true,
+    "released": 20,
+    "required": 12,
+    "saved": 19,
+    "stateHash": "c42c52209c4407379a462d5777305f7a2b3de1f87abbf410bbcbd3cf63ba312f",
+    "ticks": 2533
+  },
+  "initialLevelFingerprint": "ade4db23d1199692d563562305170384cfac9ab91694476ef969ca658983d288",
+  "initialStateHash": "d5fd9683ebb289e83978d88e971d257acc902bd01fd71d0bff506017c997e37a",
+  "number": 5,
+  "rank": "fan:lldb-550",
+  "title": "Dude, where's my exit?"
+}

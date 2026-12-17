@@ -84,7 +84,7 @@ def build():
         manifest = manifest['pages']
     galleries = json.loads((ROOT / 'content/captures.json').read_text())
     pages = [
-        {'route':'/', 'file':'home.html', 'product':'lemmix', 'title':'Everybody counts.', 'description':'Play three original puzzles in Ultimate Lemmix. Own compatible original Lemmings assets? Import your own files for the Ultimate Lemmings experience.'},
+        {'route':'/', 'file':'home.html', 'product':'lemmix', 'title':'Everybody counts.', 'description':'Learn with the NeoLemmix Introduction Pack and explore Classic fan levels. Own compatible original Lemmings assets? Import your own files for the Ultimate Lemmings experience.'},
         {'route':'/lemmings', 'file':'lemmings.html', 'product':'lemmings', 'title':'Mind the drop.', 'description':'Guide the original little crowd through Classic Lemmings, The Tribes and more in Ultimate Lemmings.'},
     ] + manifest
     pages += [{'route':'/404', 'file':'404.html', 'title':'This way is blocked.', 'description':'That page is not here. Return to Ultimate Lemmix.'}, {'route':'/503', 'file':'503.html', 'title':'A short pause.', 'description':'The site is temporarily unavailable. Try again shortly.'}]
@@ -107,13 +107,17 @@ def build():
         social_alt = f'{name} logo and a Mac gameplay capture.'
         theme = '#f4e2c3' if lemmings else '#c6e9ed'
         release_url = repository + '/releases' if lemmings else '/release-notes'
-        release_label = 'Mac releases' if lemmings else 'App Store preparations'
+        release_label = 'Mac releases' if lemmings else 'Release notes'
         footer_links = lemmings_nav + [(release_url, 'Releases'), (repository + '/issues', 'Get help')] if lemmings else footer
-        footer_status = '' if lemmings else '<p>Preparing for the App Store.<br>No public release yet.</p>'
+        footer_status = '' if lemmings else '<p>Available for iPhone, iPad and Apple TV.</p>'
         canonical = ORIGIN + route
         title = page['title'] + ' · ' + name
         body = (ROOT / 'content' / page['file']).read_text()
         body = body.replace('{{contact}}', html.escape(CONFIG['contact'])).replace('{{policy_date}}', CONFIG['policy_date'])
+        for field in ("app_store_version", "tvos_app_store_version", "mac_version", "mac_build", "app_store_url"):
+            body = body.replace("{{" + field + "}}", html.escape(str(CONFIG[field])))
+        for field, count in CONFIG["catalogue"].items():
+            body = body.replace("{{" + field + "}}", format(count, ","))
         if home:
             body = body.replace('{{gallery}}', capture_gallery(galleries[product_key]))
         toc = ''
@@ -125,8 +129,8 @@ def build():
         schema = [{'@context':'https://schema.org','@type':'WebSite','name':'Ultimate Lemmix and Ultimate Lemmings','url':ORIGIN+'/', 'inLanguage':'en-AU', 'creator':{'@type':'Person','name':CONFIG['developer']}}]
         if home:
             schema.append({'@context':'https://schema.org','@type':'SoftwareApplication','name':name,'url':canonical,'applicationCategory':'GameApplication','operatingSystem':['macOS','iOS','iPadOS','tvOS'],'description':page['description'],'image':social_url,'author':{'@type':'Person','name':CONFIG['developer']}})
-            if not lemmings:
-                schema[-1].update(creativeWorkStatus='Pre-release', softwareVersion='2.4.2')
+            schema[-1].update(operatingSystem=['macOS'] if lemmings else ['iOS', 'iPadOS', 'tvOS'],
+                              softwareVersion=CONFIG['mac_version' if lemmings else 'app_store_version'])
         elif not error:
             schema.append({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Ultimate Lemmix','item':ORIGIN+'/'},{'@type':'ListItem','position':2,'name':page['title'],'item':canonical}]})
         document = f'''<!doctype html>
