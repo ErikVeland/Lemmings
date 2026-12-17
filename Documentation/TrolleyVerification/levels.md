@@ -278,7 +278,7 @@ See [method and limitations](README.md) and [exact conditions and evidence](audi
 | Cavelems 4: A stompin` good time! | 60 | 1 | 26 | — | — | [Observed](witnesses/lemmings2-23-60.json) |
 | Cavelems 5: This Is The Pits ! | 60 | 1 | 57 | — | — | [Observed](witnesses/lemmings2-24-60.json) |
 | Cavelems 5: This Is The Pits ! (carry-over) | 2 | 1 | 2 | 2 | 0 | [Verified](witnesses/lemmings2-24-2.json) |
-| Cavelems 6: Ain`t No Time | 60 | 1 | — | — | — | No witness collected |
+| Cavelems 6: Ain`t No Time | 60 | 1 | 2 | — | — | [Observed](witnesses/lemmings2-25-60.json) |
 | Cavelems 6: Ain`t No Time (carry-over) | 2 | 1 | 2 | 2 | 0 | [Verified](witnesses/lemmings2-25-2.json) |
 | Cavelems 7: Deadly Exit | 60 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-26-60.json) |
 | Cavelems 7: Deadly Exit (carry-over) | 2 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-26-2.json) |
@@ -338,7 +338,7 @@ See [method and limitations](README.md) and [exact conditions and evidence](audi
 | Highland 8: The White Heather Club | 60 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-57-60.json) |
 | Highland 8: The White Heather Club (carry-over) | 1 | 1 | 1 | 1 | 0 | [Verified](witnesses/lemmings2-57-1.json) |
 | Highland 9: TAKE A RUNNING JUMP !! | 60 | 1 | 2 | — | — | [Observed](witnesses/lemmings2-58-60.json) |
-| Highland 10: EAT MY SHRAPNEL !! | 60 | 1 | — | — | — | No witness collected |
+| Highland 10: EAT MY SHRAPNEL !! | 60 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-59-60.json) |
 | Highland 10: EAT MY SHRAPNEL !! (carry-over) | 4 | 1 | 1 | — | — | [Observed](witnesses/lemmings2-59-4.json) |
 | Medieval 1: LEMMING OF NOTTINGHAM | 60 | 1 | 2 | — | — | [Observed](witnesses/lemmings2-60-60.json) |
 | Medieval 2: SIR! I KID YE NOT | 60 | 1 | 60 | 60 | 0 | [Verified](witnesses/lemmings2-61-60.json) |
@@ -571,14 +571,14 @@ See [method and limitations](README.md) and [exact conditions and evidence](audi
 | Egyptian 3: Egyptian 3 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-203.json) |
 | Egyptian 4: Egyptian 4 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-204.json) |
 | Egyptian 5: Egyptian 5 | 21 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-205.json) |
-| Egyptian 6: Egyptian 6 | 21 | 1 | — | — | — | No witness collected |
+| Egyptian 6: Egyptian 6 | 21 | 1 | 11 | — | — | [Observed](witnesses/lemmings3-206.json) |
 | Egyptian 7: Egyptian 7 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-207.json) |
 | Egyptian 8: Egyptian 8 | 20 | 1 | 5 | — | — | [Observed](witnesses/lemmings3-208.json) |
 | Egyptian 9: Egyptian 9 | 24 | 1 | 12 | — | — | [Observed](witnesses/lemmings3-209.json) |
 | Egyptian 10: Egyptian 10 | 21 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-210.json) |
 | Egyptian 11: Egyptian 11 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-211.json) |
 | Egyptian 12: Egyptian 12 | 21 | 1 | 11 | — | — | [Observed](witnesses/lemmings3-212.json) |
-| Egyptian 13: Egyptian 13 | 21 | 1 | — | — | — | No witness collected |
+| Egyptian 13: Egyptian 13 | 21 | 1 | 1 | — | — | [Observed](witnesses/lemmings3-213.json) |
 | Egyptian 14: Egyptian 14 | 23 | 1 | 13 | — | — | [Observed](witnesses/lemmings3-214.json) |
 | Egyptian 15: Egyptian 15 | 21 | 1 | 11 | — | — | [Observed](witnesses/lemmings3-215.json) |
 | Egyptian 16: Egyptian 16 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-216.json) |
@@ -594,7 +594,7 @@ See [method and limitations](README.md) and [exact conditions and evidence](audi
 | Egyptian 26: Egyptian 26 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-226.json) |
 | Egyptian 27: Egyptian 27 | 21 | 1 | 1 | — | — | [Observed](witnesses/lemmings3-227.json) |
 | Egyptian 28: Egyptian 28 | 24 | 1 | 1 | — | — | [Observed](witnesses/lemmings3-228.json) |
-| Egyptian 29: Egyptian 29 | 22 | 1 | — | — | — | No witness collected |
+| Egyptian 29: Egyptian 29 | 22 | 1 | 1 | — | — | [Observed](witnesses/lemmings3-229.json) |
 | Egyptian 30: Egyptian 30 | 26 | 1 | 16 | — | — | [Observed](witnesses/lemmings3-230.json) |
 | Shadow 1: Shadow 1 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-101.json) |
 | Shadow 2: Shadow 2 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-102.json) |
@@ -602,7 +602,7 @@ See [method and limitations](README.md) and [exact conditions and evidence](audi
 | Shadow 4: Shadow 4 | 22 | 1 | 12 | — | — | [Observed](witnesses/lemmings3-104.json) |
 | Shadow 5: Shadow 5 | 21 | 1 | 11 | — | — | [Observed](witnesses/lemmings3-105.json) |
 | Shadow 6: Shadow 6 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-106.json) |
-| Shadow 7: Shadow 7 | 21 | 1 | — | — | — | No witness collected |
+| Shadow 7: Shadow 7 | 21 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-107.json) |
 | Shadow 8: Shadow 8 | 20 | 1 | 10 | — | — | [Observed](witnesses/lemmings3-108.json) |
 | Shadow 9: Shadow 9 | 22 | 1 | 12 | — | — | [Observed](witnesses/lemmings3-109.json) |
 | Shadow 10: Shadow 10 | 21 | 1 | 11 | — | — | [Observed](witnesses/lemmings3-110.json) |

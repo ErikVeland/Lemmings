@@ -1,10 +1,10 @@
 # Rescue maximum verification
 
-This audit covered 562 bundled level identities. It produced 247 proven maxima and 309 completed solutions without optimality proofs. It collected no winning witness for 6 levels. Classic Lemmings has a winning replay for every level. Coverage of the other campaigns remains incomplete.
+This audit covered 562 bundled level identities. It produced 247 proven maxima and 315 completed solutions without optimality proofs. Every campaign level has a winning replay.
 
 See the [level-by-level results](levels.md) for every campaign level and the [full evidence data](audit.json) for exact conditions and notes.
 
-The audit tried 1,423 candidate runs. Failed searches do not establish an optimum.
+The audit tried 1,425 candidate runs. Failed searches do not establish an optimum.
 
 Maximum saveable means the population minus unavoidable sacrifices. A successful solution proves that its saved count is achievable. It does not prove that its deaths are necessary. The bundled certificates currently require a completed, repeatable rescue of the entire finite population.
 
@@ -14,10 +14,10 @@ Maximum saveable means the population minus unavoidable sacrifices. A successful
 | Xmas Lemmings 1991 | 4 | 3 | 1 | 0 |
 | Oh No! More Lemmings | 100 | 45 | 55 | 0 |
 | Xmas Lemmings 1992 | 4 | 4 | 0 | 0 |
-| Lemmings 2: The Tribes | 120 | 7 | 111 | 2 |
+| Lemmings 2: The Tribes | 120 | 7 | 113 | 0 |
 | Holiday Lemmings 1993 | 32 | 24 | 8 | 0 |
 | Oh Yes! More Lemmings | 60 | 39 | 21 | 0 |
-| All New World of Lemmings | 90 | 0 | 86 | 4 |
+| All New World of Lemmings | 90 | 0 | 90 | 0 |
 | Holiday Lemmings 1994 | 32 | 22 | 10 | 0 |
 
 Tribes uses 60 Lemmings for the campaign audit. Preserved fixtures also cover 53 carry-over configurations. Each certificate applies only to its exact population.
