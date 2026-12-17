@@ -42,6 +42,12 @@ import UIKit
         logo.isAccessibilityElement = false
         view.addSubview(logo)
         view.addSubview(hourglass)
+        #if os(visionOS)
+        // The SwiftUI-hosted window must not depend on UIKit display-link
+        // delivery or appearance forwarding to start its offline resource load.
+        hourglass.startAnimating()
+        startLoading()
+        #endif
     }
 
     override func viewDidLayoutSubviews() {
@@ -54,6 +60,7 @@ import UIKit
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        #if !os(visionOS)
         guard startupTask == nil, content == nil, firstFrameLink == nil else { return }
         hourglass.startAnimating()
         let target = MobileDisplayLinkTarget { [weak self] _ in
@@ -68,9 +75,11 @@ import UIKit
         let link = CADisplayLink(target: target, selector: #selector(MobileDisplayLinkTarget.frame(_:)))
         firstFrameLink = link
         link.add(to: .main, forMode: .common)
+        #endif
     }
 
     private func startLoading() {
+        guard startupTask == nil, content == nil else { return }
         hourglass.accessibilityLabel = L10n.text("Loading...")
         loadingIntro.start(in: view, configuration: configuration, message: L10n.text("Loading..."),
                            reduceMotion: UIAccessibility.isReduceMotionEnabled) { [weak self] in
@@ -112,6 +121,7 @@ import UIKit
             #endif
             addChild(controller)
             controller.view.frame = view.bounds
+            controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             view.addSubview(controller.view)
             content = controller
             controller.didMove(toParent: self)

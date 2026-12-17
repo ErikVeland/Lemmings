@@ -1,4 +1,5 @@
 import ARKit
+import Combine
 import LemmingsDiorama
 import Metal
 import RealityKit
@@ -9,7 +10,7 @@ import UIKit
 /// light, and a shadow-catching surface lets diorama shadows fall on the real table.
 /// Everything here is visual. The engine, replays and saves never see room data.
 @MainActor
-final class DioramaRoomRig {
+final class DioramaRoomRig: ObservableObject {
     static let keyLightName = "diorama-key-light"
 
     private struct Table {

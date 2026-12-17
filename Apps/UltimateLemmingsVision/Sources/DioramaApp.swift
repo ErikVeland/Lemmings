@@ -83,7 +83,9 @@ private struct GameTable: View {
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
 
     var body: some View {
-        DioramaView(play: play, onTable: true)
+        DioramaView(play: play, onTable: true, onTerrainMounted: { _ in
+            play.sharedGame?.terrainDidMount()
+        })
             .onChange(of: play.sharedGameClosed) { _, closed in
                 guard closed else { return }
                 Task {
@@ -116,7 +118,11 @@ private struct WindowPlayfield: View {
                                    showControls: $showControls, showRoute: $showRoute)
         Group {
             if play.tabletop { Color.clear }
-            else { DioramaView(play: play, onTable: false, showsDock: false) }
+            else {
+                DioramaView(play: play, onTable: false, showsDock: false, onTerrainMounted: { _ in
+                    play.sharedGame?.terrainDidMount()
+                })
+            }
         }
         .overlay(alignment: .topTrailing) {
             controls.windowActions { Task { await placeOnTable() } }
@@ -268,8 +274,8 @@ private struct DioramaView: View {
     var onTerrainMounted: ((UUID) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
-    @State private var scene = DioramaScene()
-    @State private var room = DioramaRoomRig()
+    @StateObject private var scene = DioramaScene()
+    @StateObject private var room = DioramaRoomRig()
     @State private var updateSubscription: EventSubscription?
     @State private var showControls = false
     @State private var showRoute = false
@@ -311,6 +317,9 @@ private struct DioramaView: View {
                 play.synchronizeSharedGame()
                 scene.advance(deltaTime: event.deltaTime, syncing: play, onTable: onTable)
                 if onTable { room.update(scene: scene, deltaTime: Float(event.deltaTime)) }
+                // A mounted entity alone does not establish that the RealityView
+                // is actually updating. Keep the flat renderer until both exist.
+                if showsDock || scene.hasUsableWindowBounds { reportTerrainMounted() }
             }
             mountConsole(attachments)
             updateScene()
@@ -370,6 +379,9 @@ private struct DioramaView: View {
     private func updateScene() {
         play.synchronizeSharedGame()
         scene.update(play, onTable: onTable, reducedEffects: reduceMotion)
+    }
+
+    private func reportTerrainMounted() {
         guard let onTerrainMounted, let mountedRun = scene.mountedTerrainRun, reportedRun != mountedRun else { return }
         Task { @MainActor in
             guard reportedRun != mountedRun else { return }
