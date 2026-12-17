@@ -41,8 +41,9 @@ enum Lemmings3MacActors {
         for p in 0..<32 {
             guard roles.updateValue(p, forKey: rgb(palette, p)) == nil else { return }
         }
-        let pixels = (0..<(w*h)).map { i in
-            source.rgba[i*4+3] == 0 ? -1 : roles[rgb(source.rgba, i)] ?? -2
+        let pixels = (0..<(w*h)).map { i -> Int in
+            guard source.rgba[i*4+3] != 0 else { return -1 }
+            return roles[rgb(source.rgba, i)] ?? -2
         }
         func at(_ i: Int, _ dx: Int, _ dy: Int) -> Int {
             let x = i % w + dx, y = i / w + dy
