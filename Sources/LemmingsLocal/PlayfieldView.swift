@@ -1929,8 +1929,13 @@ struct ReticleFeedback {
          traits: lemming.neoTraits, backpacks: showClassicSkillBackpacks
        ) {
       let key = "neo-\(frame.cacheKey)"
+      var doorShift = 0
+      if action == .exiting, neoMacArtworkEnabled, let neoScene {
+        doorShift = neoSprites.exitingShift(in: neoScene, footX: lemming.x, footY: lemming.y,
+                                           direction: lemming.facingLeft ? .left : .right)
+      }
       let origin = viewport.viewPoint(fromLevel: CGPoint(
-        x: Double(lemming.x) - Double(frame.footX) / Double(frame.pixelScale),
+        x: Double(lemming.x) + Double(doorShift) / 2 - Double(frame.footX) / Double(frame.pixelScale),
         y: Double(lemming.y) - Double(frame.footY) / Double(frame.pixelScale)
       ))
       var rect = CGRect(

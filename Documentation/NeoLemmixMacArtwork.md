@@ -60,6 +60,12 @@ VGA palette expansion and NeoLemmix's dark-yellow flame colour. Combined exit
 and flame graphics are compared as a single animation. Each animation frame
 retains its NeoLemmix position in the sequence.
 
+For a matching Macintosh exit, the renderer centres the first jump frame
+on the visible arch, as in Classic. It uses the selected sprite set and
+keeps the same horizontal shift for the whole jump. Reconstructed exits
+keep their original alignment. The NeoLemmix trigger and rescue timing
+stay the same.
+
 Missing Mac pieces, changed graphics, custom styles and unmatched gadgets use
 measured Macintosh colour-boundary rules. Organic terrain and objects,
 architecture, mechanical objects and liquids receive different treatments. The rules

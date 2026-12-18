@@ -182,6 +182,16 @@ public final class NeoLemmixSpritePixels {
     }
   }
 
+  /// Apply the same 2× shift throughout the jump, even when later frames change shape.
+  public func exitingShift(in level: NxlvRenderedLevel, footX: Int, footY: Int,
+                           direction: NeoLemmixDirection, source: NeoLemmixArtwork.Source) -> Int {
+    guard let door = level.macExitDoors.last(where: { $0.contains(x: footX, y: footY) }),
+          let first = frame(action: .exiting, direction: direction, animationFrame: 0, traits: [], source: source),
+          let centre = MacExitDoor.visibleCentre(first.rgba, width: first.width) else { return 0 }
+    let offset = (centre - first.footX * 2) * (2 / first.pixelScale)
+    return door.shift(footX: footX, doubledSpriteOffset: offset)
+  }
+
   public func frame(
     action: NeoLemmixAction,
     direction: NeoLemmixDirection,

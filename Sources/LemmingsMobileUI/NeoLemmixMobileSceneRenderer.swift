@@ -104,15 +104,17 @@ final class NeoLemmixMobileSceneRenderer {
         var crowd = MobileCrowdShadow()
         for lemming in ordered where lemming.action != .removed && SceneRasterContext.drawActors.wrappedValue {
             guard let frame = actorFrame(lemming) else { continue }
+            let x = lemming.position.x * scale - frame.footX
+                + sprites.exitingShift(in: renderedLevel, lemming: lemming, artwork: artwork)
             if lemming.action != .exploding {
                 pixels.withUnsafeMutableBytes { destination in
                     crowd.cast(spriteWidth: frame.width, spriteHeight: frame.height,
-                        x: lemming.position.x * scale - frame.footX, y: lemming.position.y * scale - frame.footY,
+                        x: x, y: lemming.position.y * scale - frame.footY,
                         width: width, height: height, pixels: destination,
                         opaque: { sx, sy in frame.rgba[(sy * frame.width + sx) * 4 + 3] >= 128 })
                 }
             }
-            Self.composite(frame, atX: lemming.position.x * scale - frame.footX,
+            Self.composite(frame, atX: x,
                            y: lemming.position.y * scale - frame.footY,
                            width: width, height: height, into: &pixels)
         }

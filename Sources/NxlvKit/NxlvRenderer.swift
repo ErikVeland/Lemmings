@@ -295,6 +295,7 @@ public struct NxlvRenderedLevel: Sendable {
   /// fully opaque, which controls CE constructive no-overwrite rendering.
   public let terrainOpaqueMask: [UInt8]
   public let gadgets: [NxlvRenderedGadget]
+  fileprivate(set) var macExitDoors: [MacExitDoor] = []
   /// Optional source layers retained for live terrain compositing in the app.
   public let backgroundRGBA: [UInt8]
   /// Optional 2× background pixels, including static background objects.
@@ -535,6 +536,7 @@ private struct PreparedTerrain {
 }
 
 private struct PreparedGadget {
+  let nativeMacExit: Bool
   let plane: PixelPlane
   let frames: [PixelPlane]
   let secondaryAnimations: [PreparedGadgetAnimation]
@@ -604,6 +606,7 @@ private struct NxlvRenderEngine {
   let macArtwork: NeoLemmixMacArtwork?
   let highResolution: Bool
   var decodedHRPixels = 0
+  var macExitDoors: [MacExitDoor] = []
 
   var diagnostics: [NxlvRenderDiagnostic] = []
   var assets: [RenderAssetKey: NxlvResolvedStyleAsset] = [:]
@@ -674,27 +677,29 @@ private struct NxlvRenderEngine {
     compositeLayer(terrainLayer.rgba, over: &composite)
     compositeLayer(foregroundLayer.rgba, over: &composite)
 
+    var rendered = NxlvRenderedLevel(
+      width: level.width,
+      height: level.height,
+      rgba: composite,
+      solidMask: terrainLayer.solid,
+      steelMask: terrainLayer.steel,
+      oneWayMask: oneWayMask,
+      oneWayEligibleMask: terrainLayer.oneWayEligible,
+      gadgets: renderedGadgets,
+      terrainOpaqueMask: stride(from: 3, to: terrainLayer.rgba.count, by: 4).map {
+        terrainLayer.rgba[$0] == 255 ? 1 : 0
+      },
+      backgroundRGBA: retainsVisualLayers ? liveBackgroundLayer.rgba : [],
+      macBackgroundRGBA: retainsVisualLayers ? liveBackgroundLayer.macRGBA : [],
+      terrainRGBA: retainsVisualLayers ? terrainLayer.rgba : [],
+      macTerrainRGBA: retainsVisualLayers ? terrainLayer.macRGBA : [],
+      foregroundRGBA: retainsVisualLayers ? foregroundLayer.rgba : [],
+      macForegroundRGBA: retainsVisualLayers ? foregroundLayer.macRGBA : [],
+      constructiveRGBA: themeMaskRGBA()
+    )
+    rendered.macExitDoors = macExitDoors
     return NxlvRenderResult(
-      renderedLevel: NxlvRenderedLevel(
-        width: level.width,
-        height: level.height,
-        rgba: composite,
-        solidMask: terrainLayer.solid,
-        steelMask: terrainLayer.steel,
-        oneWayMask: oneWayMask,
-        oneWayEligibleMask: terrainLayer.oneWayEligible,
-        gadgets: renderedGadgets,
-        terrainOpaqueMask: stride(from: 3, to: terrainLayer.rgba.count, by: 4).map {
-          terrainLayer.rgba[$0] == 255 ? 1 : 0
-        },
-        backgroundRGBA: retainsVisualLayers ? liveBackgroundLayer.rgba : [],
-        macBackgroundRGBA: retainsVisualLayers ? liveBackgroundLayer.macRGBA : [],
-        terrainRGBA: retainsVisualLayers ? terrainLayer.rgba : [],
-        macTerrainRGBA: retainsVisualLayers ? terrainLayer.macRGBA : [],
-        foregroundRGBA: retainsVisualLayers ? foregroundLayer.rgba : [],
-        macForegroundRGBA: retainsVisualLayers ? foregroundLayer.macRGBA : [],
-        constructiveRGBA: themeMaskRGBA()
-      ),
+      renderedLevel: rendered,
       diagnostics: diagnostics,
       styleDiagnostics: resolution.diagnostics
     )
@@ -1348,6 +1353,13 @@ private struct NxlvRenderEngine {
           noOverwrite: gadget.noOverwrite,
           onlyOnTerrain: gadget.onlyOnTerrain
         ))
+      if prepared.nativeMacExit, let bounds = triggerBounds, let frame = prepared.frames.first,
+         destinationX < level.width, destinationX > -frame.width,
+         let right = checkedSum(bounds.x, bounds.width), let bottom = checkedSum(bounds.y, bounds.height),
+         let centre = MacExitDoor.visibleCentre(frame.macRGBA, width: frame.width * 2) {
+        macExitDoors.append(MacExitDoor(x1: bounds.x, y1: bounds.y, x2: right, y2: bottom,
+                                        doubledCentre: destinationX * 4 + centre))
+      }
     }
   }
 
@@ -1597,6 +1609,9 @@ private struct NxlvRenderEngine {
       && ![.entrance, .pickupSkill, .updraft, .portal].contains(metadata.effect)
     let rotate = gadget.rotate
       && ![.entrance, .forceLeft, .forceRight, .pickupSkill, .updraft, .splitter, .portal].contains(metadata.effect)
+    // Only a verified Mac sheet has detail before the reconstruction pass.
+    let nativeMacExit = (metadata.effect == .exit || metadata.effect == .lockedExit)
+      && sourceFrames.first?.macRGBA.isEmpty == false
     sourceFrames = recreatedFrames(sourceFrames, asset: asset)
 
     for index in sourceFrames.indices {
@@ -1778,6 +1793,7 @@ private struct NxlvRenderEngine {
       effect = metadata.effect
     }
     return PreparedGadget(
+      nativeMacExit: nativeMacExit,
       plane: plane,
       frames: frames,
       secondaryAnimations: secondaryAnimations,

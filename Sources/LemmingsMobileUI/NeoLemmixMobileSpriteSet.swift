@@ -20,6 +20,12 @@ final class NeoLemmixMobileSpriteSet {
                                           macArtwork: macArtwork, classicAssets: classicAssets)
     }
 
+    func exitingShift(in level: NxlvRenderedLevel, lemming: NeoLemmixLemming, artwork: NeoLemmixArtwork) -> Int {
+        guard lemming.action == .exiting, artwork.terrain.usesMac else { return 0 }
+        return pixels.exitingShift(in: level, footX: lemming.position.x, footY: lemming.position.y,
+                                   direction: lemming.direction, source: artwork.sprites)
+    }
+
     func frame(action: NeoLemmixAction, direction: NeoLemmixDirection,
                animationFrame: Int, traits: Set<NeoLemmixTrait>,
                artwork: NeoLemmixArtwork = .init(.standard), backpacks: Bool = false) -> NeoLemmixMobileSpriteFrame? {

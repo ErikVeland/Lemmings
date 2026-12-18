@@ -33,9 +33,16 @@ final class NeoLemmixSpriteSet {
       macArtwork: macArtwork, classicAssets: classicAssets)
   }
 
+  private var source: NeoLemmixArtwork.Source {
+    usesMacArtwork ? .macintosh : usesNeoLemmixHR ? .hr : .standard
+  }
+
+  func exitingShift(in level: NxlvRenderedLevel, footX: Int, footY: Int, direction: NeoLemmixDirection) -> Int {
+    pixels.exitingShift(in: level, footX: footX, footY: footY, direction: direction, source: source)
+  }
+
   func frame(action: NeoLemmixAction, direction: NeoLemmixDirection, animationFrame: Int,
              traits: Set<NeoLemmixTrait>, backpacks: Bool = false) -> Frame? {
-    let source: NeoLemmixArtwork.Source = usesMacArtwork ? .macintosh : usesNeoLemmixHR ? .hr : .standard
     guard let f = pixels.frame(action: action, direction: direction, animationFrame: animationFrame,
                                traits: traits, source: source, backpacks: backpacks) else { return nil }
     if let cached = frameCache[f.cacheKey] { return cached }
