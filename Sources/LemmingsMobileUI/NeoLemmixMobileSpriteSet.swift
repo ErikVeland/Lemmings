@@ -21,7 +21,7 @@ final class NeoLemmixMobileSpriteSet {
         let loopFrame: Int?
         let leftFoot: CGPoint
         let rightFoot: CGPoint
-        let sheet: CGImage
+        let sheet: NeoLemmixHR.Sheet
         let frameWidth: Int
         let frameHeight: Int
     }
@@ -97,7 +97,7 @@ final class NeoLemmixMobileSpriteSet {
                   (0...frameWidth).contains(leftX), (0...frameHeight).contains(leftY) else { continue }
             decoded[name] = Animation(frameCount: frameCount, loopFrame: section.numeric("loop_to_frame"),
                 leftFoot: CGPoint(x: leftX, y: leftY), rightFoot: CGPoint(x: rightX, y: rightY),
-                sheet: sheet, frameWidth: frameWidth, frameHeight: frameHeight)
+                sheet: .init(sheet, url: url, style: spriteAsset.styleDirectoryURL), frameWidth: frameWidth, frameHeight: frameHeight)
         }
         for name in Set(NeoLemmixAction.allCases.compactMap(Self.animationName)) where decoded[name] == nil {
             throw NeoLemmixMobileSpriteError.missingAnimation(name)
@@ -106,22 +106,26 @@ final class NeoLemmixMobileSpriteSet {
     }
 
     func frame(action: NeoLemmixAction, direction: NeoLemmixDirection,
-               animationFrame: Int, traits: Set<NeoLemmixTrait>) -> NeoLemmixMobileSpriteFrame? {
+               animationFrame: Int, traits: Set<NeoLemmixTrait>, highResolution: Bool = false) -> NeoLemmixMobileSpriteFrame? {
         guard let name = Self.animationName(action), let animation = animations[name] else { return nil }
         let index = Self.frameIndex(action: action, frame: animationFrame,
                                     count: animation.frameCount, loopFrame: animation.loopFrame)
         let traitKey = traits.map(\.rawValue).sorted().joined(separator: ",")
-        let key = "\(name)-\(direction.rawValue)-\(index)-\(traitKey)"
+        let key = (highResolution ? "hr-" : "") + "\(name)-\(direction.rawValue)-\(index)-\(traitKey)"
         if let cached = cache[key] { return cached }
         let column = direction == .left ? 0 : 1
         let crop = CGRect(x: column * animation.frameWidth, y: index * animation.frameHeight,
                           width: animation.frameWidth, height: animation.frameHeight)
-        guard let cropped = animation.sheet.cropping(to: crop),
+        guard let (cropped, scale) = animation.sheet.crop(crop, highResolution: highResolution),
               var pixels = Self.rgba(cropped) else { return nil }
         recolour(&pixels, traits: traits)
         let foot = direction == .left ? animation.leftFoot : animation.rightFoot
-        let frame = NeoLemmixMobileSpriteFrame(rgba: pixels, width: animation.frameWidth,
-            height: animation.frameHeight, footX: Int(foot.x), footY: Int(foot.y))
+        let outputScale = highResolution ? 2 : 1
+        if scale < outputScale {
+            pixels = NeoLemmixMacArtwork.doubled(pixels, width: animation.frameWidth, height: animation.frameHeight)
+        }
+        let frame = NeoLemmixMobileSpriteFrame(rgba: pixels, width: animation.frameWidth * outputScale,
+            height: animation.frameHeight * outputScale, footX: Int(foot.x) * outputScale, footY: Int(foot.y) * outputScale)
         if cache.count < 4096 { cache[key] = frame }
         return frame
     }

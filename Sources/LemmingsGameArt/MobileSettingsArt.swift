@@ -86,6 +86,7 @@ public enum MobileSettingsArt {
                     .init("controllerMappings", L10n.text("Remap buttons"), enabled: c.controllerEnabled)]
         case .graphics:
             rows = [choice("machine", L10n.text("Machine preset"), c.graphics.displayName),
+                    toggle("neoLemmixHR", L10n.text("NeoLemmix HR"), c.neoLemmixHR),
                     choice("artwork", L10n.text("Artwork"), c.graphics.displayName),
                     choice("colour", L10n.text("Colour depth"), c.colorDepth.displayName),
                     toggle("shuffleArtwork", L10n.text("Shuffle artwork"), c.shuffleGraphics),
@@ -153,7 +154,7 @@ public enum MobileSettingsArt {
                 "setting.approaching": L10n.text("Skill targeting"),
                 "setting.levelAccess": L10n.text("Level access")]
         case .graphics:
-            page.rowHeadings = ["setting.machine": L10n.text("Machine preset"), "setting.artwork": L10n.text("Classic artwork")]
+            page.rowHeadings = ["setting.machine": L10n.text("Presentation"), "setting.artwork": L10n.text("Classic artwork")]
         case .audio:
             page.rowHeadings = ["setting.music": L10n.text("Music"), "setting.soundSource": L10n.text("Sound effects"),
                 "setting.menuMusic": L10n.text("Playback"), "setting.soundtrackChoice": L10n.text("Soundtrack")]

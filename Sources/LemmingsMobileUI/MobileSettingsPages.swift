@@ -277,6 +277,7 @@ extension MobileLibraryViewController {
                     settings.classic.sound = settings.classic.graphics == .amiga ? .amigaVoices : .macintoshResources
                 }
             case "colour": settings.classic.colorDepth = cycle(settings.classic.colorDepth, ClassicColorDepth.allCases)
+            case "neoLemmixHR": settings.classic.neoLemmixHR.toggle()
             case "shuffleArtwork": settings.classic.shuffleGraphics.toggle()
             case "counters": settings.classic.counterStyle = cycle(settings.classic.counterStyle, ClassicCounterStyle.allCases)
             case "screen": settings.classic.display = cycle(settings.classic.display, ClassicDisplayMode.allCases)

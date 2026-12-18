@@ -32,6 +32,7 @@ import NxlvKit
   private var musicSlider: NSSlider?
   private var soundPopUp: NSPopUpButton?
   private var soundSlider: NSSlider?
+  private var neoHRCheck: NSButton?
   private var graphicsShuffleCheck: NSButton?
   private var musicShuffleCheck: NSButton?
   private var pauseBeatCheck: NSButton?
@@ -564,16 +565,24 @@ import NxlvKit
     for style in ClassicCounterStyle.allCases { counters.addItem(withTitle: style.title) }
     counters.setAccessibilityLabel(L10n.text("Classic skill counters"))
     counterStylePopUp = counters
+    let hr = GameCheckButton(title: L10n.text("NeoLemmix HR"), target: self, action: #selector(neoHRChanged))
+    neoHRCheck = hr
+    hr.state = settings.neoLemmixHR ? .on : .off
     let sequel = GameCheckButton(title: L10n.text("Macintosh-style 2× artwork"), target: self,
                           action: #selector(sequelArtworkChanged))
     sequelArtworkCheck = sequel
     sequel.state = SequelArtworkPreference.enabled ? .on : .off
     return groupedPane([
-      (L10n.text("Presentation"), [(L10n.text("Artwork"), artwork)]),
+      (L10n.text("Presentation"), [(L10n.text("Artwork"), artwork), ("", hr)]),
       (L10n.text("Machine preset"), [(L10n.text("Machine"), preset)]),
       (L10n.text("Classic artwork"), [(L10n.text("Artwork"), graphics), (L10n.text("Colour depth"), depth), (L10n.text("Shuffle"), shuffle), (L10n.text("Counters"), counters)]),
       (L10n.text("Sequel artwork"), [(L10n.text("Lemmings 2 + 3"), sequel)]),
     ])
+  }
+
+  @objc private func neoHRChanged(_ sender: NSButton) {
+    settings.neoLemmixHR = sender.state == .on
+    changed()
   }
 
   @objc private func sequelArtworkChanged(_ sender: NSButton) {
@@ -836,6 +845,7 @@ import NxlvKit
     refreshVideoControls()
     stylePopUp?.selectItem(
       at: ClassicMusicStyle.allCases.firstIndex(of: settings.musicStyle) ?? 0)
+    neoHRCheck?.state = settings.neoLemmixHR ? .on : .off
     graphicsShuffleCheck?.state = settings.shuffleGraphics ? .on : .off
     musicShuffleCheck?.state = settings.shuffleMusic ? .on : .off
     pauseBeatCheck?.state = settings.pauseMusicBeatOnly ? .on : .off
@@ -1006,6 +1016,7 @@ import NxlvKit
     applied.pauseMusicBeatOnly = settings.pauseMusicBeatOnly
     applied.menuMusic = settings.menuMusic
     applied.inspectWhilePaused = settings.inspectWhilePaused
+    applied.neoLemmixHR = settings.neoLemmixHR
     applied.replayMovesAfterRewind = settings.replayMovesAfterRewind
     applied.pauseOnInterruption = settings.pauseOnInterruption
     applied.unlockAllClassicLevels = settings.unlockAllClassicLevels

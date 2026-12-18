@@ -215,6 +215,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
     public var variableSpeedEnabled: Bool
     public var ridiculousSpeedEnabled: Bool
     public var inspectWhilePaused: Bool
+    public var neoLemmixHR = false
     public var replayMovesAfterRewind: Bool
     public var pauseOnInterruption: Bool
     public var gameplayCursorStyle: GameplayCursorStyle
@@ -422,6 +423,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
         variableSpeedEnabled = try values.decodeIfPresent(Bool.self, forKey: .variableSpeedEnabled) ?? fallback.variableSpeedEnabled
         ridiculousSpeedEnabled = try values.decodeIfPresent(Bool.self, forKey: .ridiculousSpeedEnabled) ?? false
         inspectWhilePaused = try values.decodeIfPresent(Bool.self, forKey: .inspectWhilePaused) ?? true
+        neoLemmixHR = source(.neoLemmixHR, false)
         replayMovesAfterRewind = source(.replayMovesAfterRewind, false)
         pauseOnInterruption = try values.decodeIfPresent(Bool.self, forKey: .pauseOnInterruption) ?? modernControlsEnabled
         let savedExperience = try? values.decodeIfPresent(ClassicExperiencePreset.self, forKey: .experiencePreset)

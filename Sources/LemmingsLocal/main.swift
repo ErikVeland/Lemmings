@@ -494,7 +494,12 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var currentNxlvURL: URL?
   private var neoArtworkContext: (level: NxlvLevel, resolution: NxlvStyleResolution)?
   private var neoArtworkGeneration = 0
-  private var neoSceneHasMacArtwork = false
+  private enum NeoArtwork: Sendable { case standard, macintosh, hr }
+  private var loadedNeoArtwork = NeoArtwork.standard
+  private var requestedNeoArtwork: NeoArtwork {
+    if settings.neoLemmixHR { return .hr }
+    return settings.graphics == .macintosh ? .macintosh : .standard
+  }
   private var currentNeoCatalogueIdentity: LevelCatalogueIdentity?
   private var currentNeoPackName: String?
   private var nativeL2Window: Lemmings2PlayWindow?
@@ -1624,6 +1629,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   /// Only the parts the engine can honour today are acted on. A control that
   /// changed nothing would be worse than one that is absent.
   private func apply(_ updated: ClassicSettings, forceArtworkRefresh: Bool = false) {
+    let neoHRChanged = settings.neoLemmixHR != updated.neoLemmixHR
     let artworkChanged = forceArtworkRefresh || settings.graphics != updated.graphics
     let colourDepthChanged = settings.colorDepth != updated.colorDepth
     let musicChanged = settings.music != updated.music || settings.shuffleMusic != updated.shuffleMusic
@@ -1694,16 +1700,13 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
 
     applyDisplayMode()
-    if artworkChanged, session is NeoLemmixSession {
+    if artworkChanged || neoHRChanged, session is NeoLemmixSession {
       neoArtworkGeneration &+= 1
-      playfield.neoMacArtworkEnabled = settings.graphics == .macintosh
-      playfield.neoSprites?.usesMacArtwork = playfield.neoMacArtworkEnabled
-      panel.usesMacStyleControls = playfield.neoMacArtworkEnabled
-      if playfield.neoMacArtworkEnabled && !neoSceneHasMacArtwork {
-        loadNeoMacPresentation()
+      if requestedNeoArtwork == .standard || requestedNeoArtwork == loadedNeoArtwork {
+        displayNeoArtwork(requestedNeoArtwork)
+      } else {
+        loadNeoPresentation(requestedNeoArtwork)
       }
-      panel.needsDisplay = true
-      playfield.needsDisplay = true
     }
     if artworkChanged, !sequelIsActive, let level = artworkLevel,
       let rendered = playfield.classicScene {
@@ -2157,7 +2160,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     currentNeoStylesRoot = nil
     neoArtworkContext = nil
     neoArtworkGeneration &+= 1
-    neoSceneHasMacArtwork = false
+    loadedNeoArtwork = .standard
     panel.usesMacStyleControls = false
     currentNeoCatalogueIdentity = nil
     currentNeoPackName = nil
@@ -3085,7 +3088,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     currentNeoStylesRoot = nil
     neoArtworkContext = nil
     neoArtworkGeneration &+= 1
-    neoSceneHasMacArtwork = false
+    loadedNeoArtwork = .standard
     if replacement != nil {
       dataSets[index] = entry
       gamePicker.item(at: index)?.title =
@@ -3166,12 +3169,19 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   private func cycleGameplayGraphics() {
     let choices = gameplayGraphics
-    guard choices.count > 1 else { return }
-    let current = session is NeoLemmixSession
-      ? (playfield.neoMacArtworkEnabled ? ClassicGraphicsSource.macintosh : .dosVGA) : activeGraphics
-    let next = choices[((choices.firstIndex(of: current) ?? -1) + 1) % choices.count]
     var updated = settings
-    updated.graphics = next
+    if session is NeoLemmixSession {
+      switch requestedNeoArtwork {
+      case .standard: updated.neoLemmixHR = true
+      case .hr:
+        updated.neoLemmixHR = false
+        updated.graphics = choices.contains(.macintosh) ? .macintosh : .dosVGA
+      case .macintosh: updated.graphics = .dosVGA
+      }
+    } else {
+      guard choices.count > 1 else { return }
+      updated.graphics = choices[((choices.firstIndex(of: activeGraphics) ?? -1) + 1) % choices.count]
+    }
     // Override this level's shuffled artwork. Future levels still honour Shuffle.
     levelGraphics = nil
     apply(updated, forceArtworkRefresh: true)
@@ -3331,7 +3341,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     currentNeoStylesRoot = nil
     neoArtworkContext = nil
     neoArtworkGeneration &+= 1
-    neoSceneHasMacArtwork = false
+    loadedNeoArtwork = .standard
     let level = entry.level
     do {
       if groundOverride == nil, dataSets.indices.contains(gamePicker.indexOfSelectedItem) {
@@ -8612,33 +8622,42 @@ let achievementProgressKey = "ClassicAchievementProgress"
     return styles.map { _ in (url, styles) }
   }
 
-  /**
-   * Builds Macintosh display pixels after a live artwork switch without resetting gameplay.
-   */
-  private func loadNeoMacPresentation() {
-    guard let context = neoArtworkContext, let artwork = neoMacArtwork,
+  private func displayNeoArtwork(_ mode: NeoArtwork) {
+    playfield.neoMacArtworkEnabled = mode == .macintosh
+    playfield.neoHRArtworkEnabled = mode == .hr
+    playfield.neoSprites?.usesMacArtwork = mode == .macintosh
+    playfield.neoSprites?.usesNeoLemmixHR = mode == .hr
+    panel.usesMacStyleControls = mode == .macintosh
+    panel.needsDisplay = true
+    playfield.needsDisplay = true
+  }
+
+  /// Switch the terrain and sprites together once the new display pixels are ready.
+  private func loadNeoPresentation(_ mode: NeoArtwork) {
+    let artwork = mode == .macintosh ? neoMacArtwork : nil
+    guard let context = neoArtworkContext,
       let url = currentNxlvURL, let styles = currentNeoStylesRoot,
       let activeSession = session as? NeoLemmixSession else { return }
     let generation = neoArtworkGeneration
     let sessionID = ObjectIdentifier(activeSession)
     Task.detached(priority: .userInitiated) { [weak self] in
-      let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: artwork).render(
+      let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: artwork, highResolution: mode == .hr).render(
         level: context.level, resolution: context.resolution)
       await MainActor.run { [weak self] in
         guard let self, self.neoArtworkGeneration == generation,
           self.currentNxlvURL == url, self.currentNeoStylesRoot == styles,
-          self.settings.graphics == .macintosh,
+          self.requestedNeoArtwork == mode,
           let currentSession = self.session as? NeoLemmixSession,
           ObjectIdentifier(currentSession) == sessionID,
           let existing = self.playfield.neoScene,
           !result.hasErrors, let detailed = result.renderedLevel else { return }
         guard Self.sameNeoSourceArtwork(existing, detailed) else {
-          self.setStatus(L10n.text("Macintosh artwork could not be applied to this level."))
+          self.setStatus(L10n.text("Could not switch artwork for this level."))
           return
         }
         self.playfield.neoScene = detailed
-        self.neoSceneHasMacArtwork = true
-        self.playfield.needsDisplay = true
+        self.loadedNeoArtwork = mode
+        self.displayNeoArtwork(mode)
       }
     }
   }
@@ -8713,9 +8732,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
         setStatus(L10n.text("Level unavailable"))
         return false
       }
-      let wantsMacArtwork = settings.graphics == .macintosh
+      let wantsMacArtwork = requestedNeoArtwork == .macintosh
       let result = NxlvRenderer(retainsVisualLayers: true,
-        macArtwork: wantsMacArtwork ? neoMacArtwork : nil).render(
+        macArtwork: wantsMacArtwork ? neoMacArtwork : nil, highResolution: requestedNeoArtwork == .hr).render(
         level: level,
         resolution: resolution
       )
@@ -8746,18 +8765,16 @@ let achievementProgressKey = "ClassicAchievementProgress"
       playfield.macScene = nil
       playfield.macArtwork = nil
       panel.macArtwork = nil
-      panel.usesMacStyleControls = wantsMacArtwork
       playfield.imageScale = 1
       playfield.levelImage = image
       playfield.neoSprites = neoSprites
-      playfield.neoMacArtworkEnabled = settings.graphics == .macintosh
-      neoSprites.usesMacArtwork = playfield.neoMacArtworkEnabled
+      displayNeoArtwork(requestedNeoArtwork)
       panel.neoSprites = neoSprites
       currentNxlvURL = url
       currentNeoStylesRoot = stylesDirectory
       neoArtworkContext = (level, resolution)
       neoArtworkGeneration &+= 1
-      neoSceneHasMacArtwork = wantsMacArtwork && neoMacArtwork != nil
+      loadedNeoArtwork = requestedNeoArtwork
       currentNeoCatalogueIdentity = catalogueIdentity
       currentNeoPackName = packName
       setSequencePlayingIdentity(sequenceIdentity)
@@ -8798,6 +8815,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if !(new is NeoLemmixSession) {
       playfield.neoSprites = nil
       playfield.neoMacArtworkEnabled = false
+      playfield.neoHRArtworkEnabled = false
       panel.neoSprites = nil
       playfield.neoScene = nil
     }
@@ -11152,9 +11170,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     keyboard.settings = { [weak self] in self?.showSettings() }
     keyboard.nextGraphics = { [weak self] in self?.cycleGameplayGraphics() }
-    keyboard.graphicsAvailable = { [weak self] in (self?.gameplayGraphics.count ?? 0) > 1 }
+    keyboard.graphicsAvailable = { [weak self] in self?.session is NeoLemmixSession || (self?.gameplayGraphics.count ?? 0) > 1 }
     keyboard.graphicsName = { [weak self] in
       guard let self else { return "" }
+      if self.session is NeoLemmixSession, self.playfield.neoHRArtworkEnabled { return L10n.text("NeoLemmix HR") }
       let source = self.session is NeoLemmixSession
         ? (self.playfield.neoMacArtworkEnabled ? ClassicGraphicsSource.macintosh : .dosVGA) : self.activeGraphics
       return source.displayName

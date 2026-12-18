@@ -1,6 +1,27 @@
-# Macintosh artwork for NeoLemmix
+# NeoLemmix HR and Macintosh artwork
 
-In **Settings → Graphics**, choose **Macintosh** under **Classic artwork**.
+## NeoLemmix HR
+
+In the 3.4 branch, enable **Settings → Artwork → NeoLemmix HR** to use the
+level's own 2× sprites and terrain. This option is off by default. It overrides
+the other artwork choices only in NeoLemmix levels. Turn it off to restore
+your previous artwork. On Mac, the graphics shortcut cycles through standard,
+HR and Macintosh artwork when all three are available.
+
+The game looks for a PNG with the same name in the resolved style's
+`lemmings-hr` or `terrain-hr` directory. The file must have twice the width
+and height of the standard PNG. Sprite sheets use the same frame order and
+foot positions at twice the scale. If a file is missing or invalid, the
+game uses the standard sprite or tile. The game installs no extra styles
+when you enable HR. Gadgets retain their standard artwork.
+
+The standard level supplies the collision masks. Digging and building update
+the display at the same level coordinates in both modes.
+
+## Macintosh artwork
+
+On Mac, turn off **NeoLemmix HR** in **Settings → Artwork**. Choose
+**Macintosh** under **Classic artwork**.
 This setting also applies to NeoLemmix levels. The game uses native 2×
 Macintosh artwork where the source graphic matches. For other graphics, it
 recreates the detail at 2× from the original colours and shapes. Changing

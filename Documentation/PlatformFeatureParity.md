@@ -114,16 +114,25 @@ twelve Lemmings 2 tribes and all three Lemmings 3 tribes. The mobile selection
 outline matched the walking, jumping, blocking and falling poses in Lemmings 3.
 Physical devices and TV playback still need verification.
 
-## NeoLemmix character artwork
+## NeoLemmix sprites and terrain
+
+In the 3.4 branch, **Settings → Artwork → NeoLemmix HR** selects 2× artwork
+on Mac, iPhone, iPad, Duo and Apple TV. The switch is off by default.
+It takes priority over other artwork choices in supported NeoLemmix levels.
+Each style can supply sprites in `lemmings-hr` and terrain in `terrain-hr`.
+Missing or invalid files fall back to the standard artwork for that piece.
+Standard terrain still controls collisions, steel and one-way walls.
 
 Macintosh mode on Mac uses original Mac frames and 121 new poses across
 the 21 skills. The [artwork notes](NeoLemmixMacArtwork.md) list the sheet
 checks, colour changes and Stoner fallback. The Mac skill bar and cursor use
 the same frames. The original artwork setting keeps the level's sprites.
 
-On iPhone, iPad, Duo and Apple TV, `NeoLemmixMobileSceneRenderer` draws the
-original sprites at 1×. It has no 2× Macintosh character layer. The Mac
-sprite checks do not cover physical devices.
+The mobile renderer supports NeoLemmix HR. The Macintosh character layer
+remains specific to Mac. Offscreen checks cover the Mac switch, both sprite
+directions, mobile input targets, live switching, viewport crops and replay
+clones. All 80 installed `proxima_metroid` HR pieces retain the standard masks.
+Physical devices and TV playback still need verification.
 
 ## Live attempt score
 

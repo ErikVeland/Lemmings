@@ -259,7 +259,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             let reason = resolution.diagnostics.first { $0.severity == .error }?.message
             throw NeoLemmixMobileLibraryError.incompleteStyles(level.title, reason)
         }
-        let result = NxlvRenderer(retainsVisualLayers: true).render(level: level, resolution: resolution)
+        let result = NxlvRenderer(retainsVisualLayers: true, highResolution: true).render(level: level, resolution: resolution)
         try Task.checkCancellation()
         guard let rendered = result.renderedLevel, !result.hasErrors,
               NeoLemmixRules.unsupportedFeatures(level: level, renderedLevel: rendered).isEmpty else {
@@ -293,6 +293,10 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             }
         session.lesson = NeoLemmixLesson(level: level, packAuthor: entry.pack.author)
         session.spriteProvider = renderer.spriteHighlight
+        let hr = NeoLemmixMobileSceneRenderer(renderedLevel: rendered, sprites: sprites,
+                                              stylesRootURL: stylesRoot, highResolution: true)
+        session.hrRenderer = hr.render
+        session.hrSpriteProvider = hr.spriteHighlight
         return MobileLevelContent(summary: entry.summary, session: session)
     }
 

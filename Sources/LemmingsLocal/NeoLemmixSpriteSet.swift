@@ -40,7 +40,7 @@ final class NeoLemmixSpriteSet {
     let loopFrame: Int?
     let rightFoot: (x: Int, y: Int)
     let leftFoot: (x: Int, y: Int)
-    let sheet: CGImage
+    let sheet: NeoLemmixHR.Sheet
     let macPose: NeoLemmixMacPose?
     let matchesClassic: Bool
     let frameWidth: Int
@@ -63,6 +63,9 @@ final class NeoLemmixSpriteSet {
   private let skillBrickColor: UInt32
   private let macArtwork: ClassicMacArtwork?
   private let classicAssets: ClassicMainDATAssets?
+  var usesNeoLemmixHR = false {
+    didSet { if usesNeoLemmixHR != oldValue { frameCache.removeAll(); clearSkillImages = true } }
+  }
   var usesMacArtwork = false {
     didSet { if usesMacArtwork != oldValue { frameCache.removeAll(); clearSkillImages = true } }
   }
@@ -172,7 +175,7 @@ final class NeoLemmixSpriteSet {
         loopFrame: section.numeric("loop_to_frame"),
         rightFoot: (rightX, rightY),
         leftFoot: (leftX, leftY),
-        sheet: sheet,
+        sheet: .init(sheet, url: graphicURL, style: asset.styleDirectoryURL),
         macPose: matched ? pose : nil,
         matchesClassic: self.macArtwork != nil && Self.matchesClassic(name, sheet, frames: frameCount),
         frameWidth: width,
@@ -228,7 +231,7 @@ final class NeoLemmixSpriteSet {
       width: animation.frameWidth,
       height: animation.frameHeight
     )
-    guard let pixels = animation.sheet.cropping(to: crop),
+    guard let (pixels, scale) = animation.sheet.crop(crop, highResolution: usesNeoLemmixHR),
           let recolored = recolor(pixels, traits: traits),
           let rgba = Self.rgba(recolored) else { return nil }
     if usesMacArtwork,
@@ -241,11 +244,12 @@ final class NeoLemmixSpriteSet {
     let result = Frame(
       image: NSImage(cgImage: recolored, size: NSSize(width: animation.frameWidth, height: animation.frameHeight)),
       rgba: rgba,
-      width: animation.frameWidth,
-      height: animation.frameHeight,
-      footX: foot.x,
-      footY: foot.y,
-      cacheKey: cacheKey
+      width: pixels.width,
+      height: pixels.height,
+      footX: foot.x * scale,
+      footY: foot.y * scale,
+      cacheKey: scale == 2 ? "hr-" + cacheKey : cacheKey,
+      pixelScale: scale
     )
     if frameCache.count < 4096 { frameCache[cacheKey] = result }
     return result
@@ -544,14 +548,14 @@ final class NeoLemmixSpriteSet {
     case .cloner: poses = [(.walking, 1, .left, 10, 18), (.walking, 1, .right, 13, 18)]
     }
     // Crop single poses directly so a 1× display cannot discard the eye pixel.
-    if usesMacArtwork, poses.count == 1, ![.platformer, .stacker, .builder].contains(skill),
+    if usesMacArtwork || usesNeoLemmixHR, poses.count == 1, ![.platformer, .stacker, .builder].contains(skill),
        let (action, tick, direction, _, _) = poses.first,
        let name = Self.animationName(action), let sheet = animations[name],
-       sheet.macPose != nil || sheet.matchesClassic,
+       usesNeoLemmixHR || sheet.macPose != nil || sheet.matchesClassic,
        let sprite = frame(action: action, direction: direction, animationFrame: tick, traits: []) {
       return croppedIcon(sprite.image, skill: skill)
     }
-    let scale: CGFloat = usesMacArtwork ? 2 : 1
+    let scale: CGFloat = usesMacArtwork || usesNeoLemmixHR ? 2 : 1
     let canvas = NSImage(size: NSSize(width: 24 * scale, height: 24 * scale))
     canvas.lockFocusFlipped(true)
     NSGraphicsContext.current?.cgContext.scaleBy(x: scale, y: scale)

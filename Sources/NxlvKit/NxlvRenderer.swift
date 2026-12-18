@@ -366,20 +366,23 @@ public struct NxlvRenderResult: Sendable {
   }
 }
 
-/// A deterministic renderer for low-resolution NeoLemmix level graphics.
+/// Logical masks always use the standard graphics. The optional 2× plane is display only.
 public struct NxlvRenderer: Sendable {
   public let limits: NxlvRendererLimits
   public let retainsVisualLayers: Bool
   public let macArtwork: NeoLemmixMacArtwork?
+  public let highResolution: Bool
 
   public init(
     limits: NxlvRendererLimits = NxlvRendererLimits(),
     retainsVisualLayers: Bool = false,
-    macArtwork: NeoLemmixMacArtwork? = nil
+    macArtwork: NeoLemmixMacArtwork? = nil,
+    highResolution: Bool = false
   ) {
     self.limits = limits
     self.retainsVisualLayers = retainsVisualLayers
     self.macArtwork = macArtwork
+    self.highResolution = highResolution
   }
 
   public func render(
@@ -391,7 +394,7 @@ public struct NxlvRenderer: Sendable {
       resolution: resolution,
       limits: limits,
       retainsVisualLayers: retainsVisualLayers,
-      macArtwork: macArtwork
+      macArtwork: macArtwork, highResolution: highResolution
     )
     return engine.render()
   }
@@ -599,6 +602,8 @@ private struct NxlvRenderEngine {
   let limits: NxlvRendererLimits
   let retainsVisualLayers: Bool
   let macArtwork: NeoLemmixMacArtwork?
+  let highResolution: Bool
+  var decodedHRPixels = 0
 
   var diagnostics: [NxlvRenderDiagnostic] = []
   var assets: [RenderAssetKey: NxlvResolvedStyleAsset] = [:]
@@ -2141,6 +2146,44 @@ private struct NxlvRenderEngine {
       return nil
     }
 
+    guard let bytes = pixels(of: image, byteCount: byteCount) else {
+      append(
+        .error, .malformedPNG, L10n.text("A bitmap context cannot decode the PNG graphic."),
+        path: standardized.path)
+      return nil
+    }
+    var plane = PixelPlane(width: width, height: height, rgba: bytes)
+    // Keep optional HR files out of the logical decode budget and all collision data.
+    if highResolution, asset.resolvedReference.kind == .terrain,
+       pixelCount <= (limits.maximumDecodedGraphicPixels - decodedHRPixels) / 4,
+       let image = NeoLemmixHR.image(for: url, in: styleRoot, width: width, height: height, limits: limits),
+       var detail = pixels(of: image, byteCount: byteCount * 4) {
+      decodedHRPixels += pixelCount * 4
+      // A fully transparent 2× block must never hide a solid logical pixel.
+      for cell in 0..<pixelCount where bytes[cell * 4 + 3] != 0 {
+        let a = ((cell / width) * width * 4 + (cell % width) * 2) * 4
+        let b = a + width * 8
+        if detail[a + 3] | detail[a + 7] | detail[b + 3] | detail[b + 7] == 0 {
+          for index in [a, a + 4, b, b + 4] {
+            detail[index..<index + 4] = bytes[cell * 4..<cell * 4 + 4]
+          }
+        }
+      }
+      plane.macRGBA = detail
+    } else if let macArtwork {
+      plane.macRGBA = macArtwork.replacement(
+        asset: asset, url: url, width: width, height: height, rgba: bytes
+      ) ?? (asset.resolvedReference.kind == .object ? [] : macArtwork.recreated(
+        asset: asset, width: width, height: height, rgba: bytes
+      ))
+    }
+    decodedGraphicPixelCount = totalDecodedPixels
+    decodedGraphics[standardized] = plane
+    return plane
+  }
+
+  private func pixels(of image: CGImage, byteCount: Int) -> [UInt8]? {
+    let width = image.width, height = image.height
     var bytes = Array(repeating: UInt8(0), count: byteCount)
     let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
     let bitmapInfo =
@@ -2162,24 +2205,9 @@ private struct NxlvRenderEngine {
       context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
       return true
     }
-    guard decoded else {
-      append(
-        .error, .malformedPNG, L10n.text("A bitmap context cannot decode the PNG graphic."),
-        path: standardized.path)
-      return nil
-    }
+    guard decoded else { return nil }
     unpremultiplyRGBA(&bytes)
-    var plane = PixelPlane(width: width, height: height, rgba: bytes)
-    if let macArtwork {
-      plane.macRGBA = macArtwork.replacement(
-        asset: asset, url: url, width: width, height: height, rgba: bytes
-      ) ?? (asset.resolvedReference.kind == .object ? [] : macArtwork.recreated(
-        asset: asset, width: width, height: height, rgba: bytes
-      ))
-    }
-    decodedGraphicPixelCount = totalDecodedPixels
-    decodedGraphics[standardized] = plane
-    return plane
+    return bytes
   }
 
   private func integerProperty(_ value: Any?) -> Int? {
