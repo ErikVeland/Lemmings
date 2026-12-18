@@ -32,7 +32,8 @@ import NxlvKit
   private var musicSlider: NSSlider?
   private var soundPopUp: NSPopUpButton?
   private var soundSlider: NSSlider?
-  private var neoHRCheck: NSButton?
+  private var neoSpriteMenu: NSPopUpButton?
+  private var neoTerrainMenu: NSPopUpButton?
   private var graphicsShuffleCheck: NSButton?
   private var musicShuffleCheck: NSButton?
   private var pauseBeatCheck: NSButton?
@@ -240,7 +241,7 @@ import NxlvKit
     "favorBuildersChanged:": L10n.text("Prefer lemmings using a skill, and retain their priority until they fall."),
     "cursorStyleChanged:": L10n.text("Original uses the Amiga crosshair. Modern uses thin corner brackets that show skill eligibility."),
     "selectionStyleChanged:": L10n.text("None hides selection effects. Obvious adds a green diamond and halo. Modern adds the diamond, white outline and green glow in all three games."),
-    "skillBackpacksChanged:": L10n.text("Show Climber and Floater backpacks on Classic lemmings."),
+    "skillBackpacksChanged:": L10n.text("Show colour-coded backpacks for permanent skills in Classic and NeoLemmix."),
     "skillCursorSizeChanged:": L10n.text("Show the selected skill beside the pointer at 1× or 2×, or hide it with None. L3 Use shows carried tool uses."),
     "reticleCountChanged:": L10n.text("Show the number of live lemmings inside the reticule."),
     "levelSelectionChanged:": L10n.text("Choose unlocked levels or all levels for direct Classic selection."),
@@ -383,7 +384,7 @@ import NxlvKit
         (L10n.text("Rewind"), replayMoves),
         (L10n.text("Pointer"), pointer)]),
       (L10n.text("Skill targeting"), [("", targeting)]),
-      (L10n.text("Pointer and selection"), [(L10n.text("Cursor"), cursor), (L10n.text("Skill icon"), iconSize), (L10n.text("Reticule"), count), (L10n.text("Selection"), selection), (L10n.text("Classic"), backpacks)]),
+      (L10n.text("Pointer and selection"), [(L10n.text("Cursor"), cursor), (L10n.text("Skill icon"), iconSize), (L10n.text("Reticule"), count), (L10n.text("Selection"), selection), (L10n.text("Skills"), backpacks)]),
       (L10n.text("Level access"), [(L10n.text("Level Select"), levelSelection)]),
     ])
   }
@@ -565,23 +566,41 @@ import NxlvKit
     for style in ClassicCounterStyle.allCases { counters.addItem(withTitle: style.title) }
     counters.setAccessibilityLabel(L10n.text("Classic skill counters"))
     counterStylePopUp = counters
-    let hr = GameCheckButton(title: L10n.text("NeoLemmix HR"), target: self, action: #selector(neoHRChanged))
-    neoHRCheck = hr
-    hr.state = settings.neoLemmixHR ? .on : .off
+    let sprites = popUp(#selector(neoArtworkChanged))
+    let terrain = popUp(#selector(neoArtworkChanged))
+    neoSpriteMenu = sprites
+    neoTerrainMenu = terrain
+    sprites.addItems(withTitles: NeoLemmixArtwork.Source.allCases.map(\.title))
+    terrain.addItems(withTitles: NeoLemmixArtwork.Terrain.allCases.map(\.title))
+    sprites.setAccessibilityLabel(L10n.text("NeoLemmix sprites"))
+    terrain.setAccessibilityLabel(L10n.text("NeoLemmix terrain"))
+    refreshNeoArtwork()
     let sequel = GameCheckButton(title: L10n.text("Macintosh-style 2× artwork"), target: self,
                           action: #selector(sequelArtworkChanged))
     sequelArtworkCheck = sequel
     sequel.state = SequelArtworkPreference.enabled ? .on : .off
     return groupedPane([
-      (L10n.text("Presentation"), [(L10n.text("Artwork"), artwork), ("", hr)]),
+      (L10n.text("Presentation"), [(L10n.text("Artwork"), artwork)]),
+      (L10n.text("NeoLemmix"), [(L10n.text("Sprites"), sprites), (L10n.text("Terrain"), terrain)]),
       (L10n.text("Machine preset"), [(L10n.text("Machine"), preset)]),
       (L10n.text("Classic artwork"), [(L10n.text("Artwork"), graphics), (L10n.text("Colour depth"), depth), (L10n.text("Shuffle"), shuffle), (L10n.text("Counters"), counters)]),
       (L10n.text("Sequel artwork"), [(L10n.text("Lemmings 2 + 3"), sequel)]),
     ])
   }
 
-  @objc private func neoHRChanged(_ sender: NSButton) {
-    settings.neoLemmixHR = sender.state == .on
+  private func refreshNeoArtwork() {
+    let artwork = settings.neoLemmixArtwork
+    neoSpriteMenu?.selectItem(withTitle: artwork.sprites.title)
+    neoTerrainMenu?.selectItem(withTitle: artwork.terrain.title)
+  }
+
+  @objc private func neoArtworkChanged(_ sender: NSPopUpButton) {
+    let index = sender.indexOfSelectedItem
+    if sender === neoSpriteMenu, NeoLemmixArtwork.Source.allCases.indices.contains(index) {
+      settings.neoLemmixArtwork.sprites = NeoLemmixArtwork.Source.allCases[index]
+    } else if sender === neoTerrainMenu, NeoLemmixArtwork.Terrain.allCases.indices.contains(index) {
+      settings.neoLemmixArtwork.terrain = NeoLemmixArtwork.Terrain.allCases[index]
+    } else { return }
     changed()
   }
 
@@ -845,7 +864,7 @@ import NxlvKit
     refreshVideoControls()
     stylePopUp?.selectItem(
       at: ClassicMusicStyle.allCases.firstIndex(of: settings.musicStyle) ?? 0)
-    neoHRCheck?.state = settings.neoLemmixHR ? .on : .off
+    refreshNeoArtwork()
     graphicsShuffleCheck?.state = settings.shuffleGraphics ? .on : .off
     musicShuffleCheck?.state = settings.shuffleMusic ? .on : .off
     pauseBeatCheck?.state = settings.pauseMusicBeatOnly ? .on : .off
@@ -1016,7 +1035,7 @@ import NxlvKit
     applied.pauseMusicBeatOnly = settings.pauseMusicBeatOnly
     applied.menuMusic = settings.menuMusic
     applied.inspectWhilePaused = settings.inspectWhilePaused
-    applied.neoLemmixHR = settings.neoLemmixHR
+    applied.neoLemmixArtwork = settings.neoLemmixArtwork
     applied.replayMovesAfterRewind = settings.replayMovesAfterRewind
     applied.pauseOnInterruption = settings.pauseOnInterruption
     applied.unlockAllClassicLevels = settings.unlockAllClassicLevels

@@ -10,6 +10,9 @@ import NxlvKit
  */
 final class NeoLemmixMobileSceneRenderer {
     private let renderedLevel: NxlvRenderedLevel
+    private let artwork: NeoLemmixArtwork
+    private let inheritsSkin: Bool
+    private let backpacks: Bool
     private let scale: Int
     private let sprites: NeoLemmixMobileSpriteSet
     private var highlightFrames: [String: MobilePixelFrame] = [:]
@@ -21,8 +24,14 @@ final class NeoLemmixMobileSceneRenderer {
     private let stonerWidth: Int
     private let stonerHeight: Int
 
-    init(renderedLevel: NxlvRenderedLevel, sprites: NeoLemmixMobileSpriteSet, stylesRootURL: URL, highResolution: Bool = false) {
-        self.scale = highResolution ? 2 : 1
+    init(renderedLevel: NxlvRenderedLevel, sprites: NeoLemmixMobileSpriteSet, stylesRootURL: URL,
+         artwork: NeoLemmixArtwork? = nil, fallbackTerrain: Bool = false, backpacks: Bool = true) {
+        self.backpacks = backpacks
+        var selection = artwork ?? .init(.standard)
+        self.scale = selection.pixelScale
+        if fallbackTerrain { selection.terrain = .standard }
+        self.artwork = selection
+        self.inheritsSkin = artwork == nil
         self.renderedLevel = renderedLevel
         self.sprites = sprites
         let stonerURL = stylesRootURL.deletingLastPathComponent().appendingPathComponent("gfx/mask/stoner.png")
@@ -69,9 +78,14 @@ final class NeoLemmixMobileSceneRenderer {
             tickCount: state.tickCount,
             entranceOpenTick: configuration.entranceOpenTick,
             splitterDirections: state.splitterDirections,
-            useNeoLemmixHR: scale == 2,
+            useMacArtwork: artwork.terrain.usesMac,
+            useNeoLemmixHR: artwork.terrain == .hr,
             preparedTerrainRGBA: cachedTerrainRGBA
         )
+        if scale == 2 && artwork.terrain == .standard {
+            let region = SceneRasterContext.region(width: renderedLevel.width, height: renderedLevel.height)
+            pixels = NeoLemmixMacArtwork.doubled(pixels, width: region.width, height: region.height)
+        }
         let width = renderedLevel.width * scale
         let height = renderedLevel.height * scale
         guard pixels.count == SceneRasterContext.region(width: width, height: height).byteCount else { throw MobileSessionError.invalidFrame }
@@ -113,7 +127,7 @@ final class NeoLemmixMobileSceneRenderer {
         guard let lemming = simulation.lemmings.first(where: { $0.id == actor && $0.canReceiveSkills }),
               let frame = actorFrame(lemming) else { return nil }
         let traits = lemming.traits.map(\.rawValue).sorted().joined(separator: ",")
-        let key = "\(MobileLixArtwork.revision)/neo-\(scale)-\(lemming.action)-\(lemming.direction)-\(lemming.animationFrame)-\(traits)"
+        let key = "\(MobileLixArtwork.revision)/neo-\(backpacks)-\(artwork.sprites.rawValue)-\(scale)-\(lemming.action)-\(lemming.direction)-\(lemming.animationFrame)-\(traits)"
         let pixels: MobilePixelFrame
         if let cached = highlightFrames[key] { pixels = cached }
         else {
@@ -131,7 +145,7 @@ final class NeoLemmixMobileSceneRenderer {
 
     private func actorFrame(_ lemming: NeoLemmixLemming) -> NeoLemmixMobileSpriteFrame? {
         // Custom actions and zombie/neutral palettes retain the player's native style art.
-        if scale == 1, MobileLixArtwork.isEnabled, !lemming.traits.contains(.zombie), !lemming.traits.contains(.neutral),
+        if inheritsSkin, MobileLixArtwork.isEnabled, !lemming.traits.contains(.zombie), !lemming.traits.contains(.neutral),
            let activity = MobileLixArtwork.activity(named: lemming.action.rawValue),
            let sprite = MobileLixArtwork.sprite(activity: activity,
              foot: .init(x: Double(lemming.position.x), y: Double(lemming.position.y)),
@@ -140,7 +154,7 @@ final class NeoLemmixMobileSceneRenderer {
                 footX: Int(Double(lemming.position.x) - sprite.rect.x), footY: Int(Double(lemming.position.y) - sprite.rect.y))
         }
         return sprites.frame(action: lemming.action, direction: lemming.direction,
-            animationFrame: lemming.animationFrame, traits: lemming.traits, highResolution: scale == 2)
+            animationFrame: lemming.animationFrame, traits: lemming.traits, artwork: artwork, backpacks: backpacks)
     }
 
     private static func composite(_ frame: NeoLemmixMobileSpriteFrame, atX x: Int, y: Int,

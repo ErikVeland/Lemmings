@@ -31,6 +31,31 @@ public enum NeoLemmixLibrary {
         }
     }
 
+    /// The Play menu counts installed catalogue entries. A missing style affects availability only.
+    public struct Inventory: Sendable {
+        private let levels: Set<LevelCatalogueIdentity>
+
+        public init(_ packs: [NeoLemmixPack]) {
+            var seen = Set<String>()
+            var entries = Set<LevelCatalogueIdentity>()
+            for pack in packs where seen.insert(pack.id).inserted {
+                for level in pack.levels {
+                    entries.insert(.init(engine: .neolemmix, packID: pack.id, levelID: level.levelID))
+                }
+            }
+            levels = entries
+        }
+
+        public func progress(cleared: Set<LevelCatalogueIdentity>) -> String {
+            "\(levels.intersection(cleared).count)/\(levels.count)"
+        }
+    }
+
+    /// Skip style resolution while counting levels on the Play page.
+    public static func cataloguePacks(in sources: [Source]) -> [NeoLemmixPack] {
+        packs(in: sources).map { $0.0 }
+    }
+
     public static func discover(_ sources: [Source]) -> [Pack] {
         let styles = styleIndex(for: sources)
         return packs(in: sources).map { pack, candidates in

@@ -149,7 +149,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         store?.resolvedDataDirectory(for: .lemmings3) != nil
     }
     var hasNeoLemmixData: Bool {
-        neoLemmixDirectory != nil
+        neoLemmixDirectory != nil || bundledNeoLemmixSource != nil
     }
     var neoLemmixDirectory: URL? {
         store?.resolvedDataDirectory(for: .neoLemmix)
@@ -192,6 +192,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var currentPack: MobileContentPack?
     var levelsBackRoute = Route.home
     private var fanBrowser = FanLevelOrganisation.Browser()
+    var neoInventory: NeoLemmixLibrary.Inventory?
     private var fanNeoPacks: [FanLevelOrganisation.Pack] = []
     private var fanNeoTask: Task<Void, Never>?
     var collectionsFromFan = false
@@ -1517,7 +1518,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             sequelFanReturn = nil
             collectionsFromFan = false
         }
-        if next == .family(.fan), fanNeoPacks.isEmpty || route == .home || route == .play {
+        if next == .play || next == .family(.fan) {
             loadFanNeoPacks()
         }
         goldenPathMarkerTask?.cancel()
@@ -1933,24 +1934,24 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     private func loadFanNeoPacks() {
-        let roots = [bundledNeoLemmixSource?.levelsRoot, neoLemmixDirectory.map {
-            MobileNeoLemmixDataLayout.levelsRoot(in: $0)
-        }].compactMap { $0 }
+        let bundled = bundledNeoLemmixSource
+        let sources = neoLemmixDirectory.map { NeoLemmixMobileLibrary.sources(directory: $0, bundled: bundled) }
+            ?? [bundled].compactMap { $0 }
         fanNeoTask?.cancel()
         fanNeoTask = Task { [weak self] in
-            let packs = await Task.detached(priority: .userInitiated) {
-                var seen = Set<URL>()
-                return roots.filter { seen.insert($0.standardizedFileURL).inserted }.flatMap { root in
-                    ((try? NeoLemmixPackLibrary.discover(in: root)) ?? []).map { pack in
-                        FanLevelOrganisation.Pack(id: pack.id, title: pack.title, engine: .neolemmix,
-                                                  levelCount: pack.levels.count, creator: pack.author)
-                    }
+            let (packs, inventory) = await Task.detached(priority: .userInitiated) {
+                let packs = NeoLemmixLibrary.cataloguePacks(in: sources)
+                let rows = packs.map { pack in
+                    FanLevelOrganisation.Pack(id: pack.id, title: pack.title, engine: .neolemmix,
+                                              levelCount: pack.levels.count, creator: pack.author)
                 }
+                return (rows, NeoLemmixLibrary.Inventory(packs))
             }.value
             guard !Task.isCancelled, let self else { return }
             self.fanNeoPacks = packs
+            self.neoInventory = inventory
             switch self.route {
-            case .family(.fan), .fanGroup: self.rebuild()
+            case .play, .family(.fan), .fanGroup: self.rebuild()
             default: break
             }
         }

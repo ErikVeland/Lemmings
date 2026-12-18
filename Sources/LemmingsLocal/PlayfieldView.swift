@@ -1926,7 +1926,7 @@ struct ReticleFeedback {
          action: action,
          direction: lemming.facingLeft ? .left : .right,
          animationFrame: lemming.animationFrame,
-         traits: lemming.neoTraits
+         traits: lemming.neoTraits, backpacks: showClassicSkillBackpacks
        ) {
       let key = "neo-\(frame.cacheKey)"
       let origin = viewport.viewPoint(fromLevel: CGPoint(

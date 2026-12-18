@@ -440,7 +440,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private static let levelCatalogueRevision = "1.2-runtime-v2"
   private var levelCatalogue = LevelCatalogue(revision: "1.2-runtime-v2", packs: [])
   private var levelBrowserRoutes: [LevelCatalogueIdentity: LevelBrowserRoute] = [:]
-  private var neoCatalogueTotal = 0
+  private var neoInventory: NeoLemmixLibrary.Inventory?
   private var levelPreviewRequests: [LevelCatalogueIdentity: LevelPreviewRequest] = [:]
   private var levelBrowserPackFamilies: [String: HomeContentFamily] = [:]
   private var levelBrowserFanPacks: [String: URL] = [:]
@@ -494,12 +494,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var currentNxlvURL: URL?
   private var neoArtworkContext: (level: NxlvLevel, resolution: NxlvStyleResolution)?
   private var neoArtworkGeneration = 0
-  private enum NeoArtwork: Sendable { case standard, macintosh, hr }
-  private var loadedNeoArtwork = NeoArtwork.standard
-  private var requestedNeoArtwork: NeoArtwork {
-    if settings.neoLemmixHR { return .hr }
-    return settings.graphics == .macintosh ? .macintosh : .standard
-  }
+  private var loadedNeoArtwork = NeoLemmixArtwork.Terrain.standard
+  private var requestedNeoArtwork: NeoLemmixArtwork.Terrain { settings.neoLemmixArtwork.terrain }
   private var currentNeoCatalogueIdentity: LevelCatalogueIdentity?
   private var currentNeoPackName: String?
   private var nativeL2Window: Lemmings2PlayWindow?
@@ -1629,7 +1625,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   /// Only the parts the engine can honour today are acted on. A control that
   /// changed nothing would be worse than one that is absent.
   private func apply(_ updated: ClassicSettings, forceArtworkRefresh: Bool = false) {
-    let neoHRChanged = settings.neoLemmixHR != updated.neoLemmixHR
+    let neoArtworkChanged = settings.neoLemmixArtwork != updated.neoLemmixArtwork
     let artworkChanged = forceArtworkRefresh || settings.graphics != updated.graphics
     let colourDepthChanged = settings.colorDepth != updated.colorDepth
     let musicChanged = settings.music != updated.music || settings.shuffleMusic != updated.shuffleMusic
@@ -1700,7 +1696,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
 
     applyDisplayMode()
-    if artworkChanged || neoHRChanged, session is NeoLemmixSession {
+    if artworkChanged || neoArtworkChanged, session is NeoLemmixSession {
       neoArtworkGeneration &+= 1
       if requestedNeoArtwork == .standard || requestedNeoArtwork == loadedNeoArtwork {
         displayNeoArtwork(requestedNeoArtwork)
@@ -2127,6 +2123,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func showHomePlay(_ shows: Bool) {
     guard homeShowsPlay != shows else { return }
     homeShowsPlay = shows
+    if shows && neoInventory == nil { warmLevelBrowserCatalogue() }
     launchChoice = shows ? 0 : (homeMenuItems().firstIndex { $0.action == .play } ?? 0)
     renderScreen()
   }
@@ -3171,13 +3168,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let choices = gameplayGraphics
     var updated = settings
     if session is NeoLemmixSession {
-      switch requestedNeoArtwork {
-      case .standard: updated.neoLemmixHR = true
-      case .hr:
-        updated.neoLemmixHR = false
-        updated.graphics = choices.contains(.macintosh) ? .macintosh : .dosVGA
-      case .macintosh: updated.graphics = .dosVGA
-      }
+      let pair = settings.neoLemmixArtwork
+      updated.neoLemmixArtwork = pair.nextPreset
     } else {
       guard choices.count > 1 else { return }
       updated.graphics = choices[((choices.firstIndex(of: activeGraphics) ?? -1) + 1) % choices.count]
@@ -3684,7 +3676,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         if discovery.classic.allSatisfy({ $0.isVerified && $0.sourceFingerprint == nil }) {
           self.preparedLevelBrowserDiscovery = discovery
         }
-        self.neoCatalogueTotal = discovery.neoLemmix.reduce(0) { $0 + $1.pack.levels.count }
+        self.neoInventory = .init(discovery.neoLemmix.map(\.pack))
         if self.shouldOfferNeoStarter, self.introductionPack == nil {
           self.introductionPack = NeoLemmixStarter.bundledPack(in: discovery.neoLemmix)
         }
@@ -3842,7 +3834,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     levelBrowserPackFamilies = [:]
     levelBrowserFanPacks = [:]
     levelBrowserFanEntries = [:]
-    neoCatalogueTotal = 0
+    neoInventory = .init(discovery.neoLemmix.map(\.pack))
     var packs: [LevelCataloguePack] = []
     var nativeCompleted = Set<LevelCatalogueIdentity>()
 
@@ -3903,7 +3895,6 @@ let achievementProgressKey = "ClassicAchievementProgress"
     for neoEntry in discovery.neoLemmix {
       let pack = registerNeoPack(neoEntry)
       packs.append(pack)
-      neoCatalogueTotal += pack.levels.count
     }
 
     if let root = discovery.lemmings2Root, !discovery.lemmings2.isEmpty {
@@ -7898,14 +7889,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if family == .fan { return fanHomeStatus() }
     if family == .neolemmix {
       guard !neoLemmixSources.isEmpty else { return L10n.text("No packs") }
-      let passed = Set(ArcadeStore.shared.records.trolley.attempts.compactMap { attempt -> String? in
-        guard attempt.run.profileID == ArcadeStore.shared.records.activeProfileID,
-              attempt.run.didWin,
-              let conditions = attempt.run.level.conditions,
-              conditions.gameID == "neolemmix" else { return nil }
-        return conditions.packID + "\u{0}" + conditions.levelID
-      }).count
-      return "\(min(passed, neoCatalogueTotal))/\(neoCatalogueTotal)"
+      guard let neoInventory else { return L10n.text("Counting levels") }
+      let store = ArcadeStore.shared
+      return neoInventory.progress(cleared: store.records.clearedNeoLemmixLevels(profileID: store.playingProfileID))
     }
     let installed = library.entries.filter {
       family.titles.contains($0.title) && $0.available
@@ -8595,6 +8581,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
           }
           UserDefaults.standard.set(self.stylesDirectory?.path, forKey: stylesPathKey)
         }
+        self.neoInventory = nil
         self.neoLevelsDirectory = root
         UserDefaults.standard.set(root.path, forKey: neoLevelsPathKey)
         self.preparedLevelBrowserDiscovery = nil
@@ -8622,26 +8609,27 @@ let achievementProgressKey = "ClassicAchievementProgress"
     return styles.map { _ in (url, styles) }
   }
 
-  private func displayNeoArtwork(_ mode: NeoArtwork) {
-    playfield.neoMacArtworkEnabled = mode == .macintosh
+  private func displayNeoArtwork(_ mode: NeoLemmixArtwork.Terrain) {
+    playfield.neoMacArtworkEnabled = mode.usesMac
     playfield.neoHRArtworkEnabled = mode == .hr
-    playfield.neoSprites?.usesMacArtwork = mode == .macintosh
-    playfield.neoSprites?.usesNeoLemmixHR = mode == .hr
-    panel.usesMacStyleControls = mode == .macintosh
+    let sprites = settings.neoLemmixArtwork.sprites
+    playfield.neoSprites?.usesMacArtwork = sprites == .macintosh
+    playfield.neoSprites?.usesNeoLemmixHR = sprites == .hr
+    panel.usesMacStyleControls = sprites == .macintosh
     panel.needsDisplay = true
     playfield.needsDisplay = true
   }
 
   /// Switch the terrain and sprites together once the new display pixels are ready.
-  private func loadNeoPresentation(_ mode: NeoArtwork) {
-    let artwork = mode == .macintosh ? neoMacArtwork : nil
+  private func loadNeoPresentation(_ mode: NeoLemmixArtwork.Terrain) {
+    let artwork = mode.usesMac ? neoMacArtwork : nil
     guard let context = neoArtworkContext,
       let url = currentNxlvURL, let styles = currentNeoStylesRoot,
       let activeSession = session as? NeoLemmixSession else { return }
     let generation = neoArtworkGeneration
     let sessionID = ObjectIdentifier(activeSession)
     Task.detached(priority: .userInitiated) { [weak self] in
-      let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: artwork, highResolution: mode == .hr).render(
+      let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: artwork, highResolution: mode.usesHR).render(
         level: context.level, resolution: context.resolution)
       await MainActor.run { [weak self] in
         guard let self, self.neoArtworkGeneration == generation,
@@ -8732,9 +8720,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
         setStatus(L10n.text("Level unavailable"))
         return false
       }
-      let wantsMacArtwork = requestedNeoArtwork == .macintosh
+      let wantsMacArtwork = requestedNeoArtwork.usesMac
       let result = NxlvRenderer(retainsVisualLayers: true,
-        macArtwork: wantsMacArtwork ? neoMacArtwork : nil, highResolution: requestedNeoArtwork == .hr).render(
+        macArtwork: wantsMacArtwork ? neoMacArtwork : nil, highResolution: requestedNeoArtwork.usesHR).render(
         level: level,
         resolution: resolution
       )
@@ -11173,10 +11161,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     keyboard.graphicsAvailable = { [weak self] in self?.session is NeoLemmixSession || (self?.gameplayGraphics.count ?? 0) > 1 }
     keyboard.graphicsName = { [weak self] in
       guard let self else { return "" }
-      if self.session is NeoLemmixSession, self.playfield.neoHRArtworkEnabled { return L10n.text("NeoLemmix HR") }
-      let source = self.session is NeoLemmixSession
-        ? (self.playfield.neoMacArtworkEnabled ? ClassicGraphicsSource.macintosh : .dosVGA) : self.activeGraphics
-      return source.displayName
+      guard self.session is NeoLemmixSession else { return self.activeGraphics.displayName }
+      let pair = self.settings.neoLemmixArtwork
+      return pair.title
     }
     keyboard.djShuffle = { [weak self] in self?.shuffleMusic() }
     keyboard.playNextTune = { [weak self] in self?.playNextTune() }

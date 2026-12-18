@@ -116,23 +116,21 @@ Physical devices and TV playback still need verification.
 
 ## NeoLemmix sprites and terrain
 
-In the 3.4 branch, **Settings → Artwork → NeoLemmix HR** selects 2× artwork
-on Mac, iPhone, iPad, Duo and Apple TV. The switch is off by default.
-It takes priority over other artwork choices in supported NeoLemmix levels.
-Each style can supply sprites in `lemmings-hr` and terrain in `terrain-hr`.
-Missing or invalid files fall back to the standard artwork for that piece.
-Standard terrain still controls collisions, steel and one-way walls.
+In 3.4, **Settings → Artwork → NeoLemmix** has separate sprite and
+terrain menus on Mac, iPhone, iPad, Duo and Apple TV. The defaults are
+**Macintosh** sprites and **Mac+HR** terrain. Each terrain piece uses
+a matching Macintosh original, a valid HR tile or a 2× reconstruction,
+in that order. Standard pixels control collisions, steel and one-way walls.
 
-Macintosh mode on Mac uses original Mac frames and 121 new poses across
-the 21 skills. The [artwork notes](NeoLemmixMacArtwork.md) list the sheet
-checks, colour changes and Stoner fallback. The Mac skill bar and cursor use
-the same frames. The original artwork setting keeps the level's sprites.
+All three sprite sets use the same frame decoder and colour-coded packs
+for the six permanent skills. The [artwork notes](NeoLemmixMacArtwork.md)
+give the fallback rules and colours. Play shows the active player's cleared
+levels and the installed level count. The count excludes duplicate packs.
 
-The mobile renderer supports NeoLemmix HR. The Macintosh character layer
-remains specific to Mac. Offscreen checks cover the Mac switch, both sprite
-directions, mobile input targets, live switching, viewport crops and replay
-clones. All 80 installed `proxima_metroid` HR pieces retain the standard masks.
-Physical devices and TV playback still need verification.
+Offscreen checks cover Mac and mobile controls, both sprite directions,
+live switching, viewport crops and replay copies. The mixed terrain tests
+check source priority and collision masks. Physical devices and TV
+playback still need verification.
 
 ## Live attempt score
 

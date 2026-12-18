@@ -2154,7 +2154,12 @@ private struct NxlvRenderEngine {
     }
     var plane = PixelPlane(width: width, height: height, rgba: bytes)
     // Keep optional HR files out of the logical decode budget and all collision data.
-    if highResolution, asset.resolvedReference.kind == .terrain,
+    // In Mac+HR, a verified original takes priority over an HR companion for this piece.
+    if let replacement = macArtwork?.replacement(
+      asset: asset, url: url, width: width, height: height, rgba: bytes
+    ) {
+      plane.macRGBA = replacement
+    } else if highResolution, asset.resolvedReference.kind == .terrain,
        pixelCount <= (limits.maximumDecodedGraphicPixels - decodedHRPixels) / 4,
        let image = NeoLemmixHR.image(for: url, in: styleRoot, width: width, height: height, limits: limits),
        var detail = pixels(of: image, byteCount: byteCount * 4) {
@@ -2171,11 +2176,9 @@ private struct NxlvRenderEngine {
       }
       plane.macRGBA = detail
     } else if let macArtwork {
-      plane.macRGBA = macArtwork.replacement(
-        asset: asset, url: url, width: width, height: height, rgba: bytes
-      ) ?? (asset.resolvedReference.kind == .object ? [] : macArtwork.recreated(
+      plane.macRGBA = asset.resolvedReference.kind == .object ? [] : macArtwork.recreated(
         asset: asset, width: width, height: height, rgba: bytes
-      ))
+      )
     }
     decodedGraphicPixelCount = totalDecodedPixels
     decodedGraphics[standardized] = plane

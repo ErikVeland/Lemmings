@@ -11,16 +11,18 @@ struct NeoLemmixHRMobileTests {
 
     @Test func graphicsControlHasOneTarget() throws {
         for width: CGFloat in [320, 390, 650, 834, 960, 1194] {
-            for enabled in [false, true] {
-                var settings = MobileSettings()
-                settings.classic.neoLemmixHR = enabled
+            var settings = MobileSettings()
+            for pair in [NeoLemmixArtwork(), .init(sprites: .hr, terrain: .standard), .init(sprites: .standard, terrain: .hr)] {
+                settings.classic.neoLemmixArtwork = pair
                 let page = MobileSettingsArt.page(.graphics, settings: settings, television: width == 960)
                 let layout = GameFrontEnd.layout(page, width: width, minimumHeight: 440)
-                let targets = layout.targets.filter { $0.action.id == "setting.neoLemmixHR" }
-                try #require(targets.count == 1)
-                let target = targets[0]
-                #expect(target.action.toggleValue == enabled)
-                #expect(layout.action(at: .init(x: target.frame.midX, y: target.frame.midY)) == target.action.id)
+                for (id, title) in [("setting.neoSprites", pair.sprites.title), ("setting.neoTerrain", pair.terrain.title)] {
+                    let targets = layout.targets.filter { $0.action.id == id }
+                    try #require(targets.count == 1)
+                    let target = targets[0]
+                    #expect(target.action.title.hasSuffix(title))
+                    #expect(layout.action(at: .init(x: target.frame.midX, y: target.frame.midY)) == id)
+                }
             }
         }
     }
@@ -30,13 +32,16 @@ struct NeoLemmixHRMobileTests {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let library = try NeoLemmixMobileLibrary(directory: Self.source, storage: .init(directory: root), isolatesProgress: true)
-        let index = try #require(library.styleResolvedLevelIndices.first)
+        let index = try #require(library.levels.firstIndex { $0.title == "Distance Control" })
         let session = try library.loadLevel(at: index).session
         for _ in 0..<100 { session.tick() }
         let before = session.snapshot
-        let original = try session.render(highlight: nil)
         var settings = ClassicSettings()
-        settings.neoLemmixHR = true
+        let preferred = try session.render(highlight: nil)
+        settings.neoLemmixArtwork = .init(.standard)
+        session.applySettings(settings)
+        let original = try session.render(highlight: nil)
+        settings.neoLemmixArtwork = .init(.hr)
         session.applySettings(settings)
         let high = try session.render(highlight: nil)
         #expect(session.renderScale == 2)
@@ -56,11 +61,30 @@ struct NeoLemmixHRMobileTests {
         let sprites = try NeoLemmixMobileSpriteSet(stylesRootURL: Self.source.appendingPathComponent("styles"), themeStyle: "orig_dirt")
         for dir in NeoLemmixDirection.allCases {
             let normal = try #require(sprites.frame(action: .blocking, direction: dir, animationFrame: 5, traits: []))
-            let hr = try #require(sprites.frame(action: .blocking, direction: dir, animationFrame: 5, traits: [], highResolution: true))
+            let hr = try #require(sprites.frame(action: .blocking, direction: dir, animationFrame: 5, traits: [], artwork: .init(.hr)))
             #expect(hr.footX == normal.footX * 2 && hr.footY == normal.footY * 2)
             #expect(hr.rgba != NeoLemmixMacArtwork.doubled(normal.rgba, width: normal.width, height: normal.height))
         }
-        settings.neoLemmixHR = false
+        var distinct = Set<Data>()
+        for sprites in NeoLemmixArtwork.Source.allCases {
+            for terrain in NeoLemmixArtwork.Terrain.allCases {
+                let pair = NeoLemmixArtwork(sprites: sprites, terrain: terrain)
+                settings.neoLemmixArtwork = pair
+                session.applySettings(settings)
+                let frame = try session.render(highlight: nil)
+                #expect(frame.width == original.width * pair.pixelScale)
+                #expect(frame.height == original.height * pair.pixelScale)
+                #expect(session.snapshot == before)
+                if pair == NeoLemmixArtwork() { #expect(frame == preferred) }
+                distinct.insert(frame.rgba)
+                try SceneRasterContext.request.withValue(view) {
+                    let clip = try session.render(highlight: nil)
+                    #expect(clip.rgba == SceneRasterContext.crop(frame.rgba, width: frame.width, height: frame.height))
+                }
+            }
+        }
+        #expect(distinct.count >= 9)
+        settings.neoLemmixArtwork = .init(.standard)
         session.applySettings(settings)
         #expect(try session.render(highlight: nil).rgba == original.rgba)
         #expect(session.renderScale == 1 && clone.renderScale == 2)

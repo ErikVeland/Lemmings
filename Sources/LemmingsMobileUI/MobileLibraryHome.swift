@@ -85,6 +85,14 @@ extension MobileLibraryViewController {
             lessons.append(.init("neoStarter", NeoLemmixStarter.menuTitle(for: destination)))
             if destination != .browse { lessons.append(.init("neoReplay", L10n.text("Replay a lesson"))) }
         }
+        let neoTitle: String
+        if hasNeoLemmixData {
+            let wins = arcadeStore.records.clearedNeoLemmixLevels(profileID: hotSeat?.turn ?? profiles.activeID)
+            let count = neoInventory?.progress(cleared: wins) ?? L10n.text("Counting levels")
+            neoTitle = L10n.text("NeoLemmix") + "  " + count
+        } else {
+            neoTitle = L10n.text("Import NeoLemmix data")
+        }
         return lessons + MobileFamily.allCases.map { family in
             let packs = catalogue?.packs(in: family) ?? []
             if catalogue == nil, family == .classic {
@@ -96,7 +104,7 @@ extension MobileLibraryViewController {
                 ? (family == .fan ? "" : L10n.text(" - No data")) : "  \(passed)/\(total)")
             return .init("family." + family.rawValue, title,
                          enabled: family == .fan || !packs.isEmpty || (MobileResourceAccess.isStore && catalogue != nil && !loading))
-        } + [.init("neolemmix", hasNeoLemmixData ? L10n.text("NeoLemmix") : L10n.text("Import NeoLemmix data")),
+        } + [.init("neolemmix", neoTitle),
              .init("l2", hasLemmings2Data ? L10n.text("Lemmings 2") : L10n.text("Import Lemmings 2 data"), gameLogo: .lemmings2),
              .init("l3", hasLemmings3Data ? Lemmings3Brand.current.displayName : L10n.text("Import \(Lemmings3Brand.current.displayName) data"), enabled: true, gameLogo: .lemmings3)]
     }
