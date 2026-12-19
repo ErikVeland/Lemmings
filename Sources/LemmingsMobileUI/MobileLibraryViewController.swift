@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsGameArt
 import LemmingsMobileCore
@@ -8,11 +8,14 @@ import UIKit
 import UniformTypeIdentifiers
 import GameController
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 #endif
 
 @MainActor final class MobileLibraryViewController: UIViewController {
+    #if os(visionOS)
+    var makeSpatialPlayfield: ((MobileSpatialGame) -> UIViewController)?
+    #endif
     let configuration: LemmingsMobileConfiguration
     let developerTip: MobileDeveloperTipState?
     init(configuration: LemmingsMobileConfiguration = .current) {
@@ -39,7 +42,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
     #endif
     let supportPurchases = MobileSupportPurchases()
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     var deskClockBlocksInput: Bool { deskClock != nil }
     let deskClockEntry = DeskClockAutomaticEntry()
     private weak var deskClockWindow: UIWindow?
@@ -63,7 +66,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     #endif
     private var bookHomePanes = MobileDisplayRegions.BookHomePanes()
     private var usesMenuOverlay: Bool {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         usesHomeBox
         #else
         false
@@ -205,7 +208,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     /// The players on this device. Each has their own collections and progress.
     var profiles = MobileStorage.standard(profile: "_players").load(MobileProfiles.self, name: "players") ?? MobileProfiles()
     lazy var arcadeStore = ArcadeStore(storage: .current(), bundledProofs: nil)
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private let cloudTransport = AppleGameProgressTransport()
     private var cloudAuthentication: UIViewController?
     lazy var cloudProgress = GameCenterProgressSync(store: arcadeStore, transport: cloudTransport)
@@ -282,7 +285,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var searchQuery = ""
     let searchField = UITextField()
     private var fanUpdateStatus = ""
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private weak var sequelFanPicker: UIDocumentPickerViewController?
     #endif
     private var fanUpdating = false
@@ -316,12 +319,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var waitingForWeeklyActivity = false
     var weeklyTemporaryFolder: URL?
     var game: MobileGameViewController?
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     /// The Desk Clock over the menu. The library stays underneath, paused.
     var deskClock: MobileDeskClockController?
     #endif
     private var deskClockShown: Bool {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         deskClock != nil
         #else
         false
@@ -375,7 +378,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         return all
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     #endif
@@ -399,11 +402,11 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 self.rebuild()
             }
             supportPurchases.entitlements.start()
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             Task { await supportPurchases.load() }
             #endif
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         UIDevice.current.isBatteryMonitoringEnabled = true
         deskClockEntry.onPoseChange = { [weak self] in self?.checkDeskClock() }
         let activity = UITapGestureRecognizer()
@@ -482,12 +485,14 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         view.addGestureRecognizer(backGesture)
         menuBackGesture = backGesture
         #endif
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         for direction in [UISwipeGestureRecognizer.Direction.left, .right] {
             let swipe = UISwipeGestureRecognizer(target: self, action: #selector(swiped(_:)))
             swipe.direction = direction
             swipe.cancelsTouchesInView = false
+            #if os(iOS)
             if let menuBackGesture { swipe.require(toFail: menuBackGesture) }
+            #endif
             canvas.addGestureRecognizer(swipe)
         }
         #endif
@@ -503,7 +508,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         searchField.autocorrectionType = .no
         searchField.spellCheckingType = .no
         searchField.textContentType = nil
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if #available(iOS 17.0, *) { searchField.inlinePredictionType = .no }
         #endif
         searchField.autocapitalizationType = .none
@@ -560,7 +565,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         AnonymousTelemetry.shared.recordActiveDay()
         AnonymousTelemetry.shared.onSharingChanged = { [weak self] in self?.mobileRankings.community.countSharingChanged() }
         mobileRankings.community.countSharingChanged()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         cloudProgress.canImport = { [weak self] in self?.game == nil && self?.preparingLevel == false && self?.route != .firstPlayer }
         cloudProgress.captureExtra = { profileID in
             let saved = MobileStorage.standard(profile: profileID).load(MobileLearningState.self, name: "learning")
@@ -572,14 +577,14 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         configureLibraryCloud()
         arcadeStore.onProgressChanged = { [weak self] in
             self?.libraryCloud.requestSync()
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             if self?.libraryCloud.enabled == true { self?.cloudProgress.requestSync() }
             #endif
             if let self, game == nil, route == .levels || route == .levelCatalogue, !preparingLevel, !loading { rebuild() }
         }
         NotificationCenter.default.addObserver(self, selector: #selector(cloudForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(cloudBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         cloudTransport.onChange = { [weak self] in self?.cloudProgress.requestSync() }
         MobileMusic.shared.startupAuthenticationPending = cloudTransport.available
         cloudTransport.onAuthenticationChange = { [weak self] pending in
@@ -595,14 +600,14 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         #endif
     }
     var deskClockAvailable: Bool {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         true
         #else
         false
         #endif
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     func presentDeskClock(reason: DeskClockReason) {
         guard deskClock == nil else { return }
         if reason != .tent {
@@ -657,7 +662,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     #endif
 
     private func presentCloudAuthentication() {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         guard route != .firstPlayer, game == nil, presentedViewController == nil, view.window != nil, let controller = cloudAuthentication else { return }
         cloudAuthentication = nil
         present(controller, animated: true)
@@ -714,7 +719,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if route == .settingsGroup(.deskClock) { rebuild() }
         libraryCloud.requestSync(immediately: true)
         updateRestoredAppIcon()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if libraryCloud.enabled { cloudProgress.requestSync(); presentCloudAuthentication() }
         #endif
     }
@@ -724,7 +729,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     private func observeLibraryPose() {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if let window = view.window {
             deskClockWindow = window
             deskClockEntry.observePose(in: view)
@@ -745,7 +750,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         syncPages()
         if game == nil { becomeFirstResponder() }
         openWaitingWeeklyActivity()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         cloudProgress.requestSync()
         #endif
         libraryCloud.requestSync()
@@ -764,7 +769,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     deinit {
         savedCountTask?.cancel()
         inputLink?.invalidate()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         deskClockTimer?.invalidate()
         #endif
     }
@@ -787,13 +792,13 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                     } else {
                         self.loadingIntro.resume()
                     }
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     self.deskClockEntry.noteInput()
                     #endif
                     self.libraryInput.reset()
                     self.syncPages()
                     if name == UIScene.didActivateNotification {
-                        #if os(iOS)
+                        #if os(iOS) || os(visionOS)
                         self.checkDeskClock()
                         #endif
                         if MobileResourceAccess.isStore {
@@ -862,7 +867,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         checkDeskClock()
         #endif
         let expanded = previousSize.width > 0 && view.bounds.width > previousSize.width * 1.25
@@ -902,7 +907,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         let compactHome = canvas.page.home && book.isEmpty && min(view.bounds.width, view.bounds.height) < 600
         canvas.viewportObstructions = MobileSystemRegions.isFoldable(in: view) && (!canvas.page.home || compactHome) && !browserShown
             ? MobileSystemRegions.layoutObstructions(in: view).map { CGRect(x: $0.frame.x, y: $0.frame.y, width: $0.frame.width, height: $0.frame.height) } : []
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let openDuoHome = route == .home && canvas.page.home && book.isEmpty
             && MobileSystemRegions.isFoldable(in: view)
             && min(view.bounds.width, view.bounds.height) >= 600
@@ -930,7 +935,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             default: false
             }
         }()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let staticHeading = MobileSystemRegions.isFoldable(in: view)
             && view.bounds.height > view.bounds.width && !globalNavigation.isHidden
             && !bottomSettingsNavigation
@@ -1005,7 +1010,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             view.bringSubviewToFront(listTools)
         }
         var scrollFrame = menuRegion
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if openDuoHome {
             scrollFrame.origin.y = view.bounds.minY
             scrollFrame.size.height = view.bounds.height
@@ -1024,7 +1029,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             CGRect(x: $0.minX - safe.minX, y: $0.minY - safe.minY, width: $0.width, height: $0.height)
         }
         var size = canvas.size(width: scrollView.bounds.width, minimumHeight: menuRegion.height)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if openDuoHome && (!canvas.homeLayoutClearsObstructions || size.height > menuRegion.height + 0.5) {
             menuRegion = MobileSystemRegions.menuFrame(in: view)
             canvas.homeObstructions = MobileSystemRegions.layoutObstructions(in: view).map {
@@ -1050,8 +1055,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         menuBackdropView.isHidden = !usesMenuOverlay || canvas.isHidden || browserShown
         let backdrop = canvas.menuBackdropGeometry
         var backdropFrame = backdrop.frame
-        #if os(iOS)
-        if #available(iOS 26.0, *) {
+        #if os(iOS) || os(visionOS)
+        if #available(iOS 26.0, visionOS 26.0, *) {
             let followsDisplay = MobileSystemRegions.usesFullDisplay(in: view)
             if followsDisplay {
                 backdropFrame = backdropFrame.intersection(GameMenuBackdropArt.frame(in: canvas.bounds))
@@ -1072,7 +1077,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             menuBackdropView.isHidden ? 0 : menuBackdropView.frame.maxY + contentBottom)
         let contentSize = CGSize(width: size.width, height: contentHeight)
         if scrollView.contentSize != contentSize { scrollView.contentSize = contentSize }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         scrollView.isScrollEnabled = !openDuoHome || contentHeight > scrollFrame.height + 0.5
         if openDuoHome && !scrollView.isScrollEnabled && scrollView.contentOffset != .zero {
             scrollView.setContentOffset(.zero, animated: false)
@@ -1224,7 +1229,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             }
             let support = MobileSupportPage(tipPage: developerTip?.page, returningToAbout: previousRoute == .about)
             canvas.page = support.page
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             if developerTip == nil && previousRoute != .about {
                 canvas.page.footer = [.init("support.back", L10n.text("Back"), backNavigation: true)]
             }
@@ -1473,7 +1478,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     func openMobileSupport() {
         navigate(.support)
         guard route == .support else { return }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if usesStoreSupportPage {
             Task { await supportPurchases.load() }
         } else {
@@ -1489,7 +1494,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 
     func syncMenuMusic() {
         loadingIntro.refresh()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if deskClock != nil { MobileMusic.shared.suspend(); return }
         #endif
         MobileMusic.shared.selectProfile(settingsProfileID)
@@ -1611,7 +1616,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if game == nil { becomeFirstResponder() }
         scrollView.setContentOffset(.zero, animated: false)
         rebuild()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         // An existing transfer already has licence approval from the player's original tap.
         if next == .data, assetAcquisition.canDownload, GameAssetPack.hasPendingDownload {
             beginGameAssetDownload()
@@ -1645,7 +1650,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             if id == "gameAssets.agree", assetAcquisition.canDownload { beginGameAssetDownload() }
             return
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if id == "gameAssets.alternate", gameAssetProgress == .stalledPrimary {
             GameAssetPack.tryAlternateServer()
             return
@@ -1653,7 +1658,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         #endif
         if id == "dataBack", gameAssetProgress?.canCancel == true {
             resourceTask?.cancel()
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             GameAssetPack.cancelPendingDownload()
             #endif
             return
@@ -1751,7 +1756,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 if let focus = source.focus { canvas.focusAction(focus) }
             }
             if route == .levels { selectLevel(selectedIndex) }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         case "deskClock": presentDeskClock(reason: .menu)
         case "support.coffee", "support.monthly":
             guard route == .support, MobileResourceAccess.isStore else { return }
@@ -1779,7 +1784,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             Task { await supportPurchases.restore() }
         case "donate":
             guard game == nil else { return }
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             switch route {
             case .home, .about, .settings, .settingsGroup: openMobileSupport()
             default: return
@@ -2405,7 +2410,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         present(picker, animated: true)
         #endif
     }
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let source = urls.first else { return }
         if controller === sequelFanPicker { installSequelFanPack(source) }
@@ -2808,7 +2813,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         stopMenuPreviews()
         let cancelledPreviews = previewDrain
         let generation = UUID(); previewGeneration = generation
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         dismissDeskClock()
         #endif
         if selectedIndex != index { selectedPreview = nil }
@@ -2891,6 +2896,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             let next = MobileGameViewController(summary: content.summary, session: content.session,
                                                checkpointStore: checkpointStore, restoredCheckpoint: checkpoint,
                                                turn: currentTurn(), settingsProfileID: checkpoint?.owner ?? settingsProfileID)
+            #if os(visionOS)
+            next.makeSpatialPlayfield = makeSpatialPlayfield
+            #endif
             if !inLearning {
                 let catalogue = library is NeoLemmixMobileLibrary || library is SequelFanMobileLibrary
                     || library is ClassicFanMobileLibrary
@@ -3177,7 +3185,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                     self.openWaitingWeeklyActivity()
                     self.syncMenuMusic()
                     self.measureMobileFanPacks()
-                    #if os(iOS)
+                    #if os(iOS) || os(visionOS)
                     self.cloudProgress.requestSync()
                     self.setNeedsUpdateOfHomeIndicatorAutoHidden()
                     #endif
@@ -3249,7 +3257,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                     MobileMusic.shared.retireAttempt(previous.runID)
                 }
             }
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             if let deskClock, deskClock.reason == .tent {
                 next.setDeskClockVisible(true)
                 MobileDeskClockController.attach(next, to: self, closing: nil)
@@ -3275,7 +3283,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             rememberHomeBackdrop(content.session, at: index)
             syncPages()
             previous?.willMove(toParent: nil); previous?.view.removeFromSuperview(); previous?.removeFromParent()
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             setNeedsUpdateOfHomeIndicatorAutoHidden()
             #endif
         } catch {
@@ -3283,7 +3291,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             else { notice = error.localizedDescription; rebuild() }
         }
     }
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     override func loadView() {
         if #available(iOS 27.1, *) { view = MobileRegionTrackingView() }
         else { super.loadView() }
@@ -3292,7 +3300,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 }
 #endif
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 extension MobileLibraryViewController: DeskClockHost {
     /// Only Home counts as the menu. A level, a sheet, a loading level, a moving scroll view or an active
     /// text field blocks the clock.

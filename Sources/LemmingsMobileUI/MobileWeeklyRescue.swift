@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsGameArt
 import LemmingsMobileCore
@@ -7,7 +7,7 @@ import UIKit
 
 extension MobileLibraryViewController {
     func registerWeeklyActivity() {
-        #if compiler(>=6.2)
+        #if compiler(>=6.2) && !os(visionOS)
         if #available(iOS 26, tvOS 26, *), configuration == .ultimateLemmix {
             weeklyActivityListener = WeeklyRescueActivityListener { [weak self] in
                 guard let self else { return false }

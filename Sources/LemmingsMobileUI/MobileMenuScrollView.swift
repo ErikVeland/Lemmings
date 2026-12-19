@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import UIKit
 
 /// A menu drag can take over after a button has started tracking the touch.
@@ -46,7 +46,7 @@ import UIKit
         panGestureRecognizer.isEnabled = true
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     override func touchesShouldCancel(in view: UIView) -> Bool {
         view is UIButton || super.touchesShouldCancel(in: view)
     }

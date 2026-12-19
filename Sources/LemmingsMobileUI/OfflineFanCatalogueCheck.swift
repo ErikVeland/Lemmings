@@ -1,4 +1,4 @@
-#if targetEnvironment(simulator) && (os(iOS) || os(tvOS))
+#if targetEnvironment(simulator) && (os(iOS) || os(tvOS) || os(visionOS))
 import Foundation
 import LemmingsMobileCore
 

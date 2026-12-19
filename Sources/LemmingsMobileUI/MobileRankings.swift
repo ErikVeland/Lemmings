@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import AVKit
 @preconcurrency import GameKit
 import LemmingsAppCore

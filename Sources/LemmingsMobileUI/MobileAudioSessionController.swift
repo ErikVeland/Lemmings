@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import AVFAudio
 import Foundation
 import os
@@ -34,7 +34,7 @@ private actor MobileAudioSessionWorker {
     }
 
     private func prepare(_ session: AVAudioSession) throws {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let respectMute = MobileSettings.load(from: .standard).respectMuteSetting
         let category: AVAudioSession.Category = respectMute ? .ambient : .playback
         let options: AVAudioSession.CategoryOptions = respectMute ? [] : [.mixWithOthers]

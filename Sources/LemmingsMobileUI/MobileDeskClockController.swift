@@ -1,4 +1,4 @@
-                                                            #if os(iOS)
+#if os(iOS) || os(visionOS)
 import GameController
 import LemmingsGameArt
 import LemmingsMobileCore
@@ -59,7 +59,9 @@ enum DeskClockReason: Sendable {
          setIdleTimerDisabled: @escaping @MainActor (Bool) -> Void = { UIApplication.shared.isIdleTimerDisabled = $0 },
          regions: @escaping @MainActor (UIView) -> [MobileReservedRegion] = { MobileSystemRegions.layoutObstructions(in: $0) },
          voiceOverRunning: @escaping @MainActor () -> Bool = { UIAccessibility.isVoiceOverRunning },
-         reloadWidgets: @escaping @MainActor () -> Void = { WidgetCenter.shared.reloadAllTimelines() }) {
+         reloadWidgets: @escaping @MainActor () -> Void = {
+             if #available(visionOS 26.0, *) { WidgetCenter.shared.reloadAllTimelines() }
+         }) {
         self.reason = reason
         self.events = events
         eventReader = DeskClockEventReader(source: events)
@@ -187,6 +189,7 @@ enum DeskClockReason: Sendable {
         isShown = true
         let window = parent.view.window ?? (surface as? UIWindow) ?? surface?.window
         if let window {
+            #if os(iOS)
             if reason == .tent {
                 let scene = window.windowScene
                 let current: UIInterfaceOrientation?
@@ -196,6 +199,7 @@ enum DeskClockReason: Sendable {
                 else if UIDevice.current.orientation == .landscapeLeft { tentOrientation = .landscapeRight }
                 else if UIDevice.current.orientation == .landscapeRight { tentOrientation = .landscapeLeft }
             }
+            #endif
             presentedModally = true
             var presenter = parent.view.window === window ? parent : (window.rootViewController ?? parent)
             while let presented = presenter.presentedViewController { presenter = presented }

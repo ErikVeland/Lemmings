@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsGameArt
 import NxlvKit
 import LemmingsMobileCore
@@ -260,13 +260,13 @@ import LemmingsAppCore
         pauseShelfShield.backgroundColor = .clear
         pauseShelfShield.isHidden = true
         addSubview(pauseShelfShield)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(hoverHelp(_:))))
         #endif
     }
     required init?(coder: NSCoder) { nil }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @objc private func hoverHelp(_ gesture: UIHoverGestureRecognizer) {
         let point = gesture.location(in: self)
         hoveredActionID = [.began, .changed].contains(gesture.state) ? targets.first {
@@ -345,7 +345,7 @@ import LemmingsAppCore
         let setting = MobileSettings.current(from: .standard).classic.interfaceSize
         let height = viewportHeight ?? (measuredViewport.height > 0 ? measuredViewport.height
             : (superview as? UIScrollView)?.bounds.height ?? bounds.height)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if fitsSupportPage {
             let preferred = MobileSettingsArt.interfaceScale(setting, width: width)
             let source = MobileTurnArt.page(page, playerName: playerName, role: playerRole, sessionName: sessionName)
@@ -649,7 +649,7 @@ import LemmingsAppCore
             button.addAction(UIAction { [weak self] _ in
                 self?.highlighted = nil; self?.setNeedsDisplay()
             }, for: [.touchUpInside, .touchCancel, .touchUpOutside])
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             if action.id == Self.ownerToolsHoldID {
                 // Recognising the hold cancels the button's touch, so the tap action does not also run.
                 button.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(ownerToolsHeld(_:))))
@@ -664,7 +664,7 @@ import LemmingsAppCore
         setNeedsFocusUpdate()
         #endif
     }
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @objc private func ownerToolsHeld(_ recognizer: UILongPressGestureRecognizer) {
         guard recognizer.state == .began, (recognizer.view as? UIControl)?.isEnabled == true else { return }
         highlighted = nil; setNeedsDisplay()
