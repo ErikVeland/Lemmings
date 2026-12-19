@@ -392,13 +392,13 @@ public final class MusicFileDeck {
     appliedPitch = value
   }
 
-  public func play() {
+  public func play(vinylSpinUp: Bool = true) {
     cancelRewind()
     rewindAudio.setRecording(true)
     setRhythmMode(false)
     // A deck held for its next beat was not playing when paused. Play still
     // starts it, as it did before the spin-up.
-    if outputSuspended, started { resumeAfterSuspend = true; resumeOutput(); return }
+    if outputSuspended, started { resumeAfterSuspend = true; resumeOutput(vinylSpinUp: vinylSpinUp); return }
     // Launch, focus and audio-engine configuration can request playback more
     // than once while the first soundtrack is already running. Do not pull a
     // live recording down to silence and restart its fade for those requests.
@@ -522,7 +522,7 @@ public final class MusicFileDeck {
     }
   }
 
-  public func resumeOutput() {
+  public func resumeOutput(vinylSpinUp: Bool = true) {
     cancelRewind()
     rewindAudio.setRecording(true)
     setRhythmMode(false)
@@ -534,8 +534,9 @@ public final class MusicFileDeck {
     fadeTask = nil
     outputSuspended = false
     reverb.wetDryMix = restingWet
-    varispeed.rate = max(0.25, requestedRate * vinyl.rate * Turntable.spinUpFloor)
-    sourceMixer.outputVolume = Turntable.spinUpFloor
+    let resumeGain: Float = vinylSpinUp ? Turntable.spinUpFloor : 1
+    varispeed.rate = max(0.25, requestedRate * vinyl.rate * resumeGain)
+    sourceMixer.outputVolume = resumeGain
     do { if !engine.isRunning { try engine.start() } }
     catch {
       lastPlaybackError = String(describing: error)
@@ -545,6 +546,7 @@ public final class MusicFileDeck {
     }
     if resumeAfterSuspend && !player.isPlaying { player.play() }
     resumeAfterSuspend = false
+    guard vinylSpinUp else { return }
     // A quick spin-up brings the platter back to speed.
     fadeTask = Task { @MainActor [weak self] in
       guard let self else { return }

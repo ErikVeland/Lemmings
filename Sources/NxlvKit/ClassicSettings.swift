@@ -337,6 +337,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
     public var music: ClassicMusicSource
     public var musicStyle: ClassicMusicStyle
     public var musicVolume: Double
+    public var gameplayMusicMotionEnabled: Bool
     public var pauseMusicBeatOnly: Bool
     /// Plays a main theme on the home screen. Off keeps the menu silent.
     public var menuMusic: Bool
@@ -396,6 +397,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
         music: ClassicMusicSource = .amigaModules,
         musicStyle: ClassicMusicStyle = .modern,
         musicVolume: Double = 0.8,
+        gameplayMusicMotionEnabled: Bool? = nil,
         pauseMusicBeatOnly: Bool = false,
         menuMusic: Bool = true,
         sound: ClassicSoundSource = .macintoshResources,
@@ -447,6 +449,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
         self.music = music
         self.musicStyle = musicStyle
         self.musicVolume = musicVolume
+        self.gameplayMusicMotionEnabled = gameplayMusicMotionEnabled ?? (experiencePreset != .original)
         self.pauseMusicBeatOnly = pauseMusicBeatOnly
         self.menuMusic = menuMusic
         self.sound = sound
@@ -536,6 +539,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
             ClassicMusicStyle.self, forKey: .musicStyle) ?? fallback.musicStyle
         musicVolume = try values.decodeIfPresent(
             Double.self, forKey: .musicVolume) ?? fallback.musicVolume
+        gameplayMusicMotionEnabled = try values.decodeIfPresent(Bool.self, forKey: .gameplayMusicMotionEnabled) ?? (savedExperience != .original)
         pauseMusicBeatOnly = try values.decodeIfPresent(Bool.self, forKey: .pauseMusicBeatOnly) ?? false
         menuMusic = try values.decodeIfPresent(Bool.self, forKey: .menuMusic) ?? true
         sound = source(.sound, fallback.sound)
@@ -573,6 +577,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
         hdEffectsEnabled = modern
         fullScreenHDRFlashes = false
         musicStyle = modern ? .modern : .faithful
+        gameplayMusicMotionEnabled = modern
     }
 
     /// Independent controls and volumes do not change the presentation label.

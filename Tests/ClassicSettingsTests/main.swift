@@ -15,6 +15,33 @@ private func require(
     guard condition() else { throw Failure(description: message()) }
 }
 
+private func testOriginalMusicTransport() throws {
+    var settings = ClassicSettings()
+    settings.variableSpeedEnabled = true
+    try require(settings.gameplayMusicMotionEnabled, "Modern music motion should remain enabled by default")
+    settings.applyExperiencePreset(modern: false)
+    try require(!settings.gameplayMusicMotionEnabled && settings.variableSpeedEnabled,
+        "Original should disable music motion, not variable gameplay speed")
+    let restored = try JSONDecoder().decode(ClassicSettings.self, from: JSONEncoder().encode(settings))
+    let legacyOriginal = try JSONDecoder().decode(ClassicSettings.self,
+        from: Data(#"{"experiencePreset":"original"}"#.utf8))
+    let legacyModern = try JSONDecoder().decode(ClassicSettings.self, from: Data("{}".utf8))
+    try require(!restored.gameplayMusicMotionEnabled && !legacyOriginal.gameplayMusicMotionEnabled
+        && legacyModern.gameplayMusicMotionEnabled, "Existing Original and Modern settings must migrate correctly")
+
+    var pitch = GameplayMusicPitch()
+    pitch.update(speed: 10, at: 1)
+    pitch.update(speed: 10, at: 2)
+    try require(pitch.cents > 0, "Modern fast-forward should still glide")
+    pitch.update(speed: 10, at: 2, motionEnabled: restored.gameplayMusicMotionEnabled)
+    try require(pitch.cents == 0, "Selecting Original must remove a live pitch bend immediately")
+    pitch.update(speed: 25, at: 3, motionEnabled: restored.gameplayMusicMotionEnabled)
+    try require(pitch.cents == 0, "Original must stay at normal pitch at any speed")
+    settings.applyExperiencePreset(modern: true)
+    try require(settings.gameplayMusicMotionEnabled, "Modern should restore music motion")
+    print("PASS Original music preference migration, persistence and pitch isolation")
+}
+
 private func testOptionsFollowInstalledData() throws {
     let upgraded = try JSONDecoder().decode(ClassicSettings.self, from: Data("{}".utf8))
     try require(!upgraded.ridiculousSpeedEnabled && !ClassicSettings().ridiculousSpeedEnabled,
@@ -533,6 +560,7 @@ do {
     try testReducedEffects()
     try testHDEffectsPreference()
     try testPointerCapturePreference()
+    try testOriginalMusicTransport()
     try testOptionsFollowInstalledData()
     try testUndecodedSourcesAreNotOffered()
     try testMixingAcrossMachines()

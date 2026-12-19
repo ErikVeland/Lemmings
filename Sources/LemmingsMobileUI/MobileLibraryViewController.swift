@@ -1616,7 +1616,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if game == nil { becomeFirstResponder() }
         scrollView.setContentOffset(.zero, animated: false)
         rebuild()
-        #if os(iOS) || os(visionOS)
+        #if os(iOS)
         // An existing transfer already has licence approval from the player's original tap.
         if next == .data, assetAcquisition.canDownload, GameAssetPack.hasPendingDownload {
             beginGameAssetDownload()
@@ -1650,7 +1650,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             if id == "gameAssets.agree", assetAcquisition.canDownload { beginGameAssetDownload() }
             return
         }
-        #if os(iOS) || os(visionOS)
+        #if os(iOS)
         if id == "gameAssets.alternate", gameAssetProgress == .stalledPrimary {
             GameAssetPack.tryAlternateServer()
             return
@@ -1658,7 +1658,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         #endif
         if id == "dataBack", gameAssetProgress?.canCancel == true {
             resourceTask?.cancel()
-            #if os(iOS) || os(visionOS)
+            #if os(iOS)
             GameAssetPack.cancelPendingDownload()
             #endif
             return
@@ -3291,7 +3291,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             else { notice = error.localizedDescription; rebuild() }
         }
     }
-    #if os(iOS) || os(visionOS)
+    #if os(iOS)
     override func loadView() {
         if #available(iOS 27.1, *) { view = MobileRegionTrackingView() }
         else { super.loadView() }

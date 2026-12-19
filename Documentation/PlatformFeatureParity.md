@@ -89,6 +89,17 @@ measurements used one Mac. Check a second Mac, connected controllers,
 live assistive input, TV focus, physical Duo layouts and service recovery
 before platform sign-off. The first-rescue study still needs participants.
 
+## 3.4 spatial play
+
+Ultimate Lemmix AR uses the shared game sessions and engines on visionOS.
+The flat playfield remains available while the spatial view loads. The
+visionOS simulator build verifies source and resource integration. Check
+table placement, hand input and accessibility on Vision Pro.
+
+Original mode keeps gameplay music at normal pitch. Pause holds the track.
+Fast-forward changes gameplay speed. Modern mode retains its pitch effects
+when the music motion setting is on. Check audible transitions on each device.
+
 ## Audio reserve under load
 
 Mac, iPhone, iPad, Duo and Apple TV share the effects worker. Its first

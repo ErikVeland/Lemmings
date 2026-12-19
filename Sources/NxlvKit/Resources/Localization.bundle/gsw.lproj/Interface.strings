@@ -31,6 +31,7 @@
 "200 Hot Seats saved. Resume one or export your progress." = "200 Hot-Seat-Rundene gspicheret. Spil eini wiiter oder exportier din Fortschritt.";
 "2× Superzoom at cursor, 0.5× time" = "2× Maximalzoom am Ziiger, 0.5× Ziit";
 "2× Zoom at cursor" = "2× Vergröösserig am Ziiger";
+"3D playfield" = "3D-Spiilfäld";
 "5 levels" = "5 Spilstufe";
 "< Level" = "< Spilstufe";
 "< Previous level" = "< Vorigs Level";
@@ -151,6 +152,7 @@
 "Achievements earned" = "Verdienti Erfolg";
 "Achievements…" = "Erfolg …";
 "Across all recorded levels" = "Über alli erfasste Spilstufe";
+"Across the Gap" = "Über de Grabe";
 "Action" = "Aktion";
 "Action replay: {0}" = "Aktione widerhole: {0}";
 "Actions and tools" = "Aktione und Wärkzüüg";
@@ -709,6 +711,7 @@
 "Could not save familiar names. Try again." = "D vertraute Näme händ sich nöd speichere lah. Probier s nomal.";
 "Could not save the input route: {0}" = "De iigäh Wäg hät sich nöd speichere lah: {0}";
 "Could not show the talisman: {0}" = "De Talisman hät sich nöd aazeige lah: {0}";
+"Could not switch artwork for this level." = "D Grafik vo däm Lävel het nöd chöne gwechslet werde.";
 "Could not sync journey: {0}" = "D Reis hät sich nöd abgliiche lah: {0}";
 "Counters" = "Zähler";
 "Counting levels" = "Am Level zelle";
@@ -1007,6 +1010,7 @@
 "Flame Thrower" = "Flammewerfer";
 "Flashes" = "Blitz";
 "Flat Panel" = "Flachbildschirm";
+"Flat playfield" = "Flachs Spiilfäld";
 "Floater" = "Schwäber";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "Schweber schützed einzelni Lemming. Wänn en Arbeiter die Fähigkeit hät, isch de nächscht nöd automatisch gschützt.";
 "Focus last assignment" = "Letschti Zuewiisig in Fokus näh";
@@ -1628,13 +1632,13 @@
 "MOVIE SAVED" = "FILM GSPEICHERET";
 "MUSIC" = "MUSIG";
 "Mac 2× High-Resolution (512x342 / 640x480)" = "Mac 2× höchufglöst (512x342 / 640x480)";
+"Mac+HR" = "Mac+HR";
 "Machine" = "Maschine";
 "Machine preset" = "Grät-Voriischtellig";
 "Macintosh" = "Macintosh";
 "Macintosh (1-bit)" = "Macintosh (1 Bit pro Pixel)";
 "Macintosh (original)" = "Macintosh (Originalfassig)";
 "Macintosh Sound Manager 22 kHz PCM" = "Macintosh Sound Manager 22 kHz PCM";
-"Macintosh artwork could not be applied to this level." = "D Macintosh-Grafik hät sich für die Spilstufe nöd awände lah.";
 "Macintosh sound resources" = "Tonressource vom Macintosh";
 "Macintosh-style 2x" = "Macintosh-Schtill 2×";
 "Macintosh-style 2× artwork" = "2×-Grafik im Macintosh-Schtill";
@@ -1778,6 +1782,7 @@
 "Need 50 survivors to complete this tribe." = "Für d Abschluss vo däm Stamm bruucht s 50 Überläbendi.";
 "Needed {0}  ({1}%)" = "Nötig {0}  ({1}%)";
 "NeoLemmix" = "NeoLemmix";
+"NeoLemmix HR" = "NeoLemmix HR";
 "NeoLemmix Introduction Pack: {0}" = "NeoLemmix-Iifüehrigspack: {0}";
 "NeoLemmix difficulty analysis is not yet available." = "D Uuswärtig vom NeoLemmix-Schwierigkeitsgrad isch no nöd verfüegbar.";
 "NeoLemmix level could not be decoded: {0}" = "NeoLemmix-Spilstufe hät sich nöd lääse lah: {0}";
@@ -1787,6 +1792,8 @@
 "NeoLemmix pack data contains an unsafe path: {0}" = "D Date vo de NeoLemmix-Sammlig händ en unsichere Pfad: {0}";
 "NeoLemmix pack data could not be read: {0}" = "D Date vo de NeoLemmix-Sammlig händ sich nöd lääse lah: {0}";
 "NeoLemmix progress could not be saved: {0}" = "De NeoLemmix-Fortschritt hät sich nöd speichere lah: {0}";
+"NeoLemmix sprites" = "NeoLemmix-Figure";
+"NeoLemmix terrain" = "NeoLemmix-Gländ";
 "Neutral and zombie lemmings cannot take skills." = "Neutrali Lemming und Zombie-Lemming chönd kei Fähigkeit übercho.";
 "New Hot Seat" = "Nöii Hot-Seat-Rundi";
 "New address" = "Neui Adrässä";
@@ -1836,7 +1843,6 @@
 "No announcement was necessary." = "Es hät kei Meldig bruucht.";
 "No appointment is required." = "Es bruucht kei Termin.";
 "No complaints were received." = "Es isch kei Beschwärd iigange.";
-"No contributors listed yet." = "No kei Mitwirkendi uufgfüert.";
 "No entrance in the native L2 level." = "D Original-Spilstufe vo L2 hät kei Iigang.";
 "No established target for this level yet." = "Für die Spilstufe isch no kei Ziil feschtgleit.";
 "No fan level packs are available." = "Kei Fan-Sammlige verfüegbar.";
@@ -2086,6 +2092,7 @@
 "Peter Singer argues for reducing suffering and using evidence to find where our resources can do the most good." = "Peter Singer plädiert defür, Liide z mindere und mit Beleg usezfinde, wo eusi Mittel am meischte nützed.";
 "Phil Snape" = "Phil Snape";
 "Pixel width" = "Pixelbreiti";
+"Place on Table" = "Uf de Tisch stelle";
 "Plan" = "Plane";
 "Plan?" = "Plan, sägsch?";
 "Planter" = "Pflanzer";
@@ -2655,9 +2662,9 @@
 "Short games" = "Churzi Spil";
 "Shoulder buttons change tabs. Right stick scrolls. Release buttons when changing pages." = "D Schultere-Taschte wächsled d Tabs. De rächt Stüürchnüppel scrollt. Lah d Taschte bim Siitewächsel los.";
 "Show / hide Hot Seat ghosts" = "Hot-Seat-Geischter ii- / uusblände";
-"Show Climber and Floater backpacks on Classic lemmings." = "Zeig Chlätterer- und Schweber-Rucksäck bi de klassisch Lemming.";
 "Show Hot Seat ghosts" = "Hot-Seat-Geischter zeige";
 "Show Recorded Routes" = "Uufzeichneti Wäg zeige";
+"Show colour-coded backpacks for permanent skills in Classic and NeoLemmix." = "Zeigt farbigi Rucksäck für dauerhafti Fähigkeite i Classic und NeoLemmix.";
 "Show control tips" = "Stüürigstipps zeige";
 "Show full solution" = "Ganzi Lösig zeige";
 "Show ghost solution?" = "Geischter-Lösig zeige?";
@@ -2748,8 +2755,10 @@
 "Speed {0}x" = "Tempo {0}×";
 "Spend one Level Skip in the journey menu to move past a level." = "Bruch en Übersprung im Reisemenüü, zum e Spilstufe uszlah.";
 "Sports" = "Sportarte";
+"Sprites" = "Figure";
 "Square / X" = "Quadrat / X";
 "Stacker" = "Stapler";
+"Standard" = "Standard";
 "Standard (100%)" = "Normal (100%)";
 "Standing remains under consideration." = "Uufstaa wird immer no erwoge.";
 "Start" = "Aafange";
@@ -2894,6 +2903,7 @@
 "Temporary boost; release to restore speed" = "Churzi Beschlüünigung; loslah für s alte Tempo";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Zäh verschiedeni Spilstufe mit drüü Sterne, ohni Zruggspuule, Rückgängig mache oder Bonusfähigkait.";
 "Terms of Use" = "Nutzigsbedingige";
+"Terrain" = "Gländ";
 "Terrain graphic '{0}:{1}' is ambiguous." = "D Geländegrafik «{0}:{1}» isch nöd eindeutig.";
 "Terrain graphic '{0}:{1}' is missing." = "D Geländegrafik «{0}:{1}» fählt.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "D Geländegruppe «{0}» darf WIDTH oder HEIGHT nöd bruuche.";
@@ -2925,6 +2935,7 @@
 "The Cast in Order of Appearance:" = "D Besetzig i de Reihefolg vom Uuftritt:";
 "The Classic graphics library is not available." = "D klassischi Grafiksammlig isch nöd verfüegbar.";
 "The Classical Utilitarian" = "De klassisch Utilitarischt";
+"The Clay Cut" = "De Schnitt dur de Lehm";
 "The DJ shuffle plays the forum's favourite tracks more often." = "D DJ-Mischig spilt d Lieblingsstück usem Forum öfter.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "De DOS-Zerstörigsmaskesatz hät ungültigi Bildgrössene oder e ungültigi Aazahl Bilder.";
 "The DOS terrain size {0}x{1} is invalid." = "D DOS-Geländegrössi {0}x{1} isch ungültig.";

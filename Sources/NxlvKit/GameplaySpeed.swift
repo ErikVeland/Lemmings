@@ -24,7 +24,8 @@ public struct GameplayMusicPitch: Sendable {
         return ratios.last!
     }
 
-    public mutating func update(speed: Double, at now: TimeInterval) {
+    public mutating func update(speed: Double, at now: TimeInterval, motionEnabled: Bool = true) {
+        guard motionEnabled else { self = Self(); return }
         let t = min(1, max(0, (now - changedAt) / Self.transitionDuration))
         cents = from + (target - from) * t * t * (3 - 2 * t)
         let next = 1200 * log2(Self.ratio(for: speed))

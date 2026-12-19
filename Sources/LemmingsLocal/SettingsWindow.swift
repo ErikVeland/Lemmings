@@ -760,7 +760,8 @@ import NxlvKit
     let folders = GameButton(title: L10n.text("Download soundtracks"), target: self, action: #selector(openMusicLibraries))
     let beat = GameCheckButton(title: L10n.text("Keep the rhythm"), target: self, action: #selector(pauseBeatChanged))
     beat.setAccessibilityLabel(L10n.text("Pause: Keep the rhythm"))
-    beat.state = settings.pauseMusicBeatOnly ? .on : .off
+    beat.isEnabled = settings.gameplayMusicMotionEnabled
+    beat.state = settings.gameplayMusicMotionEnabled && settings.pauseMusicBeatOnly ? .on : .off
     pauseBeatCheck = beat
     let menuTheme = GameCheckButton(title: L10n.text("Play main theme"), target: self, action: #selector(menuMusicChanged))
     menuTheme.setAccessibilityLabel(L10n.text("Main menu: Play main theme"))
@@ -867,7 +868,8 @@ import NxlvKit
     refreshNeoArtwork()
     graphicsShuffleCheck?.state = settings.shuffleGraphics ? .on : .off
     musicShuffleCheck?.state = settings.shuffleMusic ? .on : .off
-    pauseBeatCheck?.state = settings.pauseMusicBeatOnly ? .on : .off
+    pauseBeatCheck?.isEnabled = settings.gameplayMusicMotionEnabled
+    pauseBeatCheck?.state = settings.gameplayMusicMotionEnabled && settings.pauseMusicBeatOnly ? .on : .off
     menuMusicCheck?.state = settings.menuMusic ? .on : .off
     pointerCaptureCheck?.state = settings.confinePointer ? .on : .off
     modernControlsCheck?.state = settings.modernControlsEnabled ? .on : .off
@@ -1032,6 +1034,7 @@ import NxlvKit
     applied.favorBuilders = settings.favorBuilders
     applied.experiencePreset = settings.experiencePreset
     applied.musicStyle = settings.musicStyle
+    applied.gameplayMusicMotionEnabled = settings.gameplayMusicMotionEnabled
     applied.pauseMusicBeatOnly = settings.pauseMusicBeatOnly
     applied.menuMusic = settings.menuMusic
     applied.inspectWhilePaused = settings.inspectWhilePaused

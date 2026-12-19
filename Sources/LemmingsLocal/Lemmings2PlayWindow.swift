@@ -910,17 +910,17 @@ import NxlvKit
     func resumeAudioOutput() throws {
         try sounds.resumeOutput()
         if paused && !canvas.startCountdown.isActive && screen == .playing && game?.isComplete == false {
-            music.suspendOutput(rhythmOnly: userPausedMusic && audioSettings.pauseMusicBeatOnly)
-            dj.suspendOutput(rhythmOnly: userPausedMusic && audioSettings.pauseMusicBeatOnly)
-        } else { try music.resumeOutput(); dj.resumeOutput() }
+            music.suspendOutput(rhythmOnly: userPausedMusic && audioSettings.pauseMusicBeatOnly, immediately: !audioSettings.gameplayMusicMotionEnabled)
+            dj.suspendOutput(rhythmOnly: userPausedMusic && audioSettings.pauseMusicBeatOnly, immediately: !audioSettings.gameplayMusicMotionEnabled)
+        } else { try music.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled); dj.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled) }
     }
     private func updateUserMusicPause() {
         userPausedMusic = paused
         if paused {
-            music.suspendOutput(rhythmOnly: audioSettings.pauseMusicBeatOnly)
-            dj.suspendOutput(rhythmOnly: audioSettings.pauseMusicBeatOnly)
+            music.suspendOutput(rhythmOnly: audioSettings.pauseMusicBeatOnly, immediately: !audioSettings.gameplayMusicMotionEnabled)
+            dj.suspendOutput(rhythmOnly: audioSettings.pauseMusicBeatOnly, immediately: !audioSettings.gameplayMusicMotionEnabled)
         } else {
-            try? music.resumeOutput(); dj.resumeOutput()
+            try? music.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled); dj.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled)
         }
     }
     func refreshMusicMute() {
@@ -942,6 +942,7 @@ import NxlvKit
         audioConfigured = true
         if audioSettings.replayMovesAfterRewind && !settings.replayMovesAfterRewind { discardRewindOrigin() }
         audioSettings = settings
+        speedControl.musicMotionEnabled = settings.gameplayMusicMotionEnabled
         speedControl.variableEnabled = settings.modernControlsEnabled && settings.variableSpeedEnabled
         speedControl.ridiculousEnabled = settings.ridiculousSpeedEnabled
         refreshMotion()
@@ -1191,7 +1192,7 @@ import NxlvKit
             }
         }
         saveCheckpoint(immediately: true)
-        if self.screen == .intro && screen != .intro { introduction = nil; try? music.resumeOutput() }
+        if self.screen == .intro && screen != .intro { introduction = nil; try? music.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled) }
         if screen == .talisman {
             do { award = try Lemmings2Award(root:root,assets:assets,campaign:campaign,
                                           newPiece:self.screen == .results && game?.didWin == true) }
@@ -1262,7 +1263,7 @@ import NxlvKit
             beginReplay()
             userPausedMusic = false
             playTribeMusic()
-            try? music.resumeOutput(); dj.resumeOutput()
+            try? music.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled); dj.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled)
             refreshGame()
         } catch { explain(String(describing: error), returnTo: .briefing) }
     }
@@ -1284,7 +1285,7 @@ import NxlvKit
         show(.playing)
         userPausedMusic = false
         playTribeMusic()
-        try? music.resumeOutput(); dj.resumeOutput()
+        try? music.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled); dj.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled)
         refreshGame()
     }
     private func recordCollectionVisit() {

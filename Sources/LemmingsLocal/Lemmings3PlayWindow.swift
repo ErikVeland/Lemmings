@@ -1058,17 +1058,17 @@ import NxlvKit
     func resumeAudioOutput() throws {
         try warningSound.resumeOutput()
         if paused && !canvas.startCountdown.isActive && !game.isComplete {
-            music.suspendOutput(rhythmOnly: userPausedMusic && audioSettings.pauseMusicBeatOnly)
-            dj.suspendOutput(rhythmOnly: userPausedMusic && audioSettings.pauseMusicBeatOnly)
-        } else { try music.resumeOutput(); dj.resumeOutput() }
+            music.suspendOutput(rhythmOnly: userPausedMusic && audioSettings.pauseMusicBeatOnly, immediately: !audioSettings.gameplayMusicMotionEnabled)
+            dj.suspendOutput(rhythmOnly: userPausedMusic && audioSettings.pauseMusicBeatOnly, immediately: !audioSettings.gameplayMusicMotionEnabled)
+        } else { try music.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled); dj.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled) }
     }
     private func updateUserMusicPause() {
         userPausedMusic = paused
         if paused {
-            music.suspendOutput(rhythmOnly: audioSettings.pauseMusicBeatOnly)
-            dj.suspendOutput(rhythmOnly: audioSettings.pauseMusicBeatOnly)
+            music.suspendOutput(rhythmOnly: audioSettings.pauseMusicBeatOnly, immediately: !audioSettings.gameplayMusicMotionEnabled)
+            dj.suspendOutput(rhythmOnly: audioSettings.pauseMusicBeatOnly, immediately: !audioSettings.gameplayMusicMotionEnabled)
         } else {
-            try? music.resumeOutput(); dj.resumeOutput()
+            try? music.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled); dj.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled)
         }
     }
     func refreshMusicMute() {
@@ -1093,6 +1093,7 @@ import NxlvKit
         if let root = GameResources.resourceURL?.appendingPathComponent("Music") {
             dj.load(soundtracks: SoundtrackPlayer.djSoundtracks(at: root), catalogueRoot: root)
         }
+        speedControl.musicMotionEnabled = settings.gameplayMusicMotionEnabled
         speedControl.variableEnabled = settings.modernControlsEnabled && settings.variableSpeedEnabled
         speedControl.ridiculousEnabled = settings.ridiculousSpeedEnabled
         warningSound.setMuted(muted || settings.sound == .silent)
@@ -1759,7 +1760,7 @@ import NxlvKit
         }
         runMovie.begin(ticksPerSecond: Lemmings3Runtime.ticksPerSecond, title: "\(Lemmings3Brand.current.displayName) - \(campaign.tribe.title) \(campaign.index + 1)")
         userPausedMusic = false
-        try? music.resumeOutput(); dj.resumeOutput()
+        try? music.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled); dj.resumeOutput(vinylSpinUp: audioSettings.gameplayMusicMotionEnabled)
         runMovie.onWillReview = { [weak self] in self?.suspendAudioOutput() }
         runMovie.onDidReview = { [weak self] in try? self?.resumeAudioOutput() }
         if let recorder = runMovie.recorder {
