@@ -199,12 +199,14 @@ import AVFAudio
     }
     func applySettings(profileID: String? = nil) {
         if let profileID { self.profileID = profileID }
+        let previousMotion = settings.classic.gameplayMusicMotionEnabled
         cachedSettings = MobileSettings.load(from: .standard, profileID: self.profileID)
         if appliedRespectMuteSetting != settings.respectMuteSetting {
             appliedRespectMuteSetting = settings.respectMuteSetting
             MobileAudioSessionController.applySettings()
         }
         let c = settings.classic
+        if !c.gameplayMusicMotionEnabled { pitch = GameplayMusicPitch(); applyPitch() }
         if let playing, !playing.hasSuffix("|" + soundtrack) { stop() }
         module.setEnhancements(c.musicStyle == .modern ? .modern : .faithful)
         dj.setEnhancements(c.musicStyle == .modern ? .modern : .faithful)
@@ -214,6 +216,7 @@ import AVFAudio
         recordings.setMuted(!isEnabled || isTestAudioMuted)
         dj.setMuted(!isEnabled || isTestAudioMuted)
         if !isEnabled || volume <= 0 || isTestAudioMuted || (playing == menuKey && !c.menuMusic) { stop() }
+        else if previousMotion && !c.gameplayMusicMotionEnabled && paused && playing != menuKey { applyOutputState() }
     }
 
     /// Plays the main theme while the library shows and no level is open.
@@ -490,7 +493,8 @@ import AVFAudio
         guard self.paused != paused || self.speed != speed || self.rewinding != rewinding else { return }
         let changed = self.paused != paused
         self.paused = paused; self.speed = speed; self.rewinding = rewinding
-        pitch.update(speed: settings.classic.variableSpeedEnabled ? speed : 1, at: ProcessInfo.processInfo.systemUptime)
+        pitch.update(speed: settings.classic.variableSpeedEnabled ? speed : 1, at: ProcessInfo.processInfo.systemUptime,
+            motionEnabled: settings.classic.gameplayMusicMotionEnabled)
         applyPitch()
         if changed { applyOutputState() }
     }
@@ -531,7 +535,8 @@ import AVFAudio
         guard !menuAudioReady, !menuActivationPending, playing != menuKey, !inactive, !isTestAudioMuted else { return }
         let now = ProcessInfo.processInfo.systemUptime
         failureMusic.advance(at: now); nukeMood.advanceReturn(at: now)
-        pitch.update(speed: settings.classic.variableSpeedEnabled ? speed : 1, at: now)
+        pitch.update(speed: settings.classic.variableSpeedEnabled ? speed : 1, at: now,
+            motionEnabled: settings.classic.gameplayMusicMotionEnabled)
         applyPitch()
     }
     private func applyPitch() {
@@ -549,15 +554,16 @@ import AVFAudio
             return
         }
         guard playing != nil else { return }
+        let motion = playing == menuKey || settings.classic.gameplayMusicMotionEnabled
         // The result keeps the muffled track. Returning to the foreground restores it.
-        if resultComplete { try? module.resumeOutput(); recordings.resumeOutput(); dj.resumeOutput(); return }
+        if resultComplete { try? module.resumeOutput(vinylSpinUp: motion); recordings.resumeOutput(vinylSpinUp: motion); dj.resumeOutput(vinylSpinUp: motion); return }
         if paused {
             let rhythm = settings.classic.pauseMusicBeatOnly
-            module.suspendOutput(rhythmOnly: rhythm)
-            recordings.suspendOutput(rhythmOnly: rhythm)
-            dj.suspendOutput(rhythmOnly: rhythm)
+            module.suspendOutput(rhythmOnly: rhythm, immediately: !motion)
+            recordings.suspendOutput(rhythmOnly: rhythm, immediately: !motion)
+            dj.suspendOutput(rhythmOnly: rhythm, immediately: !motion)
         } else {
-            try? module.resumeOutput(); recordings.resumeOutput(); dj.resumeOutput()
+            try? module.resumeOutput(vinylSpinUp: motion); recordings.resumeOutput(vinylSpinUp: motion); dj.resumeOutput(vinylSpinUp: motion)
         }
     }
     func playRewind() {

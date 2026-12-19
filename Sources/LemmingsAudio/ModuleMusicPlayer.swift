@@ -296,7 +296,7 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     DispatchQueue.main.asyncAfter(deadline: .now() + parkDelay, execute: work)
   }
 
-  public func resumeOutput() throws {
+  public func resumeOutput(vinylSpinUp: Bool = true) throws {
     cancelRewind()
     guard isRunning else { return }
     rewindAudio.setRecording(true)
@@ -306,7 +306,7 @@ public final class ModuleMusicPlayer: @unchecked Sendable {
     // Launch, focus and engine-configuration events resume a playing module.
     // Restarting the fade there cut the music to silence each time.
     if outputSuspended {
-      spinUpFrames = Int(sampleRate * spinUpSeconds)
+      spinUpFrames = vinylSpinUp ? Int(sampleRate * spinUpSeconds) : 0
       startFadeFrames = Int(sampleRate * 0.14)
     }
     outputSuspended = false

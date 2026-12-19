@@ -56,13 +56,13 @@ def main():
     args = parser.parse_args()
     if args.source.is_symlink() or args.destination.is_symlink():
         raise ValueError("The mobile resource root must not be a link.")
-    if args.destination.name not in {"UltimateLemmixIOS.app", "UltimateLemmixTVOS.app", "DeskClockWidget.appex"}:
+    if args.destination.name not in {"UltimateLemmixIOS.app", "UltimateLemmixTVOS.app", "UltimateLemmixVision.app", "DeskClockWidget.appex"}:
         raise ValueError("Copy resources only into the separate Ultimate Lemmix mobile products.")
     manifest = json.loads((args.source / MANIFEST).read_bytes())
     fixture = manifest.get("kind") == "ultimate-lemmix-ios-source-fixture"
     if fixture and (os.environ.get("IOS_SOURCE_GATE_ONLY") != "1" or os.environ.get("CODE_SIGNING_ALLOWED") != "NO"
                     or os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1"
-                    or args.destination.name == "UltimateLemmixTVOS.app"):
+                    or args.destination.name not in {"UltimateLemmixIOS.app", "DeskClockWidget.appex"}):
         raise ValueError("The iOS source fixture requires an unsigned iOS source check.")
     if (not fixture and manifest.get("kind") != "ultimate-lemmix-full-game-mobile-resources") or manifest.get("schemaVersion") != 1:
         raise ValueError("The full-game mobile resource manifest is invalid.")

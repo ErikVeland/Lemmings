@@ -271,10 +271,10 @@ import LemmingsAppCore
     player?.suspendOutput(rhythmOnly: rhythmOnly, immediately: immediately, spinDownDuration: spinDownDuration)
   }
 
-  public func resumeOutput() {
+  public func resumeOutput(vinylSpinUp: Bool = true) {
     guard outputSuspended else { return }
     outputSuspended = false
-    if resumeAfterSleep { player?.resumeOutput() }
+    if resumeAfterSleep { player?.resumeOutput(vinylSpinUp: vinylSpinUp) }
     resumeAfterSleep = false
   }
 

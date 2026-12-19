@@ -31,6 +31,7 @@
 "200 Hot Seats saved. Resume one or export your progress." = "Hay 200 partidas por turnos compartidos guardadas. Continúa una o exporta tu progreso.";
 "2× Superzoom at cursor, 0.5× time" = "Superzoom de 2× en el cursor, tiempo a 0.5×";
 "2× Zoom at cursor" = "Zoom de 2× en el cursor";
+"3D playfield" = "Tablero en 3D";
 "5 levels" = "Cinco niveles";
 "< Level" = "< Nivel";
 "< Previous level" = "< Nivel anterior";
@@ -151,6 +152,7 @@
 "Achievements earned" = "Logros obtenidos";
 "Achievements…" = "Logros…";
 "Across all recorded levels" = "En todos los niveles registrados";
+"Across the Gap" = "Cruzar la brecha";
 "Action" = "Acción";
 "Action replay: {0}" = "Repetición de acciones: {0}";
 "Actions and tools" = "Acciones y herramientas";
@@ -709,6 +711,7 @@
 "Could not save familiar names. Try again." = "No se pudieron guardar los nombres conocidos. Inténtalo de nuevo.";
 "Could not save the input route: {0}" = "No se pudo guardar la ruta de entrada: {0}";
 "Could not show the talisman: {0}" = "No se pudo mostrar el talismán: {0}";
+"Could not switch artwork for this level." = "No se pudieron cambiar los gráficos de este nivel.";
 "Could not sync journey: {0}" = "No se pudo sincronizar el recorrido: {0}";
 "Counters" = "Contadores";
 "Counting levels" = "Contando niveles";
@@ -1007,6 +1010,7 @@
 "Flame Thrower" = "Lanzallamas";
 "Flashes" = "Destellos";
 "Flat Panel" = "Pantalla plana";
+"Flat playfield" = "Tablero plano";
 "Floater" = "Flotador";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "La habilidad de flotar protege a cada lemming por separado. Si se la asignas a uno, el siguiente seguirá sin protección.";
 "Focus last assignment" = "Enfocar la última asignación";
@@ -1628,13 +1632,13 @@
 "MOVIE SAVED" = "VÍDEO GUARDADO";
 "MUSIC" = "MÚSICA";
 "Mac 2× High-Resolution (512x342 / 640x480)" = "Alta resolución de Mac 2× (512×342 / 640×480)";
+"Mac+HR" = "Mac+HR";
 "Machine" = "Máquina";
 "Machine preset" = "Ajuste preestablecido de máquina";
 "Macintosh" = "Macintosh";
 "Macintosh (1-bit)" = "Macintosh de 1 bit";
 "Macintosh (original)" = "Macintosh (original)";
 "Macintosh Sound Manager 22 kHz PCM" = "Sound Manager de Macintosh, PCM a 22 kHz";
-"Macintosh artwork could not be applied to this level." = "No se pudieron aplicar los gráficos de Macintosh a este nivel.";
 "Macintosh sound resources" = "Recursos de sonido de Macintosh";
 "Macintosh-style 2x" = "Estilo Macintosh 2x";
 "Macintosh-style 2× artwork" = "Gráficos estilo Macintosh 2×";
@@ -1778,6 +1782,7 @@
 "Need 50 survivors to complete this tribe." = "Se necesitan 50 supervivientes para completar esta tribu.";
 "Needed {0}  ({1}%)" = "Necesarios {0}  ({1} %)";
 "NeoLemmix" = "NeoLemmix";
+"NeoLemmix HR" = "NeoLemmix HR";
 "NeoLemmix Introduction Pack: {0}" = "Paquete de introducción a NeoLemmix: {0}";
 "NeoLemmix difficulty analysis is not yet available." = "El análisis de dificultad de NeoLemmix aún no está disponible.";
 "NeoLemmix level could not be decoded: {0}" = "No se pudo decodificar el nivel de NeoLemmix: {0}";
@@ -1787,6 +1792,8 @@
 "NeoLemmix pack data contains an unsafe path: {0}" = "Los datos del paquete de NeoLemmix contienen una ruta no segura: {0}";
 "NeoLemmix pack data could not be read: {0}" = "No se pudieron leer los datos del paquete de NeoLemmix: {0}";
 "NeoLemmix progress could not be saved: {0}" = "No se pudo guardar el progreso de NeoLemmix: {0}";
+"NeoLemmix sprites" = "Sprites de NeoLemmix";
+"NeoLemmix terrain" = "Terreno de NeoLemmix";
 "Neutral and zombie lemmings cannot take skills." = "Los lemmings neutrales y zombis no pueden recibir habilidades.";
 "New Hot Seat" = "Nuevos turnos compartidos";
 "New address" = "Nueva dirección";
@@ -1836,7 +1843,6 @@
 "No announcement was necessary." = "No hizo falta anunciarlo.";
 "No appointment is required." = "No se necesita cita.";
 "No complaints were received." = "No se recibieron quejas.";
-"No contributors listed yet." = "Todavía no hay colaboradores en la lista.";
 "No entrance in the native L2 level." = "El nivel nativo de L2 no tiene entrada.";
 "No established target for this level yet." = "Aún no hay un objetivo establecido para este nivel.";
 "No fan level packs are available." = "No hay paquetes de niveles de fans disponibles.";
@@ -2086,6 +2092,7 @@
 "Peter Singer argues for reducing suffering and using evidence to find where our resources can do the most good." = "Peter Singer defiende reducir el sufrimiento y usar pruebas para encontrar dónde pueden hacer más bien nuestros recursos.";
 "Phil Snape" = "Phil Snape";
 "Pixel width" = "Ancho en píxeles";
+"Place on Table" = "Colocar en la mesa";
 "Plan" = "Planificar";
 "Plan?" = "¿Planificar?";
 "Planter" = "Sembrador";
@@ -2655,9 +2662,9 @@
 "Short games" = "Partidas cortas";
 "Shoulder buttons change tabs. Right stick scrolls. Release buttons when changing pages." = "Los botones superiores cambian de pestaña. El joystick derecho desplaza la página. Suelta los botones al cambiar de página.";
 "Show / hide Hot Seat ghosts" = "Mostrar u ocultar fantasmas en partidas por turnos";
-"Show Climber and Floater backpacks on Classic lemmings." = "Muestra las mochilas de Escalador y Flotador en los lemmings de Classic.";
 "Show Hot Seat ghosts" = "Mostrar fantasmas en partidas por turnos";
 "Show Recorded Routes" = "Mostrar rutas grabadas";
+"Show colour-coded backpacks for permanent skills in Classic and NeoLemmix." = "Muestra mochilas de colores para las habilidades permanentes en Classic y NeoLemmix.";
 "Show control tips" = "Mostrar consejos de control";
 "Show full solution" = "Mostrar la solución completa";
 "Show ghost solution?" = "¿Mostrar solución fantasma?";
@@ -2748,8 +2755,10 @@
 "Speed {0}x" = "Velocidad {0}×";
 "Spend one Level Skip in the journey menu to move past a level." = "Usa un salto de nivel en el menú del recorrido para pasar al siguiente nivel.";
 "Sports" = "Deportes";
+"Sprites" = "Sprites";
 "Square / X" = "Cuadrado / X";
 "Stacker" = "Apilador";
+"Standard" = "Estándar";
 "Standard (100%)" = "Estándar (100 %)";
 "Standing remains under consideration." = "Todavía se está considerando la posibilidad de ponerse de pie.";
 "Start" = "Iniciar";
@@ -2894,6 +2903,7 @@
 "Temporary boost; release to restore speed" = "Impulso temporal; suelta para recuperar la velocidad anterior";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Diez niveles distintos con tres estrellas, sin rebobinar, deshacer ni usar habilidades extra.";
 "Terms of Use" = "Condiciones de uso";
+"Terrain" = "Terreno";
 "Terrain graphic '{0}:{1}' is ambiguous." = "El gráfico de terreno '{0}:{1}' es ambiguo.";
 "Terrain graphic '{0}:{1}' is missing." = "Falta el gráfico de terreno '{0}:{1}'.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "El grupo de terreno '{0}' no puede usar WIDTH ni HEIGHT.";
@@ -2925,6 +2935,7 @@
 "The Cast in Order of Appearance:" = "El elenco en orden de aparición:";
 "The Classic graphics library is not available." = "La biblioteca de gráficos de Classic no está disponible.";
 "The Classical Utilitarian" = "El utilitarista clásico";
+"The Clay Cut" = "El corte en la arcilla";
 "The DJ shuffle plays the forum's favourite tracks more often." = "La mezcla aleatoria de DJ pone más seguido las pistas favoritas del foro.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "El conjunto de máscaras de destrucción de DOS tiene recuentos o tamaños de fotograma no válidos.";
 "The DOS terrain size {0}x{1} is invalid." = "El tamaño del terreno de DOS {0}×{1} no es válido.";

@@ -55,14 +55,14 @@ import NxlvKit
   func setResultFilter(_ amount: Float) { recording?.setResultFilter(amount); module?.setResultFilter(amount) }
   func setMixBass(_ gain: Float) { recording?.setMixBass(gain); module?.setMixBass(gain) }
   @discardableResult
-  func play() -> Bool {
+  func play(vinylSpinUp: Bool = true) -> Bool {
     if let recording {
-      recording.play()
+      recording.play(vinylSpinUp: vinylSpinUp)
       return recording.isPlaying
     }
     if let module {
       do {
-        if module.isRunning { try module.resumeOutput() } else { try module.start() }
+        if module.isRunning { try module.resumeOutput(vinylSpinUp: vinylSpinUp) } else { try module.start() }
       } catch { return false }
       return module.isOutputRunning
     }
@@ -893,7 +893,7 @@ import NxlvKit
     }
   }
 
-  public func resumeOutput() {
+  public func resumeOutput(vinylSpinUp: Bool = true) {
     guard outputSuspended else { return }
     let interruptedDestination = fadingIn?.url
     let interruptedLevelEntry = fadeIsLevelEntry
@@ -920,14 +920,14 @@ import NxlvKit
       resumeCarry = []
       if let continuing {
         keepPlaying(continuing)
-        continuing.play()
+        continuing.play(vinylSpinUp: vinylSpinUp)
       }
       startLevel(url: pending.url, identity: pending.identity)
       return
     }
-    if resumeDeckA { deckA?.play() }
-    if resumeDeckB { deckB?.play() }
-    resumeCarry.forEach { _ = $0.play() }
+    if resumeDeckA { deckA?.play(vinylSpinUp: vinylSpinUp) }
+    if resumeDeckB { deckB?.play(vinylSpinUp: vinylSpinUp) }
+    resumeCarry.forEach { _ = $0.play(vinylSpinUp: vinylSpinUp) }
     resumeDeckA = false
     resumeDeckB = false
     resumeCarry = []

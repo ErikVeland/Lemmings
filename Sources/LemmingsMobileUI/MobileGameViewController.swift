@@ -3371,7 +3371,7 @@ typealias MobileGameControllerBase = UIViewController
         let c = gameSettings.classic
         let musicState = !music.isEnabled ? L10n.text("Music off") : c.musicVolume == 0 ? L10n.text("Music muted")
             : lifecycle.isInterrupted || !lifecycle.isForeground ? L10n.text("Audio suspended")
-            : c.pauseMusicBeatOnly ? L10n.text("Music: beat only") : L10n.text("Music paused")
+            : c.gameplayMusicMotionEnabled && c.pauseMusicBeatOnly ? L10n.text("Music: beat only") : L10n.text("Music paused")
         let soundState = c.sound == .silent ? L10n.text("SFX off") : c.soundVolume == 0 ? L10n.text("SFX muted") : L10n.text("SFX \(Int(c.soundVolume * 100))%")
         return MobilePauseSummary(level: summary, snapshot: session.snapshot,
             activeCount: session.activeLemmingCount, ticksPerSecond: session.ticksPerSecond,
@@ -3734,7 +3734,7 @@ typealias MobileGameControllerBase = UIViewController
         CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
     }
 
-    #if os(iOS) || os(visionOS)
+    #if os(iOS)
     override func loadView() {
         if #available(iOS 27.1, *) { view = MobileRegionTrackingView() }
         else { super.loadView() }

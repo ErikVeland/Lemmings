@@ -31,6 +31,7 @@
 "200 Hot Seats saved. Resume one or export your progress." = "200 மாறிமுறை ஆட்டங்கள் சேமிக்கப்பட்டுள்ளன. ஒன்றைத் தொடரவும் அல்லது உங்கள் முன்னேற்றத்தை ஏற்றுமதி செய்யவும்.";
 "2× Superzoom at cursor, 0.5× time" = "இடச்சுட்டியில் 2× மிகைப் பெரிதாக்கம், 0.5× நேரம்";
 "2× Zoom at cursor" = "இடச்சுட்டியில் 2× பெரிதாக்கம்";
+"3D playfield" = "முப்பரிமாண ஆடுகளம்";
 "5 levels" = "5 நிலைகள்";
 "< Level" = "< நிலை";
 "< Previous level" = "< முந்தைய நிலை";
@@ -151,6 +152,7 @@
 "Achievements earned" = "பெற்ற சாதனைகள்";
 "Achievements…" = "சாதனைகள்…";
 "Across all recorded levels" = "பதிவு செய்யப்பட்ட அனைத்து நிலைகளிலும்";
+"Across the Gap" = "இடைவெளிக்கு அப்பால்";
 "Action" = "செயல்";
 "Action replay: {0}" = "செயல்களின் மறுஒளிபரப்பு: {0}";
 "Actions and tools" = "செயல்களும் கருவிகளும்";
@@ -709,6 +711,7 @@
 "Could not save familiar names. Try again." = "பழக்கமான பெயர்களைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.";
 "Could not save the input route: {0}" = "உள்ளீட்டு பாதையை சேமிக்க முடியவில்லை: {0}";
 "Could not show the talisman: {0}" = "தாலிமன் காட்ட முடியவில்லை: {0}";
+"Could not switch artwork for this level." = "இந்த நிலையின் வரைகலையை மாற்ற முடியவில்லை.";
 "Could not sync journey: {0}" = "பயணத்தை ஒத்திசைக்க முடியவில்லை: {0}";
 "Counters" = "எண்ணிகள்";
 "Counting levels" = "நிலைகளை எண்ணுகிறது";
@@ -1007,6 +1010,7 @@
 "Flame Thrower" = "தீ வீசுபவர்";
 "Flashes" = "மின்னல்கள்";
 "Flat Panel" = "தட்டைத்திரை";
+"Flat playfield" = "தட்டையான ஆடுகளம்";
 "Floater" = "மிதப்பவர்";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "மிதக்கும் திறன் ஒவ்வொரு லெம்மிங்கையும் தனித்தனியாகப் பாதுகாக்கும். ஒருவருக்குக் கொடுத்தால் அடுத்து வருபவரைப் பாதுகாக்காது.";
 "Focus last assignment" = "கடைசி ஒதுக்கீட்டைக் கவனப்படுத்து";
@@ -1628,13 +1632,13 @@
 "MOVIE SAVED" = "காணொளி சேமிக்கப்பட்டது";
 "MUSIC" = "இசை";
 "Mac 2× High-Resolution (512x342 / 640x480)" = "மேக் 2 × உயர் தெளிவுத்திறன் (512x342 / 640x480)";
+"Mac+HR" = "Mac+HR";
 "Machine" = "கணினி";
 "Machine preset" = "கணினி முன்னமைவு";
 "Macintosh" = "Macintosh";
 "Macintosh (1-bit)" = "Macintosh (1-bit)";
 "Macintosh (original)" = "Macintosh (ஆசல்)";
 "Macintosh Sound Manager 22 kHz PCM" = "Macintosh ஒலி மேலாளர் 22 kHz PCM";
-"Macintosh artwork could not be applied to this level." = "இந்த நிலைக்கு Macintosh ஓவியத்தைப் பயன்படுத்த முடியவில்லை.";
 "Macintosh sound resources" = "Macintosh ஒலி வளங்கள்";
 "Macintosh-style 2x" = "Macintosh பாணி 2x";
 "Macintosh-style 2× artwork" = "Macintosh பாணியில் 2x கலைப்படைப்பு";
@@ -1778,6 +1782,7 @@
 "Need 50 survivors to complete this tribe." = "இந்த பழங்குடியினரை முடிக்க 50 பிழைப்பாளிகள் தேவை.";
 "Needed {0}  ({1}%)" = "தேவை {0} ({1}%)";
 "NeoLemmix" = "NeoLemmix";
+"NeoLemmix HR" = "NeoLemmix HR";
 "NeoLemmix Introduction Pack: {0}" = "NeoLemmix அறிமுகத் தொகுப்பு: {0}";
 "NeoLemmix difficulty analysis is not yet available." = "NeoLemmix சிரம பகுப்பாய்வு இன்னும் கிடைக்கவில்லை.";
 "NeoLemmix level could not be decoded: {0}" = "NeoLemmix நிலையைப் படிக்க முடியவில்லை: {0}";
@@ -1787,6 +1792,8 @@
 "NeoLemmix pack data contains an unsafe path: {0}" = "NeoLemmix பேக் தரவுகளில் பாதுகாப்பற்ற பாதை உள்ளது: {0}";
 "NeoLemmix pack data could not be read: {0}" = "NeoLemmix தொகுப்புத் தரவைப் படிக்க முடியவில்லை: {0}";
 "NeoLemmix progress could not be saved: {0}" = "NeoLemmix முன்னேற்றத்தைச் சேமிக்க முடியவில்லை: {0}";
+"NeoLemmix sprites" = "NeoLemmix உருவங்கள்";
+"NeoLemmix terrain" = "NeoLemmix நிலப்பரப்பு";
 "Neutral and zombie lemmings cannot take skills." = "நடுநிலை லெம்மிங்களுக்கும் ஸாம்பி லெம்மிங்களுக்கும் திறன்களை ஒதுக்க முடியாது.";
 "New Hot Seat" = "புதிய மாறிமுறை";
 "New address" = "புதிய முகவரி";
@@ -1836,7 +1843,6 @@
 "No announcement was necessary." = "எந்த அறிவிப்பும் தேவைப்படவில்லை.";
 "No appointment is required." = "முன்பதிவு தேவையில்லை.";
 "No complaints were received." = "புகார் எதுவும் வரவில்லை.";
-"No contributors listed yet." = "இதுவரை பங்களிப்பாளர்கள் யாரும் பட்டியலிடப்படவில்லை.";
 "No entrance in the native L2 level." = "L2 மட்டத்தில் நுழைவு இல்லை.";
 "No established target for this level yet." = "இந்த மட்டத்திற்கான இலக்கு இன்னும் நிர்ணயிக்கப்படவில்லை.";
 "No fan level packs are available." = "எந்த ரசிகர் நிலை தொகுப்புகளும் கிடைக்கவில்லை.";
@@ -2086,6 +2092,7 @@
 "Peter Singer argues for reducing suffering and using evidence to find where our resources can do the most good." = "பீட்டர் சிங்கர் வலியுறுத்துகிறார் துன்பத்தை குறைப்பது மற்றும் நமது வளங்கள் அதிக நன்மைகளைச் செய்யக்கூடிய இடங்களைக் கண்டறிய ஆதாரங்களைப் பயன்படுத்துவது.";
 "Phil Snape" = "Phil Snape";
 "Pixel width" = "படப்புள்ளி அகலம்";
+"Place on Table" = "மேசையில் வைக்கவும்";
 "Plan" = "திட்டமிடு";
 "Plan?" = "திட்டம்?";
 "Planter" = "நடுபவர்";
@@ -2655,9 +2662,9 @@
 "Short games" = "குறுகிய ஆட்டங்கள்";
 "Shoulder buttons change tabs. Right stick scrolls. Release buttons when changing pages." = "தோள் பொத்தான்கள் தாவல்களை மாற்றும். வலது குச்சி உருட்டும். பக்கங்களை மாற்றும்போது பொத்தான்களை விடவும்.";
 "Show / hide Hot Seat ghosts" = "மாறிமுறை நிழல்களைக் காட்டு / மறை";
-"Show Climber and Floater backpacks on Classic lemmings." = "Classic லெம்மிங்களில் ஏறுபவர் மற்றும் மிதப்பவர் முதுகுப்பைகளைக் காட்டு.";
 "Show Hot Seat ghosts" = "மாறிமுறை நிழல்களைக் காட்டு";
 "Show Recorded Routes" = "பதிவுசெய்யப்பட்ட பாதைகளைக் காண்பி";
+"Show colour-coded backpacks for permanent skills in Classic and NeoLemmix." = "Classic மற்றும் NeoLemmix இல் நிரந்தரத் திறன்களுக்கு வண்ண முதுகுப்பைகளைக் காட்டு.";
 "Show control tips" = "கட்டுப்பாட்டுக் குறிப்புகளைக் காட்டு";
 "Show full solution" = "முழுத் தீர்வைக் காட்டு";
 "Show ghost solution?" = "நிழல் தீர்வைக் காட்டவா?";
@@ -2748,8 +2755,10 @@
 "Speed {0}x" = "வேகம் {0}x";
 "Spend one Level Skip in the journey menu to move past a level." = "ஒரு நிலையைக் கடக்கப் பயண மெனுவில் ஒரு நிலைத் தவிர்ப்பைப் பயன்படுத்துங்கள்.";
 "Sports" = "விளையாட்டுகள்";
+"Sprites" = "உருவங்கள்";
 "Square / X" = "Square / X";
 "Stacker" = "அடுக்குபவர்";
+"Standard" = "இயல்புநிலை";
 "Standard (100%)" = "வழக்கமானது (100%)";
 "Standing remains under consideration." = "எழுந்து நிற்பது இன்னும் பரிசீலனையில் இருக்கிறது.";
 "Start" = "தொடங்கு";
@@ -2894,6 +2903,7 @@
 "Temporary boost; release to restore speed" = "தற்காலிக வேக உயர்வு. முந்தைய வேகத்திற்குத் திரும்ப விடு";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "பின்னோக்கு, செயல்தவிர்ப்பு அல்லது கூடுதல் திறன் இல்லாமல் மூன்று நட்சத்திரம் பெற்ற பத்து வெவ்வேறு நிலைகள்.";
 "Terms of Use" = "பயன்பாட்டு விதிமுறைகள்";
+"Terrain" = "நிலப்பரப்பு";
 "Terrain graphic '{0}:{1}' is ambiguous." = "நிலப்பரப்பு வரைபடம் '{0}:{1}' தெளிவற்றது.";
 "Terrain graphic '{0}:{1}' is missing." = "நிலப்பரப்பு வரைபடம் '{0}:{1}' காணவில்லை.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "'{0}' நிலப்பரப்புக் குழு WIDTH அல்லது HEIGHT பயன்படுத்தக்கூடாது.";
@@ -2925,6 +2935,7 @@
 "The Cast in Order of Appearance:" = "தோற்ற வரிசையில் நடிகர்கள்ஃ";
 "The Classic graphics library is not available." = "Classic கிராபிக்ஸ் நூலகம் கிடைக்கவில்லை.";
 "The Classical Utilitarian" = "மரபுப் பயன்வாதி";
+"The Clay Cut" = "களிமண் வெட்டு";
 "The DJ shuffle plays the forum's favourite tracks more often." = "DJ கலைத்து இயக்கம் மன்றத்தின் விருப்பமான பாடல்களை அடிக்கடி இசைக்கிறது.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "DOS அழிவு முகமூடி தொகுப்பு தவறான சட்டக எண்ணிக்கை அல்லது அளவுகளைக் கொண்டுள்ளது.";
 "The DOS terrain size {0}x{1} is invalid." = "DOS நிலப்பரப்பு அளவு {0}x{1} செல்லாது.";

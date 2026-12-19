@@ -1224,7 +1224,6 @@ public struct Lemmings3Runtime: Sendable {
                 animationCues[lem.id] = nil
             }
             if lem.active { attemptScoring?.observe(id: lem.id, x: lem.x, y: lem.y - 1) }
-            lem.age += 1; lemmings[index] = lem
             lem.age += 1
             if lem.state == .floating {
                 LemmingCanopyCue.record(.init(lemmingID: lem.id, x: lem.x, y: lem.y,

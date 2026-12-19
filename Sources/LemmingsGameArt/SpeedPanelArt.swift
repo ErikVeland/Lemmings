@@ -40,6 +40,35 @@ public enum SpeedPanelArt {
             color: monochrome ? CGColor(gray: 1, alpha: 1) : nil, halo: !monochrome)
     }
 
+    public static func drawDesktopControls(_ label: String, in rect: CGRect, inset: CGFloat, arrows: Bool,
+                                           interface: ClassicMacUserInterface?, monochrome: Bool = false,
+                                           context: CGContext) {
+        let boxes = boxes(in: rect)
+        let area = (arrows ? boxes[1] : rect).insetBy(dx: inset, dy: inset)
+        drawMultiplier(label, in: area, interface: interface, monochrome: monochrome, context: context)
+        let height = max(0, min(15, area.height / 2 - 12))
+        let top = min(area.midY + 20, area.maxY - height)
+        let mark = CGRect(x: area.minX, y: top, width: area.width, height: height)
+        drawForwardMark(centredIn: mark, in: context, monochrome: monochrome, halo: !monochrome)
+        if arrows {
+            drawArrow(in: context, box: boxes[0], pointsRight: false, monochrome: monochrome, fineGrid: true)
+            drawArrow(in: context, box: boxes[2], pointsRight: true, monochrome: monochrome, fineGrid: true)
+        }
+    }
+
+    public static func drawDesktopTier(_ tier: Double, in frame: CGRect, group: CGRect, selected: Bool, enabled: Bool,
+                                       interface: ClassicMacUserInterface?, monochrome: Bool = false, context: CGContext) {
+        let selected = enabled && selected
+        GameControlGroupArt.draw(in: context, frame: frame, group: group, selected: selected,
+                                 face: .speed, monochrome: monochrome)
+        drawMultiplier("\(Int(tier))×", in: frame.insetBy(dx: 3, dy: 5), interface: interface,
+                       selected: selected, monochrome: monochrome, alpha: enabled ? 1 : 0.4, context: context)
+        if selected {
+            context.setFillColor(CGColor(gray: 1, alpha: 1))
+            context.fill(CGRect(x: frame.midX - 8, y: frame.maxY - 5, width: 16, height: 2))
+        }
+    }
+
     /// Leave space above the multiplier for the forward transport mark on tall sockets.
     public static func multiplierBox(in box: CGRect, context: CGContext, monochrome: Bool = false) -> CGRect {
         guard box.height >= 28, box.width >= 18 else { return box }
