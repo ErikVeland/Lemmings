@@ -54,7 +54,16 @@ extension MusicFileDeck {
     deck.engine.stop()
     deck.resumeOutput()
     precondition(deck.isPlaying && deck.engine.isRunning, "Recording did not recover after engine reset")
+    deck.suspendOutput(immediately: true)
+    precondition(!deck.isPlaying, "Original pause must park the recording immediately")
+    deck.resumeOutput(vinylSpinUp: false)
+    precondition(deck.isPlaying && deck.varispeed.rate == 1 && deck.sourceMixer.outputVolume == 1 && deck.fadeTask == nil,
+      "Original resume must continue immediately at normal pitch and gain")
+    deck.suspendOutput(immediately: true)
+    deck.resumeOutput()
+    precondition(deck.varispeed.rate < 1 && deck.fadeTask != nil, "Modern resume must retain its vinyl spin-up")
     deck.stop(); deck.engine.disableManualRenderingMode()
+    print("PASS Original recording pause and steady-pitch resume; Modern spin-up unchanged")
     print("PASS offline recording signal with main actor held: intro once, continuing exact loop, no rendered outro/fade and measured trim routing")
   }
 

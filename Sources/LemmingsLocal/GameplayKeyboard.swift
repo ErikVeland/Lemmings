@@ -8,6 +8,13 @@ import NxlvKit
     private(set) var state: GameplaySpeed
     private var musicPitch = GameplayMusicPitch()
     var bulletTimeActive = false { didSet { if oldValue != bulletTimeActive { onChange() } } }
+    var musicMotionEnabled = true {
+        didSet {
+            guard !musicMotionEnabled, oldValue != musicMotionEnabled else { return }
+            musicPitch = GameplayMusicPitch()
+            onMusicPitchChange(0)
+        }
+    }
     var onMusicPitchChange: (Double) -> Void = { _ in }
     var onChange: () -> Void = {}
     init(legacyMultiplier: Double = 3) { state = GameplaySpeed(legacyMultiplier: legacyMultiplier) }
@@ -44,7 +51,7 @@ import NxlvKit
         if active { state.update(at: now) } else { state.suspend(at: now) }
         let previous = musicPitch.cents
         musicPitch.update(speed: active && variableEnabled && !bulletTimeActive
-            ? state.musicPitchSpeed(at: now) : 1, at: now)
+            ? state.musicPitchSpeed(at: now) : 1, at: now, motionEnabled: musicMotionEnabled)
         if musicPitch.cents != previous { onMusicPitchChange(musicPitch.cents) }
     }
     func tap(at now: TimeInterval = ProcessInfo.processInfo.systemUptime, clickCount: Int = 1) {

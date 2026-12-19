@@ -1634,6 +1634,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     let classicUnlockChanged = settings.unlockAllClassicLevels != updated.unlockAllClassicLevels
     let reduceMotionChanged = settings.reduceMotion != updated.reduceMotion
     let previousSound = settings.sound
+    let disableMusicMotion = settings.gameplayMusicMotionEnabled && !updated.gameplayMusicMotionEnabled
     if settings.replayMovesAfterRewind && !updated.replayMovesAfterRewind {
       session?.resumeFromRewind()
       rewindOriginTick = nil
@@ -1661,6 +1662,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
     }
     if reduceMotionChanged { updateLevelSelectionReducedMotion() }
+    speedControl.musicMotionEnabled = settings.gameplayMusicMotionEnabled
     speedControl.variableEnabled = settings.modernControlsEnabled && settings.variableSpeedEnabled
     speedControl.ridiculousEnabled = settings.ridiculousSpeedEnabled
     panel.modernControlsEnabled = settings.modernControlsEnabled
@@ -1689,9 +1691,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
       playMusicForCurrentLevel()
       if isPaused {
         let rhythmOnly = userPausedMusic && settings.pauseMusicBeatOnly
-        music.suspendOutput(rhythmOnly: rhythmOnly)
-        soundtrack.suspendOutput(rhythmOnly: rhythmOnly)
-        dj.suspendOutput(rhythmOnly: rhythmOnly)
+        music.suspendOutput(rhythmOnly: rhythmOnly, immediately: !settings.gameplayMusicMotionEnabled)
+        soundtrack.suspendOutput(rhythmOnly: rhythmOnly, immediately: !settings.gameplayMusicMotionEnabled)
+        dj.suspendOutput(rhythmOnly: rhythmOnly, immediately: !settings.gameplayMusicMotionEnabled)
       }
     }
 
@@ -1748,6 +1750,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     settingsProfileID = owner
     settings = PlayerControlSettings.load(from: .standard, profileID: owner, legacy: settings).applying(to: settings)
     GameAccessibility.interfaceSize = settings.interfaceSize
+    speedControl.musicMotionEnabled = settings.gameplayMusicMotionEnabled
     speedControl.variableEnabled = settings.modernControlsEnabled && settings.variableSpeedEnabled
     speedControl.ridiculousEnabled = settings.ridiculousSpeedEnabled
     panel.modernControlsEnabled = settings.modernControlsEnabled
@@ -2550,14 +2553,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
     Task { @MainActor [weak self] in
       guard let self, !self.audioIsSleeping else { return }
       if self.phase == .playing && self.isPaused && !self.playfield.startCountdown.isActive && self.session?.isComplete == false {
-        self.music.suspendOutput(rhythmOnly: self.userPausedMusic && self.settings.pauseMusicBeatOnly)
-        self.soundtrack.suspendOutput(rhythmOnly: self.userPausedMusic && self.settings.pauseMusicBeatOnly)
-        self.dj.suspendOutput(rhythmOnly: self.userPausedMusic && self.settings.pauseMusicBeatOnly)
+        self.music.suspendOutput(rhythmOnly: self.userPausedMusic && self.settings.pauseMusicBeatOnly, immediately: !self.settings.gameplayMusicMotionEnabled)
+        self.soundtrack.suspendOutput(rhythmOnly: self.userPausedMusic && self.settings.pauseMusicBeatOnly, immediately: !self.settings.gameplayMusicMotionEnabled)
+        self.dj.suspendOutput(rhythmOnly: self.userPausedMusic && self.settings.pauseMusicBeatOnly, immediately: !self.settings.gameplayMusicMotionEnabled)
       } else {
-        do { try self.music.resumeOutput() }
+        do { try self.music.resumeOutput(vinylSpinUp: self.settings.gameplayMusicMotionEnabled) }
         catch { self.setStatus(L10n.text("Audio unavailable: \(error.localizedDescription)")) }
-        self.soundtrack.resumeOutput()
-        self.dj.resumeOutput()
+        self.soundtrack.resumeOutput(vinylSpinUp: self.settings.gameplayMusicMotionEnabled)
+        self.dj.resumeOutput(vinylSpinUp: self.settings.gameplayMusicMotionEnabled)
       }
       do { try self.effects.resumeOutput() }
       catch { self.setStatus(L10n.text("Audio unavailable: \(error.localizedDescription)")) }
@@ -9953,9 +9956,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func applyUserMusicPause() {
     userPausedMusic = isPaused
     if isPaused {
-      music.suspendOutput(rhythmOnly: settings.pauseMusicBeatOnly)
-      soundtrack.suspendOutput(rhythmOnly: settings.pauseMusicBeatOnly)
-      dj.suspendOutput(rhythmOnly: settings.pauseMusicBeatOnly)
+      music.suspendOutput(rhythmOnly: settings.pauseMusicBeatOnly, immediately: !settings.gameplayMusicMotionEnabled)
+      soundtrack.suspendOutput(rhythmOnly: settings.pauseMusicBeatOnly, immediately: !settings.gameplayMusicMotionEnabled)
+      dj.suspendOutput(rhythmOnly: settings.pauseMusicBeatOnly, immediately: !settings.gameplayMusicMotionEnabled)
     }
   }
 
@@ -9977,10 +9980,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
       if phase == .playing { session?.resumeFromRewind() }
       rewindOriginTick = nil
       playfield.endRewindCue()
-      do { try music.resumeOutput() }
+      do { try music.resumeOutput(vinylSpinUp: settings.gameplayMusicMotionEnabled) }
       catch { setStatus(L10n.text("Audio unavailable: \(error.localizedDescription)")) }
-      soundtrack.resumeOutput()
-      dj.resumeOutput()
+      soundtrack.resumeOutput(vinylSpinUp: settings.gameplayMusicMotionEnabled)
+      dj.resumeOutput(vinylSpinUp: settings.gameplayMusicMotionEnabled)
       do { try effects.resumeOutput() }
       catch { setStatus(L10n.text("Audio unavailable: \(error.localizedDescription)")) }
       lastStepTime = nil
