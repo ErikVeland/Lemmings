@@ -295,6 +295,7 @@ public struct NxlvRenderedLevel: Sendable {
   /// fully opaque, which controls CE constructive no-overwrite rendering.
   public let terrainOpaqueMask: [UInt8]
   public let gadgets: [NxlvRenderedGadget]
+  fileprivate(set) var macExitDoors: [MacExitDoor] = []
   /// Optional source layers retained for live terrain compositing in the app.
   public let backgroundRGBA: [UInt8]
   /// Optional 2× background pixels, including static background objects.
@@ -366,20 +367,23 @@ public struct NxlvRenderResult: Sendable {
   }
 }
 
-/// A deterministic renderer for low-resolution NeoLemmix level graphics.
+/// Logical masks always use the standard graphics. The optional 2× plane is display only.
 public struct NxlvRenderer: Sendable {
   public let limits: NxlvRendererLimits
   public let retainsVisualLayers: Bool
   public let macArtwork: NeoLemmixMacArtwork?
+  public let highResolution: Bool
 
   public init(
     limits: NxlvRendererLimits = NxlvRendererLimits(),
     retainsVisualLayers: Bool = false,
-    macArtwork: NeoLemmixMacArtwork? = nil
+    macArtwork: NeoLemmixMacArtwork? = nil,
+    highResolution: Bool = false
   ) {
     self.limits = limits
     self.retainsVisualLayers = retainsVisualLayers
     self.macArtwork = macArtwork
+    self.highResolution = highResolution
   }
 
   public func render(
@@ -391,7 +395,7 @@ public struct NxlvRenderer: Sendable {
       resolution: resolution,
       limits: limits,
       retainsVisualLayers: retainsVisualLayers,
-      macArtwork: macArtwork
+      macArtwork: macArtwork, highResolution: highResolution
     )
     return engine.render()
   }
@@ -532,6 +536,7 @@ private struct PreparedTerrain {
 }
 
 private struct PreparedGadget {
+  let nativeMacExit: Bool
   let plane: PixelPlane
   let frames: [PixelPlane]
   let secondaryAnimations: [PreparedGadgetAnimation]
@@ -599,6 +604,9 @@ private struct NxlvRenderEngine {
   let limits: NxlvRendererLimits
   let retainsVisualLayers: Bool
   let macArtwork: NeoLemmixMacArtwork?
+  let highResolution: Bool
+  var decodedHRPixels = 0
+  var macExitDoors: [MacExitDoor] = []
 
   var diagnostics: [NxlvRenderDiagnostic] = []
   var assets: [RenderAssetKey: NxlvResolvedStyleAsset] = [:]
@@ -669,27 +677,29 @@ private struct NxlvRenderEngine {
     compositeLayer(terrainLayer.rgba, over: &composite)
     compositeLayer(foregroundLayer.rgba, over: &composite)
 
+    var rendered = NxlvRenderedLevel(
+      width: level.width,
+      height: level.height,
+      rgba: composite,
+      solidMask: terrainLayer.solid,
+      steelMask: terrainLayer.steel,
+      oneWayMask: oneWayMask,
+      oneWayEligibleMask: terrainLayer.oneWayEligible,
+      gadgets: renderedGadgets,
+      terrainOpaqueMask: stride(from: 3, to: terrainLayer.rgba.count, by: 4).map {
+        terrainLayer.rgba[$0] == 255 ? 1 : 0
+      },
+      backgroundRGBA: retainsVisualLayers ? liveBackgroundLayer.rgba : [],
+      macBackgroundRGBA: retainsVisualLayers ? liveBackgroundLayer.macRGBA : [],
+      terrainRGBA: retainsVisualLayers ? terrainLayer.rgba : [],
+      macTerrainRGBA: retainsVisualLayers ? terrainLayer.macRGBA : [],
+      foregroundRGBA: retainsVisualLayers ? foregroundLayer.rgba : [],
+      macForegroundRGBA: retainsVisualLayers ? foregroundLayer.macRGBA : [],
+      constructiveRGBA: themeMaskRGBA()
+    )
+    rendered.macExitDoors = macExitDoors
     return NxlvRenderResult(
-      renderedLevel: NxlvRenderedLevel(
-        width: level.width,
-        height: level.height,
-        rgba: composite,
-        solidMask: terrainLayer.solid,
-        steelMask: terrainLayer.steel,
-        oneWayMask: oneWayMask,
-        oneWayEligibleMask: terrainLayer.oneWayEligible,
-        gadgets: renderedGadgets,
-        terrainOpaqueMask: stride(from: 3, to: terrainLayer.rgba.count, by: 4).map {
-          terrainLayer.rgba[$0] == 255 ? 1 : 0
-        },
-        backgroundRGBA: retainsVisualLayers ? liveBackgroundLayer.rgba : [],
-        macBackgroundRGBA: retainsVisualLayers ? liveBackgroundLayer.macRGBA : [],
-        terrainRGBA: retainsVisualLayers ? terrainLayer.rgba : [],
-        macTerrainRGBA: retainsVisualLayers ? terrainLayer.macRGBA : [],
-        foregroundRGBA: retainsVisualLayers ? foregroundLayer.rgba : [],
-        macForegroundRGBA: retainsVisualLayers ? foregroundLayer.macRGBA : [],
-        constructiveRGBA: themeMaskRGBA()
-      ),
+      renderedLevel: rendered,
       diagnostics: diagnostics,
       styleDiagnostics: resolution.diagnostics
     )
@@ -1343,6 +1353,13 @@ private struct NxlvRenderEngine {
           noOverwrite: gadget.noOverwrite,
           onlyOnTerrain: gadget.onlyOnTerrain
         ))
+      if prepared.nativeMacExit, let bounds = triggerBounds, let frame = prepared.frames.first,
+         destinationX < level.width, destinationX > -frame.width,
+         let right = checkedSum(bounds.x, bounds.width), let bottom = checkedSum(bounds.y, bounds.height),
+         let centre = MacExitDoor.visibleCentre(frame.macRGBA, width: frame.width * 2) {
+        macExitDoors.append(MacExitDoor(x1: bounds.x, y1: bounds.y, x2: right, y2: bottom,
+                                        doubledCentre: destinationX * 4 + centre))
+      }
     }
   }
 
@@ -1592,6 +1609,9 @@ private struct NxlvRenderEngine {
       && ![.entrance, .pickupSkill, .updraft, .portal].contains(metadata.effect)
     let rotate = gadget.rotate
       && ![.entrance, .forceLeft, .forceRight, .pickupSkill, .updraft, .splitter, .portal].contains(metadata.effect)
+    // Only a verified Mac sheet has detail before the reconstruction pass.
+    let nativeMacExit = (metadata.effect == .exit || metadata.effect == .lockedExit)
+      && sourceFrames.first?.macRGBA.isEmpty == false
     sourceFrames = recreatedFrames(sourceFrames, asset: asset)
 
     for index in sourceFrames.indices {
@@ -1773,6 +1793,7 @@ private struct NxlvRenderEngine {
       effect = metadata.effect
     }
     return PreparedGadget(
+      nativeMacExit: nativeMacExit,
       plane: plane,
       frames: frames,
       secondaryAnimations: secondaryAnimations,
@@ -2141,6 +2162,47 @@ private struct NxlvRenderEngine {
       return nil
     }
 
+    guard let bytes = pixels(of: image, byteCount: byteCount) else {
+      append(
+        .error, .malformedPNG, L10n.text("A bitmap context cannot decode the PNG graphic."),
+        path: standardized.path)
+      return nil
+    }
+    var plane = PixelPlane(width: width, height: height, rgba: bytes)
+    // Keep optional HR files out of the logical decode budget and all collision data.
+    // In Mac+HR, a verified original takes priority over an HR companion for this piece.
+    if let replacement = macArtwork?.replacement(
+      asset: asset, url: url, width: width, height: height, rgba: bytes
+    ) {
+      plane.macRGBA = replacement
+    } else if highResolution, asset.resolvedReference.kind == .terrain,
+       pixelCount <= (limits.maximumDecodedGraphicPixels - decodedHRPixels) / 4,
+       let image = NeoLemmixHR.image(for: url, in: styleRoot, width: width, height: height, limits: limits),
+       var detail = pixels(of: image, byteCount: byteCount * 4) {
+      decodedHRPixels += pixelCount * 4
+      // A fully transparent 2× block must never hide a solid logical pixel.
+      for cell in 0..<pixelCount where bytes[cell * 4 + 3] != 0 {
+        let a = ((cell / width) * width * 4 + (cell % width) * 2) * 4
+        let b = a + width * 8
+        if detail[a + 3] | detail[a + 7] | detail[b + 3] | detail[b + 7] == 0 {
+          for index in [a, a + 4, b, b + 4] {
+            detail[index..<index + 4] = bytes[cell * 4..<cell * 4 + 4]
+          }
+        }
+      }
+      plane.macRGBA = detail
+    } else if let macArtwork {
+      plane.macRGBA = asset.resolvedReference.kind == .object ? [] : macArtwork.recreated(
+        asset: asset, width: width, height: height, rgba: bytes
+      )
+    }
+    decodedGraphicPixelCount = totalDecodedPixels
+    decodedGraphics[standardized] = plane
+    return plane
+  }
+
+  private func pixels(of image: CGImage, byteCount: Int) -> [UInt8]? {
+    let width = image.width, height = image.height
     var bytes = Array(repeating: UInt8(0), count: byteCount)
     let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
     let bitmapInfo =
@@ -2162,24 +2224,9 @@ private struct NxlvRenderEngine {
       context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
       return true
     }
-    guard decoded else {
-      append(
-        .error, .malformedPNG, L10n.text("A bitmap context cannot decode the PNG graphic."),
-        path: standardized.path)
-      return nil
-    }
+    guard decoded else { return nil }
     unpremultiplyRGBA(&bytes)
-    var plane = PixelPlane(width: width, height: height, rgba: bytes)
-    if let macArtwork {
-      plane.macRGBA = macArtwork.replacement(
-        asset: asset, url: url, width: width, height: height, rgba: bytes
-      ) ?? (asset.resolvedReference.kind == .object ? [] : macArtwork.recreated(
-        asset: asset, width: width, height: height, rgba: bytes
-      ))
-    }
-    decodedGraphicPixelCount = totalDecodedPixels
-    decodedGraphics[standardized] = plane
-    return plane
+    return bytes
   }
 
   private func integerProperty(_ value: Any?) -> Int? {

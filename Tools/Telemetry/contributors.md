@@ -8,6 +8,10 @@ Erik Veland 🏳️‍⚧️🇵🇸 — Ultimate Lemmings
 
 Uvasree Gnanasekar
 
+## Scoring system
+
+Eric Lang
+
 ## Original games
 
 DMA Design and Psygnosis — Lemmings and its original artwork, music and game design

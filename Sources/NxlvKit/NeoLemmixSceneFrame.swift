@@ -74,13 +74,14 @@ public enum NeoLemmixSceneFrame {
         entranceOpenTick: Int? = nil,
         splitterDirections: [Int: NeoLemmixDirection]? = nil,
         useMacArtwork: Bool = false,
+        useNeoLemmixHR: Bool = false,
         preparedTerrainRGBA: [UInt8]? = nil
     ) -> [UInt8] {
         frame(rendered, terrain: current, stonerRGBA: stonerRGBA, stonerWidth: stonerWidth,
             stonerHeight: stonerHeight, zones: zones, disabledZoneIDs: disabledZoneIDs,
             gadgetAnimationFrames: gadgetAnimationFrames, secondaryAnimationStates: secondaryAnimationStates,
             tickCount: tickCount, entranceOpenTick: entranceOpenTick, splitterDirections: splitterDirections,
-            useMacArtwork: useMacArtwork, preparedTerrainRGBA: preparedTerrainRGBA).rgba
+            useMacArtwork: useMacArtwork, useNeoLemmixHR: useNeoLemmixHR, preparedTerrainRGBA: preparedTerrainRGBA).rgba
     }
 
     /// Retains terrain-clipped arrow light for the native HDR overlay.
@@ -98,6 +99,7 @@ public enum NeoLemmixSceneFrame {
         entranceOpenTick: Int? = nil,
         splitterDirections: [Int: NeoLemmixDirection]? = nil,
         useMacArtwork: Bool = false,
+        useNeoLemmixHR: Bool = false,
         includeArrowGlints: Bool = false,
         preparedTerrainRGBA: [UInt8]? = nil
     ) -> (rgba: [UInt8], glints: ClassicMacScene.ArrowGlints?) {
@@ -116,14 +118,15 @@ public enum NeoLemmixSceneFrame {
         var terrain = preparedTerrainRGBA?.count == byteCount ? preparedTerrainRGBA!
             : terrainRGBA(rendered, terrain: current, stonerRGBA: stonerRGBA,
                           stonerWidth: stonerWidth, stonerHeight: stonerHeight)
-        let pixelScale = useMacArtwork ? 2 : 1
+        let detailed = useMacArtwork || useNeoLemmixHR
+        let pixelScale = detailed ? 2 : 1
         func displayPixels(_ pixels: [UInt8]) -> [UInt8] {
-            useMacArtwork ? NeoLemmixMacArtwork.doubled(pixels, width: rendered.width, height: rendered.height) : pixels
+            detailed ? NeoLemmixMacArtwork.doubled(pixels, width: rendered.width, height: rendered.height) : pixels
         }
-        if useMacArtwork {
+        if detailed {
             var high = rendered.macTerrainRGBA.count == byteCount * 4
                 ? rendered.macTerrainRGBA : displayPixels(rendered.terrainRGBA)
-            let statue = stonerRGBA.isEmpty && current.stonerSourceMask != nil ? NeoLemmixMacPose.statueRGBA : nil
+            let statue = useMacArtwork && stonerRGBA.isEmpty && current.stonerSourceMask != nil ? NeoLemmixMacPose.statueRGBA : nil
             for index in 0..<pixelCount {
                 let x = index % rendered.width, y = index / rendered.width
                 guard current.solidMask[index] == 0 || rendered.solidMask[index] == 0
@@ -147,7 +150,7 @@ public enum NeoLemmixSceneFrame {
         let region = SceneRasterContext.region(width: rendered.width * pixelScale, height: rendered.height * pixelScale)
         terrain = SceneRasterContext.crop(terrain, width: rendered.width * pixelScale, height: rendered.height * pixelScale)
         var glints: ClassicMacScene.GlintCanvas?
-        if useMacArtwork && includeArrowGlints {
+        if detailed && includeArrowGlints {
             let arrows = rendered.gadgets.filter { $0.visualLayer == .oneWayArrow }
             let left = max(0, arrows.map(\.x).min() ?? 0) * 2
             let top = max(0, arrows.map(\.y).min() ?? 0) * 2
@@ -159,13 +162,13 @@ public enum NeoLemmixSceneFrame {
             }
         }
         func primaryPixels(_ gadget: NxlvRenderedGadget, frame: Int) -> [UInt8] {
-            if useMacArtwork, gadget.macAnimationRGBA.indices.contains(frame),
+            if detailed, gadget.macAnimationRGBA.indices.contains(frame),
                gadget.macAnimationRGBA[frame].count == gadget.width * gadget.height * 16 {
                 return gadget.macAnimationRGBA[frame]
             }
             return gadget.animationRGBA[frame]
         }
-        var result = useMacArtwork && rendered.macBackgroundRGBA.count == byteCount * 4
+        var result = detailed && rendered.macBackgroundRGBA.count == byteCount * 4
             ? rendered.macBackgroundRGBA : displayPixels(rendered.backgroundRGBA)
         result = SceneRasterContext.crop(result, width: rendered.width * pixelScale, height: rendered.height * pixelScale)
         let hasRetainedGadgets = !rendered.gadgets.isEmpty
@@ -197,7 +200,7 @@ public enum NeoLemmixSceneFrame {
                     tickCount: tickCount,
                     deltaX: movement.x,
                     deltaY: movement.y,
-                    useMacArtwork: useMacArtwork,
+                    useMacArtwork: detailed,
                     to: &layers
                 )
                 for layer in layers.sorted(by: {
@@ -291,7 +294,7 @@ public enum NeoLemmixSceneFrame {
                     tickCount: tickCount,
                     deltaX: movement.x,
                     deltaY: movement.y,
-                    useMacArtwork: useMacArtwork,
+                    useMacArtwork: detailed,
                     to: &layers
                 )
                 let noOverwrite = visualLayer == .noOverwrite
@@ -301,7 +304,7 @@ public enum NeoLemmixSceneFrame {
                     $0.zIndex == $1.zIndex
                         ? $0.order < $1.order : $0.zIndex < $1.zIndex
                 }) {
-                    if useMacArtwork && visualLayer == .oneWayArrow {
+                    if detailed && visualLayer == .oneWayArrow {
                         let source = layer.rgba.count == layer.width * layer.height * 16
                             ? layer.rgba : NeoLemmixMacArtwork.doubled(layer.rgba, width: layer.width, height: layer.height)
                         ClassicMacScene.wrapArrows(.init(x: 0, y: 0, width: layer.width * 2,
@@ -331,7 +334,7 @@ public enum NeoLemmixSceneFrame {
             }
             composite(foreground, over: &result)
         } else {
-            let foreground = useMacArtwork && rendered.macForegroundRGBA.count == byteCount * 4
+            let foreground = detailed && rendered.macForegroundRGBA.count == byteCount * 4
                 ? rendered.macForegroundRGBA : displayPixels(rendered.foregroundRGBA)
             composite(SceneRasterContext.crop(foreground, width: rendered.width * pixelScale, height: rendered.height * pixelScale), over: &result)
         }

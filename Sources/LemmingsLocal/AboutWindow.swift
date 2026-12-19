@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import LemmingsAppCore
+import LemmingsAudio
 import LemmingsGameArt
 import NxlvKit
 
@@ -13,6 +14,7 @@ import NxlvKit
     private let defaults: UserDefaults
     private let loadContributors: () async throws -> String
     private var task: Task<Void, Never>?
+    private var musicTask: Task<Void, Never>?
     private var page: GameMenuPage?
 
     init(resources: URL = Bundle.main.resourceURL ?? Bundle.main.bundleURL,
@@ -34,10 +36,13 @@ import NxlvKit
         tabs.autoresizingMask = [.width, .height]
         let content = AboutContent(resources: resources)
         let overview = AboutMarkdownView(markdown: content.heritage
-            ?? "# Ultimate Lemmings\n\n" + L10n.text("A rescue worth another try."))
+            ?? "# Ultimate Lemmings\n\n" + L10n.text("A rescue worth another try."), playIntro: { [weak page] in
+                guard let window = page?.window else { return }
+                GameScreen.shared.playCracktro(in: window)
+            })
         let history = AboutHistoryView(markdown: content.versionHistory ?? L10n.text("Version history unavailable."))
         let contributors = AboutMarkdownView(markdown: defaults.string(forKey: AboutContent.contributorCacheKey)
-            ?? content.contributors ?? L10n.text("No contributors listed yet."))
+            ?? content.contributors ?? "# " + L10n.text("Contributors"), musicCredits: [])
         for (name, view) in [(L10n.text("About"), overview), (L10n.text("Version history"), history),
                              (L10n.text("Contributors"), contributors)] {
             let item = NSTabViewItem(identifier: name)
@@ -59,7 +64,11 @@ import NxlvKit
         self.page = page
         GameScreen.shared.present(page, owner: owner, onDismiss: { [weak self] in
             self?.task?.cancel(); self?.task = nil; self?.page = nil
+            self?.musicTask?.cancel(); self?.musicTask = nil
         })
+        musicTask = MusicLibrary.observeCredits { [weak contributors] music in
+            contributors?.musicCredits = music
+        }
         refresh(contributors)
         return page
     }
@@ -177,29 +186,38 @@ import NxlvKit
         let title: Bool
     }
     private var rows: [Row] = []
+    private let introButton: GameActionButton?
     private var resetScroll = true
     var onRetry: (() -> Void)?
     var status: String? { didSet { statusLabel.stringValue = status ?? ""; needsLayout = true } }
     var showsRetry = false { didSet { needsLayout = true } }
     var markdown: String { didSet { rebuild() } }
+    var musicCredits: [AboutContent.Paragraph]? {
+        didSet { if oldValue != musicCredits { rebuild(resetPosition: false) } }
+    }
 
-    init(markdown: String) {
+    init(markdown: String, musicCredits: [AboutContent.Paragraph]? = nil, playIntro: (() -> Void)? = nil) {
         self.markdown = markdown
+        self.musicCredits = musicCredits
+        introButton = playIntro.map { GameActionButton(title: L10n.text("Play cracktro"), primary: false, onPress: $0) }
         super.init(frame: .zero)
         scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = false
         scroll.drawsBackground = false; scroll.scrollerStyle = .overlay
         scroll.documentView = document
         addSubview(scroll); addSubview(statusLabel); addSubview(retry)
+        if let introButton { addSubview(introButton) }
         retry.target = self; retry.action = #selector(retryLoad)
         rebuild()
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
     @objc private func retryLoad() { showsRetry = false; onRetry?() }
 
-    private func rebuild() {
+    private func rebuild(resetPosition: Bool = true) {
         document.subviews.forEach { $0.removeFromSuperview() }
         rows.removeAll()
-        for paragraph in AboutContent.paragraphs(markdown: markdown) {
+        let paragraphs = musicCredits.map { AboutContent.contributorParagraphs(markdown: markdown, music: $0) }
+            ?? AboutContent.paragraphs(markdown: markdown)
+        for paragraph in paragraphs {
             let label = GameLabel(labelWithString: paragraph.text)
             label.role = paragraph.heading ? .heading : .body
             label.alignment = .left
@@ -209,7 +227,7 @@ import NxlvKit
             if let marker { document.addSubview(marker) }
             rows.append(Row(label: label, marker: marker, heading: paragraph.heading, title: paragraph.title))
         }
-        resetScroll = true
+        if resetPosition { resetScroll = true }
         needsLayout = true
     }
 
@@ -219,7 +237,11 @@ import NxlvKit
         statusLabel.isHidden = status == nil; retry.isHidden = !showsRetry
         statusLabel.frame = CGRect(x: 16, y: 4, width: max(0, bounds.width - 150), height: 32)
         retry.frame = CGRect(x: max(0, bounds.width - 120), y: 4, width: 104, height: 32)
-        scroll.frame = CGRect(x: 0, y: footer, width: bounds.width, height: max(0, bounds.height - footer))
+        let header: CGFloat = introButton == nil ? 0 : 56
+        let buttonWidth = min(bounds.width, 320)
+        introButton?.frame = CGRect(x: (bounds.width - buttonWidth) / 2, y: bounds.height - 48,
+                                    width: buttonWidth, height: 48)
+        scroll.frame = CGRect(x: 0, y: footer, width: bounds.width, height: max(0, bounds.height - footer - header))
         // NSScrollView must finish tiling before the reading column is measured.
         // Otherwise the first visible frame wraps against the previous clip size.
         scroll.tile()

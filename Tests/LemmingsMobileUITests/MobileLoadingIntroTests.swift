@@ -69,6 +69,26 @@ import UIKit
 
 @Suite(.serialized)
 @MainActor struct MobileLoadingIntroTests {
+    @Test func manualIntroStartsImmediatelyAndReleasesTheMenu() {
+        let fixture = LoadingIntroFixture()
+        fixture.settings.classic.reduceMotion = true
+        fixture.intro.start(in: fixture.host, configuration: .ultimateLemmix, message: "", immediate: true,
+            settings: { fixture.settings }, musicChanged: {
+                fixture.playback.events.append(fixture.intro.ownsMusic ? "menu.pause" : "menu.restore")
+            },
+            isLoading: { true })
+        #expect(fixture.intro.isPresented)
+        #expect(fixture.intro.ownsMusic)
+        #expect(fixture.playback.events.contains("menu.pause"))
+        #expect(!fixture.playback.events.contains("menu.restore"))
+        #expect(fixture.host.subviews.last?.isUserInteractionEnabled == false)
+        fixture.intro.stop()
+        #expect(!fixture.intro.isPresented)
+        #expect(!fixture.intro.ownsMusic)
+        #expect(fixture.host.subviews == [fixture.foreground])
+        #expect(fixture.playback.events.last == "menu.restore")
+    }
+
     @Test func fastLoadsAndCancelledRequestsNeverStartTheIntro() async {
         let fixture = LoadingIntroFixture()
         await fixture.start(startedAt: .now())

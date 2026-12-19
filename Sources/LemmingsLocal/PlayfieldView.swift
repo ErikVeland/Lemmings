@@ -416,6 +416,8 @@ struct ReticleFeedback {
   var classicScene: ClassicRenderedLevel? {
     didSet { invalidateClassicScene() }
   }
+  var neoHRArtworkEnabled = false { didSet { sceneTick = nil; invalidateSprites() } }
+  private var neoPixelScale: Int { neoMacArtworkEnabled || neoHRArtworkEnabled ? 2 : 1 }
   var neoMacArtworkEnabled = false { didSet { sceneTick = nil; invalidateSprites() } }
   var neoScene: NxlvRenderedLevel? {
     didSet { sceneTick = nil; needsDisplay = true }
@@ -506,17 +508,17 @@ struct ReticleFeedback {
       tickCount: session.simulation.tickCount,
       entranceOpenTick: session.simulation.configuration.entranceOpenTick,
       splitterDirections: session.simulation.splitterDirections,
-      useMacArtwork: neoMacArtworkEnabled,
+      useMacArtwork: neoMacArtworkEnabled, useNeoLemmixHR: neoHRArtworkEnabled,
       includeArrowGlints: presentsHDR && hdEffectsEnabled
     )
     arrowGlints = frame.glints
     guard let provider = CGDataProvider(data: Data(frame.rgba) as CFData),
           let image = CGImage(
-            width: neoScene.width * (neoMacArtworkEnabled ? 2 : 1),
-            height: neoScene.height * (neoMacArtworkEnabled ? 2 : 1),
+            width: neoScene.width * neoPixelScale,
+            height: neoScene.height * neoPixelScale,
             bitsPerComponent: 8,
             bitsPerPixel: 32,
-            bytesPerRow: neoScene.width * 4 * (neoMacArtworkEnabled ? 2 : 1),
+            bytesPerRow: neoScene.width * 4 * neoPixelScale,
             space: CGColorSpaceCreateDeviceRGB(),
             bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),
             provider: provider,
@@ -524,7 +526,7 @@ struct ReticleFeedback {
             shouldInterpolate: false,
             intent: .defaultIntent
           ) else { return }
-    imageScale = neoMacArtworkEnabled ? 2 : 1
+    imageScale = Double(neoPixelScale)
     levelImage = image
     sceneTick = session.currentTick
   }
@@ -1924,11 +1926,16 @@ struct ReticleFeedback {
          action: action,
          direction: lemming.facingLeft ? .left : .right,
          animationFrame: lemming.animationFrame,
-         traits: lemming.neoTraits
+         traits: lemming.neoTraits, backpacks: showClassicSkillBackpacks
        ) {
       let key = "neo-\(frame.cacheKey)"
+      var doorShift = 0
+      if action == .exiting, neoMacArtworkEnabled, let neoScene {
+        doorShift = neoSprites.exitingShift(in: neoScene, footX: lemming.x, footY: lemming.y,
+                                           direction: lemming.facingLeft ? .left : .right)
+      }
       let origin = viewport.viewPoint(fromLevel: CGPoint(
-        x: Double(lemming.x) - Double(frame.footX) / Double(frame.pixelScale),
+        x: Double(lemming.x) + Double(doorShift) / 2 - Double(frame.footX) / Double(frame.pixelScale),
         y: Double(lemming.y) - Double(frame.footY) / Double(frame.pixelScale)
       ))
       var rect = CGRect(

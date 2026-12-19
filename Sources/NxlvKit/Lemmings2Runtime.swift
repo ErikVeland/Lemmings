@@ -1171,7 +1171,7 @@ public struct Lemmings2Runtime: Sendable {
         if !isNuking && released < configuration.total && tick >= configuration.firstReleaseTick &&
             (tick - configuration.firstReleaseTick) % configuration.releaseInterval == 0 {
             let entrance = configuration.entrances[released % configuration.entrances.count]
-            attemptScoring?.observe(id: released, x: entrance.x, y: entrance.y, tick: tick)
+            attemptScoring?.observe(id: released, x: entrance.x, y: entrance.y)
             lemmings.append(Lemming(id: released, x: entrance.x, y: entrance.y))
             released += 1
         }
@@ -2095,7 +2095,7 @@ public struct Lemmings2Runtime: Sendable {
                 }
             }
             applyClassicBlockerField(&lem)
-            if lem.active { attemptScoring?.observe(id: lem.id, x: lem.x, y: lem.y, tick: tick) }
+            if lem.active { attemptScoring?.observe(id: lem.id, x: lem.x, y: lem.y) }
             lemmings[index] = lem
             if let blast { applyBlast(x: blast.x, y: blast.y) }
         }
@@ -2121,7 +2121,7 @@ public struct Lemmings2Runtime: Sendable {
         }
         if attemptScoring != nil {
             let rescued = saved
-            attemptScoring?.recordRescues(rescued, required: 1, tick: tick)
+            attemptScoring?.finishTick(saved: rescued, required: 1, tick: tick)
         }
     }
 }

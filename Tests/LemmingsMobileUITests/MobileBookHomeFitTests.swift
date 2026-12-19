@@ -11,7 +11,7 @@ struct MobileBookHomeFitTests {
                 .init("family.holiday", "Holiday Lemmings 0/72"),
                 .init("family.ohYes", "Oh Yes! More Lemmings 0/60"),
                 .init("family.fan", "Fan Lemmings 0/6016"),
-                .init("neolemmix", "NeoLemmix"),
+                .init("neolemmix", "NeoLemmix 12/794"),
                 .init("l2", "Lemmings 2", gameLogo: .lemmings2),
                 .init("l3", "Lemmings 3", gameLogo: .lemmings3)],
             initials: hotSeat ? "ALICE v BOB" : "PLA", nextPlayerIndex: hotSeat ? 0 : nil,

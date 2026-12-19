@@ -13854,6 +13854,13 @@
       "Sources/LemmingsLocal/ArcadeWindow.swift:835"
     ]
   },
+  "Play cracktro": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/MobileAboutArt.swift:42",
+      "Sources/LemmingsLocal/AboutWindow.swift:202"
+    ]
+  },
   "Play death sound": {
     "kind": "text",
     "references": [
