@@ -1,7 +1,11 @@
 # Release notes
 
-The current source version is **3.3** (Mac build 127, iOS build 48, tvOS build 23).
-The mobile build numbers are archival; Ultimate Lemmings 3.3 ships for Mac.
+The current source version is **3.4** (Mac build 128, iOS build 48, tvOS build 23).
+The mobile build numbers are archival. Ultimate Lemmings 3.4 ships for Mac.
+
+## [3.4 build 128](ReleaseNotes-3.4-build128.md)
+
+Choose sprite and terrain detail separately. Earn points when the group beats its best approach to an exit.
 
 ## [3.3 build 127](ReleaseNotes-3.3-build127.md)
 

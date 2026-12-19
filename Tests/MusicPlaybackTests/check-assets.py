@@ -34,7 +34,8 @@ for row in payload['variants']:
         assert row['sampleRate'] == 44100 and loop['endFrame'] <= row['frameCount']
     else:
         assert row['loopStatus'] in ('unverified-source-loop', 'source-has-no-loop')
-print('PASS all 422 recording hashes, conservative measured gain trims and 296 exact VGM loops')
+loop_count = sum(row['loop'] is not None for row in payload['variants'])
+print(f'PASS all {len(recordings)} recording hashes, measured gain trims and {loop_count} exact VGM loops')
 
 def load(name):
     spec = importlib.util.spec_from_file_location(name, ROOT/f'Tools/MusicCatalogue/{name}.py')
