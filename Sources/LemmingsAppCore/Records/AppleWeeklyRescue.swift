@@ -1,4 +1,4 @@
-#if os(macOS) || os(iOS) || os(tvOS)
+#if os(macOS) || os(iOS) || os(tvOS) || os(visionOS)
 import Foundation
 @preconcurrency import GameKit
 
@@ -43,7 +43,7 @@ import Foundation
     }
 }
 
-#if compiler(>=6.2)
+#if compiler(>=6.2) && !os(visionOS)
 @available(macOS 26, iOS 26, tvOS 26, *)
 @MainActor public final class WeeklyRescueActivityListener: NSObject, GKLocalPlayerListener {
     private let open: @MainActor () -> Bool

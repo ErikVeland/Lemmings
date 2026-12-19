@@ -3734,7 +3734,7 @@ typealias MobileGameControllerBase = UIViewController
         CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
     }
 
-    #if os(iOS) || os(visionOS)
+    #if os(iOS)
     override func loadView() {
         if #available(iOS 27.1, *) { view = MobileRegionTrackingView() }
         else { super.loadView() }

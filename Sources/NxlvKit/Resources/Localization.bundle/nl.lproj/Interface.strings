@@ -31,6 +31,7 @@
 "200 Hot Seats saved. Resume one or export your progress." = "200 Hot Seats opgeslagen. Hervat er een of exporteer je voortgang.";
 "2× Superzoom at cursor, 0.5× time" = "2× superzoom bij cursor, tijd op 0,5×";
 "2× Zoom at cursor" = "2× zoom bij cursor";
+"3D playfield" = "3D-speelveld";
 "5 levels" = "5 levels om te spelen";
 "< Level" = "< Level";
 "< Previous level" = "< Vorig level";
@@ -151,6 +152,7 @@
 "Achievements earned" = "Behaalde prestaties";
 "Achievements…" = "Prestaties…";
 "Across all recorded levels" = "Over alle geregistreerde levels";
+"Across the Gap" = "Over de kloof";
 "Action" = "Actie";
 "Action replay: {0}" = "Herhaling van acties: {0}";
 "Actions and tools" = "Acties en gereedschap";
@@ -709,6 +711,7 @@
 "Could not save familiar names. Try again." = "De bekende namen konden niet worden opgeslagen. Probeer het opnieuw.";
 "Could not save the input route: {0}" = "Invoerroutine opslaan mislukt: {0}";
 "Could not show the talisman: {0}" = "De talisman kon niet worden weergegeven: {0}";
+"Could not switch artwork for this level." = "De graphics van dit level konden niet worden gewijzigd.";
 "Could not sync journey: {0}" = "Traject kon niet worden gesynchroniseerd: {0}";
 "Counters" = "Tellers";
 "Counting levels" = "Levels tellen";
@@ -1007,6 +1010,7 @@
 "Flame Thrower" = "Vlammenwerper";
 "Flashes" = "Lichtflitsen";
 "Flat Panel" = "Flatscreen";
+"Flat playfield" = "Plat speelveld";
 "Floater" = "Parachutist";
 "Floaters protect individual lemmings. Giving this skill to one worker does not protect the next arrival." = "De zweefvaardigheid beschermt één lemming tegelijk. Geef je die aan één werker, dan is de volgende niet beschermd.";
 "Focus last assignment" = "Focus op laatste toewijzing";
@@ -1628,13 +1632,13 @@
 "MOVIE SAVED" = "FILM OPGESLAGEN";
 "MUSIC" = "MUZIEK";
 "Mac 2× High-Resolution (512x342 / 640x480)" = "Mac 2× hoge resolutie (512×342 / 640×480)";
+"Mac+HR" = "Mac+HR";
 "Machine" = "Machine";
 "Machine preset" = "Machinevoorinstelling";
 "Macintosh" = "Macintosh";
 "Macintosh (1-bit)" = "Macintosh (1 bit, zwart-wit)";
 "Macintosh (original)" = "Macintosh (origineel)";
 "Macintosh Sound Manager 22 kHz PCM" = "Macintosh Sound Manager 22 kHz PCM";
-"Macintosh artwork could not be applied to this level." = "Macintosh-illustraties konden niet op dit level worden toegepast.";
 "Macintosh sound resources" = "Macintosh-geluidsbronnen";
 "Macintosh-style 2x" = "Macintosh-stijl 2x";
 "Macintosh-style 2× artwork" = "Macintosh-stijl artwork 2×";
@@ -1778,6 +1782,7 @@
 "Need 50 survivors to complete this tribe." = "Er moeten 50 lemmings overleven om deze stam te voltooien.";
 "Needed {0}  ({1}%)" = "Nodig: {0}  ({1}%)";
 "NeoLemmix" = "NeoLemmix";
+"NeoLemmix HR" = "NeoLemmix HR";
 "NeoLemmix Introduction Pack: {0}" = "NeoLemmix-introductiepakket: {0}";
 "NeoLemmix difficulty analysis is not yet available." = "De moeilijkheidsanalyse van NeoLemmix is nog niet beschikbaar.";
 "NeoLemmix level could not be decoded: {0}" = "NeoLemmix-level kon niet worden gedecodeerd: {0}";
@@ -1787,6 +1792,8 @@
 "NeoLemmix pack data contains an unsafe path: {0}" = "De gegevens van het NeoLemmix-pakket bevatten een onveilig pad: {0}";
 "NeoLemmix pack data could not be read: {0}" = "De gegevens van het NeoLemmix-pakket konden niet worden gelezen: {0}";
 "NeoLemmix progress could not be saved: {0}" = "De NeoLemmix-voortgang kon niet worden opgeslagen: {0}";
+"NeoLemmix sprites" = "NeoLemmix-figuren";
+"NeoLemmix terrain" = "NeoLemmix-terrein";
 "Neutral and zombie lemmings cannot take skills." = "Neutrale lemmings en zombielemmings kunnen geen vaardigheden krijgen.";
 "New Hot Seat" = "Nieuwe Hot Seat";
 "New address" = "Nieuw adres";
@@ -1836,7 +1843,6 @@
 "No announcement was necessary." = "Een aankondiging was niet nodig.";
 "No appointment is required." = "Een afspraak maken is niet nodig.";
 "No complaints were received." = "Er zijn geen klachten binnengekomen.";
-"No contributors listed yet." = "Er staan nog geen bijdragers vermeld.";
 "No entrance in the native L2 level." = "Geen ingang in het native L2-level.";
 "No established target for this level yet." = "Voor dit level is nog geen doel vastgesteld.";
 "No fan level packs are available." = "Er zijn geen fanlevelpakketten beschikbaar.";
@@ -2086,6 +2092,7 @@
 "Peter Singer argues for reducing suffering and using evidence to find where our resources can do the most good." = "Peter Singer pleit voor het verminderen van leed en het gebruiken van bewijs om te bepalen waar onze middelen het meeste goed doen.";
 "Phil Snape" = "Phil Snape";
 "Pixel width" = "Pixelbreedte";
+"Place on Table" = "Op tafel plaatsen";
 "Plan" = "Voorbereiden";
 "Plan?" = "Plan?";
 "Planter" = "Planter";
@@ -2655,9 +2662,9 @@
 "Short games" = "Korte spellen";
 "Shoulder buttons change tabs. Right stick scrolls. Release buttons when changing pages." = "Schouderknoppen wisselen van tabblad. Met de rechterstick scroll je. Laat knoppen los bij het wisselen van pagina.";
 "Show / hide Hot Seat ghosts" = "Toon of verberg schimmen uit het beurtspel";
-"Show Climber and Floater backpacks on Classic lemmings." = "Toon de rugzakken van Klimmer en Parachutist op Classic-lemmings.";
 "Show Hot Seat ghosts" = "Toon schimmen uit het beurtspel";
 "Show Recorded Routes" = "Opgenomen routes tonen";
+"Show colour-coded backpacks for permanent skills in Classic and NeoLemmix." = "Toon gekleurde rugzakken voor permanente vaardigheden in Classic en NeoLemmix.";
 "Show control tips" = "Bedieningstips tonen";
 "Show full solution" = "Volledige oplossing tonen";
 "Show ghost solution?" = "Spookoplossing tonen?";
@@ -2748,8 +2755,10 @@
 "Speed {0}x" = "Snelheid {0}×";
 "Spend one Level Skip in the journey menu to move past a level." = "Gebruik in het tochtmenu één leveloverslag om een level over te slaan.";
 "Sports" = "Sport";
+"Sprites" = "Sprites";
 "Square / X" = "Vierkant / X";
 "Stacker" = "Stapelaar";
+"Standard" = "Standaard";
 "Standard (100%)" = "Standaard (100%)";
 "Standing remains under consideration." = "Blijven staan wordt nog overwogen.";
 "Start" = "Starten";
@@ -2894,6 +2903,7 @@
 "Temporary boost; release to restore speed" = "Tijdelijke boost; laat los om de snelheid te herstellen";
 "Ten distinct three-star levels without rewind, undo or a bonus skill." = "Tien verschillende levels met drie sterren, zonder terugspoelen, ongedaan maken of bonusvaardigheid.";
 "Terms of Use" = "Gebruiksvoorwaarden";
+"Terrain" = "Terrein";
 "Terrain graphic '{0}:{1}' is ambiguous." = "Terreinafbeelding '{0}:{1}' is niet eenduidig.";
 "Terrain graphic '{0}:{1}' is missing." = "Terreinafbeelding '{0}:{1}' ontbreekt.";
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "Terreingroep '{0}' mag WIDTH of HEIGHT niet gebruiken.";
@@ -2925,6 +2935,7 @@
 "The Cast in Order of Appearance:" = "De cast, in volgorde van verschijnen:";
 "The Classic graphics library is not available." = "De Classic-afbeeldingenbibliotheek is niet beschikbaar.";
 "The Classical Utilitarian" = "De klassiek utilitarist";
+"The Clay Cut" = "De sleuf in de klei";
 "The DJ shuffle plays the forum's favourite tracks more often." = "De willekeurige dj-mix speelt de favoriete nummers van het forum vaker.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "De DOS-vernietigingsmaskerset heeft ongeldige frameaantallen of afmetingen.";
 "The DOS terrain size {0}x{1} is invalid." = "De DOS-terreinafmeting {0}×{1} is ongeldig.";
