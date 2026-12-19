@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import shutil
 
@@ -119,11 +120,21 @@ def superseded_by_rule_change(previous, rows, changes):
     return False
 
 
+def retained_target_key(conditions):
+    mapped = dict(conditions)
+    if mapped.get("gameID") in {"lemmings2", "lemmings3"}:
+        fingerprint = mapped.get("levelFingerprint", "")
+        parts = re.fullmatch(r"([0-9a-f]{64}):[0-9a-f]{64}", fingerprint)
+        if parts:
+            mapped["levelFingerprint"] = parts[1]
+    return json.dumps(mapped, sort_keys=True)
+
+
 def require_retained_targets(rows, published, changes=()):
-    current = {json.dumps(row["conditions"], sort_keys=True): row
+    current = {retained_target_key(row["conditions"]): row
                for row in rows if row.get("conditions")}
     for previous in published:
-        row = current.get(json.dumps(previous["conditions"], sort_keys=True))
+        row = current.get(retained_target_key(previous["conditions"]))
         if row is None and superseded_by_rule_change(previous, rows, changes):
             continue
         if not row or not row.get("witness") or row["witness"]["saved"] < previous["witness"]["saved"]:
