@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsGameArt
 import LemmingsMobileCore
@@ -8,6 +8,9 @@ import UIKit
 /// Keep disk-backed controllers and services out of the system's first-frame path.
 @MainActor final class MobileStartupViewController: UIViewController {
     private let configuration: LemmingsMobileConfiguration
+    #if os(visionOS)
+    var makeSpatialPlayfield: ((MobileSpatialGame) -> UIViewController)?
+    #endif
     init(configuration: LemmingsMobileConfiguration = .current) {
         self.configuration = configuration
         super.init(nibName: nil, bundle: nil)
@@ -19,11 +22,11 @@ import UIKit
     private var startupTask: Task<Void, Never>?
     nonisolated(unsafe) private var firstFrameLink: CADisplayLink?
     private var hasSubmittedFrame = false
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private var pendingDeskClock = false
     #endif
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
     #endif
     override var preferredFocusEnvironments: [any UIFocusEnvironment] { content.map { [$0] } ?? [] }
@@ -42,6 +45,9 @@ import UIKit
         checkingHome.accessibilityIdentifier = "startup.checkingGameFiles"
         checkingHome.accessibilityTraits = .staticText
         view.addSubview(checkingHome)
+        #if os(visionOS)
+        startLoading()
+        #endif
     }
 
     override func viewDidLayoutSubviews() {
@@ -122,23 +128,27 @@ import UIKit
             let controller = MobileLibraryViewController(configuration: configuration)
             controller.catalogue = catalogue
             if let resourceNotice { controller.notice = resourceNotice }
+            #if os(visionOS)
+            controller.makeSpatialPlayfield = makeSpatialPlayfield
+            #endif
             #endif
             addChild(controller)
             controller.view.frame = view.bounds
+            controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             view.addSubview(controller.view)
             content = controller
             controller.didMove(toParent: self)
             checkingHome.removeFromSuperview()
             setNeedsFocusUpdate()
             updateFocusIfNeeded()
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             if pendingDeskClock { openDeskClock() }
             if let id = pendingCommunityPlaylist { openCommunityPlaylist(id) }
             #endif
         }
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private var pendingCommunityPlaylist: UUID?
 
     func openCommunityPlaylist(_ id: UUID) {

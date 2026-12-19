@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsGameArt
 import NxlvKit
 import StoreKit
@@ -10,7 +10,7 @@ import UIKit
     private var products: [String: Product] = [:]
     private var isBusy = false
     private var status = ""
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private let orders = MobileSupportOrders()
     private var owned: Set<Offer> {
         Set(Offer.allCases.filter { $0 == .coffee ? hasCoffee : isSubscriber })
@@ -21,7 +21,7 @@ import UIKit
     private var hasCoffee: Bool { entitlements.hasCoffee }
 
     init() {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         entitlements.onVerifiedTransaction = { [weak self] offer, date in
             guard let self else { return }
             self.orders.resolve(offer, purchasedAt: date)
@@ -30,7 +30,7 @@ import UIKit
         #endif
         entitlements.onChange = { [weak self] in
             guard let self else { return }
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             for offer in self.owned { self.orders.resolve(offer) }
             #endif
             self.onChange?()
@@ -57,7 +57,7 @@ import UIKit
             .init("support.back", L10n.text("Back"), backNavigation: true)
         ]
         let postcard = SupportPostcard()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         footer.append(.init("support.restore", L10n.text("Restore purchases"), enabled: !isBusy))
         details.append(L10n.text("Buy a Coffee: one payment for a gold mug on Home."))
         details.append(L10n.text("Monthly Support: a new pixel-art postcard on Home each month. Renews until cancelled."))
@@ -86,7 +86,7 @@ import UIKit
                      subtitle: isBusy ? L10n.text("Contacting the App Store…") : status,
                      rows: rows, details: details, footer: footer, preview: isSubscriber)
         if isSubscriber { page.title = L10n.text("Postcard · \(postcard.title)") }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         page.reading = true
         page.listDetails = true
         #endif
@@ -94,7 +94,7 @@ import UIKit
         return page
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private func reconcilePendingOrders() async {
         for offer in Offer.allCases where orders.isPending(offer) {
             if owned.contains(offer) {
@@ -134,7 +134,15 @@ import UIKit
         defer { end() }
         do {
             let outcome = try await orders.submit(offer, owned: owned.contains(offer)) {
-                switch try await product.purchase() {
+                #if os(visionOS)
+                guard let scene = UIApplication.shared.connectedScenes.first(where: {
+                    $0.activationState == .foregroundActive && $0 is UIWindowScene
+                }) as? UIWindowScene else { throw StoreKitError.unknown }
+                let result = try await product.purchase(confirmIn: scene)
+                #else
+                let result = try await product.purchase()
+                #endif
+                switch result {
                 case let .success(.verified(transaction)):
                     guard transaction.productID == offer.id, transaction.productType == offer.type else { return .unverified }
                     await entitlements.refresh()
@@ -170,7 +178,7 @@ import UIKit
         defer { end() }
         do {
             try await entitlements.restore()
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             await reconcilePendingOrders()
             #endif
             if !hasCoffee && !isSubscriber { status = L10n.text("There are no support purchases to restore.") }

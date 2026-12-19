@@ -1,4 +1,4 @@
-#if os(macOS) || os(iOS)
+#if os(macOS) || os(iOS) || os(visionOS)
 import Foundation
 @preconcurrency import GameKit
 // GameKit's read-only saved-game handles cross its callback queue once. All

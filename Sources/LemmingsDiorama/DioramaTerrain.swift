@@ -1,0 +1,509 @@
+import Foundation
+import simd
+
+public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
+    case earth, strata, turf, stone, steel, construction, charcoal, ember, marble, plaster, crystal, artwork, ice, petrified
+
+    fileprivate var carvingStrength: Float {
+        switch self {
+        case .earth, .strata, .turf: 1
+        case .stone, .charcoal, .ember: 0.86
+        case .marble: 0.75
+        case .plaster: 0.64
+        case .crystal: 0.42
+        case .steel, .construction, .artwork, .ice, .petrified: 0
+        }
+    }
+}
+
+public enum DioramaSurface: Equatable, Sendable { case front, rim, rear }
+
+public struct DioramaEdge: Equatable, Sendable {
+    public enum Side: Equatable, Sendable { case left, right, top, bottom }
+
+    public let x: Int
+    public let y: Int
+    public let side: Side
+    public let material: DioramaMaterial
+    public let depth: Float
+}
+
+public struct DioramaFace: Equatable, Sendable {
+    public let a: SIMD3<Float>
+    public let b: SIMD3<Float>
+    public let c: SIMD3<Float>
+    public let d: SIMD3<Float>
+    public let material: DioramaMaterial
+    public let surface: DioramaSurface
+    public let freshCut: Bool
+
+    public func isFrontOf(x: Int, y: Int) -> Bool {
+        surface == .front
+            && Float(x) >= a.x && Float(x) < b.x && Float(y) >= a.y && Float(y) < d.y
+    }
+}
+
+public struct DioramaChunk: Equatable, Sendable {
+    public let faces: [DioramaFace]
+    public let frontCellCount: Int
+    public let normals: [SIMD3<Float>: SIMD3<Float>]
+    public let edges: [DioramaEdge]
+}
+
+public struct DioramaChunkID: Hashable, Sendable {
+    public let x: Int
+    public let y: Int
+}
+
+public struct DioramaPassageClearance: Equatable, Sendable {
+    public let columns: ClosedRange<Float>
+    public let rows: ClosedRange<Float>
+    public let back: Float
+
+    public init(columns: ClosedRange<Float>, rows: ClosedRange<Float>, back: Float) {
+        self.columns = columns
+        self.rows = rows
+        self.back = back
+    }
+
+    public func contains(x: Float, y: Float, padding: Float = 0) -> Bool {
+        x >= columns.lowerBound - padding && x <= columns.upperBound + padding
+            && y >= rows.lowerBound - padding && y <= rows.upperBound + padding
+    }
+
+    fileprivate func recess(_ depth: Float, x: Float, y: Float) -> Float {
+        let across = max(0, columns.lowerBound - x, x - columns.upperBound) / 5
+        let above = max(0, rows.lowerBound - y) / 4
+        let below = max(0, y - rows.upperBound) / 1.5
+        let margin = min(1, max(across, above, below))
+        let blend = 1 - margin * margin * (3 - 2 * margin)
+        return depth + (min(depth, back) - depth) * blend
+    }
+}
+
+public struct DioramaTerrain {
+    public static let chunkSize = 32
+    private var width = 0
+    private var height = 0
+    private var solid: [UInt8] = []
+    private var authoredSolid: [UInt8] = []
+    private var material: [DioramaMaterial] = []
+    private var passages: [DioramaPassageClearance] = []
+    private var roofTaper: [Float] = []
+    private var tunnelLips: [Float] = []
+
+    public init() {}
+
+    public static func supportRow(solid: [UInt8], width: Int, columns: Range<Int>, rows: Range<Int>) -> Int {
+        let fallback = rows.upperBound - 1
+        guard width > 0, !columns.isEmpty, columns.lowerBound >= 0, columns.upperBound <= width,
+              rows.lowerBound >= 0, rows.upperBound <= solid.count / width else { return fallback }
+        for y in rows.reversed() {
+            let start = y * width
+            if solid[(start + columns.lowerBound)..<(start + columns.upperBound)].contains(where: { $0 != 0 }) {
+                return y
+            }
+        }
+        return fallback
+    }
+
+    public static func suspendedAnchors(solid: [UInt8], width: Int, height: Int) -> [SIMD2<Int>] {
+        guard width > 0, height > 0, solid.count / width == height, solid.count % width == 0,
+              let last = solid.lastIndex(where: { $0 != 0 }) else { return [] }
+        let floor = last / width
+        var visited = solid.map { $0 == 0 }
+        var anchors: [(point: SIMD2<Int>, area: Int)] = []
+        for start in solid.indices where !visited[start] {
+            var cells = [start]
+            visited[start] = true
+            var next = 0, bottom = 0, left = width, right = 0, totalX = 0
+            while next < cells.count {
+                let cell = cells[next]
+                let x = cell % width, y = cell / width
+                bottom = max(bottom, y)
+                left = min(left, x)
+                right = max(right, x)
+                totalX += x
+                next += 1
+                for row in max(0, y - 1)...min(height - 1, y + 1) {
+                    for column in max(0, x - 1)...min(width - 1, x + 1) {
+                        let neighbour = row * width + column
+                        guard !visited[neighbour] else { continue }
+                        visited[neighbour] = true
+                        cells.append(neighbour)
+                    }
+                }
+            }
+            guard cells.count >= 180, right - left >= 8, bottom < floor - 28 else { continue }
+            let centre = totalX / cells.count
+            let height = bottom - 9
+            func distance(_ cell: Int) -> Int { abs(cell % width - centre) + 2 * abs(cell / width - height) }
+            guard let anchor = cells.min(by: { distance($0) < distance($1) }) else { continue }
+            anchors.append((SIMD2(anchor % width, anchor / width), cells.count))
+        }
+        return anchors.sorted { $0.area != $1.area ? $0.area > $1.area : $0.point.x < $1.point.x }
+            .prefix(8).map(\.point)
+    }
+
+    /// Returns the replacement geometry for each affected chunk, including empty chunks.
+    public mutating func update(width: Int, height: Int, solid: [UInt8],
+                                material: [DioramaMaterial] = [],
+                                passages: [DioramaPassageClearance] = [],
+                                authoredSolid: [UInt8] = []) -> [DioramaChunkID: DioramaChunk] {
+        guard width > 0, height > 0, height <= Int.max / width,
+              solid.count == width * height, material.isEmpty || material.count == solid.count,
+              authoredSolid.isEmpty || authoredSolid.count == solid.count else { return [:] }
+        let resized = self.width != width || self.height != height
+        let movedPassages = self.passages != passages
+        let changedSource = self.authoredSolid != authoredSolid
+        guard resized || movedPassages || changedSource || self.solid != solid || self.material != material else { return [:] }
+        var dirty: Set<DioramaChunkID> = []
+        if resized || movedPassages || changedSource {
+            func addChunks(width: Int, height: Int) {
+                for y in stride(from: 0, to: height, by: Self.chunkSize) {
+                    for x in stride(from: 0, to: width, by: Self.chunkSize) {
+                        dirty.insert(.init(x: x / Self.chunkSize, y: y / Self.chunkSize))
+                    }
+                }
+            }
+            addChunks(width: self.width, height: self.height)
+            addChunks(width: width, height: height)
+        } else {
+            for i in solid.indices where self.solid[i] != solid[i] || (solid[i] != 0 && self.material[safe: i] != material[safe: i]) {
+                let x = i % width, y = i / width
+                // Vertex profiles and hanging roots sample nearby cells across chunk boundaries.
+                for ay in [max(0, y - 16), min(height - 1, y + 16)] {
+                    for ax in [max(0, x - 8), min(width - 1, x + 8)] {
+                        dirty.insert(.init(x: ax / Self.chunkSize, y: ay / Self.chunkSize))
+                    }
+                }
+            }
+        }
+        self.width = width
+        self.height = height
+        self.solid = solid
+        self.authoredSolid = authoredSolid
+        self.material = material
+        self.passages = passages
+        roofTaper = makeRoofTaper()
+        tunnelLips = makeTunnelLips()
+        return Dictionary(uniqueKeysWithValues: dirty.map { ($0, mesh(for: $0)) })
+    }
+
+    private func occupied(_ x: Int, _ y: Int) -> Bool {
+        x >= 0 && x < width && y >= 0 && y < height && solid[y * width + x] != 0
+    }
+
+    private func excavated(_ x: Int, _ y: Int) -> Bool {
+        !authoredSolid.isEmpty && (0..<width).contains(x) && (0..<height).contains(y)
+            && authoredSolid[y * width + x] != 0 && !occupied(x, y)
+    }
+
+    private func depth(_ x: Int, _ y: Int) -> Float {
+        guard occupied(x, y) else { return 0 }
+        var clearance: Float = 0
+        for distance in 1...3 {
+            if occupied(x - distance, y), occupied(x + distance, y),
+               occupied(x, y - distance), occupied(x, y + distance) {
+                clearance += 1
+            } else { break }
+        }
+        let shape = Self.noise(x, y, span: 27, seed: 4) * 9 + Self.noise(x, y, span: 11, seed: 21) * 4
+        return -(7 + clearance * 9 + shape)
+    }
+
+    public func frontDepth(x: Float, y: Float) -> Float {
+        let column = Int(floor(x)), row = Int(floor(y))
+        let u = x - Float(column), v = y - Float(row)
+        let near = relief(column, row), far = relief(column, row + 1)
+        let upper = near + (relief(column + 1, row) - near) * u
+        let lower = far + (relief(column + 1, row + 1) - far) * u
+        return upper + (lower - upper) * v
+    }
+
+    private func carvingStrength(_ x: Int, _ y: Int) -> Float {
+        let cells = [(x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)]
+        var strength: Float = 1
+        for (column, row) in cells where occupied(column, row) {
+            strength = min(strength, material[safe: row * width + column]?.carvingStrength ?? 1)
+        }
+        return strength
+    }
+
+    private func relief(_ x: Int, _ y: Int) -> Float {
+        let natural = uncutRelief(x, y)
+        let taper = roofWeight(x, y)
+        let depth = taper > 0 ? natural + (-7.4 + 3.1 * Self.noise(x, y, span: 11, seed: 47) - natural) * taper : natural
+        let mouth: Float
+        if !tunnelLips.isEmpty, (0...width).contains(x), (0...height).contains(y) {
+            mouth = tunnelLips[y * (width + 1) + x]
+        } else { mouth = 0 }
+        let splayed = depth + (min(depth, -11.0) - depth) * mouth
+        return passages.reduce(splayed) { $1.recess($0, x: Float(x), y: Float(y)) }
+    }
+
+    private func makeTunnelLips() -> [Float] {
+        guard !authoredSolid.isEmpty, height > 7, authoredSolid != solid else { return [] }
+        let pitch = width + 1
+        var lips = Array(repeating: Float.zero, count: pitch * (height + 1))
+        for x in 0..<width {
+            var row = 1
+            while row < height {
+                guard !occupied(x, row), occupied(x, row - 1) else { row += 1; continue }
+                let roof = row
+                while row < height, !occupied(x, row) { row += 1 }
+                guard row < height, (4...13).contains(row - roof),
+                      kind(x, roof - 1).carvingStrength > 0,
+                      (roof..<row).filter({ excavated(x, $0) }).count >= 2 else { continue }
+                for rise in 0...min(6, roof) {
+                    let t = Float(rise) / 7
+                    let depth = 1 - t * t * (3 - 2 * t)
+                    for across in [-1, 0, 1, 2] where (0...width).contains(x + across) {
+                        let i = (roof - rise) * pitch + x + across
+                        let shoulder: Float = (0...1).contains(across) ? 1 : 0.42
+                        lips[i] = max(lips[i], depth * shoulder)
+                    }
+                }
+            }
+        }
+        return lips
+    }
+
+    private func roofWeight(_ x: Int, _ y: Int) -> Float {
+        guard !roofTaper.isEmpty, (0...width).contains(x), (0...height).contains(y) else { return 0 }
+        return roofTaper[y * (width + 1) + x]
+    }
+
+    private func makeRoofTaper() -> [Float] {
+        let pitch = width + 1
+        var weights = Array(repeating: Float.zero, count: pitch * (height + 1))
+        guard height > 9 else { return weights }
+        for y in 4..<(height - 5) {
+            for x in 0..<width where occupied(x, y) && !occupied(x, y + 1) {
+                let carving = kind(x, y).carvingStrength
+                guard carving > 0, !occupied(x, y + 4), occupied(x, y - 3) else { continue }
+                let shoulders = [-5, 5].filter { offset in
+                    (0..<width).contains(x + offset) && !occupied(x + offset, y - 2)
+                        && (occupied(x + offset, y - 6) || occupied(x + offset, y - 9))
+                }
+                guard !shoulders.isEmpty else { continue }
+                let strength: Float = (shoulders.count == 2 ? 0.93 : 0.57) * (0.52 + 0.48 * carving)
+                for step in 0...8 {
+                    guard occupied(x, y - step) else { break }
+                    let t = Float(step) / 9
+                    let taper = strength * (1 - t * t * (3 - 2 * t))
+                    let vertex = (y + 1 - step) * pitch + x
+                    weights[vertex] = max(weights[vertex], taper)
+                    weights[vertex + 1] = max(weights[vertex + 1], taper)
+                }
+            }
+        }
+        return weights
+    }
+
+    public func isNearPassage(x: Float, y: Float, padding: Float = 0) -> Bool {
+        passages.contains { $0.contains(x: x, y: y, padding: padding) }
+    }
+
+    public func hasExcavatedRoof(x: Int, above footY: Int) -> Bool {
+        guard !tunnelLips.isEmpty, (0...width).contains(x) else { return false }
+        return (3...13).contains { rise in
+            let row = footY - rise
+            return (0...height).contains(row) && tunnelLips[row * (width + 1) + x] > 0.4
+        }
+    }
+
+    private func uncutRelief(_ x: Int, _ y: Int) -> Float {
+        guard occupied(x, y), occupied(x - 1, y), occupied(x - 1, y - 1),
+              occupied(x, y - 1) else { return 0 }
+        let shape = Self.noise(x, y, span: 24, seed: 13) * 5.5
+            + Self.noise(x, y, span: 9, seed: 121) * 2.4
+            + Self.noise(x, y, span: 4, seed: 92) * 0.65
+        let carving = carvingStrength(x, y)
+        if carving == 0 {
+            let core = occupied(x - 2, y) && occupied(x + 1, y)
+                && occupied(x, y - 2) && occupied(x, y + 1)
+            return core ? 1.5 + shape : 0.35 + shape * 0.36
+        }
+        var clearance: Float = 0
+        for step in 1...4 {
+            guard occupied(x - 1 - step, y - 1), occupied(x + step, y), occupied(x, y - 1 - step),
+                  occupied(x - 1, y + step) else { break }
+            clearance += 1
+        }
+        let fraction = (clearance + 0.68) / 4.68
+        let cushion = fraction * fraction * (3 - 2 * fraction)
+        let fingerMarks = 1.35 * Self.noise(x, y, span: 6, seed: 98)
+        return (1.15 + shape * 1.26 + fingerMarks) * cushion * (0.54 + 0.46 * carving)
+    }
+
+    private struct Profile {
+        let front: SIMD3<Float>
+        let back: Float
+        let inward: SIMD2<Float>
+        let width: Float
+        let sculpted: Bool
+        let shelf: Bool
+
+        func point(depth: Float, taper: Float) -> SIMD3<Float> {
+            var shift = inward * width * taper
+            if shelf {
+                let t = min(1, max(0, (depth - 0.16) / 0.38))
+                shift.y *= 0.15 + 0.85 * t * t * (3 - 2 * t)
+            }
+            return front + [shift.x, shift.y, (back - front.z) * depth]
+        }
+    }
+
+    private func profile(_ x: Int, _ y: Int) -> Profile {
+        let cells = [(x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)]
+        let filled = cells.map { occupied($0.0, $0.1) ? 1 : 0 }
+        let samples = cells.indices.filter { filled[$0] != 0 }
+        let depths = samples.map { depth(cells[$0].0, cells[$0].1) }
+        let strength = carvingStrength(x, y)
+        let front = SIMD3(Float(x), Float(y), relief(x, y))
+        let naturalBack = depths.isEmpty ? -5 : depths.reduce(0, +) / Float(depths.count)
+        let taper = roofWeight(x, y)
+        let narrowedBack = naturalBack + (-10.8 - naturalBack) * taper
+        let back = min(narrowedBack, front.z - 3)
+        let dx = filled[1] + filled[3] - filled[0] - filled[2]
+        let dy = filled[2] + filled[3] - filled[0] - filled[1]
+        guard strength > 0, samples.count < 4, dx != 0 || dy != 0 else {
+            return .init(front: front, back: back, inward: .zero, width: 0, sculpted: strength > 0, shelf: false)
+        }
+        let sx = dx.signum(), sy = dy.signum()
+        var reach = 1
+        for distance in 1...5 {
+            guard samples.allSatisfy({ occupied(cells[$0].0 + sx * distance, cells[$0].1 + sy * distance) })
+            else { break }
+            reach += 1
+        }
+        let width = Float(reach) * (0.25 + Self.noise(x, y, span: 12, seed: 77) * 0.10) * strength
+        let shelf = dy > 0 && !occupied(x, y - 3) && !occupied(x - 1, y - 3)
+        return .init(front: front, back: back, inward: simd_normalize(SIMD2(Float(sx), Float(sy))),
+                     width: width, sculpted: true, shelf: shelf)
+    }
+
+    private static func noise(_ x: Int, _ y: Int, span: Int, seed: UInt64) -> Float {
+        let lx = x / span, ly = y / span
+        let u = Float(x % span) / Float(span), v = Float(y % span) / Float(span)
+        let a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v)
+        func sample(_ x: Int, _ y: Int) -> Float {
+            var bits = UInt64(x) &* 0xD6E8FEB86659FD93 ^ UInt64(y) &* 0xA0761D6478BD642F ^ seed
+            bits ^= bits >> 32
+            bits = bits &* 0x9E3779B185EBCA87
+            bits ^= bits >> 29
+            return Float(bits & 0xFFFF) / 65_535
+        }
+        let p = sample(lx, ly), q = sample(lx, ly + 1)
+        let upper = p + (sample(lx + 1, ly) - p) * a
+        let lower = q + (sample(lx + 1, ly + 1) - q) * a
+        return upper + (lower - upper) * b
+    }
+
+    private func kind(_ x: Int, _ y: Int) -> DioramaMaterial {
+        let supplied = material[safe: y * width + x]
+        if let supplied, supplied != .earth { return supplied }
+        if supplied == nil, !occupied(x, y - 1), occupied(x, y + 1),
+           occupied(x - 1, y) || occupied(x + 1, y) {
+            return .turf
+        }
+        let band = y + Int(6 * sin(Float(x) * 0.023) + 2 * sin(Float(x) * 0.078))
+        return (18...23).contains(band % 36) ? .strata : .earth
+    }
+
+    private func mesh(for chunk: DioramaChunkID) -> DioramaChunk {
+        let startX = chunk.x * Self.chunkSize, startY = chunk.y * Self.chunkSize
+        let endX = min(startX + Self.chunkSize, width), endY = min(startY + Self.chunkSize, height)
+        guard startX < endX, startY < endY else {
+            return .init(faces: [], frontCellCount: 0, normals: [:], edges: [])
+        }
+        var faces: [DioramaFace] = []
+        var normals: [SIMD3<Float>: SIMD3<Float>] = [:]
+        var edges: [DioramaEdge] = []
+        var count = 0
+        func quad(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ c: SIMD3<Float>, _ d: SIMD3<Float>,
+                  _ material: DioramaMaterial, _ surface: DioramaSurface, freshCut: Bool = false) {
+            faces.append(.init(a: a, b: b, c: c, d: d, material: material, surface: surface, freshCut: freshCut))
+        }
+        let pitch = endX - startX + 1
+        let layers: [(depth: Float, taper: Float, light: Float)] = [
+            (0.16, 0.48, 0.55), (0.43, 1.00, 0.02), (0.73, 0.83, -0.46), (1, 0.34, -0.80)
+        ]
+        var profiles: [Profile] = []
+        for y in startY...endY {
+            for x in startX...endX {
+                let shape = profile(x, y)
+                profiles.append(shape)
+                guard shape.sculpted else { continue }
+                let direction = shape.inward
+                let gx = (relief(x + 1, y) - relief(x - 1, y)) * 0.5 + direction.x * 0.30
+                let gy = (relief(x, y + 1) - relief(x, y - 1)) * 0.5 + direction.y * 0.30
+                normals[shape.front] = simd_normalize(SIMD3(-gx, -gy, 1))
+                if direction != .zero {
+                    for layer in layers {
+                        let vertex = shape.point(depth: layer.depth, taper: layer.taper)
+                        normals[vertex] = simd_normalize(SIMD3(-direction.x, -direction.y, layer.light))
+                    }
+                }
+            }
+        }
+        for y in startY..<endY {
+            var x = startX
+            while x < endX {
+                guard occupied(x, y) else { x += 1; continue }
+                let i = (y - startY) * pitch + x - startX
+                let material = kind(x, y)
+                let origin = x
+                let front = profiles[i].front.z
+                if [profiles[i + 1], profiles[i + pitch], profiles[i + pitch + 1]].allSatisfy({ $0.front.z == front }) {
+                    repeat { x += 1 } while x < endX && occupied(x, y) && kind(x, y) == material
+                        && profiles[i + x - origin + 1].front.z == front
+                        && profiles[i + x - origin + pitch + 1].front.z == front
+                } else { x += 1 }
+                let final = i + x - origin
+                count += x - origin
+                quad(profiles[i].front, profiles[final].front, profiles[final + pitch].front,
+                     profiles[i + pitch].front, material, .front)
+            }
+            for x in startX..<endX where occupied(x, y) {
+                let i = (y - startY) * pitch + x - startX
+                let material = kind(x, y)
+                let a = profiles[i], b = profiles[i + 1], c = profiles[i + pitch + 1], d = profiles[i + pitch]
+                quad(b.point(depth: 1, taper: 0.34), a.point(depth: 1, taper: 0.34), d.point(depth: 1, taper: 0.34),
+                     c.point(depth: 1, taper: 0.34), material, .rear)
+                func edge(_ first: Profile, _ end: Profile, _ side: DioramaEdge.Side) {
+                    edges.append(.init(x: x, y: y, side: side, material: material, depth: -(first.back + end.back) * 0.5))
+                    let cutNeighbour: SIMD2<Int> = switch side {
+                    case .left: [-1, 0]
+                    case .right: [1, 0]
+                    case .top: [0, -1]
+                    case .bottom: [0, 1]
+                    }
+                    let freshCut = material.carvingStrength > 0
+                        && excavated(x + cutNeighbour.x, y + cutNeighbour.y)
+                    var previousA = first.front, previousB = end.front
+                    let smooth = first.width > 0 || end.width > 0
+                    for layer in layers where smooth || layer.depth == 1 {
+                        let pointA = first.point(depth: layer.depth, taper: layer.taper)
+                        let pointB = end.point(depth: layer.depth, taper: layer.taper)
+                        quad(previousA, previousB, pointB, pointA, material, .rim, freshCut: freshCut)
+                        previousA = pointA
+                        previousB = pointB
+                    }
+                }
+                if !occupied(x - 1, y) { edge(a, d, .left) }
+                if !occupied(x + 1, y) { edge(c, b, .right) }
+                if !occupied(x, y - 1) { edge(b, a, .top) }
+                if !occupied(x, y + 1) { edge(d, c, .bottom) }
+            }
+        }
+        return .init(faces: faces, frontCellCount: count, normals: normals, edges: edges)
+    }
+}
+
+private extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
+    }
+}

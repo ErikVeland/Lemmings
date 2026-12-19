@@ -29,7 +29,7 @@ import Security
     private lazy var cloudKit = CloudKitLibraryStore(defaults: defaults)
     private var cloudKitReady = false
     private var cloudKitEnabled: Bool { Bundle.main.object(forInfoDictionaryKey: "CloudLibraryCloudKitEnabled") as? Bool == true }
-#if os(tvOS)
+#if os(tvOS) || os(visionOS)
     private static let containerIdentifier = "iCloud.academy.glasscode.lemmings"
 #else
     private static let containerIdentifier = AppleGameProgressTransport.containerIdentifier

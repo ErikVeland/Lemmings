@@ -238,6 +238,16 @@ public protocol MobileGameSession: AnyObject {
     var levelIndex: Int { get }
     var levelFingerprint: String { get }
     var levelSize: MobileSize { get }
+    var dioramaTerrain: MobileDioramaTerrain? { get }
+    var dioramaActors: [MobileDioramaActor] { get }
+    var dioramaProps: [MobileDioramaProp] { get }
+    func dioramaProps(in area: MobileRect) -> [MobileDioramaProp]
+    var dioramaDynamics: MobileDioramaDynamics { get }
+    var dioramaHazardContacts: [LemmingHazardContact] { get }
+    var dioramaTerrainContacts: [LemmingTerrainContact] { get }
+    var dioramaWarpCues: [LemmingWarpCue] { get }
+    var dioramaGadgetCues: [LemmingGadgetCue] { get }
+    var dioramaUndersideClearance: Int { get }
     var initialCameraOrigin: MobilePoint { get }
     var ticksPerSecond: Double { get }
     var snapshot: MobileGameSnapshot { get }
@@ -328,6 +338,17 @@ public protocol MobileGameSession: AnyObject {
 }
 
 public extension MobileGameSession {
+    var dioramaTerrain: MobileDioramaTerrain? { nil }
+    var dioramaActors: [MobileDioramaActor] { [] }
+    var dioramaProps: [MobileDioramaProp] { [] }
+    func dioramaProps(in area: MobileRect) -> [MobileDioramaProp] { dioramaProps }
+    var dioramaDynamics: MobileDioramaDynamics { .empty }
+    var dioramaHazardContacts: [LemmingHazardContact] { [] }
+    var dioramaTerrainContacts: [LemmingTerrainContact] { [] }
+    var dioramaWarpCues: [LemmingWarpCue] { [] }
+    var dioramaGadgetCues: [LemmingGadgetCue] { [] }
+    var dioramaUndersideClearance: Int { 0 }
+
     var maximumHUDSeconds: Int? { snapshot.remainingSeconds }
     var maximumHUDPopulation: Int { snapshot.total }
     var minimapActorPoints: [MobilePoint] { [] }

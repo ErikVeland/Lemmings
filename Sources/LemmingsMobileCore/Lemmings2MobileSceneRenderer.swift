@@ -264,6 +264,11 @@ public struct Lemmings2MobileSceneRenderer: Sendable {
             direction: lemming.direction)
     }
 
+    static func dioramaMotionFrame(for lemming: Lemmings2Runtime.Lemming, tribe: Int) -> Int {
+        if lemming.state == .platforming { return lemming.age }
+        return Lemmings2ActorPose.select(lemming, tribe: tribe, frameCount: { _ in 16 })?.phase ?? 0
+    }
+
     private func sprite(for lemming: Lemmings2Runtime.Lemming, tribe: Int) -> (Lemmings2ActorPose, Lemmings2SpriteFrame)? {
         guard let pose = Lemmings2ActorPose.select(lemming, tribe: tribe,
             frameCount: { animations[$0]?.count ?? 0 }),
