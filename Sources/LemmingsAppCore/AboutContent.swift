@@ -67,7 +67,9 @@ public struct AboutContent: Sendable {
             }
         }
         func version(_ title: String) -> String {
-            title.components(separatedBy: " · ").first ?? title
+            let label = title.components(separatedBy: " · ").first ?? title
+            let prefix = "Ultimate Lemmix "
+            return entries.count > 1 && label.hasPrefix(prefix) ? String(label.dropFirst(prefix.count)) : label
         }
         let counts = Dictionary(grouping: entries, by: { version($0.title) }).mapValues(\.count)
         return entries.map { entry in
@@ -88,6 +90,27 @@ public struct AboutContent: Sendable {
         public let heading: Bool
         public let title: Bool
         public let bullet: Bool
+
+        public init(text: String, heading: Bool = false, title: Bool = false, bullet: Bool = false) {
+            self.text = text
+            self.heading = heading
+            self.title = title
+            self.bullet = bullet
+        }
+    }
+
+    /// Keep local credits out of the downloaded Markdown and its cache.
+    public static func contributorParagraphs(markdown: String, music: [Paragraph]) -> [Paragraph] {
+        var rows = paragraphs(markdown: markdown)
+        let role = "Scoring system"
+        if !rows.contains(where: { $0.heading && $0.text == role }) {
+            let position = rows.firstIndex { $0.heading && $0.text == "Original games" } ?? rows.endIndex
+            rows.insert(contentsOf: [
+                Paragraph(text: role, heading: true),
+                Paragraph(text: "Eric Lang")
+            ], at: position)
+        }
+        return rows + music
     }
 
     public static func paragraphs(markdown: String) -> [Paragraph] {
@@ -137,7 +160,8 @@ public struct AboutContent: Sendable {
            !paragraphs.contains(where: { $0.heading && $0.text == "Game Designer and Playtester" }) {
             let designer = paragraphs.remove(at: testers + 1)
             let role = Paragraph(text: "Game Designer and Playtester", heading: true, title: false, bullet: false)
-            paragraphs.insert(contentsOf: [role, designer], at: original)
+            let scoring = paragraphs.firstIndex { $0.heading && $0.text == "Scoring system" }
+            paragraphs.insert(contentsOf: [role, designer], at: min(scoring ?? original, original))
         }
         return paragraphs
     }

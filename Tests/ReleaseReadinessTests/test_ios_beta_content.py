@@ -100,7 +100,9 @@ class IOSBetaContentTests(unittest.TestCase):
                          (project_root / "Resources/About/Heritage.md").read_bytes())
         self.assertEqual((app / "About/Contributors.md").read_bytes(),
                          (project_root / "Tools/Telemetry/contributors.md").read_bytes())
-        self.assertTrue((app / "About/VersionHistory.md").read_text().startswith("# "))
+        history = (app / "About/VersionHistory.md").read_text()
+        self.assertTrue(history.startswith("# "))
+        self.assertIn("\n# 1.7.9 · Build 63\n", history)
         with self.assertRaises(ValueError):
             content.copy_into_app("", self.root / "BetaGameData")
 

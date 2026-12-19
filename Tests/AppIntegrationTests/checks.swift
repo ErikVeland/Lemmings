@@ -6965,14 +6965,10 @@ extension AppDelegate {
     let aboutFolder = aboutResources.appendingPathComponent("About")
     try FileManager.default.createDirectory(at: aboutFolder, withIntermediateDirectories: true)
     try Data(contentsOf: heritageSource).write(to: aboutFolder.appendingPathComponent("Heritage.md"))
-    let currentNotes = try String(contentsOf: Bundle.main.resourceURL!.appendingPathComponent("About/VersionHistory.md"),
-      encoding: .utf8).components(separatedBy: "\n# ").first!
-    let archive = (0..<19).reversed().map { "# 2.5.\($0) · Build \(80 + $0)\n\nHistorical test entry." }
-      + ["# 1.7.9\n\nOldest test entry."]
-    try ([currentNotes] + archive).joined(separator: "\n\n")
-      .write(to: aboutFolder.appendingPathComponent("VersionHistory.md"), atomically: true, encoding: .utf8)
-    let about = AboutWindow(resources: aboutResources, defaults: defaults,
-      loadContributors: { "# Supporters\n\nFirst supporter\n\nSecond supporter\n\nFlags 🏳️‍⚧️🇵🇸" })
+    try Data(contentsOf: Bundle.main.resourceURL!.appendingPathComponent("About/VersionHistory.md"))
+      .write(to: aboutFolder.appendingPathComponent("VersionHistory.md"))
+    let hosted = "# Contributors\n\n## Supporters\n\nFirst supporter\n\nSecond supporter\n\nFlags 🏳️‍⚧️🇵🇸"
+    let about = AboutWindow(resources: aboutResources, defaults: defaults, loadContributors: { hosted })
     let page = about.show(owner: window)
     let flags = "🏳️‍⚧️🇵🇸"
     try check(GameMenuTypography.menuText(flags) == flags, "Contributor flags became question marks")
@@ -6985,13 +6981,33 @@ extension AppDelegate {
     for _ in 0..<100 where defaults.string(forKey: "ContributorsMarkdownV1") == nil {
       try await Task.sleep(nanoseconds: 10_000_000)
     }
-    try check(defaults.string(forKey: "ContributorsMarkdownV1")?.contains("First supporter") == true,
-      "Server contributor list was not cached")
+    try check(defaults.string(forKey: "ContributorsMarkdownV1") == hosted,
+      "The contributor cache must contain only the server response")
+    let storage = AppStorage.current()
+    try check(storage.isIntegrationTestBuild, "Music fixtures need isolated storage")
+    let intro = storage.applicationSupport.appendingPathComponent("LoadingIntros/4-Mat - Driving.mod")
+    try FileManager.default.createDirectory(at: intro.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data(contentsOf: URL(fileURLWithPath: "Resources/LoadingIntros/4-Mat - Driving.mod")).write(to: intro)
+    defer { try? FileManager.default.removeItem(at: intro) }
+    NotificationCenter.default.post(name: MusicLibrary.changed, object: nil)
+    func waitForMusic(_ page: GameMenuPage) async throws {
+      for _ in 0..<200 {
+        let labels = descendants(page).compactMap { $0 as? GameLabel }.map(\.stringValue)
+        if labels.contains(where: { $0.contains("4-Mat") && $0.contains("Driving") }) {
+          try check(labels.filter { $0 == "Eric Lang" }.count == 1 && labels.contains("Scoring system"),
+            "The scoring credit is missing or duplicated")
+          return
+        }
+        try await Task.sleep(nanoseconds: 10_000_000)
+      }
+      throw IntegrationFailure(message: "The installed intro credit is missing")
+    }
     let originalSize = page.frame.size
     for size in [CGSize(width: 900, height: 620), CGSize(width: 1120, height: 720), CGSize(width: 1600, height: 1000)] {
       page.frame.size = size; page.needsLayout = true
       for name in ["About", "Version history", "Contributors"] {
         try button(name, in: page).performClick(nil)
+        if name == "Contributors" { try await waitForMusic(page) }
         page.layoutSubtreeIfNeeded()
         try capture(page, "\(Int(size.width))-\(name.replacingOccurrences(of: " ", with: "-"))")
         let visible = descendants(page).compactMap { $0 as? NSButton }.filter {
@@ -7003,8 +7019,47 @@ extension AppDelegate {
           let hit = page.hitTest(CGPoint(x: rect.midX, y: rect.midY))
           try check(hit === target || hit?.isDescendant(of: target) == true, "About action is obscured: " + target.title)
         }
+        if name == "Contributors", let reader = descendants(page).compactMap({ $0 as? AboutMarkdownView })
+          .first(where: { !$0.isHiddenOrHasHiddenAncestor }) {
+          let document = reader.scroll.documentView!
+          try check(document.subviews.allSatisfy { document.bounds.contains($0.frame) && $0.frame.width <= 680 },
+            "A music credit left the reading column")
+          let introRow = document.subviews.compactMap { $0 as? GameLabel }.first { $0.stringValue.contains("4-Mat") }!
+          reader.scroll.contentView.scroll(to: CGPoint(x: 0, y: max(0, introRow.frame.maxY + 64 - reader.scroll.contentSize.height)))
+          reader.scroll.reflectScrolledClipView(reader.scroll.contentView)
+          try capture(page, "\(Int(size.width))-music-credits")
+          reader.scroll.contentView.scroll(to: CGPoint(x: 0, y: max(0, document.bounds.height - reader.scroll.contentSize.height)))
+          reader.scroll.reflectScrolledClipView(reader.scroll.contentView)
+        }
         if name == "About", let heritage = descendants(page).compactMap({ $0 as? AboutMarkdownView })
           .first(where: { !$0.isHiddenOrHasHiddenAncestor }) {
+          let play = try button("Play cracktro", in: page)
+          let playRect = play.convert(play.bounds, to: page)
+          try check(page.bounds.contains(playRect) && play.bounds.height >= 44, "The cracktro button is clipped")
+          for point in [CGPoint(x: playRect.minX + 1, y: playRect.minY + 1),
+                        CGPoint(x: playRect.midX, y: playRect.midY),
+                        CGPoint(x: playRect.maxX - 1, y: playRect.maxY - 1)] {
+            let hit = page.hitTest(point)
+            try check(hit === play || hit?.isDescendant(of: play) == true, "The cracktro button is obscured")
+          }
+          play.performClick(nil)
+          await Task.yield()
+          guard let intro = GameScreen.shared.controllerPage(in: window) as? GameMenuPage, intro !== page else {
+            throw IntegrationFailure(message: "The cracktro did not open")
+          }
+          intro.frame.size = size
+          intro.layoutSubtreeIfNeeded()
+          try capture(intro, "\(Int(size.width))-cracktro")
+          let back = intro.controllerBackButton
+          let hit = intro.hitTest(back.convert(CGPoint(x: back.bounds.midX, y: back.bounds.midY), to: intro))
+          try check(hit === back || hit?.isDescendant(of: back) == true, "The cracktro covers Back")
+          back.performClick(nil)
+          try check(GameScreen.shared.controllerPage(in: window) === page && !GameScreen.shared.isLoadingIntroMusicPlaying,
+            "Closing the cracktro did not restore About")
+          // Returning to About resizes the page to the host window.
+          page.frame.size = size
+          page.needsLayout = true
+          page.layoutSubtreeIfNeeded()
           try check(heritage.markdown.contains("Programming: Dave Jones")
             && heritage.markdown.contains("Animation: Gary Timmons") && heritage.markdown.contains("Graphics: Scott Johnston")
             && heritage.markdown.contains("Brian Johnston and Tim Wright") && heritage.markdown.contains("Presage, Inc.")
@@ -7079,7 +7134,12 @@ extension AppDelegate {
       .contains(where: { $0.stringValue == "Saved list · Offline" }) {
       try await Task.sleep(nanoseconds: 10_000_000)
     }
+    try await waitForMusic(offlinePage)
     try capture(offlinePage, "contributors-offline")
+    let retry = try button("Retry", in: offlinePage)
+    let retryRect = retry.convert(retry.bounds, to: offlinePage)
+    try check(offlinePage.hitTest(CGPoint(x: retryRect.midX, y: retryRect.midY)) === retry,
+      "The offline contributor list covers Retry")
     try check(descendants(offlinePage).compactMap({ $0 as? GameLabel }).contains(where: { $0.stringValue == "First supporter" }),
       "Offline contributors lost the cached list")
     try button("About", in: offlinePage).performClick(nil)

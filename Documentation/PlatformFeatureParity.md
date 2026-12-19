@@ -145,7 +145,10 @@ leaderboards keep their scoring rules.
 
 Each rescue starts with a value of 100 points. Each pixel of average progress
 toward the nearest exit starts at one point. The average uses the starting
-population. Each lemming earns points only by improving on its closest distance.
+population. At the end of each tick, the pack earns points only for the
+distance it gains beyond its best average. Movement away from an exit
+offsets movement toward an exit. Each new arrival sets its starting distance.
+Lost lemmings retain their last measured distance.
 Unreleased and lost lemmings still count toward the average. NeoLemmix
 clones earn rescue points. The proximity average uses the original roster.
 
@@ -417,10 +420,35 @@ without an import. The library can also use an imported pack's own graphics.
 Store-installed first play, controller input, and save and reopen on physical
 devices still need acceptance.
 
+## About and version history
+
+Mac, iPhone, iPad, Duo and Apple TV show each product's [offline release
+history](Contributors.md#version-history). On Mac, select a version in the
+index to read its notes alongside the list. On mobile and Apple TV, Back
+returns to the selected version in the list.
+
+**Play cracktro** starts the intro immediately on the About tab. Back stops
+playback and returns to the overview. The 1.5-second delay applies only to
+automatic loading screens. Both modes use the same music and motion settings.
+
+Package checks cover both histories. Shared rendering checks cover the index,
+release pages and intro at phone, tablet and TV sizes. The iOS and tvOS SDK
+checks compile the UI. Physical device input and audible playback need
+separate verification.
+
 ## Contributor credits
 
-The shared About reader keeps the separate Game Designer and Playtester
-credit when the server or cache still has the earlier Playtesters list.
+About → Contributors keeps the Game Designer and Playtester credit and
+Eric Lang's scoring system credit when the server or cache supplies an
+older list. Both products use the same [installed music credits](Contributors.md#scoring-and-music-credits).
+Mac shows all tracks in the scrolling pane. On iPhone, iPad, Duo and Apple TV,
+short lists appear inline. Larger libraries have a Music index by source.
+The index includes catalogued tracks used by NeoLemmix levels. A level's
+reference to a music file does not establish that the file is installed.
+
+Offscreen Mac checks cover the live and offline views with a test response.
+Shared layout checks cover touch and TV targets. Physical device input
+and the production contributor service still need separate verification.
 
 ## Game Center and Weekly Rescue
 

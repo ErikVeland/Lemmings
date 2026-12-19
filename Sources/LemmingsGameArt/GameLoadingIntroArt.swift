@@ -72,6 +72,13 @@ public enum GameLoadingIntroArt {
         drawCopperBars(left: left, right: right, time: time, context: context)
         drawFloor(left: left, right: right, time: time, fillsFrame: fillsFrame, context: context)
 
+        // Keep the whole title and its orbit visible on narrow screens.
+        if fillsFrame && !title.isEmpty && frame.width < 320 * scale {
+            let fit = frame.width / (320 * scale)
+            context.translateBy(x: 160, y: 81)
+            context.scaleBy(x: fit, y: fit)
+            context.translateBy(x: -160, y: -81)
+        }
         let wordmark = CGRect(x: 12, y: 58 + (sin(time * 1.8) * 5).rounded(), width: 296, height: 46)
         drawBobs(time: time, inFront: false, context: context)
         if !title.isEmpty, let image = titleImage(title) {

@@ -4,13 +4,24 @@ The Mac About page uses the shared stone tabs, bitmap labels and game page
 navigation. About, Version history and Contributors share the coffee action at
 the bottom-right. Back keeps the initial focus.
 
-`Scripts/bundle-about.py` extracts the published release entries from
-`appcast.xml` during resource bundling. Version history works offline and follows
-the feed order. It does not include unpublished release-note drafts.
+Select **Play cracktro** on the About tab to start the intro. **Back** stops
+the intro and returns to About. The intro uses the menu music settings.
+
+## Version history
+
+`Scripts/bundle-about.py` builds an offline history for each product. The
+installed release comes first. Select an older version to read its notes.
+
+- Ultimate Lemmings uses the entries in `appcast.xml` in feed order. The
+  installed build's release notes take precedence over its feed entry.
+- Ultimate Lemmix uses the current release notes and the earlier versions in
+  [the Lemmix archive](../Resources/About/UltimateLemmixHistory.md). When a
+  version ships, add its public notes to the top of the archive. Use one
+  `# Ultimate Lemmix` heading with the version number for each release.
 
 ## Contributor list
 
-The Mac fetches `https://glasscode.academy/lemmings-api/v1/contributors.md`
+The app fetches `https://glasscode.academy/lemmings-api/v1/contributors.md`
 when About opens. The collector reads `/opt/lemmings-telemetry/contributors.md`
 on each request. Editing that UTF-8 Markdown file updates credits without an app
 release or service restart. The installer seeds a missing file and preserves an
@@ -40,6 +51,49 @@ Internal and public HTTPS checks returned the exact prepared Markdown with the
 expected content type, no-store and nosniff headers. The separate private ledger
 passed its root ownership and `0700` directory/`0600` file checks. The saved-total
 health check passed. This content update required no service replacement or restart.
+
+## Scoring and music credits
+
+About → Contributors credits Eric Lang for the scoring system. The app adds
+this section if an older list omits it. Only the server response goes into
+the cache. The app builds the music section on each device and updates it
+when the installed music libraries change.
+
+On Mac, scroll past the supporter list to see the music credits. On iPhone,
+iPad, Duo and Apple TV, short lists appear in the same place. For larger
+libraries, select Music in Contributors. Select a soundtrack to see its
+artists and tracks. Back returns to that soundtrack in the index.
+
+The list groups tracks by game, version and artist. Each catalogue entry
+must have a readable playback file. A preserved source file alone does not
+qualify. The list includes active and bundled music, Lix, installed packs
+and catalogued soundtracks in Application Support. It keeps the licence
+with the artist when the catalogue supplies one. The Macintosh bank must
+pass the player's manifest check. Intro modules use the artist and title
+from the filename.
+
+For versions without artist tags, the following sources identify the musicians.
+
+- Amiga releases use the [original manual](https://www.dosdays.co.uk/media/games/lemmings/Lemmings%20-%20Manual.pdf#page=18),
+  [Tim Wright's account of the demo](https://www.squareenixmusic.com/features/interviews/timwright.shtml)
+  and the credits for [Oh No!](https://www.mobygames.com/game/684/oh-no-more-lemmings/credits/amiga/),
+  [Holiday Lemmings](https://www.vgmrush.com/artist.php?id=6),
+  [The Tribes](https://www.mobygames.com/game/1603/lemmings-2-the-tribes/credits/amiga/)
+  and [The Lemmings Chronicles](https://www.mobygames.com/game/1752/the-lemmings-chronicles/credits/amiga/).
+- The Macintosh releases use the music credits in the Classic, Oh No!
+  and Xmas game resources.
+- Console releases use the credits for [Lemmings on PlayStation](https://www.mobygames.com/game/12725/lemmings-oh-no-more-lemmings/credits/playstation/),
+  Lemmings 3D on [PlayStation](https://www.mobygames.com/game/2926/lemmings-3d/credits/playstation/)
+  and [Saturn](https://www.mobygames.com/game/2926/lemmings-3d/credits/sega-saturn/),
+  and [Tim Follin's PS2 and PSP credits](https://www.mobygames.com/person/56818/tim-follin/credits/).
+
+The [source audit](MusicSourceAudit.md) identifies Paul999's VGM capture
+for the arcade Clear cues and Zophar's Domain as the archive for PC Engine CD
+and Game Boy Color. The list labels these roles explicitly. The numbered
+tracks lack a verified match to individual musicians. Loose audio files
+without catalogue entries or intro credits do not appear.
+
+## Support
 
 The coffee button opens `https://coff.ee/generik`. Opening the link does not
 establish a donation or award a badge.
@@ -95,8 +149,7 @@ usable. Store an acknowledgement so every launch does not repeat the effect.
 Automated donation ranking, claims, badges, confetti and fireworks are not yet
 implemented. They need the creator's webhook configuration and a private identity
 link. The current Markdown route supports a manually maintained opt-in ranking.
-The new About tabs are Mac-only. iOS and TV retain their existing information
-pages. The count backup store is shared by all three platforms.
+All three platforms share the count backup store.
 
 ## Count recovery
 

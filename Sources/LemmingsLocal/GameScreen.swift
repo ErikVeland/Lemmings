@@ -40,11 +40,15 @@ import LemmingsGameArt
         self.startedAt = startedAt
     }
 
-    func draw(in bounds: CGRect) {
+    func draw(in bounds: CGRect, title: String? = nil) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         let reduced = reducesMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        GameLoadingIntroArt.drawBackdrop(in: bounds,
-            elapsed: reduced ? 0 : ProcessInfo.processInfo.systemUptime - startedAt, context: context)
+        let elapsed = reduced ? 0 : ProcessInfo.processInfo.systemUptime - startedAt
+        if let title {
+            GameLoadingIntroArt.draw(in: bounds, title: title, message: "", elapsed: elapsed, context: context, fillsFrame: true)
+        } else {
+            GameLoadingIntroArt.drawBackdrop(in: bounds, elapsed: elapsed, context: context)
+        }
     }
 }
 
@@ -59,12 +63,14 @@ extension GameLoadingIntroHost where Self: NSView {
 
 @MainActor private final class GameLoadingIntroView: NSView {
     let backdrop: GameLoadingIntroBackdrop
+    let title: String?
 
     override var isFlipped: Bool { true }
     override var isOpaque: Bool { true }
 
-    init(frame: CGRect, backdrop: GameLoadingIntroBackdrop) {
+    init(frame: CGRect, backdrop: GameLoadingIntroBackdrop, title: String?) {
         self.backdrop = backdrop
+        self.title = title
         super.init(frame: frame)
         autoresizingMask = [.width, .height]
         setAccessibilityElement(false)
@@ -74,7 +80,7 @@ extension GameLoadingIntroHost where Self: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     override func draw(_ dirtyRect: NSRect) {
-        backdrop.draw(in: bounds)
+        backdrop.draw(in: bounds, title: title)
     }
 }
 
@@ -184,16 +190,31 @@ extension GameLoadingIntroHost where Self: NSView {
         if showsIntro { startLoadingIntro(id: id, owner: owner, behind: controllerPage(in: owner)) }
         return id
     }
-    private func startLoadingIntro(id: UUID, owner: NSWindow, behind page: NSView?) {
+    func playCracktro(in window: NSWindow) {
+        let page = GameMenuPage(title: "")
+        page.setAccessibilityLabel(L10n.text("Intro sequence"))
+        page.preferControllerControl(page.controllerBackButton)
+        guard present(page, owner: window) else { return }
+        clearLoading()
+        let id = UUID()
+        loadingID = id
+        loadingIntroPage = page
+        startLoadingIntro(id: id, owner: window, behind: page,
+                          title: AppDistribution.isStore ? "Ultimate Lemmix" : "Ultimate Lemmings")
+    }
+
+    private func startLoadingIntro(id: UUID, owner: NSWindow, behind page: NSView?, title: String? = nil) {
         let startedAt = DispatchTime.now()
         loadingIntroTask = Task { [weak self, weak owner, weak page] in
-            do { try await GameLoadingIntroArt.waitForPresentation(since: startedAt) }
-            catch { return }
+            if title == nil {
+                do { try await GameLoadingIntroArt.waitForPresentation(since: startedAt) }
+                catch { return }
+            }
             guard let self, self.loadingID == id, let owner,
                   self.controllerPage(in: owner) === page else { return }
             let backdrop = GameLoadingIntroBackdrop(reducesMotion: self.loadingIntroReducesMotion?() == true)
             if let menu = page as? GameMenuPage {
-                let intro = GameLoadingIntroView(frame: menu.bounds, backdrop: backdrop)
+                let intro = GameLoadingIntroView(frame: menu.bounds, backdrop: backdrop, title: title)
                 menu.setLoadingIntroBackground(intro)
                 self.loadingIntroPage = menu
                 self.loadingIntroView = intro

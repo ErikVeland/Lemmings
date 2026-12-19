@@ -1046,7 +1046,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
                 checkInteractiveObjects(&lemming, events: &events)
             }
             if lemming.isActive {
-                attemptScoring?.observe(id: lemming.id, x: lemming.foot.x, y: lemming.foot.y, tick: tickCount)
+                attemptScoring?.observe(id: lemming.id, x: lemming.foot.x, y: lemming.foot.y)
             }
             lemmings[index] = lemming
         }
@@ -1059,7 +1059,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             triggerStates[index].cooldown -= 1
         }
         applyQueuedCommands(events: &events)
-        attemptScoring?.recordRescues(savedCount, required: configuration.requiredToSave, tick: tickCount)
+        attemptScoring?.finishTick(saved: savedCount, required: configuration.requiredToSave, tick: tickCount)
         lastTickEvents = events
         return events
     }
@@ -1114,7 +1114,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             id: releasedCount,
             foot: configuration.entrances[entranceIndex]
         )
-        attemptScoring?.observe(id: lemming.id, x: lemming.foot.x, y: lemming.foot.y, tick: tickCount)
+        attemptScoring?.observe(id: lemming.id, x: lemming.foot.x, y: lemming.foot.y)
         lemmings.append(lemming)
         events.append(.hatched(lemmingID: releasedCount, entranceIndex: entranceIndex))
         releasedCount += 1

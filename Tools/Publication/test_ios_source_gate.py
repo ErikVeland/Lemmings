@@ -110,6 +110,8 @@ class IOSSourceGateTests(unittest.TestCase):
             publication = json.loads((gate.ROOT / "Resources/Publishing/ultimate-lemmix.json").read_text())
             history = (fixture / "About/VersionHistory.md").read_text()
             self.assertTrue(history.startswith("# Ultimate Lemmix " + publication["version"]))
+            self.assertIn("\n# Ultimate Lemmix 2.4.2\n", history)
+            self.assertNotIn(" · Build ", history)
             self.assertNotIn("\nPlatform builds:", history)
             allowed = {**os.environ, "IOS_SOURCE_GATE_ONLY": "1", "CODE_SIGNING_ALLOWED": "NO", "ULTIMATE_LEMMIX_RELEASE_CHECKS": "0"}
             def copy(bundle, scope, **env):

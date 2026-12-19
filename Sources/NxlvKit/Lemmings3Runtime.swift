@@ -234,7 +234,7 @@ public struct Lemmings3Runtime: Sendable {
         var scoring = AttemptScoring(population: configuration.total + configuration.extras.count,
             ticksPerSecond: Self.ticksPerSecond, exits: exits)
         for lemming in lemmings {
-            scoring.observe(id: lemming.id, x: lemming.x, y: lemming.y - 1, tick: 0)
+            scoring.observe(id: lemming.id, x: lemming.x, y: lemming.y - 1)
         }
         var game = self
         game.attemptScoring = scoring
@@ -870,7 +870,7 @@ public struct Lemmings3Runtime: Sendable {
             let entrances = [configuration.entrance] + configuration.additionalEntrances
             let entrance = entrances[released % entrances.count]
             let id = configuration.extras.count + released
-            attemptScoring?.observe(id: id, x: entrance.x, y: entrance.y - 1, tick: tick)
+            attemptScoring?.observe(id: id, x: entrance.x, y: entrance.y - 1)
             lemmings.append(Lemming(id: id, x: entrance.x, y: entrance.y)); released += 1
         }
         for index in lemmings.indices where lemmings[index].active {
@@ -1134,12 +1134,12 @@ public struct Lemmings3Runtime: Sendable {
             if let cue = animationCues[lem.id], cue.pose(for: lem, at: tick) == nil {
                 animationCues[lem.id] = nil
             }
-            if lem.active { attemptScoring?.observe(id: lem.id, x: lem.x, y: lem.y - 1, tick: tick) }
+            if lem.active { attemptScoring?.observe(id: lem.id, x: lem.x, y: lem.y - 1) }
             lem.age += 1; lemmings[index] = lem
         }
         if attemptScoring != nil {
             let rescued = saved
-            attemptScoring?.recordRescues(rescued, required: 1, tick: tick)
+            attemptScoring?.finishTick(saved: rescued, required: 1, tick: tick)
         }
         if remainingSeconds == 0 { abort() }
         if released >= releaseTarget && !lemmings.contains(where: \.active) { isComplete = true }
