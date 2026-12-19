@@ -76,6 +76,6 @@ print("PASS same-composition victory lift, arrangement preference, no downgrade 
 
 if CommandLine.arguments.count > 1 {
     let profiles = try MusicPlaybackCatalogue(data: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
-    require(profiles.variants.count == 422, "Recorded catalogue coverage changed")
+    require(profiles.variants.count == 621, "Recorded catalogue coverage changed")
     print("PASS bundled recorded-music profile decoding")
 }
