@@ -63,6 +63,21 @@ final class AboutContentTests: XCTestCase {
         XCTAssertTrue(AboutContent.releases(markdown: "").isEmpty)
     }
 
+    func testLemmixIndexKeepsTheProductNameInTheReleaseDetail() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent("Resources/About/UltimateLemmixHistory.md"),
+                                encoding: .utf8)
+        let releases = AboutContent.releases(markdown: source)
+        XCTAssertGreaterThan(releases.count, 1)
+        XCTAssertEqual(releases.last?.indexTitle, "2.4.2")
+        XCTAssertEqual(Set(releases.map(\.indexTitle)).count, releases.count)
+        for release in releases {
+            XCTAssertEqual(release.title, "Ultimate Lemmix " + release.indexTitle)
+            XCTAssertTrue(release.markdown.hasPrefix("# " + release.title + "\n"))
+        }
+    }
+
     func testMarkdownPreservesNamesRolesAndWrappedListItems() {
         let markdown = """
         # Contributors

@@ -8,6 +8,29 @@ import NxlvKit
  * Opens supported levels from bundled or player-imported NeoLemmix CE packs.
  */
 final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
+    // A restored resource tree can replace the bundled artwork during the same launch.
+    private struct ArtworkAssets {
+        let mac: NeoLemmixMacArtwork
+        let sprites: ClassicMainDATAssets?
+
+        init(root: URL) {
+            mac = NeoLemmixMacArtwork(resources: root)
+            sprites = try? ClassicMainDATAssets.load(from: root.appendingPathComponent("Ports/lemmings_dos_1991-07-30"))
+        }
+    }
+
+    private let artworkLock = NSLock()
+    private var cachedAssets: (revision: String, assets: ArtworkAssets)?
+    private var artworkAssets: ArtworkAssets {
+        artworkLock.lock()
+        defer { artworkLock.unlock() }
+        let revision = GameResources.revision
+        if let cachedAssets, cachedAssets.revision == revision { return cachedAssets.assets }
+        let assets = ArtworkAssets(root: GameResources.resourceURL ?? Bundle.main.bundleURL)
+        cachedAssets = (revision, assets)
+        return assets
+    }
+
     private struct Entry: Sendable {
         let pack: NeoLemmixPack
         let level: NeoLemmixPackLevel
@@ -115,14 +138,18 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
 
     convenience init(directory: URL, storage: MobileStorage, bundled: NeoLemmixLibrary.Source? = nil,
                      isolatesProgress: Bool = false) throws {
+        let sources = Self.sources(directory: directory, bundled: bundled)
+        try self.init(directory: directory, storage: storage, isolatesProgress: isolatesProgress,
+                      resolvedPacks: NeoLemmixLibrary.discover(sources))
+    }
+
+    static func sources(directory: URL, bundled: NeoLemmixLibrary.Source?) -> [NeoLemmixLibrary.Source] {
         let source = NeoLemmixLibrary.Source(
             levelsRoot: MobileNeoLemmixDataLayout.levelsRoot(in: directory),
             stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: directory),
             hasPartialStyles: NeoLemmixStarter.root(in: directory.deletingLastPathComponent())?.standardizedFileURL
                 == directory.standardizedFileURL)
-        let sources = [bundled, bundled?.levelsRoot == source.levelsRoot ? nil : source].compactMap { $0 }
-        try self.init(directory: directory, storage: storage, isolatesProgress: isolatesProgress,
-                      resolvedPacks: NeoLemmixLibrary.discover(sources))
+        return [bundled, bundled?.levelsRoot == source.levelsRoot ? nil : source].compactMap { $0 }
     }
 
     /// The Introduction route must not synchronously scan unrelated NeoLemmix packs.
@@ -259,7 +286,10 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             let reason = resolution.diagnostics.first { $0.severity == .error }?.message
             throw NeoLemmixMobileLibraryError.incompleteStyles(level.title, reason)
         }
-        let result = NxlvRenderer(retainsVisualLayers: true).render(level: level, resolution: resolution)
+        let assets = artworkAssets
+        // Build the default presentation once. Its 1× layer also serves the Standard setting.
+        let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: assets.mac, highResolution: true)
+            .render(level: level, resolution: resolution)
         try Task.checkCancellation()
         guard let rendered = result.renderedLevel, !result.hasErrors,
               NeoLemmixRules.unsupportedFeatures(level: level, renderedLevel: rendered).isEmpty else {
@@ -267,9 +297,10 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         }
         let simulation = try NeoLemmixSimulation(level: level, renderedLevel: rendered)
         let controls = NxlvSkill.allCases.filter { level.skillQuantities[$0] != nil }.map(NeoLemmixSkill.init)
-        let sprites = try NeoLemmixMobileSpriteSet(stylesRootURL: stylesRoot, themeStyle: level.themeStyle)
+        let sprites = try NeoLemmixMobileSpriteSet(stylesRootURL: stylesRoot, themeStyle: level.themeStyle,
+                                                  macArtwork: assets.mac.lemmings, classicAssets: assets.sprites)
         let renderer = NeoLemmixMobileSceneRenderer(renderedLevel: rendered, sprites: sprites,
-                                                   stylesRootURL: stylesRoot)
+                                                   stylesRootURL: stylesRoot, artwork: .init())
         let gadgetSounds = NeoLemmixSoundCue.gadgetSounds(for: rendered.gadgets, resolution: resolution)
         let fingerprint = try Self.fingerprint(levelData: data, resolution: resolution)
         let identifier = entry.identifier
@@ -293,6 +324,29 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             }
         session.lesson = NeoLemmixLesson(level: level, packAuthor: entry.pack.author)
         session.spriteProvider = renderer.spriteHighlight
+        var alternate: (mode: NeoLemmixArtwork.Terrain, level: NxlvRenderedLevel)?
+        session.artworkProvider = { artwork, backpacks in
+            if artwork == NeoLemmixArtwork() && backpacks {
+                return .init(render: renderer.render, sprite: renderer.spriteHighlight)
+            }
+            let mode = artwork.terrain
+            let needsAlternate = mode == .hr || mode == .macintosh
+            if needsAlternate && alternate?.mode != mode {
+                let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: mode.usesMac ? assets.mac : nil,
+                                          highResolution: mode.usesHR).render(level: level, resolution: resolution)
+                if !result.hasErrors, let map = result.renderedLevel, map.terrainRGBA == rendered.terrainRGBA,
+                   map.solidMask == rendered.solidMask, map.steelMask == rendered.steelMask,
+                   map.oneWayMask == rendered.oneWayMask {
+                    alternate = (mode, map)
+                }
+            }
+            let fallback = needsAlternate && alternate?.mode != mode
+            let map = needsAlternate && !fallback ? alternate?.level ?? rendered : rendered
+            let renderer = NeoLemmixMobileSceneRenderer(renderedLevel: map, sprites: sprites,
+                stylesRootURL: stylesRoot, artwork: artwork, fallbackTerrain: fallback, backpacks: backpacks)
+            return .init(render: renderer.render, sprite: renderer.spriteHighlight)
+        }
+        session.applySettings(ClassicSettings())
         return MobileLevelContent(summary: entry.summary, session: session)
     }
 

@@ -14,7 +14,7 @@ struct LevelVerificationPolicyTests {
         #expect(LevelVerificationPolicy.classic(isShipped: false, canonicalAlias: nil) == .unverified)
         #expect(LevelVerificationPolicy.campaign(engine: .lemmings2) == .complete)
         #expect(LevelVerificationPolicy.campaign(engine: .lemmings3) == .beta)
-        #expect(LevelVerificationPolicy.campaign(engine: .neolemmix) == .beta)
+        #expect(LevelVerificationPolicy.campaign(engine: .neolemmix) == .complete)
         #expect(LevelVerificationPolicy.sequelFan(engine: .lemmings2) == .unverified)
     }
 

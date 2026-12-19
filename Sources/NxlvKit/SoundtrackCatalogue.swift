@@ -22,6 +22,8 @@ public struct SoundtrackCatalogue: Codable, Sendable {
         public let remix: String
         public let confidence: String
         public let sourcePath: String
+        public let credits: String?
+        public let licence: String?
     }
     public struct Track: Codable, Sendable {
         public let id: String

@@ -1,5 +1,6 @@
 #if os(iOS) || os(tvOS)
 import LemmingsAppCore
+import LemmingsAudio
 import LemmingsGameArt
 import NxlvKit
 import UIKit
@@ -10,6 +11,10 @@ import UIKit
     var releaseIndex: Int?
     var historyOffset = CGPoint.zero
     var contributors: String?
+    var musicCredits: [AboutContent.Paragraph] = []
+    var musicTask: Task<Void, Never>?
+    var musicPage: MobileAboutArt.MusicPage?
+    var musicOffset = CGPoint.zero
     var status: String?
     var showsRetry = false
     var task: Task<Void, Never>?
@@ -30,6 +35,7 @@ import UIKit
         section = .overview
         releaseIndex = nil
         historyOffset = .zero
+        musicPage = nil
         contributors = defaults.string(forKey: AboutContent.contributorCacheKey) ?? content?.contributors
         status = nil
         showsRetry = false
@@ -71,6 +77,7 @@ import UIKit
 
     deinit {
         task?.cancel()
+        musicTask?.cancel()
     }
 }
 
@@ -80,6 +87,13 @@ extension MobileLibraryViewController {
     }
 
     func aboutPage() -> GameFrontEnd.Page {
+        if mobileAbout.musicTask == nil {
+            mobileAbout.musicTask = MusicLibrary.observeCredits { [weak self] music in
+                guard let self, self.route == .about, self.mobileAbout.musicCredits != music else { return }
+                self.mobileAbout.musicCredits = music
+                if self.mobileAbout.section == .contributors { self.rebuild() }
+            }
+        }
         let name = configuration == .ultimateLemmix && !GameResources.hasRestoredOriginalAssets
             ? "Ultimate Lemmix" : "Ultimate Lemmings"
         return MobileAboutArt.page(productName: name,
@@ -88,12 +102,16 @@ extension MobileLibraryViewController {
             showsLixCredits: configuration == .ultimateLemmix || GameArtworkResources.lixArtwork != nil,
             content: mobileAbout.content ?? .init(), section: mobileAbout.section,
             selectedRelease: mobileAbout.releaseIndex, contributors: mobileAbout.contributors,
+            musicCredits: mobileAbout.musicCredits, selectedMusic: mobileAbout.musicPage,
             contributorStatus: mobileAbout.status, allowsContributorRetry: mobileAbout.showsRetry,
             showsSupportAction: developerTip == nil, showsTipAction: developerTip != nil)
     }
 
     func cancelAboutContributors() {
         mobileAbout.cancelContributors()
+        mobileAbout.musicTask?.cancel()
+        mobileAbout.musicTask = nil
+        mobileAbout.musicCredits = []
     }
 
     func refreshAboutContributors() {
@@ -129,6 +147,7 @@ extension MobileLibraryViewController {
         if id.hasPrefix("aboutSection."),
            let section = MobileAboutArt.Section(rawValue: String(id.dropFirst("aboutSection.".count))) {
             mobileAbout.section = section
+            mobileAbout.musicPage = nil
             scrollView.setContentOffset(.zero, animated: false)
             rebuild()
             view.layoutIfNeeded()
@@ -147,7 +166,24 @@ extension MobileLibraryViewController {
             canvas.focusAction("navigation.back")
             return true
         }
+        if id.hasPrefix("aboutMusic."), mobileAbout.section == .contributors {
+            let source = String(id.dropFirst("aboutMusic.".count))
+            mobileAbout.musicOffset = scrollView.contentOffset
+            showMusicCredits(.source(source))
+            return true
+        }
         switch id {
+        case "aboutCracktro":
+            playAboutIntro(true)
+        case "aboutCracktroBack":
+            playAboutIntro(false)
+        case "aboutMusic":
+            showMusicCredits(.index)
+        case "aboutMusicBack":
+            guard case let .source(name) = mobileAbout.musicPage else { return false }
+            showMusicCredits(.index, offset: mobileAbout.musicOffset, focus: "aboutMusic." + name)
+        case "aboutContributorsBack":
+            showMusicCredits(nil, focus: "aboutMusic")
         case "aboutHistoryBack":
             let index = mobileAbout.releaseIndex
             mobileAbout.releaseIndex = nil
@@ -175,6 +211,16 @@ extension MobileLibraryViewController {
             return false
         }
         return true
+    }
+
+    private func showMusicCredits(_ page: MobileAboutArt.MusicPage?, offset: CGPoint = .zero,
+                                  focus: String = "navigation.back") {
+        mobileAbout.musicPage = page
+        rebuild()
+        view.layoutIfNeeded()
+        let maximum = max(0, scrollView.contentSize.height - scrollView.bounds.height)
+        scrollView.setContentOffset(CGPoint(x: 0, y: min(maximum, max(0, offset.y))), animated: false)
+        canvas.focusAction(focus)
     }
 
     private func showAboutForumsCode() {

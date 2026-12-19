@@ -19,18 +19,67 @@ final class DeviceMenuLayoutTests: XCTestCase {
         let old = source.replacingOccurrences(of: section, with: "")
             .replacingOccurrences(of: "## Playtesters\n", with: "## Playtesters\n\n\(name)\n")
         XCTAssertEqual(AboutContent.paragraphs(markdown: old), AboutContent.paragraphs(markdown: source))
+        let scoring = "## Scoring system\n\nEric Lang\n\n"
+        XCTAssertTrue(source.contains(scoring))
+        let hosted = old.replacingOccurrences(of: scoring, with: "")
+        XCTAssertEqual(AboutContent.contributorParagraphs(markdown: hosted, music: []),
+                       AboutContent.paragraphs(markdown: source))
+        let music = [AboutContent.Paragraph(text: "Music", heading: true, title: true),
+                     AboutContent.Paragraph(text: "Lix", heading: true),
+                     AboutContent.Paragraph(text: "Mike Spanner (Rubix) · CC0-1.0 — Menu Lix")]
         for product in ["Ultimate Lemmings", "Ultimate Lemmix"] {
             let page = MobileAboutArt.page(productName: product, version: "3.2", build: nil,
                 showsLixCredits: product == "Ultimate Lemmix", content: .init(contributors: source),
-                section: .contributors, contributors: old)
+                section: .contributors, contributors: hosted, musicCredits: music,
+                contributorStatus: "Saved list · Offline", allowsContributorRetry: true)
             let index = try XCTUnwrap(page.details.firstIndex(of: role))
             XCTAssertTrue(page.detailHeadings.contains(index))
             XCTAssertEqual(page.details[index + 1], name)
             XCTAssertEqual(page.details.filter { $0 == name }.count, 1)
+            let score = try XCTUnwrap(page.details.firstIndex(of: "Scoring system"))
+            XCTAssertTrue(page.detailHeadings.contains(score))
+            XCTAssertEqual(page.details[score + 1], "Eric Lang")
+            XCTAssertEqual(page.details.filter { $0 == "Eric Lang" }.count, 1)
+            XCTAssertEqual(Array(page.details.suffix(music.count)), music.map(\.text))
+            XCTAssertTrue(page.detailHeadings.contains(page.details.count - music.count))
             XCTAssertEqual(page.details[try XCTUnwrap(page.details.firstIndex(of: "Playtesters")) + 1], "Simon Raik-Allen")
             for width in [320.0, 465, 834, 1920] {
-                let layout = GameFrontEnd.layout(page, width: width, minimumHeight: 568)
+                let layout = width == 1920 ? TVMenuPresentation.settingsLayout(page, width: width, height: 568)
+                    : GameFrontEnd.layout(page, width: width, minimumHeight: 568)
                 XCTAssertEqual(layout.details.count, page.details.count)
+                XCTAssertTrue(layout.targets.contains { $0.action.id == "aboutRetry" })
+                for target in layout.targets {
+                    XCTAssertEqual(layout.action(at: .init(x: target.frame.midX, y: target.frame.midY)), target.action.id)
+                }
+            }
+        }
+    }
+
+    @MainActor func testMobileAboutIndexesLongSoundtracksBySource() throws {
+        var music = [AboutContent.Paragraph(text: "Music", heading: true, title: true)]
+        for n in 1...20 {
+            music.append(.init(text: "Soundtrack \(n)", heading: true))
+            music.append(.init(text: "Artist \(n) — Track \(n)"))
+        }
+        func page(_ selection: MobileAboutArt.MusicPage? = nil) -> GameFrontEnd.Page {
+            MobileAboutArt.page(productName: "Ultimate Lemmings", version: nil, build: nil,
+                showsLixCredits: false, content: .init(contributors: "# Contributors"),
+                section: .contributors, musicCredits: music, selectedMusic: selection,
+                allowsContributorRetry: true)
+        }
+        let overview = page(), index = page(.index), detail = page(.source("Soundtrack 17"))
+        XCTAssertTrue(overview.details.contains("Eric Lang"))
+        XCTAssertEqual(overview.rows.map(\.id), ["aboutMusic", "aboutRetry"])
+        XCTAssertEqual(index.rows.count, 20)
+        XCTAssertEqual(index.rows[16].id, "aboutMusic.Soundtrack 17")
+        XCTAssertEqual(detail.details, ["Soundtrack 17", "Artist 17 — Track 17"])
+        XCTAssertEqual(index.backAction?.id, "aboutContributorsBack")
+        XCTAssertEqual(detail.backAction?.id, "aboutMusicBack")
+        XCTAssertEqual(page(.source("Removed")).rows, index.rows)
+        for screen in [overview, index, detail] {
+            for width in [320.0, 465, 834, 1920] {
+                let layout = width == 1920 ? TVMenuPresentation.settingsLayout(screen, width: width, height: 568)
+                    : GameFrontEnd.layout(screen, width: width, minimumHeight: 568)
                 for target in layout.targets {
                     XCTAssertEqual(layout.action(at: .init(x: target.frame.midX, y: target.frame.midY)), target.action.id)
                 }
@@ -43,7 +92,7 @@ final class DeviceMenuLayoutTests: XCTestCase {
             .deletingLastPathComponent().deletingLastPathComponent()
         let heritage = try String(contentsOf: root.appendingPathComponent("Resources/About/Heritage.md"), encoding: .utf8)
         let content = AboutContent(heritage: heritage,
-            versionHistory: "# 2.7.5 · Build 128\n\n- Current release.\n\n# 2.6 · Build 115\n\n- Earlier release.",
+            versionHistory: "# Ultimate Lemmix 2.7.5\n\n- Current release.\n\n# Ultimate Lemmix 2.6\n\n- Earlier release.",
             contributors: "# Contributors\n\n## Supporters\n\nBundled supporter")
         let page = MobileAboutArt.page(productName: "Ultimate Lemmix", version: "2.6", build: "115",
             showsLixCredits: true, content: content)
@@ -59,7 +108,10 @@ final class DeviceMenuLayoutTests: XCTestCase {
         XCTAssertTrue(credits.contains("Earthen Energy, Winter · Mike Spanner (Rubix) · CC BY 4.0"))
         XCTAssertFalse(page.detailHeadings.isEmpty)
         XCTAssertEqual(MobileAboutArt.action.id, "about")
-        XCTAssertTrue(page.rows.isEmpty)
+        XCTAssertEqual(page.rows.map(\.id), ["aboutCracktro"])
+        XCTAssertEqual(page.rows.first?.title, "Play cracktro")
+        XCTAssertEqual(MobileAboutArt.cracktroPage.backAction?.id, "aboutCracktroBack")
+        XCTAssertNil(MobileAboutArt.cracktroPage.settingsTabs)
         XCTAssertEqual(page.settingsTabs?.map(\.id),
             ["aboutSection.overview", "aboutSection.history", "aboutSection.contributors"])
         XCTAssertEqual(page.settingsTabs?.filter(\.selected).map(\.id), ["aboutSection.overview"])
@@ -67,10 +119,13 @@ final class DeviceMenuLayoutTests: XCTestCase {
                      CGSize(width: 844, height: 390), CGSize(width: 810, height: 1080)] {
             let layout = GameFrontEnd.layout(page, width: size.width, minimumHeight: size.height)
             XCTAssertEqual(layout.details.count, page.details.count)
-            let back = try XCTUnwrap(layout.targets.first)
-            XCTAssertEqual(back.action.id, "aboutBack")
-            XCTAssertEqual(layout.action(at: CGPoint(x: back.frame.midX, y: back.frame.midY)), "aboutBack")
-            XCTAssertEqual(Set(layout.targets.map(\.action.id)), ["aboutBack", "aboutForums"])
+            for screen in [layout, TVMenuPresentation.settingsLayout(page, width: size.width, height: size.height)] {
+                XCTAssertEqual(Set(screen.targets.map(\.action.id)), ["aboutCracktro", "aboutBack", "aboutForums"])
+                for target in screen.targets {
+                    XCTAssertGreaterThanOrEqual(target.frame.height, 44)
+                    XCTAssertEqual(screen.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)), target.action.id)
+                }
+            }
             let tabs = MobileSettingsTabsArt.layout(width: size.width, actions: try XCTUnwrap(page.settingsTabs))
             for target in tabs.targets {
                 XCTAssertGreaterThanOrEqual(target.frame.width, 44)
@@ -120,18 +175,27 @@ final class DeviceMenuLayoutTests: XCTestCase {
     @MainActor func testStartupCracktroBackdropFillsPortraitAndLandscapeAndHonoursReducedEffects() throws {
         for (width, height) in [(320, 568), (720, 495), (810, 1080)] {
             let stride = width * 4
-            func frame(elapsed: TimeInterval, reduceMotion: Bool = false, reduceFlashes: Bool = false) throws -> Data {
+            func frame(elapsed: TimeInterval, reduceMotion: Bool = false, reduceFlashes: Bool = false,
+                       title: String? = nil) throws -> Data {
                 let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
                     bytesPerRow: stride, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-                GameLoadingIntroArt.drawBackdrop(in: CGRect(x: 0, y: 0, width: width, height: height),
-                    elapsed: GameLoadingIntroArt.frameElapsed(elapsed, reduceMotion: reduceMotion,
-                        reduceFlashes: reduceFlashes), context: context)
+                let bounds = CGRect(x: 0, y: 0, width: width, height: height)
+                let time = GameLoadingIntroArt.frameElapsed(elapsed, reduceMotion: reduceMotion, reduceFlashes: reduceFlashes)
+                if let title {
+                    GameLoadingIntroArt.draw(in: bounds, title: title, message: "", elapsed: time, context: context, fillsFrame: true)
+                } else {
+                    GameLoadingIntroArt.drawBackdrop(in: bounds, elapsed: time, context: context)
+                }
                 return Data(bytes: try XCTUnwrap(context.data), count: stride * height)
             }
             let still = try frame(elapsed: 0)
             // Both edges contain scenery, not the solid letterbox used for the level intro.
             let x = width / 2 * 4
             XCTAssertNotEqual(still[x..<x + 3], still[(height - 1) * stride + x..<(height - 1) * stride + x + 3])
+            let replay = try frame(elapsed: 0, title: "Ultimate Lemmix")
+            XCTAssertEqual(replay.prefix(stride), still.prefix(stride))
+            XCTAssertEqual(replay.suffix(stride), still.suffix(stride))
+            XCTAssertNotEqual(replay, still)
             XCTAssertNotEqual(still, try frame(elapsed: 1.4))
             XCTAssertEqual(still, try frame(elapsed: 1.4, reduceMotion: true))
             XCTAssertEqual(still, try frame(elapsed: 1.4, reduceFlashes: true))

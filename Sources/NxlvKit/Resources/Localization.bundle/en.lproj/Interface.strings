@@ -6297,6 +6297,9 @@
 /* Sources/LemmingsLocal/ArcadeWindow.swift:815; Sources/LemmingsLocal/ArcadeWindow.swift:835 */
 "Play as {0}" = "Play as {0}";
 
+/* Sources/LemmingsGameArt/MobileAboutArt.swift:42; Sources/LemmingsLocal/AboutWindow.swift:202 */
+"Play cracktro" = "Play cracktro";
+
 /* Sources/LemmingsLocal/SettingsWindow.swift:712 */
 "Play death sound" = "Play death sound";
 

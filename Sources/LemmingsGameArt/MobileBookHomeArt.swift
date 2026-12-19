@@ -8,11 +8,6 @@ public enum MobileBookHomeArt {
         let left = panes[0].insetBy(dx: 12, dy: 0), right = panes[1].insetBy(dx: 12, dy: 0)
         let gap: CGFloat = 6, padding: CGFloat = 12, groupGap: CGFloat = 8, bottomPadding: CGFloat = 20
         let leftWidth = left.width - padding * 2, rightWidth = right.width - padding * 2
-        // Every level row takes two lines here: the title, then its count or Preview.
-        var page = page
-        for index in page.rows.indices where page.rows[index].id == "neolemmix" {
-            page.rows[index].title = page.rows[index].title.replacingOccurrences(of: " Preview", with: "\nPreview")
-        }
         let about = page.footer.contains(where: { $0.id == "whatsNew" })
             ? nil : page.footer.first(where: { $0.id == "about" })
         let aboutWidth = about.map { GameFrontEnd.homeAboutWidth($0, available: leftWidth) } ?? 0

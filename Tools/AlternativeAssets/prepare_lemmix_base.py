@@ -95,13 +95,7 @@ def write_data_inventory(output):
 
 
 def prepare_about(output):
-    subprocess.run(['python3', ROOT / 'Scripts/bundle-about.py', output / 'About'], check=True)
-    publication = json.loads((ROOT / 'Resources/Publishing/ultimate-lemmix.json').read_bytes())
-    notes = ROOT / ('Documentation/ReleaseNotes-UltimateLemmix-' + publication['version']
-                    + '-build' + str(publication['platforms']['macos']['build']) + '.md')
-    history = '\n'.join(line for line in notes.read_text().splitlines()
-                        if not line.startswith(('Build:', 'Release base:', 'Platform builds:')))
-    write(output / 'About/VersionHistory.md', (history.strip() + '\n').encode())
+    subprocess.run(['python3', ROOT / 'Scripts/bundle-about.py', output / 'About', '--lemmix'], check=True)
 
 
 def prepare(output, alternatives, store=False):

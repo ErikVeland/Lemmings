@@ -1331,7 +1331,7 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
         var scoring = AttemptScoring(population: configuration.totalLemmings,
             ticksPerSecond: Double(NeoLemmixRules.ticksPerSecond), exits: exits)
         for lemming in lemmings where !lemming.traits.contains(.zombie) {
-            scoring.observe(id: lemming.id, x: lemming.position.x, y: lemming.position.y, tick: 0)
+            scoring.observe(id: lemming.id, x: lemming.position.x, y: lemming.position.y)
         }
         var game = self
         game.attemptScoring = scoring
@@ -1581,9 +1581,9 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
         applyZombieInfection()
         if attemptScoring != nil {
             for lemming in lemmings where lemming.isActive && lemming.cloneParentID == nil && !lemming.traits.contains(.zombie) {
-                attemptScoring?.observe(id: lemming.id, x: lemming.position.x, y: lemming.position.y, tick: tickCount)
+                attemptScoring?.observe(id: lemming.id, x: lemming.position.x, y: lemming.position.y)
             }
-            attemptScoring?.recordRescues(savedCount, required: configuration.requiredToSave, tick: tickCount)
+            attemptScoring?.finishTick(saved: savedCount, required: configuration.requiredToSave, tick: tickCount)
         }
         updateGadgetAnimations()
         updateSecondaryAnimations()
@@ -2182,7 +2182,7 @@ private extension NeoLemmixSimulation {
         lemming.trueFallDistance = 1
         lemming.initialFall = true
         if !lemming.traits.contains(.zombie) {
-            attemptScoring?.observe(id: lemming.id, x: lemming.position.x, y: lemming.position.y, tick: tickCount)
+            attemptScoring?.observe(id: lemming.id, x: lemming.position.x, y: lemming.position.y)
         }
         lemmings.append(lemming)
         nextLemmingID += 1

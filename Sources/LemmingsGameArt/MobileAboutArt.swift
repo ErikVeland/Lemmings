@@ -18,9 +18,15 @@ public enum MobileAboutArt {
 
     public static var action: GameFrontEnd.Action { .init("about", L10n.text("About")) }
 
+    public enum MusicPage: Equatable, Sendable {
+        case index
+        case source(String)
+    }
+
     public static func page(productName: String, version: String?, build: String?, showsLixCredits: Bool,
                             content: AboutContent = .init(), section: Section = .overview,
                             selectedRelease: Int? = nil, contributors: String? = nil,
+                            musicCredits: [AboutContent.Paragraph] = [], selectedMusic: MusicPage? = nil,
                             contributorStatus: String? = nil, allowsContributorRetry: Bool = false,
                             showsSupportAction: Bool = false, showsTipAction: Bool = false) -> GameFrontEnd.Page {
         let version = version ?? L10n.text("Unknown"), build = build ?? L10n.text("Unknown")
@@ -33,6 +39,7 @@ public enum MobileAboutArt {
         }
         switch section {
         case .overview:
+            page.rows = [.init("aboutCracktro", L10n.text("Play cracktro"))]
             if let heritage = content.heritage {
                 append(markdown: heritage, to: &page)
             } else {
@@ -71,12 +78,32 @@ public enum MobileAboutArt {
                 page.singleColumnRows = true
             }
         case .contributors:
-            append(markdown: contributors ?? content.contributors ?? L10n.text("No contributors listed yet."), to: &page)
+            // Keep large libraries off a single bitmap canvas.
+            let indexed = musicCredits.count > 12
+            if indexed, let selectedMusic {
+                page.subtitle = L10n.text("Music")
+                if case let .source(name) = selectedMusic,
+                   let start = musicCredits.firstIndex(where: { $0.heading && $0.text == name }) {
+                    let end = musicCredits[(start + 1)...].firstIndex(where: \.heading) ?? musicCredits.endIndex
+                    append(Array(musicCredits[start..<end]), to: &page)
+                    page.footer = [.init("aboutMusicBack", L10n.text("Back"), backNavigation: true)]
+                } else {
+                    page.rows = musicCredits.filter { $0.heading && !$0.title }.map {
+                        .init("aboutMusic." + $0.text, $0.text)
+                    }
+                    page.singleColumnRows = true
+                    page.footer = [.init("aboutContributorsBack", L10n.text("Back"), backNavigation: true)]
+                }
+                break
+            }
+            let markdown = contributors ?? content.contributors ?? "# " + section.title
+            if indexed { page.rows.append(.init("aboutMusic", L10n.text("Music"))) }
+            append(AboutContent.contributorParagraphs(markdown: markdown, music: indexed ? [] : musicCredits), to: &page)
             if let contributorStatus {
                 page.subtitle += "\n" + contributorStatus
             }
             if allowsContributorRetry {
-                page.rows = [.init("aboutRetry", L10n.text("Retry"))]
+                page.rows.append(.init("aboutRetry", L10n.text("Retry")))
             }
         }
         page.footer.append(.init("aboutForums", "Lemmings Forums"))
@@ -86,6 +113,10 @@ public enum MobileAboutArt {
             page.footer.append(.init("donate", L10n.text("Buy me a coffee")))
         }
         return page
+    }
+
+    public static var cracktroPage: GameFrontEnd.Page {
+        .init(title: "", footer: [.init("aboutCracktroBack", L10n.text("Back"), backNavigation: true)])
     }
 
     public static var forumsPage: GameFrontEnd.Page {
@@ -98,7 +129,11 @@ public enum MobileAboutArt {
     public static let forumsQRCode = GameSupport.qrCode(for: AboutContent.forumsURL)
 
     private static func append(markdown: String, to page: inout GameFrontEnd.Page) {
-        for paragraph in AboutContent.paragraphs(markdown: markdown) {
+        append(AboutContent.paragraphs(markdown: markdown), to: &page)
+    }
+
+    private static func append(_ paragraphs: [AboutContent.Paragraph], to page: inout GameFrontEnd.Page) {
+        for paragraph in paragraphs {
             if paragraph.heading { page.detailHeadings.insert(page.details.count) }
             if paragraph.title { page.detailTitles.insert(page.details.count) }
             page.details.append((paragraph.bullet ? "- " : "") + paragraph.text)

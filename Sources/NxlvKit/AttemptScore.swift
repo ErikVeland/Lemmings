@@ -36,7 +36,9 @@ struct AttemptScoring: Codable, Equatable, Sendable {
     private let population: Int
     private let halfValueTick: Int
     private let exits: [Exit]
+    // Keep the checkpoint key. Older saves supply each lemming's best distance as its baseline.
     private var closestDistances: [Int: Int] = [:]
+    private var distanceAboveRecord: Int?
     private var previousSaved = 0
     private var rescueUnits = 0
     private var proximityUnits = 0
@@ -58,22 +60,27 @@ struct AttemptScoring: Codable, Equatable, Sendable {
         Self.unitsPerPoint * halfValueTick / (halfValueTick + tick)
     }
 
-    mutating func observe(id: Int, x: Int, y: Int, tick: Int) {
-        let previous = closestDistances[id]
-        guard previous != 0, !exits.isEmpty else { return }
-        var closest = previous ?? Int.max
+    mutating func observe(id: Int, x: Int, y: Int) {
+        guard !exits.isEmpty else { return }
+        var closest = Int.max
         for exit in exits {
             closest = min(closest, exit.distance(x: x, y: y))
             if closest == 0 { break }
         }
+        let previous = closestDistances[id]
         guard previous != closest else { return }
         closestDistances[id] = closest
         if let previous {
-            proximityUnits += (previous - closest) * value(at: tick)
+            distanceAboveRecord = (distanceAboveRecord ?? 0) + closest - previous
         }
     }
 
-    mutating func recordRescues(_ saved: Int, required: Int, tick: Int) {
+    mutating func finishTick(saved: Int, required: Int, tick: Int) {
+        // Sum all movement before testing the record. Divide by the fixed population only for display.
+        if let delta = distanceAboveRecord, delta < 0 {
+            proximityUnits += -delta * value(at: tick)
+            distanceAboveRecord = 0
+        }
         guard saved > previousSaved else { return }
         rescueUnits += 100 * (saved - previousSaved) * value(at: tick)
         if previousSaved < required, saved >= required {

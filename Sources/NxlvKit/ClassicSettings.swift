@@ -197,6 +197,82 @@ public enum ClassicCounterStyle: String, CaseIterable, Codable, Sendable {
     public var title: String { self == .macintosh ? L10n.text("Original Macintosh") : L10n.text("Game lettering") }
 }
 
+public struct NeoLemmixArtwork: Codable, Equatable, Sendable {
+    public enum Source: String, CaseIterable, Codable, Sendable {
+        case standard, hr, macintosh
+
+        public var title: String {
+            switch self {
+            case .standard: L10n.text("Standard")
+            case .hr: L10n.text("NeoLemmix HR")
+            case .macintosh: L10n.text("Macintosh")
+            }
+        }
+
+        public var next: Self {
+            switch self {
+            case .standard: .hr
+            case .hr: .macintosh
+            case .macintosh: .standard
+            }
+        }
+    }
+
+    public enum Terrain: String, CaseIterable, Codable, Sendable {
+        case standard, hr, macintosh, macHR
+
+        public var title: String {
+            switch self {
+            case .standard: Source.standard.title
+            case .hr: Source.hr.title
+            case .macintosh: Source.macintosh.title
+            case .macHR: L10n.text("Mac+HR")
+            }
+        }
+
+        public var usesMac: Bool { self == .macintosh || self == .macHR }
+        public var usesHR: Bool { self == .hr || self == .macHR }
+
+        public var next: Self {
+            switch self {
+            case .standard: .hr
+            case .hr: .macintosh
+            case .macintosh: .macHR
+            case .macHR: .standard
+            }
+        }
+    }
+
+    public var sprites: Source
+    public var terrain: Terrain
+
+    public init(sprites: Source = .macintosh, terrain: Terrain = .macHR) {
+        self.sprites = sprites
+        self.terrain = terrain
+    }
+
+    public init(_ both: Source) {
+        switch both {
+        case .standard: self.init(sprites: .standard, terrain: .standard)
+        case .hr: self.init(sprites: .hr, terrain: .hr)
+        case .macintosh: self.init(sprites: .macintosh, terrain: .macintosh)
+        }
+    }
+
+    public var title: String {
+        sprites.title == terrain.title ? sprites.title : sprites.title + " / " + terrain.title
+    }
+
+    public var nextPreset: Self {
+        if self == Self(.standard) { return .init(.hr) }
+        if self == Self(.hr) { return .init(.macintosh) }
+        if self == Self(.macintosh) { return .init() }
+        return .init(.standard)
+    }
+
+    public var pixelScale: Int { sprites == .standard && terrain == .standard ? 1 : 2 }
+}
+
 public struct ClassicSettings: Equatable, Codable, Sendable {
     // Graphics
     public var graphics: ClassicGraphicsSource
@@ -215,6 +291,7 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
     public var variableSpeedEnabled: Bool
     public var ridiculousSpeedEnabled: Bool
     public var inspectWhilePaused: Bool
+    public var neoLemmixArtwork = NeoLemmixArtwork()
     public var replayMovesAfterRewind: Bool
     public var pauseOnInterruption: Bool
     public var gameplayCursorStyle: GameplayCursorStyle
@@ -422,6 +499,10 @@ public struct ClassicSettings: Equatable, Codable, Sendable {
         variableSpeedEnabled = try values.decodeIfPresent(Bool.self, forKey: .variableSpeedEnabled) ?? fallback.variableSpeedEnabled
         ridiculousSpeedEnabled = try values.decodeIfPresent(Bool.self, forKey: .ridiculousSpeedEnabled) ?? false
         inspectWhilePaused = try values.decodeIfPresent(Bool.self, forKey: .inspectWhilePaused) ?? true
+        enum Legacy: String, CodingKey { case neoLemmixHR }
+        let legacy = try? decoder.container(keyedBy: Legacy.self).decode(Bool.self, forKey: .neoLemmixHR)
+        neoLemmixArtwork = (try? values.decode(NeoLemmixArtwork.self, forKey: .neoLemmixArtwork))
+            ?? (legacy == true ? .init(.hr) : .init())
         replayMovesAfterRewind = source(.replayMovesAfterRewind, false)
         pauseOnInterruption = try values.decodeIfPresent(Bool.self, forKey: .pauseOnInterruption) ?? modernControlsEnabled
         let savedExperience = try? values.decodeIfPresent(ClassicExperiencePreset.self, forKey: .experiencePreset)

@@ -57,6 +57,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     private var homeBackdropTask: Task<Void, Never>?
     private var homeBackdropKey: String?
     private let loadingIntro = MobileLoadingIntro()
+    private var playingAboutIntro = false
     #if os(tvOS)
     private var topShelfTask: Task<Void, Never>?
     #endif
@@ -149,7 +150,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         store?.resolvedDataDirectory(for: .lemmings3) != nil
     }
     var hasNeoLemmixData: Bool {
-        neoLemmixDirectory != nil
+        neoLemmixDirectory != nil || bundledNeoLemmixSource != nil
     }
     var neoLemmixDirectory: URL? {
         store?.resolvedDataDirectory(for: .neoLemmix)
@@ -192,6 +193,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var currentPack: MobileContentPack?
     var levelsBackRoute = Route.home
     private var fanBrowser = FanLevelOrganisation.Browser()
+    var neoInventory: NeoLemmixLibrary.Inventory?
     private var fanNeoPacks: [FanLevelOrganisation.Pack] = []
     private var fanNeoTask: Task<Void, Never>?
     var collectionsFromFan = false
@@ -1346,7 +1348,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case .insightsClear:
             canvas.page = insightsClearPage(); canvas.preview = nil
         case .about:
-            canvas.page = aboutPage(); canvas.preview = nil
+            canvas.page = playingAboutIntro ? MobileAboutArt.cracktroPage : aboutPage()
+            canvas.preview = nil
         case .aboutForums:
             canvas.page = MobileAboutArt.forumsPage
             canvas.preview = MobileAboutArt.forumsQRCode
@@ -1517,7 +1520,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             sequelFanReturn = nil
             collectionsFromFan = false
         }
-        if next == .family(.fan), fanNeoPacks.isEmpty || route == .home || route == .play {
+        if next == .play || next == .family(.fan) {
             loadFanNeoPacks()
         }
         goldenPathMarkerTask?.cancel()
@@ -1933,24 +1936,24 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     private func loadFanNeoPacks() {
-        let roots = [bundledNeoLemmixSource?.levelsRoot, neoLemmixDirectory.map {
-            MobileNeoLemmixDataLayout.levelsRoot(in: $0)
-        }].compactMap { $0 }
+        let bundled = bundledNeoLemmixSource
+        let sources = neoLemmixDirectory.map { NeoLemmixMobileLibrary.sources(directory: $0, bundled: bundled) }
+            ?? [bundled].compactMap { $0 }
         fanNeoTask?.cancel()
         fanNeoTask = Task { [weak self] in
-            let packs = await Task.detached(priority: .userInitiated) {
-                var seen = Set<URL>()
-                return roots.filter { seen.insert($0.standardizedFileURL).inserted }.flatMap { root in
-                    ((try? NeoLemmixPackLibrary.discover(in: root)) ?? []).map { pack in
-                        FanLevelOrganisation.Pack(id: pack.id, title: pack.title, engine: .neolemmix,
-                                                  levelCount: pack.levels.count, creator: pack.author)
-                    }
+            let (packs, inventory) = await Task.detached(priority: .userInitiated) {
+                let packs = NeoLemmixLibrary.cataloguePacks(in: sources)
+                let rows = packs.map { pack in
+                    FanLevelOrganisation.Pack(id: pack.id, title: pack.title, engine: .neolemmix,
+                                              levelCount: pack.levels.count, creator: pack.author)
                 }
+                return (rows, NeoLemmixLibrary.Inventory(packs))
             }.value
             guard !Task.isCancelled, let self else { return }
             self.fanNeoPacks = packs
+            self.neoInventory = inventory
             switch self.route {
-            case .family(.fan), .fanGroup: self.rebuild()
+            case .play, .family(.fan), .fanGroup: self.rebuild()
             default: break
             }
         }
@@ -2075,12 +2078,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 let opened = try await libraryLoader.open(makeLibrary)
                 guard !Task.isCancelled, libraryGeneration == generation, game == nil else { return }
                 libraryTask = nil; loading = false
-                loadingIntro.stop(restoreMenuMusic: false)
+                if !playingAboutIntro { loadingIntro.stop(restoreMenuMusic: false) }
                 completion(opened.library)
             } catch {
                 guard !Task.isCancelled, libraryGeneration == generation else { return }
                 libraryTask = nil; loading = false; notice = error.localizedDescription
-                loadingIntro.stop()
+                if !playingAboutIntro { loadingIntro.stop() }
                 rebuild()
             }
         }
@@ -2088,6 +2091,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     }
 
     private func stopMenuPreviews() {
+        playingAboutIntro = false
         loadingIntro.stop()
         let previous = previewTask
         previous?.cancel(); previewTask = nil
@@ -2474,8 +2478,24 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
     }
 
-    private func startMenuLoadingIntro(startedAt: DispatchTime = .now(), isLoading: @escaping @MainActor () -> Bool) {
-        loadingIntro.start(in: view, configuration: configuration, message: "", behind: scrollView, startedAt: startedAt,
+    func playAboutIntro(_ play: Bool) {
+        guard route == .about, playingAboutIntro != play else { return }
+        playingAboutIntro = play
+        if play {
+            startMenuLoadingIntro(preview: true) { [weak self] in self?.playingAboutIntro == true }
+        } else {
+            loadingIntro.stop()
+        }
+        scrollView.setContentOffset(.zero, animated: false)
+        rebuild()
+        view.layoutIfNeeded()
+        canvas.focusAction(play ? "navigation.back" : "aboutCracktro")
+    }
+
+    private func startMenuLoadingIntro(startedAt: DispatchTime = .now(), preview: Bool = false,
+                                       isLoading: @escaping @MainActor () -> Bool) {
+        loadingIntro.start(in: view, configuration: configuration, message: "", behind: preview ? nil : scrollView,
+                           startedAt: startedAt, immediate: preview,
                            settings: { [weak self] in self?.mobileSettings ?? MobileSettings.current(from: .standard) },
                            musicChanged: { [weak self] in self?.syncMenuMusic() },
                            presentationChanged: { [weak self] _ in

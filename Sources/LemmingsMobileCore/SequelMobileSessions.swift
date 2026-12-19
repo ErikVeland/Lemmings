@@ -1309,16 +1309,41 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             levelIdentifier: levelIdentifier, levelIndex: levelIndex, levelFingerprint: levelFingerprint,
             renderer: renderer, ghostRenderer: ghostRenderer, gadgetSounds: gadgetSounds, soundDirectory: soundDirectory)
         copy.spriteProvider = spriteProvider
+        copy.artworkProvider = artworkProvider
         copy.applySettings(spriteFeedback.settings)
         return copy
     }
 
     private var spriteFeedback = MobileSpriteFeedback<NeoLemmixSimulation>()
-    public var spriteProvider: ((NeoLemmixSimulation, Int) -> MobileSpriteHighlight?)? {
-        get { spriteFeedback.provider }
-        set { spriteFeedback.provider = newValue }
+    public struct Presentation {
+        public typealias Render = (NeoLemmixSimulation, MobileTargetSelection?, [MobileReplayGhost<NeoLemmixSimulation>]) throws -> MobilePixelFrame
+        public typealias Sprite = (NeoLemmixSimulation, Int) -> MobileSpriteHighlight?
+        let render: Render
+        let sprite: Sprite
+
+        public init(render: @escaping Render, sprite: @escaping Sprite) {
+            self.render = render
+            self.sprite = sprite
+        }
     }
-    public func applySettings(_ settings: ClassicSettings) { spriteFeedback.settings = settings }
+
+    public var artworkProvider: ((NeoLemmixArtwork, Bool) -> Presentation)?
+    private var presentation: Presentation?
+    public var renderScale: Double {
+        presentation == nil ? 1 : Double(spriteFeedback.settings.neoLemmixArtwork.pixelScale)
+    }
+    public var spriteProvider: Presentation.Sprite? {
+        didSet { spriteFeedback.provider = presentation?.sprite ?? spriteProvider }
+    }
+    public func applySettings(_ settings: ClassicSettings) {
+        let previous = spriteFeedback.settings
+        if let artworkProvider, presentation == nil || previous.neoLemmixArtwork != settings.neoLemmixArtwork
+            || previous.showClassicSkillBackpacks != settings.showClassicSkillBackpacks {
+            presentation = artworkProvider(settings.neoLemmixArtwork, settings.showClassicSkillBackpacks)
+            spriteFeedback.provider = presentation?.sprite ?? spriteProvider
+        }
+        spriteFeedback.settings = settings
+    }
     public func spriteHighlight(for actor: Int) -> MobileSpriteHighlight? {
         spriteFeedback.sprite(in: simulation, id: actor, tick: simulation.tickCount, ticksPerSecond: ticksPerSecond)
     }
@@ -1667,13 +1692,14 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     public func render(highlight: MobileTargetSelection?) throws -> MobilePixelFrame {
         spriteFeedback.selected = highlight?.id
         guard let renderer else { throw MobileSessionError.frameUnavailable }
-        if let ghostRenderer, hotSeatGhosts != nil {
+        if let ghostRenderer = presentation?.render ?? ghostRenderer, hotSeatGhosts != nil {
             let ghosts = hotSeatGhosts!.states(at: simulation.tickCount) { state -> NeoLemmixSimulation? in
                 if case let .neolemmix(ghost) = state { return ghost }
                 return nil
             }
             if !ghosts.isEmpty { return try ghostRenderer(simulation, highlight, ghosts) }
         }
+        if let presentation { return try presentation.render(simulation, highlight, []) }
         return try renderer(simulation, highlight)
     }
 

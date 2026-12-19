@@ -26,8 +26,8 @@ public enum LevelVerificationPolicy {
     public static func campaign(engine: LevelSourceEngine) -> LevelContentStatus? {
         switch engine {
         case .classic: nil
-        case .lemmings2: .complete
-        case .lemmings3, .neolemmix: .beta
+        case .lemmings2, .neolemmix: .complete
+        case .lemmings3: .beta
         }
     }
 

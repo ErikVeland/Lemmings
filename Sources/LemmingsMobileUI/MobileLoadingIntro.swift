@@ -140,7 +140,8 @@ import UIKit
     }
 
     func start(in host: UIView, configuration: LemmingsMobileConfiguration, message: String,
-               behind foreground: UIView? = nil, startedAt: DispatchTime = .now(), honoursStaticHomeScreen: Bool = false,
+               behind foreground: UIView? = nil, startedAt: DispatchTime = .now(), immediate: Bool = false,
+               honoursStaticHomeScreen: Bool = false,
                settings: @escaping @MainActor () -> MobileSettings,
                musicChanged: (@MainActor () -> Void)? = nil, presentationChanged: (@MainActor (Bool) -> Void)? = nil,
                isVisible: @escaping @MainActor () -> Bool = { true }, isLoading: @escaping @MainActor () -> Bool) {
@@ -149,6 +150,11 @@ import UIKit
             honoursStaticHomeScreen: honoursStaticHomeScreen, settings: settings, isVisible: isVisible, isLoading: isLoading,
             musicChanged: musicChanged, presentationChanged: presentationChanged)
         self.request = request
+        if immediate {
+            presentationReady = true
+            refresh()
+            return
+        }
         pending = Task { [weak self, weak request] in
             do { try await GameLoadingIntroArt.waitForPresentation(since: startedAt) }
             catch { return }
@@ -376,7 +382,10 @@ import UIKit
         let elapsed = GameLoadingIntroArt.frameElapsed(CACurrentMediaTime() - start,
             reduceMotion: reduceMotion || UIAccessibility.isReduceMotionEnabled, reduceFlashes: reduceFlashes)
         if backdrop { GameLoadingIntroArt.drawBackdrop(in: bounds, elapsed: elapsed, context: context) }
-        else { GameLoadingIntroArt.draw(in: bounds, title: title, message: message, elapsed: elapsed, context: context) }
+        else {
+            GameLoadingIntroArt.draw(in: bounds, title: title, message: message, elapsed: elapsed,
+                context: context, fillsFrame: message.isEmpty)
+        }
     }
 }
 #endif

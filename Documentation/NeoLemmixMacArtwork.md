@@ -1,11 +1,56 @@
-# Macintosh artwork for NeoLemmix
+# NeoLemmix HR and Macintosh artwork
 
-In **Settings → Graphics**, choose **Macintosh** under **Classic artwork**.
-This setting also applies to NeoLemmix levels. The game uses native 2×
-Macintosh artwork where the source graphic matches. For other graphics, it
-recreates the detail at 2× from the original colours and shapes. Changing
-artwork during play preserves the simulation and rewind history. Other
-artwork settings use the level's NeoLemmix graphics.
+## Choose sprites and terrain
+
+In 3.4, open **Settings → Artwork → NeoLemmix**. Choose **Sprites** and
+**Terrain** separately. Both menus offer **Standard**, **NeoLemmix HR**
+and **Macintosh**. Terrain also offers **Mac+HR**. The defaults are
+**Macintosh** sprites and **Mac+HR** terrain. An existing HR selection
+keeps HR for both. These choices leave Classic settings unchanged.
+
+Mac+HR checks each terrain piece in this order.
+
+1. Use original Macintosh artwork if the source pixels match.
+2. Use the style's HR tile if it has the correct dimensions.
+3. Recreate the detail at 2× from the standard tile.
+
+The Mac graphics shortcut cycles through Standard, NeoLemmix HR, Macintosh
+and the default combination. A change during play preserves the simulation
+and rewind history. Standard terrain controls collisions in all 12 combinations.
+
+## NeoLemmix HR
+
+The game looks for a PNG with the same name in the resolved style's
+`lemmings-hr` or `terrain-hr` directory. The file must have twice the width
+and height of the standard PNG. Sprite sheets use the same frame order and
+foot positions at twice the scale. If a file is missing or invalid, the
+game uses the standard sprite or tile. The game installs no extra styles
+when you enable HR. Gadgets retain their standard artwork.
+
+## Skill backpacks
+
+**Settings → Gameplay → Show skill backpacks** applies to Classic and
+NeoLemmix. All three NeoLemmix sprite sets show the permanent skills
+that each lemming has. A Climber keeps the same pack when walking or
+falling. Falling alone gives no pack.
+
+| Skill | Colour |
+| --- | --- |
+| Climber | Brown |
+| Floater | Orange |
+| Glider | Purple |
+| Swimmer | Cyan |
+| Slider | Red |
+| Disarmer | Yellow |
+
+A pack can show more than one colour. The renderer anchors the pack to
+the pose and keeps the feet at the original coordinates.
+
+## Macintosh artwork
+
+The **Macintosh** terrain option uses matching original graphics and
+recreates missing pieces at 2×. Select **Mac+HR** to use available HR
+tiles before the game recreates missing pieces.
 
 The substitution covers the original Dirt, Fire, Marble, Pillar and Crystal
 styles, and the Oh No Brick, Rock, Snow and Bubble styles. Each source graphic
@@ -14,6 +59,12 @@ can be used. Matching accounts for transparent border cropping, the original
 VGA palette expansion and NeoLemmix's dark-yellow flame colour. Combined exit
 and flame graphics are compared as a single animation. Each animation frame
 retains its NeoLemmix position in the sequence.
+
+For a matching Macintosh exit, the renderer centres the first jump frame
+on the visible arch, as in Classic. It uses the selected sprite set and
+keeps the same horizontal shift for the whole jump. Reconstructed exits
+keep their original alignment. The NeoLemmix trigger and rescue timing
+stay the same.
 
 Missing Mac pieces, changed graphics, custom styles and unmatched gadgets use
 measured Macintosh colour-boundary rules. Organic terrain and objects,
