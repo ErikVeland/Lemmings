@@ -52,6 +52,21 @@ class RetainedTargetsTests(unittest.TestCase):
             require_retained_targets([row("lemmings2", "new", 1)],
                                      [row("lemmings2", "old", 50)], change)
 
+    def test_sequel_targets_keep_the_same_level_and_rules_across_engine_revisions(self):
+        def row(fingerprint, saved=50, population=60):
+            return {"conditions": {"gameID": "lemmings2", "levelID": "1",
+                                   "levelFingerprint": fingerprint, "population": population},
+                    "witness": {"saved": saved}}
+        level, old_revision, new_revision = ("a" * 64, "b" * 64, "c" * 64)
+        previous = row(f"{level}:{old_revision}")
+        refreshed = f"{level}:{new_revision}"
+        require_retained_targets([row(refreshed)], [previous])
+        for changed in [row(f"{'d' * 64}:{new_revision}"), row(refreshed, 49),
+                        row(refreshed, population=50), row(f"{level}:unverified")]:
+            with self.assertRaises(ValueError):
+                require_retained_targets([changed], [previous])
+
+
     def test_missing_and_lower_targets_fail(self):
         original = {"conditions": {"levelID": "level-1"}, "witness": {"saved": 50}, "title": "Example"}
         require_retained_targets([original], [original])
