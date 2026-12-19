@@ -1,0 +1,55 @@
+name: UltimateLemmixVision
+options:
+  bundleIdPrefix: academy.glasscode
+packages:
+  LemmingsNativePort:
+    path: ../..
+targets:
+  UltimateLemmixVision:
+    type: application
+    platform: visionOS
+    deploymentTarget: "2.0"
+    sources:
+      - path: ../UltimateLemmingsVision/Sources
+        excludes:
+          - Audio
+      - path: Assets.xcassets
+      - path: ../UltimateLemmixIOS/PrivacyInfo.xcprivacy
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: academy.glasscode.ultimatelemmix.vision
+        PRODUCT_NAME: UltimateLemmixVision
+        MARKETING_VERSION: "1.1"
+        CURRENT_PROJECT_VERSION: "8"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "6.0"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ULTIMATE_LEMMIX_VISION"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Info.plist
+        CODE_SIGN_ENTITLEMENTS: UltimateLemmixVision.entitlements
+        INFOPLIST_KEY_CFBundleDisplayName: Ultimate Lemmix
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.puzzle-games
+    dependencies:
+      - package: LemmingsNativePort
+        product: LemmingsDiorama
+      - package: LemmingsNativePort
+        product: LemmingsAppCore
+      - package: LemmingsNativePort
+        product: LemmingsMobileCore
+      - package: LemmingsNativePort
+        product: LemmingsMobileUI
+      - package: LemmingsNativePort
+        product: NxlvKit
+      - package: LemmingsNativePort
+        product: LemmingsGameArt
+    postBuildScripts:
+      - name: Install verified Lemmix mobile resources
+        script: |
+          set -eu
+          python3 "$SRCROOT/copy_resources.py" "$LEMMIX_VISION_MOBILE_RESOURCES" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+        basedOnDependencyAnalysis: false
+schemes:
+  UltimateLemmixVision:
+    build:
+      targets:
+        UltimateLemmixVision: all

@@ -6,9 +6,12 @@ public struct MobileCameraState: Codable, Equatable, Sendable {
     public let origin: MobilePoint
     public let zoom: Double
 
-    public init(origin: MobilePoint, zoom: Double) {
+    public let spatialFocus: MobilePoint?
+
+    public init(origin: MobilePoint, zoom: Double, spatialFocus: MobilePoint? = nil) {
         self.origin = origin
         self.zoom = zoom
+        self.spatialFocus = spatialFocus
     }
 }
 

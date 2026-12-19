@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAudio
 import LemmingsGameArt
 import NxlvKit
@@ -140,11 +140,11 @@ import CoreImage.CIFilterBuiltins
     var rewindCueFrame: CGRect? { rewindCueView.isHidden ? nil : rewindCueView.frame }
     private let failureMood = FailureMoodTransition()
     private var failureAmount: CGFloat = 0
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private let completionGlow = RescueCelebrationTransition()
     #endif
     func setRescueFeedback(saved: Int, required: Int, total: Int, isComplete: Bool, didWin: Bool) {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         completionGlow.set(active: RescueCelebration.isSecured(saved: saved, required: required, isComplete: isComplete, didWin: didWin),
             brief: RescueCelebration.requiresAll(required: required, total: total))
         refreshRescueDecoration()
@@ -158,7 +158,7 @@ import CoreImage.CIFilterBuiltins
         didSet {
             if oldValue.reduceMotion != displaySettings.reduceMotion { refreshMotion() }
             else { updateTube() }
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             refreshRescueDecoration()
             #endif
         }
@@ -171,7 +171,7 @@ import CoreImage.CIFilterBuiltins
         setNeedsDisplay()
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private func refreshRescueDecoration() {
         let amount = completionGlow.amount
         let haze = amount > 0 && displaySettings.hdEffectsEnabled && !displaySettings.reduceFlashes
@@ -208,7 +208,7 @@ import CoreImage.CIFilterBuiltins
         layer.addSublayer(failureLayer)
         overlay.drawContent = { [weak self] context in self?.drawOverlay(in: context) }
         addSubview(overlay)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         isMultipleTouchEnabled = true
         for direction: UISwipeGestureRecognizer.Direction in [.left, .right, .up, .down] {
             let shuffle = UISwipeGestureRecognizer(target: self, action: #selector(shuffleSwiped(_:)))
@@ -239,7 +239,7 @@ import CoreImage.CIFilterBuiltins
             #endif
             self.setNeedsDisplay()
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(handlePinch(_:)))
         pinch.delegate = self
         addGestureRecognizer(pinch)
@@ -268,7 +268,7 @@ import CoreImage.CIFilterBuiltins
 
     required init(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @objc private func shuffleSwiped(_ gesture: UISwipeGestureRecognizer) {
         guard gesture.state == .ended, !UIAccessibility.isVoiceOverRunning else { return }
         cancelInteraction()
@@ -282,7 +282,7 @@ import CoreImage.CIFilterBuiltins
     }
     #endif
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @objc private func handleHover(_ gesture: UIHoverGestureRecognizer) {
         switch gesture.state {
         case .began, .changed: rawHoverPoint = gesture.location(in: self)
@@ -298,7 +298,7 @@ import CoreImage.CIFilterBuiltins
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         gestureRecognizer is UIHoverGestureRecognizer || other is UIHoverGestureRecognizer
         #else
         false
@@ -306,7 +306,7 @@ import CoreImage.CIFilterBuiltins
     }
 
     override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if router.isHoldingSelection,
            gestureRecognizer is UIPinchGestureRecognizer || gestureRecognizer is UISwipeGestureRecognizer
             || gestureRecognizer is UITapGestureRecognizer { return false }
@@ -331,7 +331,7 @@ import CoreImage.CIFilterBuiltins
         rawHoverPoint = gesture.location(in: self)
         onTouchEffects?([.pan(MobilePoint(x: delta.x, y: delta.y))])
     }
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     func pointerInteraction(_ interaction: UIPointerInteraction, styleFor region: UIPointerRegion) -> UIPointerStyle? {
         let path = UIBezierPath()
         for (x, y, dx, dy) in [(-10.0, -10.0, 1.0, 1.0), (10, -10, -1, 1), (-10, 10, 1, -1), (10, 10, -1, -1)] {
@@ -387,7 +387,7 @@ import CoreImage.CIFilterBuiltins
         if !spriteTrails.echoes.isEmpty {
             spriteTrails.expire(at: now); trailRevision &+= 1; updateTube(); setNeedsDisplay()
         }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         completionGlow.advance(at: now)
         refreshRescueDecoration()
         #endif
@@ -505,7 +505,7 @@ import CoreImage.CIFilterBuiltins
         tubeSignature = nil
         bitmapRect = frame.renderedRect
         arrowGlints = frame.arrowGlints
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let now = ProcessInfo.processInfo.systemUptime
         let liveIDs = Set(explosions.map(\.id))
         explosionBirths = explosionBirths.filter { liveIDs.contains($0.key) }
@@ -792,7 +792,7 @@ import CoreImage.CIFilterBuiltins
         guard let cursorPoint else { return }
         let point = viewport.viewPoint(fromLevel: cursorPoint)
         let sourceFactor = viewport.zoom / max(0.1, gameViewport.zoom)
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if displaySettings.gameplayCursorStyle == .modern {
             let frame = CGRect(x: point.x - 7 * sourceFactor, y: point.y - 7 * sourceFactor,
                                width: 14 * sourceFactor, height: 14 * sourceFactor)
@@ -986,7 +986,7 @@ import CoreImage.CIFilterBuiltins
         router.resetAfterAllTouchesEnded()
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @objc private func handlePinch(_ recognizer: UIPinchGestureRecognizer) {
         if recognizer.state == .began {
             pinchGestureActive = true
@@ -1015,7 +1015,7 @@ import CoreImage.CIFilterBuiltins
     }
     #endif
 }
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 extension MobilePlayfieldView: UIPointerInteractionDelegate {}
 #endif
 /// Selection, cursor and effect overlays above the GPU-scaled bitmap.
@@ -1037,7 +1037,7 @@ extension MobilePlayfieldView: UIPointerInteractionDelegate {}
     }
 }
 @MainActor private final class MobilePlayfieldDecoration: UIView {
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private var rescueAmount: CGFloat = 0
     private var showsHaze = false
     private lazy var haze = RescueBackgroundGlow()

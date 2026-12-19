@@ -1,9 +1,9 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsGameArt
 import NxlvKit
 import UIKit
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import Contacts
 import ContactsUI
 #endif
@@ -21,7 +21,7 @@ import ContactsUI
         draft = ""; offset = 0; notice = ""; confirmingForget = false; loadFailed = false; selectedNames = nil
     }
 }
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 extension MobileFamiliarNamesState: @preconcurrency CNContactPickerDelegate {
     func contactPicker(_ picker: CNContactPickerViewController, didSelect contacts: [CNContact]) {
         // Retain strings only, never contact objects, identifiers or other fields.
@@ -34,7 +34,7 @@ extension MobileFamiliarNamesState: @preconcurrency CNContactPickerDelegate {
 
 extension MobileLibraryViewController {
     func familiarNamesPage() -> GameFrontEnd.Page {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let contactsAvailable = true
         #else
         let contactsAvailable = false
@@ -76,7 +76,7 @@ extension MobileLibraryViewController {
                 familiarNames.notice = L10n.text("Could not forget familiar names. Try again.")
             }
         case "names.contacts":
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             familiarNames.field?.resignFirstResponder()
             let picker = CNContactPickerViewController()
             picker.delegate = familiarNames
@@ -99,7 +99,7 @@ extension MobileLibraryViewController {
         let field = UITextField()
         field.text = familiarNames.draft
         field.autocorrectionType = .no; field.spellCheckingType = .no; field.textContentType = nil
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if #available(iOS 17.0, *) { field.inlinePredictionType = .no }
         #endif
         field.autocapitalizationType = .words; field.returnKeyType = .done

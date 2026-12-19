@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import Foundation
 import Metal
 import LemmingsGameArt
@@ -22,7 +22,7 @@ import UIKit
         #endif
         return nil
     }()
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private static var rescueBudget = fixedVisuals.map { AdaptiveFXPerformance(profile: $0.profile, adaptFixedEffects: true) }
     static var rescueHazeAllowed: Bool {
         refreshPressure()

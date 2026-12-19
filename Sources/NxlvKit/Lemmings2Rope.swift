@@ -13,6 +13,10 @@ public struct Lemmings2Rope: Sendable {
     public var x: Int { hook.x }
     public var y: Int { hook.y }
     public var frame: Int { hook.frame }
+    public var tip: Point {
+        let tip = hook.tip
+        return .init(x: tip.x, y: tip.y)
+    }
     public private(set) var anchor: Point?
     public init(owner: Int, x: Int, y: Int, targetX: Int, targetY: Int) throws {
         var dx = targetX-x, dy = targetY-y

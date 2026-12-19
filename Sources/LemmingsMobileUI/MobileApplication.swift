@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import Foundation
 import LemmingsAppCore
 import LemmingsMobileCore
@@ -19,13 +19,23 @@ public enum LemmingsMobileConfiguration: Equatable, Sendable {
 }
 
 public enum LemmingsMobileApplication {
+    #if os(visionOS)
+    @MainActor public static func makeSpatialRootViewController(
+        makePlayfield: @escaping (MobileSpatialGame) -> UIViewController
+    ) -> UIViewController {
+        let startup = MobileStartupViewController(configuration: .current)
+        startup.makeSpatialPlayfield = makePlayfield
+        return startup
+    }
+    #endif
+
     #if os(iOS)
     @MainActor public static func handleGameAssetBackgroundEvents(identifier: String, completion: @escaping @MainActor () -> Void) {
         GameAssetPack.handleBackgroundEvents(identifier: identifier, completion: completion)
     }
     #endif
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @MainActor public static func openCommunityPlaylist(_ url: URL, in root: UIViewController?) {
         let types = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
         let schemes = Set(types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }.map { $0.lowercased() })

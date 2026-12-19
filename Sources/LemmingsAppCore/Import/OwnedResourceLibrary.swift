@@ -55,7 +55,7 @@ public struct OwnedResourceLibrary: Sendable {
   private static let bundleName = "PreservationResources.bundle"
   public static let trustedBaseInventoryName = "ultimate-lemmix-data-inventory.json"
   private static var usesFlatBundle: Bool {
-    #if os(iOS) || os(tvOS)
+    #if os(iOS) || os(tvOS) || os(visionOS)
     true
     #else
     false

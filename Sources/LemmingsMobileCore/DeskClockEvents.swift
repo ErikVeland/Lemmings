@@ -1,5 +1,5 @@
 import Foundation
-#if canImport(EventKit) && (os(iOS) || os(macOS))
+#if canImport(EventKit) && (os(iOS) || os(macOS) || os(visionOS))
 import EventKit
 #endif
 
@@ -52,7 +52,7 @@ public enum DeskClockEvents {
     }
 }
 
-#if canImport(EventKit) && (os(iOS) || os(macOS))
+#if canImport(EventKit) && (os(iOS) || os(macOS) || os(visionOS))
 /// Reads the calendar with EventKit. Every `nextEvent(now:)` runs a fresh predicate query, so a
 /// `.EKEventStoreChanged` notification needs no observer: the next call already sees the change.
 /// `EKEventStore` is not `Sendable`, but the store is a `let` and EventKit documents it as thread safe.

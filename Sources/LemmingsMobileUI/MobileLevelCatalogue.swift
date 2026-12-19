@@ -61,7 +61,7 @@ struct MobileCataloguePersonalProgress {
     }
 }
 
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import UIKit
 
 extension MobileLibraryViewController {

@@ -1,4 +1,4 @@
-#if os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS) || os(visionOS)
 import LemmingsAppCore
 import LemmingsGameArt
 import LemmingsMobileCore
@@ -75,7 +75,7 @@ extension MobileLibraryViewController {
         return true
     }
     func settingsPage(_ group: MobileSettingsGroup, inGame: Bool = false) -> GameFrontEnd.Page {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         let television = false
         let respectMuteAvailable = true
         let foldable = MobileSystemRegions.isFoldable(in: view)
@@ -314,7 +314,7 @@ extension MobileLibraryViewController {
             case "deskClockCharging": settings.deskClock.openWhenCharging.toggle()
             case "deskClockRedNight": settings.deskClock.redNightVision.toggle()
             case "deskClockEvents":
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 if DeskClockEventsRowAction(access: EventKitDeskClockSource.authorization()) == .openSettings {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     return true

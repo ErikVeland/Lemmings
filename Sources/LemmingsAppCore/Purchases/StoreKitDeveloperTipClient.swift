@@ -2,6 +2,9 @@ import Foundation
 
 #if canImport(StoreKit)
 import StoreKit
+#if os(visionOS)
+import UIKit
+#endif
 
 @MainActor final class StoreKitDeveloperTipClient: DeveloperTipStoreClient {
     var canMakePayments: Bool { AppStore.canMakePayments }
@@ -31,7 +34,15 @@ import StoreKit
               let product, product.id == productID, product.type == .consumable else {
             throw ClientFailure.unavailable
         }
-        switch try await product.purchase() {
+        #if os(visionOS)
+        guard let scene = UIApplication.shared.connectedScenes.first(where: {
+            $0.activationState == .foregroundActive && $0 is UIWindowScene
+        }) as? UIWindowScene else { throw ClientFailure.unavailable }
+        let result = try await product.purchase(confirmIn: scene)
+        #else
+        let result = try await product.purchase()
+        #endif
+        switch result {
         case .success(let result): return .success(convert(result))
         case .pending: return .pending
         case .userCancelled: return .cancelled
