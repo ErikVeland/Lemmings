@@ -55,9 +55,16 @@ for path, page in pages.items():
         if re.search(r'three (?:independent |open |original |starter )*(?:puzzles|levels)|no public release yet',
                      re.sub(r'<[^>]+>', ' ', text), re.I):
             page.errors.append('Obsolete starter or availability claim')
+    if route in ('/', '/lemmings', '/release-notes') and format(CONFIG['lemmings_level_count'], ',') not in text:
+        page.errors.append('Missing full Ultimate Lemmings catalogue total')
+    if route in ('/', '/release-notes'):
+        c = CONFIG['catalogue']
+        if format(c['fan_entries'] + c['mac_neo_files'], ',') not in text:
+            page.errors.append('Missing bundled Ultimate Lemmix catalogue total')
     if route == '/release-notes':
         for section, key in (('mobile', 'app_store_version'), ('tv', 'tvos_app_store_version'), ('mac', 'mac_version')):
-            body = text.partition(f'<section aria-labelledby="{section}">')[2].partition('</section>')[0]
+            match = re.search(rf'<section aria-labelledby="{section}"[^>]*>(.*?)</section>', text, re.S)
+            body = match.group(1) if match else ''
             if section == 'mac' and (f"/releases/tag/v{CONFIG[key]}" not in body or f"build {CONFIG['mac_build']}" not in body):
                 page.errors.append('Incorrect Mac release link or build')
             if f"Version {CONFIG[key]}" not in body:
