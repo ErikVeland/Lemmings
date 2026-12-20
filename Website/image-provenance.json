@@ -322,5 +322,42 @@
     "output": "woodland-signpost.webp",
     "tool": "Built-in image generation",
     "direction": "A transparent, two-arrow timber sign. Match the blue shadows and amber fireflies of the woodland bridge. Keep both planks clear for HTML link text."
+  },
+  "graphicsShowcase": {
+    "edition": "Ultimate Lemmings 3.4 (128), full Mac resource set",
+    "sourceRevision": "970a1c3b1afd566afaecee674f49128725f747cd",
+    "level": "NeoLemmix Introduction Pack / Basic Training 1 / Tower Of Training, by IchoTolot",
+    "comparison": "Native NxlvRenderer Standard and Mac+HR renders of the same level, same 640×320 crop; lossless WebP.",
+    "gameplayClip": "NeoLemmixSimulation and NeoLemmixSceneFrame. 140 consecutive ticks at 17 Hz. Macintosh sprite frames, Mac+HR terrain, in-game Floater assignments; crop and integer enlargement only. Silent H.264.",
+    "specimens": "Native NeoLemmixSpritePixels Macintosh Swimmer, Shimmier, Glider and walking Climber+Floater with skill backpacks enabled. Original foot anchors, integer enlargement, displayed against the site woodland texture; slowed for inspection. Silent H.264.",
+    "sha256": {
+      "graphics-detail.webp": "fbf70f62bca64d8b3878ecb8cccd0d3ba4df689eded41e6abffa15c6318cbfb1",
+      "graphics-glide.mp4": "8969c71e824300a540dac23236b785a7319facf52864802489f097e3da6b32e6",
+      "graphics-glide.webp": "f2e844df95b9de6f5f891bb8895d38d4bca3d65b7efeb43c29a082b5719ad726",
+      "graphics-pack.mp4": "8fbbecde8c76cdff779e084d6491527fcd9ba34c77d8188a0c0f8ac0026d500d",
+      "graphics-pack.webp": "ab95317dbf76539dd532c46f92b41e5683a4b08f89156387400be17f11b00690",
+      "graphics-shimmy.mp4": "adeb1a7c2dc0c63e5c4e4c5d444dfef00425b214d83aa8c9241bdc9f5d9e12f4",
+      "graphics-shimmy.webp": "70ae6508f4360b310bcc7eeac0537fe5e7e0378f6342f1460a588697503d36d8",
+      "graphics-standard.webp": "cdd93985629512f816f98d5b31a117126af17704191012f5b022b80377a35eaf",
+      "graphics-swim.mp4": "460a45dadd22c77388cfba641c771b1882a47b893051eef14bff82c635ec3f47",
+      "graphics-swim.webp": "26ad65f023d219ec2058e7544766680291ee51535ab8ff4efe1b1dda71946472",
+      "graphics-tower.mp4": "b10c6f62526c17b6055d4a5ffc6d252f2aaa577fcb44138bbf09a7e6b077c753",
+      "graphics-tower.webp": "f9a1b8f83d06e1cb7317b4177485c2483af8907221706cfd073c7da676acae90",
+      "graphics-chronicles.mp4": "7ffd9c94bfe6fad553e60074bfb4eeda24459379fbae6d806f9493ac9c51786a",
+      "graphics-chronicles.webp": "20f0fb5f47f1a39db28af9340892653be8009ec9f1efa156b9ae54b2b45bc4f8",
+      "graphics-tribes.mp4": "d97c040e0ac08dac16623e3a1d6609681e38b42ae80ae2126d12aed901bd82b5",
+      "graphics-tribes.webp": "8a834432bd65dadf106520256139cdf1fba3335f906644f283e28624fe1f4838"
+    },
+    "sequelExcerpts": {
+      "source": "https://github.com/ErikVeland/Lemmings/releases/tag/lemmings-2-3-sprite-showcase",
+      "tribes": [
+        "Swimmer 30.70–33.40 seconds",
+        "Shimmier 126.02–129.06 seconds"
+      ],
+      "chronicles": [
+        "Picking Up and Putting Down 32.63–36.23 seconds"
+      ],
+      "treatment": "Chapter extracts only, with reel progress indicators removed. No trap footage. Silent H.264."
+    }
   }
 }

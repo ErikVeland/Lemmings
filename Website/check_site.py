@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
+import hashlib
 import json
 import re
 
@@ -35,7 +36,7 @@ class Page(HTMLParser):
         if tag == 'img' and not all(key in a for key in ('alt','width','height')):
             self.errors.append('Image needs alt and intrinsic dimensions')
         if tag == 'link' and a.get('rel') == 'canonical': self.canonical.append(a.get('href'))
-        for key in ('href','src'):
+        for key in ('href','src','poster'):
             if key in a:
                 if not a[key] or a[key] == '#': self.errors.append('Empty link')
                 self.links.append(a[key])
@@ -61,6 +62,12 @@ for path, page in pages.items():
         c = CONFIG['catalogue']
         if format(c['fan_entries'] + c['mac_neo_files'], ',') not in text:
             page.errors.append('Missing bundled Ultimate Lemmix catalogue total')
+    if route == '/graphics':
+        clips = re.findall(r'<video\b[^>]*>', text)
+        if len(clips) != 7 or any('controls' not in clip or 'autoplay' in clip or 'poster=' not in clip or 'preload="none"' not in clip for clip in clips):
+            page.errors.append('Showcase clips must have posters and controls without autoplay or preload')
+    if route in ('/', '/lemmings', '/release-notes') and 'href="/graphics"' not in text:
+        page.errors.append('Missing graphics showcase link')
     if route == '/release-notes':
         for section, key in (('mobile', 'app_store_version'), ('tv', 'tvos_app_store_version'), ('mac', 'mac_version')):
             match = re.search(rf'<section aria-labelledby="{section}"[^>]*>(.*?)</section>', text, re.S)
@@ -94,6 +101,11 @@ for path, page in pages.items():
 for css in (OUT / 'assets').rglob('*.css'):
     for url in re.findall(r'url\([\'"]?([^\)\'\"]+)', css.read_text()):
         if url.startswith('/') and not (OUT/url.lstrip('/')).is_file(): errors.append('Missing CSS asset: '+url)
-assert len(pages) == 14, 'Expected both product pages, ten guides and two error pages'
+showcase_media = json.loads((ROOT / 'image-provenance.json').read_text())['graphicsShowcase']['sha256']
+built_showcase_media = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                        for path in (OUT / 'assets').glob('*/graphics-*')}
+if built_showcase_media != showcase_media:
+    errors.append('Graphics showcase media differs from its recorded provenance')
+assert len(pages) == 15, 'Expected both product pages, eleven feature and guide pages, and two error pages'
 assert not errors, '\n'.join(errors)
 print(f'PASS {len(pages)} complete routes, internal links and anchors, metadata, images and CSS references')

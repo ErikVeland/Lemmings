@@ -23,6 +23,12 @@
       "file": "manual.html"
     },
     {
+      "route": "/graphics",
+      "title": "Graphics & animation",
+      "description": "See the new NeoLemmix graphics, skill animations and coloured backpacks up close in the Ultimate Lemmings woodland.",
+      "file": "graphics.html"
+    },
+    {
       "route": "/privacy",
       "title": "Privacy",
       "description": "How Ultimate Lemmix handles local saves, cloud libraries, optional sharing and website requests.",

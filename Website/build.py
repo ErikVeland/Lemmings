@@ -91,7 +91,7 @@ def build():
     asset_directory = OUT / 'assets' / asset_stamp
     shutil.copytree(ROOT / 'assets', asset_directory)
     # Serve the shared and page-specific styles in one cacheable stylesheet.
-    stylesheets = ('site.css', 'forest-home.css', 'forest-guide.css', 'forest-shell.css', 'moss-buttons.css', 'forest-screens.css')
+    stylesheets = ('site.css', 'forest-home.css', 'forest-guide.css', 'forest-shell.css', 'moss-buttons.css', 'forest-screens.css', 'forest-graphics.css')
     style_parts = [(asset_directory / name).read_text() for name in stylesheets]
     (asset_directory / 'site.css').write_text('\n'.join(style_parts))
     for name in stylesheets[1:]:
@@ -111,7 +111,7 @@ def build():
                   'description': 'Guide the original little crowd through Classic Lemmings, The Tribes and more in Ultimate Lemmings.'})
     pages += [{'route':'/404', 'file':'404.html', 'title':'This way is blocked.', 'description':'That page is not here. Return to Ultimate Lemmix.'}, {'route':'/503', 'file':'503.html', 'title':'A short pause.', 'description':'The site is temporarily unavailable. Try again shortly.'}]
     nav = [('/', 'The game'), ('/upgrade', 'Upgrade'), ('/manual', 'Field guide'), ('/support', 'Get help')]
-    footer = nav + [('/privacy','Privacy'),('/privacy/choices','Privacy choices'),('/accessibility','Accessibility'),('/terms','Terms'),('/release-notes','Release notes'),('/legal','Legal'),('/credits','Credits')]
+    footer = nav + [('/privacy','Privacy'),('/privacy/choices','Privacy choices'),('/accessibility','Accessibility'),('/terms','Terms'),('/graphics','Graphics &amp; animation'),('/release-notes','Release notes'),('/legal','Legal'),('/credits','Credits')]
     def links(items, route, classes=''):
         style = f' class="{classes}"' if classes else ''
         return ''.join(f'<a{style} href="{url}"' + (' aria-current="page"' if url == route else '') + f'>{label}</a>' for url, label in items)
@@ -119,6 +119,7 @@ def build():
         route = page['route']
         classic = route == '/lemmings'
         home = route == '/' or classic
+        showcase = route == '/graphics'
         error = route in ('/404','/503')
         product = 'Ultimate Lemmings' if classic else 'Ultimate Lemmix'
         product_url = '/lemmings' if classic else '/'
@@ -173,7 +174,7 @@ def build():
                 f'<img src="/assets/woodland-signpost.webp" alt="" width="760" height="760" fetchpriority="high">'
                 f'{signs}</nav>')
         toc = ''
-        if not home:
+        if not home and not showcase:
             headings = re.findall(r'<h2\s+id="([^"]+)"[^>]*>(.*?)</h2>', body)
             if headings:
                 toc = '<nav class="contents" aria-label="On this page"><p>On this page</p>' + ''.join(f'<a href="#{identifier}">{re.sub("<[^>]+>", "", label)}</a>' for identifier,label in headings) + '</nav>'
@@ -207,7 +208,7 @@ def build():
     <a class="trailhead-release moss-button" href="{release_url}">{release_label} <span aria-hidden="true">↗</span></a>
   </div>
 </header>
-<main id="main" tabindex="-1" class="{'home' if home else 'document'}">{body}</main>
+<main id="main" tabindex="-1" class="{'home' if home else 'graphics-trail' if showcase else 'document'}">{body}</main>
 <footer class="site-footer forest-trail-end">
   <div class="trail-end-inner">
     <div class="trail-end-sign">
