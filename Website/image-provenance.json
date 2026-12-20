@@ -359,5 +359,18 @@
       ],
       "treatment": "Chapter extracts only, with reel progress indicators removed. No trap footage. Silent H.264."
     }
+  },
+  "visionShowcase": {
+    "listing": "https://apps.apple.com/au/app/ultimate-lemmix-ar/id6842349614",
+    "captures": {
+      "vision-clay-cut.webp": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ea/71/31/ea71319d-301b-0d7a-c531-456cb4957d49/01_The_Clay_Cut.png/1040x586bb.webp",
+      "vision-across-gap.webp": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/88/ea/9d/88ea9d08-f36a-ed67-6b17-de1cde468bc8/02_Across_the_Gap.png/1040x586bb.webp",
+      "vision-window.webp": "Ultimate Lemmix AR 1.1 build 8, clean visionOS simulator test, playfield.png; proportional WebP."
+    },
+    "sha256": {
+      "vision-across-gap.webp": "b0c2c65da635d2e729e84f684115c55e5917d6b31afe6a4c3f3ad697722db7bd",
+      "vision-clay-cut.webp": "b8e2c4ad5ca11422c54a6666f21016cedaec95552414e04248d5dc051ce1e27a",
+      "vision-window.webp": "cbc89e1f1e80b77c2848b340047cd993b3a6f08b145cabf7a6ad81bbb0438be2"
+    }
   }
 }

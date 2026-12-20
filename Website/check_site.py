@@ -62,6 +62,13 @@ for path, page in pages.items():
         c = CONFIG['catalogue']
         if format(c['fan_entries'] + c['mac_neo_files'], ',') not in text:
             page.errors.append('Missing bundled Ultimate Lemmix catalogue total')
+    if route == '/ar':
+        if CONFIG['ar_app_store_url'] not in text or 'visionOS' not in text:
+            page.errors.append('Missing the separate visionOS listing')
+        if len(re.findall(r'<img[^>]+src="[^"]*vision-[^"]*\.webp"',text)) != 3:
+            page.errors.append('Expected three visionOS gameplay captures')
+    if route in ('/', '/lemmings', '/graphics') and 'href="/ar"' not in text:
+        page.errors.append('Missing visionOS showcase link')
     if route == '/graphics':
         clips = re.findall(r'<video\b[^>]*>', text)
         if len(clips) != 7 or any('controls' not in clip or 'autoplay' in clip or 'poster=' not in clip or 'preload="none"' not in clip for clip in clips):
@@ -106,6 +113,6 @@ built_showcase_media = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                         for path in (OUT / 'assets').glob('*/graphics-*')}
 if built_showcase_media != showcase_media:
     errors.append('Graphics showcase media differs from its recorded provenance')
-assert len(pages) == 15, 'Expected both product pages, eleven feature and guide pages, and two error pages'
+assert len(pages) == 16, 'Expected both product pages, twelve feature and guide pages, and two error pages'
 assert not errors, '\n'.join(errors)
 print(f'PASS {len(pages)} complete routes, internal links and anchors, metadata, images and CSS references')

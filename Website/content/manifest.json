@@ -29,6 +29,12 @@
       "file": "graphics.html"
     },
     {
+      "route": "/ar",
+      "title": "Ultimate Lemmix AR for Apple Vision Pro",
+      "description": "Put a playable Lemmix diorama on your table. Look and pinch to assign skills, rewind a mistake or take turns in Hot Seat.",
+      "file": "ar.html"
+    },
+    {
       "route": "/privacy",
       "title": "Privacy",
       "description": "How Ultimate Lemmix handles local saves, cloud libraries, optional sharing and website requests.",

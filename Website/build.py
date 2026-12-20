@@ -111,7 +111,7 @@ def build():
                   'description': 'Guide the original little crowd through Classic Lemmings, The Tribes and more in Ultimate Lemmings.'})
     pages += [{'route':'/404', 'file':'404.html', 'title':'This way is blocked.', 'description':'That page is not here. Return to Ultimate Lemmix.'}, {'route':'/503', 'file':'503.html', 'title':'A short pause.', 'description':'The site is temporarily unavailable. Try again shortly.'}]
     nav = [('/', 'The game'), ('/upgrade', 'Upgrade'), ('/manual', 'Field guide'), ('/support', 'Get help')]
-    footer = nav + [('/privacy','Privacy'),('/privacy/choices','Privacy choices'),('/accessibility','Accessibility'),('/terms','Terms'),('/graphics','Graphics &amp; animation'),('/release-notes','Release notes'),('/legal','Legal'),('/credits','Credits')]
+    footer = nav + [('/privacy','Privacy'),('/privacy/choices','Privacy choices'),('/accessibility','Accessibility'),('/terms','Terms'),('/graphics','Graphics &amp; animation'),('/ar','Apple Vision Pro'),('/release-notes','Release notes'),('/legal','Legal'),('/credits','Credits')]
     def links(items, route, classes=''):
         style = f' class="{classes}"' if classes else ''
         return ''.join(f'<a{style} href="{url}"' + (' aria-current="page"' if url == route else '') + f'>{label}</a>' for url, label in items)
@@ -119,7 +119,8 @@ def build():
         route = page['route']
         classic = route == '/lemmings'
         home = route == '/' or classic
-        showcase = route == '/graphics'
+        showcase = route in ('/graphics','/ar')
+        ar = route == '/ar'
         error = route in ('/404','/503')
         product = 'Ultimate Lemmings' if classic else 'Ultimate Lemmix'
         product_url = '/lemmings' if classic else '/'
@@ -133,7 +134,7 @@ def build():
         social = 'lemmings-social.jpg' if classic else 'social.jpg'
         social_alt = 'The Ultimate Lemmings logo over a rocky Classic level.' if classic else 'The Ultimate Lemmix icon and wordmark beside a Lix watching a firefly above a mossy bridge.'
         primary = [('/lemmings', 'The game'), ('/lemmings#campaigns', 'Campaigns'), ('/lemmings#screenshots', 'Screenshots'), ('/support', 'Get help')] if classic else nav
-        release_url = '/upgrade#mac-app' if classic else html.escape(CONFIG['app_store_url'], quote=True)
+        release_url = '/upgrade#mac-app' if classic else html.escape(CONFIG['ar_app_store_url' if ar else 'app_store_url'], quote=True)
         footer_mac_url = html.escape(CONFIG['mac_download_url'], quote=True) if route == '/' else '/upgrade#mac-app'
         footer_mac_description = ' aria-describedby="mac-download-licence-end"' if route == '/' else ''
         release_label = 'Download for Mac' if classic else 'Get it on the App Store'
@@ -142,6 +143,7 @@ def build():
         body = (ROOT / 'content' / page['file']).read_text()
         for key in ('app_store_url', 'mac_release_url', 'mac_download_url', 'contact', 'policy_date', 'tvos_app_store_version', 'app_store_version', 'mac_version', 'mac_build'):
             body = body.replace('{{' + key + '}}', html.escape(str(CONFIG[key]), quote=True))
+        body = body.replace('{{ar_app_store_url}}', html.escape(CONFIG['ar_app_store_url'], quote=True))
         body = body.replace('{{lemmings_level_count}}', format(CONFIG['lemmings_level_count'], ','))
         bundled = CONFIG['catalogue']['fan_entries'] + CONFIG['catalogue']['mac_neo_files']
         body = body.replace('{{lemmix_bundled_entries}}', format(bundled, ','))
@@ -191,6 +193,12 @@ def build():
                 ('tvOS', 'tvos_app_store_version'),
             ):
                 schema.append({'@context':'https://schema.org','@type':'SoftwareApplication','name':CONFIG['name'],'url':canonical,'applicationCategory':'GameApplication','operatingSystem':systems,'softwareVersion':CONFIG[version_key],'installUrl':CONFIG['app_store_url'],'offers':{'@type':'Offer','price':'0','priceCurrency':'USD','url':CONFIG['app_store_url']},'description':page['description'],'image':ORIGIN+'/assets/app-icon.png','author':{'@type':'Person','name':CONFIG['developer']}})
+        elif ar:
+            schema.append({'@context':'https://schema.org','@type':'SoftwareApplication','name':'Ultimate Lemmix AR',
+                           'url':canonical,'applicationCategory':'GameApplication','operatingSystem':'visionOS',
+                           'softwareVersion':CONFIG['ar_app_store_version'],'installUrl':CONFIG['ar_app_store_url'],
+                           'description':page['description'],'image':ORIGIN+'/assets/vision-clay-cut.webp',
+                           'offers':{'@type':'Offer','price':'0','priceCurrency':'USD','url':CONFIG['ar_app_store_url']}})
         elif not error:
             schema.append({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Ultimate Lemmix','item':ORIGIN+'/'},{'@type':'ListItem','position':2,'name':page['title'],'item':canonical}]})
         document = f'''<!doctype html>

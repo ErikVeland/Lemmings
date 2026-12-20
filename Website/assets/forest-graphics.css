@@ -61,3 +61,23 @@
 }
 
 .graphics-caption a { color: #fff1bb; text-underline-offset: .2em; }
+
+.vision-clearing {
+  background: linear-gradient(90deg,#112118f7,#173023d9 47%,#14281963 95%),
+    url('/assets/forest-creek.webp') center / cover, #16291f;
+}
+.vision-clearing .graphics-opening h1 { font-size: clamp(3rem, 5.6vw, 5.6rem); }
+.vision-clearing .graphics-opening > div { min-width: 0; }
+.vision-notes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(18px,3vw,38px); }
+.vision-notes > div { border-inline-start: 3px solid #9d8857; padding-inline-start: 1rem; }
+.vision-notes h3 { margin: 0 0 .3rem; color: #ffebb0; font: 700 1.5rem var(--book); }
+.vision-notes p { margin: 0; }
+.vision-teaser {
+  background: linear-gradient(100deg,#13291eeb,#273924b5), url('/assets/forest-lanterns.webp') center / cover;
+  border-block: 1px solid #91805a; color: #fff1d5; padding-block: clamp(28px,5vw,65px);
+}
+.vision-teaser .graphics-wrap { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.94fr); align-items: center; gap: clamp(18px,4vw,60px); }
+.vision-teaser h2 { font: 700 clamp(2rem,4.6vw,3.5rem)/1.03 var(--book); margin: .2em 0 .35em; color: #fff2cb; }
+.vision-teaser p:not(.graphics-kicker) { max-width: 42ch; margin: 0 0 .8rem; }
+.vision-teaser img { display: block; width: 100%; height: auto; border: 6px solid #483523; outline: 1px solid #ad925b; border-radius: 8px 14px 9px 13px; box-shadow: 0 8px 20px #0a160d; }
+@media(max-width:700px) { .vision-notes, .vision-teaser .graphics-wrap { grid-template-columns: minmax(0,1fr); } }
