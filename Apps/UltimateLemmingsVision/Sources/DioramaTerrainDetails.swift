@@ -15,7 +15,8 @@ enum DioramaTerrainDetails {
     }()
 
     static func add(to entity: Entity, chunk: DioramaChunk, section: DioramaSection,
-                    map: MobileDioramaTerrain, terrain: DioramaTerrain, visibleSolid: [UInt8]) {
+                    map: MobileDioramaTerrain, terrain: DioramaTerrain, visibleSolid: [UInt8],
+                    authoredTendrils: [DioramaVegetation.Tendril] = []) {
         let originX = section.x, originY = section.y
         var moss = DioramaCraftMesh(), flax = DioramaCraftMesh(), roots = DioramaCraftMesh(), tips = DioramaCraftMesh()
         var carpet = DioramaCraftMesh(), embedded = DioramaCraftMesh()
@@ -117,6 +118,25 @@ enum DioramaTerrainDetails {
                 addRoot(x: lip, y: Float(y) + 0.1, z: 0.85, length: 4.5 + 5.6 * unit(seed &+ 9),
                         lean: lean, seed: seed, terrain: terrain, roots: &roots, tips: &tips)
             }
+        }
+        for strand in authoredTendrils {
+            guard solid(strand.anchor.x, strand.anchor.y),
+                  let start = strand.points.first,
+                  !strand.points.dropFirst().contains(where: {
+                      solid(Int($0.x), Int($0.y)) || terrain.isNearPassage(x: $0.x, y: $0.y, padding: 1)
+                  }) else { continue }
+            let attachment = terrain.frontDepth(x: start.x, y: start.y)
+            let count = Float(strand.points.count - 1)
+            let points = strand.points.enumerated().map { i, point -> SIMD3<Float> in
+                let fraction = Float(i) / count
+                return [point.x, -point.y, attachment - 0.22 + sin(fraction * .pi * 0.82) * 1.65]
+            }
+            let radii = strand.points.indices.map { index -> Float in
+                let remaining = 1 - Float(index) / count
+                return 0.07 + remaining * remaining * (strand.leaf ? 0.74 : 0.50)
+            }
+            if strand.leaf { moss.tube(points, radii: radii, sides: 6) }
+            else { roots.tube(points, radii: radii, sides: 6) }
         }
         if let mesh = carpet.resource() { entity.addChild(DioramaCraft.form(mesh, DioramaCraft.turf)) }
         if let mesh = moss.resource() { entity.addChild(DioramaCraft.form(mesh, grass)) }

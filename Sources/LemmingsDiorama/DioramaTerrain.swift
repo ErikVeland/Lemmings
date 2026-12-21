@@ -165,6 +165,7 @@ public struct DioramaTerrain {
     private var material: [DioramaMaterial] = []
     private var passages: [DioramaPassageClearance] = []
     private var columns: [DioramaTerrainColumn] = []
+    private var vegetation: [Float] = []
     private var roofTaper: [Float] = []
     private var tunnelLips: [Float] = []
 
@@ -226,13 +227,14 @@ public struct DioramaTerrain {
                                 material: [DioramaMaterial] = [],
                                 passages: [DioramaPassageClearance] = [],
                                 authoredSolid: [UInt8] = [],
-                                columns: [DioramaTerrainColumn] = []) -> [DioramaChunkID: DioramaChunk] {
+                                columns: [DioramaTerrainColumn] = [], vegetation: [Float] = []) -> [DioramaChunkID: DioramaChunk] {
         guard width > 0, height > 0, height <= Int.max / width,
               solid.count == width * height, material.isEmpty || material.count == solid.count,
-              authoredSolid.isEmpty || authoredSolid.count == solid.count else { return [:] }
+              authoredSolid.isEmpty || authoredSolid.count == solid.count,
+              vegetation.isEmpty || vegetation.count == solid.count else { return [:] }
         let resized = self.width != width || self.height != height
         let movedPassages = self.passages != passages
-        let changedSource = self.authoredSolid != authoredSolid || self.columns != columns
+        let changedSource = self.authoredSolid != authoredSolid || self.columns != columns || self.vegetation != vegetation
         guard resized || movedPassages || changedSource || self.solid != solid || self.material != material else { return [:] }
         var dirty: Set<DioramaChunkID> = []
         if resized || movedPassages || changedSource {
@@ -263,6 +265,7 @@ public struct DioramaTerrain {
         self.material = material
         self.passages = passages
         self.columns = columns
+        self.vegetation = vegetation
         roofTaper = makeRoofTaper()
         tunnelLips = makeTunnelLips()
         return Dictionary(uniqueKeysWithValues: dirty.map { ($0, mesh(for: $0)) })
@@ -480,13 +483,15 @@ public struct DioramaTerrain {
         let narrowedBack = naturalBack + (-10.8 - naturalBack) * taper
         let naturalEnd = min(narrowedBack, front.z - 3)
         if let shaft = shaft(atX: x, y: y) {
-            // Front and rear meet at the same tangent shoulder. No rectangular side wall or
-            // noisy XY shift: section silhouettes and original artwork registration stay exact.
+            // The tangent shoulders close the cylinder; authored source coordinates stay exact.
             let back = shaft.blend == 1 ? shaft.back : naturalEnd + (shaft.back - naturalEnd) * shaft.blend
             return .init(front: front, back: back, inward: .zero, width: 0, sculpted: true,
                          shelf: false, reliefBias: 0, shaft: shaft)
         }
-        let back = naturalEnd
+        // Keep roots and leaves attached to the source silhouette without giving them rock depth.
+        let plant = vegetationProfile(cells, filled: filled)
+        let leafBack = front.z - plant.thickness
+        let back = naturalEnd + (leafBack - naturalEnd) * plant.weight
         let dx = filled[1] + filled[3] - filled[0] - filled[2]
         let dy = filled[2] + filled[3] - filled[0] - filled[1]
         guard strength > 0, samples.count < 4, dx != 0 || dy != 0 else {
@@ -500,10 +505,39 @@ public struct DioramaTerrain {
             reach += 1
         }
         let weathering = Self.noise(x, y, span: 12, seed: 77)
-        let width = Float(reach) * (0.31 + weathering * 0.20) * strength
+        let rockWidth = Float(reach) * (0.31 + weathering * 0.20) * strength
+        let width = rockWidth + (min(0.48, plant.thickness * 0.24) - rockWidth) * plant.weight
         let shelf = dy > 0 && !occupied(x, y - 3) && !occupied(x - 1, y - 3)
         return .init(front: front, back: back, inward: simd_normalize(SIMD2(Float(sx), Float(sy))),
                      width: width, sculpted: true, shelf: shelf, reliefBias: (weathering - 0.5) * strength, shaft: nil)
+    }
+
+    private func vegetationProfile(_ cells: [(Int, Int)], filled: [Int]) -> (weight: Float, thickness: Float) {
+        guard !vegetation.isEmpty, !authoredSolid.isEmpty else { return (0, 0) }
+        var thickness: Float = 0
+        var plants: Float = 0
+        var neighbours: Float = 0
+        for (offset, cell) in cells.enumerated() {
+            let (column, row) = cell
+            guard (0..<width).contains(column), (0..<height).contains(row) else { continue }
+            let index = row * width + column
+            // Fresh cuts and newly built/icy terrain retain their original
+            // mechanics-specific mesh, and restoring source pixels restores the taper.
+            if (authoredSolid[index] != 0) != (filled[offset] != 0) { return (0, 0) }
+            guard filled[offset] != 0 else { continue }
+            let material = kind(column, row)
+            guard material == .artwork || material == .turf || material == .earth || material == .strata
+            else { return (0, 0) }
+            neighbours += 1
+            let value = vegetation[index]
+            if value.isFinite, value > 0 {
+                plants += 1
+                thickness += min(value, 5)
+            }
+        }
+        guard plants > 0 else { return (0, 0) }
+        let blend = plants / neighbours
+        return (blend * blend, thickness / plants)
     }
 
     private static func noise(_ x: Int, _ y: Int, span: Int, seed: UInt64) -> Float {

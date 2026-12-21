@@ -22,6 +22,8 @@ final class DioramaScene: ObservableObject {
     private let fanRig = DioramaFanRig()
     private var visibleSection: DioramaSection?
     private var terrain = DioramaTerrain()
+    private var authoredVegetation: [Float] = []
+    private var authoredTendrils: [DioramaChunkID: [DioramaVegetation.Tendril]] = [:]
     private var terrainColumns: [DioramaTerrainColumn] = []
     private var chunks: [DioramaChunkID: Entity] = [:]
     private var actors: [Int: DioramaFigure] = [:]
@@ -207,6 +209,14 @@ final class DioramaScene: ObservableObject {
                 let start = row * map.width + left
                 return map.initialSolid[start..<(start + width)]
             }
+            authoredVegetation = DioramaVegetation.thickness(width: map.width, height: map.height,
+                solid: map.initialSolid, artwork: map.artwork, columns: left..<(left + width), rows: top..<(top + height),
+                protected: map.steel)
+            let tendrils = DioramaVegetation.decorations(width: map.width, height: map.height,
+                solid: map.initialSolid, artwork: map.artwork, columns: left..<(left + width), rows: top..<(top + height))
+            authoredTendrils = Dictionary(grouping: tendrils) {
+                .init(x: $0.anchor.x / DioramaTerrain.chunkSize, y: $0.anchor.y / DioramaTerrain.chunkSize)
+            }
             previousSteel = []
             previousStonerOwners = nil
             if !map.artwork.isEmpty {
@@ -357,14 +367,15 @@ final class DioramaScene: ObservableObject {
                 $0.columns.overlaps(0...Float(width)) && $0.rows.overlaps(-8...Float(height + 8))
             }
             let changes = terrain.update(width: width, height: height, solid: solid, material: materials,
-                                         passages: sectionPassages, authoredSolid: authoredGround, columns: terrainColumns)
+                                         passages: sectionPassages, authoredSolid: authoredGround, columns: terrainColumns,
+                                         vegetation: authoredVegetation)
             for (id, chunk) in changes {
                 chunks.removeValue(forKey: id)?.removeFromParent()
                 guard !chunk.faces.isEmpty else { continue }
                 let entity = Self.makeTerrainMesh(chunk, materials: terrainMaterials, artworkSide: artworkSideMaterial,
                                                   width: width, height: height)
                 DioramaTerrainDetails.add(to: entity, chunk: chunk, section: section, map: map,
-                                          terrain: terrain, visibleSolid: solid)
+                                          terrain: terrain, visibleSolid: solid, authoredTendrils: authoredTendrils[id] ?? [])
                 field.addChild(entity)
                 chunks[id] = entity
             }
