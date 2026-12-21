@@ -164,6 +164,44 @@ final class DioramaTerrainTests: XCTestCase {
         XCTAssertEqual(chunks.values.reduce(0) { $0 + $1.frontCellCount }, solid.count)
     }
 
+    func testSourceArtworkUsesItsOriginalPixelCoordinatesAtAnyDepth() {
+        let point = SIMD3<Float>(11, 9, 0)
+        let displaced = SIMD3<Float>(11, 9, -14)
+        func uv(_ p: SIMD3<Float>, authored: Bool) -> SIMD2<Float> {
+            DioramaTerrainUV.coordinate(at: p, material: .artwork, authoredFront: authored, width: 40, height: 20)
+        }
+        XCTAssertEqual(uv(point, authored: true), [11 / 40, 1 - 9 / 20])
+        XCTAssertEqual(uv(point, authored: true), uv(displaced, authored: true))
+        XCTAssertNotEqual(uv(point, authored: false).x, uv(displaced, authored: false).x)
+        XCTAssertNotEqual(uv(point, authored: false).y, uv(displaced, authored: false).y)
+    }
+
+    func testArtworkRockIsSculptedWithoutChangingFrontCoverageOrChunkSeams() throws {
+        let width = 46, height = 13
+        let solid: [UInt8] = (0..<(width * height)).map { index in
+            let x = index % width, y = index / width
+            return (2..<44).contains(x) && (2..<11).contains(y) && !(x == 8 && y == 4) ? 1 : 0
+        }
+        var terrain = DioramaTerrain()
+        let materials = Array(repeating: DioramaMaterial.artwork, count: solid.count)
+        let chunks = terrain.update(width: width, height: height, solid: solid, material: materials)
+        let left = try XCTUnwrap(chunks[.init(x: 0, y: 0)])
+        let right = try XCTUnwrap(chunks[.init(x: 1, y: 0)])
+        let faces = left.faces + right.faces
+        for i in solid.indices {
+            XCTAssertEqual(faces.contains { $0.isFrontOf(x: i % width, y: i / width) }, solid[i] != 0)
+        }
+        XCTAssertGreaterThan(terrain.frontDepth(x: 21, y: 6), 0)
+        XCTAssertEqual(terrain.frontDepth(x: 21, y: 2), 0)
+        let seam = SIMD3<Float>(32, 2, 0)
+        XCTAssertEqual(left.normals[seam], right.normals[seam])
+        let leftRim = Set(left.faces.filter { $0.surface == .rim }.flatMap { [$0.a, $0.b, $0.c, $0.d] })
+        let rightRim = Set(right.faces.filter { $0.surface == .rim }.flatMap { [$0.a, $0.b, $0.c, $0.d] })
+        XCTAssertTrue(leftRim.intersection(rightRim).contains { $0.z < -2 && $0.y > 2 && $0.y < 3 })
+        var second = DioramaTerrain()
+        XCTAssertEqual(chunks, second.update(width: width, height: height, solid: solid, material: materials))
+    }
+
     func testRemovingTurfProducesAnExposedClayEdge() {
         let width = 13
         let solid = Array(repeating: UInt8(1), count: width * 6)

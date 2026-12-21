@@ -54,6 +54,7 @@ final class DioramaScene: ObservableObject {
     private var previousSteel: [UInt8] = []
     private var previousStonerOwners: [Int32]?
     private var terrainMaterials: [DioramaMaterial: PhysicallyBasedMaterial] = [:]
+    private var artworkSideMaterial: PhysicallyBasedMaterial?
     private var previousRevision = -1
     private var previousTick = 0
     private var playing = false
@@ -208,6 +209,10 @@ final class DioramaScene: ObservableObject {
             previousStonerOwners = nil
             if !map.artwork.isEmpty {
                 terrainMaterials[.artwork] = Self.makeSourceMaterial(map, section: section)
+                artworkSideMaterial = Self.artworkStone(map, section: section)
+            } else {
+                terrainMaterials[.artwork] = Self.makeTerrainMaterial(.artwork)
+                artworkSideMaterial = nil
             }
             field.children.removeAll()
             chunks = [:]
@@ -354,7 +359,8 @@ final class DioramaScene: ObservableObject {
             for (id, chunk) in changes {
                 chunks.removeValue(forKey: id)?.removeFromParent()
                 guard !chunk.faces.isEmpty else { continue }
-                let entity = Self.makeTerrainMesh(chunk, materials: terrainMaterials, width: width, height: height)
+                let entity = Self.makeTerrainMesh(chunk, materials: terrainMaterials, artworkSide: artworkSideMaterial,
+                                                  width: width, height: height)
                 DioramaTerrainDetails.add(to: entity, chunk: chunk, section: section, map: map,
                                           terrain: terrain, visibleSolid: solid)
                 field.addChild(entity)
@@ -854,6 +860,38 @@ final class DioramaScene: ObservableObject {
     private struct TerrainFinish: Hashable {
         let material: DioramaMaterial
         let freshBasalt: Bool
+        let artworkFront: Bool
+    }
+
+    /// Continue this section's colour into the depth, without sampling
+    /// transparent or decorative pixels outside actual terrain.
+    private static func artworkStone(_ map: MobileDioramaTerrain, section: DioramaSection) -> PhysicallyBasedMaterial {
+        guard map.artwork.count == map.width * map.height * 4 else {
+            return makeTerrainMaterial(.artwork, sculptedArtwork: true)
+        }
+        var sum = SIMD3<Int>(repeating: 0), weight = 0
+        func solidAt(_ x: Int, _ y: Int) -> Bool {
+            (0..<map.width).contains(x) && (0..<map.height).contains(y)
+                && map.initialSolid[y * map.width + x] != 0
+        }
+        for y in section.y..<(section.y + section.height) {
+            for x in section.x..<(section.x + section.width) where solidAt(x, y) {
+                let i = y * map.width + x
+                let offset = i * 4
+                guard map.artwork[offset + 3] >= 192,
+                      material(at: i, solid: map.initialSolid[i], frozen: false, in: map) == .artwork else { continue }
+                let colour = SIMD3(Int(map.artwork[offset]), Int(map.artwork[offset + 1]), Int(map.artwork[offset + 2]))
+                let interior = solidAt(x - 1, y) && solidAt(x + 1, y) && solidAt(x, y - 1) && solidAt(x, y + 1)
+                // The source outline may be very dark. Include the opaque
+                // interior palette instead of treating that outline as fill.
+                let sampleWeight = interior ? 3 : 2
+                sum = sum &+ (colour &* sampleWeight)
+                weight += sampleWeight
+            }
+        }
+        let colour = weight > 0
+            ? (UInt8(sum.x / weight), UInt8(sum.y / weight), UInt8(sum.z / weight)) : nil
+        return makeTerrainMaterial(.artwork, sculptedArtwork: true, artworkColour: colour)
     }
 
     private static let cutBasalt: PhysicallyBasedMaterial = {
@@ -863,10 +901,13 @@ final class DioramaScene: ObservableObject {
     }()
 
     private static func makeTerrainMesh(_ chunk: DioramaChunk,
-                                        materials: [DioramaMaterial: PhysicallyBasedMaterial], width: Int, height: Int) -> Entity {
+                                        materials: [DioramaMaterial: PhysicallyBasedMaterial],
+                                        artworkSide: PhysicallyBasedMaterial?, width: Int, height: Int) -> Entity {
         let entity = Entity()
         let parts = Dictionary(grouping: chunk.faces) {
-            TerrainFinish(material: $0.material, freshBasalt: $0.freshCut && ($0.material == .ember || $0.material == .charcoal))
+            TerrainFinish(material: $0.material,
+                          freshBasalt: $0.freshCut && ($0.material == .ember || $0.material == .charcoal),
+                          artworkFront: $0.material == .artwork && $0.surface == .front)
         }
         for (finish, faces) in parts {
             let material = finish.material
@@ -886,14 +927,9 @@ final class DioramaScene: ObservableObject {
                     guard let smooth = chunk.normals[point] else { return normal }
                     return SIMD3(smooth.x, -smooth.y, smooth.z)
                 }
-                uv += points.map { point in
-                    if material == .artwork {
-                        return .init(point.x / Float(width), 1 + point.y / Float(height))
-                    }
-                    let tile: Float = material == .turf ? 27 : 39
-                    if face.surface != .rim { return .init((point.x + point.y * 0.10) / tile, point.y / tile) }
-                    if abs(normal.x) > abs(normal.y) { return .init(point.z / tile, point.y / tile) }
-                    return .init(point.x / tile, point.z / tile)
+                uv += source.map {
+                    DioramaTerrainUV.coordinate(at: $0, material: material, authoredFront: finish.artworkFront,
+                                                width: width, height: height)
                 }
                 triangles += [base, base + 2, base + 1, base, base + 3, base + 2]
             }
@@ -902,14 +938,19 @@ final class DioramaScene: ObservableObject {
             descriptor.normals = .init(normals)
             descriptor.textureCoordinates = .init(uv)
             descriptor.primitives = .triangles(triangles)
+            let finishMaterial: PhysicallyBasedMaterial?
+            if finish.freshBasalt { finishMaterial = cutBasalt }
+            else if material == .artwork && !finish.artworkFront { finishMaterial = artworkSide ?? materials[material] }
+            else { finishMaterial = materials[material] }
             guard let mesh = try? MeshResource.generate(from: [descriptor]),
-                  let surface = finish.freshBasalt ? cutBasalt : materials[material] else { continue }
+                  let surface = finishMaterial else { continue }
             entity.addChild(ModelEntity(mesh: mesh, materials: [surface]))
         }
         return entity
     }
 
-    private static func makeTerrainMaterial(_ type: DioramaMaterial) -> PhysicallyBasedMaterial {
+    private static func makeTerrainMaterial(_ type: DioramaMaterial, sculptedArtwork: Bool = false,
+                                            artworkColour: (UInt8, UInt8, UInt8)? = nil) -> PhysicallyBasedMaterial {
         switch type {
         case .earth: return DioramaCraft.clay
         case .turf: return DioramaCraft.turf
@@ -931,7 +972,7 @@ final class DioramaScene: ObservableObject {
         case .marble: color = (180, 143, 164)
         case .plaster: color = (196, 147, 84)
         case .crystal: color = (70, 128, 184)
-        case .artwork: color = (128, 94, 72)
+        case .artwork: color = artworkColour ?? (128, 94, 72)
         case .ice: color = (127, 192, 208)
         case .petrified: color = (115, 137, 140)
         }
@@ -943,7 +984,7 @@ final class DioramaScene: ObservableObject {
         if let texture = try? grain(type, color: color) {
             material.baseColor = .init(texture: .init(texture))
         }
-        if type != .artwork, let normal = try? surfaceNormal(type) {
+        if (type != .artwork || sculptedArtwork), let normal = try? surfaceNormal(type) {
             material.normal = .init(texture: .init(normal))
         }
         return material

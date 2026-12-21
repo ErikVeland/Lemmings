@@ -10,13 +10,30 @@ public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
         case .stone, .charcoal, .ember: 0.86
         case .marble: 0.75
         case .plaster: 0.64
+        case .artwork: 0.55
         case .crystal: 0.42
-        case .steel, .construction, .artwork, .ice, .petrified: 0
+        case .steel, .construction, .ice, .petrified: 0
         }
     }
 }
 
 public enum DioramaSurface: Equatable, Sendable { case front, rim, rear }
+
+/// Section-space projection shared by all mesh chunks. The authored front
+/// retains its exact source coordinates; repeatable grain continues from the
+/// front around the volume instead of switching projection on each bevel ring.
+public enum DioramaTerrainUV {
+    public static func coordinate(at point: SIMD3<Float>, material: DioramaMaterial,
+                                  authoredFront: Bool, width: Int, height: Int) -> SIMD2<Float> {
+        if authoredFront {
+            return [point.x / Float(max(1, width)), 1 - point.y / Float(max(1, height))]
+        }
+        let tile: Float = material == .turf ? 27 : 39
+        return [(point.x - point.y * 0.1 + point.z * 0.62) / tile,
+                (-point.y + point.z * 0.78) / tile]
+    }
+}
+
 
 public struct DioramaEdge: Equatable, Sendable {
     public enum Side: Equatable, Sendable { case left, right, top, bottom }
@@ -251,8 +268,14 @@ public struct DioramaTerrain {
                 clearance += 1
             } else { break }
         }
-        let shape = Self.noise(x, y, span: 27, seed: 4) * 9 + Self.noise(x, y, span: 11, seed: 21) * 4
-        return -(7 + clearance * 9 + shape)
+        let strength = kind(x, y).carvingStrength
+        let mass = Self.noise(x, y, span: 24, seed: 4)
+        let ledges = Self.noise(x, y, span: 10, seed: 21)
+        let grain = Self.noise(x, y, span: 4, seed: 131)
+        let rock = 7 + clearance * (5 + 5 * mass) + 8 * mass + 5 * ledges + 2 * grain
+        // Preserve mechanical profiles at mixed boundaries, while thicker
+        // formations can carry volume well behind the game plane.
+        return -(9 + (rock - 9) * strength)
     }
 
     public func frontDepth(x: Float, y: Float) -> Float {
@@ -407,6 +430,7 @@ public struct DioramaTerrain {
         let width: Float
         let sculpted: Bool
         let shelf: Bool
+        let reliefBias: Float
 
         func point(depth: Float, taper: Float) -> SIMD3<Float> {
             var shift = inward * width * taper
@@ -414,7 +438,11 @@ public struct DioramaTerrain {
                 let t = min(1, max(0, (depth - 0.16) / 0.38))
                 shift.y *= 0.15 + 0.85 * t * t * (3 - 2 * t)
             }
-            return front + [shift.x, shift.y, (back - front.z) * depth]
+            let sweep = width * taper * depth * (1 - depth)
+            let variedDepth = depth + reliefBias * depth * (1 - depth)
+            return front + [shift.x - inward.y * sweep * reliefBias,
+                            shift.y + inward.x * sweep * reliefBias,
+                            (back - front.z) * variedDepth]
         }
     }
 
@@ -432,7 +460,7 @@ public struct DioramaTerrain {
         let dx = filled[1] + filled[3] - filled[0] - filled[2]
         let dy = filled[2] + filled[3] - filled[0] - filled[1]
         guard strength > 0, samples.count < 4, dx != 0 || dy != 0 else {
-            return .init(front: front, back: back, inward: .zero, width: 0, sculpted: strength > 0, shelf: false)
+            return .init(front: front, back: back, inward: .zero, width: 0, sculpted: strength > 0, shelf: false, reliefBias: 0)
         }
         let sx = dx.signum(), sy = dy.signum()
         var reach = 1
@@ -441,10 +469,11 @@ public struct DioramaTerrain {
             else { break }
             reach += 1
         }
-        let width = Float(reach) * (0.25 + Self.noise(x, y, span: 12, seed: 77) * 0.10) * strength
+        let weathering = Self.noise(x, y, span: 12, seed: 77)
+        let width = Float(reach) * (0.31 + weathering * 0.20) * strength
         let shelf = dy > 0 && !occupied(x, y - 3) && !occupied(x - 1, y - 3)
         return .init(front: front, back: back, inward: simd_normalize(SIMD2(Float(sx), Float(sy))),
-                     width: width, sculpted: true, shelf: shelf)
+                     width: width, sculpted: true, shelf: shelf, reliefBias: (weathering - 0.5) * strength)
     }
 
     private static func noise(_ x: Int, _ y: Int, span: Int, seed: UInt64) -> Float {
