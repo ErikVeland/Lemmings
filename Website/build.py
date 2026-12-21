@@ -141,6 +141,8 @@ def build():
         canonical = ORIGIN + route
         title = product + ' · ' + page['title']
         body = (ROOT / 'content' / page['file']).read_text()
+        if home:
+            body = body.replace('{{platform-showcase}}', (ROOT / 'content' / 'platform-showcase.html').read_text())
         for key in ('app_store_url', 'mac_release_url', 'mac_download_url', 'contact', 'policy_date', 'tvos_app_store_version', 'app_store_version', 'mac_version', 'mac_build'):
             body = body.replace('{{' + key + '}}', html.escape(str(CONFIG[key]), quote=True))
         body = body.replace('{{ar_app_store_url}}', html.escape(CONFIG['ar_app_store_url'], quote=True))

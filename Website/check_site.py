@@ -69,6 +69,13 @@ for path, page in pages.items():
             page.errors.append('Expected three visionOS gameplay captures')
     if route in ('/', '/lemmings', '/graphics') and 'href="/ar"' not in text:
         page.errors.append('Missing visionOS showcase link')
+    if route in ('/', '/lemmings'):
+        panels = re.search(r'<section id="play-beyond".*?</section>', text, re.S)
+        if not panels or not all(marker in panels.group() for marker in (
+            'href="/#duo"', 'href="/ar"', 'duo-tabletop-scene.webp', 'vision-clay-cut.webp',
+            'Ultimate Lemmix on Duo', 'Ultimate Lemmix AR on Apple Vision Pro',
+        )):
+            page.errors.append('Missing the Duo or Apple Vision Pro showcase on a product page')
     if route == '/graphics':
         clips = re.findall(r'<video\b[^>]*>', text)
         if len(clips) != 7 or any('controls' not in clip or 'autoplay' in clip or 'poster=' not in clip or 'preload="none"' not in clip for clip in clips):
