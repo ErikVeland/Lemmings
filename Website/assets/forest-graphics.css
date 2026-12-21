@@ -122,5 +122,13 @@
 .game-compare:has(.compare-range:focus-visible) { outline: 3px solid #ffdd8c; outline-offset: -3px; }
 .game-compare:has(.compare-range:focus-visible) .compare-handle { box-shadow: 0 0 0 3px #090e0a, 0 0 0 5px #ffdd8c; }
 .compare-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: .1rem 0 .65rem; }
-.compare-controls .moss-button { min-height: 44px; cursor: pointer; }
+.compare-controls .moss-button {
+  min-height: 44px; cursor: pointer; appearance: none;
+  border: 1px solid #c5a76a; border-radius: 5px 9px 6px 10px;
+  background: linear-gradient(#344b28,#23391e); color: #fff0be;
+  font: 700 1rem var(--sans); padding: .55rem .9rem;
+  box-shadow: inset 0 1px #d0c08d4d, 0 2px 4px #140f0a;
+}
+.compare-controls .moss-button:hover { background: #435935; }
+.compare-controls .moss-button:focus-visible { outline: 3px solid #ffdd8c; outline-offset: 3px; }
 .compare-controls [role="status"] { font-size: .9rem; color: #e6ddbe; }
