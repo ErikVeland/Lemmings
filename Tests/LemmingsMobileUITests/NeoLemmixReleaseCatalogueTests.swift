@@ -23,6 +23,8 @@ struct NeoLemmixReleaseCatalogueTests {
             do {
                 try autoreleasepool {
                     let session = try library.loadLevel(at: index).session
+                    let map = try #require(session.dioramaTerrain, "No spatial terrain. \(entry.title)")
+                    #expect(map.artwork.count == map.width * map.height * 4, "No spatial artwork. \(entry.title)")
                     let before = session.snapshot.tick
                     session.tick()
                     #expect(session.snapshot.tick > before, "Did not advance. \(entry.title)")

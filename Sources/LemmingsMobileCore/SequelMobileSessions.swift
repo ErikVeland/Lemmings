@@ -836,6 +836,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
             directionPickerFrames: directionPickerFrames, renderer: renderer,
             ghostRenderer: ghostRenderer, soundBank: soundBank)
         copy.actorPalette = actorPalette
+        copy.dioramaImage = dioramaImage
         copy.spriteProvider = spriteProvider
         copy.artworkRenderer = artworkRenderer
         copy.applySettings(spriteFeedback.settings)

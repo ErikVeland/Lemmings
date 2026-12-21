@@ -322,6 +322,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             soundDirectory: stylesRoot.deletingLastPathComponent().appendingPathComponent("sound")) { [weak self] result in
                 if !preview { self?.record(result, key: identifier, at: index) }
             }
+        session.dioramaArtwork = rendered.terrainRGBA
         session.lesson = NeoLemmixLesson(level: level, packAuthor: entry.pack.author)
         session.spriteProvider = renderer.spriteHighlight
         var alternate: (mode: NeoLemmixArtwork.Terrain, level: NxlvRenderedLevel)?
