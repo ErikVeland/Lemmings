@@ -1,4 +1,6 @@
 import CoreGraphics
+import ImageIO
+import Metal
 import LemmingsDiorama
 import LemmingsMobileCore
 import NxlvKit
@@ -850,12 +852,72 @@ final class DioramaScene: ObservableObject {
             let start = (y * map.width + section.x) * 4
             rgba.append(contentsOf: map.artwork[start..<(start + section.width * 4)])
         }
-        if let image = makeImage(rgba, width: section.width, height: section.height),
+        if let image = makeImage(rgba, width: section.width, height: section.height, interpolates: false),
            let texture = try? TextureResource(image: image, options: .init(semantic: .color)) {
-            surface.baseColor = .init(texture: .init(texture))
+            surface.baseColor = .init(texture: .init(texture, sampler: authoredTerrainSampler))
         }
         return surface
     }
+
+    /// The L2, L3 and Neo renderers supply one source texel per game cell.
+    /// Keep those native pixels sharp on approach; mipmaps still suppress
+    /// shimmer as the user backs away from the diorama.
+    private static let authoredTerrainSampler: MaterialParameters.Texture.Sampler = {
+        let sampler = MTLSamplerDescriptor()
+        sampler.sAddressMode = .clampToEdge
+        sampler.tAddressMode = .clampToEdge
+        sampler.magFilter = .nearest
+        sampler.minFilter = .linear
+        sampler.mipFilter = .linear
+        return .init(sampler)
+    }()
+
+    private static let depthTerrainSampler: MaterialParameters.Texture.Sampler = {
+        let sampler = MTLSamplerDescriptor()
+        sampler.sAddressMode = .repeat
+        sampler.tAddressMode = .repeat
+        sampler.magFilter = .linear
+        sampler.minFilter = .linear
+        sampler.mipFilter = .linear
+        sampler.maxAnisotropy = 8
+        return .init(sampler)
+    }()
+
+    /// Reuse the bundled, native-size sandstone relief rather than enlarging
+    /// a 128px generated tile. The neutral albedo transfers grain without
+    /// painting its brown cast over the source style.
+    private static let sandstoneGrain: MaterialParameters.Texture? = {
+        let url = DioramaCraft.assetDirectory.appendingPathComponent("Sandstone.jpg")
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        let width = image.width, height = image.height
+        guard width > 0, height > 0, width <= 2048, height <= 2048 else { return nil }
+        var intensities = [UInt8](repeating: 0, count: width * height)
+        let decoded = intensities.withUnsafeMutableBytes { pixels in
+            guard let context = CGContext(data: pixels.baseAddress, width: width, height: height,
+                                          bitsPerComponent: 8, bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            context.interpolationQuality = .none
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard decoded else { return nil }
+        let mean = intensities.reduce(0) { $0 + Int($1) } / intensities.count
+        var rgba = [UInt8](repeating: 255, count: intensities.count * 4)
+        for (index, value) in intensities.enumerated() {
+            let light = UInt8(clamping: 222 + (Int(value) - mean) * 3 / 2)
+            let offset = index * 4
+            rgba[offset] = light
+            rgba[offset + 1] = light
+            rgba[offset + 2] = light
+        }
+        guard let neutral = makeImage(rgba, width: width, height: height),
+              let texture = try? TextureResource(image: neutral, options: .init(semantic: .color)) else { return nil }
+        return .init(texture, sampler: depthTerrainSampler)
+    }()
+
+    private static let sandstoneNormal =
+        DioramaCraft.surfaceTexture("SandstoneNormal", extension: "png", semantic: .normal)
 
     private struct TerrainFinish: Hashable {
         let material: DioramaMaterial
@@ -986,11 +1048,16 @@ final class DioramaScene: ObservableObject {
         material.metallic = .init(floatLiteral: type == .steel ? 0.55 : 0)
         material.baseColor = .init(tint: UIColor(red: CGFloat(color.0) / 255,
                                                 green: CGFloat(color.1) / 255, blue: CGFloat(color.2) / 255, alpha: 1))
-        if let texture = try? grain(type, color: color) {
-            material.baseColor = .init(texture: .init(texture))
-        }
-        if (type != .artwork || sculptedArtwork), let normal = try? surfaceNormal(type) {
-            material.normal = .init(texture: .init(normal))
+        if type == .artwork, sculptedArtwork, let grain = sandstoneGrain {
+            material.baseColor.texture = grain
+            if let sandstoneNormal { material.normal = .init(texture: sandstoneNormal) }
+        } else {
+            if let texture = try? grain(type, color: color) {
+                material.baseColor = .init(texture: .init(texture, sampler: depthTerrainSampler))
+            }
+            if (type != .artwork || sculptedArtwork), let normal = try? surfaceNormal(type) {
+                material.normal = .init(texture: .init(normal, sampler: depthTerrainSampler))
+            }
         }
         return material
     }
@@ -1042,13 +1109,13 @@ final class DioramaScene: ObservableObject {
         return try TextureResource(image: image, options: .init(semantic: .normal))
     }
 
-    private static func makeImage(_ bytes: [UInt8], width: Int, height: Int) -> CGImage? {
+    private static func makeImage(_ bytes: [UInt8], width: Int, height: Int, interpolates: Bool = true) -> CGImage? {
         guard let provider = CGDataProvider(data: Data(bytes) as CFData),
               let color = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32,
                        bytesPerRow: width * 4, space: color,
                        bitmapInfo: .init(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
-                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+                       provider: provider, decode: nil, shouldInterpolate: interpolates, intent: .defaultIntent)
     }
 
     static func box(_ size: SIMD3<Float>, color: UIColor, radius: Float = 0) -> ModelEntity {
