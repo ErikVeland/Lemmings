@@ -71,6 +71,15 @@ for path, page in pages.items():
             page.errors.append('Expected the release name and a caption for the Workshop puzzle')
         if len(re.findall(r'<img[^>]+src="[^"]*vision-[^"]*\.webp"',text)) != 3:
             page.errors.append('Expected three visionOS gameplay captures')
+        clips = re.findall(r'<video\b[^>]*>', showcase)
+        if len(clips) != 3 or any(
+            'controls' not in clip or 'autoplay' in clip or 'poster=' not in clip
+            or 'preload="none"' not in clip for clip in clips
+        ):
+            page.errors.append('Expected three playable, non-autoplay visionOS clips with posters')
+        for stem in ('vision-tribes-table', 'vision-chronicles-table', 'vision-neolemmix-tabletop'):
+            if f'/{stem}.mp4"' not in showcase:
+                page.errors.append('Missing visionOS gameplay video: ' + stem)
     if route in ('/', '/lemmings', '/graphics') and 'href="/ar"' not in text:
         page.errors.append('Missing visionOS showcase link')
     if route in ('/', '/lemmings'):

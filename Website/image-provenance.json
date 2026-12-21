@@ -225,19 +225,28 @@
     }
   ],
   "classic_woodland": {
-    "outputs": ["classic-woodland-720.webp", "classic-woodland-1200.webp"],
+    "outputs": [
+      "classic-woodland-720.webp",
+      "classic-woodland-1200.webp"
+    ],
     "source": "New website illustration created for the Ultimate Lemmings trail",
     "tool": "Built-in image generation",
     "direction": "Classic green-haired Lemmings in blue robes, with a Builder, Blocker and Floater in a mossy ravine. Not a gameplay capture or original box art."
   },
   "classic_campaigns": {
-    "outputs": ["classic-campaigns-720.webp", "classic-campaigns-1200.webp"],
+    "outputs": [
+      "classic-campaigns-720.webp",
+      "classic-campaigns-1200.webp"
+    ],
     "source": "New illustrated campaign chapter for the Ultimate Lemmings trail",
     "tool": "Built-in image generation",
     "direction": "Classic Lemmings dig through a lantern-lit mine and find a stone exit."
   },
   "classic_restore": {
-    "outputs": ["classic-restore-720.webp", "classic-restore-1200.webp"],
+    "outputs": [
+      "classic-restore-720.webp",
+      "classic-restore-1200.webp"
+    ],
     "source": "New illustrated restoration chapter for the Ultimate Lemmings trail",
     "tool": "Built-in image generation",
     "direction": "Classic Lemmings find a disk and map in a chest beneath a woodland arch."
@@ -379,7 +388,37 @@
     "sha256": {
       "vision-across-gap.webp": "b0c2c65da635d2e729e84f684115c55e5917d6b31afe6a4c3f3ad697722db7bd",
       "vision-tabletop.webp": "b8e2c4ad5ca11422c54a6666f21016cedaec95552414e04248d5dc051ce1e27a",
-      "vision-window.webp": "cbc89e1f1e80b77c2848b340047cd993b3a6f08b145cabf7a6ad81bbb0438be2"
+      "vision-window.webp": "cbc89e1f1e80b77c2848b340047cd993b3a6f08b145cabf7a6ad81bbb0438be2",
+      "vision-tribes-table.mp4": "3ca2413e6988c856253ef0d0efbe9b2bccc050d2ec67d7d568bf2f50d950a086",
+      "vision-tribes-table.webp": "42f04d434bec197aa211ad705027a89ea244c4ce35e2ec715805848fa3fb2e47",
+      "vision-chronicles-table.mp4": "e19f3de50d39a09dc933236a55e86b04cc886e056318caa7c670e9563ad5ecf0",
+      "vision-chronicles-table.webp": "37d7e95c9c01ee47f3a80debfb1bf697901aac23d87127ba1f34657e5aeafecf",
+      "vision-neolemmix-tabletop.mp4": "7d986d7c9b85c736e524a27745cce6d1d6d9746979ce6bef2da48c5af36bbc44",
+      "vision-neolemmix-tabletop.webp": "1a9ca80f09cc1e1fe580ac9e15bb79079c9e7096d0eb61b26fb15643ffe0bf46"
+    },
+    "gameplayVideos": {
+      "capture": "Native tabletop renderer on visionOS 27 Apple Vision Pro Simulator; source 8cd66d05 plus simulator-only capture controls. Fixed simulated world anchor and hidden HUD for framing. Native engine ticks and assignments; trimmed and cropped footage, muted, no mocked game elements. Does not verify physical room tracking.",
+      "clips": {
+        "vision-tribes-table": {
+          "engine": "Lemmings 2: The Tribes",
+          "level": "Do You Remember?",
+          "runtimeSeconds": 12,
+          "acceptedSkillAssignments": 2
+        },
+        "vision-chronicles-table": {
+          "engine": "Lemmings 3: The Chronicles",
+          "level": "Level 1",
+          "runtimeSeconds": 12,
+          "acceptedSkillAssignments": 2
+        },
+        "vision-neolemmix-tabletop": {
+          "engine": "NeoLemmix",
+          "level": "Tower Of Training",
+          "author": "IchoTolot",
+          "runtimeSeconds": 8.5,
+          "acceptedSkillAssignments": 4
+        }
+      }
     }
   }
 }
