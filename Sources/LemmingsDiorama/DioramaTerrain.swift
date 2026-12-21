@@ -81,6 +81,46 @@ public struct DioramaPassageClearance: Equatable, Sendable {
     }
 }
 
+/// Relief for an existing architectural shaft; its collision and pixel-art UVs stay in the source plane.
+public struct DioramaTerrainColumn: Equatable, Sendable {
+    public let columns: ClosedRange<Int>
+    public let rows: ClosedRange<Int>
+    let rise: Float
+
+    public init(columns: ClosedRange<Int>, rows: ClosedRange<Int>, rise: Float) {
+        self.columns = columns
+        self.rows = rows
+        self.rise = rise
+    }
+
+    /// Original Lemmings 2 Classic 1 architecture, in source level coordinates.
+    public static let doYouRemember: [Self] = [
+        .init(columns: 16...32, rows: 14...46, rise: 6.0),
+        .init(columns: 112...128, rows: 14...46, rise: 6.0),
+        .init(columns: 16...32, rows: 54...70, rise: 6.0),
+        .init(columns: 112...128, rows: 54...70, rise: 6.0),
+        .init(columns: 16...32, rows: 78...86, rise: 5.0),
+        .init(columns: 112...128, rows: 78...86, rise: 5.0),
+        .init(columns: 159...193, rows: 36...114, rise: 8.0),
+    ]
+
+    public func offset(x: Int, y: Int) -> Self {
+        .init(columns: (columns.lowerBound + x)...(columns.upperBound + x),
+              rows: (rows.lowerBound + y)...(rows.upperBound + y), rise: rise)
+    }
+
+    fileprivate func relief(x: Int, y: Int, natural: Float) -> Float? {
+        guard columns.contains(x), rows.contains(y), columns.lowerBound < columns.upperBound else { return nil }
+        let halfWidth = Float(columns.upperBound - columns.lowerBound) / 2
+        let across = Float(x - columns.lowerBound) / halfWidth - 1
+        let arc = sqrt(max(0, 1 - across * across))
+        let end = min(1, Float(min(y - rows.lowerBound, rows.upperBound - y)) / 4)
+        let blend = end * end * (3 - 2 * end)
+        // Recess the shoulders instead of protruding into the lemmings’ foreground lane.
+        return natural + ((arc - 1) * rise - natural) * blend
+    }
+}
+
 public struct DioramaTerrain {
     public static let chunkSize = 32
     private var width = 0
@@ -89,6 +129,7 @@ public struct DioramaTerrain {
     private var authoredSolid: [UInt8] = []
     private var material: [DioramaMaterial] = []
     private var passages: [DioramaPassageClearance] = []
+    private var columns: [DioramaTerrainColumn] = []
     private var roofTaper: [Float] = []
     private var tunnelLips: [Float] = []
 
@@ -149,13 +190,14 @@ public struct DioramaTerrain {
     public mutating func update(width: Int, height: Int, solid: [UInt8],
                                 material: [DioramaMaterial] = [],
                                 passages: [DioramaPassageClearance] = [],
-                                authoredSolid: [UInt8] = []) -> [DioramaChunkID: DioramaChunk] {
+                                authoredSolid: [UInt8] = [],
+                                columns: [DioramaTerrainColumn] = []) -> [DioramaChunkID: DioramaChunk] {
         guard width > 0, height > 0, height <= Int.max / width,
               solid.count == width * height, material.isEmpty || material.count == solid.count,
               authoredSolid.isEmpty || authoredSolid.count == solid.count else { return [:] }
         let resized = self.width != width || self.height != height
         let movedPassages = self.passages != passages
-        let changedSource = self.authoredSolid != authoredSolid
+        let changedSource = self.authoredSolid != authoredSolid || self.columns != columns
         guard resized || movedPassages || changedSource || self.solid != solid || self.material != material else { return [:] }
         var dirty: Set<DioramaChunkID> = []
         if resized || movedPassages || changedSource {
@@ -185,6 +227,7 @@ public struct DioramaTerrain {
         self.authoredSolid = authoredSolid
         self.material = material
         self.passages = passages
+        self.columns = columns
         roofTaper = makeRoofTaper()
         tunnelLips = makeTunnelLips()
         return Dictionary(uniqueKeysWithValues: dirty.map { ($0, mesh(for: $0)) })
@@ -231,7 +274,8 @@ public struct DioramaTerrain {
     }
 
     private func relief(_ x: Int, _ y: Int) -> Float {
-        let natural = uncutRelief(x, y)
+        let original = uncutRelief(x, y)
+        let natural = shapedRelief(x, y, natural: original) ?? original
         let taper = roofWeight(x, y)
         let depth = taper > 0 ? natural + (-7.4 + 3.1 * Self.noise(x, y, span: 11, seed: 47) - natural) * taper : natural
         let mouth: Float
@@ -240,6 +284,25 @@ public struct DioramaTerrain {
         } else { mouth = 0 }
         let splayed = depth + (min(depth, -11.0) - depth) * mouth
         return passages.reduce(splayed) { $1.recess($0, x: Float(x), y: Float(y)) }
+    }
+
+    private func shapedRelief(_ x: Int, _ y: Int, natural: Float) -> Float? {
+        guard !authoredSolid.isEmpty,
+              let column = columns.first(where: { $0.columns.contains(x) && $0.rows.contains(y) }) else { return nil }
+        // Do not sculpt any surviving vertices beside a new cut, block, ice or petrified lemming.
+        // The same vertex profile feeds both caps and rims, so edits cannot leave an independent shell.
+        var hasSourceArt = false
+        for row in max(0, y - 2)..<min(height, y + 2) {
+            for column in max(0, x - 2)..<min(width, x + 2) {
+                let i = row * width + column
+                if (solid[i] != 0) != (authoredSolid[i] != 0) { return nil }
+                if solid[i] != 0 {
+                    guard material[safe: i] == .artwork else { return nil }
+                    hasSourceArt = true
+                }
+            }
+        }
+        return hasSourceArt ? column.relief(x: x, y: y, natural: natural) : nil
     }
 
     private func makeTunnelLips() -> [Float] {

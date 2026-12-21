@@ -20,6 +20,7 @@ final class DioramaScene: ObservableObject {
     private let fanRig = DioramaFanRig()
     private var visibleSection: DioramaSection?
     private var terrain = DioramaTerrain()
+    private var terrainColumns: [DioramaTerrainColumn] = []
     private var chunks: [DioramaChunkID: Entity] = [:]
     private var actors: [Int: DioramaFigure] = [:]
     private var vaultPoles: [Int: DioramaVaultPoleRig] = [:]
@@ -192,6 +193,13 @@ final class DioramaScene: ObservableObject {
         if pageChanged {
             terrain = DioramaTerrain()
             previousSolid = []
+            let originalTribesOpening = session is Lemmings2MobileSession
+                && play.summary?.origin == .official && play.summary?.index == 0
+                && play.summary?.title == "Do You Remember?" && map.width == 1280 && map.height == 160
+                && map.artwork.count == map.width * map.height * 4
+            terrainColumns = originalTribesOpening ? DioramaTerrainColumn.doYouRemember
+                .filter { $0.columns.overlaps(left...(left + width)) && $0.rows.overlaps(top...(top + height)) }
+                .map { $0.offset(x: -left, y: -top) } : []
             authoredGround = (top..<(top + height)).flatMap { row in
                 let start = row * map.width + left
                 return map.initialSolid[start..<(start + width)]
@@ -342,7 +350,7 @@ final class DioramaScene: ObservableObject {
                 $0.columns.overlaps(0...Float(width)) && $0.rows.overlaps(-8...Float(height + 8))
             }
             let changes = terrain.update(width: width, height: height, solid: solid, material: materials,
-                                         passages: sectionPassages, authoredSolid: authoredGround)
+                                         passages: sectionPassages, authoredSolid: authoredGround, columns: terrainColumns)
             for (id, chunk) in changes {
                 chunks.removeValue(forKey: id)?.removeFromParent()
                 guard !chunk.faces.isEmpty else { continue }

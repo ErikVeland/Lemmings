@@ -2,6 +2,43 @@ import XCTest
 @testable import LemmingsDiorama
 
 final class DioramaTerrainTests: XCTestCase {
+    func testOriginalArtworkPillarReliefDoesNotChangeTerrainOrHideNewCuts() throws {
+        let size = 32
+        let original: [UInt8] = (0..<(size * size)).map { i in (8..<24).contains(i % size) ? 1 : 0 }
+        let artwork = Array(repeating: DioramaMaterial.artwork, count: original.count)
+        let columns: [DioramaTerrainColumn] = [.init(columns: 8...24, rows: 4...28, rise: 8)]
+        var rounded = DioramaTerrain()
+        var unmodified = DioramaTerrain()
+        let baseline = try XCTUnwrap(unmodified.update(width: size, height: size, solid: original,
+            material: artwork, authoredSolid: original).values.first)
+        let mesh = try XCTUnwrap(rounded.update(width: size, height: size, solid: original,
+            material: artwork, authoredSolid: original, columns: columns).values.first)
+        let projected: (DioramaFace) -> [SIMD2<Float>] = { face in
+            [face.a, face.b, face.c, face.d].map { SIMD2($0.x, $0.y) }
+        }
+        XCTAssertEqual(mesh.frontCellCount, baseline.frontCellCount)
+        XCTAssertEqual(mesh.faces.filter { $0.surface == .front }.map(projected),
+                       baseline.faces.filter { $0.surface == .front }.map(projected))
+        XCTAssertEqual(rounded.frontDepth(x: 16, y: 12), 0, accuracy: 0.01)
+        XCTAssertEqual(rounded.frontDepth(x: 8, y: 12), -8, accuracy: 0.01)
+        XCTAssertEqual(rounded.frontDepth(x: 20, y: 12), rounded.frontDepth(x: 12, y: 12), accuracy: 0.01)
+        XCTAssertEqual(rounded.frontDepth(x: 16, y: 4), unmodified.frontDepth(x: 16, y: 4), accuracy: 0.01)
+        XCTAssertTrue(rounded.update(width: size, height: size, solid: original, material: artwork,
+            authoredSolid: original, columns: columns).isEmpty)
+
+        var cut = original
+        cut[12 * size + 16] = 0
+        _ = unmodified.update(width: size, height: size, solid: cut, material: artwork, authoredSolid: original)
+        let edited = try XCTUnwrap(rounded.update(width: size, height: size, solid: cut,
+            material: artwork, authoredSolid: original, columns: columns).values.first)
+        XCTAssertEqual(edited.frontCellCount, mesh.frontCellCount - 1)
+        XCTAssertFalse(edited.faces.contains { $0.isFrontOf(x: 16, y: 12) })
+        XCTAssertEqual(rounded.frontDepth(x: 16, y: 12), unmodified.frontDepth(x: 16, y: 12), accuracy: 0.01)
+        _ = rounded.update(width: size, height: size, solid: original, material: artwork,
+            authoredSolid: original, columns: columns)
+        XCTAssertEqual(rounded.frontDepth(x: 16, y: 12), 0, accuracy: 0.01)
+    }
+
     func testTunnelLipTracksTheRealCutAndRestoresOnRewind() throws {
         let width = 32, height = 24
         let original = Array(repeating: UInt8(1), count: width * height)
