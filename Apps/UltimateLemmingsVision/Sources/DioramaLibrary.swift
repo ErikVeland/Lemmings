@@ -62,7 +62,12 @@ struct DioramaLibrary: Identifiable {
             NeoLemmixLibrary.Source(levelsRoot: MobileNeoLemmixDataLayout.levelsRoot(in: $0),
                                     stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: $0))
         }
-        for pack in NeoLemmixLibrary.discover(sources) {
+        let neoPacks = NeoLemmixLibrary.discover(sources)
+        // Only use Macintosh assets from this explicit resource root. An
+        // unconverted store install does not gain any original game artwork.
+        let macArtwork = !neoPacks.isEmpty && fm.fileExists(atPath: folder.appendingPathComponent("MacArtwork").path)
+            ? NeoLemmixMacArtwork(resources: folder) : nil
+        for pack in neoPacks {
             let levels = pack.pack.levels.enumerated().map { index, level in
                 MobileLevelSummary(index: index, rank: level.groups.last ?? pack.pack.title, number: index + 1,
                     title: level.title, origin: .fanMade, packName: pack.pack.title)
@@ -75,7 +80,8 @@ struct DioramaLibrary: Identifiable {
                 guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1),
                       let level = NxlvLevel(text: text) else { throw MobileSessionError.changedLevel }
                 let stylesResult = NxlvStyleResolver(stylesRootURL: styles).resolve(level: level)
-                let result = NxlvRenderer(retainsVisualLayers: true).render(level: level, resolution: stylesResult)
+                let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: macArtwork, highResolution: true)
+                    .render(level: level, resolution: stylesResult)
                 guard let art = result.renderedLevel, !result.hasErrors, stylesResult.isComplete,
                       NeoLemmixRules.unsupportedFeatures(level: level, renderedLevel: art).isEmpty
                 else { throw DioramaLibraryError.incompleteLevel }
@@ -94,6 +100,7 @@ struct DioramaLibrary: Identifiable {
                     engineFingerprint: "neolemmix-mobile-runtime-v1", levelIdentifier: "neolemmix/\(pack.pack.id)/\(entry.levelID)",
                     levelIndex: index, levelFingerprint: hash)
                 session.dioramaArtwork = art.terrainRGBA
+                session.dioramaHighResolutionArtwork = art.macTerrainRGBA
                 return .init(summary: levels[index], session: session)
             })
         }
