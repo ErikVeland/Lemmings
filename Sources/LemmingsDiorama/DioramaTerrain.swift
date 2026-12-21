@@ -2,9 +2,22 @@ import Foundation
 import simd
 
 public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
-    case earth, strata, turf, stone, steel, construction, charcoal, ember, marble, plaster, crystal, artwork, ice, petrified, artworkRock, masonry
+    case earth, strata, turf, stone, steel, construction, charcoal, ember, marble, plaster, crystal, artwork, ice, petrified, artworkRock, masonry, rootArtwork, boneArtwork, signArtwork, crossArtwork, wellRoof, wellPost, wellBody, markerArtwork, logArtwork, logLashing
 
-    public var usesTerrainArtwork: Bool { self == .artwork || self == .artworkRock || self == .masonry }
+    public var usesTerrainArtwork: Bool {
+        self == .artwork || self == .artworkRock || self == .masonry || isAuthoredDetail
+    }
+
+    public var isAuthoredDetail: Bool {
+        switch self {
+        case .rootArtwork, .boneArtwork, .signArtwork, .crossArtwork, .wellRoof, .wellPost, .wellBody, .markerArtwork, .logArtwork, .logLashing: true
+        default: false
+        }
+    }
+
+    public var roundsAuthoredOutline: Bool {
+        self == .rootArtwork || self == .boneArtwork || self == .logArtwork
+    }
 
     fileprivate var canWeatherExterior: Bool {
         switch self {
@@ -20,8 +33,9 @@ public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
         case .marble: 0.75
         case .plaster: 0.64
         case .artwork, .artworkRock: 0.55
+        case .rootArtwork, .boneArtwork, .wellRoof, .wellBody, .logArtwork, .logLashing: 0.32
         case .crystal: 0.42
-        case .steel, .construction, .ice, .petrified, .masonry: 0
+        case .steel, .construction, .ice, .petrified, .masonry, .signArtwork, .crossArtwork, .wellPost, .markerArtwork: 0
         }
     }
 }
@@ -43,6 +57,11 @@ public enum DioramaSurface: Equatable, Sendable { case front, rim, rear }
 public enum DioramaTerrainUV {
     public static func coordinate(at point: SIMD3<Float>, material: DioramaMaterial,
                                   authoredFront: Bool, width: Int, height: Int) -> SIMD2<Float> {
+        if material == .logArtwork, !authoredFront {
+            // The near face is end grain, so bark grain runs into tabletop depth,
+            // not vertically over the circular caps.
+            return [(point.x * 0.56 + point.y * 0.83) * 0.19, point.z * 0.085]
+        }
         if authoredFront {
             return [point.x / Float(max(1, width)), 1 - point.y / Float(max(1, height))]
         }
@@ -191,6 +210,7 @@ public struct DioramaTerrain {
     private var vegetation: [Float] = []
     private var exterior: DioramaExterior = []
     private var hasMasonry = false
+    private var hasAuthoredDetails = false
     private var roofTaper: [Float] = []
     private var tunnelLips: [Float] = []
 
@@ -295,6 +315,7 @@ public struct DioramaTerrain {
         self.vegetation = vegetation
         self.exterior = exterior
         hasMasonry = material.contains(.masonry)
+        hasAuthoredDetails = material.contains(where: \.isAuthoredDetail)
         roofTaper = makeRoofTaper()
         tunnelLips = makeTunnelLips()
         return Dictionary(uniqueKeysWithValues: dirty.map { ($0, mesh(for: $0)) })
@@ -348,6 +369,16 @@ public struct DioramaTerrain {
 
     private func relief(_ x: Int, _ y: Int) -> Float {
         if isMasonryVertex(x, y) { return 0 }
+        if let detail = authoredDetailVertex(x, y) {
+            if let round = wellProfile(x, y, kind: detail) { return round.x }
+            if detail == .logArtwork { return 0.66 + logShoulder(x, y) * 0.23 }
+            if detail == .logLashing { return -0.30 }
+            if detail == .signArtwork || detail == .crossArtwork || detail == .markerArtwork || detail == .wellPost {
+                return detail == .wellPost ? -1.3 : 0.38
+            }
+            let radius = detailRadius(x, y, material: detail)
+            return radius * (detail == .boneArtwork ? 1.02 : 0.68)
+        }
         let original = uncutRelief(x, y)
         let sample = shaft(atX: x, y: y)
         let natural = sample.map { $0.blend == 1 ? $0.front : original + ($0.front - original) * $0.blend } ?? original
@@ -513,16 +544,127 @@ public struct DioramaTerrain {
         }
     }
 
+    /// Details are shaped from their actual surviving pixels, not the rock's
+    /// full depth or a duplicate stand-in. Mixed vertices join the rock normally.
+    private func authoredDetailVertex(_ x: Int, _ y: Int) -> DioramaMaterial? {
+        guard hasAuthoredDetails else { return nil }
+        var detail: DioramaMaterial?
+        for (cx, cy) in [(x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)] where occupied(cx, cy) {
+            let kind = kind(cx, cy)
+            guard kind.isAuthoredDetail else { return nil }
+            if let previous = detail, previous != kind {
+                if (previous == .logArtwork || previous == .logLashing)
+                    && (kind == .logArtwork || kind == .logLashing) {
+                    detail = .logArtwork
+                    continue
+                }
+                guard ([.wellRoof, .wellPost, .wellBody] as [DioramaMaterial]).contains(previous),
+                      ([.wellRoof, .wellPost, .wellBody] as [DioramaMaterial]).contains(kind) else { return nil }
+                if previous == .wellBody || (previous == .wellRoof && kind == .wellPost) { continue }
+            }
+            detail = kind
+        }
+        return detail
+    }
+
+    private func wellProfile(_ x: Int, _ y: Int, kind: DioramaMaterial) -> SIMD2<Float>? {
+        guard kind == .wellBody || kind == .wellRoof else { return nil }
+        // Measure the surviving stone or tiles along this source row. The two
+        // caps meet at each shoulder instead of leaving a vertical slab edge.
+        let row: Int
+        if occupied(x, y), self.kind(x, y) == kind { row = y }
+        else if occupied(x - 1, y), self.kind(x - 1, y) == kind { row = y }
+        else { row = y - 1 }
+        var left = x, right = x
+        while left > x - 14, occupied(left - 1, row), self.kind(left - 1, row) == kind { left -= 1 }
+        while right < x + 14, occupied(right, row), self.kind(right, row) == kind { right += 1 }
+        let width = Float(max(1, right - left))
+        let radius = width * 0.5
+        let across = (Float(x - left) - radius) / radius
+        let arch = sqrt(max(0, 1 - across * across))
+        let halfDepth = radius * (kind == .wellBody ? 0.95 : 0.64)
+        return [-halfDepth + halfDepth * arch, -halfDepth - halfDepth * arch]
+    }
+
+    /// Convex and concave right-angle turns are softened in the display mesh,
+    /// never the collision raster. Keep diagonal joins at the exact shared
+    /// vertex and never shift a vertex shared with rock or player construction.
+    private func roundedDetailOffset(_ filled: [Int], material: DioramaMaterial) -> SIMD2<Float> {
+        guard material.roundsAuthoredOutline else { return .zero }
+        let count = filled.reduce(0, +)
+        let corners: [SIMD2<Float>] = [[-1, -1], [1, -1], [-1, 1], [1, 1]]
+        if count == 1, let corner = filled.firstIndex(of: 1) {
+            return corners[corner] * (material == .logArtwork ? 0.39 : 0.29)
+        }
+        if count == 3, let corner = filled.firstIndex(of: 0) {
+            return corners[corner] * (material == .logArtwork ? 0.17 : 0.21)
+        }
+        return .zero
+    }
+
+    private func logShoulder(_ x: Int, _ y: Int) -> Float {
+        var occupiedCount = 0
+        for row in (y - 2)...(y + 1) {
+            for column in (x - 2)...(x + 1) where occupied(column, row) && kind(column, row) == .logArtwork {
+                occupiedCount += 1
+            }
+        }
+        return Float(occupiedCount) / 16
+    }
+
+    private func detailRadius(_ x: Int, _ y: Int, material: DioramaMaterial) -> Float {
+        var clearance: Float = 0
+        for step in 0...2 {
+            let fits = [(x - 1 - step, y - 1), (x + step, y), (x - 1, y - 1 - step), (x, y + step)]
+                .allSatisfy { occupied($0.0, $0.1) && kind($0.0, $0.1) == material }
+            guard fits else { break }
+            clearance += 1
+        }
+        let curl = Self.noise(x, y, span: 10, seed: 202) * 0.12
+        return 0.25 + clearance * (material == .boneArtwork ? 0.66 : 0.52) + curl
+    }
+
     private func profile(_ x: Int, _ y: Int) -> Profile {
         let cells = [(x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)]
         let filled = cells.map { occupied($0.0, $0.1) ? 1 : 0 }
         let samples = cells.indices.filter { filled[$0] != 0 }
         let depths = samples.map { depth(cells[$0].0, cells[$0].1) }
         let strength = carvingStrength(x, y)
-        let front = SIMD3(Float(x), Float(y), relief(x, y))
+        var front = SIMD3(Float(x), Float(y), relief(x, y))
         if isMasonryVertex(x, y) {
             return .init(front: front, back: -9, inward: .zero, width: 0, sculpted: false,
                          shelf: false, reliefBias: 0, shaft: nil)
+        }
+        if let detail = authoredDetailVertex(x, y) {
+            let offset = roundedDetailOffset(filled, material: detail)
+            front.x += offset.x
+            front.y += offset.y
+            if detail == .logArtwork || detail == .logLashing {
+                let direction = SIMD2<Float>(Float(filled[1] + filled[3] - filled[0] - filled[2]),
+                                              Float(filled[2] + filled[3] - filled[0] - filled[1]))
+                let inward = direction == .zero ? .zero : simd_normalize(direction)
+                let isLog = detail == .logArtwork
+                return .init(front: front, back: isLog ? -6.6 : -2.1, inward: inward,
+                             width: inward == .zero ? 0 : isLog ? 0.43 : 0.14, sculpted: true,
+                             shelf: false, reliefBias: isLog ? 0.12 : 0, shaft: nil)
+            }
+            if let curve = wellProfile(x, y, kind: detail) {
+                return .init(front: front, back: curve.y, inward: .zero, width: 0, sculpted: true,
+                             shelf: false, reliefBias: 0, shaft: nil)
+            }
+            if detail == .signArtwork || detail == .crossArtwork || detail == .markerArtwork || detail == .wellPost {
+                let back: Float = detail == .wellPost ? -3.6 : detail == .markerArtwork ? -2.8 : -1.2
+                return .init(front: front, back: back, inward: .zero, width: 0, sculpted: false,
+                             shelf: false, reliefBias: 0, shaft: nil)
+            }
+            let gx = filled[1] + filled[3] - filled[0] - filled[2]
+            let gy = filled[2] + filled[3] - filled[0] - filled[1]
+            let direction = SIMD2<Float>(Float(gx), Float(gy))
+            let radial = detailRadius(x, y, material: detail)
+            let inward = direction == .zero ? .zero : simd_normalize(direction)
+            return .init(front: front, back: -radial * 0.84 - 0.34, inward: inward,
+                         width: direction == .zero ? 0 : 0.20 + radial * 0.32,
+                         sculpted: true, shelf: false, reliefBias: 0.13, shaft: nil)
         }
         let naturalBack = depths.isEmpty ? -5 : depths.reduce(0, +) / Float(depths.count)
         let taper = roofWeight(x, y)
@@ -690,7 +832,8 @@ public struct DioramaTerrain {
                 let material = kind(x, y)
                 let origin = x
                 let front = profiles[i].front.z
-                if [profiles[i + 1], profiles[i + pitch], profiles[i + pitch + 1]].allSatisfy({ $0.front.z == front }) {
+                if !material.roundsAuthoredOutline,
+                   [profiles[i + 1], profiles[i + pitch], profiles[i + pitch + 1]].allSatisfy({ $0.front.z == front }) {
                     repeat { x += 1 } while x < endX && occupied(x, y) && kind(x, y) == material
                         && profiles[i + x - origin + 1].front.z == front
                         && profiles[i + x - origin + pitch + 1].front.z == front

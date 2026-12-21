@@ -1486,6 +1486,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         copy.artworkProvider = artworkProvider
         copy.dioramaArtwork = dioramaArtwork
         copy.dioramaHighResolutionArtwork = dioramaHighResolutionArtwork
+        copy.dioramaSpatialTerrainDetails = dioramaSpatialTerrainDetails
         copy.dioramaAuthoredSurface = dioramaAuthoredSurface
         copy.applySettings(spriteFeedback.settings)
         return copy
@@ -1567,6 +1568,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
 
     public var dioramaArtwork: [UInt8] = []
     public var dioramaHighResolutionArtwork: [UInt8] = []
+    public var dioramaSpatialTerrainDetails: [UInt8] = []
     public var dioramaAuthoredSurface: MobileDioramaAuthoredSurface = .unspecified
 
     public static func dioramaSurface(for level: NxlvLevel) -> MobileDioramaAuthoredSurface {
@@ -1590,7 +1592,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         .init(width: simulation.terrain.width, height: simulation.terrain.height,
               solid: simulation.terrain.solidMask, initialSolid: initial.terrain.solidMask,
               steel: simulation.terrain.steelMask, artwork: dioramaArtwork,
-              highResolutionArtwork: dioramaHighResolutionArtwork, authoredSurface: dioramaAuthoredSurface, stonerOwners: simulation.terrain.stonerOwnerMask)
+              highResolutionArtwork: dioramaHighResolutionArtwork, authoredSurface: dioramaAuthoredSurface,
+              spatialTerrainDetails: dioramaSpatialTerrainDetails, stonerOwners: simulation.terrain.stonerOwnerMask)
     }
 
     public var dioramaActors: [MobileDioramaActor] {

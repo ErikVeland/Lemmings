@@ -225,8 +225,12 @@ final class DioramaScene: ObservableObject {
             previousStonerOwners = nil
             if !map.artwork.isEmpty {
                 let sourceMaterial = Self.makeSourceMaterial(map, section: section)
-                for material in [DioramaMaterial.artwork, .artworkRock, .masonry] {
+                for material in DioramaMaterial.allCases where material.usesTerrainArtwork {
                     terrainMaterials[material] = sourceMaterial
+                }
+                let smoothWood = Self.makeSourceMaterial(map, section: section, smoothDetail: true)
+                for material in DioramaMaterial.allCases where material.roundsAuthoredOutline {
+                    terrainMaterials[material] = smoothWood
                 }
                 artworkSideMaterial = Self.artworkStone(map, section: section)
             } else {
@@ -853,6 +857,21 @@ final class DioramaScene: ObservableObject {
         if isSteel, max(r, g, b) - min(r, g, b) < 36 {
             return .steel
         }
+        if !isSteel, map.spatialTerrainDetails.indices.contains(index) {
+            switch NxlvSpatialTerrainDetail(rawValue: map.spatialTerrainDetails[index]) {
+            case .root: return .rootArtwork
+            case .log: return .logArtwork
+            case .logLashing: return .logLashing
+            case .bone: return .boneArtwork
+            case .sign: return .signArtwork
+            case .cross: return .crossArtwork
+            case .wellRoof: return .wellRoof
+            case .wellPost: return .wellPost
+            case .wellBody: return .wellBody
+            case .marker: return .markerArtwork
+            default: break
+            }
+        }
         switch map.style {
         case 0: return g > r + 5 && g > b * 6 / 5 ? .turf : .earth
         case 1: return r > 125 && r > g * 3 / 2 ? .ember : .charcoal
@@ -869,7 +888,7 @@ final class DioramaScene: ObservableObject {
     }
 
     private static func makeSourceMaterial(_ map: MobileDioramaTerrain,
-                                           section: DioramaSection) -> PhysicallyBasedMaterial {
+                                           section: DioramaSection, smoothDetail: Bool = false) -> PhysicallyBasedMaterial {
         var surface = makeTerrainMaterial(.artwork)
         guard map.artwork.count == map.width * map.height * 4 else { return surface }
         let scale = map.highResolutionArtwork.count == map.width * map.height * 16 ? 2 : 1
@@ -884,10 +903,21 @@ final class DioramaScene: ObservableObject {
         }
         if let image = makeImage(rgba, width: width, height: height, interpolates: false),
            let texture = try? TextureResource(image: image, options: .init(semantic: .color)) {
-            surface.baseColor = .init(texture: .init(texture, sampler: authoredTerrainSampler))
+            surface.baseColor = .init(texture: .init(texture, sampler: smoothDetail ? smoothDetailSampler : authoredTerrainSampler))
         }
         return surface
     }
+
+    private static let smoothDetailSampler: MaterialParameters.Texture.Sampler = {
+        let sampler = MTLSamplerDescriptor()
+        sampler.sAddressMode = .clampToEdge
+        sampler.tAddressMode = .clampToEdge
+        sampler.magFilter = .linear
+        sampler.minFilter = .linear
+        sampler.mipFilter = .linear
+        sampler.maxAnisotropy = 8
+        return .init(sampler)
+    }()
 
     /// Flat terrain uses the renderer's 2× authored layer when available,
     /// not a scaled copy of the 1× collision raster. Mipmaps preserve legibility
@@ -1038,6 +1068,7 @@ final class DioramaScene: ObservableObject {
             descriptor.primitives = .triangles(triangles)
             let finishMaterial: PhysicallyBasedMaterial?
             if finish.freshBasalt { finishMaterial = cutBasalt }
+            else if !finish.artworkFront && material.isAuthoredDetail { finishMaterial = detailSide(material) }
             else if material.usesTerrainArtwork && !finish.artworkFront { finishMaterial = artworkSide ?? materials[material] }
             else { finishMaterial = materials[material] }
             guard let mesh = try? MeshResource.generate(from: [descriptor]),
@@ -1046,6 +1077,50 @@ final class DioramaScene: ObservableObject {
         }
         return entity
     }
+
+    private static func detailSide(_ material: DioramaMaterial) -> PhysicallyBasedMaterial {
+        switch material {
+        case .rootArtwork: DioramaCraft.root
+        case .logArtwork: logBark
+        case .logLashing: DioramaCraft.slate
+        case .boneArtwork: boneDetailSide
+        case .signArtwork, .wellPost: DioramaCraft.wood
+        case .wellRoof: clayTileSide
+        case .wellBody, .markerArtwork, .crossArtwork: carvedStoneSide
+        default: DioramaCraft.stone
+        }
+    }
+
+    private static let logBark: PhysicallyBasedMaterial = {
+        let size = 96
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(size * size * 4)
+        for y in 0..<size {
+            for x in 0..<size {
+                let u = Float(x) / Float(size), v = Float(y) / Float(size)
+                let bend = sin(v * 2 * .pi + u * 5) * 0.11
+                let grain = sin((u * 15 + bend) * 2 * .pi) * 0.5 + sin((u * 31 + bend * 0.7) * 2 * .pi) * 0.26
+                let crack = pow(max(0, sin((u * 9 + bend) * 2 * .pi)), 12)
+                let noise = Float((x * 71 + y * 47 + x * y * 11) % 19 - 9)
+                let light = 16 * grain - 18 * crack + noise * 0.85
+                bytes += [UInt8(clamping: Int(104 + light)), UInt8(clamping: Int(66 + light * 0.83)),
+                          UInt8(clamping: Int(37 + light * 0.61)), 255]
+            }
+        }
+        var surface = DioramaCraft.wood
+        if let image = makeImage(bytes, width: size, height: size),
+           let texture = try? TextureResource(image: image, options: .init(semantic: .color)) {
+            surface.baseColor = .init(texture: .init(texture, sampler: depthTerrainSampler))
+        }
+        return surface
+    }()
+
+    private static let clayTileSide = DioramaCraft.finish(
+        UIColor(red: 0.45, green: 0.23, blue: 0.13, alpha: 1), roughness: 0.83)
+    private static let carvedStoneSide = DioramaCraft.finish(
+        UIColor(red: 0.36, green: 0.36, blue: 0.40, alpha: 1), roughness: 0.93)
+    private static let boneDetailSide = DioramaCraft.finish(
+        UIColor(red: 0.64, green: 0.51, blue: 0.36, alpha: 1), roughness: 0.85)
 
     private static func makeTerrainMaterial(_ type: DioramaMaterial, sculptedArtwork: Bool = false,
                                             artworkColour: (UInt8, UInt8, UInt8)? = nil) -> PhysicallyBasedMaterial {
@@ -1070,7 +1145,8 @@ final class DioramaScene: ObservableObject {
         case .marble: color = (180, 143, 164)
         case .plaster: color = (196, 147, 84)
         case .crystal: color = (70, 128, 184)
-        case .artwork, .artworkRock, .masonry: color = artworkColour ?? (128, 94, 72)
+        case .artwork, .artworkRock, .masonry, .rootArtwork, .boneArtwork, .signArtwork, .crossArtwork,
+             .wellRoof, .wellPost, .wellBody, .markerArtwork, .logArtwork, .logLashing: color = artworkColour ?? (128, 94, 72)
         case .ice: color = (127, 192, 208)
         case .petrified: color = (115, 137, 140)
         }

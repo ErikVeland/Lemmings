@@ -80,7 +80,8 @@ struct DioramaLibrary: Identifiable {
                 guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1),
                       let level = NxlvLevel(text: text) else { throw MobileSessionError.changedLevel }
                 let stylesResult = NxlvStyleResolver(stylesRootURL: styles).resolve(level: level)
-                let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: macArtwork, highResolution: true)
+                let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: macArtwork, highResolution: true,
+                                         retainsSpatialTerrainDetails: true)
                     .render(level: level, resolution: stylesResult)
                 guard let art = result.renderedLevel, !result.hasErrors, stylesResult.isComplete,
                       NeoLemmixRules.unsupportedFeatures(level: level, renderedLevel: art).isEmpty
@@ -101,6 +102,7 @@ struct DioramaLibrary: Identifiable {
                     levelIndex: index, levelFingerprint: hash)
                 session.dioramaArtwork = art.terrainRGBA
                 session.dioramaHighResolutionArtwork = art.macTerrainRGBA
+                session.dioramaSpatialTerrainDetails = art.spatialTerrainDetails
                 session.dioramaAuthoredSurface = NeoLemmixMobileSession.dioramaSurface(for: level)
                 return .init(summary: levels[index], session: session)
             })

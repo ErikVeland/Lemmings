@@ -145,13 +145,14 @@ public struct MobileDioramaTerrain: Sendable {
     /// Optional 2× display-only terrain texture, in the same coordinate space as artwork.
     public let highResolutionArtwork: [UInt8]
     public let authoredSurface: MobileDioramaAuthoredSurface
+    public let spatialTerrainDetails: [UInt8]
     public let ice: [MobileRect]
     public let stonerOwners: [Int32]?
 
     init(width: Int, height: Int, solid: [UInt8], initialSolid: [UInt8],
          steel: [UInt8] = [], style: Int? = nil, artwork: [UInt8] = [],
          highResolutionArtwork: [UInt8] = [], authoredSurface: MobileDioramaAuthoredSurface = .unspecified,
-         ice: [MobileRect] = [],
+         spatialTerrainDetails: [UInt8] = [], ice: [MobileRect] = [],
          stonerOwners: [Int32]? = nil) {
         self.width = width
         self.height = height
@@ -162,6 +163,7 @@ public struct MobileDioramaTerrain: Sendable {
         self.artwork = artwork
         self.highResolutionArtwork = highResolutionArtwork
         self.authoredSurface = authoredSurface
+        self.spatialTerrainDetails = spatialTerrainDetails
         self.ice = ice
         self.stonerOwners = stonerOwners
     }

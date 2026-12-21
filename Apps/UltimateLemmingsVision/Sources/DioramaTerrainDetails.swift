@@ -120,6 +120,9 @@ enum DioramaTerrainDetails {
             }
         }
         for strand in authoredTendrils {
+            let anchor = (originY + strand.anchor.y) * map.width + originX + strand.anchor.x
+            // Tagged source roots are already rounded and textured on the mesh itself.
+            if map.spatialTerrainDetails.indices.contains(anchor), map.spatialTerrainDetails[anchor] != 0 { continue }
             guard solid(strand.anchor.x, strand.anchor.y),
                   let start = strand.points.first,
                   !strand.points.dropFirst().contains(where: {

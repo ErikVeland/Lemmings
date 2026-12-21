@@ -1944,6 +1944,76 @@ func testNoOverwriteWithinGadgetLayers(_ styles: URL) throws {
   )
 }
 
+func testSpatialTerrainTracksAuthoredShapesWithoutAffectingCollision(_ styles: URL) throws {
+  try write("LEMMINGS default\n", to: styles.appendingPathComponent("orig_dirt/theme.nxtm"))
+  let art = styles.appendingPathComponent("orig_dirt/terrain")
+  try writePNG(width: 14, height: 13, pixels: Array(repeating: .red, count: 182),
+               to: art.appendingPathComponent("sign_04.png"))
+  try writePNG(width: 2, height: 3, pixels: Array(repeating: .green, count: 6),
+               to: art.appendingPathComponent("sign_03.png"))
+  try writePNG(width: 2, height: 3, pixels: Array(repeating: .white, count: 6),
+               to: art.appendingPathComponent("bones_01.png"))
+  let layout = try level("""
+    TITLE Spatial proof
+    THEME orig_dirt
+    WIDTH 32
+    HEIGHT 24
+    $TERRAIN
+      STYLE orig_dirt
+      PIECE sign_04
+      X 1
+      Y 1
+    $END
+    $TERRAIN
+      STYLE orig_dirt
+      PIECE sign_03
+      X 18
+      Y 1
+      ROTATE
+    $END
+    $TERRAIN
+      STYLE orig_dirt
+      PIECE bones_01
+      X 22
+      Y 1
+    $END
+    $TERRAIN
+      STYLE test
+      PIECE blue
+      X 4
+      Y 9
+      NO_OVERWRITE
+    $END
+    $TERRAIN
+      STYLE test
+      PIECE blue
+      X 5
+      Y 9
+    $END
+    $TERRAIN
+      STYLE test
+      PIECE eraser
+      X 22
+      Y 1
+      ERASE
+    $END
+    """)
+  let ordinary = try unwrap(try render(layout, styles: styles).renderedLevel, "No baseline render")
+  let spatial = try unwrap(try render(layout, styles: styles,
+    renderer: NxlvRenderer(retainsSpatialTerrainDetails: true)).renderedLevel, "No tagged render")
+  func tag(_ x: Int, _ y: Int) -> NxlvSpatialTerrainDetail? {
+    NxlvSpatialTerrainDetail(rawValue: spatial.spatialTerrainDetails[y * spatial.width + x])
+  }
+  try expect(ordinary.spatialTerrainDetails.isEmpty, "Memory opt-in is not respected")
+  try expect(spatial.solidMask == ordinary.solidMask && spatial.steelMask == ordinary.steelMask
+    && spatial.rgba == ordinary.rgba, "Spatial visual provenance must not change physics or pixels")
+  try expect(tag(3, 1) == .wellRoof && tag(3, 4) == .wellPost && tag(3, 9) == .wellBody,
+    "The three well components lost their source identities")
+  try expect(tag(4, 9) == .wellBody && tag(5, 9) == .ordinary, "Layer rules should retain or replace the visible source")
+  try expect(tag(20, 2) == .cross && tag(23, 1) == .bone && tag(22, 1) == .ordinary,
+    "Rotation, bones or erasers lost provenance")
+}
+
 @main
 struct NxlvRendererTests {
   static func main() throws {
@@ -1957,6 +2027,7 @@ struct NxlvRendererTests {
     try makeObjectFixtures(styles)
     try testTransforms(styles)
     try testTerrainCompositionAndOneWay(styles)
+    try testSpatialTerrainTracksAuthoredShapesWithoutAffectingCollision(styles)
     try testGroups(styles)
     try testNineSliceAndDefaults(styles)
     try testRemainderAnimationStrip(styles)
