@@ -91,10 +91,21 @@ before platform sign-off. The first-rescue study still needs participants.
 
 ## 3.4 spatial play
 
-Ultimate Lemmix AR uses the shared game sessions and engines on visionOS.
-The flat playfield remains available while the spatial view loads. The
-visionOS simulator build verifies source and resource integration. Check
-table placement, hand input and accessibility on Vision Pro.
+Ultimate Lemmix AR must ship the same approved catalogue as Ultimate
+Lemmix on iPhone and iPad. The Workshop adds two puzzles; it does not replace
+the Play catalogue. Player-owned conversions follow the same asset requirements
+as the main app and are not part of the Store package.
+
+Verify the two built app bundles with
+`python3 Tools/Publication/verify_vision_catalogue.py --ios-app <app> --vision-app <app>`.
+Use the same approved resource archives as the Store build. The check compares
+the packaged game files and receipts against the approved catalogue. A matching inventory is not a gameplay or headset check.
+
+**Place on Table** uses the live game session from Play, including Classic,
+Lemmings 2, Lemmings 3 and NeoLemmix. Verify each engine from the library through
+placement, input, terrain changes and resume. Check table detection,
+hand input, VoiceOver and frame rate on a physical Vision Pro. The flat playfield
+remains available while the spatial view loads.
 
 Original mode keeps gameplay music at normal pitch. Pause holds the track.
 Fast-forward changes gameplay speed. Modern mode retains its pitch effects
