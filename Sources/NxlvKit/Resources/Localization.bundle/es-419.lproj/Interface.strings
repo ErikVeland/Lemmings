@@ -788,6 +788,7 @@
 "Device linked" = "Dispositivo vinculado";
 "Difficult" = "Difícil";
 "Difficulty" = "Dificultad";
+"Dig Down" = "Cava hacia abajo";
 "Digger" = "Cavador";
 "Digital Sound Bank (WAV/FLAC)" = "Banco de sonido digital (WAV/FLAC)";
 "Direct runs only. Lost counts use population minus saved from one retained result per level." = "Solo partidas directas. Las pérdidas se calculan restando los rescatados del total en un resultado guardado por nivel.";
@@ -2935,7 +2936,6 @@
 "The Cast in Order of Appearance:" = "El elenco en orden de aparición:";
 "The Classic graphics library is not available." = "La biblioteca de gráficos de Classic no está disponible.";
 "The Classical Utilitarian" = "El utilitarista clásico";
-"The Clay Cut" = "El corte en la arcilla";
 "The DJ shuffle plays the forum's favourite tracks more often." = "La mezcla aleatoria de DJ pone más seguido las pistas favoritas del foro.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "El conjunto de máscaras de destrucción de DOS tiene recuentos o tamaños de fotograma no válidos.";
 "The DOS terrain size {0}x{1} is invalid." = "El tamaño del terreno de DOS {0}×{1} no es válido.";

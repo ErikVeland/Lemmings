@@ -2364,6 +2364,9 @@
 /* Sources/LemmingsLocal/main.swift:5501 */
 "Difficulty" = "Difficulty";
 
+/* Sources/LemmingsMobileCore/MobileDioramaWorkshop.swift:6 */
+"Dig Down" = "Dig Down";
+
 /* Sources/NxlvKit/SkillVocabulary.swift:21; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
 "Digger" = "Digger";
 
@@ -8804,9 +8807,6 @@
 
 /* Sources/NxlvKit/TrolleyPhilosophy.swift:67 */
 "The Classical Utilitarian" = "The Classical Utilitarian";
-
-/* Sources/LemmingsMobileCore/MobileDioramaWorkshop.swift:6 */
-"The Clay Cut" = "The Clay Cut";
 
 /* Sources/LemmingsGameArt/GameReleaseCopy.swift:16 */
 "The DJ shuffle plays the forum's favourite tracks more often." = "The DJ shuffle plays the forum's favourite tracks more often.";

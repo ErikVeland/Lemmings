@@ -788,6 +788,7 @@
 "Device linked" = "சாதனம் இணைக்கப்பட்டது";
 "Difficult" = "கடினம்";
 "Difficulty" = "கடினத்தன்மை";
+"Dig Down" = "கீழே தோண்டு";
 "Digger" = "கீழ்நோக்கித் தோண்டுபவர்";
 "Digital Sound Bank (WAV/FLAC)" = "டிஜிட்டல் ஒலி வங்கி (WAV/FLAC)";
 "Direct runs only. Lost counts use population minus saved from one retained result per level." = "நேரடி ஆட்டங்கள் மட்டும். ஒவ்வொரு நிலையிலும் சேமித்த ஒரு முடிவின் மொத்த எண்ணிக்கையிலிருந்து மீட்ட எண்ணிக்கையைக் கழித்தால் இழப்பு கிடைக்கும்.";
@@ -2935,7 +2936,6 @@
 "The Cast in Order of Appearance:" = "தோற்ற வரிசையில் நடிகர்கள்ஃ";
 "The Classic graphics library is not available." = "Classic கிராபிக்ஸ் நூலகம் கிடைக்கவில்லை.";
 "The Classical Utilitarian" = "மரபுப் பயன்வாதி";
-"The Clay Cut" = "களிமண் வெட்டு";
 "The DJ shuffle plays the forum's favourite tracks more often." = "DJ கலைத்து இயக்கம் மன்றத்தின் விருப்பமான பாடல்களை அடிக்கடி இசைக்கிறது.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "DOS அழிவு முகமூடி தொகுப்பு தவறான சட்டக எண்ணிக்கை அல்லது அளவுகளைக் கொண்டுள்ளது.";
 "The DOS terrain size {0}x{1} is invalid." = "DOS நிலப்பரப்பு அளவு {0}x{1} செல்லாது.";

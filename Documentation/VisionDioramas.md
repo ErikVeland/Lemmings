@@ -44,6 +44,9 @@ assets and still opens bookmarked game folders.
 4. Look at a figure and pinch to assign the skill.
 5. Select **Place on Table** to move the live attempt onto a detected table.
 
+Tabletop supports the starter and Workshop puzzles, plus compatible imports.
+We have not verified every level on a physical Vision Pro.
+
 Use the minimap to choose another section. Spatial Options also offers section
 and position controls. If figures overlap, choose the target in the paused
 picker. Lemmings 2 has Fan, Aim and Machine tools. Lemmings 3 prompts for a
@@ -574,7 +577,7 @@ A local smoke check opened
 one real level in each of Classic, Lemmings 2, Lemmings 3 and NeoLemmix and
 compared its terrain projection with the engine. The unsigned device and
 simulator builds compile. A windowless RealityKit run checked 2,450 actor
-anchors against the engine and rescued all eight lemmings in The Clay Cut
+anchors against the engine and rescued all eight lemmings in Dig Down
 after a rewind. A separate 5× check used the latest pose after skipped ticks.
 
 The Tribes and Chronicles native replay suites pass. A windowless render of
