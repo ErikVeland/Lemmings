@@ -13,12 +13,16 @@ final class DioramaTerrainTests: XCTestCase {
             material: artwork, authoredSolid: original).values.first)
         let mesh = try XCTUnwrap(rounded.update(width: size, height: size, solid: original,
             material: artwork, authoredSolid: original, columns: columns).values.first)
-        let projected: (DioramaFace) -> [SIMD2<Float>] = { face in
-            [face.a, face.b, face.c, face.d].map { SIMD2($0.x, $0.y) }
+        // Rounded fronts can split the same cell span into more triangles. Coverage, not tessellation, must match.
+        func coverage(_ chunk: DioramaChunk) -> Set<Int> {
+            Set(chunk.faces.filter { $0.surface == .front }.flatMap { face in
+                (Int(face.a.y)..<Int(face.d.y)).flatMap { row in
+                    (Int(face.a.x)..<Int(face.b.x)).map { row * size + $0 }
+                }
+            })
         }
         XCTAssertEqual(mesh.frontCellCount, baseline.frontCellCount)
-        XCTAssertEqual(mesh.faces.filter { $0.surface == .front }.map(projected),
-                       baseline.faces.filter { $0.surface == .front }.map(projected))
+        XCTAssertEqual(coverage(mesh), coverage(baseline))
         XCTAssertEqual(rounded.frontDepth(x: 16, y: 12), 0, accuracy: 0.01)
         XCTAssertEqual(rounded.frontDepth(x: 8, y: 12), -8, accuracy: 0.01)
         XCTAssertEqual(rounded.frontDepth(x: 20, y: 12), rounded.frontDepth(x: 12, y: 12), accuracy: 0.01)
