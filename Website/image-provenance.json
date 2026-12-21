@@ -337,7 +337,7 @@
     "sourceRevision": "970a1c3b1afd566afaecee674f49128725f747cd",
     "level": "NeoLemmix Introduction Pack / Basic Training 1 / Tower Of Training, by IchoTolot",
     "comparison": "Native NxlvRenderer Standard and Mac+HR renders of the same level, same 640×320 crop; lossless WebP.",
-    "gameplayClip": "NeoLemmixSimulation and NeoLemmixSceneFrame. 140 consecutive ticks at 17 Hz. Macintosh sprite frames, Mac+HR terrain, in-game Floater assignments; crop and integer enlargement only. Silent H.264.",
+    "gameplayClip": "Native NeoLemmixSimulation and NeoLemmixSceneFrame. The standalone comparison fallback shows the Standard view of the same 442-tick, 26-second run. Silent H.264.",
     "specimens": "Native NeoLemmixSpritePixels Macintosh Swimmer, Shimmier, Glider and walking Climber+Floater with skill backpacks enabled. Original foot anchors, integer enlargement, displayed against the site woodland texture; slowed for inspection. Silent H.264.",
     "sha256": {
       "graphics-detail.webp": "fbf70f62bca64d8b3878ecb8cccd0d3ba4df689eded41e6abffa15c6318cbfb1",
@@ -350,14 +350,14 @@
       "graphics-standard.webp": "cdd93985629512f816f98d5b31a117126af17704191012f5b022b80377a35eaf",
       "graphics-swim.mp4": "460a45dadd22c77388cfba641c771b1882a47b893051eef14bff82c635ec3f47",
       "graphics-swim.webp": "26ad65f023d219ec2058e7544766680291ee51535ab8ff4efe1b1dda71946472",
-      "graphics-tower.mp4": "b10c6f62526c17b6055d4a5ffc6d252f2aaa577fcb44138bbf09a7e6b077c753",
-      "graphics-tower.webp": "f9a1b8f83d06e1cb7317b4177485c2483af8907221706cfd073c7da676acae90",
+      "graphics-tower.mp4": "4f97495a14117ce0220640bea4268a4c9c7132b364e1247e4c051aad70745417",
+      "graphics-tower.webp": "bb16a73339b468a58d3ee6c57d6ea1a40b7cf7c5aee20d6b1610e23018b89fd2",
       "graphics-chronicles.mp4": "7ffd9c94bfe6fad553e60074bfb4eeda24459379fbae6d806f9493ac9c51786a",
       "graphics-chronicles.webp": "20f0fb5f47f1a39db28af9340892653be8009ec9f1efa156b9ae54b2b45bc4f8",
       "graphics-tribes.mp4": "f804a17fddd1f28a614ef117487ae7fbe0b79cb341931a4fc27ac58b2fbd5ed6",
       "graphics-tribes.webp": "9df4e89a7b109456b065b079e934164d4855d23fabdbba8e35c64d83a3240b46",
-      "graphics-gameplay-atlas.mp4": "1c86ca3092c0746cfe5baa79298f2f8bea5e3192935caa71db068fc8d2dfab29",
-      "graphics-gameplay-atlas.webp": "a5e70427166a5d2db2e721860c46507b4e7cc49799aa82d1471df834a6b9bca9"
+      "graphics-gameplay-atlas.mp4": "1d5cafd701eff0f1db2b9d71791d54c7150d050142716c97ccc16bfb3de9a7ac",
+      "graphics-gameplay-atlas.webp": "0f37a9b49fc90701dbcdabf9c12c6719678f41bed908608c6a74104a1457a50c"
     },
     "sequelExcerpts": {
       "source": "https://github.com/ErikVeland/Lemmings/releases/tag/lemmings-2-3-sprite-showcase",
@@ -372,10 +372,13 @@
       "tribesTreatment": "Original DOS and Mac-style reconstructed actor frames at equal display scale. Native 1440 × 810 reel dimensions preserved, cropped and padded to remove progress without resampling. Only sprite artwork is compared."
     },
     "interactiveGameplay": {
-      "replay": "One native NeoLemmixSimulation on IchoTolot’s Tower Of Training. 140 consecutive ticks at 17 Hz, four accepted Floater assignments. Standard and Mac+HR renders share the same camera, simulation and verified collision mask.",
+      "replay": "One native NeoLemmixSimulation on IchoTolot’s Tower Of Training. 442 consecutive ticks at 17 Hz (26 seconds), with five accepted skill assignments and 65 terrain changes. Standard and Mac+HR share the same camera, simulation and verified collision mask.",
       "left": "Standard NeoLemmix sprite pixels and terrain, doubled with nearest-neighbour sampling.",
       "right": "Macintosh sprites with backpacks and Mac+HR terrain. Scene pixels rendered by NeoLemmixSceneFrame from the same snapshot.",
-      "media": "Single silent H.264 atlas (1200 × 336), each frame containing two 600 × 336 views; WebP poster from frame zero."
+      "media": "Single silent H.264 atlas (1200 × 336), each frame containing two 600 × 336 views; WebP poster from frame zero. The atlas and Standard fallback loop once the viewer presses Play.",
+      "inputs": "Floater at tick 102; Basher at 135; Builder at 265; Digger at 372; Platformer at 468. Text and targeting marks are editorial annotations from the accepted engine inputs.",
+      "harnessSHA256": "1a51f08f77d4dff9c6ffc7ce67a07def599cea56a440a55829cb72d5d2b7a726",
+      "nativeCoreSHA256": "267b691915ee0d4a32d433c4425518ee5cae376b7e9f100d9044ffd520d455df"
     }
   },
   "visionShowcase": {
