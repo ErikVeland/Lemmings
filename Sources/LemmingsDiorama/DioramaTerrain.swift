@@ -53,6 +53,7 @@ public struct DioramaFace: Equatable, Sendable {
     public let material: DioramaMaterial
     public let surface: DioramaSurface
     public let freshCut: Bool
+    public let shaft: DioramaTerrainColumn?
 
     public func isFrontOf(x: Int, y: Int) -> Bool {
         surface == .front
@@ -98,43 +99,60 @@ public struct DioramaPassageClearance: Equatable, Sendable {
     }
 }
 
-/// Relief for an existing architectural shaft; its collision and pixel-art UVs stay in the source plane.
+/// An existing architectural shaft. Its circular cross-section never changes the solid grid.
 public struct DioramaTerrainColumn: Equatable, Sendable {
     public let columns: ClosedRange<Int>
     public let rows: ClosedRange<Int>
-    let rise: Float
-
-    public init(columns: ClosedRange<Int>, rows: ClosedRange<Int>, rise: Float) {
+    public init(columns: ClosedRange<Int>, rows: ClosedRange<Int>) {
         self.columns = columns
         self.rows = rows
-        self.rise = rise
     }
+
+    public var radius: Float { Float(columns.upperBound - columns.lowerBound) / 2 }
+    public var axisX: Float { Float(columns.lowerBound) + radius }
 
     /// Original Lemmings 2 Classic 1 architecture, in source level coordinates.
     public static let doYouRemember: [Self] = [
-        .init(columns: 16...32, rows: 14...46, rise: 6.0),
-        .init(columns: 112...128, rows: 14...46, rise: 6.0),
-        .init(columns: 16...32, rows: 54...70, rise: 6.0),
-        .init(columns: 112...128, rows: 54...70, rise: 6.0),
-        .init(columns: 16...32, rows: 78...86, rise: 5.0),
-        .init(columns: 112...128, rows: 78...86, rise: 5.0),
-        .init(columns: 159...193, rows: 36...114, rise: 8.0),
+        .init(columns: 16...32, rows: 14...46),
+        .init(columns: 112...128, rows: 14...46),
+        .init(columns: 16...32, rows: 54...70),
+        .init(columns: 112...128, rows: 54...70),
+        .init(columns: 16...32, rows: 78...86),
+        .init(columns: 112...128, rows: 78...86),
+        .init(columns: 159...193, rows: 36...114),
     ]
 
     public func offset(x: Int, y: Int) -> Self {
         .init(columns: (columns.lowerBound + x)...(columns.upperBound + x),
-              rows: (rows.lowerBound + y)...(rows.upperBound + y), rise: rise)
+              rows: (rows.lowerBound + y)...(rows.upperBound + y))
     }
 
-    fileprivate func relief(x: Int, y: Int, natural: Float) -> Float? {
-        guard columns.contains(x), rows.contains(y), columns.lowerBound < columns.upperBound else { return nil }
-        let halfWidth = Float(columns.upperBound - columns.lowerBound) / 2
-        let across = Float(x - columns.lowerBound) / halfWidth - 1
+    /// Put the back-face texture seam on the centre of the independently projected front.
+    public func wrapCoordinate(at point: SIMD3<Float>) -> SIMD2<Float> {
+        let angle = atan2(point.x - axisX, point.z + radius)
+        let revolution = 2 * Float.pi
+        let turn = angle < 0 ? angle + revolution : angle
+        return [turn / revolution, -point.y / 32]
+    }
+
+    fileprivate func sample(x: Int, y: Int) -> Sample? {
+        guard columns.contains(x), rows.contains(y), radius > 0 else { return nil }
+        let across = (Float(x) - axisX) / radius
         let arc = sqrt(max(0, 1 - across * across))
-        let end = min(1, Float(min(y - rows.lowerBound, rows.upperBound - y)) / 4)
-        let blend = end * end * (3 - 2 * end)
-        // Recess the shoulders instead of protruding into the lemmings’ foreground lane.
-        return natural + ((arc - 1) * rise - natural) * blend
+        let rimJoin = min(1, Float(min(y - rows.lowerBound, rows.upperBound - y)) / 3)
+        let blend = rimJoin * rimJoin * (3 - 2 * rimJoin)
+        guard blend > 0 else { return nil }
+        return .init(shaft: self, front: radius * (arc - 1), back: -radius * (arc + 1),
+                     frontNormal: [across, 0, arc], backNormal: [across, 0, -arc], blend: blend)
+    }
+
+    fileprivate struct Sample {
+        let shaft: DioramaTerrainColumn
+        let front: Float
+        let back: Float
+        let frontNormal: SIMD3<Float>
+        let backNormal: SIMD3<Float>
+        let blend: Float
     }
 }
 
@@ -298,7 +316,8 @@ public struct DioramaTerrain {
 
     private func relief(_ x: Int, _ y: Int) -> Float {
         let original = uncutRelief(x, y)
-        let natural = shapedRelief(x, y, natural: original) ?? original
+        let sample = shaft(atX: x, y: y)
+        let natural = sample.map { $0.blend == 1 ? $0.front : original + ($0.front - original) * $0.blend } ?? original
         let taper = roofWeight(x, y)
         let depth = taper > 0 ? natural + (-7.4 + 3.1 * Self.noise(x, y, span: 11, seed: 47) - natural) * taper : natural
         let mouth: Float
@@ -309,9 +328,9 @@ public struct DioramaTerrain {
         return passages.reduce(splayed) { $1.recess($0, x: Float(x), y: Float(y)) }
     }
 
-    private func shapedRelief(_ x: Int, _ y: Int, natural: Float) -> Float? {
-        guard !authoredSolid.isEmpty,
-              let column = columns.first(where: { $0.columns.contains(x) && $0.rows.contains(y) }) else { return nil }
+    private func shaft(atX x: Int, y: Int) -> DioramaTerrainColumn.Sample? {
+        guard !authoredSolid.isEmpty, !isNearPassage(x: Float(x), y: Float(y), padding: 5),
+              let sample = columns.lazy.compactMap({ $0.sample(x: x, y: y) }).first else { return nil }
         // Do not sculpt any surviving vertices beside a new cut, block, ice or petrified lemming.
         // The same vertex profile feeds both caps and rims, so edits cannot leave an independent shell.
         var hasSourceArt = false
@@ -325,7 +344,7 @@ public struct DioramaTerrain {
                 }
             }
         }
-        return hasSourceArt ? column.relief(x: x, y: y, natural: natural) : nil
+        return hasSourceArt ? sample : nil
     }
 
     private func makeTunnelLips() -> [Float] {
@@ -431,6 +450,7 @@ public struct DioramaTerrain {
         let sculpted: Bool
         let shelf: Bool
         let reliefBias: Float
+        let shaft: DioramaTerrainColumn.Sample?
 
         func point(depth: Float, taper: Float) -> SIMD3<Float> {
             var shift = inward * width * taper
@@ -456,11 +476,19 @@ public struct DioramaTerrain {
         let naturalBack = depths.isEmpty ? -5 : depths.reduce(0, +) / Float(depths.count)
         let taper = roofWeight(x, y)
         let narrowedBack = naturalBack + (-10.8 - naturalBack) * taper
-        let back = min(narrowedBack, front.z - 3)
+        let naturalEnd = min(narrowedBack, front.z - 3)
+        if let shaft = shaft(atX: x, y: y) {
+            // Front and rear meet at the same tangent shoulder. No rectangular side wall or
+            // noisy XY shift: section silhouettes and original artwork registration stay exact.
+            let back = shaft.blend == 1 ? shaft.back : naturalEnd + (shaft.back - naturalEnd) * shaft.blend
+            return .init(front: front, back: back, inward: .zero, width: 0, sculpted: true,
+                         shelf: false, reliefBias: 0, shaft: shaft)
+        }
+        let back = naturalEnd
         let dx = filled[1] + filled[3] - filled[0] - filled[2]
         let dy = filled[2] + filled[3] - filled[0] - filled[1]
         guard strength > 0, samples.count < 4, dx != 0 || dy != 0 else {
-            return .init(front: front, back: back, inward: .zero, width: 0, sculpted: strength > 0, shelf: false, reliefBias: 0)
+            return .init(front: front, back: back, inward: .zero, width: 0, sculpted: strength > 0, shelf: false, reliefBias: 0, shaft: nil)
         }
         let sx = dx.signum(), sy = dy.signum()
         var reach = 1
@@ -473,7 +501,7 @@ public struct DioramaTerrain {
         let width = Float(reach) * (0.31 + weathering * 0.20) * strength
         let shelf = dy > 0 && !occupied(x, y - 3) && !occupied(x - 1, y - 3)
         return .init(front: front, back: back, inward: simd_normalize(SIMD2(Float(sx), Float(sy))),
-                     width: width, sculpted: true, shelf: shelf, reliefBias: (weathering - 0.5) * strength)
+                     width: width, sculpted: true, shelf: shelf, reliefBias: (weathering - 0.5) * strength, shaft: nil)
     }
 
     private static func noise(_ x: Int, _ y: Int, span: Int, seed: UInt64) -> Float {
@@ -515,8 +543,10 @@ public struct DioramaTerrain {
         var edges: [DioramaEdge] = []
         var count = 0
         func quad(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ c: SIMD3<Float>, _ d: SIMD3<Float>,
-                  _ material: DioramaMaterial, _ surface: DioramaSurface, freshCut: Bool = false) {
-            faces.append(.init(a: a, b: b, c: c, d: d, material: material, surface: surface, freshCut: freshCut))
+                  _ material: DioramaMaterial, _ surface: DioramaSurface, freshCut: Bool = false,
+                  shaft: DioramaTerrainColumn? = nil) {
+            faces.append(.init(a: a, b: b, c: c, d: d, material: material, surface: surface,
+                               freshCut: freshCut, shaft: shaft))
         }
         let pitch = endX - startX + 1
         let layers: [(depth: Float, taper: Float, light: Float)] = [
@@ -531,7 +561,15 @@ public struct DioramaTerrain {
                 let direction = shape.inward
                 let gx = (relief(x + 1, y) - relief(x - 1, y)) * 0.5 + direction.x * 0.30
                 let gy = (relief(x, y + 1) - relief(x, y - 1)) * 0.5 + direction.y * 0.30
-                normals[shape.front] = simd_normalize(SIMD3(-gx, -gy, 1))
+                let natural = simd_normalize(SIMD3(-gx, -gy, 1))
+                if let sample = shape.shaft {
+                    normals[shape.front] = simd_normalize(natural * (1 - sample.blend) + sample.frontNormal * sample.blend)
+                    let rear = shape.point(depth: 1, taper: 0.34)
+                    normals[rear] = sample.blend == 1 ? sample.backNormal
+                        : simd_normalize(SIMD3(0, 0, -(1 - sample.blend)) + sample.backNormal * sample.blend)
+                } else {
+                    normals[shape.front] = natural
+                }
                 if direction != .zero {
                     for layer in layers {
                         let vertex = shape.point(depth: layer.depth, taper: layer.taper)
@@ -562,8 +600,10 @@ public struct DioramaTerrain {
                 let i = (y - startY) * pitch + x - startX
                 let material = kind(x, y)
                 let a = profiles[i], b = profiles[i + 1], c = profiles[i + pitch + 1], d = profiles[i + pitch]
+                let sharedShaft = a.shaft?.shaft
+                let wrap = [b, c, d].allSatisfy { $0.shaft?.shaft == sharedShaft } ? sharedShaft : nil
                 quad(b.point(depth: 1, taper: 0.34), a.point(depth: 1, taper: 0.34), d.point(depth: 1, taper: 0.34),
-                     c.point(depth: 1, taper: 0.34), material, .rear)
+                     c.point(depth: 1, taper: 0.34), material, .rear, shaft: wrap)
                 func edge(_ first: Profile, _ end: Profile, _ side: DioramaEdge.Side) {
                     edges.append(.init(x: x, y: y, side: side, material: material, depth: -(first.back + end.back) * 0.5))
                     let cutNeighbour: SIMD2<Int> = switch side {
@@ -579,7 +619,11 @@ public struct DioramaTerrain {
                     for layer in layers where smooth || layer.depth == 1 {
                         let pointA = first.point(depth: layer.depth, taper: layer.taper)
                         let pointB = end.point(depth: layer.depth, taper: layer.taper)
-                        quad(previousA, previousB, pointB, pointA, material, .rim, freshCut: freshCut)
+                        if previousA != pointA || previousB != pointB {
+                            let shaft = first.shaft?.shaft == end.shaft?.shaft ? first.shaft?.shaft : nil
+                            quad(previousA, previousB, pointB, pointA, material, .rim, freshCut: freshCut,
+                                 shaft: freshCut ? nil : shaft)
+                        }
                         previousA = pointA
                         previousB = pointB
                     }

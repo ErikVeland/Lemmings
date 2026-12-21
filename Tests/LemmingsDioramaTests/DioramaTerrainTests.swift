@@ -2,11 +2,42 @@ import XCTest
 @testable import LemmingsDiorama
 
 final class DioramaTerrainTests: XCTestCase {
+    func testAuthoredShaftIsCylindricalWithClosedShouldersAndWrappedSides() throws {
+        let width = 32
+        let original: [UInt8] = (0..<(width * width)).map { (8..<24).contains($0 % width) ? 1 : 0 }
+        let artwork = Array(repeating: DioramaMaterial.artwork, count: original.count)
+        let shaft = DioramaTerrainColumn(columns: 8...24, rows: 4...28)
+        var terrain = DioramaTerrain()
+        let mesh = try XCTUnwrap(terrain.update(width: width, height: width, solid: original, material: artwork,
+            authoredSolid: original, columns: [shaft]).values.first)
+        let centreRear = SIMD3<Float>(16, 14, -16)
+        let centreFront = SIMD3<Float>(16, 14, 0)
+        let leftShoulder = SIMD3<Float>(8, 14, -8)
+        let rightShoulder = SIMD3<Float>(24, 14, -8)
+        XCTAssertEqual(mesh.normals[centreFront], SIMD3(0, 0, 1))
+        XCTAssertEqual(mesh.normals[centreRear], SIMD3(0, 0, -1))
+        XCTAssertEqual(mesh.normals[leftShoulder], SIMD3(-1, 0, 0))
+        XCTAssertEqual(mesh.normals[rightShoulder], SIMD3(1, 0, 0))
+        let rear = mesh.faces.filter { $0.surface == .rear && $0.shaft == shaft }
+        let vertices = rear.flatMap { [$0.a, $0.b, $0.c, $0.d] }.filter { $0.y == 14 || $0.y == 19 }
+        XCTAssertGreaterThan(vertices.count, 20)
+        for point in vertices {
+            let dx = point.x - shaft.axisX, dz = point.z + shaft.radius
+            XCTAssertEqual(dx * dx + dz * dz, shaft.radius * shaft.radius, accuracy: 0.002)
+        }
+        XCTAssertEqual(shaft.wrapCoordinate(at: rightShoulder).x, 0.25, accuracy: 0.001)
+        XCTAssertEqual(shaft.wrapCoordinate(at: centreRear).x, 0.5, accuracy: 0.001)
+        XCTAssertEqual(shaft.wrapCoordinate(at: leftShoulder).x, 0.75, accuracy: 0.001)
+        XCTAssertFalse(mesh.faces.contains { $0.surface == .rim && [$0.a, $0.b, $0.c, $0.d].allSatisfy {
+            $0.x == 8 && $0.y >= 14 && $0.y <= 19
+        } }, "tangent shoulders must not keep their old box-like vertical rim")
+    }
+
     func testOriginalArtworkPillarReliefDoesNotChangeTerrainOrHideNewCuts() throws {
         let size = 32
         let original: [UInt8] = (0..<(size * size)).map { i in (8..<24).contains(i % size) ? 1 : 0 }
         let artwork = Array(repeating: DioramaMaterial.artwork, count: original.count)
-        let columns: [DioramaTerrainColumn] = [.init(columns: 8...24, rows: 4...28, rise: 8)]
+        let columns: [DioramaTerrainColumn] = [.init(columns: 8...24, rows: 4...28)]
         var rounded = DioramaTerrain()
         var unmodified = DioramaTerrain()
         let baseline = try XCTUnwrap(unmodified.update(width: size, height: size, solid: original,

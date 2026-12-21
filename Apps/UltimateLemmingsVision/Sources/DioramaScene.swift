@@ -920,7 +920,11 @@ final class DioramaScene: ObservableObject {
             for face in faces {
                 let source = [face.a, face.b, face.c, face.d]
                 let points = source.map { SIMD3($0.x, -$0.y, $0.z) }
-                let normal = simd_normalize(simd_cross(points[2] - points[0], points[1] - points[0]))
+                // One triangle can collapse where a circular shaft closes at the shoulder.
+                let first = simd_cross(points[2] - points[0], points[1] - points[0])
+                let second = simd_cross(points[3] - points[0], points[2] - points[0])
+                let cross = simd_length_squared(first) > 0.000001 ? first : second
+                let normal = simd_length_squared(cross) > 0.000001 ? simd_normalize(cross) : SIMD3(0, 0, 1)
                 let base = UInt32(positions.count)
                 positions += points
                 normals += source.map { point in
@@ -928,8 +932,9 @@ final class DioramaScene: ObservableObject {
                     return SIMD3(smooth.x, -smooth.y, smooth.z)
                 }
                 uv += source.map {
-                    DioramaTerrainUV.coordinate(at: $0, material: material, authoredFront: finish.artworkFront,
-                                                width: width, height: height)
+                    if !finish.artworkFront, let shaft = face.shaft { return shaft.wrapCoordinate(at: $0) }
+                    return DioramaTerrainUV.coordinate(at: $0, material: material, authoredFront: finish.artworkFront,
+                                                       width: width, height: height)
                 }
                 triangles += [base, base + 2, base + 1, base, base + 3, base + 2]
             }
