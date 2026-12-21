@@ -77,7 +77,11 @@ for path, page in pages.items():
         )):
             page.errors.append('Missing the Duo or Apple Vision Pro showcase on a product page')
     if route == '/graphics':
-        clips = re.findall(r'<video\b[^>]*>', text)
+        videos = re.findall(r'<video\b[^>]*>', text)
+        sources = [video for video in videos if 'class="game-compare-source"' in video]
+        clips = [video for video in videos if video not in sources]
+        if len(sources) != 1 or 'muted' not in sources[0] or 'preload="none"' not in sources[0] or 'autoplay' in sources[0]:
+            page.errors.append('The comparison must use one silent frame source, with no auto-play or preload')
         if len(clips) != 7 or any('controls' not in clip or 'autoplay' in clip or 'poster=' not in clip or 'preload="none"' not in clip for clip in clips):
             page.errors.append('Showcase clips must have posters and controls without autoplay or preload')
     if route in ('/', '/lemmings', '/release-notes') and 'href="/graphics"' not in text:

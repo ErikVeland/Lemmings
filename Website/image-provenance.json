@@ -345,8 +345,10 @@
       "graphics-tower.webp": "f9a1b8f83d06e1cb7317b4177485c2483af8907221706cfd073c7da676acae90",
       "graphics-chronicles.mp4": "7ffd9c94bfe6fad553e60074bfb4eeda24459379fbae6d806f9493ac9c51786a",
       "graphics-chronicles.webp": "20f0fb5f47f1a39db28af9340892653be8009ec9f1efa156b9ae54b2b45bc4f8",
-      "graphics-tribes.mp4": "d97c040e0ac08dac16623e3a1d6609681e38b42ae80ae2126d12aed901bd82b5",
-      "graphics-tribes.webp": "8a834432bd65dadf106520256139cdf1fba3335f906644f283e28624fe1f4838"
+      "graphics-tribes.mp4": "f804a17fddd1f28a614ef117487ae7fbe0b79cb341931a4fc27ac58b2fbd5ed6",
+      "graphics-tribes.webp": "9df4e89a7b109456b065b079e934164d4855d23fabdbba8e35c64d83a3240b46",
+      "graphics-gameplay-atlas.mp4": "1c86ca3092c0746cfe5baa79298f2f8bea5e3192935caa71db068fc8d2dfab29",
+      "graphics-gameplay-atlas.webp": "a5e70427166a5d2db2e721860c46507b4e7cc49799aa82d1471df834a6b9bca9"
     },
     "sequelExcerpts": {
       "source": "https://github.com/ErikVeland/Lemmings/releases/tag/lemmings-2-3-sprite-showcase",
@@ -357,7 +359,14 @@
       "chronicles": [
         "Picking Up and Putting Down 32.63–36.23 seconds"
       ],
-      "treatment": "Chapter extracts only, with reel progress indicators removed. No trap footage. Silent H.264."
+      "treatment": "Chapter extracts only, with reel progress indicators removed. No trap footage. Silent H.264.",
+      "tribesTreatment": "Original DOS and Mac-style reconstructed actor frames at equal display scale. Native 1440 × 810 reel dimensions preserved, cropped and padded to remove progress without resampling. Only sprite artwork is compared."
+    },
+    "interactiveGameplay": {
+      "replay": "One native NeoLemmixSimulation on IchoTolot’s Tower Of Training. 140 consecutive ticks at 17 Hz, four accepted Floater assignments. Standard and Mac+HR renders share the same camera, simulation and verified collision mask.",
+      "left": "Standard NeoLemmix sprite pixels and terrain, doubled with nearest-neighbour sampling.",
+      "right": "Macintosh sprites with backpacks and Mac+HR terrain. Scene pixels rendered by NeoLemmixSceneFrame from the same snapshot.",
+      "media": "Single silent H.264 atlas (1200 × 336), each frame containing two 600 × 336 views; WebP poster from frame zero."
     }
   },
   "visionShowcase": {

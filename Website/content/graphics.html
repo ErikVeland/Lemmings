@@ -1,21 +1,32 @@
-<header class="graphics-clearing">
-  <div class="graphics-wrap graphics-opening">
-    <div>
+<header class="graphics-clearing compare-clearing">
+  <div class="graphics-wrap compare-opening">
     <p class="graphics-kicker">Woodland field notes · 3.3 and 3.4</p>
-    <h1>Small creatures.<br>Big moves.</h1>
-    <p>Watch the new skill animations up close, see how Macintosh sprites look against high-resolution scenery, and find out what those little backpacks mean.</p>
-    <a class="moss-button" href="#scenery">Explore the graphics <span aria-hidden="true">↓</span></a>
-    </div>
-    <figure>
-      <video controls muted playsinline preload="none" width="768" height="432" poster="/assets/graphics-tower.webp" aria-label="Play the Tower Of Training gameplay clip" aria-describedby="tower-caption"><source src="/assets/graphics-tower.mp4" type="video/mp4"></video>
-      <figcaption id="tower-caption"><strong>Tower Of Training</strong><span>Gameplay with Macintosh sprites and Mac+HR terrain.</span></figcaption>
+    <h1>Same puzzle. New detail.</h1>
+    <p>Drag the divider to compare two ways to play <em>Tower Of Training</em>. Both sides show the same run, down to the frame.</p>
+    <figure data-graphics-compare>
+      <div class="compare-controls" data-compare-controls hidden>
+        <button type="button" class="moss-button" data-compare-play>Play comparison</button>
+        <span data-compare-status role="status"></span>
+      </div>
+      <div class="game-compare" data-compare-stage hidden>
+        <canvas width="600" height="336" aria-hidden="true"></canvas>
+        <img src="/assets/graphics-gameplay-atlas.webp" width="1200" height="336" alt="" hidden>
+        <video muted playsinline preload="none" tabindex="-1" aria-hidden="true" class="game-compare-source"><source src="/assets/graphics-gameplay-atlas.mp4" type="video/mp4"></video>
+        <span class="compare-label compare-label-before" aria-hidden="true">Standard NeoLemmix</span>
+        <span class="compare-label compare-label-after" aria-hidden="true">Macintosh + HR</span>
+        <span class="compare-line" aria-hidden="true"></span>
+        <span class="compare-handle" aria-hidden="true">‹ ›</span>
+        <input type="range" class="compare-range" min="0" max="100" value="50" aria-label="Graphics comparison divider" aria-describedby="tower-caption" aria-valuetext="50% Macintosh + HR">
+      </div>
+      <video data-compare-fallback controls muted playsinline preload="none" width="768" height="432" poster="/assets/graphics-tower.webp" aria-label="Play the Tower Of Training gameplay clip" aria-describedby="tower-caption"><source src="/assets/graphics-tower.mp4" type="video/mp4"></video>
+      <figcaption id="tower-caption"><strong>Tower Of Training · IchoTolot</strong><span>The comparison uses original NeoLemmix sprites and terrain on the left, and Macintosh sprites with Mac+HR terrain on the right.</span></figcaption>
     </figure>
   </div>
 </header>
 
 <section class="graphics-chapter graphics-wrap" id="scenery" aria-labelledby="graphics-scenery">
   <p class="graphics-kicker">01 · The scenery</p>
-  <h2 id="graphics-scenery">Same puzzle. New detail.</h2>
+  <h2 id="graphics-scenery">Take a closer look.</h2>
   <p class="graphics-intro">Choose the creatures and scenery separately in <strong>Settings → Artwork → NeoLemmix</strong>. Keep the sharp original pixels or pair Macintosh characters with finer terrain. The ledges, gaps and timing stay the same.</p>
   <div class="graphics-comparison">
     <figure>
@@ -46,8 +57,8 @@
     <p class="graphics-caption">Enlarged close-ups use the game’s own sprite frames.</p>
     <div class="graphics-trail-notes">
       <figure>
-        <video controls muted playsinline preload="none" width="960" height="540" poster="/assets/graphics-tribes.webp" aria-label="Play The Tribes Swimmer and Shimmier comparison" aria-describedby="tribes-caption"><source src="/assets/graphics-tribes.mp4" type="video/mp4"></video>
-        <figcaption id="tribes-caption"><strong>The Tribes</strong><span>Watch the Swimmer turn face-down and the Shimmier swing through all 20 frames. DOS and Macintosh-style sprites side by side.</span></figcaption>
+        <video controls muted playsinline preload="none" width="1440" height="810" poster="/assets/graphics-tribes.webp" aria-label="Play the Lemmings 2 original and reconstructed sprite comparison" aria-describedby="tribes-caption"><source src="/assets/graphics-tribes.mp4" type="video/mp4"></video>
+        <figcaption id="tribes-caption"><strong>The Tribes</strong><span>Swimmer and Shimmier sprite close-ups. Left: original DOS sprites at 1×. Right: Macintosh-style reconstructions at 2×. Both are enlarged to the same on-screen size; terrain is not part of this comparison.</span></figcaption>
       </figure>
       <figure>
         <video controls muted playsinline preload="none" width="960" height="540" poster="/assets/graphics-chronicles.webp" aria-label="Play The Chronicles tool pickup and put-down comparison" aria-describedby="chronicles-caption"><source src="/assets/graphics-chronicles.mp4" type="video/mp4"></video>

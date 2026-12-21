@@ -22,6 +22,17 @@ To update the Duo device renderings after replacing the original captures, run
 `python3 Website/render_duo.py --film`. It uses ImageMagick, FFmpeg and the
 three device illustrations in `Website/artwork/duo`.
 
+The graphics hero uses one silent video with both views in the same frame.
+`artwork/capture_graphics_gameplay.swift` renders both from the same local
+NeoLemmix simulation. Compile against the matching release's `NxlvKit`
+module and dynamic library. Run the tool with the Mac app's Resources folder,
+the full path to IchoTolot's `Tower_Of_Training.nxlv`, and an empty output
+folder. It checks that the collision masks match and writes 140 paired PNGs.
+
+Encode the PNGs with `ffmpeg -framerate 17 -i atlas-%03d.png -vf fps=34,format=yuv420p -c:v libx264 -profile:v high -crf 13 -preset fast -movflags +faststart -an graphics-gameplay-atlas.mp4`.
+Use frame zero as a lossless WebP poster. Update the media hashes in
+`image-provenance.json` whenever the footage changes.
+
 The page shell and navigation are in `build.py`. Page bodies are in `content`.
 The optional script switches platform screenshots and opens the Game Assets
 download agreement. Without JavaScript, the upgrade page shows the same licence
