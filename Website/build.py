@@ -199,7 +199,7 @@ def build():
             schema.append({'@context':'https://schema.org','@type':'SoftwareApplication','name':'Ultimate Lemmix AR',
                            'url':canonical,'applicationCategory':'GameApplication','operatingSystem':'visionOS',
                            'softwareVersion':CONFIG['ar_app_store_version'],'installUrl':CONFIG['ar_app_store_url'],
-                           'description':page['description'],'image':ORIGIN+'/assets/vision-clay-cut.webp',
+                           'description':page['description'],'image':ORIGIN+'/assets/vision-tabletop.webp',
                            'offers':{'@type':'Offer','price':'0','priceCurrency':'USD','url':CONFIG['ar_app_store_url']}})
         elif not error:
             schema.append({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Ultimate Lemmix','item':ORIGIN+'/'},{'@type':'ListItem','position':2,'name':page['title'],'item':canonical}]})

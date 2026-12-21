@@ -67,8 +67,8 @@ for path, page in pages.items():
         store_links = re.findall(r'href="(https://apps[.]apple[.]com/[^"]+)"', showcase)
         if store_links != [CONFIG['ar_app_store_url']] or 'visionOS' not in text:
             page.errors.append('Expected one Vision Pro App Store destination')
-        if 'Wildwood on your table.' not in text or 'The Clay Cut, a Workshop puzzle inside Ultimate Lemmix AR' not in text:
-            page.errors.append('The showcase must present Wildwood as the experience and The Clay Cut as a puzzle')
+        if 'Lemmix on your table.' not in text or 'Lemmings cross layers of clay and grass in one of the Workshop puzzles.' not in text:
+            page.errors.append('Expected the release name and a caption for the Workshop puzzle')
         if len(re.findall(r'<img[^>]+src="[^"]*vision-[^"]*\.webp"',text)) != 3:
             page.errors.append('Expected three visionOS gameplay captures')
     if route in ('/', '/lemmings', '/graphics') and 'href="/ar"' not in text:
@@ -76,7 +76,7 @@ for path, page in pages.items():
     if route in ('/', '/lemmings'):
         panels = re.search(r'<section id="play-beyond".*?</section>', text, re.S)
         if not panels or not all(marker in panels.group() for marker in (
-            'href="/#duo"', 'href="/ar"', 'duo-tabletop-scene.webp', 'vision-clay-cut.webp',
+            'href="/#duo"', 'href="/ar"', 'duo-tabletop-scene.webp', 'vision-tabletop.webp',
             'Ultimate Lemmix on Duo', 'Ultimate Lemmix AR on Apple Vision Pro',
         )):
             page.errors.append('Missing the Duo or Apple Vision Pro showcase on a product page')
