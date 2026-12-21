@@ -329,8 +329,10 @@ public struct DioramaTerrain {
     }
 
     private func shaft(atX x: Int, y: Int) -> DioramaTerrainColumn.Sample? {
-        guard !authoredSolid.isEmpty, !isNearPassage(x: Float(x), y: Float(y), padding: 5),
-              let sample = columns.lazy.compactMap({ $0.sample(x: x, y: y) }).first else { return nil }
+        guard !columns.isEmpty, !authoredSolid.isEmpty,
+              let column = columns.first(where: { $0.columns.contains(x) && $0.rows.contains(y) }),
+              let sample = column.sample(x: x, y: y),
+              !isNearPassage(x: Float(x), y: Float(y), padding: 5) else { return nil }
         // Do not sculpt any surviving vertices beside a new cut, block, ice or petrified lemming.
         // The same vertex profile feeds both caps and rims, so edits cannot leave an independent shell.
         var hasSourceArt = false
