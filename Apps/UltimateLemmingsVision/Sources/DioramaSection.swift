@@ -2,9 +2,7 @@ import LemmingsMobileCore
 
 struct DioramaSection {
     static let horizontalStride = 320
-    static let verticalStride = 144
     static let maximumWidth = 352
-    static let maximumHeight = 176
 
     let x: Int
     let y: Int
@@ -21,25 +19,23 @@ struct DioramaSection {
         max(1, (max(0, width - maximumWidth) + horizontalStride - 1) / horizontalStride + 1)
     }
 
-    static func rows(height: Int) -> Int {
-        max(1, (max(0, height - maximumHeight) + verticalStride - 1) / verticalStride + 1)
+    /// Older checkpoints stored a row-major tile. The column survives the migration.
+    static func restoredColumn(from storedIndex: Int, width: Int) -> Int {
+        max(0, storedIndex) % columns(width: width)
     }
 
     static func index(at point: MobilePoint, size: MobileSize) -> Int {
-        let columns = columns(width: Int(size.width))
-        let rows = rows(height: Int(size.height))
-        let column = min(columns - 1, max(0, Int(point.x) / horizontalStride))
-        let row = min(rows - 1, max(0, Int(point.y) / verticalStride))
-        return row * columns + column
+        min(columns(width: Int(size.width)) - 1, max(0, Int(point.x) / horizontalStride))
     }
 
+    /// Horizontal pages bound wide maps, but the level is never split vertically.
+    /// The minimap, actors, gadgets and terrain all use this same footprint.
     init(width: Int, height: Int, index: Int) {
         let columns = Self.columns(width: width)
-        let row = min(max(0, index / columns), Self.rows(height: height) - 1)
-        let column = max(0, index % columns)
+        let column = min(columns - 1, max(0, index))
         x = min(column * Self.horizontalStride, max(0, width - Self.maximumWidth))
-        y = min(row * Self.verticalStride, max(0, height - Self.maximumHeight))
+        y = 0
         self.width = min(Self.maximumWidth, width - x)
-        self.height = min(Self.maximumHeight, height - y)
+        self.height = height
     }
 }

@@ -472,8 +472,7 @@ struct DioramaDock: View {
             glyph(.stepForward, "Step Forward") { play.step(forward: true) }
                 .keyboardShortcut(.rightArrow, modifiers: [])
             let size = session.levelSize
-            let columns = DioramaSection.columns(width: Int(size.width))
-            let count = columns * DioramaSection.rows(height: Int(size.height))
+            let count = DioramaSection.columns(width: Int(size.width))
             if count > 1 {
                     Menu("Section \(play.section + 1) / \(count)") {
                         ForEach(0..<count, id: \.self) { index in

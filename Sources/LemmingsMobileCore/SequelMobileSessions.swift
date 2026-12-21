@@ -1482,6 +1482,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         copy.spriteProvider = spriteProvider
         copy.artworkProvider = artworkProvider
         copy.dioramaArtwork = dioramaArtwork
+        copy.dioramaHighResolutionArtwork = dioramaHighResolutionArtwork
         copy.applySettings(spriteFeedback.settings)
         return copy
     }
@@ -1561,6 +1562,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     }
 
     public var dioramaArtwork: [UInt8] = []
+    public var dioramaHighResolutionArtwork: [UInt8] = []
     public var dioramaHazardContacts: [LemmingHazardContact] { simulation.hazardContacts ?? [] }
     public var dioramaTerrainContacts: [LemmingTerrainContact] { simulation.terrainContacts ?? [] }
     public var dioramaWarpCues: [LemmingWarpCue] { simulation.warpCues ?? [] }
@@ -1574,7 +1576,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     public var dioramaTerrain: MobileDioramaTerrain? {
         .init(width: simulation.terrain.width, height: simulation.terrain.height,
               solid: simulation.terrain.solidMask, initialSolid: initial.terrain.solidMask,
-              steel: simulation.terrain.steelMask, artwork: dioramaArtwork, stonerOwners: simulation.terrain.stonerOwnerMask)
+              steel: simulation.terrain.steelMask, artwork: dioramaArtwork,
+              highResolutionArtwork: dioramaHighResolutionArtwork, stonerOwners: simulation.terrain.stonerOwnerMask)
     }
 
     public var dioramaActors: [MobileDioramaActor] {

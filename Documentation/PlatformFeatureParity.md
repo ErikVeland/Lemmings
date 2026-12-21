@@ -2042,6 +2042,18 @@ result does not submit progress or change sharing settings.
 Physical playback, Apple TV controller focus and live public data remain
 separate from offscreen layout and SDK compilation checks.
 
+### Vision Pro tabletop terrain presentation
+
+A tabletop section renders every row of the level. Broad maps still page
+horizontally; the section picker, targeting and minimap share the same bounds.
+Checkpoints from versions that divided a map vertically restore the original
+horizontal column without changing the saved simulation.
+
+NeoLemmix tabletop fronts use the supplied 2× display layer when available.
+Collision, terrain classification and gameplay continue to use the native logic
+grid. Other engines retain their own source art. Physical tabletop anchoring,
+room lighting and comfort on a headset still require device acceptance.
+
 ## Validation and remaining acceptance
 
 Menu follow-up on the consolidated `feature/2.3` branch, 26 October 2026:

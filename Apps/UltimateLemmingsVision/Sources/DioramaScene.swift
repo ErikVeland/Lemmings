@@ -165,8 +165,12 @@ final class DioramaScene: ObservableObject {
             stage.scale = .init(repeating: scale)
             stage.position = [bounds.center.x, bounds.center.y - 10 * scale, 0]
         } else {
-            stage.scale = .init(repeating: desiredScale)
-            stage.position.y = onTable ? tabletopLift * desiredScale : -0.13
+            let height = Float(visibleSection?.height ?? 0)
+            // Keep the default tall model readable at table distance, while
+            // preserving the user's Smaller/Larger adjustment and the ground anchor.
+            let normalisedScale = onTable && height > 260 ? desiredScale * 260 / height : desiredScale
+            stage.scale = .init(repeating: normalisedScale)
+            stage.position.y = onTable ? tabletopLift * normalisedScale : -0.13
         }
         stage.orientation = .init(angle: yaw, axis: [0, 1, 0])
     }
@@ -857,22 +861,26 @@ final class DioramaScene: ObservableObject {
                                            section: DioramaSection) -> PhysicallyBasedMaterial {
         var surface = makeTerrainMaterial(.artwork)
         guard map.artwork.count == map.width * map.height * 4 else { return surface }
+        let scale = map.highResolutionArtwork.count == map.width * map.height * 16 ? 2 : 1
+        let source = scale == 2 ? map.highResolutionArtwork : map.artwork
+        let width = section.width * scale, height = section.height * scale
         var rgba: [UInt8] = []
-        rgba.reserveCapacity(section.width * section.height * 4)
-        for y in section.y..<(section.y + section.height) {
-            let start = (y * map.width + section.x) * 4
-            rgba.append(contentsOf: map.artwork[start..<(start + section.width * 4)])
+        rgba.reserveCapacity(width * height * 4)
+        let rowBytes = width * 4
+        for row in 0..<height {
+            let start = ((section.y * scale + row) * (map.width * scale) + section.x * scale) * 4
+            rgba.append(contentsOf: source[start..<(start + rowBytes)])
         }
-        if let image = makeImage(rgba, width: section.width, height: section.height, interpolates: false),
+        if let image = makeImage(rgba, width: width, height: height, interpolates: false),
            let texture = try? TextureResource(image: image, options: .init(semantic: .color)) {
             surface.baseColor = .init(texture: .init(texture, sampler: authoredTerrainSampler))
         }
         return surface
     }
 
-    /// The L2, L3 and Neo renderers supply one source texel per game cell.
-    /// Keep those native pixels sharp on approach; mipmaps still suppress
-    /// shimmer as the user backs away from the diorama.
+    /// Flat terrain uses the renderer's 2× authored layer when available,
+    /// not a scaled copy of the 1× collision raster. Mipmaps preserve legibility
+    /// at a distance, with anisotropic sampling at oblique tabletop angles.
     private static let authoredTerrainSampler: MaterialParameters.Texture.Sampler = {
         let sampler = MTLSamplerDescriptor()
         sampler.sAddressMode = .clampToEdge
@@ -880,6 +888,7 @@ final class DioramaScene: ObservableObject {
         sampler.magFilter = .nearest
         sampler.minFilter = .linear
         sampler.mipFilter = .linear
+        sampler.maxAnisotropy = 8
         return .init(sampler)
     }()
 

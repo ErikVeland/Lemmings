@@ -303,9 +303,7 @@ final class DioramaPlay {
                 try content.session.restoreCheckpointPayload(run.checkpoint)
                 activate(content, libraryID: library.id)
                 if let priorSection = run.section {
-                    let size = content.session.levelSize
-                    let count = DioramaSection.columns(width: Int(size.width)) * DioramaSection.rows(height: Int(size.height))
-                    section = max(0, min(priorSection, count - 1))
+                    section = DioramaSection.restoredColumn(from: priorSection, width: Int(content.session.levelSize.width))
                 }
                 return
             } catch { message = error.localizedDescription; return }
@@ -456,12 +454,10 @@ final class DioramaPlay {
 
     func showSection(_ index: Int) {
         guard let session else { return }
-        section = index
-        let bounds = DioramaSection(width: Int(session.levelSize.width),
-            height: Int(session.levelSize.height), index: index)
-        let columns = DioramaSection.columns(width: Int(session.levelSize.width))
-        let point = MobilePoint(x: Double(max(bounds.x, index % columns * DioramaSection.horizontalStride)),
-            y: Double(max(bounds.y, index / columns * DioramaSection.verticalStride)))
+        let size = session.levelSize
+        section = max(0, min(index, DioramaSection.columns(width: Int(size.width)) - 1))
+        let point = MobilePoint(x: Double(section * DioramaSection.horizontalStride),
+                                y: sharedGame?.cameraPoint?.y ?? session.entrancePoint.y)
         sharedGame?.centre(at: point)
     }
 
