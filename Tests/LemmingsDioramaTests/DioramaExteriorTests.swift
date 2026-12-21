@@ -1,0 +1,68 @@
+import XCTest
+@testable import LemmingsDiorama
+
+final class DioramaExteriorTests: XCTestCase {
+    func testRockRimBreaksTrueMapSilhouetteWithoutChangingTheGameplayFace() {
+        let width = 48, height = 48
+        let mask = Array(repeating: UInt8(1), count: width * height)
+        let artwork = Array(repeating: DioramaMaterial.artworkRock, count: mask.count)
+        var weathered = DioramaTerrain()
+        var unweathered = DioramaTerrain()
+        let edited = weathered.update(width: width, height: height, solid: mask, material: artwork,
+                                       authoredSolid: mask, exterior: [.left, .top])
+        let plain = unweathered.update(width: width, height: height, solid: mask, material: artwork,
+                                        authoredSolid: mask)
+        func fronts(_ chunks: [DioramaChunkID: DioramaChunk]) -> [DioramaFace] {
+            chunks.keys.sorted { ($0.y, $0.x) < ($1.y, $1.x) }
+                .flatMap { (chunks[$0]?.faces ?? []).filter { $0.surface == .front } }
+        }
+        XCTAssertEqual(fronts(edited), fronts(plain))
+        let rims = edited.values.flatMap(\.faces).filter { $0.surface == .rim }
+        let points = rims.flatMap { [$0.a, $0.b, $0.c, $0.d] }
+        let left = points.filter { $0.x < -1 }
+        XCTAssertGreaterThan(left.count, 30)
+        XCTAssertGreaterThan(Set(left.map { Int($0.x * 4) }).count, 8)
+        XCTAssertTrue(points.contains { $0.y < -1 })
+        XCTAssertFalse(points.contains { $0.x > Float(width) || $0.y > Float(height) })
+        XCTAssertFalse(points.contains { $0.x < -1 && $0.y >= Float(height) })
+        let reverted = weathered.update(width: width, height: height, solid: mask, material: artwork,
+                                         authoredSolid: mask, exterior: [])
+        XCTAssertEqual(reverted, plain)
+    }
+
+    func testWeatheringRespectsPassagesAndSteelAtTheEdge() {
+        let size = 32
+        let mask = Array(repeating: UInt8(1), count: size * size)
+        var material = Array(repeating: DioramaMaterial.artworkRock, count: mask.count)
+        for y in 18..<24 { material[y * size] = .steel }
+        let clearance = DioramaPassageClearance(columns: 0...3, rows: 8...11, back: -12)
+        var terrain = DioramaTerrain()
+        let mesh = terrain.update(width: size, height: size, solid: mask, material: material,
+                                  passages: [clearance], authoredSolid: mask, exterior: [.left])
+        let exterior = mesh.values.flatMap(\.faces).filter { $0.surface == .rim }
+            .flatMap { [$0.a, $0.b, $0.c, $0.d] }.filter { $0.x < -0.01 }
+        XCTAssertFalse(exterior.isEmpty)
+        XCTAssertFalse(exterior.contains { (8...11).contains($0.y) || (19...23).contains($0.y) })
+    }
+
+    func testMasonryIsPlanarEvenBesideWeatheredRock() {
+        let width = 48, height = 40
+        let mask = Array(repeating: UInt8(1), count: width * height)
+        let materials: [DioramaMaterial] = mask.indices.map { $0 % width < 16 ? .masonry : .artworkRock }
+        var terrain = DioramaTerrain()
+        let mesh = terrain.update(width: width, height: height, solid: mask, material: materials,
+                                  authoredSolid: mask, exterior: [.left, .right, .top])
+        let faces = mesh.values.flatMap(\.faces)
+        let brick = faces.filter { $0.material == .masonry }
+        XCTAssertFalse(brick.isEmpty)
+        for face in brick {
+            for point in [face.a, face.b, face.c, face.d] {
+                XCTAssertTrue(point.z == 0 || point.z == -9)
+                XCTAssertGreaterThanOrEqual(point.x, 0)
+                XCTAssertGreaterThanOrEqual(point.y, 0)
+            }
+        }
+        XCTAssertTrue(faces.filter { $0.material == .artworkRock && $0.surface == .rim }
+            .contains { $0.a.x > Float(width) })
+    }
+}

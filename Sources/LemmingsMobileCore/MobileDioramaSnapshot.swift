@@ -131,6 +131,9 @@ public struct MobileDioramaProp: Equatable, Sendable {
     }
 }
 
+/// Optional source-art classification; unspecified artwork is not presumed natural.
+public enum MobileDioramaAuthoredSurface: Sendable { case unspecified, bedrock, masonry }
+
 public struct MobileDioramaTerrain: Sendable {
     public let width: Int
     public let height: Int
@@ -141,12 +144,14 @@ public struct MobileDioramaTerrain: Sendable {
     public let artwork: [UInt8]
     /// Optional 2× display-only terrain texture, in the same coordinate space as artwork.
     public let highResolutionArtwork: [UInt8]
+    public let authoredSurface: MobileDioramaAuthoredSurface
     public let ice: [MobileRect]
     public let stonerOwners: [Int32]?
 
     init(width: Int, height: Int, solid: [UInt8], initialSolid: [UInt8],
          steel: [UInt8] = [], style: Int? = nil, artwork: [UInt8] = [],
-         highResolutionArtwork: [UInt8] = [], ice: [MobileRect] = [],
+         highResolutionArtwork: [UInt8] = [], authoredSurface: MobileDioramaAuthoredSurface = .unspecified,
+         ice: [MobileRect] = [],
          stonerOwners: [Int32]? = nil) {
         self.width = width
         self.height = height
@@ -156,6 +161,7 @@ public struct MobileDioramaTerrain: Sendable {
         self.style = style
         self.artwork = artwork
         self.highResolutionArtwork = highResolutionArtwork
+        self.authoredSurface = authoredSurface
         self.ice = ice
         self.stonerOwners = stonerOwners
     }

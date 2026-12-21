@@ -101,6 +101,7 @@ struct DioramaLibrary: Identifiable {
                     levelIndex: index, levelFingerprint: hash)
                 session.dioramaArtwork = art.terrainRGBA
                 session.dioramaHighResolutionArtwork = art.macTerrainRGBA
+                session.dioramaAuthoredSurface = NeoLemmixMobileSession.dioramaSurface(for: level)
                 return .init(summary: levels[index], session: session)
             })
         }

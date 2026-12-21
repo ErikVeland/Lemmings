@@ -224,7 +224,10 @@ final class DioramaScene: ObservableObject {
             previousSteel = []
             previousStonerOwners = nil
             if !map.artwork.isEmpty {
-                terrainMaterials[.artwork] = Self.makeSourceMaterial(map, section: section)
+                let sourceMaterial = Self.makeSourceMaterial(map, section: section)
+                for material in [DioramaMaterial.artwork, .artworkRock, .masonry] {
+                    terrainMaterials[material] = sourceMaterial
+                }
                 artworkSideMaterial = Self.artworkStone(map, section: section)
             } else {
                 terrainMaterials[.artwork] = Self.makeTerrainMaterial(.artwork)
@@ -370,9 +373,12 @@ final class DioramaScene: ObservableObject {
             let sectionPassages = passages.map(\.clearance).filter {
                 $0.columns.overlaps(0...Float(width)) && $0.rows.overlaps(-8...Float(height + 8))
             }
+            var exterior: DioramaExterior = [.top]
+            if left == 0 { exterior.insert(.left) }
+            if left + width == map.width { exterior.insert(.right) }
             let changes = terrain.update(width: width, height: height, solid: solid, material: materials,
                                          passages: sectionPassages, authoredSolid: authoredGround, columns: terrainColumns,
-                                         vegetation: authoredVegetation)
+                                         vegetation: authoredVegetation, exterior: exterior)
             for (id, chunk) in changes {
                 chunks.removeValue(forKey: id)?.removeFromParent()
                 guard !chunk.faces.isEmpty else { continue }
@@ -853,7 +859,12 @@ final class DioramaScene: ObservableObject {
         case 2: return .marble
         case 3: return .plaster
         case 4: return .crystal
-        default: return .artwork
+        default:
+            switch map.authoredSurface {
+            case .unspecified: return .artwork
+            case .bedrock: return .artworkRock
+            case .masonry: return .masonry
+            }
         }
     }
 
@@ -961,7 +972,7 @@ final class DioramaScene: ObservableObject {
                 let i = y * map.width + x
                 let offset = i * 4
                 guard map.artwork[offset + 3] >= 192,
-                      material(at: i, solid: map.initialSolid[i], frozen: false, in: map) == .artwork else { continue }
+                      material(at: i, solid: map.initialSolid[i], frozen: false, in: map).usesTerrainArtwork else { continue }
                 let colour = SIMD3(Int(map.artwork[offset]), Int(map.artwork[offset + 1]), Int(map.artwork[offset + 2]))
                 let interior = solidAt(x - 1, y) && solidAt(x + 1, y) && solidAt(x, y - 1) && solidAt(x, y + 1)
                 // The source outline may be very dark. Include the opaque
@@ -989,7 +1000,7 @@ final class DioramaScene: ObservableObject {
         let parts = Dictionary(grouping: chunk.faces) {
             TerrainFinish(material: $0.material,
                           freshBasalt: $0.freshCut && ($0.material == .ember || $0.material == .charcoal),
-                          artworkFront: $0.material == .artwork && $0.surface == .front)
+                          artworkFront: $0.material.usesTerrainArtwork && $0.surface == .front)
         }
         for (finish, faces) in parts {
             let material = finish.material
@@ -1027,7 +1038,7 @@ final class DioramaScene: ObservableObject {
             descriptor.primitives = .triangles(triangles)
             let finishMaterial: PhysicallyBasedMaterial?
             if finish.freshBasalt { finishMaterial = cutBasalt }
-            else if material == .artwork && !finish.artworkFront { finishMaterial = artworkSide ?? materials[material] }
+            else if material.usesTerrainArtwork && !finish.artworkFront { finishMaterial = artworkSide ?? materials[material] }
             else { finishMaterial = materials[material] }
             guard let mesh = try? MeshResource.generate(from: [descriptor]),
                   let surface = finishMaterial else { continue }
@@ -1059,7 +1070,7 @@ final class DioramaScene: ObservableObject {
         case .marble: color = (180, 143, 164)
         case .plaster: color = (196, 147, 84)
         case .crystal: color = (70, 128, 184)
-        case .artwork: color = artworkColour ?? (128, 94, 72)
+        case .artwork, .artworkRock, .masonry: color = artworkColour ?? (128, 94, 72)
         case .ice: color = (127, 192, 208)
         case .petrified: color = (115, 137, 140)
         }

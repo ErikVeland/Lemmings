@@ -2051,8 +2051,13 @@ horizontal column without changing the saved simulation.
 
 NeoLemmix tabletop fronts use the supplied 2× display layer when available.
 Collision, terrain classification and gameplay continue to use the native logic
-grid. Other engines retain their own source art. Physical tabletop anchoring,
-room lighting and comfort on a headset still require device acceptance.
+grid. Other engines retain their own source art. Weathering sculpts the depth around
+a recognised natural rock edge at the real level boundary, not along synthetic
+horizontal page cuts. Egyptian and identified NeoLemmix masonry keep planar
+faces and straight courses; unknown artwork does not receive added rock
+weathering. Gameplay coordinates and the saved simulation are unchanged.
+Physical tabletop anchoring, room lighting and comfort on a headset still
+require device acceptance.
 
 ## Validation and remaining acceptance
 

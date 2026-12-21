@@ -262,7 +262,8 @@ public final class Lemmings2MobileSession: MobileGameSession {
     public var dioramaTerrain: MobileDioramaTerrain? {
         .init(width: runtime.configuration.width, height: runtime.configuration.height,
               solid: runtime.solid.map { $0 ? 1 : 0 }, initialSolid: dioramaInitialSolid,
-              steel: dioramaSteel, artwork: dioramaArtwork, ice: dioramaIce)
+              steel: dioramaSteel, artwork: dioramaArtwork,
+              authoredSurface: runtime.configuration.tribe == 4 ? .masonry : .unspecified, ice: dioramaIce)
     }
 
     private lazy var dioramaArtwork = MobileIndexedTerrainCache.expand(
@@ -837,6 +838,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
             ghostRenderer: ghostRenderer, soundBank: soundBank)
         copy.actorPalette = actorPalette
         copy.dioramaImage = dioramaImage
+        copy.dioramaAuthoredSurface = dioramaAuthoredSurface
         copy.spriteProvider = spriteProvider
         copy.artworkRenderer = artworkRenderer
         copy.applySettings(spriteFeedback.settings)
@@ -1008,9 +1010,10 @@ public final class Lemmings3MobileSession: MobileGameSession {
     public var dioramaTerrain: MobileDioramaTerrain? {
         .init(width: runtime.configuration.width, height: runtime.configuration.height,
               solid: runtime.attributes.map { $0 & 0x20 == 0 ? 0 : 1 }, initialSolid: dioramaInitialSolid,
-              steel: dioramaSteel, artwork: dioramaArtwork)
+              steel: dioramaSteel, artwork: dioramaArtwork, authoredSurface: dioramaAuthoredSurface)
     }
 
+    var dioramaAuthoredSurface: MobileDioramaAuthoredSurface = .unspecified
     var dioramaImage: SequelIndexedImage?
     private lazy var dioramaArtwork: [UInt8] = dioramaImage.map {
         MobileIndexedTerrainCache.expand($0.pixels, palette: $0.palette)
@@ -1483,6 +1486,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         copy.artworkProvider = artworkProvider
         copy.dioramaArtwork = dioramaArtwork
         copy.dioramaHighResolutionArtwork = dioramaHighResolutionArtwork
+        copy.dioramaAuthoredSurface = dioramaAuthoredSurface
         copy.applySettings(spriteFeedback.settings)
         return copy
     }
@@ -1563,6 +1567,15 @@ public final class NeoLemmixMobileSession: MobileGameSession {
 
     public var dioramaArtwork: [UInt8] = []
     public var dioramaHighResolutionArtwork: [UInt8] = []
+    public var dioramaAuthoredSurface: MobileDioramaAuthoredSurface = .unspecified
+
+    public static func dioramaSurface(for level: NxlvLevel) -> MobileDioramaAuthoredSurface {
+        guard !level.terrainPieces.isEmpty, level.terrainGroups.isEmpty else { return .unspecified }
+        let styles = Set(level.terrainPieces.map { ($0.style ?? level.themeStyle).lowercased() })
+        if styles.isSubset(of: ["orig_dirt", "ohno_rock"]) { return .bedrock }
+        if styles.isSubset(of: ["orig_pillar", "ohno_brick", "orig_marble"]) { return .masonry }
+        return .unspecified
+    }
     public var dioramaHazardContacts: [LemmingHazardContact] { simulation.hazardContacts ?? [] }
     public var dioramaTerrainContacts: [LemmingTerrainContact] { simulation.terrainContacts ?? [] }
     public var dioramaWarpCues: [LemmingWarpCue] { simulation.warpCues ?? [] }
@@ -1577,7 +1590,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         .init(width: simulation.terrain.width, height: simulation.terrain.height,
               solid: simulation.terrain.solidMask, initialSolid: initial.terrain.solidMask,
               steel: simulation.terrain.steelMask, artwork: dioramaArtwork,
-              highResolutionArtwork: dioramaHighResolutionArtwork, stonerOwners: simulation.terrain.stonerOwnerMask)
+              highResolutionArtwork: dioramaHighResolutionArtwork, authoredSurface: dioramaAuthoredSurface, stonerOwners: simulation.terrain.stonerOwnerMask)
     }
 
     public var dioramaActors: [MobileDioramaActor] {

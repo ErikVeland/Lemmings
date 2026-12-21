@@ -324,6 +324,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             }
         session.dioramaArtwork = rendered.terrainRGBA
         session.dioramaHighResolutionArtwork = rendered.macTerrainRGBA
+        session.dioramaAuthoredSurface = NeoLemmixMobileSession.dioramaSurface(for: level)
         session.lesson = NeoLemmixLesson(level: level, packAuthor: entry.pack.author)
         session.spriteProvider = renderer.spriteHighlight
         var alternate: (mode: NeoLemmixArtwork.Terrain, level: NxlvRenderedLevel)?

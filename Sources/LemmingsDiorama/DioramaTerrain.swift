@@ -2,7 +2,16 @@ import Foundation
 import simd
 
 public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
-    case earth, strata, turf, stone, steel, construction, charcoal, ember, marble, plaster, crystal, artwork, ice, petrified
+    case earth, strata, turf, stone, steel, construction, charcoal, ember, marble, plaster, crystal, artwork, ice, petrified, artworkRock, masonry
+
+    public var usesTerrainArtwork: Bool { self == .artwork || self == .artworkRock || self == .masonry }
+
+    fileprivate var canWeatherExterior: Bool {
+        switch self {
+        case .earth, .strata, .turf, .stone, .charcoal, .ember, .artworkRock: true
+        default: false
+        }
+    }
 
     fileprivate var carvingStrength: Float {
         switch self {
@@ -10,11 +19,20 @@ public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
         case .stone, .charcoal, .ember: 0.86
         case .marble: 0.75
         case .plaster: 0.64
-        case .artwork: 0.55
+        case .artwork, .artworkRock: 0.55
         case .crystal: 0.42
-        case .steel, .construction, .ice, .petrified: 0
+        case .steel, .construction, .ice, .petrified, .masonry: 0
         }
     }
+}
+
+/// Actual level bounds, not the artificial cut between horizontal display sections.
+public struct DioramaExterior: OptionSet, Sendable {
+    public let rawValue: UInt8
+    public init(rawValue: UInt8) { self.rawValue = rawValue }
+    public static let left = Self(rawValue: 1 << 0)
+    public static let right = Self(rawValue: 1 << 1)
+    public static let top = Self(rawValue: 1 << 2)
 }
 
 public enum DioramaSurface: Equatable, Sendable { case front, rim, rear }
@@ -171,6 +189,8 @@ public struct DioramaTerrain {
     private var passages: [DioramaPassageClearance] = []
     private var columns: [DioramaTerrainColumn] = []
     private var vegetation: [Float] = []
+    private var exterior: DioramaExterior = []
+    private var hasMasonry = false
     private var roofTaper: [Float] = []
     private var tunnelLips: [Float] = []
 
@@ -232,7 +252,8 @@ public struct DioramaTerrain {
                                 material: [DioramaMaterial] = [],
                                 passages: [DioramaPassageClearance] = [],
                                 authoredSolid: [UInt8] = [],
-                                columns: [DioramaTerrainColumn] = [], vegetation: [Float] = []) -> [DioramaChunkID: DioramaChunk] {
+                                columns: [DioramaTerrainColumn] = [], vegetation: [Float] = [],
+                                exterior: DioramaExterior = []) -> [DioramaChunkID: DioramaChunk] {
         guard width > 0, height > 0, height <= Int.max / width,
               solid.count == width * height, material.isEmpty || material.count == solid.count,
               authoredSolid.isEmpty || authoredSolid.count == solid.count,
@@ -240,6 +261,7 @@ public struct DioramaTerrain {
         let resized = self.width != width || self.height != height
         let movedPassages = self.passages != passages
         let changedSource = self.authoredSolid != authoredSolid || self.columns != columns || self.vegetation != vegetation
+            || self.exterior != exterior
         guard resized || movedPassages || changedSource || self.solid != solid || self.material != material else { return [:] }
         var dirty: Set<DioramaChunkID> = []
         if resized || movedPassages || changedSource {
@@ -271,6 +293,8 @@ public struct DioramaTerrain {
         self.passages = passages
         self.columns = columns
         self.vegetation = vegetation
+        self.exterior = exterior
+        hasMasonry = material.contains(.masonry)
         roofTaper = makeRoofTaper()
         tunnelLips = makeTunnelLips()
         return Dictionary(uniqueKeysWithValues: dirty.map { ($0, mesh(for: $0)) })
@@ -323,6 +347,7 @@ public struct DioramaTerrain {
     }
 
     private func relief(_ x: Int, _ y: Int) -> Float {
+        if isMasonryVertex(x, y) { return 0 }
         let original = uncutRelief(x, y)
         let sample = shaft(atX: x, y: y)
         let natural = sample.map { $0.blend == 1 ? $0.front : original + ($0.front - original) * $0.blend } ?? original
@@ -461,6 +486,7 @@ public struct DioramaTerrain {
         let shelf: Bool
         let reliefBias: Float
         let shaft: DioramaTerrainColumn.Sample?
+        var exteriorFlare: SIMD2<Float> = .zero
 
         func point(depth: Float, taper: Float) -> SIMD3<Float> {
             var shift = inward * width * taper
@@ -468,11 +494,22 @@ public struct DioramaTerrain {
                 let t = min(1, max(0, (depth - 0.16) / 0.38))
                 shift.y *= 0.15 + 0.85 * t * t * (3 - 2 * t)
             }
+            // Felled rocks bulge in the middle of the rim and narrow at the rear.
+            // The gameplay-facing cap never moves, so exposed or cut pixels stay honest.
+            let flareRing = sin(.pi * depth * 0.83)
+            shift += exteriorFlare * flareRing
             let sweep = width * taper * depth * (1 - depth)
             let variedDepth = depth + reliefBias * depth * (1 - depth)
             return front + [shift.x - inward.y * sweep * reliefBias,
                             shift.y + inward.x * sweep * reliefBias,
                             (back - front.z) * variedDepth]
+        }
+    }
+
+    private func isMasonryVertex(_ x: Int, _ y: Int) -> Bool {
+        guard hasMasonry else { return false }
+        return [(x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)].contains {
+            occupied($0.0, $0.1) && kind($0.0, $0.1) == .masonry
         }
     }
 
@@ -483,6 +520,10 @@ public struct DioramaTerrain {
         let depths = samples.map { depth(cells[$0].0, cells[$0].1) }
         let strength = carvingStrength(x, y)
         let front = SIMD3(Float(x), Float(y), relief(x, y))
+        if isMasonryVertex(x, y) {
+            return .init(front: front, back: -9, inward: .zero, width: 0, sculpted: false,
+                         shelf: false, reliefBias: 0, shaft: nil)
+        }
         let naturalBack = depths.isEmpty ? -5 : depths.reduce(0, +) / Float(depths.count)
         let taper = roofWeight(x, y)
         let narrowedBack = naturalBack + (-10.8 - naturalBack) * taper
@@ -513,8 +554,30 @@ public struct DioramaTerrain {
         let rockWidth = Float(reach) * (0.31 + weathering * 0.20) * strength
         let width = rockWidth + (min(0.48, plant.thickness * 0.24) - rockWidth) * plant.weight
         let shelf = dy > 0 && !occupied(x, y - 3) && !occupied(x - 1, y - 3)
-        return .init(front: front, back: back, inward: simd_normalize(SIMD2(Float(sx), Float(sy))),
-                     width: width, sculpted: true, shelf: shelf, reliefBias: (weathering - 0.5) * strength, shaft: nil)
+        let flare = exteriorFlare(x: x, y: y, reach: reach, strength: strength, plant: plant.weight)
+        return .init(front: front, back: back - simd_length(flare) * 0.38,
+                     inward: simd_normalize(SIMD2(Float(sx), Float(sy))),
+                     width: width, sculpted: true, shelf: shelf, reliefBias: (weathering - 0.5) * strength,
+                     shaft: nil, exteriorFlare: flare)
+    }
+
+    private func exteriorFlare(x: Int, y: Int, reach: Int, strength: Float, plant: Float) -> SIMD2<Float> {
+        guard reach >= 3, plant < 0.45, !exterior.isEmpty else { return .zero }
+        let edge = SIMD2<Float>((x == width && exterior.contains(.right) ? 1 : 0)
+                                - (x == 0 && exterior.contains(.left) ? 1 : 0),
+                                y == 0 && exterior.contains(.top) ? -1 : 0)
+        guard edge != .zero, !isNearPassage(x: Float(x), y: Float(y), padding: 6) else { return .zero }
+        for (cx, cy) in [(x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)] where occupied(cx, cy) {
+            guard kind(cx, cy).canWeatherExterior else { return .zero }
+        }
+        // Respect the plinth and keep thin growth, new cuts and mechanical pieces crisp.
+        let base = min(1, Float(max(0, height - y)) / 18)
+        let rock = min(1, Float(reach - 2) / 3)
+        let broad = Self.noise(x, y, span: 25, seed: 987)
+        let seams = Self.noise(x, y, span: 9, seed: 118)
+        let chips = Self.noise(x, y, span: 4, seed: 236)
+        let erosion = pow(broad, 1.7) * 18 + seams * 4.5 + chips * 1.5
+        return simd_normalize(edge) * (erosion * base * rock * strength)
     }
 
     private func vegetationProfile(_ cells: [(Int, Int)], filled: [Int]) -> (weight: Float, thickness: Float) {
@@ -531,7 +594,7 @@ public struct DioramaTerrain {
             if (authoredSolid[index] != 0) != (filled[offset] != 0) { return (0, 0) }
             guard filled[offset] != 0 else { continue }
             let material = kind(column, row)
-            guard material == .artwork || material == .turf || material == .earth || material == .strata
+            guard material == .artwork || material == .artworkRock || material == .turf || material == .earth || material == .strata
             else { return (0, 0) }
             neighbours += 1
             let value = vegetation[index]
