@@ -42,6 +42,12 @@ final class DioramaVegetationTests: XCTestCase {
         let split = DioramaVegetation.thickness(width: size, height: size, solid: solid, artwork: art,
                                                  columns: 11..<15, rows: 10..<18)
         XCTAssertEqual(split[6 * 4], thickness[16 * size + 11], "Page edges do not change detection")
+
+        var steel = Array(repeating: UInt8(0), count: solid.count)
+        steel[16 * size + 11] = 255
+        let protected = DioramaVegetation.thickness(width: size, height: size, solid: solid, artwork: art,
+                                                     columns: 0..<size, rows: 0..<size, protected: steel)
+        XCTAssertEqual(protected[16 * size + 11], 0, "Painted steel stays full thickness")
     }
 
     func testRearTapersWithoutChangingFrontAndRewindRestoresSameGeometry() {
@@ -57,8 +63,15 @@ final class DioramaVegetationTests: XCTestCase {
                                        authoredSolid: solid, vegetation: thickness)[key]!
         XCTAssertEqual(unwrapped.faces.filter { $0.surface == .front }, authored.faces.filter { $0.surface == .front })
         func rearAtTip(_ chunk: DioramaChunk) -> Float? {
-            chunk.faces.filter { $0.surface == .rear }.flatMap { [$0.a, $0.b, $0.c, $0.d] }
-                .filter { $0.y > 15.5 && $0.x > 10 && $0.x < 13 }.map(\.z).max()
+            var closest: Float?
+            for face in chunk.faces where face.surface == .rear {
+                let vertices: [SIMD3<Float>] = [face.a, face.b, face.c, face.d]
+                for vertex in vertices {
+                    guard vertex.y > 15.5, vertex.x > 10, vertex.x < 13 else { continue }
+                    closest = max(closest ?? vertex.z, vertex.z)
+                }
+            }
+            return closest
         }
         XCTAssertGreaterThan(rearAtTip(authored)!, rearAtTip(unwrapped)! + 3)
 
