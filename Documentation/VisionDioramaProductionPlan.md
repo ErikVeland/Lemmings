@@ -8,7 +8,7 @@ the reference at seated distance and in close-up.
 ## Classic first
 
 Complete Classic on the mixed-reality table and the stand before resuming
-NeoLemmix, Lemmings 2 or Lemmings 3 work. Start with **The Clay Cut** and
+NeoLemmix, Lemmings 2 or Lemmings 3 work. Start with **Dig Down** and
 **Across the Gap**, then carry the same standard through the Classic
 catalogue.
 
@@ -471,7 +471,7 @@ on the ground.
 | Stage | Deliverable | Evidence to move on |
 | --- | --- | --- |
 | 1. Set the Classic baseline | Capture the Workshop renderer and a native Classic trace. Show an imported Classic level, planted boots, a live cut and contact shadows in the same mixed-reality trial. | Record the device, OS, play scale, seated distance, lighting and viewing angles on the lowest supported headset. Use those conditions for the main review. |
-| 2. Prove the art in play | Build one crafted clay-and-moss kit, a rigged lemming, hatch and exit. Run **The Clay Cut** live from release through digging, drop, landing and rescue. Use **Across the Gap** for the builder's contact and a separate Miner fixture for the mockup's pick swing. | Review an uninterrupted run in mixed reality at normal size, alongside a close-up and the current renderer. Check in natural light and in a dim room. Show a win, a rewind and a restored cut. Judge the silhouette, craft and weight during play. |
+| 2. Prove the art in play | Build one crafted clay-and-moss kit, a rigged lemming, hatch and exit. Run **Dig Down** live from release through digging, drop, landing and rescue. Use **Across the Gap** for the builder's contact and a separate Miner fixture for the mockup's pick swing. | Review an uninterrupted run in mixed reality at normal size, alongside a close-up and the current renderer. Check in natural light and in a dim room. Show a win, a rewind and a restored cut. Judge the silhouette, craft and weight during play. |
 | 3. Extend within Classic | Build a second, visually distinct Classic kit. Run demanding Classic levels with the busiest crowd and simultaneous terrain edits. | Verify Classic interaction and native trace parity. Profile the lowest supported headset. Check that crowded poses and targets read with reduced detail. |
 | 4. Complete Classic | Fill the Classic style, action and gadget map. Review generated scenes and compose special cases where the puzzle needs clearer staging. | Pass every Classic acceptance check above. Verify winning replays for the bundled levels, plus any advertised campaign transitions. |
 | 5. Extend to other engines | Apply the Classic acceptance standard to NeoLemmix, Tribes and Chronicles after Classic sign-off. | Use each engine's own fixtures, native rules and headset acceptance review. |

@@ -1,6 +1,6 @@
 """Derive roughness maps, the strata set and HUD relief from the runtime colour maps.
 
-The roughness and strata bake comes from the Clay Cut slice. This script reads
+The roughness and strata bake comes from the diorama prototype. This script reads
 the graded colour maps in the materials folder, so the new maps align with the
 current colour and normal detail.
 """
@@ -11,7 +11,7 @@ import subprocess
 import numpy as np
 
 LUMINANCE = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
-# Matte level for each roughness map, from the Clay Cut bake.
+# Matte level for each roughness map, from the prototype bake.
 ROUGHNESS = {"Clay": 232, "Moss": 240, "Twill": 224, "OliveYarn": 236}
 # The strata band re-dyes the clay detail: dye, grain, normal relief, matte.
 STRATA = ((184, 133, 83), 0.73, 1.03, 228)

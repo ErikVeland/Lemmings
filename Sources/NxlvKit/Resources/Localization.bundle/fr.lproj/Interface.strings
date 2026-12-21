@@ -788,6 +788,7 @@
 "Device linked" = "Appareil lié";
 "Difficult" = "Difficile";
 "Difficulty" = "Difficulté";
+"Dig Down" = "Creuse vers le bas";
 "Digger" = "Creuseur";
 "Digital Sound Bank (WAV/FLAC)" = "Banque de sons numérique (WAV/FLAC)";
 "Direct runs only. Lost counts use population minus saved from one retained result per level." = "Parties directes uniquement. Les pertes correspondent au total moins les sauvés, d’après un résultat conservé par niveau.";
@@ -2935,7 +2936,6 @@
 "The Cast in Order of Appearance:" = "Distribution dans l’ordre d’apparition :";
 "The Classic graphics library is not available." = "La bibliothèque de graphismes classiques n’est pas disponible.";
 "The Classical Utilitarian" = "L’utilitariste classique";
-"The Clay Cut" = "La tranchée d’argile";
 "The DJ shuffle plays the forum's favourite tracks more often." = "La lecture aléatoire du DJ joue plus souvent les morceaux préférés du forum.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "L’ensemble de masques de destruction DOS comporte un nombre d’images ou des tailles invalides.";
 "The DOS terrain size {0}x{1} is invalid." = "La taille du terrain DOS {0}×{1} est invalide.";

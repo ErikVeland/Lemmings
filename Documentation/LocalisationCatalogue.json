@@ -5249,6 +5249,12 @@
       "Sources/LemmingsLocal/main.swift:5501"
     ]
   },
+  "Dig Down": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsMobileCore/MobileDioramaWorkshop.swift:6"
+    ]
+  },
   "Digger": {
     "kind": "text",
     "references": [
@@ -19392,12 +19398,6 @@
     "kind": "text",
     "references": [
       "Sources/NxlvKit/TrolleyPhilosophy.swift:67"
-    ]
-  },
-  "The Clay Cut": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsMobileCore/MobileDioramaWorkshop.swift:6"
     ]
   },
   "The DJ shuffle plays the forum's favourite tracks more often.": {

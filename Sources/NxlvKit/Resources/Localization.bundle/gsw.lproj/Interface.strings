@@ -788,6 +788,7 @@
 "Device linked" = "Grät verchnüpft";
 "Difficult" = "Schwierig";
 "Difficulty" = "Schwierigkeitsgrad";
+"Dig Down" = "Grab nach une";
 "Digger" = "Gräber";
 "Digital Sound Bank (WAV/FLAC)" = "Digitali Klangsammlig (WAV/FLAC)";
 "Direct runs only. Lost counts use population minus saved from one retained result per level." = "Nume direkti Rundene. Verloreni Lemming: alli minus d grettete, us eim gspeicherete Resultat pro Spilstufe.";
@@ -2935,7 +2936,6 @@
 "The Cast in Order of Appearance:" = "D Besetzig i de Reihefolg vom Uuftritt:";
 "The Classic graphics library is not available." = "D klassischi Grafiksammlig isch nöd verfüegbar.";
 "The Classical Utilitarian" = "De klassisch Utilitarischt";
-"The Clay Cut" = "De Schnitt dur de Lehm";
 "The DJ shuffle plays the forum's favourite tracks more often." = "D DJ-Mischig spilt d Lieblingsstück usem Forum öfter.";
 "The DOS destruction mask set has invalid frame counts or sizes." = "De DOS-Zerstörigsmaskesatz hät ungültigi Bildgrössene oder e ungültigi Aazahl Bilder.";
 "The DOS terrain size {0}x{1} is invalid." = "D DOS-Geländegrössi {0}x{1} isch ungültig.";
