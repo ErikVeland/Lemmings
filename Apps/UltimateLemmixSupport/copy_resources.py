@@ -60,14 +60,22 @@ def main():
         raise ValueError("Copy resources only into the separate Ultimate Lemmix mobile products.")
     manifest = json.loads((args.source / MANIFEST).read_bytes())
     fixture = manifest.get("kind") == "ultimate-lemmix-ios-source-fixture"
+    vision_app = args.destination.name == "UltimateLemmixVision.app"
+    full_store_profile = vision_app or os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1"
     if fixture and (os.environ.get("IOS_SOURCE_GATE_ONLY") != "1" or os.environ.get("CODE_SIGNING_ALLOWED") != "NO"
-                    or os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1"
+                    or full_store_profile
                     or args.destination.name not in {"UltimateLemmixIOS.app", "DeskClockWidget.appex"}):
         raise ValueError("The iOS source fixture requires an unsigned iOS source check.")
     if (not fixture and manifest.get("kind") != "ultimate-lemmix-full-game-mobile-resources") or manifest.get("schemaVersion") != 1:
         raise ValueError("The full-game mobile resource manifest is invalid.")
     rows = manifest["files"]
-    if os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1" or any(row["path"].split("/", 1)[0] in fan_catalogue.FOLDERS for row in rows):
+    if full_store_profile:
+        folders = {row["path"].split("/", 1)[0] for row in rows}
+        required = fan_catalogue.FOLDERS | {"SequelFanPacks"}
+        if not required <= folders or "Ports" in folders:
+            raise ValueError("The Store requires the full approved catalogue, not a starter-only profile. "
+                             "Run prepare_resources.py --store with the approved inputs.")
+    if full_store_profile or any(row["path"].split("/", 1)[0] in fan_catalogue.FOLDERS for row in rows):
         fan_catalogue.verify_manifest(rows)
     expected = {row["path"] for row in rows}
     actual = set()
@@ -87,12 +95,12 @@ def main():
     if any(path.startswith("NeoLemmix/") for path in verified):
         from neo_starter import verify_starter
         verify_starter(verified, require_community=not fixture)
-    elif os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1":
+    elif full_store_profile:
         raise ValueError("The release is missing the NeoLemmix catalogue.")
     if not fixture:
         from sequel_packs import verify_packaged as verify_sequel_packs
         verify_sequel_packs(verified)
-    if os.environ.get("ULTIMATE_LEMMIX_RELEASE_CHECKS") == "1":
+    if full_store_profile:
         from prepare_project_pixel import verify_packaged_font
         verify_packaged_font(verified)
     selected = [row for row in rows if args.scope == "app" or PurePosixPath(row["path"]).parts[0] in WIDGET_FOLDERS]
