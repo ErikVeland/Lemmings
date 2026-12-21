@@ -63,8 +63,12 @@ for path, page in pages.items():
         if format(c['fan_entries'] + c['mac_neo_files'], ',') not in text:
             page.errors.append('Missing bundled Ultimate Lemmix catalogue total')
     if route == '/ar':
-        if CONFIG['ar_app_store_url'] not in text or 'visionOS' not in text:
-            page.errors.append('Missing the separate visionOS listing')
+        showcase = text.partition('<main ')[2].partition('</main>')[0]
+        store_links = re.findall(r'href="(https://apps[.]apple[.]com/[^"]+)"', showcase)
+        if store_links != [CONFIG['ar_app_store_url']] or 'visionOS' not in text:
+            page.errors.append('Expected one Vision Pro App Store destination')
+        if 'Wildwood on your table.' not in text or 'The Clay Cut, a Workshop puzzle inside Ultimate Lemmix AR' not in text:
+            page.errors.append('The showcase must present Wildwood as the experience and The Clay Cut as a puzzle')
         if len(re.findall(r'<img[^>]+src="[^"]*vision-[^"]*\.webp"',text)) != 3:
             page.errors.append('Expected three visionOS gameplay captures')
     if route in ('/', '/lemmings', '/graphics') and 'href="/ar"' not in text:
