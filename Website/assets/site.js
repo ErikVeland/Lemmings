@@ -84,7 +84,7 @@ for (const comparison of document.querySelectorAll('[data-graphics-compare]')) {
   }
   function animate() {
     draw();
-    frameID = video.paused || video.ended ? null : requestAnimationFrame(animate);
+    frameID = video.paused ? null : requestAnimationFrame(animate);
   }
   function updatePointer(event) {
     const rect = stage.getBoundingClientRect();
@@ -124,12 +124,10 @@ for (const comparison of document.querySelectorAll('[data-graphics-compare]')) {
     if (frameID !== null) cancelAnimationFrame(frameID);
     frameID = null;
     draw();
-    button.textContent = video.ended ? 'Replay comparison' : 'Play comparison';
+    button.textContent = 'Play comparison';
   });
-  video.addEventListener('ended', () => { button.textContent = 'Replay comparison'; });
   button.addEventListener('click', () => {
     if (video.paused) {
-      if (video.ended) video.currentTime = 0;
       video.play().catch(() => {
         status.textContent = 'The comparison could not play. The still frame is available.';
         fallback.hidden = false;

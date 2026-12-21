@@ -23,6 +23,7 @@ To update the Duo device renderings after replacing the original captures, run
 three device illustrations in `Website/artwork/duo`.
 
 The graphics hero uses one silent video with both views in the same frame.
+It stays still until Play, then loops until Pause without moving the divider.
 `artwork/capture_graphics_gameplay.swift` renders both from the same local
 NeoLemmix simulation. Compile against the matching release's `NxlvKit`
 module and dynamic library. Run the tool with the Mac app's Resources folder,
