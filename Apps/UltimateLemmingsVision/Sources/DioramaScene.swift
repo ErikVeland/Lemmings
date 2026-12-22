@@ -35,6 +35,7 @@ final class DioramaScene: ObservableObject {
     private var passages: [Passage] = []
     private var hatches: [DioramaLandmarks.Hatch] = []
     private var hazards: [DioramaHazardRig] = []
+    private var recentWaterContacts: [LemmingHazardContact] = []
     private let hazardImpacts = DioramaHazardImpacts()
     private let warpEffects = DioramaWarpEffects()
     private var warpRigs: [Int: DioramaWarpRig] = [:]
@@ -293,6 +294,7 @@ final class DioramaScene: ObservableObject {
                              showControls: play.pointerTool == .machine || play.pointerTool == .aim)
         let allActors = session.dioramaActors
         let hazardContacts = session.dioramaHazardContacts
+        recentWaterContacts = hazardContacts.filter { $0.kind != .fire }
         hazardImpacts.update(hazardContacts, in: section, tick: tick, rate: Float(ticksPerSecond))
         let hazardByActor = hazardContacts.reduce(into: [Int: LemmingHazardContact]()) { recent, contact in
             if contact.tick <= tick && (Float(tick) - Float(contact.tick)) / Float(ticksPerSecond) < 0.22 {
@@ -739,7 +741,7 @@ final class DioramaScene: ObservableObject {
             hatch.setFrame(beforeOpening ? tick : frame, reducedMotion: reducedEffects)
         }
         let time = frame / Float(ticksPerSecond)
-        for hazard in hazards { hazard.draw(time: time, reducedMotion: reducedEffects) }
+        for hazard in hazards { hazard.draw(time: time, reducedMotion: reducedEffects, contacts:recentWaterContacts, rate:Float(ticksPerSecond)) }
         hazardImpacts.draw(frame: frame, rate: Float(ticksPerSecond), reducedMotion: reducedEffects)
         warpEffects.draw(frame: frame, reducedMotion: reducedEffects)
         gadgetEffects.draw(frame: frame, reducedMotion: reducedEffects)
