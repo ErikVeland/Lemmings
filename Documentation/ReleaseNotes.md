@@ -1,7 +1,11 @@
 # Release notes
 
-The current source version is **3.4** (Mac build 128, iOS build 48, tvOS build 23).
-The mobile build numbers are archival. Ultimate Lemmings 3.4 ships for Mac.
+The current source version is **3.4.5** (Mac build 129, iOS build 48, tvOS build 23).
+The mobile build numbers are archival. Ultimate Lemmings 3.4.5 ships for Mac.
+
+## [3.4.5 build 129](ReleaseNotes-3.4.5-build129.md)
+
+Watch the tabletop showcase in About. Refined spatial terrain, water and permanent skills.
 
 ## [3.4 build 128](ReleaseNotes-3.4-build128.md)
 
