@@ -359,7 +359,7 @@ final class DioramaScene: ObservableObject {
                     && $0.contact.minY - 6 <= actor.foot.y && actor.foot.y <= $0.contact.maxY + 8 }).map { Int($0.contact.minY) }
             guard let surface else { continue }
             drowningSurfaces[actor.id] = surface
-            let flailFrames = isChronicles ? [13, 30, 44] : [3, 7, 10]
+            let flailFrames = isChronicles ? [13, 30, 44] : session is ClassicMobileSession ? [5, 10, 14] : [3, 7, 10]
             if flailFrames.contains(actor.animationFrame),
                !hazardContacts.contains(where: { $0.lemmingID == actor.id && $0.kind == .waterDistress && $0.tick == tick }) {
                 flails.append(.init(lemmingID: actor.id, tick: tick, x: Int(actor.foot.x), y: Int(actor.foot.y),

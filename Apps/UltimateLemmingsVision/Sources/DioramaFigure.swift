@@ -126,6 +126,7 @@ final class DioramaFigure {
         let hazardContact: LemmingHazardContact?
         let drowningSurface: Float?
         let drowningFrames: Float
+        let classicDrowning: Bool
         let watercraft: MobileDioramaWatercraft?
         let waterline: Float?
         let warp: MobileDioramaWarpTransit?
@@ -386,6 +387,7 @@ final class DioramaFigure {
                           }, hazardContact: hazardContact,
                           drowningSurface: drowningSurfaceY.map { Float(y - $0) },
                           drowningFrames: terrainEngine == nil ? 3 * Float(Lemmings3Runtime.ticksPerSecond) : 16,
+                          classicDrowning: terrainEngine == .classic,
                           watercraft: actor.watercraft, waterline: actor.watercraft.map { Float(y) - Float($0.surfaceY) },
                           warp: actor.warp, warpReleaseTick: warpReleaseTick, disarming: actor.disarming,
                           launch: actor.launch, valve: valve, vault: actor.vault, poleGrip: poleGrip,
@@ -671,13 +673,42 @@ final class DioramaFigure {
         let kick: Float
         let fear: Float
 
-        init(frame: Float, frames: Float, reducedMotion: Bool) {
+        // DOS MAIN.DAT uses a sixteen-frame neutral silhouette. First the head
+        // dips, then the first hand surfaces (5–7), the opposite one (10–11),
+        // and the head bobs up once more (12–13) before the final small reach.
+        private static let classic: [(depth: Float, first: Float, second: Float)] = [
+            (0.53, 0.06, 0.06), (1.55, 0.21, 0.24), (2.37, 0.36, 0.39), (3.36, 0.24, 0.28),
+            (3.83, 0.54, 0.06), (3.26, 1.00, 0.00), (2.84, 0.94, 0.08), (3.12, 0.62, 0.08),
+            (3.64, 0.25, 0.10), (4.13, 0.06, 0.40), (3.54, 0.04, 1.00), (3.05, 0.08, 0.79),
+            (2.42, 0.23, 0.30), (2.71, 0.23, 0.10), (4.60, 0.62, 0.01), (9.67, 0.04, 0.01)
+        ]
+
+        init(frame: Float, frames: Float, classic: Bool, reducedMotion: Bool) {
             func unit(_ value: Float) -> Float { min(1, max(0, value)) }
             func ease(_ value: Float) -> Float {
                 let t = unit(value)
                 return t * t * (3 - 2 * t)
             }
             let p = unit(frame / max(1, frames - 1))
+            if classic {
+                let elapsed = p * 15
+                let lead = min(15, Int(elapsed)), trail = min(15, lead + 1)
+                let amount = ease(elapsed - Float(lead))
+                let a = Self.classic[lead], b = Self.classic[trail]
+                let first = a.first + (b.first - a.first) * amount
+                let second = a.second + (b.second - a.second) * amount
+                let twist = (first - second) * (reducedMotion ? 0.09 : 0.31)
+                sink = a.depth + (b.depth - a.depth) * amount
+                lean = -0.16 - 0.13 * max(first, second) + 0.30 * ease((p - 0.90) / 0.10)
+                roll = twist
+                lookUp = 0.33 + 0.19 * max(first, second)
+                opacity = 1 - ease((p - 0.94) / 0.06)
+                near = [0.72 + 0.42 * first, 1.18 + 3.17 * first, 1.16 + 1.24 * first]
+                far = [0.72 + 0.42 * second, 1.18 + 3.17 * second, -1.16 - 1.24 * second]
+                kick = twist * 2.2
+                fear = p < 0.94 ? 0.91 : 0.44
+                return
+            }
             let entry = ease(p / 0.10)
             let submerge = ease((p - 0.68) / 0.32)
             let reach = 1 - ease((p - 0.66) / 0.26)
@@ -745,6 +776,7 @@ final class DioramaFigure {
         let cycle = gesture.flatMap { $0.repeats ? $0.frames : nil }
         let nativeFrame = DioramaTickMotion.frame(from: frameFrom, to: sample.animation, cycle: cycle, fraction: fraction)
         let drowning = gesture == .drowning ? DrowningPose(frame: nativeFrame, frames: sample.drowningFrames,
+                                                           classic: sample.classicDrowning,
                                                            reducedMotion: reducedEffects) : nil
         let frame = gesture == .exiting
             ? DioramaExitPassage.presentationFrame(nativeFrame: nativeFrame, duration: sample.exitFrames) : nativeFrame
