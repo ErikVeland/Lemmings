@@ -1,4 +1,5 @@
 """Keep presentation edits separate from replay-engine changes."""
+from hashlib import sha256
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,6 +27,31 @@ class FingerprintTests(unittest.TestCase):
                 self.assertNotEqual(catalogue.fingerprint(), baseline)
         finally:
             catalogue.PROJECT = previous
+
+    def test_reviewed_mixed_source_requires_exact_hash(self):
+        previous = catalogue.PROJECT
+        previous_policy = catalogue.REVIEWED_PRESENTATION_EQUIVALENCES
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                catalogue.PROJECT = Path(directory)
+                sources = catalogue.PROJECT / "Sources/NxlvKit"
+                sources.mkdir(parents=True)
+                renderer = sources / "NxlvRenderer.swift"
+                old = b"old renderer"
+                reviewed = b"old renderer plus sidecar"
+                renderer.write_bytes(old)
+                baseline = catalogue.fingerprint()
+                catalogue.REVIEWED_PRESENTATION_EQUIVALENCES = {
+                    renderer.name: {"reviewed": sha256(reviewed).hexdigest(),
+                                    "equivalent": sha256(old).hexdigest()}
+                }
+                renderer.write_bytes(reviewed)
+                self.assertEqual(catalogue.fingerprint(), baseline)
+                renderer.write_bytes(reviewed + b" changed simulation")
+                self.assertNotEqual(catalogue.fingerprint(), baseline)
+        finally:
+            catalogue.PROJECT = previous
+            catalogue.REVIEWED_PRESENTATION_EQUIVALENCES = previous_policy
 
 
 if __name__ == '__main__':

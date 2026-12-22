@@ -1186,7 +1186,6 @@
 "Host" = "Host";
 "Hot Seat" = "Hot Seat";
 "Hot Seat ghosts" = "Hot-Seat-Geister";
-"Hot Seat recovery keeps the player list and the next turn." = "Die Hot-Seat-Wiederherstellung behält die Spielerliste und den nächsten Zug.";
 "Hot Seat starts" = "Begonnene lokale Mehrspielerpartien";
 "Hot Seat was not saved" = "Die lokale Mehrspielerpartie wurde nicht gespeichert";
 "Hot Seat: {0}" = "Hot Seat: {0}";
@@ -1948,6 +1947,7 @@
 "Oh Yes! More Lemmings!" = "Oh Yes! More Lemmings!";
 "Oh dear!" = "Ach, schade!";
 "On" = "Ein";
+"On Apple Vision Pro, play full-height levels on your table with sharper terrain, animated water and visible skill gear." = "Spiele auf Apple Vision Pro Levels in voller Höhe auf deinem Tisch, mit schärferem Gelände, animiertem Wasser und sichtbarer Ausrüstung.";
 "On pause, play only isolated percussion. Tracks without a rhythm part stop." = "Bei Pause nur einzelne Schlaginstrumente abspielen. Titel ohne Rhythmuspart werden angehalten.";
 "On your other device, choose Enter code." = "Wähle auf dem anderen Gerät „Code eingeben“.";
 "Once mistook a meeting for lunch." = "Verwechselte einmal eine Besprechung mit einem Mittagessen.";
@@ -1966,6 +1966,7 @@
 "One use · Expires after 10 minutes" = "Einmal verwendbar · 10 Minuten gültig";
 "One working route opens with:\n{0}\n\n{1}" = "Eine mögliche Route beginnt mit:\n{0}\n\n{1}";
 "Open" = "Öffnen";
+"Open About and choose Watch showcase to see tabletop play in action." = "Öffne „Über“ und wähle „Vorschau ansehen“, um den Tischmodus in Aktion zu sehen.";
 "Open Desk Clock" = "Tischuhr öffnen";
 "Open Game Center" = "Game Center öffnen";
 "Open Game Center from the game window to sign in." = "Öffne Game Center im Spielfenster, um dich anzumelden.";
@@ -2458,7 +2459,6 @@
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "Von {0} verdiente Belohnungen. {1} {2}. Seite {3} von {4}. Escape kehrt zum Ergebnis zurück.";
 "Rewind" = "Zurückspulen";
 "Rewind one tick" = "Einen Takt zurückspulen";
-"Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused." = "Zurückspulen startet einen neuen Zweig. Aktiviere die Wiederholung, um alte Züge im Pausenmodus zu prüfen.";
 "Rewind the current run" = "Aktuellen Lauf zurückspulen";
 "Rewinds" = "Zurückspulen";
 "Rewound {0}" = "{0} zurückgespult";
@@ -2594,7 +2594,6 @@
 "Scaling" = "Skalierung";
 "Scan or open this address on a phone or computer" = "Adresse mit einem Handy scannen oder auf einem Computer öffnen";
 "Scooper" = "Schaufler";
-"Score" = "Punktestand";
 "Score {0}" = "Punktzahl {0}";
 "Scores are saved locally. Retry to finish syncing." = "Punktzahlen werden lokal gespeichert. Versuche es erneut, um die Synchronisierung abzuschließen.";
 "Scores shared. Some replays remain local." = "Punktzahlen geteilt. Einige Wiederholungen bleiben lokal.";
@@ -2608,7 +2607,6 @@
 "Search levels" = "Level suchen";
 "Search playlists" = "Playlists suchen";
 "Section ${0} has no matching $END." = "Abschnitt ${0} hat kein passendes $END.";
-"See your score as you play. Rewind restores the score at that moment." = "Du siehst deine Punkte beim Spielen. Beim Zurückspulen wird der damalige Punktestand wiederhergestellt.";
 "Sega Genesis / Mega Drive FM" = "FM-Musik für Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM-Musik für Sega Genesis";
 "Sega VDP 64-Color 320x224" = "Sega VDP mit 64 Farben, 320×224";
@@ -2836,7 +2834,6 @@
 "Support purchases are available on iPhone and iPad." = "Unterstützungskäufe sind auf dem iPhone und iPad möglich.";
 "Support purchases are unavailable in the App Store." = "Unterstützungskäufe sind im App Store nicht verfügbar.";
 "Supporter mug" = "Tasse für Unterstützer";
-"Supporter rewards" = "Belohnungen für Unterstützer";
 "Surfer" = "Surfer";
 "Swap sticks" = "Sticks tauschen";
 "Swimmer" = "Schwimmer";
@@ -2869,6 +2866,7 @@
 "TRY AGAIN" = "Erneut versuchen";
 "TWISTER" = "Wirbler";
 "Tab: Next skill" = "Tab: nächste Fähigkeit";
+"Tabletop on Apple Vision Pro" = "Tischmodus auf Apple Vision Pro";
 "Tailored compact handheld level maps and chiptune audio." = "Angepasste kompakte Levelkarten und Chiptune-Audio für Handhelds.";
 "Take Most Saved from another local player by rescuing more." = "Übernimm „Meiste gerettet“ von einem anderen lokalen Spieler, indem du mehr rettest.";
 "Take Most Saved, Least Skills and Clean Rescue from rivals in one clear." = "Übernimm in einem Abschluss von deinen Rivalen „Meiste gerettet“, „Wenigste Fähigkeiten“ und „Saubere Rettung“.";
@@ -3141,7 +3139,6 @@
 "The steel mask needs {0} bytes; found {1}." = "Die Stahlmaske benötigt {0} Byte; gefunden wurden {1}.";
 "The style reference contains an unsafe path component." = "Der Stilverweis enthält einen unsicheren Pfadbestandteil.";
 "The style resolution contains duplicate assets for '{0}:{1}'." = "Die Stilauflösung enthält doppelte Inhalte für „{0}:{1}“.";
-"The support page explains both supporter rewards. Apple TV can restore your purchases." = "Die Supportseite erklärt beide Belohnungen für Unterstützer. Apple TV kann deine Käufe wiederherstellen.";
 "The synthetic Lemmings 3 level must include an eligible tool holder." = "Das synthetische Lemmings-3-Level muss einen Lemming enthalten, der ein Werkzeug tragen kann.";
 "The terrain data for this skill is unavailable." = "Die Geländedaten für diese Fähigkeit sind nicht verfügbar.";
 "The time limit cannot be negative." = "Das Zeitlimit darf nicht negativ sein.";
@@ -3152,6 +3149,7 @@
 "The turn passes when a level ends, won or lost." = "Der Zug wechselt, wenn ein Level endet, egal ob gewonnen oder verloren.";
 "The vegetable was unspecified." = "Um welches Gemüse es ging, blieb offen.";
 "The vessel will carry us far away" = "Das Schiff wird uns weit forttragen";
+"The video could not be played. Try again when you’re online." = "Das Video konnte nicht abgespielt werden. Versuche es erneut, sobald du online bist.";
 "The walk home felt shorter." = "Der Heimweg kam kürzer vor.";
 "The {0} INITIAL_FRAME is outside its animation strip and was clamped." = "Der INITIAL_FRAME-Wert von {0} liegt außerhalb seines Animationsstreifens und wurde begrenzt.";
 "The {0} contains an empty frame." = "{0} enthält einen leeren Frame.";
@@ -3508,6 +3506,7 @@
 "Was invited back without asking." = "Wurde erneut eingeladen, ohne danach zu fragen.";
 "Was thanked for noticing a draught." = "Es gab Dank für den Hinweis auf die Zugluft.";
 "Watch and listen" = "Zusehen und zuhören";
+"Watch showcase" = "Video ansehen";
 "Watch solution?" = "Lösung ansehen?";
 "Watch the worker's direction before assigning a skill." = "Achte auf die Laufrichtung, bevor du eine Fähigkeit zuweist.";
 "We built a Snow Lemming." = "Wir haben einen Schnee-Lemming gebaut.";

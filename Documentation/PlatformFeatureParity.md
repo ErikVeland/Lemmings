@@ -453,6 +453,15 @@ returns to the selected version in the list.
 playback and returns to the overview. The 1.5-second delay applies only to
 automatic loading screens. Both modes use the same music and motion settings.
 
+**Watch showcase** is a separate About action next to the cracktro on Mac,
+iPhone, iPad, Duo and Apple TV. It streams the matching product video on
+demand using native player controls. Unconverted Store installations play
+the Ultimate Lemmix reel. The standalone edition and Store installations with
+a validated, activated original-resource bundle play the Ultimate Lemmings reel.
+Back stops playback and returns to About; a network failure leaves the
+offline About content available. Verify the hosted files and physical
+controller/remote playback separately from source-level checks.
+
 Package checks cover both histories. Shared rendering checks cover the index,
 release pages and intro at phone, tablet and TV sizes. The iOS and tvOS SDK
 checks compile the UI. Physical device input and audible playback need
@@ -2041,6 +2050,36 @@ result does not submit progress or change sharing settings.
 
 Physical playback, Apple TV controller focus and live public data remain
 separate from offscreen layout and SDK compilation checks.
+
+### Vision Pro tabletop terrain presentation
+
+A tabletop section renders every row of the level. Broad maps still page
+horizontally; the section picker, targeting and minimap share the same bounds.
+Checkpoints from versions that divided a map vertically restore the original
+horizontal column without changing the saved simulation.
+
+NeoLemmix tabletop fronts use the supplied 2× display layer when available.
+Collision, terrain classification and gameplay continue to use the native logic
+grid. Other engines retain their own source art. Weathering sculpts the depth around
+a recognised natural rock edge at the real level boundary, not along synthetic
+horizontal page cuts. Egyptian and identified NeoLemmix masonry keep planar
+faces and straight courses; unknown artwork does not receive added rock
+weathering. Gameplay coordinates and the saved simulation are unchanged.
+Physical tabletop anchoring, room lighting and comfort on a headset still
+require device acceptance.
+
+### Vision Pro tabletop skill presentation
+
+Direct NeoLemmix tabletop levels use their authored skill sprites in the dock.
+The game prepares these icons once per level, with standard-resolution artwork
+as a fallback. A mirrored session continues to use its existing cursor-art
+fallback until that path supplies the NeoLemmix icon data.
+
+Classic and NeoLemmix tabletop actors receive permanent skills from the native
+engine snapshot. Their backpacks use the same colours as the corresponding
+2D art. The backpacks follow the torso and do not change skill eligibility,
+physics or saved data. Lemmings 2 and 3 retain their own equipment. Offscreen
+rendering does not verify visibility or comfort on a physical headset.
 
 ## Validation and remaining acceptance
 

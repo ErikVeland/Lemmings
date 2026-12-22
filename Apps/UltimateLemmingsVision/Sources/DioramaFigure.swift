@@ -19,6 +19,10 @@ final class DioramaFigure {
     private let fringe = Entity()
     private let nape = Entity()
     private let coat: ModelEntity
+    private var passivePack: Entity?
+    private var passivePackShell: ModelEntity?
+    private var passivePackPanels: [ModelEntity] = []
+    private var passivePackColours: [UInt32] = []
     private let seams: ModelEntity?
     private var clothSurface: DioramaClothSurface?
     private let leftArm = DioramaPuppetSculpt.Sleeve()
@@ -120,6 +124,9 @@ final class DioramaFigure {
         let terrainContact: LemmingTerrainContact?
         let terrainOffset: SIMD2<Float>?
         let hazardContact: LemmingHazardContact?
+        let drowningSurface: Float?
+        let drowningFrames: Float
+        let classicDrowning: Bool
         let watercraft: MobileDioramaWatercraft?
         let waterline: Float?
         let warp: MobileDioramaWarpTransit?
@@ -259,6 +266,7 @@ final class DioramaFigure {
         if lemmix { body.addChild(DioramaPuppetSculpt.lemmixScarf()) }
         if let seams { body.addChild(seams) }
         head.position = [0.08, 2.38, 0]
+        head.name = "actor-head"
         head.addChild(face.entity)
         body.addChild(head)
         leftArm.shoulder.position = [-0.10, 1.96, 1.02]
@@ -279,14 +287,70 @@ final class DioramaFigure {
         root.addChild(feedback)
     }
 
+    private static let packMesh = MeshResource.generateBox(size: [0.74, 1.32, 1.48], cornerRadius: 0.25)
+    private static let packPanelMesh = MeshResource.generateBox(size: [0.33, 0.17, 1.51], cornerRadius: 0.057)
+    private static let packStrapMesh = MeshResource.generateBox(size: [1.66, 0.13, 0.22], cornerRadius: 0.06)
+    private static let packShell = DioramaCraft.finish(UIColor(red: 0.27, green: 0.18, blue: 0.13, alpha: 1), roughness: 0.94)
+
+    private func updatePassivePack(colours: [UInt32]) {
+        guard passivePackColours != colours else { return }
+        passivePackColours = colours
+        guard !colours.isEmpty else {
+            passivePack?.isEnabled = false
+            return
+        }
+        let pack: Entity
+        if let passivePack {
+            pack = passivePack
+        } else {
+            pack = Entity()
+            pack.name = "permanent-skill-backpack"
+            pack.position = [-1.44, 1.86, 0]
+            let shell = DioramaCraft.form(Self.packMesh, Self.packShell)
+            pack.addChild(shell)
+            passivePackShell = shell
+            for side: Float in [-1, 1] {
+                let strap = DioramaCraft.form(Self.packStrapMesh, Self.packShell, at: [0.51, 0.55, side * 0.63])
+                strap.orientation = .init(angle: -0.11, axis: [0, 0, 1])
+                pack.addChild(strap)
+            }
+            body.addChild(pack)
+            passivePack = pack
+        }
+        pack.isEnabled = true
+        // Reuse the actor's panels on rewind, subsequent assignments and model reuse.
+        while passivePackPanels.count < colours.count {
+            let panel = DioramaCraft.form(Self.packPanelMesh, Self.packShell)
+            pack.addChild(panel)
+            passivePackPanels.append(panel)
+        }
+        let spacing = 1.06 / Float(colours.count)
+        for (index, panel) in passivePackPanels.enumerated() {
+            panel.isEnabled = index < colours.count
+            guard panel.isEnabled else { continue }
+            let rgb = colours[index]
+            let color = UIColor(red: CGFloat((rgb >> 16) & 255) / 255,
+                                green: CGFloat((rgb >> 8) & 255) / 255,
+                                blue: CGFloat(rgb & 255) / 255, alpha: 1)
+            let material = DioramaCraft.finish(color, roughness: 0.86)
+            panel.model?.materials = [material]
+            if colours.count == 1 { passivePackShell?.model?.materials = [material] }
+            panel.position = [-0.23, (Float(colours.count - 1) * 0.5 - Float(index)) * spacing, 0]
+            panel.scale.y = (spacing - 0.035) / 0.17
+        }
+        if colours.count > 1 { passivePackShell?.model?.materials = [Self.packShell] }
+    }
+
     func update(_ actor: MobileDioramaActor, x: Int, y: Int, tick: Int, interval: Float, playing: Bool, fraction: Float,
                 footing: DioramaFooting?, exitRoute: ExitRoute?, diggerFrameOffset: Float,
                 terrainEngine: DioramaTerrainWorkMotion.Engine?, terrainContact: LemmingTerrainContact?,
-                hazardContact: LemmingHazardContact?, warpReleaseTick: Int?, valve: DioramaMechanismRig.ValveGrip?,
+                hazardContact: LemmingHazardContact?, drowningSurfaceY: Int? = nil,
+                warpReleaseTick: Int?, valve: DioramaMechanismRig.ValveGrip?,
                 poleGrip: SIMD3<Float>?, gust: SIMD2<Float>,
                 state: MobileAssignmentState?,
                 focused: Bool, confirmed: Bool, reducedEffects: Bool, contact: DioramaPuppetCompany.Contact?,
                 aisleDepth: Float, detailed: Bool, simulateCloth: Bool) {
+        updatePassivePack(colours: actor.passivePackColours)
         self.footing = footing
         self.diggerFrameOffset = diggerFrameOffset
         let motionSettingChanged = self.reducedEffects != reducedEffects
@@ -321,6 +385,9 @@ final class DioramaFigure {
                           terrainOffset: terrainStroke.map {
                               [Float(Double($0.x) + 0.5 - actor.foot.x), Float(actor.foot.y - Double($0.y))]
                           }, hazardContact: hazardContact,
+                          drowningSurface: drowningSurfaceY.map { Float(y - $0) },
+                          drowningFrames: terrainEngine == nil ? 3 * Float(Lemmings3Runtime.ticksPerSecond) : 16,
+                          classicDrowning: terrainEngine == .classic,
                           watercraft: actor.watercraft, waterline: actor.watercraft.map { Float(y) - Float($0.surfaceY) },
                           warp: actor.warp, warpReleaseTick: warpReleaseTick, disarming: actor.disarming,
                           launch: actor.launch, valve: valve, vault: actor.vault, poleGrip: poleGrip,
@@ -592,6 +659,75 @@ final class DioramaFigure {
         root.components.set(CollisionComponent(shapes: [shape]))
     }
 
+    /// The 2D death is a finite sequence, not a locomotion loop: break the
+    /// surface, alternate the reaching hands, then sink entirely. Native frames
+    /// drive the pose so pauses, scrubbing and a NeoLemmix swimmer rescue agree.
+    private struct DrowningPose {
+        let sink: Float
+        let lean: Float
+        let roll: Float
+        let lookUp: Float
+        let opacity: Float
+        let near: SIMD3<Float>
+        let far: SIMD3<Float>
+        let kick: Float
+        let fear: Float
+
+        // DOS MAIN.DAT uses a sixteen-frame neutral silhouette. First the head
+        // dips, then the first hand surfaces (5–7), the opposite one (10–11),
+        // and the head bobs up once more (12–13) before the final small reach.
+        private static let classic: [(depth: Float, first: Float, second: Float)] = [
+            (0.53, 0.06, 0.06), (1.55, 0.21, 0.24), (2.37, 0.36, 0.39), (3.36, 0.24, 0.28),
+            (3.83, 0.54, 0.06), (3.26, 1.00, 0.00), (2.84, 0.94, 0.08), (3.12, 0.62, 0.08),
+            (3.64, 0.25, 0.10), (4.13, 0.06, 0.40), (3.54, 0.04, 1.00), (3.05, 0.08, 0.79),
+            (2.42, 0.23, 0.30), (2.71, 0.23, 0.10), (4.60, 0.62, 0.01), (9.67, 0.04, 0.01)
+        ]
+
+        init(frame: Float, frames: Float, classic: Bool, reducedMotion: Bool) {
+            func unit(_ value: Float) -> Float { min(1, max(0, value)) }
+            func ease(_ value: Float) -> Float {
+                let t = unit(value)
+                return t * t * (3 - 2 * t)
+            }
+            let p = unit(frame / max(1, frames - 1))
+            if classic {
+                let elapsed = p * 15
+                let lead = min(15, Int(elapsed)), trail = min(15, lead + 1)
+                let amount = ease(elapsed - Float(lead))
+                let a = Self.classic[lead], b = Self.classic[trail]
+                let first = a.first + (b.first - a.first) * amount
+                let second = a.second + (b.second - a.second) * amount
+                let twist = (first - second) * (reducedMotion ? 0.09 : 0.31)
+                sink = a.depth + (b.depth - a.depth) * amount
+                lean = -0.16 - 0.13 * max(first, second) + 0.30 * ease((p - 0.90) / 0.10)
+                roll = twist
+                lookUp = 0.33 + 0.19 * max(first, second)
+                opacity = 1 - ease((p - 0.94) / 0.06)
+                near = [0.72 + 0.42 * first, 1.18 + 3.17 * first, 1.16 + 1.24 * first]
+                far = [0.72 + 0.42 * second, 1.18 + 3.17 * second, -1.16 - 1.24 * second]
+                kick = twist * 2.2
+                fear = p < 0.94 ? 0.91 : 0.44
+                return
+            }
+            let entry = ease(p / 0.10)
+            let submerge = ease((p - 0.68) / 0.32)
+            let reach = 1 - ease((p - 0.66) / 0.26)
+            let wave = reducedMotion ? 0 : sin(p * 6.8 * .pi - 0.35) * reach
+            let bob = reducedMotion ? 0 : (0.55 * sin(p * 5.3 * .pi) + 0.32 * cos(p * 9.1 * .pi)) * entry * reach
+            // Hold the face and shoulders out of the water during the struggle.
+            // The last push trails down past the lowest rendered water surface.
+            sink = 0.53 + 1.54 * entry + 7.60 * submerge + bob
+            lean = -0.30 * entry + 0.38 * submerge + 0.24 * wave
+            roll = 0.31 * wave
+            lookUp = 0.46 * entry * reach
+            opacity = 1 - ease((p - 0.91) / 0.09)
+            near = [0.66 + 0.34 * reach - 0.81 * wave, 1.27 + 2.54 * reach + 1.02 * wave, 1.44 + 0.94 * reach + 0.40 * wave]
+            far = [0.64 + 0.35 * reach + 0.81 * wave, 1.23 + 2.48 * reach - 1.08 * wave, -1.45 - 0.94 * reach + 0.40 * wave]
+            kick = wave
+            fear = p < 0.85 ? 0.88 : 0.44
+        }
+    }
+
     private static func workContact(_ contact: LemmingTerrainContact?, during action: String) -> LemmingTerrainContact? {
         guard let contact else { return nil }
         switch DioramaPuppetAction.resolve(action) {
@@ -639,6 +775,9 @@ final class DioramaFigure {
         let frameCount = Float(gesture?.frames ?? 8)
         let cycle = gesture.flatMap { $0.repeats ? $0.frames : nil }
         let nativeFrame = DioramaTickMotion.frame(from: frameFrom, to: sample.animation, cycle: cycle, fraction: fraction)
+        let drowning = gesture == .drowning ? DrowningPose(frame: nativeFrame, frames: sample.drowningFrames,
+                                                           classic: sample.classicDrowning,
+                                                           reducedMotion: reducedEffects) : nil
         let frame = gesture == .exiting
             ? DioramaExitPassage.presentationFrame(nativeFrame: nativeFrame, duration: sample.exitFrames) : nativeFrame
         let exit: DioramaExitPassage? = gesture == .exiting ? exitRoute.map {
@@ -687,8 +826,22 @@ final class DioramaFigure {
         let swingDepth = (traversalMotion?.depth ?? rideMotion?.depth ?? 0) * sample.facing
         puppet.position = SIMD3(drawingOffset.x, drawingOffset.y + warpMotion.lift, depth + warpMotion.depth + swingDepth)
             + (exit?.offset ?? .zero)
+        if let drowning {
+            let surface = sample.drowningSurface ?? rendered.y
+            puppet.position.y = surface - root.position.y - drowning.sink
+        }
         puppet.scale = warpMotion.scale
-        let heading = simd_quatf(angle: exit?.yaw ?? yaw, axis: [0, 1, 0])
+        // Original drowning strips are direction-neutral. Turn the puppet toward
+        // the front of its diorama so the open palms and panic face are visible,
+        // rather than drifting sideways with its previous locomotion heading.
+        var headingAngle = exit?.yaw ?? yaw
+        if drowning != nil {
+            let p = min(1, max(0, nativeFrame / 2))
+            let turn = p * p * (3 - 2 * p)
+            let delta = -Float.pi / 2 - headingAngle
+            headingAngle += atan2(sin(delta), cos(delta)) * turn
+        }
+        let heading = simd_quatf(angle: headingAngle, axis: [0, 1, 0])
         if let boots = sample.magnoBoots {
             let angle = DioramaMagnoMotion.angle(for: boots.orientation)
             let previous = magneticAngleFrom ?? angle
@@ -710,7 +863,8 @@ final class DioramaFigure {
                 puppet.position += heading.act(pivot) - puppet.orientation.act(pivot)
             }
         }
-        if let exit { puppet.components.set(OpacityComponent(opacity: exit.opacity)) }
+        if let drowning { puppet.components.set(OpacityComponent(opacity: drowning.opacity)) }
+        else if let exit { puppet.components.set(OpacityComponent(opacity: exit.opacity)) }
         else if puppet.components.has(OpacityComponent.self) { puppet.components.remove(OpacityComponent.self) }
         let motion = gesture?.pose(at: sample.warp != nil && reducedEffects ? 0 : frame)
         let brace = bracePose(sample.charge?.brace, fraction: fraction)
@@ -856,7 +1010,7 @@ final class DioramaFigure {
         let zombieMood = sample.isZombie && (sample.walking || sample.airborne)
         let faceMood = chargeMood ?? (zombieMood ? .zombie : mood(for: gesture))
         let expression = DioramaPuppetExpression.sample(id: actorID, time: expressionTime,
-            mood: faceMood, fear: brace?.kind == .stoner || zombieMood ? 0 : alarm,
+            mood: faceMood, fear: drowning?.fear ?? (brace?.kind == .stoner || zombieMood ? 0 : alarm),
             animated: !reducedEffects && brace?.kind != .stoner, social: socialLook)
         face.apply(expression)
         let controlledStretch = brace?.pose.stretch ?? jumpMotion?.stretch ?? canopyPose?.stretch ?? 0
@@ -872,8 +1026,9 @@ final class DioramaFigure {
                          bodyHeight + launch.lift + blockerRecoil.rise, bodyDepth + blockerRecoil.depth]
         let exhaleTurn = -sample.facing * 0.35 * reaction.release
         let bank = rideMotion?.bank ?? danceMotion?.bank ?? stroke?.roll ?? jumpMotion?.bank ?? canopyPose?.bank ?? shamble?.bank ?? 0
-        body.orientation = .init(angle: lean, axis: [0, 0, 1]) * .init(angle: roll + exhaleTurn, axis: [0, 1, 0])
-            * .init(angle: bank, axis: [1, 0, 0])
+        body.orientation = .init(angle: drowning?.lean ?? lean, axis: [0, 0, 1])
+            * .init(angle: roll + exhaleTurn, axis: [0, 1, 0])
+            * .init(angle: drowning?.roll ?? bank, axis: [1, 0, 0])
         body.scale = [1 - stretch * 0.38 + 0.07 * curl, (1 + stretch) * (1 - 0.22 * curl), 1 - stretch * 0.38]
         let gripShift = sample.poleGrip.flatMap { grip in
             root.parent.map { guideTorso(to: grip, in: $0, limit: sample.runsWithPole ? 0.34 : 3.65) }
@@ -882,6 +1037,7 @@ final class DioramaFigure {
         let look = reducedEffects ? SIMD2<Float>.zero : expressionLook(expression)
         let workLook = stroke.map { 0.19 * $0.crouch } ?? 0
         let pitch = -lean * (digging ? 0.25 : 0.76) + nod + look.y + socialLook.nod + 0.17 * reaction.release + workLook
+            + (drowning?.lookUp ?? 0)
             - 0.95 * curl
         let danceLook: Float
         if let partnerX = sample.dancePartnerX, danceMotion != nil {
@@ -902,7 +1058,11 @@ final class DioramaFigure {
             var hip = body.position + body.orientation.act(SIMD3(0, 0.12, leg.side * 0.58) * body.scale)
             var stride = leg.side * 0.19
             var lift: Float = 0, pitch: Float = 0
-            if let ride, let rideMotion {
+            if let drowning {
+                stride = -0.18 + leg.side * 0.78 * drowning.kick
+                lift = 0.62 + leg.side * 0.39 * drowning.kick
+                pitch = -0.28 + leg.side * 0.45 * drowning.kick
+            } else if let ride, let rideMotion {
                 let foot = leg.side > 0 ? rideMotion.near : rideMotion.far
                 let centre = DioramaRideRig.bootCentre(foot, side: leg.side, equipment: equipment,
                     support: ride.support != nil, facing: sample.facing, at: rendered, footing: footing)
@@ -1069,14 +1229,18 @@ final class DioramaFigure {
         let nearBend = 0.19 + max(0, nearSwing) * 0.33 + 0.41 * reaction.brace - 0.11 * reaction.release
         let farBend = 0.18 + max(0, farSwing) * 0.33 + 0.44 * reaction.brace - 0.10 * reaction.release
         let shoulderHeight: Float = overhead ? 2.44 : 1.96 + reaction.shoulder
-        let armScale: Float = if danceMotion != nil, !reducedEffects { leadsDance ? 1.08 : 1.03 }
+        let armScale: Float = if drowning != nil, !reducedEffects { 1.34 }
+            else if danceMotion != nil, !reducedEffects { leadsDance ? 1.08 : 1.03 }
             else { traversalHands == nil ? 1 : traversal?.armScale ?? 1 }
         leftArm.setReachScale(armScale)
         rightArm.setReachScale(armScale)
         leftArm.shoulder.position.y = shoulderHeight
         rightArm.shoulder.position.y = shoulderHeight
         let holdsItem = sample.chroniclesTool?.handTool != nil
-        if sample.warp != nil && !reducedEffects {
+        if let drowning {
+            leftArm.pose(toward: drowning.near, pinned: true)
+            rightArm.pose(toward: drowning.far, pinned: true)
+        } else if sample.warp != nil && !reducedEffects {
             let tuck = warpMotion.tuck
             poseGrips(near: [1.07 - 0.39 * tuck, 1.51 + 0.63 * tuck, 1.27],
                       far: [1.14 - 0.43 * tuck, 1.38 + 0.69 * tuck, -1.26])
@@ -1190,8 +1354,8 @@ final class DioramaFigure {
                 leftArm.pose(swing: reach.swing, flare: reach.flare, bend: reach.bend)
             }
         }
-        leftArm.showPalm(toward: blockerPost != nil && !holdsItem ? 1 : nil, relativeTo: body)
-        rightArm.showPalm(toward: blockerPost != nil ? -1 : nil, relativeTo: body)
+        leftArm.showPalm(toward: drowning != nil || (blockerPost != nil && !holdsItem) ? 1 : nil, relativeTo: body)
+        rightArm.showPalm(toward: drowning != nil || blockerPost != nil ? -1 : nil, relativeTo: body)
         poseClod(in: stroke)
         poseWrench(turn: wrenchTurn)
         poseTool(workImpact == .place && grip?.kind == .brick ? nil : grip, lean: lean)

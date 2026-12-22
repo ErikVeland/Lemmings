@@ -79,6 +79,9 @@ public typealias Lemmings2MobileGhostRenderer = (
 public final class Lemmings2MobileSession: MobileGameSession {
     public var artworkRenderer: ((Lemmings2Runtime, MobileTargetSelection?, [MobileReplayGhost<Lemmings2Runtime>], Bool) throws -> MobilePixelFrame)?
     private var macArtwork = false
+    // Standalone tabletop uses the same default appearance as ClassicSettings;
+    // shared sessions can opt into original VGA via the existing setting.
+    public private(set) var dioramaUsesMacArtwork = true
     private let macSpriteCache = MobileSequelArtworkCache()
     public var renderScale: Double { macArtwork && artworkRenderer != nil ? 2 : 1 }
     public var availableGraphics: [ClassicGraphicsSource] { artworkRenderer == nil ? [] : [.dosVGA, .macintosh] }
@@ -95,7 +98,9 @@ public final class Lemmings2MobileSession: MobileGameSession {
         copy.skillCursorFrames = skillCursorFrames
         copy.spriteProvider = spriteProvider
         copy.artworkRenderer = artworkRenderer
+        copy.dioramaClassicTribesTiles = dioramaClassicTribesTiles
         copy.applySettings(spriteFeedback.settings)
+        copy.dioramaUsesMacArtwork = dioramaUsesMacArtwork
         return copy
     }
 
@@ -107,6 +112,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
     public func applySettings(_ settings: ClassicSettings) {
         spriteFeedback.settings = settings
         macArtwork = settings.graphics == .macintosh || settings.graphics == .macintoshMonochrome
+        dioramaUsesMacArtwork = macArtwork
     }
     public func spriteHighlight(for actor: Int) -> MobileSpriteHighlight? {
         artworkSprite(spriteFeedback.sprite(in: runtime, id: actor, tick: runtime.tick, ticksPerSecond: ticksPerSecond))
@@ -262,11 +268,30 @@ public final class Lemmings2MobileSession: MobileGameSession {
     public var dioramaTerrain: MobileDioramaTerrain? {
         .init(width: runtime.configuration.width, height: runtime.configuration.height,
               solid: runtime.solid.map { $0 ? 1 : 0 }, initialSolid: dioramaInitialSolid,
-              steel: dioramaSteel, artwork: dioramaArtwork, ice: dioramaIce)
+              steel: dioramaSteel, artwork: dioramaArtwork,
+              highResolutionArtwork: dioramaUsesMacArtwork ? dioramaMacArtwork : [],
+              authoredSurface: runtime.configuration.tribe == 4 ? .masonry : .unspecified, ice: dioramaIce)
     }
+
+    /// Native Classic-style L2 terrain tile IDs; never used for collision.
+    public internal(set) var dioramaClassicTribesTiles: [UInt16] = []
 
     private lazy var dioramaArtwork = MobileIndexedTerrainCache.expand(
         initial.pixels, palette: initial.configuration.palette)
+    // The facade follows static source coordinates, just like the 1×
+    // texture. Native terrain edits remove mesh cells or use construction art;
+    // they do not regenerate or re-register the surviving source pixels.
+    private lazy var dioramaMacArtwork: [UInt8] = {
+        let configuration = initial.configuration
+        let palette = configuration.palette
+        guard let source = try? SequelMacFrame(width: configuration.width, height: configuration.height,
+            rgba: dioramaArtwork, sourcePalette: palette.count == 1024 ? palette : nil),
+            let reconstructed = try? SequelMacArtwork.reconstruct(source,
+                category: .lemmings2Terrain(tribe: configuration.tribe),
+                preservedPixels: initial.pixels.map { $0 == 0 })
+        else { return [] }
+        return reconstructed.rgba
+    }()
     private lazy var dioramaInitialSolid: [UInt8] = initial.solid.map { $0 ? 1 : 0 }
     private lazy var dioramaSteel: [UInt8] = initial.configuration.steel.map { $0 ? 1 : 0 }
     private lazy var dioramaIce = initial.configuration.ice.map {
@@ -309,8 +334,27 @@ public final class Lemmings2MobileSession: MobileGameSession {
                   traversal: .tribes($0, in: runtime), ride: .tribes($0, in: runtime, contact: rideContacts[$0.id]),
                   dance: .tribes($0, in: runtime, timing: danceTiming), charge: .tribes($0, in: runtime),
                   jump: .tribes($0, in: runtime), blocker: blockerContacts[$0.id],
-                  canopy: .init(kind: .tribes, action: $0.state.rawValue, frame: $0.age, x: $0.x, y: $0.y, cue: canopies[$0.id]))
+                  canopy: .init(kind: .tribes, action: $0.state.rawValue, frame: $0.age, x: $0.x, y: $0.y, cue: canopies[$0.id]),
+                  passivePackColours: Self.passivePackColours(for: $0))
         }
+    }
+
+    private static func passivePackColours(for actor: Lemmings2Runtime.Lemming) -> [UInt32] {
+        switch actor.state {
+        case .exiting, .saved, .dead, .drowning, .exploding, .trapped, .trapDying: return []
+        default: break
+        }
+        var colours: [UInt32] = []
+        if actor.climber && actor.floater { colours.append(0x9B4EC6) }
+        else if actor.climber { colours.append(0x975C2F) }
+        else if actor.floater { colours.append(0xF08524) }
+        if actor.rockClimber { colours.append(0xC9A25E) }
+        if actor.parachuter { colours.append(0xF4BC67) }
+        if actor.swimmer { colours.append(0x00BBEE) }
+        if actor.runner { colours.append(0xB4D74D) }
+        if actor.slider { colours.append(0xE63965) }
+        if actor.skater { colours.append(0x9EA6EF) }
+        return colours
     }
 
     public var dioramaProps: [MobileDioramaProp] {
@@ -837,6 +881,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
             ghostRenderer: ghostRenderer, soundBank: soundBank)
         copy.actorPalette = actorPalette
         copy.dioramaImage = dioramaImage
+        copy.dioramaAuthoredSurface = dioramaAuthoredSurface
         copy.spriteProvider = spriteProvider
         copy.artworkRenderer = artworkRenderer
         copy.applySettings(spriteFeedback.settings)
@@ -1008,9 +1053,10 @@ public final class Lemmings3MobileSession: MobileGameSession {
     public var dioramaTerrain: MobileDioramaTerrain? {
         .init(width: runtime.configuration.width, height: runtime.configuration.height,
               solid: runtime.attributes.map { $0 & 0x20 == 0 ? 0 : 1 }, initialSolid: dioramaInitialSolid,
-              steel: dioramaSteel, artwork: dioramaArtwork)
+              steel: dioramaSteel, artwork: dioramaArtwork, authoredSurface: dioramaAuthoredSurface)
     }
 
+    var dioramaAuthoredSurface: MobileDioramaAuthoredSurface = .unspecified
     var dioramaImage: SequelIndexedImage?
     private lazy var dioramaArtwork: [UInt8] = dioramaImage.map {
         MobileIndexedTerrainCache.expand($0.pixels, palette: $0.palette)
@@ -1482,6 +1528,9 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         copy.spriteProvider = spriteProvider
         copy.artworkProvider = artworkProvider
         copy.dioramaArtwork = dioramaArtwork
+        copy.dioramaHighResolutionArtwork = dioramaHighResolutionArtwork
+        copy.dioramaSpatialTerrainDetails = dioramaSpatialTerrainDetails
+        copy.dioramaAuthoredSurface = dioramaAuthoredSurface
         copy.applySettings(spriteFeedback.settings)
         return copy
     }
@@ -1561,6 +1610,17 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     }
 
     public var dioramaArtwork: [UInt8] = []
+    public var dioramaHighResolutionArtwork: [UInt8] = []
+    public var dioramaSpatialTerrainDetails: [UInt8] = []
+    public var dioramaAuthoredSurface: MobileDioramaAuthoredSurface = .unspecified
+
+    public static func dioramaSurface(for level: NxlvLevel) -> MobileDioramaAuthoredSurface {
+        guard !level.terrainPieces.isEmpty, level.terrainGroups.isEmpty else { return .unspecified }
+        let styles = Set(level.terrainPieces.map { ($0.style ?? level.themeStyle).lowercased() })
+        if styles.isSubset(of: ["orig_dirt", "ohno_rock"]) { return .bedrock }
+        if styles.isSubset(of: ["orig_pillar", "ohno_brick", "orig_marble"]) { return .masonry }
+        return .unspecified
+    }
     public var dioramaHazardContacts: [LemmingHazardContact] { simulation.hazardContacts ?? [] }
     public var dioramaTerrainContacts: [LemmingTerrainContact] { simulation.terrainContacts ?? [] }
     public var dioramaWarpCues: [LemmingWarpCue] { simulation.warpCues ?? [] }
@@ -1574,7 +1634,9 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     public var dioramaTerrain: MobileDioramaTerrain? {
         .init(width: simulation.terrain.width, height: simulation.terrain.height,
               solid: simulation.terrain.solidMask, initialSolid: initial.terrain.solidMask,
-              steel: simulation.terrain.steelMask, artwork: dioramaArtwork, stonerOwners: simulation.terrain.stonerOwnerMask)
+              steel: simulation.terrain.steelMask, artwork: dioramaArtwork,
+              highResolutionArtwork: dioramaHighResolutionArtwork, authoredSurface: dioramaAuthoredSurface,
+              spatialTerrainDetails: dioramaSpatialTerrainDetails, stonerOwners: simulation.terrain.stonerOwnerMask)
     }
 
     public var dioramaActors: [MobileDioramaActor] {
@@ -1596,7 +1658,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
                   charge: .neo($0, in: simulation), jump: .neo($0, in: simulation.terrain), blocker: blockerContacts[$0.id],
                   isNeutral: $0.traits.contains(.neutral),
                   canopy: .init(kind: .neo, action: action, frame: $0.animationFrame, x: $0.position.x, y: $0.position.y,
-                                cue: canopies[$0.id]), isZombie: $0.traits.contains(.zombie), identityCue: identity[$0.id])
+                                cue: canopies[$0.id]), isZombie: $0.traits.contains(.zombie), identityCue: identity[$0.id],
+                  passivePackColours: NeoLemmixSpritePixels.packColours(action: $0.action, traits: $0.traits))
         }
     }
 

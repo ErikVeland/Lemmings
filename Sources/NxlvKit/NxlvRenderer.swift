@@ -278,6 +278,25 @@ public struct NxlvRenderedGadgetAnimation: Sendable, Equatable {
   }
 }
 
+/// Named source terrain which represents an object rather than a volume of rock.
+public enum NxlvSpatialTerrainDetail: UInt8, Sendable {
+  case ordinary, root, bone, sign, cross, wellRoof, wellPost, wellBody, marker, log, logLashing
+
+  fileprivate init(style: String, piece: String) {
+    guard style.lowercased() == "orig_dirt" else { self = .ordinary; return }
+    switch piece.lowercased() {
+    case "roots_01", "roots_02", "roots_03", "roots_04": self = .root
+    case "bridge_01", "bridge_02", "bridge_03", "bridge_04", "bridge_05": self = .log
+    case "bones_01", "bones_02", "bones_03": self = .bone
+    case "sign_01", "sign_02": self = .sign
+    case "sign_03": self = .cross
+    case "sign_04": self = .wellBody
+    case "sign_05", "sign_06": self = .marker
+    default: self = .ordinary
+    }
+  }
+}
+
 public struct NxlvRenderedLevel: Sendable {
   public let width: Int
   public let height: Int
@@ -303,6 +322,8 @@ public struct NxlvRenderedLevel: Sendable {
   public let terrainRGBA: [UInt8]
   /// Optional 2× Macintosh display pixels. Never used to construct physics masks.
   public let macTerrainRGBA: [UInt8]
+  /// Optional display-only tag of the surviving top authored terrain pixel.
+  public let spatialTerrainDetails: [UInt8]
   public let foregroundRGBA: [UInt8]
   public let macForegroundRGBA: [UInt8]
   /// CE's theme MASK colour, used for newly constructed terrain.
@@ -322,6 +343,7 @@ public struct NxlvRenderedLevel: Sendable {
     macBackgroundRGBA: [UInt8] = [],
     terrainRGBA: [UInt8] = [],
     macTerrainRGBA: [UInt8] = [],
+    spatialTerrainDetails: [UInt8] = [],
     foregroundRGBA: [UInt8] = [],
     macForegroundRGBA: [UInt8] = [],
     constructiveRGBA: [UInt8] = [0xD0, 0xB0, 0x80, 0xFF]
@@ -340,6 +362,7 @@ public struct NxlvRenderedLevel: Sendable {
     self.macBackgroundRGBA = macBackgroundRGBA
     self.terrainRGBA = terrainRGBA
     self.macTerrainRGBA = macTerrainRGBA
+    self.spatialTerrainDetails = spatialTerrainDetails
     self.foregroundRGBA = foregroundRGBA
     self.macForegroundRGBA = macForegroundRGBA
     self.constructiveRGBA = constructiveRGBA
@@ -373,17 +396,20 @@ public struct NxlvRenderer: Sendable {
   public let retainsVisualLayers: Bool
   public let macArtwork: NeoLemmixMacArtwork?
   public let highResolution: Bool
+  public let retainsSpatialTerrainDetails: Bool
 
   public init(
     limits: NxlvRendererLimits = NxlvRendererLimits(),
     retainsVisualLayers: Bool = false,
     macArtwork: NeoLemmixMacArtwork? = nil,
-    highResolution: Bool = false
+    highResolution: Bool = false,
+    retainsSpatialTerrainDetails: Bool = false
   ) {
     self.limits = limits
     self.retainsVisualLayers = retainsVisualLayers
     self.macArtwork = macArtwork
     self.highResolution = highResolution
+    self.retainsSpatialTerrainDetails = retainsSpatialTerrainDetails
   }
 
   public func render(
@@ -395,7 +421,7 @@ public struct NxlvRenderer: Sendable {
       resolution: resolution,
       limits: limits,
       retainsVisualLayers: retainsVisualLayers,
-      macArtwork: macArtwork, highResolution: highResolution
+      macArtwork: macArtwork, highResolution: highResolution, retainsSpatialTerrainDetails: retainsSpatialTerrainDetails
     )
     return engine.render()
   }
@@ -433,6 +459,7 @@ private struct PixelPlane {
   let height: Int
   var rgba: [UInt8]
   var macRGBA: [UInt8] = []
+  var spatialTerrainDetails: [UInt8] = []
   var solid: [UInt8]
   var steel: [UInt8]
   var oneWayEligible: [UInt8]
@@ -506,6 +533,9 @@ private struct PixelPlane {
     if !oneWayEligible.isEmpty, !source.oneWayEligible.isEmpty {
       oneWayEligible[destinationIndex] = source.oneWayEligible[sourceIndex]
     }
+    if !spatialTerrainDetails.isEmpty {
+      spatialTerrainDetails[destinationIndex] = source.spatialTerrainDetails.isEmpty ? 0 : source.spatialTerrainDetails[sourceIndex]
+    }
     if !trigger.isEmpty, !source.trigger.isEmpty {
       trigger[destinationIndex] = source.trigger[sourceIndex]
     }
@@ -527,6 +557,7 @@ private struct PixelPlane {
     if !steel.isEmpty { steel[index] = 0 }
     if !oneWayEligible.isEmpty { oneWayEligible[index] = 0 }
     if !trigger.isEmpty { trigger[index] = 0 }
+    if !spatialTerrainDetails.isEmpty { spatialTerrainDetails[index] = 0 }
   }
 }
 
@@ -605,6 +636,7 @@ private struct NxlvRenderEngine {
   let retainsVisualLayers: Bool
   let macArtwork: NeoLemmixMacArtwork?
   let highResolution: Bool
+  let retainsSpatialTerrainDetails: Bool
   var decodedHRPixels = 0
   var macExitDoors: [MacExitDoor] = []
 
@@ -647,6 +679,7 @@ private struct NxlvRenderEngine {
       steel: true,
       oneWayEligible: true
     )
+    if retainsSpatialTerrainDetails { terrainLayer.spatialTerrainDetails = .init(repeating: 0, count: pixelCount) }
     var foregroundLayer = PixelPlane(width: level.width, height: level.height)
     var oneWayMask = Array(repeating: UInt8(0), count: pixelCount)
     var renderedGadgets: [NxlvRenderedGadget] = []
@@ -693,6 +726,7 @@ private struct NxlvRenderEngine {
       macBackgroundRGBA: retainsVisualLayers ? liveBackgroundLayer.macRGBA : [],
       terrainRGBA: retainsVisualLayers ? terrainLayer.rgba : [],
       macTerrainRGBA: retainsVisualLayers ? terrainLayer.macRGBA : [],
+      spatialTerrainDetails: terrainLayer.spatialTerrainDetails,
       foregroundRGBA: retainsVisualLayers ? foregroundLayer.rgba : [],
       macForegroundRGBA: retainsVisualLayers ? foregroundLayer.macRGBA : [],
       constructiveRGBA: themeMaskRGBA()
@@ -920,6 +954,7 @@ private struct NxlvRenderEngine {
       steel: true,
       oneWayEligible: true
     )
+    if retainsSpatialTerrainDetails { canvas.spatialTerrainDetails = .init(repeating: 0, count: groupPixels) }
     for item in items {
       guard let x = checkedDifference(item.placement.x ?? 0, bounds.x),
         let y = checkedDifference(item.placement.y ?? 0, bounds.y)
@@ -1454,10 +1489,33 @@ private struct NxlvRenderEngine {
       ),
       let decoded = decodeGraphic(url, asset: asset)
     else { return nil }
+    var source = decoded
+    if retainsSpatialTerrainDetails {
+      let kind = NxlvSpatialTerrainDetail(style: asset.resolvedReference.style, piece: asset.resolvedReference.piece ?? piece)
+      if kind == .wellBody, source.width == 14, source.height == 13 {
+        // The original wishing well has a tiled roof (3 rows), beams
+        // and axle (4 rows), then the circular stone basin (6 rows).
+        source.spatialTerrainDetails = (0..<13).flatMap { row in
+          Array(repeating: row < 3 ? NxlvSpatialTerrainDetail.wellRoof.rawValue
+              : row < 7 ? NxlvSpatialTerrainDetail.wellPost.rawValue : kind.rawValue, count: 14)
+        }
+      } else if kind == .log {
+        // These bridge sprites use warm end grain and a separate grey lashing.
+        // Tag the authored pixels before any transform or no-overwrite compositing.
+        source.spatialTerrainDetails = (0..<(source.width * source.height)).map { index in
+          let offset = index * 4
+          guard source.rgba[offset + 3] != 0 else { return NxlvSpatialTerrainDetail.ordinary.rawValue }
+          return source.rgba[offset] > source.rgba[offset + 1]
+            ? NxlvSpatialTerrainDetail.log.rawValue : NxlvSpatialTerrainDetail.logLashing.rawValue
+        }
+      } else if kind != .ordinary && kind != .wellBody {
+        source.spatialTerrainDetails = .init(repeating: kind.rawValue, count: source.width * source.height)
+      }
+    }
     let metadata = asset.terrainMetadata ?? emptyTerrainMetadata()
     guard
       let resized = resized(
-        decoded,
+        source,
         requestedWidth: placement.width,
         requestedHeight: placement.height,
         axes: metadata.resizeAxes,
@@ -1475,6 +1533,7 @@ private struct NxlvRenderEngine {
       flipVertical: placement.flipVertical
     )
     setTerrainMaterial(in: &plane, steel: metadata.isSteel, oneWay: false)
+    if metadata.isSteel { plane.spatialTerrainDetails = [] }
     return PreparedTerrain(plane: plane, isSteel: metadata.isSteel)
   }
 
@@ -2332,6 +2391,7 @@ private struct NxlvRenderEngine {
       oneWayEligible: !source.oneWayEligible.isEmpty,
       trigger: !source.trigger.isEmpty
     )
+    if !source.spatialTerrainDetails.isEmpty { output.spatialTerrainDetails = .init(repeating: 0, count: width * height) }
     for destinationY in 0..<height {
       let sourceY = yMap[destinationY]
       for destinationX in 0..<width {
@@ -2455,6 +2515,7 @@ private struct NxlvRenderEngine {
       trigger: !source.trigger.isEmpty
     )
 
+    if !source.spatialTerrainDetails.isEmpty { output.spatialTerrainDetails = .init(repeating: 0, count: rotatedWidth * rotatedHeight) }
     for sourceY in 0..<source.height {
       for sourceX in 0..<source.width {
         var destinationX = rotate ? source.height - 1 - sourceY : sourceX
@@ -2490,6 +2551,7 @@ private struct NxlvRenderEngine {
       oneWayEligible: !source.oneWayEligible.isEmpty,
       trigger: !source.trigger.isEmpty
     )
+    if !source.spatialTerrainDetails.isEmpty { output.spatialTerrainDetails = .init(repeating: 0, count: rect.width * rect.height) }
     for y in 0..<rect.height {
       for x in 0..<rect.width {
         output.copyPixel(
@@ -2628,6 +2690,9 @@ private struct NxlvRenderEngine {
           sourceOver(source.pixel(sourceIndex), canvas.pixel(destinationIndex)),
           at: destinationIndex
         )
+        if !canvas.spatialTerrainDetails.isEmpty, source.rgba[sourceIndex * 4 + 3] >= 128 || canvas.solid[destinationIndex] == 0 {
+          canvas.spatialTerrainDetails[destinationIndex] = source.spatialTerrainDetails.isEmpty ? 0 : source.spatialTerrainDetails[sourceIndex]
+        }
         canvas.solid[destinationIndex] = 1
         canvas.steel[destinationIndex] = prepared.isSteel ? 1 : 0
         canvas.oneWayEligible[destinationIndex] = oneWay && !prepared.isSteel ? 1 : 0

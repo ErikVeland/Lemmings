@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import CryptoKit
 import LemmingsMobileCore
@@ -8,17 +9,22 @@ struct DioramaLibrary: Identifiable {
     let id: String
     let title: String
     let levels: [MobileLevelSummary]
-    let open: (Int) throws -> MobileLevelContent
+    struct Opened {
+        let content: MobileLevelContent
+        var loadSkillIcons: (@MainActor () -> [CGImage?])? = nil
+    }
+
+    let open: (Int) throws -> Opened
 
     init(_ library: any MobileGameLibrary, id: String) {
         self.id = id
         title = library.displayName
         levels = library.levels
-        open = library.levelForInspection
+        open = { .init(content: try library.levelForInspection(at: $0)) }
     }
 
     private init(id: String, title: String, levels: [MobileLevelSummary],
-                 open: @escaping (Int) throws -> MobileLevelContent) {
+                 open: @escaping (Int) throws -> Opened) {
         self.id = id
         self.title = title
         self.levels = levels
@@ -26,7 +32,55 @@ struct DioramaLibrary: Identifiable {
     }
 
     static let workshop = DioramaLibrary(id: "workshop", title: "Workshop",
-        levels: MobileDioramaWorkshop.levels, open: MobileDioramaWorkshop.open)
+        levels: MobileDioramaWorkshop.levels, open: { .init(content: try MobileDioramaWorkshop.open(index: $0)) })
+
+    private static func neoSkillIcons(_ controls: [NeoLemmixSkill], styles: URL, theme: String) -> [CGImage?] {
+        guard !controls.isEmpty,
+              let pixels = try? NeoLemmixSpritePixels(stylesRootURL: styles, themeStyle: theme) else { return [] }
+        return controls.map { skill in
+            // Representative poses mirror the desktop NeoLemmix skill panel.
+            let pose: (NeoLemmixAction, Int, NeoLemmixDirection) = switch skill {
+            case .walker, .cloner: (.walking, 1, .right)
+            case .jumper: (.jumping, 0, .right)
+            case .shimmier: (.shimmying, 1, .right)
+            case .slider: (.sliding, 0, .left)
+            case .climber: (.climbing, 3, .right)
+            case .swimmer: (.swimming, 2, .right)
+            case .floater: (.floating, 4, .right)
+            case .glider: (.gliding, 4, .right)
+            case .disarmer: (.disarming, 6, .right)
+            case .bomber: (.ohNo, 7, .right)
+            case .stoner: (.stoneFinish, 0, .right)
+            case .blocker: (.blocking, 0, .right)
+            case .platformer: (.platforming, 1, .right)
+            case .builder: (.building, 1, .right)
+            case .stacker: (.stacking, 0, .right)
+            case .laserer: (.lasering, 0, .right)
+            case .basher: (.bashing, 0, .right)
+            case .fencer: (.fencing, 1, .right)
+            case .miner: (.mining, 12, .right)
+            case .digger: (.digging, 4, .right)
+            }
+            func image(_ direction: NeoLemmixDirection) -> CGImage? {
+                for source in [NeoLemmixArtwork.Source.hr, .standard] {
+                    if let frame = pixels.frame(action: pose.0, direction: direction, animationFrame: pose.1,
+                                                traits: [], source: source) { return frame.image }
+                }
+                return nil
+            }
+            guard let primary = image(pose.2) else { return nil }
+            guard skill == .cloner, let secondary = image(.left) else { return primary }
+            let width = primary.width + secondary.width
+            let height = max(primary.height, secondary.height)
+            guard let cg = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                     space: CGColorSpaceCreateDeviceRGB(),
+                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return primary }
+            cg.interpolationQuality = .none
+            cg.draw(secondary, in: CGRect(x: 0, y: 0, width: secondary.width, height: secondary.height))
+            cg.draw(primary, in: CGRect(x: secondary.width, y: 0, width: primary.width, height: primary.height))
+            return cg.makeImage() ?? primary
+        }
+    }
 
     static func load(folder: URL, storage: MobileStorage) -> [Self] {
         var libraries: [Self] = []
@@ -62,7 +116,12 @@ struct DioramaLibrary: Identifiable {
             NeoLemmixLibrary.Source(levelsRoot: MobileNeoLemmixDataLayout.levelsRoot(in: $0),
                                     stylesRoot: MobileNeoLemmixDataLayout.stylesRoot(in: $0))
         }
-        for pack in NeoLemmixLibrary.discover(sources) {
+        let neoPacks = NeoLemmixLibrary.discover(sources)
+        // Only use Macintosh assets from this explicit resource root. An
+        // unconverted store install does not gain any original game artwork.
+        let macArtwork = !neoPacks.isEmpty && fm.fileExists(atPath: folder.appendingPathComponent("MacArtwork").path)
+            ? NeoLemmixMacArtwork(resources: folder) : nil
+        for pack in neoPacks {
             let levels = pack.pack.levels.enumerated().map { index, level in
                 MobileLevelSummary(index: index, rank: level.groups.last ?? pack.pack.title, number: index + 1,
                     title: level.title, origin: .fanMade, packName: pack.pack.title)
@@ -75,7 +134,9 @@ struct DioramaLibrary: Identifiable {
                 guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1),
                       let level = NxlvLevel(text: text) else { throw MobileSessionError.changedLevel }
                 let stylesResult = NxlvStyleResolver(stylesRootURL: styles).resolve(level: level)
-                let result = NxlvRenderer(retainsVisualLayers: true).render(level: level, resolution: stylesResult)
+                let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: macArtwork, highResolution: true,
+                                         retainsSpatialTerrainDetails: true)
+                    .render(level: level, resolution: stylesResult)
                 guard let art = result.renderedLevel, !result.hasErrors, stylesResult.isComplete,
                       NeoLemmixRules.unsupportedFeatures(level: level, renderedLevel: art).isEmpty
                 else { throw DioramaLibraryError.incompleteLevel }
@@ -94,7 +155,12 @@ struct DioramaLibrary: Identifiable {
                     engineFingerprint: "neolemmix-mobile-runtime-v1", levelIdentifier: "neolemmix/\(pack.pack.id)/\(entry.levelID)",
                     levelIndex: index, levelFingerprint: hash)
                 session.dioramaArtwork = art.terrainRGBA
-                return .init(summary: levels[index], session: session)
+                session.dioramaHighResolutionArtwork = art.macTerrainRGBA
+                session.dioramaSpatialTerrainDetails = art.spatialTerrainDetails
+                session.dioramaAuthoredSurface = NeoLemmixMobileSession.dioramaSurface(for: level)
+                return .init(content: .init(summary: levels[index], session: session)) {
+                    neoSkillIcons(controls, styles: styles, theme: level.themeStyle)
+                }
             })
         }
         var seen: Set<String> = []

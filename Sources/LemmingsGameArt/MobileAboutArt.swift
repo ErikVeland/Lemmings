@@ -39,7 +39,8 @@ public enum MobileAboutArt {
         }
         switch section {
         case .overview:
-            page.rows = [.init("aboutCracktro", L10n.text("Play cracktro"))]
+            page.rows = [.init("aboutCracktro", L10n.text("Play cracktro")),
+                         .init("aboutShowcase", L10n.text("Watch showcase"))]
             if let heritage = content.heritage {
                 append(markdown: heritage, to: &page)
             } else {
