@@ -187,10 +187,10 @@ struct DioramaDock: View {
     private func drawSkills(_ frames: [CGRect], banks: [CGRect], state: MobileGameSnapshot, session: any MobileGameSession,
                             typography: GameMenuTypography?, in cg: CGContext) {
         guard let first = frames.first, let last = frames.last else { return }
-        let tribes = session.engineIdentifier == "lemmings2"
+        let chronicles = session.engineIdentifier == "lemmings3"
         let classicIcons = session is ClassicMobileSession ? play.macHUDArtwork?.skills : nil
         let icons = state.skills.indices.map { index -> CGImage? in
-            if tribes { return session.skillCursorFrame(control: index)?.dioramaCGImage }
+            if chronicles { return session.skillCursorFrame(control: index).flatMap(Self.chroniclesSkillArt)?.dioramaCGImage }
             if play.neoSkillIcons.indices.contains(index), let icon = play.neoSkillIcons[index] { return icon }
             if play.usesLemmixArtwork {
                 let name = session is ClassicMobileSession && ClassicSkill.allCases.indices.contains(index)
@@ -206,7 +206,7 @@ struct DioramaDock: View {
         let availableWidth = min(first.width, last.width) - 8
         let commonScale = min(availableWidth / largestWidth, 52 / largestHeight)
         let captions = state.skills.map { Self.caption($0.name) }
-        let captionInset: CGFloat = tribes ? 3 : 12
+        let captionInset: CGFloat = chronicles ? 3 : 12
         let captionScale: CGFloat
         if classicIcons != nil, let typography {
             let widths = captions.map { typography.width(of: GameMenuTypography.menuText($0), face: .small, scale: 1) }
@@ -217,7 +217,7 @@ struct DioramaDock: View {
         for (index, frame) in frames.enumerated() {
             let skill = state.skills[index]
             let selected = play.selectedSkill == index
-            if tribes {
+            if chronicles {
                 if selected {
                     // A short cool-coloured accent, never a gold tile behind the sprite.
                     cg.setFillColor(CGColor(srgbRed: 0.52, green: 0.89, blue: 1, alpha: 0.94))
@@ -230,19 +230,23 @@ struct DioramaDock: View {
             }
             let count = skill.isUnlimited ? session.skillCursorRemaining(control: index, target: play.selectedActor).map(String.init) ?? "∞"
                 : String(skill.count)
-            drawLabel(count, in: CGRect(x: frame.minX + 4, y: frame.minY + 4, width: frame.width - 8, height: 18),
-                      typography: typography, scale: 1.5, in: cg)
+            // The L3 actions are unlimited. The Macintosh bitmap font has no infinity glyph
+            // and would otherwise display five misleading question marks.
+            if !chronicles || count != "∞" {
+                drawLabel(count, in: CGRect(x: frame.minX + 4, y: frame.minY + 4, width: frame.width - 8, height: 18),
+                          typography: typography, scale: 1.5, in: cg)
+            }
             if let image = icons[index] {
-                let box = tribes
+                let box = chronicles
                     ? CGRect(x: frame.minX + 5, y: frame.minY + 23, width: frame.width - 10, height: max(1, frame.height - 49))
                     : GameDesktopHUDLayout.skillArtworkFrame(frame, wide: true, panelScale: 2)
                 let fit = min(box.width / CGFloat(image.width), box.height / CGFloat(image.height))
-                let scale = tribes ? fit : classicIcons != nil ? commonScale : min(commonScale, fit)
+                let scale = chronicles ? fit : classicIcons != nil ? commonScale : min(commonScale, fit)
                 let device = max(1, abs(cg.convertToDeviceSpace(CGSize(width: 1, height: 0)).width))
                 let snapped = scale * device >= 1 ? floor(scale * device) / device : scale
                 let size = CGSize(width: image.width, height: image.height)
                 GameSkillSelectionArt.drawSprite(image, in: GameDesktopHUDLayout.spriteFrame(size: size, in: box, scale: snapped),
-                    selected: selected && !tribes, hardShadow: classicIcons == nil && !tribes, halo: true, context: cg)
+                    selected: selected && !chronicles, hardShadow: classicIcons == nil && !chronicles, halo: true, context: cg)
             }
             let caption = CGRect(x: frame.minX, y: frame.maxY - 26, width: frame.width, height: 20)
                 .insetBy(dx: captionInset, dy: 0)
@@ -252,6 +256,52 @@ struct DioramaDock: View {
                       typography: typography, scale: captionScale, in: cg)
             cg.restoreGState()
         }
+    }
+
+    /// The original L3 panel bakes a bevel and two background shades into each 35×40 tile.
+    /// Read those colours from the actual tribe-specific artwork. Remove only the connected
+    /// background outside the outlined lemming, preserving all authored interior pixels.
+    static func chroniclesSkillArt(_ tile: MobilePixelFrame) -> MobilePixelFrame? {
+        guard tile.width == 35, tile.height == 40, tile.rgba.count == 35 * 40 * 4 else { return nil }
+        var pixels = [UInt8](tile.rgba)
+        let w = tile.width, h = tile.height
+        func color(_ x: Int, _ y: Int) -> UInt32 {
+            let i = (y * w + x) * 4
+            return UInt32(pixels[i]) << 16 | UInt32(pixels[i+1]) << 8 | UInt32(pixels[i+2])
+        }
+        let background = Set([color(4,4), color(33,4)])
+        // Skip the original one-to-three pixel outer button bevel.
+        let left = 3, right = 32, top = 3, bottom = 36
+        var visited = Set<Int>()
+        var queue = [Int]()
+        func enqueue(_ x: Int, _ y: Int) {
+            guard x >= left, x <= right, y >= top, y <= bottom,
+                  background.contains(color(x,y)) else { return }
+            let i = y*w+x
+            if visited.insert(i).inserted { queue.append(i) }
+        }
+        for x in left...right { enqueue(x,top); enqueue(x,bottom) }
+        for y in top...bottom { enqueue(left,y); enqueue(right,y) }
+        var head = 0
+        while head < queue.count {
+            let i = queue[head]; head += 1
+            let x = i % w, y = i / w
+            enqueue(x-1,y); enqueue(x+1,y); enqueue(x,y-1); enqueue(x,y+1)
+        }
+        var minX = w, maxX = -1, minY = h, maxY = -1
+        let fill = color(4,4)
+        for y in 0..<h { for x in 0..<w {
+            let i = y*w+x
+            if x < left || x > right || y < top || y > bottom || visited.contains(i) || color(x,y) == fill {
+                pixels.replaceSubrange((i*4)..<(i*4+4), with: [0,0,0,0])
+            } else {
+                minX = min(minX,x); maxX = max(maxX,x); minY = min(minY,y); maxY = max(maxY,y)
+            }
+        }}
+        guard maxX >= minX, maxY >= minY,
+              let result = try? MobilePixelFrame(width:w,height:h,rgba:Data(pixels)) else { return nil }
+        return try? result.cropped(around: .init(x: Double(minX+maxX+1)/2,y: Double(minY+maxY+1)/2),
+                                   width:maxX-minX+1,height:maxY-minY+1)
     }
 
     private func drawTransport(_ layout: GameDesktopHUDLayout, state: MobileGameSnapshot,
@@ -283,7 +333,7 @@ struct DioramaDock: View {
                                  selected: false, face: .rewind, continuous: true)
         for (index, glyph) in [PanelGlyphArt.rewind, .stepBackward, .stepForward, .hints].enumerated() {
             let cell = layout.timelineCell(index)
-            if index == 3, play.session?.engineIdentifier == "lemmings2" {
+            if index == 3, play.session?.engineIdentifier == "lemmings3" {
                 // Route/target control: draw a line with three stops instead of a question mark.
                 cg.saveGState()
                 cg.setStrokeColor(CGColor(srgbRed: 0.85, green: 0.91, blue: 0.84, alpha: 1))
