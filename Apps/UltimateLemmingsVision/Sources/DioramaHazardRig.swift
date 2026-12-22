@@ -52,11 +52,15 @@ final class DioramaHazardRig {
             }
             let impacts = contacts.reversed().compactMap { contact -> DioramaWaterSurface.Ripple? in
                 guard contact.kind != .fire else { return nil }
-                let strength = contact.kind == .waterDistress ? Float(0.76)
-                    : min(1, Float(max(0, contact.fallDistance)) / 32 + 0.32)
+                let strength: Float = switch contact.kind {
+                case .waterDistress: 1.11
+                case .waterEntry: min(1.52, Float(max(0, contact.fallDistance)) / 42 + 0.73)
+                case .waterExit: 0.56
+                case .fire: 0
+                }
                 return ripple(x: contact.x, y: contact.surfaceY, tick: contact.tick, strength: strength)
             }
-            let struggles = flails.compactMap { ripple(x: $0.x, y: $0.surfaceY, tick: $0.tick, strength: 0.90) }
+            let struggles = flails.compactMap { ripple(x: $0.x, y: $0.surfaceY, tick: $0.tick, strength: 1.24) }
             let ripples = (impacts + struggles).sorted { $0.age < $1.age }.prefix(6)
             waterSurface?.draw(time: time, reducedMotion: reducedMotion, ripples: Array(ripples))
             return
@@ -143,6 +147,7 @@ private final class DioramaWaterSurface {
     private let moving: [Int]
     private let worldX: Float
     private let amplitude: Float
+    private let swellLimit: Float
     private var lastTime: Float?
     private var lastReduced = false
     private var lastRipples: [Ripple] = []
@@ -151,7 +156,8 @@ private final class DioramaWaterSurface {
 
     init(width: Float, height: Float, worldX: Float, material: PhysicallyBasedMaterial) throws {
         self.worldX = worldX
-        amplitude = min(0.34, height*0.22)
+        amplitude = min(1.45, height * 0.36)
+        swellLimit = min(2.12, height * 0.53)
         let nx = min(48,max(2,Int(ceil(width/3))))
         let nz = 6
         let xmin = -width/2, xmax = width/2
@@ -206,7 +212,7 @@ private final class DioramaWaterSurface {
         mesh.withUnsafeMutableBytes(bufferIndex:0){ raw in vertices.withUnsafeBytes {raw.copyMemory(from:$0)} }
         mesh.withUnsafeMutableIndices{ raw in indices.withUnsafeBytes {raw.copyMemory(from:$0)} }
         mesh.parts.replaceAll([.init(indexCount:indices.count,topology:.triangle,materialIndex:0,
-            bounds:BoundingBox(min:[xmin,-height-0.01,zmin],max:[xmax,amplitude+0.01,zmax]))])
+            bounds:BoundingBox(min:[xmin,-height-0.01,zmin],max:[xmax,swellLimit+0.01,zmax]))])
         self.mesh=mesh
         entity=ModelEntity(mesh:try MeshResource(from:mesh),materials:[material])
         entity.name="water-continuous-volume"
@@ -214,20 +220,27 @@ private final class DioramaWaterSurface {
     }
 
     private func displacement(x:Float,z:Float,time:Float,ripples:[Ripple]) -> Float {
-        let p = (x+worldX)*0.38+z*0.45-time*2.7
-        let q = (x+worldX)*0.77-z*0.34+time*4.1
-        let r = (x+worldX)*0.20+z*0.97-time*1.8
-        var y=amplitude*(0.52*sin(p)+0.27*sin(q)+0.15*sin(r))
+        let fieldX = x + worldX
+        let p = fieldX * 0.42 + z * 0.25 - time * 2.32
+        let q = fieldX * 0.51 + z * 0.32 - time * 2.88
+        let r = fieldX * 0.32 - z * 0.39 + time * 2.44
+        // Two neighbouring travelling crests form a rolling wave group. A weaker
+        // crossing swell keeps the profile changing along depth as well as width.
+        let idle = amplitude * (0.55 * sin(p) + 0.28 * sin(q) + 0.17 * sin(r))
+        guard !ripples.isEmpty else { return idle }
+        var y = idle
         for ripple in ripples {
-            let dx=x-ripple.x, dz=z-0.7
+            let dx=x-ripple.x, dz=(z-0.7)*0.78
             let distance=sqrt(dx*dx+dz*dz)
-            let front = distance - ripple.age * 12
+            let front = distance - ripple.age * 14
             let life = DioramaHazardImpacts.flailRippleLifetime
             let tail = max(0, min(1, (life - ripple.age) / 0.20))
-            let packet = tail * tail * exp(-front * front * 0.11 - ripple.age * 3.0 - distance * 0.12)
-            y += amplitude * 0.79 * ripple.strength * packet * sin(front * 1.15 + 0.65)
+            let packet = tail * tail * exp(-front * front * 0.069 - ripple.age * 2.6 - distance * 0.070)
+            let rise = sin(front * 0.83 + 0.66)
+            y += swellLimit * ripple.strength * packet * (0.85 * rise + 0.15 * rise * abs(rise))
         }
-        return max(-amplitude,min(amplitude,y))
+        // Smooth soft limits keep overlapping crests from flattening into clipped planes.
+        return swellLimit * tanh(y / max(0.01, swellLimit))
     }
 
     func draw(time:Float,reducedMotion:Bool,ripples:[Ripple]) {

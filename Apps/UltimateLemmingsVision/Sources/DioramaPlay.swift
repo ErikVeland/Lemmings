@@ -56,6 +56,10 @@ final class DioramaPlay {
     private(set) var soundCues: [PositionedSoundCue] = []
     @ObservationIgnored private var soundHistory: [(revision: Int, cues: [PositionedSoundCue])] = []
     private(set) var macHUDArtwork = DioramaPlay.isLemmix ? nil : DioramaHUDArtwork(GameArtworkResources.originalArtwork)
+    /// Original Macintosh terrain banks from the same authorized resource tree as the HUD.
+    private(set) var macTerrainArtwork: ClassicMacArtwork? = DioramaPlay.isLemmix ? nil : GameArtworkResources.originalArtwork
+    private var importedTerrainArtwork: ClassicMacArtwork?
+    private var ownedTerrainArtwork: ClassicMacArtwork?
     private var importedHUDArtwork: DioramaHUDArtwork?
     private var ownedHUDArtwork: DioramaHUDArtwork?
     private var ownedLibraries: [DioramaLibrary] = []
@@ -152,7 +156,8 @@ final class DioramaPlay {
         ownedContentID = installation.contentID
         ownedLibraries = DioramaLibrary.load(folder: installation.resourcesDirectory, storage: storage)
         let artwork = installation.resourcesDirectory.appendingPathComponent("MacArtwork/lemmings", isDirectory: true)
-        ownedHUDArtwork = DioramaHUDArtwork(try? ClassicMacArtwork(directory: artwork))
+        ownedTerrainArtwork = try? ClassicMacArtwork(directory: artwork)
+        ownedHUDArtwork = DioramaHUDArtwork(ownedTerrainArtwork)
         rebuildLibraries()
     }
 
@@ -201,8 +206,9 @@ final class DioramaPlay {
         let directory = resources.appendingPathComponent("MacArtwork/lemmings", isDirectory: true)
         let artwork = (try? ClassicMacArtwork(directory: directory))
             ?? (Self.isLemmix ? nil : GameArtworkResources.originalArtwork)
+        importedTerrainArtwork = artwork
         importedHUDArtwork = DioramaHUDArtwork(artwork)
-        if !Self.isLemmix { macHUDArtwork = importedHUDArtwork }
+        if !Self.isLemmix { macHUDArtwork = importedHUDArtwork; macTerrainArtwork = artwork }
     }
 
     func open(_ library: DioramaLibrary, index: Int) {
@@ -225,10 +231,10 @@ final class DioramaPlay {
         summary = content.summary
         activeLibraryID = libraryID
         if Self.isLemmix {
-            if libraryID == DioramaLibrary.workshop.id { macHUDArtwork = nil }
-            else if ownedLibraries.contains(where: { $0.id == libraryID }) { macHUDArtwork = ownedHUDArtwork }
-            else if sharedGame != nil { macHUDArtwork = DioramaHUDArtwork(GameArtworkResources.originalArtwork) }
-            else { macHUDArtwork = importedHUDArtwork }
+            if libraryID == DioramaLibrary.workshop.id { macHUDArtwork = nil; macTerrainArtwork = nil }
+            else if ownedLibraries.contains(where: { $0.id == libraryID }) { macHUDArtwork = ownedHUDArtwork; macTerrainArtwork = ownedTerrainArtwork }
+            else if sharedGame != nil { macTerrainArtwork = GameArtworkResources.originalArtwork; macHUDArtwork = DioramaHUDArtwork(macTerrainArtwork) }
+            else { macHUDArtwork = importedHUDArtwork; macTerrainArtwork = importedTerrainArtwork }
         }
         runID = UUID()
         paused = true

@@ -247,16 +247,18 @@ struct DioramaDock: View {
                 : String(skill.count)
             // The L3 actions are unlimited. The Macintosh bitmap font has no infinity glyph
             // and would otherwise display five misleading question marks.
+            let chroniclesLayout = chronicles ? Self.chroniclesIconAndCaption(in: frame) : nil
             if !chronicles || count != "∞" {
-                drawLabel(count, in: CGRect(x: frame.minX + 4, y: frame.minY + 4, width: frame.width - 8, height: 18),
-                          typography: typography, scale: 1.5, in: cg)
+                let badge = chronicles
+                    ? CGRect(x: frame.maxX - 37, y: frame.minY + 7, width: 27, height: 15)
+                    : CGRect(x: frame.minX + 4, y: frame.minY + 4, width: frame.width - 8, height: 18)
+                drawLabel(count, in: badge, typography: typography, scale: chronicles ? 1 : 1.5,
+                          alignment: chronicles ? .right : .center, in: cg)
             }
             if let image = icons[index] {
-                // Centre the visible sprite (not its padded atlas cell) on the stone button.
-                // Equal margins reserve the count above and the caption below.
-                let box = chronicles || neo
+                let box = chroniclesLayout?.icon ?? (neo
                     ? CGRect(x: frame.minX + 5, y: frame.minY + 24, width: frame.width - 10, height: max(1, frame.height - 48))
-                    : GameDesktopHUDLayout.skillArtworkFrame(frame, wide: true, panelScale: 2)
+                    : GameDesktopHUDLayout.skillArtworkFrame(frame, wide: true, panelScale: 2))
                 let fit = min(box.width / CGFloat(image.width), box.height / CGFloat(image.height))
                 let scale = chronicles ? fit : classicIcons != nil ? commonScale : min(commonScale, fit)
                 let device = max(1, abs(cg.convertToDeviceSpace(CGSize(width: 1, height: 0)).width))
@@ -264,11 +266,10 @@ struct DioramaDock: View {
                 let size = CGSize(width: image.width, height: image.height)
                 let destination: CGRect
                 if chronicles {
-                    // Use the centre of the stone itself, with no whole-point flooring.
-                    // chroniclesSkillArt trims from actual nonzero alpha, so its
-                    // visible silhouette (not the source tile) is at this centre.
+                    // Fit and centre the actual nonzero-alpha silhouette; no
+                    // integer-point flooring to place one icon below the others.
                     let width = size.width * snapped, height = size.height * snapped
-                    destination = CGRect(x: frame.midX - width / 2, y: frame.midY - height / 2,
+                    destination = CGRect(x: box.midX - width / 2, y: box.midY - height / 2,
                                          width: width, height: height)
                 } else {
                     destination = GameDesktopHUDLayout.spriteFrame(size: size, in: box, scale: snapped)
@@ -276,7 +277,8 @@ struct DioramaDock: View {
                 GameSkillSelectionArt.drawSprite(image, in: destination,
                     selected: selected && !chronicles, hardShadow: classicIcons == nil && !chronicles, halo: true, context: cg)
             }
-            let caption = CGRect(x: frame.minX, y: frame.maxY - 26, width: frame.width, height: 20)
+            let caption = (chroniclesLayout?.caption ??
+                CGRect(x: frame.minX, y: frame.maxY - 26, width: frame.width, height: 20))
                 .insetBy(dx: captionInset, dy: 0)
             cg.saveGState()
             cg.clip(to: caption.insetBy(dx: -2, dy: -2))
@@ -284,6 +286,18 @@ struct DioramaDock: View {
                       typography: typography, scale: captionScale, in: cg)
             cg.restoreGState()
         }
+    }
+
+    /// Use a separate lower caption rail so its text does not weight the
+    /// compound icon down. At full size the silhouette is centred at y=40 in
+    /// a 104-point stone; the visible sprite and caption balance around y=52.
+    static func chroniclesIconAndCaption(in stone: CGRect) -> (icon: CGRect, caption: CGRect) {
+        let scale = stone.height / 104
+        let icon = CGRect(x: stone.minX + 5, y: stone.minY + 12 * scale,
+                          width: max(1, stone.width - 10), height: 56 * scale)
+        let caption = CGRect(x: stone.minX, y: stone.minY + 75 * scale,
+                             width: stone.width, height: 18 * scale)
+        return (icon, caption)
     }
 
     /// Trim transparent atlas margins once when a NeoLemmix stage is opened.

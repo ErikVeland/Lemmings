@@ -1,5 +1,6 @@
 import LemmingsDiorama
 import LemmingsMobileCore
+import NxlvKit
 import RealityKit
 import simd
 import UIKit
@@ -266,5 +267,212 @@ enum DioramaTerrainDetails {
 
     private static func unit(_ value: UInt64) -> Float {
         Float(((value &* 0xBF58476D1CE4E5B9) >> 37) & 1023) / 1023
+    }
+}
+
+/// Pure display-only material replacement for the Classic tribe's authored tile IDs.
+/// Macintosh Grounds4 is the visually corresponding Pillar set, not a native L2 port.
+enum DioramaMacTribesFacade {
+    enum Kind: Hashable, CaseIterable {
+        case rock, masonry, ashlar, shaft, capital, wood, steel
+
+        var frames: [Int] {
+            switch self {
+            case .rock: [31, 32, 33, 34, 21, 22]
+            case .masonry: [38, 39, 31, 32]
+            case .ashlar: [51, 52, 53]
+            case .shaft: [1, 28, 37, 40]
+            case .capital: [2, 3, 6, 7, 26, 35, 28]
+            case .wood: [42, 43, 44, 45, 46, 47]
+            case .steel: [27, 48, 49, 50]
+            }
+        }
+
+        var repeatFrame: Int {
+            switch self {
+            case .rock: 31
+            case .masonry: 38
+            case .ashlar: 51
+            case .shaft: 1
+            case .capital: 26
+            case .wood: 44
+            case .steel: 27
+            }
+        }
+    }
+
+    static func kind(tile: UInt16) -> Kind? {
+        switch tile {
+        case 1...15: .masonry
+        case 49...60: .ashlar
+        case 24...27, 61...62, 64...65, 90, 94, 103...106, 109...114, 136...137, 159: .shaft
+        case 21...23, 28...48, 91...93, 95...96, 107...108, 115...123,
+             128...135, 142...147, 171...176: .capital
+        case 16...20, 63, 66...89, 97...102, 124...127, 138...141: .rock
+        case 148...158, 160...170, 177...206, 209...217: .wood
+        default: nil
+        }
+    }
+
+    private struct Pixels {
+        let width: Int
+        let height: Int
+        let rgba: [UInt8]
+        init(_ frame: ClassicMacArtwork.Frame) {
+            width = frame.width; height = frame.height; rgba = [UInt8](frame.rgba)
+        }
+    }
+
+    private struct Cut {
+        let image: Pixels
+        let x: Int
+        let y: Int
+        let width: Int
+        let height: Int
+    }
+
+    private static func opaque(_ image: Pixels, x: Int, y: Int, w: Int, h: Int) -> Bool {
+        for row in y..<(y + h) {
+            for column in x..<(x + w) {
+                if image.rgba[(row * image.width + column) * 4 + 3] != 255 { return false }
+            }
+        }
+        return true
+    }
+
+    private static func compactPatch(_ kind: Kind, artwork: ClassicMacArtwork) -> Cut? {
+        let candidates = [kind.repeatFrame] + kind.frames.filter { $0 != kind.repeatFrame }
+        for n in candidates {
+            guard let frame = artwork.frame(1503, n), frame.width >= 8, frame.height >= 8 else { continue }
+            let p = Pixels(frame)
+            for (w, h) in [(min(40, p.width), min(24, p.height)), (24, 12), (16, 12), (8, 8)]
+                where w <= p.width && h <= p.height {
+                for y in stride(from: 0, through: p.height - h, by: 2) {
+                    for x in stride(from: 0, through: p.width - w, by: 2)
+                        where opaque(p, x: x, y: y, w: w, h: h) {
+                        return Cut(image: p, x: x, y: y, width: w, height: h)
+                    }
+                }
+            }
+        }
+        return nil
+    }
+
+    static func materialPatch(_ kind: Kind, artwork: ClassicMacArtwork) -> (width: Int, height: Int, rgba: [UInt8])? {
+        guard !artwork.monochrome, let cut = compactPatch(kind, artwork: artwork) else { return nil }
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(cut.width * cut.height * 4)
+        for y in 0..<cut.height {
+            let start = ((y + cut.y) * cut.image.width + cut.x) * 4
+            bytes.append(contentsOf: cut.image.rgba[start..<(start + cut.width * 4)])
+        }
+        return (cut.width, cut.height, bytes)
+    }
+
+    static func make(map: MobileDioramaTerrain, tiles: [UInt16], artwork: ClassicMacArtwork,
+                     section: DioramaSection) -> [UInt8]? {
+        guard !artwork.monochrome, map.width > 0, map.height > 0,
+              map.width.isMultiple(of: 16), map.height.isMultiple(of: 8),
+              tiles.count == (map.width / 16) * (map.height / 8),
+              map.artwork.count == map.width * map.height * 4,
+              section.width > 0, section.height > 0, section.x >= 0, section.y >= 0,
+              section.x + section.width <= map.width, section.y + section.height <= map.height else { return nil }
+
+        let fullWidth = map.width * 2
+        let useFallback = map.highResolutionArtwork.count == map.width * map.height * 16
+        let width = section.width * 2, height = section.height * 2
+        let tileColumns = map.width / 16
+        var output = [UInt8](repeating: 0, count: width * height * 4)
+        var sources: [Kind: [Pixels]] = [:]
+        var repeats: [Kind: Cut] = [:]
+        for kind in Kind.allCases {
+            sources[kind] = kind.frames.compactMap { artwork.frame(1503, $0) }.map(Pixels.init)
+            repeats[kind] = compactPatch(kind, artwork: artwork)
+        }
+        guard !repeats.isEmpty else { return nil }
+
+        // Match coarse colour and light/dark structure only inside the correct
+        // material bank. The selected 2× crop is then copied pixel-for-pixel.
+        func match(kind: Kind, tx: Int, ty: Int) -> Cut? {
+            var samples: [(x: Int, y: Int, index: Int)] = []
+            for sy in stride(from: 0, to: 8, by: 2) {
+                for sx in stride(from: 0, to: 16, by: 3) {
+                    let i = ((ty * 8 + sy) * map.width + tx * 16 + sx) * 4
+                    if map.artwork[i + 3] > 127 { samples.append((sx * 2, sy * 2, i)) }
+                }
+            }
+            if samples.isEmpty { return repeats[kind] }
+            var winner: Cut?
+            var best = Int.max
+            for p in sources[kind] ?? [] where p.width >= 32 && p.height >= 16 {
+                for y in stride(from: 0, through: p.height - 16, by: 4) {
+                    for x in stride(from: 0, through: p.width - 32, by: 4) {
+                        var error = 0
+                        for a in samples {
+                            let j = ((y + a.y) * p.width + x + a.x) * 4
+                            if p.rgba[j + 3] < 128 { error += 115_000 }
+                            else {
+                                for c in 0..<3 {
+                                    let d = Int(p.rgba[j + c]) - Int(map.artwork[a.index + c])
+                                    error += d * d
+                                }
+                            }
+                            if error >= best { break }
+                        }
+                        if error < best {
+                            best = error
+                            winner = Cut(image: p, x: x, y: y, width: 32, height: 16)
+                        }
+                    }
+                }
+            }
+            return winner ?? repeats[kind]
+        }
+
+        var bestCuts: [Int: Cut] = [:]
+        let firstX = section.x / 16, lastX = (section.x + section.width - 1) / 16
+        let firstY = section.y / 8, lastY = (section.y + section.height - 1) / 8
+        for ty in firstY...lastY {
+            for tx in firstX...lastX {
+                let grid = ty * tileColumns + tx
+                guard let material = kind(tile: tiles[grid]) else { continue }
+                bestCuts[grid] = match(kind: material, tx: tx, ty: ty)
+            }
+        }
+        guard !bestCuts.isEmpty else { return nil }
+        for y in 0..<height {
+            let wy = 2 * section.y + y
+            for x in 0..<width {
+                let wx = 2 * section.x + x
+                let i = (wy / 2 * map.width + wx / 2) * 4
+                let alpha = map.artwork[i + 3]
+                guard alpha > 0 else { continue }
+                let j = (y * width + x) * 4
+                let grid = wy / 16 * tileColumns + wx / 32
+                if map.steel.indices.contains(i / 4), map.steel[i / 4] != 0, let fill = repeats[.steel] {
+                    let f = ((fill.y + wy % fill.height) * fill.image.width + fill.x + wx % fill.width) * 4
+                    for c in 0..<3 { output[j + c] = fill.image.rgba[f + c] }
+                } else if let selected = bestCuts[grid], let kind = kind(tile: tiles[grid]) {
+                    let sx = wx % 32, sy = wy % 16
+                    let p = ((selected.y + sy % selected.height) * selected.image.width
+                        + selected.x + sx % selected.width) * 4
+                    if selected.image.rgba[p + 3] != 0 {
+                        for c in 0..<3 { output[j + c] = selected.image.rgba[p + c] }
+                    } else if let fill = repeats[kind] {
+                        let f = ((fill.y + wy % fill.height) * fill.image.width + fill.x + wx % fill.width) * 4
+                        for c in 0..<3 { output[j + c] = fill.image.rgba[f + c] }
+                    } else {
+                        for c in 0..<3 { output[j + c] = map.artwork[i + c] }
+                    }
+                } else if useFallback {
+                    let f = (wy * fullWidth + wx) * 4
+                    for c in 0..<3 { output[j + c] = map.highResolutionArtwork[f + c] }
+                } else {
+                    for c in 0..<3 { output[j + c] = map.artwork[i + c] }
+                }
+                output[j + 3] = alpha
+            }
+        }
+        return output
     }
 }

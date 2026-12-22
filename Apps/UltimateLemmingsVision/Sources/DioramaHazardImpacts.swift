@@ -149,9 +149,16 @@ final class DioramaHazardImpacts {
             }
             anchor.isEnabled = true
             let facing: Float = contact.facing < 0 ? -1 : 1
+            let distress = contact.kind == .waterDistress
+            let entrance = contact.kind == .waterEntry
+            let fierce = distress || entrance
+            let burstProgress = age / contact.impact.duration
+            let lingeringFoam = (1 - burstProgress) * (1 - burstProgress)
             effect.position.x = facing * pose.drift
-            effect.components.set(OpacityComponent(opacity: pose.opacity))
-            rim.scale = [pose.radius, 0.78, pose.radius * 0.72]
+            let opacity = fierce && !reducedMotion ? max(pose.opacity, 0.88 * lingeringFoam) : pose.opacity
+            effect.components.set(OpacityComponent(opacity: opacity))
+            let ringSize: Float = fierce && !reducedMotion ? pose.radius * 1.40 : pose.radius
+            rim.scale = [ringSize, 0.78, ringSize * 0.72]
             for (index, droplet) in particles.enumerated() {
                 droplet.isEnabled = !reducedMotion
                 guard !reducedMotion else { continue }
@@ -170,24 +177,32 @@ final class DioramaHazardImpacts {
                 let travel = (age - 0.012 * Float(index % 3)) / flight
                 droplet.isEnabled = travel >= 0 && travel < 1
                 guard droplet.isEnabled else { continue }
-                let distress = contact.kind == .waterDistress
-                let apex = (distress ? Float(2.52) : 1.86) + Float(index % 5) * 0.37
-                let radius = 0.47 + travel * (2.25 + Float(index % 4) * 0.49)
+                // The sprite's two conspicuous sprays become opposing crests,
+                // interleaved with small droplets rather than uniformly spaced beads.
+                let crest = abs(cos(angle + 0.32 * facing))
+                let drop = min(1, Float(max(0, contact.fallDistance)) / 40)
+                let plainApex = 1.86 + Float(index % 5) * 0.37
+                let apex = fierce ? 2.15 + 4.18 * crest * crest + (entrance ? 1.15 * drop : 0) : plainApex
+                let spread: Float = fierce ? 1.52 : 1
+                let radius = 0.47 + travel * (2.25 + Float(index % 4) * 0.49) * spread
                 let rise = 4 * apex * travel * (1 - travel)
                 droplet.position = [cos(angle) * radius + facing * travel * 0.56, rise,
                                     sin(angle) * radius * 0.79]
-                let tangent = SIMD3<Float>(cos(angle) * 3.2, 4 * apex * (1 - 2 * travel), sin(angle) * 2.5)
+                let tangent = SIMD3<Float>(cos(angle) * 3.2 * spread, 4 * apex * (1 - 2 * travel), sin(angle) * 2.5 * spread)
                 droplet.orientation = .init(from: [0, 1, 0], to: simd_normalize(tangent))
-                let width = 0.21 + Float(index % 4) * 0.065
-                droplet.scale = [width, width * (1.5 + 1.25 * abs(1 - 2 * travel)), width]
+                let width = (0.21 + Float(index % 4) * 0.065) * (fierce ? 1.23 : 1)
+                let jet = fierce && index.isMultiple(of: 3) ? 1.78 : Float(1)
+                let landing = min(1, (1 - travel) * 9)
+                droplet.scale = [width, width * (1.0 + 1.22 * abs(1 - 2 * travel)) * jet * landing, width]
             }
             let foamAge = min(1, age / max(0.01, contact.impact.duration))
             for (index, patch) in foamPatches.enumerated() {
                 let angle = phase + Float(index) * 2 * .pi / Float(foamPatches.count)
-                let radius = 0.82 + foamAge * (2.6 + Float(index % 3) * 0.37)
-                patch.position = [cos(angle) * radius, 0.04, sin(angle) * radius * 0.74]
+                let radius = 0.82 + foamAge * (2.6 + Float(index % 3) * 0.37) * (fierce && !reducedMotion ? 1.65 : 1)
+                patch.position = [cos(angle) * radius, fierce && !reducedMotion ? 0.11 : 0.04, sin(angle) * radius * 0.74]
                 let width = (0.31 + 0.10 * Float(index % 3)) * (1 + 0.7 * foamAge)
-                patch.scale = [width * 1.54, 0.10, width]
+                patch.orientation = .init(angle: -angle + .pi * 0.5, axis: [0, 1, 0])
+                patch.scale = [width * (fierce && !reducedMotion ? 3.3 : 1.54), 0.10, width]
             }
         }
 

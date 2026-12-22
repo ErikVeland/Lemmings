@@ -61,6 +61,7 @@ final class DioramaScene: ObservableObject {
     private var previousStonerOwners: [Int32]?
     private var terrainMaterials: [DioramaMaterial: PhysicallyBasedMaterial] = [:]
     private var artworkSideMaterial: PhysicallyBasedMaterial?
+    private var macTribesSidePatches: [DioramaMacTribesFacade.Kind: RepeatingMacPatch] = [:]
     private var previousRevision = -1
     private var previousTick = 0
     private var playing = false
@@ -230,11 +231,29 @@ final class DioramaScene: ObservableObject {
             previousSteel = []
             previousStonerOwners = nil
             if !map.artwork.isEmpty {
-                let sourceMaterial = Self.makeSourceMaterial(map, section: section)
+                let tribesFacade = hasClassicTiles && tribes?.dioramaUsesMacArtwork == true
+                    ? play.macTerrainArtwork.flatMap { DioramaMacTribesFacade.make(map: map, tiles: classicTribesTiles,
+                                                                                    artwork: $0, section: section) } : nil
+                macTribesSidePatches = [:]
+                if tribesFacade != nil, let artwork = play.macTerrainArtwork {
+                    for kind: DioramaMacTribesFacade.Kind in [.rock, .masonry, .ashlar, .shaft, .capital, .wood, .steel] {
+                        guard let patch = DioramaMacTribesFacade.materialPatch(kind, artwork: artwork),
+                              let image = Self.makeImage(patch.rgba, width: patch.width, height: patch.height),
+                              let texture = try? TextureResource(image: image, options: .init(semantic: .color)) else { continue }
+                        var finish = Self.makeTerrainMaterial(kind == .steel ? .steel : .artwork)
+                        finish.baseColor = .init(texture: .init(texture, sampler: Self.depthTerrainSampler))
+                        finish.roughness = .init(floatLiteral: kind == .steel ? 0.55 : 0.88)
+                        if kind == .rock || kind == .masonry || kind == .ashlar || kind == .capital {
+                            if let normal = Self.sandstoneNormal { finish.normal = .init(texture: normal) }
+                        }
+                        macTribesSidePatches[kind] = .init(material: finish, width: Float(patch.width) / 2, height: Float(patch.height) / 2)
+                    }
+                }
+                let sourceMaterial = Self.makeSourceMaterial(map, section: section, sectionRGBA: tribesFacade)
                 for material in DioramaMaterial.allCases where material.usesTerrainArtwork {
                     terrainMaterials[material] = sourceMaterial
                 }
-                let smoothWood = Self.makeSourceMaterial(map, section: section, smoothDetail: true)
+                let smoothWood = Self.makeSourceMaterial(map, section: section, smoothDetail: true, sectionRGBA: tribesFacade)
                 for material in DioramaMaterial.allCases where material.roundsAuthoredOutline {
                     terrainMaterials[material] = smoothWood
                 }
@@ -242,6 +261,7 @@ final class DioramaScene: ObservableObject {
             } else {
                 terrainMaterials[.artwork] = Self.makeTerrainMaterial(.artwork)
                 artworkSideMaterial = nil
+                macTribesSidePatches = [:]
             }
             field.children.removeAll()
             chunks = [:]
@@ -415,7 +435,9 @@ final class DioramaScene: ObservableObject {
                 chunks.removeValue(forKey: id)?.removeFromParent()
                 guard !chunk.faces.isEmpty else { continue }
                 let entity = Self.makeTerrainMesh(chunk, materials: terrainMaterials, artworkSide: artworkSideMaterial,
-                                                  width: width, height: height)
+                                                  width: width, height: height,
+                                                  macPatches: macTribesSidePatches, tribesTiles: classicTribesTiles,
+                                                  tribesColumns: tribesColumns, originX: left, originY: top)
                 DioramaTerrainDetails.add(to: entity, chunk: chunk, section: section, map: map,
                                           terrain: terrain, visibleSolid: solid, authoredTendrils: authoredTendrils[id] ?? [])
                 field.addChild(entity)
@@ -495,7 +517,8 @@ final class DioramaScene: ObservableObject {
                 } else if let passage = passages.first(where: { $0.marker.hasSamePlacement(as: marker) }) {
                     if marker.kind == .hatch {
                         let hatch = DioramaLandmarks.hatch(halfWidth: passage.halfWidth, height: passage.height,
-                                                         supports: passage.supports, opening: marker.hatchOpening)
+                                                         supports: passage.supports, opening: marker.hatchOpening,
+                                                         finish: .sample(in: map, around: marker.bounds))
                         hatches.append(hatch)
                         entity = hatch.entity
                         entity.position = [passage.centre.x, -passage.centre.y, DioramaExitPassage.walkingDepth]
@@ -919,18 +942,22 @@ final class DioramaScene: ObservableObject {
     }
 
     private static func makeSourceMaterial(_ map: MobileDioramaTerrain,
-                                           section: DioramaSection, smoothDetail: Bool = false) -> PhysicallyBasedMaterial {
+                                           section: DioramaSection, smoothDetail: Bool = false, sectionRGBA: [UInt8]? = nil) -> PhysicallyBasedMaterial {
         var surface = makeTerrainMaterial(.artwork)
         guard map.artwork.count == map.width * map.height * 4 else { return surface }
-        let scale = map.highResolutionArtwork.count == map.width * map.height * 16 ? 2 : 1
+        let useMaterialFacade = sectionRGBA?.count == section.width * section.height * 16
+        let scale = useMaterialFacade || map.highResolutionArtwork.count == map.width * map.height * 16 ? 2 : 1
         let source = scale == 2 ? map.highResolutionArtwork : map.artwork
         let width = section.width * scale, height = section.height * scale
         var rgba: [UInt8] = []
-        rgba.reserveCapacity(width * height * 4)
-        let rowBytes = width * 4
-        for row in 0..<height {
-            let start = ((section.y * scale + row) * (map.width * scale) + section.x * scale) * 4
-            rgba.append(contentsOf: source[start..<(start + rowBytes)])
+        if useMaterialFacade, let sectionRGBA { rgba = sectionRGBA }
+        else {
+            rgba.reserveCapacity(width * height * 4)
+            let rowBytes = width * 4
+            for row in 0..<height {
+                let start = ((section.y * scale + row) * (map.width * scale) + section.x * scale) * 4
+                rgba.append(contentsOf: source[start..<(start + rowBytes)])
+            }
         }
         if let image = makeImage(rgba, width: width, height: height, interpolates: false),
            let texture = try? TextureResource(image: image, options: .init(semantic: .color)) {
@@ -1011,11 +1038,18 @@ final class DioramaScene: ObservableObject {
     private static let sandstoneNormal =
         DioramaCraft.surfaceTexture("SandstoneNormal", extension: "png", semantic: .normal)
 
+    private struct RepeatingMacPatch {
+        let material: PhysicallyBasedMaterial
+        let width: Float
+        let height: Float
+    }
+
     private struct TerrainFinish: Hashable {
         let material: DioramaMaterial
         let freshBasalt: Bool
         let artworkFront: Bool
         let flutedShaft: Bool
+        let macKind: DioramaMacTribesFacade.Kind?
     }
 
     /// Continue this section's colour into the depth, without sampling
@@ -1074,14 +1108,37 @@ final class DioramaScene: ObservableObject {
 
     private static func makeTerrainMesh(_ chunk: DioramaChunk,
                                         materials: [DioramaMaterial: PhysicallyBasedMaterial],
-                                        artworkSide: PhysicallyBasedMaterial?, width: Int, height: Int) -> Entity {
+                                        artworkSide: PhysicallyBasedMaterial?, width: Int, height: Int,
+                                        macPatches: [DioramaMacTribesFacade.Kind: RepeatingMacPatch] = [:],
+                                        tribesTiles: [UInt16] = [], tribesColumns: Int = 0,
+                                        originX: Int = 0, originY: Int = 0) -> Entity {
         let entity = Entity()
+        func materialKind(_ face: DioramaFace, fluted: Bool, front: Bool) -> DioramaMacTribesFacade.Kind? {
+            guard !macPatches.isEmpty, !front, tribesColumns > 0 else { return nil }
+            // The original shaft sprite bakes directional highlight stripes into flat art.
+            // For an actual fluted volume use the matching Macintosh gold stone grain,
+            // and allow the real curved ridges to create their own light and shadow.
+            if fluted { return macPatches[.ashlar] != nil ? .ashlar : .shaft }
+            if face.material == .steelArtwork || face.material == .steel { return .steel }
+            guard face.material.usesTerrainArtwork else { return nil }
+            let centre = (face.a + face.b + face.c + face.d) / 4
+            let x = Int(floor(centre.x)) + originX
+            let y = Int(floor(centre.y)) + originY
+            for (dx,dy) in [(0,0), (-1,0), (0,-1), (-1,-1), (1,0), (0,1)] {
+                let px = x + dx, py = y + dy
+                guard px >= 0, py >= 0, px / 16 < tribesColumns else { continue }
+                let index = (py / 8) * tribesColumns + px / 16
+                if tribesTiles.indices.contains(index), let kind = DioramaMacTribesFacade.kind(tile: tribesTiles[index]), macPatches[kind] != nil { return kind }
+            }
+            return nil
+        }
         let parts = Dictionary(grouping: chunk.faces) {
             let fluted = ($0.shaft?.flutes ?? 0) > 0
+            let front = !fluted && $0.material.usesTerrainArtwork && $0.surface == .front
             return TerrainFinish(material: $0.material,
                           freshBasalt: $0.freshCut && ($0.material == .ember || $0.material == .charcoal),
-                          artworkFront: !fluted && $0.material.usesTerrainArtwork && $0.surface == .front,
-                          flutedShaft: fluted)
+                          artworkFront: front, flutedShaft: fluted,
+                          macKind: materialKind($0, fluted: fluted, front: front))
         }
         for (finish, faces) in parts {
             let material = finish.material
@@ -1106,7 +1163,20 @@ final class DioramaScene: ObservableObject {
                     return SIMD3(smooth.x, -smooth.y, smooth.z)
                 }
                 if finish.flutedShaft, let shaft = face.shaft {
-                    uv += shaft.wrappedFace(source)
+                    if let kind = finish.macKind, let patch = macPatches[kind] {
+                        // Integral repeats avoid interpolating through a seam in the circular shaft.
+                        let turns = max(1, (2 * Float.pi * shaft.radius / max(1, patch.width)).rounded())
+                        uv += zip(shaft.wrappedFace(source), source).map { coord, point in
+                            [coord.x * turns, -point.y / max(1, patch.height)]
+                        }
+                    } else { uv += shaft.wrappedFace(source) }
+                } else if let kind = finish.macKind, let patch = macPatches[kind] {
+                    // Use the real Mac material's native density on every planar exposure.
+                    uv += source.map {
+                        if abs(normal.x) > max(abs(normal.y), abs(normal.z)) { return [-$0.z / max(1, patch.width), -$0.y / max(1, patch.height)] }
+                        if abs(normal.y) > abs(normal.z) { return [$0.x / max(1, patch.width), -$0.z / max(1, patch.height)] }
+                        return [$0.x / max(1, patch.width), -$0.y / max(1, patch.height)]
+                    }
                 } else {
                     uv += source.map {
                         if !finish.artworkFront, let shaft = face.shaft { return shaft.wrapCoordinate(at: $0) }
@@ -1130,6 +1200,7 @@ final class DioramaScene: ObservableObject {
             descriptor.primitives = .triangles(triangles)
             let finishMaterial: PhysicallyBasedMaterial?
             if finish.freshBasalt { finishMaterial = cutBasalt }
+            else if let kind = finish.macKind, let patch = macPatches[kind] { finishMaterial = patch.material }
             else if !finish.artworkFront && material.isAuthoredDetail { finishMaterial = detailSide(material) }
             else if material == .steelArtwork && !finish.artworkFront { finishMaterial = materials[.steel] }
             else if finish.flutedShaft { finishMaterial = tribesOchreShaft }
