@@ -518,7 +518,7 @@ final class DioramaScene: ObservableObject {
                     if marker.kind == .hatch {
                         let hatch = DioramaLandmarks.hatch(halfWidth: passage.halfWidth, height: passage.height,
                                                          supports: passage.supports, opening: marker.hatchOpening,
-                                                         finish: .sample(in: map, around: marker.bounds))
+                                                         finish: .sample(in: map, around: marker.bounds, chronicles: isChronicles))
                         hatches.append(hatch)
                         entity = hatch.entity
                         entity.position = [passage.centre.x, -passage.centre.y, DioramaExitPassage.walkingDepth]

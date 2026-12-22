@@ -26,9 +26,9 @@ enum DioramaLandmarks {
 
         static let timber = Self(material: .timber, tint: [0.52, 0.34, 0.19])
 
-        static func sample(in terrain: MobileDioramaTerrain, around bounds: MobileRect) -> Self {
+        static func sample(in terrain: MobileDioramaTerrain, around bounds: MobileRect, chronicles: Bool = false) -> Self {
             let centreX = Int(bounds.midX), top = Int(bounds.minY), floor = Int(bounds.maxY)
-            var metal = 0, solids = 0, coloured = 0
+            var metal = 0, solids = 0, coloured = 0, coolNeutral = 0, industrialAccent = 0
             var colour = SIMD3<Float>.zero
             for x in stride(from: centreX - 28, through: centreX + 28, by: 4) where (0..<terrain.width).contains(x) {
                 for y in stride(from: top - 22, through: floor + 34, by: 4) where (0..<terrain.height).contains(y) {
@@ -43,10 +43,18 @@ enum DioramaLandmarks {
                     guard max(rgb.x, rgb.y, rgb.z) > 0.15 else { continue }
                     colour += rgb
                     coloured += 1
+                    let high = max(rgb.x, rgb.y, rgb.z), low = min(rgb.x, rgb.y, rgb.z)
+                    if high > 0.36 && high - low < 0.14 { coolNeutral += 1 }
+                    if rgb.y > max(rgb.x, rgb.z) * 1.22 && rgb.y > 0.32 { industrialAccent += 1 }
                 }
             }
             let pigment = coloured > 0 ? colour / Float(coloured) : SIMD3<Float>(0.57, 0.47, 0.32)
-            if metal >= 4, metal * 3 >= solids {
+            // Chronicles has painted metal scenery that is not always a steel collision tile.
+            // Neutral lit panels with green accents identify the visible material rather than
+            // making every Chronicles entrance an industrial one.
+            let paintedIndustrial = chronicles && coloured > 8 && coolNeutral * 5 >= coloured
+                && industrialAccent * 12 >= coloured
+            if (metal >= 4 && metal * 3 >= solids) || paintedIndustrial {
                 return .init(material: .iron, tint: [0.39, 0.40, 0.40] + pigment * 0.25)
             }
             if terrain.authoredSurface == .masonry || terrain.style == 2 || terrain.style == 3 {
