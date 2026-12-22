@@ -117,6 +117,7 @@ final class DioramaConsole {
     private let stone = Entity()
     private var stoneLayout: DioramaHUDLayout?
     private var lemmixStone = false
+    private var omitsSkillBackings = false
     private(set) var isViewAnchored = false
 
     init() {
@@ -140,7 +141,7 @@ final class DioramaConsole {
         details.components.remove(BillboardComponent.self)
     }
 
-    func mount(_ dock: Entity, bounds: BoundingBox, layout: DioramaHUDLayout?, lemmix: Bool = false) {
+    func mount(_ dock: Entity, bounds: BoundingBox, layout: DioramaHUDLayout?, lemmix: Bool = false, omitsSkillBackings: Bool = false) {
         if dock.parent !== face { face.addChild(dock) }
         dock.position = .zero
         let measuredWidth = bounds.extents.x
@@ -152,11 +153,12 @@ final class DioramaConsole {
         dock.scale = .init(repeating: scale)
         stone.position = [bounds.center.x * scale, bounds.center.y * scale, bounds.min.z * scale - 0.0005]
         stone.isEnabled = true
-        guard layout != stoneLayout || lemmix != lemmixStone else { return }
+        guard layout != stoneLayout || lemmix != lemmixStone || omitsSkillBackings != self.omitsSkillBackings else { return }
         stone.children.removeAll()
-        for model in DioramaHUDStone.models(for: layout, width: Self.width, lemmix: lemmix) { stone.addChild(model) }
+        for model in DioramaHUDStone.models(for: layout, width: Self.width, lemmix: lemmix, omitsSkillBackings: omitsSkillBackings) { stone.addChild(model) }
         stoneLayout = layout
         lemmixStone = lemmix
+        self.omitsSkillBackings = omitsSkillBackings
     }
 }
 

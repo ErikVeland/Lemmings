@@ -396,7 +396,8 @@ private struct DioramaView: View {
             let layout = play.snapshot.map {
                 DioramaHUDLayout(skillCount: $0.skills.count, tierCount: play.gameSpeed.availableSteps.count)
             }
-            scene.console.mount(dock, bounds: bounds, layout: layout, lemmix: play.usesLemmixArtwork)
+            scene.console.mount(dock, bounds: bounds, layout: layout, lemmix: play.usesLemmixArtwork,
+                                omitsSkillBackings: play.session?.engineIdentifier == "lemmings2")
         }
         if let details = attachments.entity(for: "control-details"), details.parent !== scene.console.details {
             scene.console.details.addChild(details)

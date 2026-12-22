@@ -187,8 +187,10 @@ struct DioramaDock: View {
     private func drawSkills(_ frames: [CGRect], banks: [CGRect], state: MobileGameSnapshot, session: any MobileGameSession,
                             typography: GameMenuTypography?, in cg: CGContext) {
         guard let first = frames.first, let last = frames.last else { return }
+        let tribes = session.engineIdentifier == "lemmings2"
         let classicIcons = session is ClassicMobileSession ? play.macHUDArtwork?.skills : nil
         let icons = state.skills.indices.map { index -> CGImage? in
+            if tribes { return session.skillCursorFrame(control: index)?.dioramaCGImage }
             if play.neoSkillIcons.indices.contains(index), let icon = play.neoSkillIcons[index] { return icon }
             if play.usesLemmixArtwork {
                 let name = session is ClassicMobileSession && ClassicSkill.allCases.indices.contains(index)
@@ -204,7 +206,7 @@ struct DioramaDock: View {
         let availableWidth = min(first.width, last.width) - 8
         let commonScale = min(availableWidth / largestWidth, 52 / largestHeight)
         let captions = state.skills.map { Self.caption($0.name) }
-        let captionInset: CGFloat = 12
+        let captionInset: CGFloat = tribes ? 3 : 12
         let captionScale: CGFloat
         if classicIcons != nil, let typography {
             let widths = captions.map { typography.width(of: GameMenuTypography.menuText($0), face: .small, scale: 1) }
@@ -215,7 +217,13 @@ struct DioramaDock: View {
         for (index, frame) in frames.enumerated() {
             let skill = state.skills[index]
             let selected = play.selectedSkill == index
-            if !drawLemmixFace(frame, selected: selected, in: cg) {
+            if tribes {
+                if selected {
+                    // A short cool-coloured accent, never a gold tile behind the sprite.
+                    cg.setFillColor(CGColor(srgbRed: 0.52, green: 0.89, blue: 1, alpha: 0.94))
+                    cg.fill(CGRect(x: frame.midX - frame.width * 0.24, y: frame.maxY - 2, width: frame.width * 0.48, height: 2))
+                }
+            } else if !drawLemmixFace(frame, selected: selected, in: cg) {
                 GameControlGroupArt.draw(in: cg, frame: frame, group: banks[index], selected: selected, face: .skill(index),
                                          bottomLeft: true, bottomRight: true, screenEdges: true,
                                          topLeft: true, topRight: true, screenRadius: DioramaHUDLayout.skillCornerRadius)
@@ -225,13 +233,16 @@ struct DioramaDock: View {
             drawLabel(count, in: CGRect(x: frame.minX + 4, y: frame.minY + 4, width: frame.width - 8, height: 18),
                       typography: typography, scale: 1.5, in: cg)
             if let image = icons[index] {
-                let box = GameDesktopHUDLayout.skillArtworkFrame(frame, wide: true, panelScale: 2)
-                let scale = classicIcons != nil ? commonScale : min(commonScale, box.width / CGFloat(image.width), box.height / CGFloat(image.height))
+                let box = tribes
+                    ? CGRect(x: frame.minX + 5, y: frame.minY + 23, width: frame.width - 10, height: max(1, frame.height - 49))
+                    : GameDesktopHUDLayout.skillArtworkFrame(frame, wide: true, panelScale: 2)
+                let fit = min(box.width / CGFloat(image.width), box.height / CGFloat(image.height))
+                let scale = tribes ? fit : classicIcons != nil ? commonScale : min(commonScale, fit)
                 let device = max(1, abs(cg.convertToDeviceSpace(CGSize(width: 1, height: 0)).width))
                 let snapped = scale * device >= 1 ? floor(scale * device) / device : scale
                 let size = CGSize(width: image.width, height: image.height)
                 GameSkillSelectionArt.drawSprite(image, in: GameDesktopHUDLayout.spriteFrame(size: size, in: box, scale: snapped),
-                    selected: selected, hardShadow: classicIcons == nil, halo: true, context: cg)
+                    selected: selected && !tribes, hardShadow: classicIcons == nil && !tribes, halo: true, context: cg)
             }
             let caption = CGRect(x: frame.minX, y: frame.maxY - 26, width: frame.width, height: 20)
                 .insetBy(dx: captionInset, dy: 0)
@@ -271,7 +282,21 @@ struct DioramaDock: View {
         GameControlGroupArt.draw(in: cg, frame: layout.timeline, group: layout.timelineGroup ?? layout.timeline,
                                  selected: false, face: .rewind, continuous: true)
         for (index, glyph) in [PanelGlyphArt.rewind, .stepBackward, .stepForward, .hints].enumerated() {
-            drawIcon(glyph, in: layout.timelineCell(index), limit: 25, context: cg)
+            let cell = layout.timelineCell(index)
+            if index == 3, play.session?.engineIdentifier == "lemmings2" {
+                // Route/target control: draw a line with three stops instead of a question mark.
+                cg.saveGState()
+                cg.setStrokeColor(CGColor(srgbRed: 0.85, green: 0.91, blue: 0.84, alpha: 1))
+                cg.setFillColor(CGColor(srgbRed: 0.85, green: 0.91, blue: 0.84, alpha: 1))
+                cg.setLineWidth(2.5)
+                let stops = [CGPoint(x: cell.midX-9,y: cell.midY+6), CGPoint(x:cell.midX-2,y:cell.midY-5), CGPoint(x:cell.midX+9,y:cell.midY+1)]
+                cg.addLines(between: stops)
+                cg.strokePath()
+                for dot in stops { cg.fillEllipse(in: CGRect(x:dot.x-2.5,y:dot.y-2.5,width:5,height:5)) }
+                cg.restoreGState()
+            } else {
+                drawIcon(glyph, in: cell, limit: 25, context: cg)
+            }
         }
         GameControlGroupArt.draw(in: cg, frame: layout.pause, group: layout.timelineGroup ?? layout.pause,
                                  selected: play.paused, face: .rewind, continuous: true)
