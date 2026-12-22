@@ -1,5 +1,7 @@
 /* Draft localisation. For in-app testing only. */
 
+"The video could not be played. Try again when you’re online." = "De video kon niet worden afgespeeld. Probeer het opnieuw wanneer je online bent.";
+"Watch showcase" = "Bekijk de video";
 "\n\nKeep {0} available for later." = "\n\nBewaar {0} voor later.";
 "\n\nRelease rate in this example:\n" = "\n\nUitstroomtempo in dit voorbeeld:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nDeze wijzigingen beïnvloeden de afstand in de groep. Timing telt ook. Pauzeer bij elke markering om de werker en richting te controleren.";

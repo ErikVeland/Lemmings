@@ -1,5 +1,7 @@
 /* Draft localisation. For in-app testing only. */
 
+"The video could not be played. Try again when you’re online." = "காணொளியை இயக்க முடியவில்லை. இணைய இணைப்பு கிடைத்ததும் மீண்டும் முயலவும்.";
+"Watch showcase" = "காட்சியைக் காண்க";
 "\n\nKeep {0} available for later." = "\n\nபின்னர் பயன்படுத்த {0} வைத்திருங்கள்.";
 "\n\nRelease rate in this example:\n" = "\n\nஇந்த எடுத்துக்காட்டின் வெளியீட்டு வீதம்:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nஇந்த மாற்றங்கள் கூட்ட இடைவெளியை மாற்றும். மாற்றும் நேரமும் முக்கியம். ஒவ்வொரு குறியிடத்திலும் இடைநிறுத்தி பணியாளரையும் திசையையும் சரிபார்க்கவும்.";

@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+import AVKit
 import LemmingsAppCore
 import LemmingsAudio
 import LemmingsGameArt
@@ -39,6 +40,9 @@ import NxlvKit
             ?? "# Ultimate Lemmings\n\n" + L10n.text("A rescue worth another try."), playIntro: { [weak page] in
                 guard let window = page?.window else { return }
                 GameScreen.shared.playCracktro(in: window)
+            }, playShowcase: { [weak self, weak page] in
+                guard let window = page?.window else { return }
+                self?.showShowcase(in: window)
             })
         let history = AboutHistoryView(markdown: content.versionHistory ?? L10n.text("Version history unavailable."))
         let contributors = AboutMarkdownView(markdown: defaults.string(forKey: AboutContent.contributorCacheKey)
@@ -71,6 +75,42 @@ import NxlvKit
         }
         refresh(contributors)
         return page
+    }
+
+    private func showShowcase(in window: NSWindow) {
+        guard let about = page, GameScreen.shared.controllerPage(in: window) === about else { return }
+        let videoPage = GameMenuPage(title: L10n.text("Watch showcase"))
+        videoPage.preferControllerControl(videoPage.controllerBackButton)
+        let playback = AboutShowcasePlayback(url: AboutContent.showcaseURL(storeEdition: AppDistribution.isStore))
+        let display = AVPlayerView(frame: videoPage.body.bounds)
+        display.player = playback.player
+        display.controlsStyle = .inline
+        display.autoresizingMask = [.width, .height]
+        display.setAccessibilityLabel(L10n.text("Watch showcase"))
+        videoPage.body.addSubview(display)
+        let status = GameLabel(labelWithString: L10n.text("The video could not be played. Try again when you’re online."))
+        status.alignment = .center
+        status.cell?.wraps = true
+        status.frame = videoPage.body.bounds.insetBy(dx: 16, dy: 12)
+        status.autoresizingMask = [.width, .height]
+        status.isHidden = true
+        videoPage.body.addSubview(status)
+        guard GameScreen.shared.present(videoPage, owner: window, onDismiss: {
+            playback.stop()
+            GameScreen.shared.setAboutShowcaseAudio(false)
+        }) else {
+            playback.stop()
+            return
+        }
+        GameScreen.shared.setAboutShowcaseAudio(true)
+        playback.start { [weak display, weak status] in
+            display?.isHidden = true
+            if let status {
+                status.isHidden = false
+                NSAccessibility.post(element: status, notification: .valueChanged)
+            }
+            GameScreen.shared.setAboutShowcaseAudio(false)
+        }
     }
 
     private func refresh(_ view: AboutMarkdownView) {
@@ -187,6 +227,7 @@ import NxlvKit
     }
     private var rows: [Row] = []
     private let introButton: GameActionButton?
+    private let showcaseButton: GameActionButton?
     private var resetScroll = true
     var onRetry: (() -> Void)?
     var status: String? { didSet { statusLabel.stringValue = status ?? ""; needsLayout = true } }
@@ -196,16 +237,23 @@ import NxlvKit
         didSet { if oldValue != musicCredits { rebuild(resetPosition: false) } }
     }
 
-    init(markdown: String, musicCredits: [AboutContent.Paragraph]? = nil, playIntro: (() -> Void)? = nil) {
+    init(markdown: String, musicCredits: [AboutContent.Paragraph]? = nil, playIntro: (() -> Void)? = nil,
+         playShowcase: (() -> Void)? = nil) {
         self.markdown = markdown
         self.musicCredits = musicCredits
         introButton = playIntro.map { GameActionButton(title: L10n.text("Play cracktro"), primary: false, onPress: $0) }
+        showcaseButton = playShowcase.map {
+            let button = GameActionButton(title: L10n.text("Watch showcase"), primary: false, onPress: $0)
+            button.setAccessibilityIdentifier("aboutShowcase")
+            return button
+        }
         super.init(frame: .zero)
         scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = false
         scroll.drawsBackground = false; scroll.scrollerStyle = .overlay
         scroll.documentView = document
         addSubview(scroll); addSubview(statusLabel); addSubview(retry)
         if let introButton { addSubview(introButton) }
+        if let showcaseButton { addSubview(showcaseButton) }
         retry.target = self; retry.action = #selector(retryLoad)
         rebuild()
     }
@@ -237,10 +285,19 @@ import NxlvKit
         statusLabel.isHidden = status == nil; retry.isHidden = !showsRetry
         statusLabel.frame = CGRect(x: 16, y: 4, width: max(0, bounds.width - 150), height: 32)
         retry.frame = CGRect(x: max(0, bounds.width - 120), y: 4, width: 104, height: 32)
-        let header: CGFloat = introButton == nil ? 0 : 56
-        let buttonWidth = min(bounds.width, 320)
-        introButton?.frame = CGRect(x: (bounds.width - buttonWidth) / 2, y: bounds.height - 48,
-                                    width: buttonWidth, height: 48)
+        let actions = [introButton, showcaseButton].compactMap { $0 }
+        let stacked = actions.count > 1 && bounds.width < 420
+        let header: CGFloat = actions.isEmpty ? 0 : stacked ? 108 : 56
+        let gap: CGFloat = 8
+        let slots = stacked ? 1 : max(1, actions.count)
+        let buttonWidth = min(320, max(0, (bounds.width - 2 * gap - CGFloat(slots - 1) * gap) / CGFloat(slots)))
+        let groupWidth = CGFloat(slots) * buttonWidth + CGFloat(slots - 1) * gap
+        for (index, button) in actions.enumerated() {
+            let column = stacked ? 0 : index
+            let row = stacked ? index : 0
+            button.frame = CGRect(x: (bounds.width - groupWidth) / 2 + CGFloat(column) * (buttonWidth + gap),
+                                  y: bounds.height - 48 - CGFloat(row) * (48 + gap), width: buttonWidth, height: 48)
+        }
         scroll.frame = CGRect(x: 0, y: footer, width: bounds.width, height: max(0, bounds.height - footer - header))
         // NSScrollView must finish tiling before the reading column is measured.
         // Otherwise the first visible frame wraps against the previous clip size.

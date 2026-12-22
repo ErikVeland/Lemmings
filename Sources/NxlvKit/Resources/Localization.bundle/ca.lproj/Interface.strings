@@ -1,5 +1,7 @@
 /* Draft localisation. For in-app testing only. */
 
+"The video could not be played. Try again when you’re online." = "No s’ha pogut reproduir el vídeo. Torna-ho a provar quan tinguis connexió.";
+"Watch showcase" = "Mira la presentació";
 "\n\nKeep {0} available for later." = "\n\nReserva {0} per a més endavant.";
 "\n\nRelease rate in this example:\n" = "\n\nFreqüència de sortida en aquest exemple:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nAquests canvis afecten la separació del grup. El moment també importa. Fes una pausa a cada marca per comprovar el treballador i la direcció.";

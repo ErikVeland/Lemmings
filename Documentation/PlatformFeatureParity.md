@@ -453,6 +453,14 @@ returns to the selected version in the list.
 playback and returns to the overview. The 1.5-second delay applies only to
 automatic loading screens. Both modes use the same music and motion settings.
 
+**Watch showcase** is a separate About action next to the cracktro on Mac,
+iPhone, iPad, Duo and Apple TV. It streams the matching product video on
+demand using native player controls. The distribution selects the video:
+restoring local artwork does not change the Store edition’s endpoint.
+Back stops playback and returns to About; a network failure leaves the
+offline About content available. Verify the hosted files and physical
+controller/remote playback separately from source-level checks.
+
 Package checks cover both histories. Shared rendering checks cover the index,
 release pages and intro at phone, tablet and TV sizes. The iOS and tvOS SDK
 checks compile the UI. Physical device input and audible playback need

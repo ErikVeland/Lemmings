@@ -12,6 +12,13 @@ public struct AboutContent: Sendable {
     public static let contributorsURL = URL(string: "https://glasscode.academy/lemmings-api/v1/contributors.md")!
     public static let forumsURL = URL(string: "https://www.lemmingsforums.net/")!
 
+    /// Route by the build's product, not by artwork restored onto this device.
+    public static func showcaseURL(storeEdition: Bool) -> URL {
+        let filename = storeEdition ? "tabletop-showcase.mp4" : "tabletop-showcase-lemmings.mp4"
+        return URL(string: "https://lemmings.glasscode.academy/assets/")!.appendingPathComponent(filename)
+    }
+
+
     public init(heritage: String? = nil, versionHistory: String? = nil, contributors: String? = nil) {
         self.heritage = heritage
         self.versionHistory = versionHistory

@@ -19,6 +19,16 @@ import LemmingsGameArt
             allowsContributorRetry: state.showsRetry)
     }
 
+    @Test func showcaseIsAStandalonePeerOfTheCracktroOnTheOverview() {
+        let overview = MobileAboutArt.page(productName: "Ultimate Lemmix", version: "3.4", build: "135",
+                                           showsLixCredits: true, content: content)
+        #expect(overview.rows.prefix(2).map(\.id) == ["aboutCracktro", "aboutShowcase"])
+        #expect(MobileAboutArt.cracktroPage.rows.allSatisfy { $0.id != "aboutShowcase" })
+        let history = MobileAboutArt.page(productName: "Ultimate Lemmix", version: nil, build: nil,
+                                         showsLixCredits: true, content: content, section: .history)
+        #expect(history.rows.allSatisfy { $0.id != "aboutShowcase" })
+    }
+
     @Test func offlineCreditsRemainReadableAndRetryCachesTheSuccessfulList() async throws {
         let suite = "MobileAboutTests-" + UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: suite))

@@ -1,4 +1,5 @@
 #if os(iOS) || os(tvOS) || os(visionOS)
+import AVKit
 import LemmingsAppCore
 import LemmingsAudio
 import LemmingsGameArt
@@ -7,6 +8,8 @@ import UIKit
 
 @MainActor final class MobileAboutState {
     var content: AboutContent?
+    var showcasePlayback: AboutShowcasePlayback?
+    weak var showcasePlayer: AVPlayerViewController?
     var section = MobileAboutArt.Section.overview
     var releaseIndex: Int?
     var historyOffset = CGPoint.zero
@@ -107,6 +110,43 @@ extension MobileLibraryViewController {
             showsSupportAction: developerTip == nil, showsTipAction: developerTip != nil)
     }
 
+    func playAboutShowcase() {
+        guard route == .about, game == nil, viewIfLoaded?.window != nil,
+              presentedViewController == nil, mobileAbout.showcasePlayback == nil else { return }
+        let playback = AboutShowcasePlayback(url: AboutContent.showcaseURL(storeEdition: configuration == .ultimateLemmix))
+        let controller = AVPlayerViewController()
+        controller.player = playback.player
+        controller.allowsPictureInPicturePlayback = false
+        controller.modalPresentationStyle = .fullScreen
+        mobileAbout.showcasePlayback = playback
+        mobileAbout.showcasePlayer = controller
+        MobileMusic.shared.suspend()
+        present(controller, animated: true) { [weak self, weak controller] in
+            guard let self, let controller, self.mobileAbout.showcasePlayer === controller else { return }
+            playback.start { [weak self, weak controller] in
+                guard let self, let controller, self.presentedViewController === controller else { return }
+                controller.dismiss(animated: true) { [weak self] in
+                    guard let self, self.route == .about, self.presentedViewController == nil else { return }
+                    let alert = UIAlertController(title: L10n.text("Watch showcase"),
+                        message: L10n.text("The video could not be played. Try again when you’re online."), preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: L10n.text("Back"), style: .default) { [weak self] _ in
+                        self?.canvas.focusAction("aboutShowcase")
+                    })
+                    self.present(alert, animated: true)
+                }
+            }
+        }
+    }
+
+    @discardableResult func cleanUpReturnedAboutShowcase() -> Bool {
+        guard let playback = mobileAbout.showcasePlayback,
+              presentedViewController == nil || mobileAbout.showcasePlayer?.isBeingDismissed == true else { return false }
+        playback.stop()
+        mobileAbout.showcasePlayback = nil
+        mobileAbout.showcasePlayer = nil
+        return route == .about
+    }
+
     func cancelAboutContributors() {
         mobileAbout.cancelContributors()
         mobileAbout.musicTask?.cancel()
@@ -177,6 +217,8 @@ extension MobileLibraryViewController {
             playAboutIntro(true)
         case "aboutCracktroBack":
             playAboutIntro(false)
+        case "aboutShowcase":
+            playAboutShowcase()
         case "aboutMusic":
             showMusicCredits(.index)
         case "aboutMusicBack":

@@ -1,5 +1,7 @@
 /* Draft localisation. For in-app testing only. */
 
+"The video could not be played. Try again when you’re online." = "Impossibile riprodurre il video. Riprova quando hai una connessione.";
+"Watch showcase" = "Guarda il video";
 "\n\nKeep {0} available for later." = "\n\nTieni {0} a disposizione per dopo.";
 "\n\nRelease rate in this example:\n" = "\n\nFrequenza di uscita in questo esempio:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nQueste modifiche influiscono sulla distanza tra i lemming. Anche il tempismo conta. Metti in pausa a ogni segnale e controlla lavoratore e direzione.";
