@@ -189,6 +189,7 @@ struct DioramaDock: View {
         guard let first = frames.first, let last = frames.last else { return }
         let classicIcons = session is ClassicMobileSession ? play.macHUDArtwork?.skills : nil
         let icons = state.skills.indices.map { index -> CGImage? in
+            if play.neoSkillIcons.indices.contains(index), let icon = play.neoSkillIcons[index] { return icon }
             if play.usesLemmixArtwork {
                 let name = session is ClassicMobileSession && ClassicSkill.allCases.indices.contains(index)
                     ? ClassicSkill.allCases[index].rawValue : state.skills[index].name.lowercased()

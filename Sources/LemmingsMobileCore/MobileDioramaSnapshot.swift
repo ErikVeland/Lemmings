@@ -29,6 +29,8 @@ public struct MobileDioramaActor: Equatable, Sendable {
     public let canopy: MobileDioramaCanopy?
     public let isZombie: Bool
     public let identityCue: NeoLemmixIdentityCue?
+    /// Ordered RGB panels of the permanent-skill backpack; independent of active equipment.
+    public let passivePackColours: [UInt32]
     public var isDioramaTargetable: Bool { isVisible && warp == nil && !isZombie && !isNeutral }
 
     init(id: Int, foot: MobilePoint, direction: Int, action: String, animationFrame: Int, fallDistance: Int,
@@ -40,7 +42,7 @@ public struct MobileDioramaActor: Equatable, Sendable {
          traversal: MobileDioramaTraversal? = nil, ride: MobileDioramaRide? = nil, dance: MobileDioramaDance? = nil,
          charge: MobileDioramaCharge? = nil, jump: MobileDioramaJump? = nil,
          blocker: MobileDioramaBlocker? = nil, isNeutral: Bool = false, canopy: MobileDioramaCanopy? = nil,
-         isZombie: Bool = false, identityCue: NeoLemmixIdentityCue? = nil) {
+         isZombie: Bool = false, identityCue: NeoLemmixIdentityCue? = nil, passivePackColours: [UInt32] = []) {
         self.id = id
         self.foot = foot
         self.direction = direction
@@ -68,6 +70,7 @@ public struct MobileDioramaActor: Equatable, Sendable {
         self.canopy = canopy
         self.isZombie = isZombie
         self.identityCue = identityCue
+        self.passivePackColours = passivePackColours
     }
 }
 

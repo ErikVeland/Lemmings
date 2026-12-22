@@ -35,6 +35,7 @@ final class DioramaPlay {
     private(set) var libraries: [DioramaLibrary] = [.workshop]
     private(set) var session: (any MobileGameSession)?
     private(set) var snapshot: MobileGameSnapshot?
+    private(set) var neoSkillIcons: [CGImage?] = []
     private(set) var summary: MobileLevelSummary?
     private(set) var activeLibraryID = ""
     private(set) var revision = 0
@@ -205,14 +206,18 @@ final class DioramaPlay {
     }
 
     func open(_ library: DioramaLibrary, index: Int) {
-        do { activate(try library.open(index), libraryID: library.id) }
+        do {
+            let opened = try library.open(index)
+            activate(opened.content, libraryID: library.id, skillIcons: opened.loadSkillIcons?() ?? [])
+        }
         catch { message = error.localizedDescription }
     }
 
-    private func activate(_ content: MobileLevelContent, libraryID: String) {
+    private func activate(_ content: MobileLevelContent, libraryID: String, skillIcons: [CGImage?] = []) {
         releasePointer()
         pointerTool = nil
         session = content.session
+        neoSkillIcons = skillIcons
         if let terrain = content.session.dioramaTerrain {
             hudMap = (try? MobilePixelFrame(width: terrain.width, height: terrain.height,
                                             rgba: Data(terrain.artwork)))?.dioramaCGImage
@@ -297,11 +302,13 @@ final class DioramaPlay {
         let indices = library.levels.map(\.index)
         let ordered = [run.index] + indices.filter { $0 != run.index }
         for index in ordered {
-            guard let content = try? library.open(index), content.session.levelIdentifier == run.levelKey,
-                  content.session.levelFingerprint == run.fingerprint else { continue }
+            guard let opened = try? library.open(index),
+                  opened.content.session.levelIdentifier == run.levelKey,
+                  opened.content.session.levelFingerprint == run.fingerprint else { continue }
+            let content = opened.content
             do {
                 try content.session.restoreCheckpointPayload(run.checkpoint)
-                activate(content, libraryID: library.id)
+                activate(content, libraryID: library.id, skillIcons: opened.loadSkillIcons?() ?? [])
                 if let priorSection = run.section {
                     section = DioramaSection.restoredColumn(from: priorSection, width: Int(content.session.levelSize.width))
                 }

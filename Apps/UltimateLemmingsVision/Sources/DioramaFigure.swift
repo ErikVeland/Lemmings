@@ -19,6 +19,9 @@ final class DioramaFigure {
     private let fringe = Entity()
     private let nape = Entity()
     private let coat: ModelEntity
+    private var passivePack: Entity?
+    private var passivePackPanels: [ModelEntity] = []
+    private var passivePackColours: [UInt32] = []
     private let seams: ModelEntity?
     private var clothSurface: DioramaClothSurface?
     private let leftArm = DioramaPuppetSculpt.Sleeve()
@@ -279,6 +282,49 @@ final class DioramaFigure {
         root.addChild(feedback)
     }
 
+    private static let packMesh = MeshResource.generateBox(size: [0.74, 1.32, 1.48], cornerRadius: 0.25)
+    private static let packPanelMesh = MeshResource.generateBox(size: [0.10, 0.17, 1.13], cornerRadius: 0.045)
+    private static let packShell = DioramaCraft.finish(UIColor(red: 0.27, green: 0.18, blue: 0.13, alpha: 1), roughness: 0.94)
+
+    private func updatePassivePack(colours: [UInt32]) {
+        guard passivePackColours != colours else { return }
+        passivePackColours = colours
+        guard !colours.isEmpty else {
+            passivePack?.isEnabled = false
+            return
+        }
+        let pack: Entity
+        if let passivePack {
+            pack = passivePack
+        } else {
+            pack = Entity()
+            pack.name = "permanent-skill-backpack"
+            pack.position = [-1.40, 1.86, 0]
+            pack.addChild(DioramaCraft.form(Self.packMesh, Self.packShell))
+            body.addChild(pack)
+            passivePack = pack
+        }
+        pack.isEnabled = true
+        // Reuse the actor's panels on rewind, subsequent assignments and model reuse.
+        while passivePackPanels.count < colours.count {
+            let panel = DioramaCraft.form(Self.packPanelMesh, Self.packShell)
+            pack.addChild(panel)
+            passivePackPanels.append(panel)
+        }
+        let spacing = 1.06 / Float(colours.count)
+        for (index, panel) in passivePackPanels.enumerated() {
+            panel.isEnabled = index < colours.count
+            guard panel.isEnabled else { continue }
+            let rgb = colours[index]
+            let color = UIColor(red: CGFloat((rgb >> 16) & 255) / 255,
+                                green: CGFloat((rgb >> 8) & 255) / 255,
+                                blue: CGFloat(rgb & 255) / 255, alpha: 1)
+            panel.model?.materials = [DioramaCraft.finish(color, roughness: 0.86)]
+            panel.position = [-0.38, (Float(colours.count - 1) * 0.5 - Float(index)) * spacing, 0]
+            panel.scale.y = (spacing - 0.035) / 0.17
+        }
+    }
+
     func update(_ actor: MobileDioramaActor, x: Int, y: Int, tick: Int, interval: Float, playing: Bool, fraction: Float,
                 footing: DioramaFooting?, exitRoute: ExitRoute?, diggerFrameOffset: Float,
                 terrainEngine: DioramaTerrainWorkMotion.Engine?, terrainContact: LemmingTerrainContact?,
@@ -287,6 +333,7 @@ final class DioramaFigure {
                 state: MobileAssignmentState?,
                 focused: Bool, confirmed: Bool, reducedEffects: Bool, contact: DioramaPuppetCompany.Contact?,
                 aisleDepth: Float, detailed: Bool, simulateCloth: Bool) {
+        updatePassivePack(colours: actor.passivePackColours)
         self.footing = footing
         self.diggerFrameOffset = diggerFrameOffset
         let motionSettingChanged = self.reducedEffects != reducedEffects

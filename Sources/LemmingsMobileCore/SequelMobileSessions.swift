@@ -1615,7 +1615,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
                   charge: .neo($0, in: simulation), jump: .neo($0, in: simulation.terrain), blocker: blockerContacts[$0.id],
                   isNeutral: $0.traits.contains(.neutral),
                   canopy: .init(kind: .neo, action: action, frame: $0.animationFrame, x: $0.position.x, y: $0.position.y,
-                                cue: canopies[$0.id]), isZombie: $0.traits.contains(.zombie), identityCue: identity[$0.id])
+                                cue: canopies[$0.id]), isZombie: $0.traits.contains(.zombie), identityCue: identity[$0.id],
+                  passivePackColours: NeoLemmixSpritePixels.packColours(action: $0.action, traits: $0.traits))
         }
     }
 

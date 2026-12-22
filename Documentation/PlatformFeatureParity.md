@@ -2059,6 +2059,19 @@ weathering. Gameplay coordinates and the saved simulation are unchanged.
 Physical tabletop anchoring, room lighting and comfort on a headset still
 require device acceptance.
 
+### Vision Pro tabletop skill presentation
+
+Direct NeoLemmix tabletop levels use their authored skill sprites in the dock.
+The game prepares these icons once per level, with standard-resolution artwork
+as a fallback. A mirrored session continues to use its existing cursor-art
+fallback until that path supplies the NeoLemmix icon data.
+
+Classic and NeoLemmix tabletop actors receive permanent skills from the native
+engine snapshot. Their backpacks use the same colours as the corresponding
+2D art. The backpacks follow the torso and do not change skill eligibility,
+physics or saved data. Lemmings 2 and 3 retain their own equipment. Offscreen
+rendering does not verify visibility or comfort on a physical headset.
+
 ## Validation and remaining acceptance
 
 Menu follow-up on the consolidated `feature/2.3` branch, 26 October 2026:
