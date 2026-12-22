@@ -1,4 +1,16 @@
 {
+  "tabletopShowcaseARPreview": {
+    "asset": "tabletop-showcase.mp4",
+    "master": "Tower-of-Training-native.mov",
+    "masterSha256": "5062f4e3dd795d1ee2520a5c39a5e470efc4363e6ee984109fca13190ffacc80",
+    "sha256": "52c9eda2ba99dc8c700a9e3eff5c403a4cebc4e550266cbf78fd05f2c23ce71a",
+    "treatment": "Tighter fixed-view crop of genuine native RealityKit gameplay in Apple's stock visionOS Simulator room. H.264 1920 × 1080 at 30 frames per second; silent AAC stereo. No imported commercial game assets or audio.",
+    "runtimeSeconds": 18.0,
+    "engine": "NeoLemmix",
+    "level": "Tower of Training",
+    "author": "IchoTolot",
+    "acceptedFloaterAssignments": 4
+  },
   "tabletopShowcaseTrailer": {
     "asset": "tabletop-showcase-lemmings.mp4",
     "master": "Ultimate Lemmings - Staggered Finale - 4K.mp4",

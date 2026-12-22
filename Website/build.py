@@ -90,9 +90,9 @@ def build():
     asset_prefix = '/assets/' + asset_stamp + '/'
     asset_directory = OUT / 'assets' / asset_stamp
     shutil.copytree(ROOT / 'assets', asset_directory)
-    # Preserve the shareable direct trailer URL across site asset revisions.
-    trailer = 'tabletop-showcase-lemmings.mp4'
-    shutil.copyfile(asset_directory / trailer, OUT / 'assets' / trailer)
+    # Preserve the shareable direct trailer URLs across site asset revisions.
+    for trailer in ('tabletop-showcase-lemmings.mp4', 'tabletop-showcase.mp4'):
+        shutil.copyfile(asset_directory / trailer, OUT / 'assets' / trailer)
     # Serve the shared and page-specific styles in one cacheable stylesheet.
     stylesheets = ('site.css', 'forest-home.css', 'forest-guide.css', 'forest-shell.css', 'moss-buttons.css', 'forest-screens.css', 'forest-graphics.css')
     style_parts = [(asset_directory / name).read_text() for name in stylesheets]
