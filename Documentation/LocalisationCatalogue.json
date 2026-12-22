@@ -2087,7 +2087,7 @@
       "Sources/LemmingsLocal/PlayfieldView.swift:352",
       "Sources/LemmingsLocal/ReplayWindow.swift:358",
       "Sources/LemmingsLocal/ResultLayout.swift:69",
-      "Sources/LemmingsMobileUI/MobileAboutPages.swift:132",
+      "Sources/LemmingsMobileUI/MobileAboutPages.swift:134",
       "Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:101",
       "Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:115",
       "Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:92",
@@ -10531,7 +10531,7 @@
       "Sources/LemmingsGameArt/MobileCareerArt.swift:139",
       "Sources/LemmingsGameArt/MobileInformationArt.swift:64",
       "Sources/LemmingsGameArt/ShortGamesArt.swift:17",
-      "Sources/LemmingsLocal/AboutWindow.swift:118",
+      "Sources/LemmingsLocal/AboutWindow.swift:120",
       "Sources/LemmingsLocal/GameScreen.swift:166",
       "Sources/LemmingsLocal/GameScreen.swift:18",
       "Sources/LemmingsMobileUI/MobileAboutPages.swift:57",
@@ -13915,7 +13915,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileAboutArt.swift:42",
-      "Sources/LemmingsLocal/AboutWindow.swift:244"
+      "Sources/LemmingsLocal/AboutWindow.swift:246"
     ]
   },
   "Play death sound": {
@@ -16013,7 +16013,7 @@
       "Sources/LemmingsGameArt/GameRecoveryArt.swift:14",
       "Sources/LemmingsGameArt/MobileAboutArt.swift:107",
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:254",
-      "Sources/LemmingsLocal/AboutWindow.swift:221",
+      "Sources/LemmingsLocal/AboutWindow.swift:223",
       "Sources/LemmingsLocal/ControllerDevicePresentation.swift:78",
       "Sources/LemmingsLocal/GameplayKeyboard.swift:728",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2447",
@@ -17061,7 +17061,7 @@
   "Saved list · Offline": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/AboutWindow.swift:130",
+      "Sources/LemmingsLocal/AboutWindow.swift:132",
       "Sources/LemmingsMobileUI/MobileAboutPages.swift:72"
     ]
   },
@@ -20727,8 +20727,8 @@
   "The video could not be played. Try again when you’re online.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/AboutWindow.swift:91",
-      "Sources/LemmingsMobileUI/MobileAboutPages.swift:131"
+      "Sources/LemmingsLocal/AboutWindow.swift:93",
+      "Sources/LemmingsMobileUI/MobileAboutPages.swift:133"
     ]
   },
   "The walk home felt shorter.": {
@@ -22741,7 +22741,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileAboutArt.swift:13",
-      "Sources/LemmingsLocal/AboutWindow.swift:160",
+      "Sources/LemmingsLocal/AboutWindow.swift:162",
       "Sources/LemmingsLocal/AboutWindow.swift:50"
     ]
   },
@@ -22965,10 +22965,10 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/MobileAboutArt.swift:43",
-      "Sources/LemmingsLocal/AboutWindow.swift:246",
+      "Sources/LemmingsLocal/AboutWindow.swift:248",
       "Sources/LemmingsLocal/AboutWindow.swift:82",
-      "Sources/LemmingsLocal/AboutWindow.swift:89",
-      "Sources/LemmingsMobileUI/MobileAboutPages.swift:130"
+      "Sources/LemmingsLocal/AboutWindow.swift:91",
+      "Sources/LemmingsMobileUI/MobileAboutPages.swift:132"
     ]
   },
   "Watch solution?": {

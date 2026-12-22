@@ -81,7 +81,9 @@ import NxlvKit
         guard let about = page, GameScreen.shared.controllerPage(in: window) === about else { return }
         let videoPage = GameMenuPage(title: L10n.text("Watch showcase"))
         videoPage.preferControllerControl(videoPage.controllerBackButton)
-        let playback = AboutShowcasePlayback(url: AboutContent.showcaseURL(storeEdition: AppDistribution.isStore))
+        let url = AboutContent.showcaseURL(storeEdition: AppDistribution.isStore,
+            hasRestoredOriginalAssets: GameResources.hasRestoredOriginalAssets)
+        let playback = AboutShowcasePlayback(url: url)
         let display = AVPlayerView(frame: videoPage.body.bounds)
         display.player = playback.player
         display.controlsStyle = .inline

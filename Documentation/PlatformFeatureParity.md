@@ -455,8 +455,9 @@ automatic loading screens. Both modes use the same music and motion settings.
 
 **Watch showcase** is a separate About action next to the cracktro on Mac,
 iPhone, iPad, Duo and Apple TV. It streams the matching product video on
-demand using native player controls. The distribution selects the video:
-restoring local artwork does not change the Store edition’s endpoint.
+demand using native player controls. Unconverted Store installations play
+the Ultimate Lemmix reel. The standalone edition and Store installations with
+a validated, activated original-resource bundle play the Ultimate Lemmings reel.
 Back stops playback and returns to About; a network failure leaves the
 offline About content available. Verify the hosted files and physical
 controller/remote playback separately from source-level checks.

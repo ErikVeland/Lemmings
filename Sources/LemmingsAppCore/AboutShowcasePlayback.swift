@@ -17,19 +17,18 @@ import Foundation
         player.play()
         let player = self.player
         monitor = Task { [weak self] in
-            let clock = ContinuousClock()
-            let deadline = clock.now.advanced(by: .seconds(18))
+            let deadline = ProcessInfo.processInfo.systemUptime + 18
             var hasStarted = false
             while !Task.isCancelled {
                 let status = player.currentItem?.status
                 if player.timeControlStatus == .playing { hasStarted = true }
-                if status == .failed || (!hasStarted && clock.now >= deadline && status != .readyToPlay)
-                    || (!hasStarted && clock.now >= deadline && player.timeControlStatus == .waitingToPlayAtSpecifiedRate) {
+                if status == .failed || (!hasStarted && ProcessInfo.processInfo.systemUptime >= deadline && status != .readyToPlay)
+                    || (!hasStarted && ProcessInfo.processInfo.systemUptime >= deadline && player.timeControlStatus == .waitingToPlayAtSpecifiedRate) {
                     self?.stop()
                     onFailure()
                     return
                 }
-                do { try await clock.sleep(for: .milliseconds(250)) } catch { return }
+                do { try await Task.sleep(nanoseconds: 250_000_000) } catch { return }
             }
         }
     }

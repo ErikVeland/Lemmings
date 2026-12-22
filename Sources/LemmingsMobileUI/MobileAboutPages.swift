@@ -113,7 +113,9 @@ extension MobileLibraryViewController {
     func playAboutShowcase() {
         guard route == .about, game == nil, viewIfLoaded?.window != nil,
               presentedViewController == nil, mobileAbout.showcasePlayback == nil else { return }
-        let playback = AboutShowcasePlayback(url: AboutContent.showcaseURL(storeEdition: configuration == .ultimateLemmix))
+        let url = AboutContent.showcaseURL(storeEdition: configuration == .ultimateLemmix,
+            hasRestoredOriginalAssets: GameResources.hasRestoredOriginalAssets)
+        let playback = AboutShowcasePlayback(url: url)
         let controller = AVPlayerViewController()
         controller.player = playback.player
         controller.allowsPictureInPicturePlayback = false
