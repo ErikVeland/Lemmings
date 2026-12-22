@@ -45,17 +45,21 @@ final class DioramaTerrainTests: XCTestCase {
             if (16..<24).contains(y) { for x in 0..<16 { solid[y * width + x] = 1 } }
         }
         let shafts = DioramaTerrainColumn.recognizeClassicTribes(tiles: ids, width: width, height: height, solid: solid)
-        XCTAssertEqual(shafts, [.init(columns: 16...32, rows: 0...16, flutes: 8),
-                                .init(columns: 16...32, rows: 24...48, flutes: 8)])
+        XCTAssertEqual(shafts.map(\.columns), [16...32, 16...32])
+        XCTAssertEqual(shafts.map(\.rows), [0...16, 24...48])
+        XCTAssertTrue(shafts.allSatisfy { $0.flutes == 8 && $0.isSourceProfiled })
         XCTAssertEqual(DioramaTerrainColumn.classicTribesMaterial(tile: 97), .masonry)
-        XCTAssertEqual(DioramaTerrainColumn.classicTribesMaterial(tile: 10), .artworkRock)
-        XCTAssertNil(DioramaTerrainColumn.classicTribesMaterial(tile: 159))
+        for tile: UInt16 in [10, 63, 66, 80, 97, 124, 138, 148, 159, 217] {
+            XCTAssertEqual(DioramaTerrainColumn.classicTribesMaterial(tile: tile), .masonry)
+        }
+        XCTAssertNil(DioramaTerrainColumn.classicTribesMaterial(tile: 0))
     }
 
     func testFlutesAreGeometryAndWrappingDoesNotCrossTextureSeam() throws {
         let size = 32
         let mask: [UInt8] = (0..<(size * size)).map { (8..<24).contains($0 % size) ? 1 : 0 }
-        let materials = mask.map { _ in DioramaMaterial.artwork }
+        let masonry = try XCTUnwrap(DioramaTerrainColumn.classicTribesMaterial(tile: 159))
+        let materials = mask.map { _ in masonry }
         let shaft = DioramaTerrainColumn(columns: 8...24, rows: 2...29, flutes: 8)
         var terrain = DioramaTerrain()
         let mesh = try XCTUnwrap(terrain.update(width: size, height: size, solid: mask,
@@ -78,6 +82,48 @@ final class DioramaTerrainTests: XCTestCase {
         let maxU = try XCTUnwrap(uv.max())
         XCTAssertLessThan(maxU - minU, 0.15, "Do not interpolate through a full revolution at the seam")
         XCTAssertEqual(mesh.frontCellCount, mask.filter { $0 != 0 }.count)
+    }
+
+    func testSourceCollarShapeAndLumaResidualNeverDeformAdjoiningStone() throws {
+        let width = 64, height = 40
+        var mask = [UInt8](repeating: 0, count: width * height)
+        var tiles = [UInt16](repeating: 0, count: width / 16 * (height / 8))
+        for y in 0..<height {
+            for x in 16..<32 { mask[y * width + x] = 1 }
+            tiles[(y / 8) * 4 + 1] = 159
+            if y < 8 {
+                for x in 10..<38 { mask[y * width + x] = 1 }
+                for tile in 0...2 { tiles[(y / 8) * 4 + tile] = 124 }
+            }
+            if y >= 32 {
+                for x in 3..<53 { mask[y * width + x] = 1 }
+                for tile in 0...3 { tiles[(y / 8) * 4 + tile] = 97 }
+            }
+        }
+        let sections = DioramaTerrainColumn.recognizeClassicTribes(tiles: tiles, width: width, height: height, solid: mask)
+        let shaft = try XCTUnwrap(sections.first)
+        XCTAssertEqual(sections.count, 1)
+        XCTAssertEqual(shaft.rows, 0...32)
+        XCTAssertTrue(shaft.isSourceProfiled)
+        var terrain = DioramaTerrain()
+        let material = mask.map { _ in DioramaMaterial.masonry }
+        let flat = mask.map { $0 == 0 ? UInt8(0) : 128 }
+        let base = terrain.update(width: width, height: height, solid: mask, material: material,
+                                  authoredSolid: mask, columns: sections, architectureLight: flat)
+        let four = terrain.frontDepth(x: 24, y: 4)
+        XCTAssertEqual(terrain.frontDepth(x: 24, y: 37), 0)
+        let fittedVertices: [SIMD3<Float>] = base.values.flatMap(\.faces).filter {
+            $0.shaft?.isSourceProfiled == true && $0.surface == .front
+        }.flatMap { [$0.a, $0.b, $0.c, $0.d] }
+        XCTAssertTrue(fittedVertices.contains { $0.x < 16 && $0.y < 8 })
+        var lit = flat
+        for y in 0..<8 { for x in 23...25 { lit[y * width + x] = 235 } }
+        _ = terrain.update(width: width, height: height, solid: mask, material: material,
+                           authoredSolid: mask, columns: sections, architectureLight: lit)
+        let delta = terrain.frontDepth(x: 24, y: 4) - four
+        XCTAssertGreaterThan(delta, 0)
+        XCTAssertLessThanOrEqual(delta, 0.601)
+        XCTAssertEqual(terrain.frontDepth(x: 24, y: 37), 0)
     }
 
     func testOriginalArtworkPillarReliefDoesNotChangeTerrainOrHideNewCuts() throws {
@@ -261,7 +307,7 @@ final class DioramaTerrainTests: XCTestCase {
             return (2..<44).contains(x) && (2..<11).contains(y) && !(x == 8 && y == 4) ? 1 : 0
         }
         var terrain = DioramaTerrain()
-        let materials = Array(repeating: DioramaMaterial.artwork, count: solid.count)
+        let materials = Array(repeating: DioramaMaterial.artworkRock, count: solid.count)
         let chunks = terrain.update(width: width, height: height, solid: solid, material: materials)
         let left = try XCTUnwrap(chunks[.init(x: 0, y: 0)])
         let right = try XCTUnwrap(chunks[.init(x: 1, y: 0)])

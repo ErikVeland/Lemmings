@@ -62,6 +62,7 @@ final class DioramaScene: ObservableObject {
     private var terrainMaterials: [DioramaMaterial: PhysicallyBasedMaterial] = [:]
     private var artworkSideMaterial: PhysicallyBasedMaterial?
     private var macTribesSidePatches: [DioramaMacTribesFacade.Kind: RepeatingMacPatch] = [:]
+    private var architectureLight: [UInt8] = []
     private var previousRevision = -1
     private var previousTick = 0
     private var playing = false
@@ -214,7 +215,7 @@ final class DioramaScene: ObservableObject {
             previousSolid = []
             terrainColumns = hasClassicTiles ? DioramaTerrainColumn.recognizeClassicTribes(
                 tiles: classicTribesTiles, width: map.width, height: map.height, solid: map.initialSolid)
-                .filter { $0.columns.overlaps(left...(left + width)) && $0.rows.overlaps(top...(top + height)) }
+                .filter { $0.extentColumns.overlaps(left...(left + width)) && $0.rows.overlaps(top...(top + height)) }
                 .map { $0.offset(x: -left, y: -top) } : []
             authoredGround = (top..<(top + height)).flatMap { row in
                 let start = row * map.width + left
@@ -234,6 +235,30 @@ final class DioramaScene: ObservableObject {
                 let tribesFacade = hasClassicTiles && tribes?.dioramaUsesMacArtwork == true
                     ? play.macTerrainArtwork.flatMap { DioramaMacTribesFacade.make(map: map, tiles: classicTribesTiles,
                                                                                     artwork: $0, section: section) } : nil
+                architectureLight = []
+                if hasClassicTiles {
+                    // Geometry is registered to the exact displayed facade. Average each 2×2
+                    // Macintosh sample's luminance without moving the authored 1× alpha mask.
+                    if let facade = tribesFacade, facade.count == width * height * 16 {
+                        architectureLight = (0..<(width * height)).map { i in
+                            let x = i % width, y = i / width
+                            var total = 0
+                            for dy in 0..<2 { for dx in 0..<2 {
+                                let offset = ((y * 2 + dy) * width * 2 + x * 2 + dx) * 4
+                                if facade[offset + 3] != 0 {
+                                    total += (54 * Int(facade[offset]) + 183 * Int(facade[offset + 1]) + 19 * Int(facade[offset + 2])) / 256
+                                }
+                            }}
+                            return UInt8(total / 4)
+                        }
+                    } else if map.artwork.count == map.width * map.height * 4 {
+                        architectureLight = (0..<(width * height)).map { i in
+                            let x = left + i % width, y = top + i / width
+                            let offset = (y * map.width + x) * 4
+                            return map.artwork[offset + 3] == 0 ? 0 : UInt8((54 * Int(map.artwork[offset]) + 183 * Int(map.artwork[offset + 1]) + 19 * Int(map.artwork[offset + 2])) / 256)
+                        }
+                    }
+                }
                 macTribesSidePatches = [:]
                 if tribesFacade != nil, let artwork = play.macTerrainArtwork {
                     for kind: DioramaMacTribesFacade.Kind in [.rock, .masonry, .ashlar, .shaft, .capital, .wood, .steel] {
@@ -262,6 +287,7 @@ final class DioramaScene: ObservableObject {
                 terrainMaterials[.artwork] = Self.makeTerrainMaterial(.artwork)
                 artworkSideMaterial = nil
                 macTribesSidePatches = [:]
+                architectureLight = []
             }
             field.children.removeAll()
             chunks = [:]
@@ -430,7 +456,7 @@ final class DioramaScene: ObservableObject {
             if left + width == map.width { exterior.insert(.right) }
             let changes = terrain.update(width: width, height: height, solid: solid, material: materials,
                                          passages: sectionPassages, authoredSolid: authoredGround, columns: terrainColumns,
-                                         vegetation: authoredVegetation, exterior: exterior)
+                                         vegetation: authoredVegetation, exterior: exterior, architectureLight: architectureLight)
             for (id, chunk) in changes {
                 chunks.removeValue(forKey: id)?.removeFromParent()
                 guard !chunk.faces.isEmpty else { continue }
@@ -962,8 +988,37 @@ final class DioramaScene: ObservableObject {
         if let image = makeImage(rgba, width: width, height: height, interpolates: false),
            let texture = try? TextureResource(image: image, options: .init(semantic: .color)) {
             surface.baseColor = .init(texture: .init(texture, sampler: smoothDetail ? smoothDetailSampler : authoredTerrainSampler))
+            // Fine relief follows the same authentic Macintosh pixels. This is
+            // a bounded normal-map detail, not permission to reshape a carved block.
+            if useMaterialFacade, let relief = facadeReliefNormal(rgba, width: width, height: height) {
+                surface.normal = .init(texture: .init(relief, sampler: smoothDetailSampler))
+            }
         }
         return surface
+    }
+
+    private static func facadeReliefNormal(_ rgba: [UInt8], width: Int, height: Int) -> TextureResource? {
+        guard width > 0, height > 0, rgba.count == width * height * 4 else { return nil }
+        let light: [Float] = (0..<(width * height)).map { i in
+            let p = i * 4
+            return (0.2126 * Float(rgba[p]) + 0.7152 * Float(rgba[p+1]) + 0.0722 * Float(rgba[p+2])) / 255
+        }
+        func sample(_ x: Int, _ y: Int, _ centre: Float) -> Float {
+            let index = min(height - 1,max(0,y)) * width + min(width - 1,max(0,x))
+            return rgba[index * 4 + 3] > 0 ? light[index] : centre
+        }
+        func byte(_ value: Float) -> UInt8 { UInt8(clamping: Int((value * 0.5 + 0.5) * 255)) }
+        var normals = [UInt8](repeating: 255, count: rgba.count)
+        for y in 0..<height { for x in 0..<width {
+            let i = y * width + x, p = i * 4
+            let c = light[i]
+            let dx = sample(x-1,y,c) - sample(x+1,y,c)
+            let dy = sample(x,y+1,c) - sample(x,y-1,c)
+            let n = simd_normalize(SIMD3<Float>(dx * 0.55, dy * 0.55, 1))
+            normals[p] = byte(n.x); normals[p+1] = byte(n.y); normals[p+2] = byte(n.z)
+        }}
+        guard let image = makeImage(normals, width: width, height: height) else { return nil }
+        return try? TextureResource(image: image, options: .init(semantic: .normal))
     }
 
     private static let smoothDetailSampler: MaterialParameters.Texture.Sampler = {
@@ -1133,12 +1188,16 @@ final class DioramaScene: ObservableObject {
             return nil
         }
         let parts = Dictionary(grouping: chunk.faces) {
+            let sourceProfiled = $0.shaft?.isSourceProfiled == true
             let fluted = ($0.shaft?.flutes ?? 0) > 0
-            let front = !fluted && $0.material.usesTerrainArtwork && $0.surface == .front
+            // Front art is projection-registered to the same 2D source samples that
+            // generate the relief. A circumference wrap belongs only on hidden sides/rear.
+            let front = (!fluted || sourceProfiled) && $0.material.usesTerrainArtwork && $0.surface == .front
+            let wrapColumn = (fluted || sourceProfiled) && !front
             return TerrainFinish(material: $0.material,
                           freshBasalt: $0.freshCut && ($0.material == .ember || $0.material == .charcoal),
-                          artworkFront: front, flutedShaft: fluted,
-                          macKind: materialKind($0, fluted: fluted, front: front))
+                          artworkFront: front, flutedShaft: wrapColumn,
+                          macKind: materialKind($0, fluted: wrapColumn, front: front))
         }
         for (finish, faces) in parts {
             let material = finish.material

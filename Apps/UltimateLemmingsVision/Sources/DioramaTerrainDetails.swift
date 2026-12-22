@@ -331,6 +331,24 @@ enum DioramaMacTribesFacade {
         let height: Int
     }
 
+    private struct Component {
+        let image: Pixels
+        let originX: Int
+        let originY: Int
+        let cropX: Int
+        let repeatsY: Bool
+
+        func offset(x: Int, y: Int) -> Int? {
+            let sx = x - originX + cropX
+            let localY = y - originY
+            guard sx >= 0, sx < image.width, localY >= 0 else { return nil }
+            let sy = repeatsY ? localY % image.height : localY
+            guard sy < image.height else { return nil }
+            let i = (sy * image.width + sx) * 4
+            return image.rgba[i + 3] != 0 ? i : nil
+        }
+    }
+
     private static func opaque(_ image: Pixels, x: Int, y: Int, w: Int, h: Int) -> Bool {
         for row in y..<(y + h) {
             for column in x..<(x + w) {
@@ -429,6 +447,58 @@ enum DioramaMacTribesFacade {
             return winner ?? repeats[kind]
         }
 
+        // These are whole native L2 component signatures. Register once at
+        // authored 2× density, so adjacent tiles never choose independent
+        // phases, palette bands or photographic crops.
+        let rows = map.height / 8
+        let ornaments: [(pattern: [[UInt16]], frame: Int, x: Int, y: Int)] = [
+            ([[171,172,173], [174,175,176]], 30, 15, 2),
+            ([[142,143,144], [145,146,147]], 29, 15, 2),
+            ([[63,64,65,66], [67,68,69,70]], 35, 10, 6),
+            ([[91,92,93,0], [24,94,95,96]], 3, 30, -11)
+        ]
+        let componentFrames = Dictionary(uniqueKeysWithValues: [1,3,29,30,35,37,40].compactMap {
+            n in artwork.frame(1503, n).map { (n, Pixels($0)) }
+        })
+        var components: [Int: Component] = [:]
+        func matches(_ mask: [[UInt16]], x: Int, y: Int) -> Bool {
+            for (dy, row) in mask.enumerated() {
+                for (dx, id) in row.enumerated() {
+                    guard tiles[(y + dy) * tileColumns + x + dx] == id else { return false }
+                }
+            }
+            return true
+        }
+        func register(_ part: Component, x: Int, y: Int, columns: Int, rows: Int) {
+            for dy in 0..<rows {
+                for dx in 0..<columns { components[(y + dy) * tileColumns + x + dx] = part }
+            }
+        }
+        for y in 0..<rows {
+            for x in 0..<tileColumns {
+                let grid = y * tileColumns + x
+                if tiles[grid] == 159, let frame = componentFrames[37] ?? componentFrames[40] {
+                    components[grid] = Component(image: frame, originX: x * 32,
+                        originY: 0, cropX: 1, repeatsY: true)
+                }
+                if x + 4 <= tileColumns, let frame = componentFrames[1],
+                   matches([[24,25,61,62]], x: x, y: y) || matches([[24,25,26,27]], x: x, y: y) {
+                    let part = Component(image: frame, originX: x * 32 + 30,
+                        originY: 0, cropX: 0, repeatsY: true)
+                    register(part, x: x, y: y, columns: 4, rows: 1)
+                }
+                for ornament in ornaments {
+                    let w = ornament.pattern[0].count, h = ornament.pattern.count
+                    guard x + w <= tileColumns, y + h <= rows,
+                          let frame = componentFrames[ornament.frame],
+                          matches(ornament.pattern, x: x, y: y) else { continue }
+                    let part = Component(image: frame, originX: x * 32 + ornament.x,
+                        originY: y * 16 + ornament.y, cropX: 0, repeatsY: false)
+                    register(part, x: x, y: y, columns: w, rows: h)
+                }
+            }
+        }
+
         var bestCuts: [Int: Cut] = [:]
         let firstX = section.x / 16, lastX = (section.x + section.width - 1) / 16
         let firstY = section.y / 8, lastY = (section.y + section.height - 1) / 8
@@ -452,6 +522,15 @@ enum DioramaMacTribesFacade {
                 if map.steel.indices.contains(i / 4), map.steel[i / 4] != 0, let fill = repeats[.steel] {
                     let f = ((fill.y + wy % fill.height) * fill.image.width + fill.x + wx % fill.width) * 4
                     for c in 0..<3 { output[j + c] = fill.image.rgba[f + c] }
+                } else if let part = components[grid] {
+                    if let pixel = part.offset(x: wx, y: wy) {
+                        for c in 0..<3 { output[j + c] = part.image.rgba[pixel + c] }
+                    } else if let fill = repeats[.rock] {
+                        let f = ((fill.y + wy % fill.height) * fill.image.width + fill.x + wx % fill.width) * 4
+                        for c in 0..<3 { output[j + c] = fill.image.rgba[f + c] }
+                    } else {
+                        for c in 0..<3 { output[j + c] = map.artwork[i + c] }
+                    }
                 } else if let selected = bestCuts[grid], let kind = kind(tile: tiles[grid]) {
                     let sx = wx % 32, sy = wy % 16
                     let p = ((selected.y + sy % selected.height) * selected.image.width

@@ -19,6 +19,13 @@ public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
         self == .rootArtwork || self == .boneArtwork || self == .logArtwork
     }
 
+    fileprivate var isRigidPlanarTerrain: Bool {
+        switch self {
+        case .artwork, .masonry, .steel, .steelArtwork, .construction, .ice, .petrified: true
+        default: false
+        }
+    }
+
     fileprivate var canWeatherExterior: Bool {
         switch self {
         case .earth, .strata, .turf, .stone, .charcoal, .ember, .artworkRock: true
@@ -32,10 +39,10 @@ public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
         case .stone, .charcoal, .ember: 0.86
         case .marble: 0.75
         case .plaster: 0.64
-        case .artwork, .artworkRock: 0.55
+        case .artworkRock: 0.55
         case .rootArtwork, .boneArtwork, .wellRoof, .wellBody, .logArtwork, .logLashing: 0.32
         case .crystal: 0.42
-        case .steel, .steelArtwork, .construction, .ice, .petrified, .masonry, .signArtwork, .crossArtwork, .wellPost, .markerArtwork: 0
+        case .artwork, .steel, .steelArtwork, .construction, .ice, .petrified, .masonry, .signArtwork, .crossArtwork, .wellPost, .markerArtwork: 0
         }
     }
 }
@@ -146,32 +153,77 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
     public let columns: ClosedRange<Int>
     public let rows: ClosedRange<Int>
     public let flutes: Int
+    private let sourceSections: [Int: ClosedRange<Int>]
+    private let shaftRows: ClosedRange<Int>
+    public var isSourceProfiled: Bool { !sourceSections.isEmpty }
+    /// Include wider source collars and capitals when selecting visible sections.
+    public var extentColumns: ClosedRange<Int> {
+        let left = sourceSections.values.map(\.lowerBound).min() ?? columns.lowerBound
+        let right = sourceSections.values.map(\.upperBound).max() ?? columns.upperBound
+        return min(columns.lowerBound, left)...max(columns.upperBound, right)
+    }
+
     public init(columns: ClosedRange<Int>, rows: ClosedRange<Int>, flutes: Int = 0) {
+        self.init(columns: columns, rows: rows, flutes: flutes, shaftRows: rows, sourceSections: [:])
+    }
+
+    private init(columns: ClosedRange<Int>, rows: ClosedRange<Int>, flutes: Int, shaftRows: ClosedRange<Int>,
+                 sourceSections: [Int: ClosedRange<Int>]) {
         self.columns = columns
         self.rows = rows
         self.flutes = max(0, flutes)
+        self.shaftRows = shaftRows
+        self.sourceSections = sourceSections
     }
 
     public var radius: Float { Float(columns.upperBound - columns.lowerBound) / 2 }
     public var axisX: Float { Float(columns.lowerBound) + radius }
 
     public func offset(x: Int, y: Int) -> Self {
-        .init(columns: (columns.lowerBound + x)...(columns.upperBound + x),
-              rows: (rows.lowerBound + y)...(rows.upperBound + y), flutes: flutes)
+        func shift(_ range: ClosedRange<Int>, by amount: Int) -> ClosedRange<Int> {
+            (range.lowerBound + amount)...(range.upperBound + amount)
+        }
+        return .init(columns: shift(columns, by: x), rows: shift(rows, by: y), flutes: flutes,
+                     shaftRows: shift(shaftRows, by: y),
+                     sourceSections: Dictionary(uniqueKeysWithValues: sourceSections.map {
+                         ($0.key + y, shift($0.value, by: x))
+                     }))
     }
 
     private static func isShaftTile(_ id: UInt16) -> Bool {
         (24...27).contains(id) || id == 61 || id == 62 || id == 159
     }
 
-    /// Architectural families in the original Classic tribe style only.
-    /// Unidentified tiles keep their authored appearance.
+    /// The original L2 Classic atlas is built scenery. Its facade donor
+    /// families (including the rock/sandstone grain and the plank palette)
+    /// determine colour and texture, never shape. Retain authored silhouettes
+    /// even for unknown nonempty tiles instead of guessing organic erosion.
+    /// Verified fluted shafts get their own geometry in the profile below.
     public static func classicTribesMaterial(tile id: UInt16) -> DioramaMaterial? {
+        id == 0 ? nil : .masonry
+    }
+
+    private static func isCollarTile(_ id: UInt16) -> Bool {
         switch id {
-        case 10...15: .artworkRock
-        case 63...70, 91...102, 124...127, 140...157, 171...176: .masonry
-        default: nil
+        case 21...23, 28...48, 63...70, 91...93, 95...96, 124...127, 138...147, 171...176: true
+        default: isShaftTile(id)
         }
+    }
+
+    private func sourceSection(at y: Float) -> SIMD2<Float> {
+        func section(_ row: Int) -> SIMD2<Float> {
+            let span = sourceSections[row] ?? columns
+            return [(Float(span.lowerBound) + Float(span.upperBound)) * 0.5,
+                    Float(span.upperBound - span.lowerBound) * 0.5]
+        }
+        let row = Int(floor(y))
+        let a = section(row), b = section(row + 1)
+        return a + (b - a) * (y - Float(row))
+    }
+
+    func encloses(x: Int, y: Int) -> Bool {
+        let span = sourceSections[y] ?? columns
+        return rows.contains(y) && span.contains(x)
     }
 
     /// Find actual unbroken vertical runs of recognized L2 shaft tiles
@@ -202,13 +254,52 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
             }
             for span in spans where open[span] == nil { open[span] = y }
         }
-        return result.sorted {
+        let sorted = result.sorted {
             ($0.columns.lowerBound, $0.rows.lowerBound) < ($1.columns.lowerBound, $1.rows.lowerBound)
+        }
+        return sorted.map { shaft in
+            let centre = Int(shaft.axisX)
+            // Read actual occupied source rows, not primitive-box dimensions.
+            // Require centred known column finishing tiles: a joined beam,
+            // foundation or nearby wall cannot be mistaken for a capital.
+            func collar(at y: Int) -> ClosedRange<Int>? {
+                guard (0..<height).contains(y), solid[y * width + centre] != 0 else { return nil }
+                let start = y * width
+                var left = centre, right = centre + 1
+                while left > 0 && solid[start + left - 1] != 0 { left -= 1 }
+                while right < width && solid[start + right] != 0 { right += 1 }
+                let r = Float(right - left) * 0.5
+                guard r >= shaft.radius * 0.68, r <= shaft.radius * 3.15,
+                      abs(Float(left + right) * 0.5 - shaft.axisX) <= 2,
+                      (left / 16...(right - 1) / 16).allSatisfy({
+                          isCollarTile(tiles[(y / 8) * columns + $0])
+                      }) else { return nil }
+                return left...right
+            }
+            var profile: [Int: ClosedRange<Int>] = [:]
+            for y in shaft.rows.lowerBound..<shaft.rows.upperBound { profile[y] = shaft.columns }
+            let adjacent = sorted.filter { $0.axisX == shaft.axisX && $0.rows != shaft.rows }
+            for direction in [-1, 1] {
+                let end = direction < 0 ? shaft.rows.lowerBound : shaft.rows.upperBound - 1
+                for reach in 1...16 {
+                    let y = end + reach * direction
+                    guard !adjacent.contains(where: { $0.rows.contains(y) }),
+                          let cap = collar(at: y) else { break }
+                    profile[y] = cap
+                }
+            }
+            let top = profile.keys.min() ?? shaft.rows.lowerBound
+            let last = profile.keys.max() ?? shaft.rows.upperBound - 1
+            // Vertex at bottom meets the profile of the last occupied row.
+            profile[last + 1] = profile[last]
+            return .init(columns: shaft.columns, rows: top...(last + 1), flutes: shaft.flutes,
+                         shaftRows: shaft.rows, sourceSections: profile)
         }
     }
 
     public func wrapCoordinate(at point: SIMD3<Float>) -> SIMD2<Float> {
-        let angle = atan2(point.x - axisX, point.z + radius)
+        let section = sourceSection(at: point.y)
+        let angle = atan2(point.x - section.x, point.z + section.y)
         let revolution = 2 * Float.pi
         let turn = angle < 0 ? angle + revolution : angle
         return [turn / revolution, -point.y / 32]
@@ -226,7 +317,7 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
         return coordinates.map { [$0.x - ($0.x - anchor.x).rounded(), $0.y] }
     }
 
-    private func arc(at horizontal: Float, side: Float) -> Float {
+    private func arc(at horizontal: Float, side: Float, fluteWeight: Float = 1) -> Float {
         let x = max(-1, min(1, horizontal))
         let round = sqrt(max(0, 1 - x * x))
         guard flutes > 0 else { return round }
@@ -234,25 +325,39 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
         let groove = max(0, cos(Float(flutes) * angle))
         // Four cardinal tangencies remain closed. The channel terminates in
         // the surface, with a broad crown and real incised normals, not stripes.
-        return round * (1 - 0.16 * groove * groove)
+        return round * (1 - 0.16 * groove * groove * fluteWeight)
     }
 
-    fileprivate func sample(x: Int, y: Int) -> Sample? {
-        guard columns.contains(x), rows.contains(y), radius > 0 else { return nil }
-        let across = (Float(x) - axisX) / radius
+    fileprivate func sample(x: Int, y: Int, pigmentRelief: Float? = nil, pigmentSlope: Float = 0) -> Sample? {
+        guard encloses(x: x, y: y), radius > 0 else { return nil }
+        let section = sourceSection(at: Float(y))
+        let spanRadius = section.y
+        let across = (Float(x) - section.x) / spanRadius
         let transition: Float = flutes > 0 ? min(3, Float(rows.upperBound - rows.lowerBound) / 4) : 3
         let rimJoin = min(1, Float(min(y - rows.lowerBound, rows.upperBound - y)) / transition)
         let blend = rimJoin * rimJoin * (3 - 2 * rimJoin)
         guard blend > 0 else { return nil }
+        let shaftMargin = Float(min(y - shaftRows.lowerBound, shaftRows.upperBound - y))
+        let fluteWeight = isSourceProfiled ? min(1, max(0, shaftMargin / 2)) : 1
+        let hasTextureRelief = isSourceProfiled && pigmentRelief != nil
+        func arch(_ at: Float, side: Float) -> Float {
+            arc(at: at, side: side, fluteWeight: hasTextureRelief && side > 0 ? 0 : fluteWeight)
+        }
+        let originalPigment = hasTextureRelief ? pigmentRelief ?? 0 : 0
+        let pigmentEnvelope = max(0, 1 - across * across)
+        let pigment = originalPigment * pigmentEnvelope
+        let pigmentDerivative = pigmentSlope * pigmentEnvelope - originalPigment * 2 * across / spanRadius
         func normal(side: Float) -> SIMD3<Float> {
-            if flutes == 0 { return [across, 0, side * arc(at: across, side: side)] }
+            if flutes == 0 { return [across, 0, side * arch(across, side: side)] }
             if abs(across) >= 1 { return [across.sign == .minus ? -1 : 1, 0, 0] }
             let step = min(0.028, (1 - abs(across)) / 2)
-            let slope = (arc(at: across + step, side: side) - arc(at: across - step, side: side)) / (2 * step)
-            return simd_normalize(SIMD3(-slope, 0, side))
+            let slope = (arch(across + step, side: side) - arch(across - step, side: side)) / (2 * step)
+            return simd_normalize(SIMD3(-slope - (side > 0 && hasTextureRelief ? pigmentDerivative : 0), 0, side))
         }
-        return .init(shaft: self, front: radius * (arc(at: across, side: 1) - 1),
-                     back: -radius * (arc(at: across, side: -1) + 1),
+        // Relief is a bounded local luminance residual and vanishes at the
+        // silhouette, not a one-to-one translation of painted illumination.
+        return .init(shaft: self, front: spanRadius * (arch(across, side: 1) - 1) + pigment,
+                     back: -spanRadius * (arch(across, side: -1) + 1),
                      frontNormal: normal(side: 1), backNormal: normal(side: -1), blend: blend)
     }
 
@@ -276,6 +381,7 @@ public struct DioramaTerrain {
     private var passages: [DioramaPassageClearance] = []
     private var columns: [DioramaTerrainColumn] = []
     private var vegetation: [Float] = []
+    private var architectureLight: [UInt8] = []
     private var exterior: DioramaExterior = []
     private var hasRigidArtwork = false
     private var hasAuthoredDetails = false
@@ -341,15 +447,17 @@ public struct DioramaTerrain {
                                 passages: [DioramaPassageClearance] = [],
                                 authoredSolid: [UInt8] = [],
                                 columns: [DioramaTerrainColumn] = [], vegetation: [Float] = [],
-                                exterior: DioramaExterior = []) -> [DioramaChunkID: DioramaChunk] {
+                                exterior: DioramaExterior = [],
+                                architectureLight: [UInt8] = []) -> [DioramaChunkID: DioramaChunk] {
         guard width > 0, height > 0, height <= Int.max / width,
               solid.count == width * height, material.isEmpty || material.count == solid.count,
               authoredSolid.isEmpty || authoredSolid.count == solid.count,
-              vegetation.isEmpty || vegetation.count == solid.count else { return [:] }
+              vegetation.isEmpty || vegetation.count == solid.count,
+              architectureLight.isEmpty || architectureLight.count == solid.count else { return [:] }
         let resized = self.width != width || self.height != height
         let movedPassages = self.passages != passages
         let changedSource = self.authoredSolid != authoredSolid || self.columns != columns || self.vegetation != vegetation
-            || self.exterior != exterior
+            || self.exterior != exterior || self.architectureLight != architectureLight
         guard resized || movedPassages || changedSource || self.solid != solid || self.material != material else { return [:] }
         var dirty: Set<DioramaChunkID> = []
         if resized || movedPassages || changedSource {
@@ -382,7 +490,8 @@ public struct DioramaTerrain {
         self.columns = columns
         self.vegetation = vegetation
         self.exterior = exterior
-        hasRigidArtwork = material.contains { $0 == .masonry || $0 == .steelArtwork }
+        self.architectureLight = architectureLight
+        hasRigidArtwork = material.contains(where: \.isRigidPlanarTerrain)
         hasAuthoredDetails = material.contains(where: \.isAuthoredDetail)
         roofTaper = makeRoofTaper()
         tunnelLips = makeTunnelLips()
@@ -436,7 +545,10 @@ public struct DioramaTerrain {
     }
 
     private func relief(_ x: Int, _ y: Int) -> Float {
-        if isRigidArtworkVertex(x, y) { return 0 }
+        if isRigidArtworkVertex(x, y) {
+            guard let shaft = shaft(atX: x, y: y) else { return 0 }
+            return shaft.front * shaft.blend
+        }
         if let detail = authoredDetailVertex(x, y) {
             if let round = wellProfile(x, y, kind: detail) { return round.x }
             if detail == .logArtwork { return 0.66 + logShoulder(x, y) * 0.23 }
@@ -462,9 +574,13 @@ public struct DioramaTerrain {
 
     private func shaft(atX x: Int, y: Int) -> DioramaTerrainColumn.Sample? {
         guard !columns.isEmpty, !authoredSolid.isEmpty,
-              let column = columns.first(where: { $0.columns.contains(x) && $0.rows.contains(y) }),
-              let sample = column.sample(x: x, y: y),
+              let column = columns.first(where: { $0.encloses(x: x, y: y) }),
               !isNearPassage(x: Float(x), y: Float(y), padding: 5) else { return nil }
+        let pigment = column.isSourceProfiled ? architectureResidual(x: x, y: y) : nil
+        let slope = pigment.map { _ in
+            ((architectureResidual(x: x + 1, y: y) ?? 0) - (architectureResidual(x: x - 1, y: y) ?? 0)) * 0.5
+        } ?? 0
+        guard let sample = column.sample(x: x, y: y, pigmentRelief: pigment, pigmentSlope: slope) else { return nil }
         // Do not sculpt any surviving vertices beside a new cut, block, ice or petrified lemming.
         // The same vertex profile feeds both caps and rims, so edits cannot leave an independent shell.
         var hasSourceArt = false
@@ -473,12 +589,31 @@ public struct DioramaTerrain {
                 let i = row * width + column
                 if (solid[i] != 0) != (authoredSolid[i] != 0) { return nil }
                 if solid[i] != 0 {
-                    guard material[safe: i] == .artwork else { return nil }
+                    let kind = material[safe: i]
+                    guard kind == .artwork || (sample.shaft.flutes > 0 && kind == .masonry) else { return nil }
                     hasSourceArt = true
                 }
             }
         }
         return hasSourceArt ? sample : nil
+    }
+
+    private func architectureResidual(x: Int, y: Int) -> Float? {
+        guard !architectureLight.isEmpty else { return nil }
+        func mean(radius: Int) -> Float? {
+            var sum = 0, count = 0
+            for dy in -1...0 {
+                for dx in -radius...radius where occupied(x + dx, y + dy) {
+                    let luma = architectureLight[(y + dy) * width + x + dx]
+                    guard luma > 0 else { continue }
+                    sum += Int(luma)
+                    count += 1
+                }
+            }
+            return count > 0 ? Float(sum) / Float(count) : nil
+        }
+        guard let ink = mean(radius: 1), let envelope = mean(radius: 5) else { return 0 }
+        return max(-0.60, min(0.60, (ink - envelope) * 0.017))
     }
 
     private func makeTunnelLips() -> [Float] {
@@ -559,11 +694,7 @@ public struct DioramaTerrain {
             + Self.noise(x, y, span: 9, seed: 121) * 2.4
             + Self.noise(x, y, span: 4, seed: 92) * 0.65
         let carving = carvingStrength(x, y)
-        if carving == 0 {
-            let core = occupied(x - 2, y) && occupied(x + 1, y)
-                && occupied(x, y - 2) && occupied(x, y + 1)
-            return core ? 1.5 + shape : 0.35 + shape * 0.36
-        }
+        guard carving > 0 else { return 0 }
         var clearance: Float = 0
         for step in 1...4 {
             guard occupied(x - 1 - step, y - 1), occupied(x + step, y), occupied(x, y - 1 - step),
@@ -608,7 +739,7 @@ public struct DioramaTerrain {
     private func isRigidArtworkVertex(_ x: Int, _ y: Int) -> Bool {
         guard hasRigidArtwork else { return false }
         return [(x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)].contains {
-            occupied($0.0, $0.1) && (kind($0.0, $0.1) == .masonry || kind($0.0, $0.1) == .steelArtwork)
+            occupied($0.0, $0.1) && kind($0.0, $0.1).isRigidPlanarTerrain
         }
     }
 
@@ -700,13 +831,23 @@ public struct DioramaTerrain {
         let strength = carvingStrength(x, y)
         var front = SIMD3(Float(x), Float(y), relief(x, y))
         if isRigidArtworkVertex(x, y) {
+            if let shaft = shaft(atX: x, y: y) {
+                // The round, fluted portion meets the unchanged planar collars
+                // and caps. The same authored cells still drive both surfaces.
+                let back = -9 + (shaft.back + 9) * shaft.blend
+                return .init(front: front, back: back, inward: .zero, width: 0, sculpted: true,
+                             shelf: false, reliefBias: 0, shaft: shaft)
+            }
             let hasMasonry = samples.contains { kind(cells[$0].0, cells[$0].1) == .masonry }
-            let hasSteel = samples.contains { kind(cells[$0].0, cells[$0].1) == .steelArtwork }
+            let hasOtherRigid = samples.contains {
+                let kind = kind(cells[$0].0, cells[$0].1)
+                return kind.isRigidPlanarTerrain && kind != .masonry
+            }
             let edge = SIMD2<Float>(Float(filled[1] + filled[3] - filled[0] - filled[2]),
                                     Float(filled[2] + filled[3] - filled[0] - filled[1]))
             // A uniform shallow chamfer keeps the entire authored cap planar.
             // Never deform metal. Bevel only exposed edges of cut stone.
-            let bevel = hasMasonry && !hasSteel && edge != .zero
+            let bevel = hasMasonry && !hasOtherRigid && edge != .zero
             return .init(front: front, back: -9, inward: bevel ? simd_normalize(edge) : .zero,
                          width: bevel ? 0.54 : 0, sculpted: false, shelf: false, reliefBias: 0, shaft: nil)
         }

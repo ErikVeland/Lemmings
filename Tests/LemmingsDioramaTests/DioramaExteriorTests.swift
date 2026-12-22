@@ -71,6 +71,24 @@ final class DioramaExteriorTests: XCTestCase {
             .contains { $0.a.x > Float(width) })
     }
 
+    func testUnidentifiedArtworkRemainsPlanarBesideKnownOrganicStone() {
+        let width = 48, height = 40
+        let mask = [UInt8](repeating: 1, count: width * height)
+        let materials: [DioramaMaterial] = mask.indices.map { $0 % width < 16 ? .artwork : .artworkRock }
+        var terrain = DioramaTerrain()
+        let chunks = terrain.update(width: width, height: height, solid: mask, material: materials,
+            authoredSolid: mask, exterior: [.left, .right, .top])
+        XCTAssertEqual(chunks.values.reduce(0) { $0 + $1.frontCellCount }, mask.count)
+        let faces = chunks.values.flatMap(\.faces)
+        let authored = faces.filter { $0.material == .artwork }
+        XCTAssertFalse(authored.isEmpty)
+        let points: [SIMD3<Float>] = authored.flatMap { [$0.a, $0.b, $0.c, $0.d] }
+        XCTAssertTrue(points.allSatisfy {
+            $0.x >= 0 && $0.x <= 16 && $0.y >= 0 && ($0.z == 0 || $0.z == -9)
+        })
+        XCTAssertTrue(faces.contains { $0.material == .artworkRock && $0.surface == .rim && $0.a.x > Float(width) })
+    }
+
     func testTribesSteelArtworkStaysFlatBesideWeatheredRock() {
         let size = 32
         let mask = Array(repeating: UInt8(1), count: size * size)
