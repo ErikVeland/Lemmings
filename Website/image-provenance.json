@@ -1,4 +1,13 @@
 {
+  "tabletopShowcaseTrailer": {
+    "asset": "tabletop-showcase-lemmings.mp4",
+    "master": "Ultimate Lemmings - Staggered Finale - 4K.mp4",
+    "masterSha256": "4f6b4decced0baa853f8398d247f2942904d627eddd87194bbdad71cb4add1ed",
+    "sha256": "142f1b6717faf3ff17846e8080e8937d18c5b9b3c8b19b52ada82194d1f63242",
+    "treatment": "RealityKit tabletop capture with real gameplay, downscaled to 1920 × 1080 at 30 frames per second; AAC stereo soundtrack preserved. Separate from the App Store media set.",
+    "runtimeSeconds": 72.9,
+    "neoLemmixLevel": "Tower of Training by IchoTolot"
+  },
   "captures": [
     {
       "source": "/Volumes/Games/CodexBuilds/UltimateLemmix-WebCapture-110/Selected/journey.png",
