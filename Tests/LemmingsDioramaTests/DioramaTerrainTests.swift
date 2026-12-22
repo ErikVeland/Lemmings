@@ -92,7 +92,8 @@ final class DioramaTerrainTests: XCTestCase {
             for x in 16..<32 { mask[y * width + x] = 1 }
             tiles[(y / 8) * 4 + 1] = 159
             if y < 8 {
-                for x in 10..<38 { mask[y * width + x] = 1 }
+                let rise = min(4, y)
+                for x in (10 + rise)..<(38 - rise) { mask[y * width + x] = 1 }
                 for tile in 0...2 { tiles[(y / 8) * 4 + tile] = 124 }
             }
             if y >= 32 {
@@ -116,6 +117,14 @@ final class DioramaTerrainTests: XCTestCase {
             $0.shaft?.isSourceProfiled == true && $0.surface == .front
         }.flatMap { [$0.a, $0.b, $0.c, $0.d] }
         XCTAssertTrue(fittedVertices.contains { $0.x < 16 && $0.y < 8 })
+        let cap = base.values.flatMap(\.faces).filter { $0.shaft?.isSourceProfiled == true }
+        let capPoints: [SIMD3<Float>] = cap.flatMap { [$0.a, $0.b, $0.c, $0.d] }.filter { $0.y <= 8 }
+        XCTAssertTrue(capPoints.contains { $0.x == 10 && $0.y == 1 && $0.z < -4 },
+                      "The stair vertex must remain profiled from the wider incident row")
+        XCTAssertTrue(capPoints.contains { $0.y == 0 && $0.z < -9 },
+                      "An exposed source-top capital must not collapse into the planar slab")
+        XCTAssertTrue(capPoints.allSatisfy { $0.z >= -21.61 },
+                      "The capital width must not determine equivalent spherical depth")
         var lit = flat
         for y in 0..<8 { for x in 23...25 { lit[y * width + x] = 235 } }
         _ = terrain.update(width: width, height: height, solid: mask, material: material,

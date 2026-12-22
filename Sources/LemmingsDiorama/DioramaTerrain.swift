@@ -210,9 +210,17 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
         }
     }
 
+    private func vertexSpan(at row: Int) -> ClosedRange<Int> {
+        guard let current = sourceSections[row] else { return columns }
+        guard let previous = sourceSections[row - 1] else { return current }
+        // A vertex on any source stair belongs to both incident occupied
+        // rows. Dropping the wider row here leaves pinched planar triangles.
+        return min(previous.lowerBound, current.lowerBound)...max(previous.upperBound, current.upperBound)
+    }
+
     private func sourceSection(at y: Float) -> SIMD2<Float> {
         func section(_ row: Int) -> SIMD2<Float> {
-            let span = sourceSections[row] ?? columns
+            let span = vertexSpan(at: row)
             return [(Float(span.lowerBound) + Float(span.upperBound)) * 0.5,
                     Float(span.upperBound - span.lowerBound) * 0.5]
         }
@@ -222,8 +230,13 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
     }
 
     func encloses(x: Int, y: Int) -> Bool {
-        let span = sourceSections[y] ?? columns
-        return rows.contains(y) && span.contains(x)
+        rows.contains(y) && vertexSpan(at: y).contains(x)
+    }
+
+    private func profileDepthRadius(_ horizontalRadius: Float) -> Float {
+        // A broad stone capital is carved across the shaft's depth, not an
+        // equally deep sphere. Keep the source width but limit the oval depth.
+        isSourceProfiled ? min(horizontalRadius, radius * 1.35) : horizontalRadius
     }
 
     /// Find actual unbroken vertical runs of recognized L2 shaft tiles
@@ -299,7 +312,10 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
 
     public func wrapCoordinate(at point: SIMD3<Float>) -> SIMD2<Float> {
         let section = sourceSection(at: point.y)
-        let angle = atan2(point.x - section.x, point.z + section.y)
+        let depth = profileDepthRadius(section.y)
+        let angle = depth > 0 && section.y > 0
+            ? atan2((point.x - section.x) / section.y, (point.z + depth) / depth)
+            : 0
         let revolution = 2 * Float.pi
         let turn = angle < 0 ? angle + revolution : angle
         return [turn / revolution, -point.y / 32]
@@ -332,9 +348,14 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
         guard encloses(x: x, y: y), radius > 0 else { return nil }
         let section = sourceSection(at: Float(y))
         let spanRadius = section.y
+        let depthRadius = profileDepthRadius(spanRadius)
         let across = (Float(x) - section.x) / spanRadius
         let transition: Float = flutes > 0 ? min(3, Float(rows.upperBound - rows.lowerBound) / 4) : 3
-        let rimJoin = min(1, Float(min(y - rows.lowerBound, rows.upperBound - y)) / transition)
+        // At an open level-top edge the cap is closed by the mesh rim itself.
+        // Don't pinch it into a flat nine-pixel slab and back over two rows.
+        let openCapitalTop = isSourceProfiled && rows.lowerBound == 0 && shaftRows.lowerBound > rows.lowerBound
+        let joinDistance = openCapitalTop ? rows.upperBound - y : min(y - rows.lowerBound, rows.upperBound - y)
+        let rimJoin = min(1, Float(joinDistance) / transition)
         let blend = rimJoin * rimJoin * (3 - 2 * rimJoin)
         guard blend > 0 else { return nil }
         let shaftMargin = Float(min(y - shaftRows.lowerBound, shaftRows.upperBound - y))
@@ -352,12 +373,13 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
             if abs(across) >= 1 { return [across.sign == .minus ? -1 : 1, 0, 0] }
             let step = min(0.028, (1 - abs(across)) / 2)
             let slope = (arch(across + step, side: side) - arch(across - step, side: side)) / (2 * step)
+                * (depthRadius / spanRadius)
             return simd_normalize(SIMD3(-slope - (side > 0 && hasTextureRelief ? pigmentDerivative : 0), 0, side))
         }
         // Relief is a bounded local luminance residual and vanishes at the
         // silhouette, not a one-to-one translation of painted illumination.
-        return .init(shaft: self, front: spanRadius * (arch(across, side: 1) - 1) + pigment,
-                     back: -spanRadius * (arch(across, side: -1) + 1),
+        return .init(shaft: self, front: depthRadius * (arch(across, side: 1) - 1) + pigment,
+                     back: -depthRadius * (arch(across, side: -1) + 1),
                      frontNormal: normal(side: 1), backNormal: normal(side: -1), blend: blend)
     }
 
