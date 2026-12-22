@@ -289,10 +289,9 @@ struct DioramaDock: View {
             enqueue(x-1,y); enqueue(x+1,y); enqueue(x,y-1); enqueue(x,y+1)
         }
         var minX = w, maxX = -1, minY = h, maxY = -1
-        let fill = color(4,4)
         for y in 0..<h { for x in 0..<w {
             let i = y*w+x
-            if x < left || x > right || y < top || y > bottom || visited.contains(i) || color(x,y) == fill {
+            if x < left || x > right || y < top || y > bottom || visited.contains(i) {
                 pixels.replaceSubrange((i*4)..<(i*4+4), with: [0,0,0,0])
             } else {
                 minX = min(minX,x); maxX = max(maxX,x); minY = min(minY,y); maxY = max(maxY,y)
