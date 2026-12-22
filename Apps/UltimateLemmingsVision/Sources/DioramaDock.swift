@@ -53,7 +53,7 @@ struct DioramaDock: View {
                          width: layout.minimap.width - 264, height: layout.minimap.height)
         let fields = Self.statusFields(play, layout: layout, state: state, session: session)
         let readouts = fields.filter { $0.id != "state" }.sorted { Self.statusOrder($0.id) < Self.statusOrder($1.id) }
-        let cellWidth = status.width / max(1, CGFloat(readouts.count) + 0.5)
+        let readoutFrames = Self.readoutFrames(readouts, in: status)
         return ZStack(alignment: .topLeading) {
             Color.clear.contentShape(Rectangle()).onTapGesture {}.accessibilityHidden(true)
             Canvas { canvas, _ in
@@ -67,12 +67,12 @@ struct DioramaDock: View {
                         drawLabel(field.text, in: frame, typography: toolbar, scale: Self.readoutScale,
                                   alignment: .left, face: field.face, in: cg)
                     }
-                    for (index, field) in readouts.enumerated() {
-                        let width = field.id == "score" ? cellWidth * 1.5 : cellWidth
-                        let frame = CGRect(x: status.minX + CGFloat(index) * cellWidth, y: status.minY,
-                                           width: width, height: status.height).insetBy(dx: 14, dy: 0)
-                        drawLabel(field.text, in: frame, typography: toolbar, scale: Self.readoutScale,
-                                  face: field.face, in: cg)
+                    for (field, frame) in zip(readouts, readoutFrames) {
+                        cg.saveGState()
+                        cg.clip(to: frame)
+                        drawLabel(field.text, in: frame.insetBy(dx: 2, dy: 0), typography: toolbar,
+                                  scale: Self.readoutScale, face: field.face, oneLine: true, in: cg)
+                        cg.restoreGState()
                     }
                 }
             }
@@ -112,7 +112,27 @@ struct DioramaDock: View {
     }
 
     private static func statusOrder(_ id: String) -> Int {
-        ["out", "reserve", "rate", "speed", "time", "score"].firstIndex(of: id) ?? Int.max
+        ["out", "reserve", "rate", "speed", "time", "score", "points"].firstIndex(of: id) ?? Int.max
+    }
+
+    /// Reuse the shared widest-value slot sizes instead of overlapping equal-width cells.
+    /// The widest reserved values stay disjoint even when scores reach additional digits.
+    static func readoutFrames(_ fields: [MobileHUDRenderer.StatusField], in frame: CGRect) -> [CGRect] {
+        guard !fields.isEmpty, frame.width > 0 else { return [] }
+        let row = frame.insetBy(dx: 6, dy: 0)
+        let n = CGFloat(fields.count)
+        let gap = min(12, row.width / max(1, n * 4))
+        let widths = fields.map { max(1, $0.frame.width) }
+        let total = widths.reduce(0,+)
+        let available = max(1, row.width - gap * max(0,n-1))
+        let compression = min(1,available/total)
+        let spacing = fields.count > 1 ? (row.width-total*compression)/(n-1) : 0
+        var x = fields.count == 1 ? row.midX-widths[0]*compression/2 : row.minX
+        return widths.map { width in
+            let slot = CGRect(x:x,y:row.minY,width:width*compression,height:row.height)
+            x += slot.width + spacing
+            return slot
+        }
     }
 
     static func statusFields(_ play: DioramaPlay, layout: GameDesktopHUDLayout, state: MobileGameSnapshot,
@@ -188,6 +208,7 @@ struct DioramaDock: View {
                             typography: GameMenuTypography?, in cg: CGContext) {
         guard let first = frames.first, let last = frames.last else { return }
         let chronicles = session.engineIdentifier == "lemmings3"
+        let neo = !play.neoSkillIcons.isEmpty
         let classicIcons = session is ClassicMobileSession ? play.macHUDArtwork?.skills : nil
         let icons = state.skills.indices.map { index -> CGImage? in
             if chronicles { return session.skillCursorFrame(control: index).flatMap(Self.chroniclesSkillArt)?.dioramaCGImage }
@@ -231,8 +252,10 @@ struct DioramaDock: View {
                           typography: typography, scale: 1.5, in: cg)
             }
             if let image = icons[index] {
-                let box = chronicles
-                    ? CGRect(x: frame.minX + 5, y: frame.minY + 23, width: frame.width - 10, height: max(1, frame.height - 49))
+                // Centre the visible sprite (not its padded atlas cell) on the stone button.
+                // Equal margins reserve the count above and the caption below.
+                let box = chronicles || neo
+                    ? CGRect(x: frame.minX + 5, y: frame.minY + 24, width: frame.width - 10, height: max(1, frame.height - 48))
                     : GameDesktopHUDLayout.skillArtworkFrame(frame, wide: true, panelScale: 2)
                 let fit = min(box.width / CGFloat(image.width), box.height / CGFloat(image.height))
                 let scale = chronicles ? fit : classicIcons != nil ? commonScale : min(commonScale, fit)
@@ -250,6 +273,28 @@ struct DioramaDock: View {
                       typography: typography, scale: captionScale, in: cg)
             cg.restoreGState()
         }
+    }
+
+    /// Trim transparent atlas margins once when a NeoLemmix stage is opened.
+    /// The visible authored pixels keep their original size and palette.
+    static func trimmedSkillIcon(_ image: CGImage) -> CGImage {
+        let w = image.width, h = image.height
+        guard w > 0, h > 0, w <= 512, h <= 512 else { return image }
+        var pixels = [UInt8](repeating:0,count:w*h*4)
+        let ready = pixels.withUnsafeMutableBytes { bytes -> Bool in
+            guard let context = CGContext(data:bytes.baseAddress,width:w,height:h,bitsPerComponent:8,
+                  bytesPerRow:w*4,space:CGColorSpaceCreateDeviceRGB(),
+                  bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue) else { return false }
+            context.draw(image,in:CGRect(x:0,y:0,width:w,height:h))
+            return true
+        }
+        guard ready else { return image }
+        var left=w, right = -1, top=h, bottom = -1
+        for y in 0..<h { for x in 0..<w where pixels[(y*w+x)*4+3] > 0 {
+            left=min(left,x);right=max(right,x);top=min(top,y);bottom=max(bottom,y)
+        }}
+        guard right>=left,bottom>=top else { return image }
+        return image.cropping(to:CGRect(x:left,y:top,width:right-left+1,height:bottom-top+1)) ?? image
     }
 
     /// The original L3 panel bakes a bevel and two background shades into each 35×40 tile.
@@ -394,12 +439,12 @@ struct DioramaDock: View {
 
     private func drawLabel(_ label: String, in rect: CGRect, typography: GameMenuTypography?, scale: CGFloat,
                            alignment: GameMenuTypography.Alignment = .center, face: GameMenuTypography.Face = .small,
-                           in cg: CGContext) {
+                           oneLine: Bool = false, in cg: CGContext) {
         guard rect.width > 0, rect.height > 0 else { return }
         let text = GameMenuTypography.menuText(label)
         guard !text.isEmpty else { return }
         if let typography, let font = typography.font(face), font.covers(text) {
-            let rows = font.width(of: text) <= Int(rect.width * 1.35)
+            let rows = oneLine || font.width(of: text) <= Int(rect.width * 1.35)
                 ? [text] : GameTextLayout.lines(text, width: rect.width, face: face, font: font)
             let rowHeight = rect.height / CGFloat(max(1, rows.count))
             for (index, row) in rows.enumerated() {
@@ -426,7 +471,7 @@ struct DioramaDock: View {
                 cg.restoreGState()
             }
         } else {
-            let rows = GamePixelTypography.lines(text, width: rect.width)
+            let rows = oneLine ? [text] : GamePixelTypography.lines(text, width: rect.width)
             let rowHeight = rect.height / CGFloat(max(1, rows.count))
             for (index, row) in rows.enumerated() {
                 let width = CGFloat(max(1, GamePixelTypography.width(of: row)))

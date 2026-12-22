@@ -217,7 +217,7 @@ final class DioramaPlay {
         releasePointer()
         pointerTool = nil
         session = content.session
-        neoSkillIcons = skillIcons
+        neoSkillIcons = skillIcons.map { $0.map(DioramaDock.trimmedSkillIcon) }
         if let terrain = content.session.dioramaTerrain {
             hudMap = (try? MobilePixelFrame(width: terrain.width, height: terrain.height,
                                             rgba: Data(terrain.artwork)))?.dioramaCGImage
