@@ -11,10 +11,10 @@ notes below describe the current implementation.
 
 ## Ultimate Lemmix Vision
 
-The public build uses the verified mobile resource profile. It includes three
-starter puzzles, Lix interface artwork and the Workshop. The Workshop uses the
-gold-wool puppet and the score *Meadow Sunrise* by Minim and mobius. Players
-can restore compatible campaigns, sprites and music from their own files.
+The 3.4 Store profile contains the same approved catalogue as Ultimate Lemmix
+on iPhone and iPad. The Workshop adds its own puzzles. It uses the gold-wool
+puppet and the score *Meadow Sunrise* by Minim and mobius. Players can add
+compatible campaigns, sprites and music through the same Game Data menu.
 [Lix licence and credits](AlternativeAssets.md)
 
 Build with `Apps/UltimateLemmixVision/build.sh`. To use an existing verified
@@ -25,12 +25,15 @@ approved pixel font input as the iPhone and iPad build.
 
 ### Restore owned assets
 
-1. Put the prepared asset folder in Files.
-2. Open Ultimate Lemmix Vision.
-3. Open **Settings**, then **Game Data**.
-4. Select **Restore Original Assets**.
-5. Select the asset folder.
-6. Open an imported campaign.
+1. In Ultimate Lemmix AR, open **Settings**, then **Game Data**.
+2. Choose **Download game assets** and confirm that you own the original game.
+3. Keep the app open while it downloads and verifies the same conversion pack
+   used on iPhone and iPad. iOS background download behaviour does not apply
+   to visionOS.
+4. In **Play**, open a restored campaign. The same session can move onto a table.
+
+If you already have a prepared asset folder, select **Restore original assets**
+instead and choose it in Files.
 
 The installer retains the existing Vision import directory. It keeps the
 previous active import if validation fails. The Workshop reads installed
@@ -43,6 +46,9 @@ assets and still opens bookmarked game folders.
 3. Select a skill.
 4. Look at a figure and pinch to assign the skill.
 5. Select **Place on Table** to move the live attempt onto a detected table.
+
+Tabletop supports the starter and Workshop puzzles, plus compatible imports.
+We have not verified every level on a physical Vision Pro.
 
 Use the minimap to choose another section. Spatial Options also offers section
 and position controls. If figures overlap, choose the target in the paused
@@ -574,7 +580,7 @@ A local smoke check opened
 one real level in each of Classic, Lemmings 2, Lemmings 3 and NeoLemmix and
 compared its terrain projection with the engine. The unsigned device and
 simulator builds compile. A windowless RealityKit run checked 2,450 actor
-anchors against the engine and rescued all eight lemmings in The Clay Cut
+anchors against the engine and rescued all eight lemmings in Dig Down
 after a rewind. A separate 5× check used the latest pose after skipped ticks.
 
 The Tribes and Chronicles native replay suites pass. A windowless render of

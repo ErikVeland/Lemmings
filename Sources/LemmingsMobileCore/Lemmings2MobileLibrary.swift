@@ -208,6 +208,17 @@ public final class Lemmings2MobileLibrary: MobileCampaignPreviewLibrary {
                 if recordsProgress { self?.record(completedRuntime, at: index) }
                 onComplete?(completedRuntime)
             }
+        // Visual metadata only. L2MP has a two-row, one-column border; use
+        // the same tile-grid origin as Lemmings2Terrain and keep the compact IDs.
+        if selectedLevel.style == 0 {
+            let columns = selectedLevel.tileColumns
+            let rows = 1600 / columns
+            session.dioramaClassicTribesTiles = (0..<rows).flatMap { row in
+                (0..<columns).map { column in
+                    UInt16(selectedLevel.tiles[(row + 2) * (columns + 2) + column + 1].identifier)
+                }
+            }
+        }
         session.skillCursorFrames = runtime.configuration.skills.map { skill in
             guard let panel = assets.panel, panel.skills.indices.contains(skill.rawValue - 1) else { return nil }
             let frame = panel.skills[skill.rawValue - 1]

@@ -152,6 +152,12 @@ extension GameLoadingIntroHost where Self: NSView {
     private var loadingIntroTimer: Timer?
     private let loadingIntroMusic = GameLoadingIntroMusic()
     private(set) var isLoadingIntroMusicPlaying = false
+    private(set) var isAboutShowcaseAudioActive = false
+    func setAboutShowcaseAudio(_ active: Bool) {
+        guard isAboutShowcaseAudioActive != active else { return }
+        isAboutShowcaseAudioActive = active
+        loadingIntroMusicChanged?(active || isLoadingIntroMusicPlaying)
+    }
     var loadingIntroReducesMotion: (() -> Bool)?
     var loadingIntroMusicVolume: (() -> Double)?
     var loadingIntroMusicChanged: ((Bool) -> Void)?

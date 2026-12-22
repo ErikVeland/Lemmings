@@ -401,7 +401,9 @@ public final class ClassicMobileSession: MobileGameSession {
                          traversal: .classic(actor, in: simulation.terrain), charge: .classic(actor, in: simulation.terrain),
                          jump: .classic(actor, in: simulation.terrain), blocker: blockerContacts[actor.id],
                          canopy: .init(kind: .classic, action: actor.action.rawValue, frame: actor.floatProgramFrame,
-                                       x: actor.foot.x, y: actor.foot.y, cue: canopies[actor.id]))
+                                       x: actor.foot.x, y: actor.foot.y, cue: canopies[actor.id]),
+                         passivePackColours: Self.backpackPalette(for: actor, pose: Self.pose(for: actor.action))
+                            .map { [$0.base] } ?? [])
         }
     }
 
@@ -1265,13 +1267,21 @@ public final class ClassicMobileSession: MobileGameSession {
         }
     }
 
-    private static func backpackPixels(_ source: Data, width: Int, height: Int,
-        lemming: ClassicDOSLemming, pose: ClassicLemmingPose, scale: Int = 1) -> (pixels: [UInt8], width: Int, padding: Int) {
-        guard lemming.hasClimber || lemming.hasFloater else { return ([UInt8](source), width, 0) }
+    private static func backpackPalette(for lemming: ClassicDOSLemming, pose: ClassicLemmingPose)
+        -> (light: UInt32, base: UInt32, shade: UInt32)? {
+        guard lemming.hasClimber || lemming.hasFloater else { return nil }
         switch pose {
-        case .drowning, .splatting, .frying, .explosion, .exiting: return ([UInt8](source), width, 0)
+        case .drowning, .splatting, .frying, .explosion, .exiting: return nil
         default: break
         }
+        if lemming.hasClimber && lemming.hasFloater { return (0xCE8AF0, 0x9B4EC6, 0x602A87) }
+        if lemming.hasFloater { return (0xFFC04B, 0xF08524, 0xB24814) }
+        return (0xCD9553, 0x975C2F, 0x643A20)
+    }
+
+    private static func backpackPixels(_ source: Data, width: Int, height: Int,
+        lemming: ClassicDOSLemming, pose: ClassicLemmingPose, scale: Int = 1) -> (pixels: [UInt8], width: Int, padding: Int) {
+        guard let palette = backpackPalette(for: lemming, pose: pose) else { return ([UInt8](source), width, 0) }
         let padding = 2 * scale, outputWidth = width + 4 * scale
         var pixels = [UInt8](repeating: 0, count: outputWidth * height * 4)
         var hairTop = height
@@ -1292,10 +1302,9 @@ public final class ClassicMobileSession: MobileGameSession {
         if pose == .floating || pose == .umbrellaOpening { left.toggle() }
         guard let back = left ? shoulders.map(\.x).max() : shoulders.map(\.x).min() else { return (pixels, outputWidth, padding) }
         let origin = padding + (left ? back + scale : back - 2 * scale)
-        let colours: [[UInt8]] = lemming.hasClimber && lemming.hasFloater
-            ? [[206, 138, 240], [155, 78, 198], [96, 42, 135]]
-            : lemming.hasFloater ? [[255, 192, 75], [240, 133, 36], [178, 72, 20]]
-            : [[205, 149, 83], [151, 92, 47], [100, 58, 32]]
+        let colours = [palette.light, palette.base, palette.shade].map {
+            [UInt8(truncatingIfNeeded: $0 >> 16), UInt8(truncatingIfNeeded: $0 >> 8), UInt8(truncatingIfNeeded: $0)]
+        }
         for y in 0..<(3 * scale) where top + y < height { for x in 0..<(2 * scale) {
             let px = origin + x
             guard (0..<outputWidth).contains(px) else { continue }

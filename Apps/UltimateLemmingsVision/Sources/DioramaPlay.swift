@@ -35,6 +35,7 @@ final class DioramaPlay {
     private(set) var libraries: [DioramaLibrary] = [.workshop]
     private(set) var session: (any MobileGameSession)?
     private(set) var snapshot: MobileGameSnapshot?
+    private(set) var neoSkillIcons: [CGImage?] = []
     private(set) var summary: MobileLevelSummary?
     private(set) var activeLibraryID = ""
     private(set) var revision = 0
@@ -55,6 +56,10 @@ final class DioramaPlay {
     private(set) var soundCues: [PositionedSoundCue] = []
     @ObservationIgnored private var soundHistory: [(revision: Int, cues: [PositionedSoundCue])] = []
     private(set) var macHUDArtwork = DioramaPlay.isLemmix ? nil : DioramaHUDArtwork(GameArtworkResources.originalArtwork)
+    /// Original Macintosh terrain banks from the same authorized resource tree as the HUD.
+    private(set) var macTerrainArtwork: ClassicMacArtwork? = DioramaPlay.isLemmix ? nil : GameArtworkResources.originalArtwork
+    private var importedTerrainArtwork: ClassicMacArtwork?
+    private var ownedTerrainArtwork: ClassicMacArtwork?
     private var importedHUDArtwork: DioramaHUDArtwork?
     private var ownedHUDArtwork: DioramaHUDArtwork?
     private var ownedLibraries: [DioramaLibrary] = []
@@ -151,7 +156,8 @@ final class DioramaPlay {
         ownedContentID = installation.contentID
         ownedLibraries = DioramaLibrary.load(folder: installation.resourcesDirectory, storage: storage)
         let artwork = installation.resourcesDirectory.appendingPathComponent("MacArtwork/lemmings", isDirectory: true)
-        ownedHUDArtwork = DioramaHUDArtwork(try? ClassicMacArtwork(directory: artwork))
+        ownedTerrainArtwork = try? ClassicMacArtwork(directory: artwork)
+        ownedHUDArtwork = DioramaHUDArtwork(ownedTerrainArtwork)
         rebuildLibraries()
     }
 
@@ -200,19 +206,24 @@ final class DioramaPlay {
         let directory = resources.appendingPathComponent("MacArtwork/lemmings", isDirectory: true)
         let artwork = (try? ClassicMacArtwork(directory: directory))
             ?? (Self.isLemmix ? nil : GameArtworkResources.originalArtwork)
+        importedTerrainArtwork = artwork
         importedHUDArtwork = DioramaHUDArtwork(artwork)
-        if !Self.isLemmix { macHUDArtwork = importedHUDArtwork }
+        if !Self.isLemmix { macHUDArtwork = importedHUDArtwork; macTerrainArtwork = artwork }
     }
 
     func open(_ library: DioramaLibrary, index: Int) {
-        do { activate(try library.open(index), libraryID: library.id) }
+        do {
+            let opened = try library.open(index)
+            activate(opened.content, libraryID: library.id, skillIcons: opened.loadSkillIcons?() ?? [])
+        }
         catch { message = error.localizedDescription }
     }
 
-    private func activate(_ content: MobileLevelContent, libraryID: String) {
+    private func activate(_ content: MobileLevelContent, libraryID: String, skillIcons: [CGImage?] = []) {
         releasePointer()
         pointerTool = nil
         session = content.session
+        neoSkillIcons = skillIcons.map { $0.map(DioramaDock.trimmedSkillIcon) }
         if let terrain = content.session.dioramaTerrain {
             hudMap = (try? MobilePixelFrame(width: terrain.width, height: terrain.height,
                                             rgba: Data(terrain.artwork)))?.dioramaCGImage
@@ -220,10 +231,10 @@ final class DioramaPlay {
         summary = content.summary
         activeLibraryID = libraryID
         if Self.isLemmix {
-            if libraryID == DioramaLibrary.workshop.id { macHUDArtwork = nil }
-            else if ownedLibraries.contains(where: { $0.id == libraryID }) { macHUDArtwork = ownedHUDArtwork }
-            else if sharedGame != nil { macHUDArtwork = DioramaHUDArtwork(GameArtworkResources.originalArtwork) }
-            else { macHUDArtwork = importedHUDArtwork }
+            if libraryID == DioramaLibrary.workshop.id { macHUDArtwork = nil; macTerrainArtwork = nil }
+            else if ownedLibraries.contains(where: { $0.id == libraryID }) { macHUDArtwork = ownedHUDArtwork; macTerrainArtwork = ownedTerrainArtwork }
+            else if sharedGame != nil { macTerrainArtwork = GameArtworkResources.originalArtwork; macHUDArtwork = DioramaHUDArtwork(macTerrainArtwork) }
+            else { macHUDArtwork = importedHUDArtwork; macTerrainArtwork = importedTerrainArtwork }
         }
         runID = UUID()
         paused = true
@@ -297,15 +308,15 @@ final class DioramaPlay {
         let indices = library.levels.map(\.index)
         let ordered = [run.index] + indices.filter { $0 != run.index }
         for index in ordered {
-            guard let content = try? library.open(index), content.session.levelIdentifier == run.levelKey,
-                  content.session.levelFingerprint == run.fingerprint else { continue }
+            guard let opened = try? library.open(index),
+                  opened.content.session.levelIdentifier == run.levelKey,
+                  opened.content.session.levelFingerprint == run.fingerprint else { continue }
+            let content = opened.content
             do {
                 try content.session.restoreCheckpointPayload(run.checkpoint)
-                activate(content, libraryID: library.id)
+                activate(content, libraryID: library.id, skillIcons: opened.loadSkillIcons?() ?? [])
                 if let priorSection = run.section {
-                    let size = content.session.levelSize
-                    let count = DioramaSection.columns(width: Int(size.width)) * DioramaSection.rows(height: Int(size.height))
-                    section = max(0, min(priorSection, count - 1))
+                    section = DioramaSection.restoredColumn(from: priorSection, width: Int(content.session.levelSize.width))
                 }
                 return
             } catch { message = error.localizedDescription; return }
@@ -456,12 +467,10 @@ final class DioramaPlay {
 
     func showSection(_ index: Int) {
         guard let session else { return }
-        section = index
-        let bounds = DioramaSection(width: Int(session.levelSize.width),
-            height: Int(session.levelSize.height), index: index)
-        let columns = DioramaSection.columns(width: Int(session.levelSize.width))
-        let point = MobilePoint(x: Double(max(bounds.x, index % columns * DioramaSection.horizontalStride)),
-            y: Double(max(bounds.y, index / columns * DioramaSection.verticalStride)))
+        let size = session.levelSize
+        section = max(0, min(index, DioramaSection.columns(width: Int(size.width)) - 1))
+        let point = MobilePoint(x: Double(section * DioramaSection.horizontalStride),
+                                y: sharedGame?.cameraPoint?.y ?? session.entrancePoint.y)
         sharedGame?.centre(at: point)
     }
 

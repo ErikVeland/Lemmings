@@ -288,7 +288,13 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         }
         let assets = artworkAssets
         // Build the default presentation once. Its 1× layer also serves the Standard setting.
-        let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: assets.mac, highResolution: true)
+        #if os(visionOS)
+        let spatialDetails = true
+        #else
+        let spatialDetails = false
+        #endif
+        let result = NxlvRenderer(retainsVisualLayers: true, macArtwork: assets.mac, highResolution: true,
+                                  retainsSpatialTerrainDetails: spatialDetails)
             .render(level: level, resolution: resolution)
         try Task.checkCancellation()
         guard let rendered = result.renderedLevel, !result.hasErrors,
@@ -322,6 +328,10 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             soundDirectory: stylesRoot.deletingLastPathComponent().appendingPathComponent("sound")) { [weak self] result in
                 if !preview { self?.record(result, key: identifier, at: index) }
             }
+        session.dioramaArtwork = rendered.terrainRGBA
+        session.dioramaHighResolutionArtwork = rendered.macTerrainRGBA
+        session.dioramaSpatialTerrainDetails = rendered.spatialTerrainDetails
+        session.dioramaAuthoredSurface = NeoLemmixMobileSession.dioramaSurface(for: level)
         session.lesson = NeoLemmixLesson(level: level, packAuthor: entry.pack.author)
         session.spriteProvider = renderer.spriteHighlight
         var alternate: (mode: NeoLemmixArtwork.Terrain, level: NxlvRenderedLevel)?

@@ -23,6 +23,7 @@ public enum LemmingsMobileApplication {
     @MainActor public static func makeSpatialRootViewController(
         makePlayfield: @escaping (MobileSpatialGame) -> UIViewController
     ) -> UIViewController {
+        if let audit = offlineCatalogueAuditController() { return audit }
         let startup = MobileStartupViewController(configuration: .current)
         startup.makeSpatialPlayfield = makePlayfield
         return startup
@@ -68,13 +69,18 @@ public enum LemmingsMobileApplication {
         return controller
     }
     #endif
-    @MainActor public static func makeRootViewController(configuration: LemmingsMobileConfiguration = .current) -> UIViewController {
+    @MainActor private static func offlineCatalogueAuditController() -> UIViewController? {
 #if targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("--verify-offline-fan-catalogue") {
             Task.detached { await OfflineFanCatalogueCheck.run() }
             return UIViewController()
         }
 #endif
+        return nil
+    }
+
+    @MainActor public static func makeRootViewController(configuration: LemmingsMobileConfiguration = .current) -> UIViewController {
+        if let audit = offlineCatalogueAuditController() { return audit }
 #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--ui-test-l3-direction-picker")
             || ProcessInfo.processInfo.arguments.contains("--ui-test-accessible-targeting")

@@ -740,6 +740,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        let returnedFromShowcase = cleanUpReturnedAboutShowcase()
         viewIsVisible = true
         if route == .about, mobileAbout.task == nil { refreshAboutContributors() }
         if isDeveloperTipRoute { activateDeveloperTip() }
@@ -749,6 +750,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         loadingIntro.resume()
         syncPages()
         if game == nil { becomeFirstResponder() }
+        if returnedFromShowcase { canvas.focusAction("aboutShowcase") }
         openWaitingWeeklyActivity()
         #if os(iOS) || os(visionOS)
         cloudProgress.requestSync()
@@ -1498,7 +1500,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if deskClock != nil { MobileMusic.shared.suspend(); return }
         #endif
         MobileMusic.shared.selectProfile(settingsProfileID)
-        MobileMusic.shared.setMenu(visible: game == nil && !deskClockShown && viewIsVisible && !loadingIntro.ownsMusic,
+        MobileMusic.shared.setMenu(visible: game == nil && !deskClockShown && viewIsVisible && !loadingIntro.ownsMusic
+                                        && mobileAbout.showcasePlayback == nil,
                                    active: sceneIsActive && !MobileMusic.shared.startupAuthenticationPending)
     }
 

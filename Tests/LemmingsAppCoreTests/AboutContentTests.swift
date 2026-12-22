@@ -6,6 +6,18 @@ import XCTest
 @testable import LemmingsAppCore
 
 final class AboutContentTests: XCTestCase {
+    func testShowcaseRoutesUseTheValidatedRestorationState() {
+        let store = AboutContent.showcaseURL(storeEdition: true, hasRestoredOriginalAssets: false)
+        let converted = AboutContent.showcaseURL(storeEdition: true, hasRestoredOriginalAssets: true)
+        let standalone = AboutContent.showcaseURL(storeEdition: false, hasRestoredOriginalAssets: false)
+        XCTAssertEqual(store.scheme, "https")
+        XCTAssertEqual(store.host, "lemmings.glasscode.academy")
+        XCTAssertEqual(store.path, "/assets/tabletop-showcase.mp4")
+        XCTAssertEqual(standalone.path, "/assets/tabletop-showcase-lemmings.mp4")
+        XCTAssertEqual(converted, standalone)
+        XCTAssertNotEqual(store, standalone)
+    }
+
     func testBundledContentReadsTheInstalledAppsIndependentDocuments() throws {
         let resources = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let about = resources.appendingPathComponent("About", isDirectory: true)

@@ -136,6 +136,69 @@ struct NeoLemmixHRTests {
         }
     }
 
+    @Test func spatialDetailsLeaveTerrainAndSimulationInputsIdentical() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at: root) }
+        let style = root.appendingPathComponent("orig_dirt")
+        let terrain = style.appendingPathComponent("terrain")
+        let oak: [UInt8] = [178, 117, 54, 255]
+        let lashing: [UInt8] = [125, 125, 125, 255]
+        let stone: [UInt8] = [85, 103, 110, 255]
+        try png(oak + lashing + oak, 3, 1, terrain.appendingPathComponent("bridge_01.png"))
+        try png(stone + [0, 0, 0, 0] + stone, 3, 1, terrain.appendingPathComponent("roots_01.png"))
+        try "LEMMINGS default\n".write(to: style.appendingPathComponent("theme.nxtm"), atomically: true, encoding: .utf8)
+        let level = try #require(NxlvLevel(text: """
+            TITLE Spatial sidecar
+            THEME orig_dirt
+            WIDTH 32
+            HEIGHT 16
+            $TERRAIN
+              STYLE orig_dirt
+              PIECE bridge_01
+              X 4
+              Y 5
+              ONE_WAY
+            $END
+            $TERRAIN
+              STYLE orig_dirt
+              PIECE roots_01
+              X 4
+              Y 5
+              NO_OVERWRITE
+            $END
+            $TERRAIN
+              STYLE orig_dirt
+              PIECE roots_01
+              X 12
+              Y 9
+              FLIP_HORIZONTAL
+            $END
+            """))
+        let resolution = NxlvStyleResolver(stylesRootURL: root).resolve(level: level)
+        func render(_ details: Bool) throws -> NxlvRenderedLevel {
+            let result = NxlvRenderer(retainsVisualLayers: true, retainsSpatialTerrainDetails: details)
+                .render(level: level, resolution: resolution)
+            #expect(!result.hasErrors)
+            return try #require(result.renderedLevel)
+        }
+        let flat = try render(false)
+        let spatial = try render(true)
+        #expect(flat.spatialTerrainDetails.isEmpty)
+        #expect(spatial.spatialTerrainDetails.contains(NxlvSpatialTerrainDetail.root.rawValue))
+        #expect(spatial.spatialTerrainDetails.contains(NxlvSpatialTerrainDetail.log.rawValue))
+        #expect(spatial.spatialTerrainDetails.contains(NxlvSpatialTerrainDetail.logLashing.rawValue))
+        #expect(flat.rgba == spatial.rgba)
+        #expect(flat.terrainRGBA == spatial.terrainRGBA)
+        #expect(flat.solidMask == spatial.solidMask)
+        #expect(flat.steelMask == spatial.steelMask)
+        #expect(flat.oneWayMask == spatial.oneWayMask)
+        #expect(flat.oneWayEligibleMask == spatial.oneWayEligibleMask)
+        #expect(flat.terrainOpaqueMask == spatial.terrainOpaqueMask)
+        #expect(flat.gadgets == spatial.gadgets)
+        #expect(flat.constructiveRGBA == spatial.constructiveRGBA)
+    }
+
     @Test func defaultsMigrationAndIndependentChoices() throws {
         var settings = try JSONDecoder().decode(ClassicSettings.self, from: Data("{}".utf8))
         #expect(settings.neoLemmixArtwork.sprites == .macintosh)

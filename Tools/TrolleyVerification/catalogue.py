@@ -33,11 +33,21 @@ LEGACY_PRESENTATION_HASHES = json.loads(
 )
 
 
+# Match exact reviewed revisions only. Files which also construct simulation inputs
+# must remain fingerprinted; any subsequent edit uses its actual hash.
+REVIEWED_PRESENTATION_EQUIVALENCES = json.loads(
+    Path(__file__).with_name("reviewed-presentation-equivalences.json").read_text()
+)
+
+
 def fingerprint():
     files = {p.name: sha256(p.read_bytes()).hexdigest()
              for p in (PROJECT / "Sources/NxlvKit").glob("*.swift")
              if not p.name.startswith(("Trolley", "Arcade")) and p.name not in PRESENTATION_FILES
              and p.name not in LEGACY_PRESENTATION_HASHES}
+    for name, revision in REVIEWED_PRESENTATION_EQUIVALENCES.items():
+        if files.get(name) == revision["reviewed"]:
+            files[name] = revision["equivalent"]
     files.update(LEGACY_PRESENTATION_HASHES)
     return sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 

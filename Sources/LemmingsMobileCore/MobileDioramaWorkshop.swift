@@ -3,7 +3,7 @@ import NxlvKit
 
 public enum MobileDioramaWorkshop {
     public static let levels = [
-        MobileLevelSummary(index: 0, rank: "Workshop", number: 1, title: L10n.text("The Clay Cut")),
+        MobileLevelSummary(index: 0, rank: "Workshop", number: 1, title: L10n.text("Dig Down")),
         MobileLevelSummary(index: 1, rank: "Workshop", number: 2, title: L10n.text("Across the Gap"))
     ]
 
@@ -22,7 +22,7 @@ public enum MobileDioramaWorkshop {
             ? [tile(2, 32, 64), tile(4, 10, 23), tile(4, 306, 65), tile(5, 9, 9), tile(3, 16, 113)]
             : floor(1..<8, y: 112) + [tile(6, 128, 112)] + floor(9..<21, y: 109)
         let level = try ClassicLevel(data: Data(repeating: 0, count: ClassicLevel.recordSize),
-            propertiesOverride: .init(title: dig ? "The Clay Cut" : "Across the Gap", releaseRate: dig ? 35 : 1,
+            propertiesOverride: .init(title: dig ? "Dig Down" : "Across the Gap", releaseRate: dig ? 35 : 1,
                 lemmingCount: 8, saveRequirement: 8, timeLimitMinutes: 4,
                 skills: [dig ? .digger : .builder: dig ? 2 : 5]),
             steelOverride: [], terrainOverride: terrain,

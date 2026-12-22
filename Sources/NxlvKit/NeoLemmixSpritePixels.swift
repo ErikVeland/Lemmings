@@ -267,7 +267,7 @@ public final class NeoLemmixSpritePixels {
   }
 
   // Keep the Classic climber and floater colours. Order stripes by skill, independent of assignment order.
-  static func packColours(action: NeoLemmixAction, traits: Set<NeoLemmixTrait>) -> [UInt32] {
+  public static func packColours(action: NeoLemmixAction, traits: Set<NeoLemmixTrait>) -> [UInt32] {
     switch action {
     case .exploding, .stoneFinish, .splatting, .exiting, .drowning, .vaporizing, .removed: return []
     default: break

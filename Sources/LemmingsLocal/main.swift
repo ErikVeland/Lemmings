@@ -1770,7 +1770,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private var backgroundMusicVolume: Double {
-    GameScreen.shared.isLoadingIntroMusicPlaying ? 0 : settings.musicVolume
+    (GameScreen.shared.isLoadingIntroMusicPlaying || GameScreen.shared.isAboutShowcaseAudioActive) ? 0 : settings.musicVolume
   }
 
   private func applyAudioSettings() {

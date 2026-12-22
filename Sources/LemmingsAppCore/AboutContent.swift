@@ -12,6 +12,14 @@ public struct AboutContent: Sendable {
     public static let contributorsURL = URL(string: "https://glasscode.academy/lemmings-api/v1/contributors.md")!
     public static let forumsURL = URL(string: "https://www.lemmingsforums.net/")!
 
+    /// A fresh Store install only shows the Lemmix reel. A validated conversion
+    /// can show the same original-art trailer as standalone Ultimate Lemmings.
+    public static func showcaseURL(storeEdition: Bool, hasRestoredOriginalAssets: Bool) -> URL {
+        let filename = storeEdition && !hasRestoredOriginalAssets ? "tabletop-showcase.mp4" : "tabletop-showcase-lemmings.mp4"
+        return URL(string: "https://lemmings.glasscode.academy/assets/")!.appendingPathComponent(filename)
+    }
+
+
     public init(heritage: String? = nil, versionHistory: String? = nil, contributors: String? = nil) {
         self.heritage = heritage
         self.versionHistory = versionHistory
