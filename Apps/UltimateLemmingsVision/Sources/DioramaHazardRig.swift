@@ -41,17 +41,24 @@ final class DioramaHazardRig {
         else { buildWater(width: width) }
     }
 
-    func draw(time: Float, reducedMotion: Bool, contacts: [LemmingHazardContact] = [], rate: Float = 17) {
+    func draw(time: Float, reducedMotion: Bool, contacts: [LemmingHazardContact] = [],
+              flails: [DioramaHazardImpacts.Flail] = [], rate: Float = 17) {
         if !isFire {
-            let ripples = contacts.reversed().lazy.filter {
-                $0.kind != .fire && abs(Float($0.surfaceY)-self.waterTop) <= 2 &&
-                abs(Float($0.x)-self.waterCentre) <= self.waterWidth*0.5 &&
-                time-Float($0.tick)/max(1,rate) >= 0 && time-Float($0.tick)/max(1,rate) < 0.9
-            }.prefix(6).map {
-                DioramaWaterSurface.Ripple(x:Float($0.x)-self.waterCentre,
-                    age:time-Float($0.tick)/max(1,rate), strength:min(1,Float(max(0,$0.fallDistance))/32+0.25))
+            func ripple(x: Int, y: Int, tick: Int, strength: Float) -> DioramaWaterSurface.Ripple? {
+                let age = time - Float(tick) / max(1, rate)
+                guard abs(Float(y) - waterTop) <= 2, abs(Float(x) - waterCentre) <= waterWidth * 0.5,
+                      age >= 0, age < DioramaHazardImpacts.flailRippleLifetime else { return nil }
+                return .init(x: Float(x) - waterCentre, age: age, strength: strength)
             }
-            waterSurface?.draw(time:time, reducedMotion:reducedMotion, ripples:Array(ripples))
+            let impacts = contacts.reversed().compactMap { contact -> DioramaWaterSurface.Ripple? in
+                guard contact.kind != .fire else { return nil }
+                let strength = contact.kind == .waterDistress ? Float(0.76)
+                    : min(1, Float(max(0, contact.fallDistance)) / 32 + 0.32)
+                return ripple(x: contact.x, y: contact.surfaceY, tick: contact.tick, strength: strength)
+            }
+            let struggles = flails.compactMap { ripple(x: $0.x, y: $0.surfaceY, tick: $0.tick, strength: 0.90) }
+            let ripples = (impacts + struggles).sorted { $0.age < $1.age }.prefix(6)
+            waterSurface?.draw(time: time, reducedMotion: reducedMotion, ripples: Array(ripples))
             return
         }
         for (index, part) in parts.enumerated() {
@@ -214,8 +221,11 @@ private final class DioramaWaterSurface {
         for ripple in ripples {
             let dx=x-ripple.x, dz=z-0.7
             let distance=sqrt(dx*dx+dz*dz)
-            let decay=exp(-ripple.age*4.0-distance*0.16)
-            y += amplitude*0.48*ripple.strength*decay*sin(distance*1.5-ripple.age*12)
+            let front = distance - ripple.age * 12
+            let life = DioramaHazardImpacts.flailRippleLifetime
+            let tail = max(0, min(1, (life - ripple.age) / 0.20))
+            let packet = tail * tail * exp(-front * front * 0.11 - ripple.age * 3.0 - distance * 0.12)
+            y += amplitude * 0.79 * ripple.strength * packet * sin(front * 1.15 + 0.65)
         }
         return max(-amplitude,min(amplitude,y))
     }

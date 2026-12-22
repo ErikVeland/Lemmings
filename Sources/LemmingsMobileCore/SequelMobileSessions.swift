@@ -79,6 +79,9 @@ public typealias Lemmings2MobileGhostRenderer = (
 public final class Lemmings2MobileSession: MobileGameSession {
     public var artworkRenderer: ((Lemmings2Runtime, MobileTargetSelection?, [MobileReplayGhost<Lemmings2Runtime>], Bool) throws -> MobilePixelFrame)?
     private var macArtwork = false
+    // Standalone tabletop uses the same default appearance as ClassicSettings;
+    // shared sessions can opt into original VGA via the existing setting.
+    public private(set) var dioramaUsesMacArtwork = true
     private let macSpriteCache = MobileSequelArtworkCache()
     public var renderScale: Double { macArtwork && artworkRenderer != nil ? 2 : 1 }
     public var availableGraphics: [ClassicGraphicsSource] { artworkRenderer == nil ? [] : [.dosVGA, .macintosh] }
@@ -95,7 +98,9 @@ public final class Lemmings2MobileSession: MobileGameSession {
         copy.skillCursorFrames = skillCursorFrames
         copy.spriteProvider = spriteProvider
         copy.artworkRenderer = artworkRenderer
+        copy.dioramaClassicTribesTiles = dioramaClassicTribesTiles
         copy.applySettings(spriteFeedback.settings)
+        copy.dioramaUsesMacArtwork = dioramaUsesMacArtwork
         return copy
     }
 
@@ -107,6 +112,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
     public func applySettings(_ settings: ClassicSettings) {
         spriteFeedback.settings = settings
         macArtwork = settings.graphics == .macintosh || settings.graphics == .macintoshMonochrome
+        dioramaUsesMacArtwork = macArtwork
     }
     public func spriteHighlight(for actor: Int) -> MobileSpriteHighlight? {
         artworkSprite(spriteFeedback.sprite(in: runtime, id: actor, tick: runtime.tick, ticksPerSecond: ticksPerSecond))
@@ -263,11 +269,29 @@ public final class Lemmings2MobileSession: MobileGameSession {
         .init(width: runtime.configuration.width, height: runtime.configuration.height,
               solid: runtime.solid.map { $0 ? 1 : 0 }, initialSolid: dioramaInitialSolid,
               steel: dioramaSteel, artwork: dioramaArtwork,
+              highResolutionArtwork: dioramaUsesMacArtwork ? dioramaMacArtwork : [],
               authoredSurface: runtime.configuration.tribe == 4 ? .masonry : .unspecified, ice: dioramaIce)
     }
 
+    /// Native Classic-style L2 terrain tile IDs; never used for collision.
+    public internal(set) var dioramaClassicTribesTiles: [UInt16] = []
+
     private lazy var dioramaArtwork = MobileIndexedTerrainCache.expand(
         initial.pixels, palette: initial.configuration.palette)
+    // The facade follows static source coordinates, just like the 1×
+    // texture. Native terrain edits remove mesh cells or use construction art;
+    // they do not regenerate or re-register the surviving source pixels.
+    private lazy var dioramaMacArtwork: [UInt8] = {
+        let configuration = initial.configuration
+        let palette = configuration.palette
+        guard let source = try? SequelMacFrame(width: configuration.width, height: configuration.height,
+            rgba: dioramaArtwork, sourcePalette: palette.count == 1024 ? palette : nil),
+            let reconstructed = try? SequelMacArtwork.reconstruct(source,
+                category: .lemmings2Terrain(tribe: configuration.tribe),
+                preservedPixels: initial.pixels.map { $0 == 0 })
+        else { return [] }
+        return reconstructed.rgba
+    }()
     private lazy var dioramaInitialSolid: [UInt8] = initial.solid.map { $0 ? 1 : 0 }
     private lazy var dioramaSteel: [UInt8] = initial.configuration.steel.map { $0 ? 1 : 0 }
     private lazy var dioramaIce = initial.configuration.ice.map {

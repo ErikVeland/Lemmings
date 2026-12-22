@@ -41,6 +41,16 @@ struct MobileDioramaWorkshopTests {
             releaseInterval: 20, terrainMasks: masks, firstReleaseTick: 1))
         let session = Lemmings2MobileSession(runtime: runtime, engineFingerprint: "pack", levelIdentifier: "pack",
             levelIndex: 0, levelFingerprint: "pack")
+        let mac = try #require(session.dioramaTerrain)
+        #expect(mac.highResolutionArtwork.count == width * height * 16)
+        var settings = ClassicSettings(); settings.graphics = .dosVGA
+        session.applySettings(settings)
+        let vga = try #require(session.dioramaTerrain)
+        #expect(vga.highResolutionArtwork.isEmpty)
+        #expect(vga.solid == mac.solid && vga.artwork == mac.artwork)
+        settings.graphics = .macintosh; session.applySettings(settings)
+        #expect(session.dioramaTerrain?.highResolutionArtwork == mac.highResolutionArtwork)
+        #expect(session.snapshot.tick == 0)
         for _ in 0..<80 where !session.dioramaActors.contains(where: { $0.action == "walking" }) { session.tick() }
         let actor = try #require(session.dioramaActors.first(where: { $0.action == "walking" }))
         func colours() -> [UInt32]? { session.dioramaActors.first(where: { $0.id == actor.id })?.passivePackColours }

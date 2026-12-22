@@ -54,20 +54,29 @@ final class DioramaHazardImpacts {
     }
     private var nodes: [Contact: Impact] = [:]
     private var flails: Set<Flail> = []
+    private var lastTick: Int?
+    static let flailRippleLifetime: Float = 0.9
+    var flailRipples: [Flail] {
+        flails.sorted { ($0.tick, $0.lemmingID) > ($1.tick, $1.lemmingID) }
+    }
 
     func reset() {
         nodes.removeAll()
         flails.removeAll()
+        lastTick = nil
         root.children.removeAll()
     }
 
     func update(_ contacts: [LemmingHazardContact], flailing: [Flail] = [],
                 in section: DioramaSection, tick: Int, rate: Float) {
-        // Classic exposes the actual sixteen-frame drowning action but only an initial
-        // water-entry event; the sprite's mid-animation flails get visual droplets.
+        // Native drowning frames drive visual droplets between engine water events.
         // Never produce sound, gameplay contacts or additional losses from these.
+        if let lastTick, !(0...1).contains(tick - lastTick) { flails.removeAll() }
+        lastTick = tick
         flails.formUnion(flailing)
-        flails = Set(flails.filter { $0.tick <= tick && Float(tick - $0.tick) / rate < DioramaHazardMotion.Impact.waterDistress.duration })
+        flails = Set(flails.filter {
+            $0.tick <= tick && Float(tick - $0.tick) / max(1, rate) < Self.flailRippleLifetime
+        })
         var active: Set<Contact> = []
         let all = contacts.map(Contact.init) + flails.map(Contact.init)
         for contact in all.sorted(by: { ($0.tick,$0.lemmingID) > ($1.tick,$1.lemmingID) }) {
@@ -98,6 +107,7 @@ final class DioramaHazardImpacts {
         private let effect = Entity()
         private let rim: Entity
         private let particles: [Entity]
+        private let foamPatches: [Entity]
         private let contact: Contact
         private let phase: Float
 
@@ -116,14 +126,18 @@ final class DioramaHazardImpacts {
             anchor.addChild(effect)
             rim = Self.withoutCastingShadow(DioramaCraft.form(Self.ring, fire ? Self.amber : Self.foam))
             effect.addChild(rim)
-            let count = contact.kind == .waterDistress ? 7 : 9
+            let count = fire ? 9 : contact.kind == .waterDistress ? 16 : 12
             particles = (0..<count).map { index in
                 let bright = index.isMultiple(of: 3)
                 let material = fire ? (bright ? Self.warm : Self.amber) : (bright ? Self.foam : Self.blue)
-                let mesh = DioramaCraft.oval([0.74, 1.22, 0.71], material)
+                let mesh = DioramaCraft.form(DioramaCraft.sphere, material)
                 return Self.withoutCastingShadow(mesh)
             }
             for particle in particles { effect.addChild(particle) }
+            foamPatches = fire ? [] : (0..<7).map { _ in
+                Self.withoutCastingShadow(DioramaCraft.form(DioramaCraft.sphere, Self.foam))
+            }
+            for patch in foamPatches { effect.addChild(patch) }
         }
 
         func draw(frame: Float, rate: Float, reducedMotion: Bool) {
@@ -142,14 +156,38 @@ final class DioramaHazardImpacts {
                 droplet.isEnabled = !reducedMotion
                 guard !reducedMotion else { continue }
                 let angle = phase + Float(index) * 2 * .pi / Float(particles.count)
-                let water = contact.kind != .fire
-                let spread: Float = water ? 1.18 : 1
-                let lift: Float = contact.kind == .waterDistress ? 1.85 : 1
-                let radius = pose.radius * (index.isMultiple(of: 2) ? 0.92 : 0.58) * spread
-                droplet.position = [cos(angle) * radius, pose.height * (0.61 + 0.11 * Float(index % 4)) * lift,
-                                    sin(angle) * radius * 0.78]
-                droplet.orientation = .init(angle: -0.49 * cos(angle), axis: [0, 0, 1])
-                droplet.scale.y = 0.68 + pose.opacity * 0.64
+                if contact.kind == .fire {
+                    let radius = pose.radius * (index.isMultiple(of: 2) ? 0.92 : 0.58)
+                    droplet.position = [cos(angle) * radius, pose.height * (0.61 + 0.11 * Float(index % 4)),
+                                        sin(angle) * radius * 0.78]
+                    droplet.orientation = .init(angle: -0.49 * cos(angle), axis: [0, 0, 1])
+                    droplet.scale = [0.74, 1.22 * (0.68 + pose.opacity * 0.64), 0.71]
+                    continue
+                }
+                // Different launch velocities produce a crown of real ballistic
+                // arcs. Droplets flatten on re-entry; they do not float above the pool.
+                let flight = max(0.16, contact.impact.duration * (0.57 + 0.085 * Float(index % 4)))
+                let travel = (age - 0.012 * Float(index % 3)) / flight
+                droplet.isEnabled = travel >= 0 && travel < 1
+                guard droplet.isEnabled else { continue }
+                let distress = contact.kind == .waterDistress
+                let apex = (distress ? Float(2.52) : 1.86) + Float(index % 5) * 0.37
+                let radius = 0.47 + travel * (2.25 + Float(index % 4) * 0.49)
+                let rise = 4 * apex * travel * (1 - travel)
+                droplet.position = [cos(angle) * radius + facing * travel * 0.56, rise,
+                                    sin(angle) * radius * 0.79]
+                let tangent = SIMD3<Float>(cos(angle) * 3.2, 4 * apex * (1 - 2 * travel), sin(angle) * 2.5)
+                droplet.orientation = .init(from: [0, 1, 0], to: simd_normalize(tangent))
+                let width = 0.21 + Float(index % 4) * 0.065
+                droplet.scale = [width, width * (1.5 + 1.25 * abs(1 - 2 * travel)), width]
+            }
+            let foamAge = min(1, age / max(0.01, contact.impact.duration))
+            for (index, patch) in foamPatches.enumerated() {
+                let angle = phase + Float(index) * 2 * .pi / Float(foamPatches.count)
+                let radius = 0.82 + foamAge * (2.6 + Float(index % 3) * 0.37)
+                patch.position = [cos(angle) * radius, 0.04, sin(angle) * radius * 0.74]
+                let width = (0.31 + 0.10 * Float(index % 3)) * (1 + 0.7 * foamAge)
+                patch.scale = [width * 1.54, 0.10, width]
             }
         }
 

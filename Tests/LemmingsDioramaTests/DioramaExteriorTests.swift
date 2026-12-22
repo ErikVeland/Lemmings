@@ -57,11 +57,16 @@ final class DioramaExteriorTests: XCTestCase {
         XCTAssertFalse(brick.isEmpty)
         for face in brick {
             for point in [face.a, face.b, face.c, face.d] {
-                XCTAssertTrue(point.z == 0 || point.z == -9)
+                if face.surface == .front { XCTAssertEqual(point.z, 0) }
+                else if face.surface == .rear { XCTAssertEqual(point.z, -9) }
+                else { XCTAssertTrue((-9...0).contains(point.z)) }
                 XCTAssertGreaterThanOrEqual(point.x, 0)
                 XCTAssertGreaterThanOrEqual(point.y, 0)
             }
         }
+        XCTAssertTrue(brick.contains { face in
+            face.surface == .rim && [face.a, face.b, face.c, face.d].contains { $0.z < 0 && $0.z > -1 }
+        }, "cut masonry should have a shallow uniform edge bevel, not an organic face")
         XCTAssertTrue(faces.filter { $0.material == .artworkRock && $0.surface == .rim }
             .contains { $0.a.x > Float(width) })
     }

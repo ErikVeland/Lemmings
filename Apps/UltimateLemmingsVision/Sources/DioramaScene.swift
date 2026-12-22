@@ -25,6 +25,7 @@ final class DioramaScene: ObservableObject {
     private var authoredVegetation: [Float] = []
     private var authoredTendrils: [DioramaChunkID: [DioramaVegetation.Tendril]] = [:]
     private var terrainColumns: [DioramaTerrainColumn] = []
+    private var tribesMacArtwork: Bool?
     private var chunks: [DioramaChunkID: Entity] = [:]
     private var actors: [Int: DioramaFigure] = [:]
     private var vaultPoles: [Int: DioramaVaultPoleRig] = [:]
@@ -183,9 +184,12 @@ final class DioramaScene: ObservableObject {
         positionStage(scale: 0.00225 * play.scale, yaw: play.yaw, onTable: onTable)
         guard let session = play.session else { return }
         let isPlaying = !play.paused
+        let tribes = session as? Lemmings2MobileSession
+        let artworkChanged = tribesMacArtwork != tribes?.dioramaUsesMacArtwork
         guard run != play.runID || previousSection != play.section || previousRevision != play.revision
-                || playing != isPlaying || self.reducedEffects != reducedEffects else { return }
+                || playing != isPlaying || self.reducedEffects != reducedEffects || artworkChanged else { return }
         guard let map = session.dioramaTerrain else { return }
+        tribesMacArtwork = tribes?.dioramaUsesMacArtwork
         tableBounce.isEnabled = map.style == 1
         playing = isPlaying
         self.reducedEffects = reducedEffects
@@ -193,21 +197,22 @@ final class DioramaScene: ObservableObject {
         tickSpeed = play.tickSpeed
         ticksPerSecond = session.ticksPerSecond
         let fraction = tickFraction
-        let pageChanged = run != play.runID || previousSection != play.section
+        let pageChanged = run != play.runID || previousSection != play.section || artworkChanged
         let section = DioramaSection(width: map.width, height: map.height, index: play.section)
         visibleSection = section
         let left = section.x, top = section.y
         let tick = play.snapshot?.tick ?? 0
         let width = section.width, height = section.height
         let world = session.dioramaDynamics
+        let classicTribesTiles = tribes?.dioramaClassicTribesTiles ?? []
+        let tribesColumns = map.width / 16
+        let hasClassicTiles = !classicTribesTiles.isEmpty && map.width.isMultiple(of: 16)
+            && map.height.isMultiple(of: 8) && classicTribesTiles.count == tribesColumns * (map.height / 8)
         if pageChanged {
             terrain = DioramaTerrain()
             previousSolid = []
-            let originalTribesOpening = session is Lemmings2MobileSession
-                && play.summary?.origin == .official && play.summary?.index == 0
-                && play.summary?.title == "Do You Remember?" && map.width == 1280 && map.height == 160
-                && map.artwork.count == map.width * map.height * 4
-            terrainColumns = originalTribesOpening ? DioramaTerrainColumn.doYouRemember
+            terrainColumns = hasClassicTiles ? DioramaTerrainColumn.recognizeClassicTribes(
+                tiles: classicTribesTiles, width: map.width, height: map.height, solid: map.initialSolid)
                 .filter { $0.columns.overlaps(left...(left + width)) && $0.rows.overlaps(top...(top + height)) }
                 .map { $0.offset(x: -left, y: -top) } : []
             authoredGround = (top..<(top + height)).flatMap { row in
@@ -308,7 +313,9 @@ final class DioramaScene: ObservableObject {
                     && $0.contact.minY - 6 <= actor.foot.y && actor.foot.y <= $0.contact.maxY + 8 }).map { Int($0.contact.minY) }
             guard let surface else { continue }
             drowningSurfaces[actor.id] = surface
-            if session is ClassicMobileSession, [3, 7, 11].contains(actor.animationFrame) {
+            let flailFrames = isChronicles ? [13, 30, 44] : [3, 7, 10]
+            if flailFrames.contains(actor.animationFrame),
+               !hazardContacts.contains(where: { $0.lemmingID == actor.id && $0.kind == .waterDistress && $0.tick == tick }) {
                 flails.append(.init(lemmingID: actor.id, tick: tick, x: Int(actor.foot.x), y: Int(actor.foot.y),
                                     surfaceY: surface, facing: actor.direction))
             }
@@ -388,8 +395,10 @@ final class DioramaScene: ObservableObject {
                     }
                     solid.append(cell)
                     let frozen = icyRow.contains { $0.minX <= Double(x) && Double(x) < $0.maxX }
+                    let tileMaterial = hasClassicTiles ? DioramaTerrainColumn.classicTribesMaterial(
+                        tile: classicTribesTiles[(y / 8) * tribesColumns + x / 16]) : nil
                     materials.append(Self.material(at: i, solid: cell, frozen: frozen, in: map,
-                                                   rigidTribesSteel: session is Lemmings2MobileSession))
+                                                   rigidTribesSteel: tribes != nil, tribesTileMaterial: tileMaterial))
                 }
             }
             footing = DioramaFooting(width: width, height: height, solid: solid)
@@ -757,7 +766,7 @@ final class DioramaScene: ObservableObject {
             hatch.setFrame(beforeOpening ? tick : frame, reducedMotion: reducedEffects)
         }
         let time = frame / Float(ticksPerSecond)
-        for hazard in hazards { hazard.draw(time: time, reducedMotion: reducedEffects, contacts:recentWaterContacts, rate:Float(ticksPerSecond)) }
+        for hazard in hazards { hazard.draw(time: time, reducedMotion: reducedEffects, contacts:recentWaterContacts, flails:hazardImpacts.flailRipples, rate:Float(ticksPerSecond)) }
         hazardImpacts.draw(frame: frame, rate: Float(ticksPerSecond), reducedMotion: reducedEffects)
         warpEffects.draw(frame: frame, reducedMotion: reducedEffects)
         gadgetEffects.draw(frame: frame, reducedMotion: reducedEffects)
@@ -865,7 +874,7 @@ final class DioramaScene: ObservableObject {
     }
 
     private static func material(at index: Int, solid: UInt8, frozen: Bool, in map: MobileDioramaTerrain,
-                                 rigidTribesSteel: Bool = false) -> DioramaMaterial {
+                                 rigidTribesSteel: Bool = false, tribesTileMaterial: DioramaMaterial? = nil) -> DioramaMaterial {
         guard solid != 0 else { return .earth }
         let isSteel = map.steel.indices.contains(index) && map.steel[index] != 0
         if frozen, !isSteel { return .ice }
@@ -874,6 +883,7 @@ final class DioramaScene: ObservableObject {
         let offset = index * 4
         guard map.artwork.indices.contains(offset + 3), map.artwork[offset + 3] > 0 else { return isSteel ? .steel : .earth }
         if isSteel, rigidTribesSteel { return .steelArtwork }
+        if !isSteel, let tribesTileMaterial { return tribesTileMaterial }
         let r = Int(map.artwork[offset]), g = Int(map.artwork[offset + 1]), b = Int(map.artwork[offset + 2])
         if isSteel, max(r, g, b) - min(r, g, b) < 36 {
             return .steel
@@ -1005,6 +1015,7 @@ final class DioramaScene: ObservableObject {
         let material: DioramaMaterial
         let freshBasalt: Bool
         let artworkFront: Bool
+        let flutedShaft: Bool
     }
 
     /// Continue this section's colour into the depth, without sampling
@@ -1038,6 +1049,23 @@ final class DioramaScene: ObservableObject {
         return makeTerrainMaterial(.artwork, sculptedArtwork: true, artworkColour: colour)
     }
 
+    // Native-size diorama material, independent of the original 16×8 L2 artwork;
+    // shallow channels on shafts are geometry, not projected palette stripes.
+    private static let workedSandstone: PhysicallyBasedMaterial = {
+        var surface = makeTerrainMaterial(.artwork, sculptedArtwork: true, artworkColour: (170, 137, 104))
+        surface.roughness = 0.86
+        return surface
+    }()
+
+    private static let tribesOchreShaft: PhysicallyBasedMaterial = {
+        // Classic-style L2 tile 159 uses (210,178,64) for broad light faces and
+        // (178,129,32) for mid-tones. Tint the neutral grain between them and
+        // leave ridge shading to the matte material under the same room lights.
+        var surface = makeTerrainMaterial(.artwork, sculptedArtwork: true, artworkColour: (210, 155, 46))
+        surface.roughness = 0.89
+        return surface
+    }()
+
     private static let cutBasalt: PhysicallyBasedMaterial = {
         var surface = DioramaCraft.stone
         surface.baseColor.tint = UIColor(red: 0.75, green: 0.64, blue: 0.56, alpha: 1)
@@ -1049,9 +1077,11 @@ final class DioramaScene: ObservableObject {
                                         artworkSide: PhysicallyBasedMaterial?, width: Int, height: Int) -> Entity {
         let entity = Entity()
         let parts = Dictionary(grouping: chunk.faces) {
-            TerrainFinish(material: $0.material,
+            let fluted = ($0.shaft?.flutes ?? 0) > 0
+            return TerrainFinish(material: $0.material,
                           freshBasalt: $0.freshCut && ($0.material == .ember || $0.material == .charcoal),
-                          artworkFront: $0.material.usesTerrainArtwork && $0.surface == .front)
+                          artworkFront: !fluted && $0.material.usesTerrainArtwork && $0.surface == .front,
+                          flutedShaft: fluted)
         }
         for (finish, faces) in parts {
             let material = finish.material
@@ -1075,10 +1105,21 @@ final class DioramaScene: ObservableObject {
                     guard let smooth = chunk.normals[point] else { return normal }
                     return SIMD3(smooth.x, -smooth.y, smooth.z)
                 }
-                uv += source.map {
-                    if !finish.artworkFront, let shaft = face.shaft { return shaft.wrapCoordinate(at: $0) }
-                    return DioramaTerrainUV.coordinate(at: $0, material: material, authoredFront: finish.artworkFront,
-                                                       width: width, height: height)
+                if finish.flutedShaft, let shaft = face.shaft {
+                    uv += shaft.wrappedFace(source)
+                } else {
+                    uv += source.map {
+                        if !finish.artworkFront, let shaft = face.shaft { return shaft.wrapCoordinate(at: $0) }
+                        if material == .masonry && !finish.artworkFront {
+                            // Project each straight exposure in its own plane, never skew brick joints
+                            // through the diagonal depth transform used by natural rock.
+                            if abs(normal.x) > max(abs(normal.y), abs(normal.z)) { return [-$0.z / 32, -$0.y / 32] }
+                            if abs(normal.y) > abs(normal.z) { return [$0.x / 32, -$0.z / 32] }
+                            return [$0.x / 32, -$0.y / 32]
+                        }
+                        return DioramaTerrainUV.coordinate(at: $0, material: material, authoredFront: finish.artworkFront,
+                                                           width: width, height: height)
+                    }
                 }
                 triangles += [base, base + 2, base + 1, base, base + 3, base + 2]
             }
@@ -1091,6 +1132,8 @@ final class DioramaScene: ObservableObject {
             if finish.freshBasalt { finishMaterial = cutBasalt }
             else if !finish.artworkFront && material.isAuthoredDetail { finishMaterial = detailSide(material) }
             else if material == .steelArtwork && !finish.artworkFront { finishMaterial = materials[.steel] }
+            else if finish.flutedShaft { finishMaterial = tribesOchreShaft }
+            else if material == .masonry && !finish.artworkFront { finishMaterial = workedSandstone }
             else if material.usesTerrainArtwork && !finish.artworkFront { finishMaterial = artworkSide ?? materials[material] }
             else { finishMaterial = materials[material] }
             guard let mesh = try? MeshResource.generate(from: [descriptor]),

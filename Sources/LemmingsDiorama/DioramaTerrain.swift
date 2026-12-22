@@ -145,31 +145,68 @@ public struct DioramaPassageClearance: Equatable, Sendable {
 public struct DioramaTerrainColumn: Equatable, Sendable {
     public let columns: ClosedRange<Int>
     public let rows: ClosedRange<Int>
-    public init(columns: ClosedRange<Int>, rows: ClosedRange<Int>) {
+    public let flutes: Int
+    public init(columns: ClosedRange<Int>, rows: ClosedRange<Int>, flutes: Int = 0) {
         self.columns = columns
         self.rows = rows
+        self.flutes = max(0, flutes)
     }
 
     public var radius: Float { Float(columns.upperBound - columns.lowerBound) / 2 }
     public var axisX: Float { Float(columns.lowerBound) + radius }
 
-    /// Original Lemmings 2 Classic 1 architecture, in source level coordinates.
-    public static let doYouRemember: [Self] = [
-        .init(columns: 16...32, rows: 14...46),
-        .init(columns: 112...128, rows: 14...46),
-        .init(columns: 16...32, rows: 54...70),
-        .init(columns: 112...128, rows: 54...70),
-        .init(columns: 16...32, rows: 78...86),
-        .init(columns: 112...128, rows: 78...86),
-        .init(columns: 159...193, rows: 36...114),
-    ]
-
     public func offset(x: Int, y: Int) -> Self {
         .init(columns: (columns.lowerBound + x)...(columns.upperBound + x),
-              rows: (rows.lowerBound + y)...(rows.upperBound + y))
+              rows: (rows.lowerBound + y)...(rows.upperBound + y), flutes: flutes)
     }
 
-    /// Put the back-face texture seam on the centre of the independently projected front.
+    private static func isShaftTile(_ id: UInt16) -> Bool {
+        (24...27).contains(id) || id == 61 || id == 62 || id == 159
+    }
+
+    /// Architectural families in the original Classic tribe style only.
+    /// Unidentified tiles keep their authored appearance.
+    public static func classicTribesMaterial(tile id: UInt16) -> DioramaMaterial? {
+        switch id {
+        case 10...15: .artworkRock
+        case 63...70, 91...102, 124...127, 140...157, 171...176: .masonry
+        default: nil
+        }
+    }
+
+    /// Find actual unbroken vertical runs of recognized L2 shaft tiles
+    /// bounded by open air. Braces, bases and capitals stay separate masonry.
+    public static func recognizeClassicTribes(tiles: [UInt16], width: Int, height: Int,
+                                               solid: [UInt8]) -> [Self] {
+        guard width > 0, height > 0, width.isMultiple(of: 16), height.isMultiple(of: 8),
+              tiles.count == width / 16 * (height / 8), solid.count == width * height else { return [] }
+        let columns = width / 16
+        var open: [Range<Int>: Int] = [:], result: [Self] = []
+        for y in 0...height {
+            var spans: Set<Range<Int>> = []
+            var x = 0
+            while y < height, x < width {
+                guard solid[y * width + x] != 0 else { x += 1; continue }
+                let left = x
+                var shaft = true
+                repeat {
+                    shaft = shaft && isShaftTile(tiles[(y / 8) * columns + x / 16])
+                    x += 1
+                } while x < width && solid[y * width + x] != 0
+                if shaft, (12...42).contains(x - left) { spans.insert(left..<x) }
+            }
+            for span in Array(open.keys) where !spans.contains(span) {
+                guard let top = open.removeValue(forKey: span), y - top >= 8 else { continue }
+                result.append(.init(columns: span.lowerBound...span.upperBound, rows: top...y,
+                                    flutes: span.count >= 24 ? 12 : 8))
+            }
+            for span in spans where open[span] == nil { open[span] = y }
+        }
+        return result.sorted {
+            ($0.columns.lowerBound, $0.rows.lowerBound) < ($1.columns.lowerBound, $1.rows.lowerBound)
+        }
+    }
+
     public func wrapCoordinate(at point: SIMD3<Float>) -> SIMD2<Float> {
         let angle = atan2(point.x - axisX, point.z + radius)
         let revolution = 2 * Float.pi
@@ -177,15 +214,46 @@ public struct DioramaTerrainColumn: Equatable, Sendable {
         return [turn / revolution, -point.y / 32]
     }
 
+    /// Use a single cylindrical texture phase across front, rim and back.
+    /// Move its seam to the back, then unwrap each polygon before interpolation.
+    public func wrappedFace(_ points: [SIMD3<Float>]) -> [SIMD2<Float>] {
+        let coordinates = points.map { point -> SIMD2<Float> in
+            let uv = wrapCoordinate(at: point)
+            let u = uv.x + 0.5
+            return [u - floor(u), uv.y]
+        }
+        guard let anchor = coordinates.first else { return [] }
+        return coordinates.map { [$0.x - ($0.x - anchor.x).rounded(), $0.y] }
+    }
+
+    private func arc(at horizontal: Float, side: Float) -> Float {
+        let x = max(-1, min(1, horizontal))
+        let round = sqrt(max(0, 1 - x * x))
+        guard flutes > 0 else { return round }
+        let angle = atan2(x, side * round)
+        let groove = max(0, cos(Float(flutes) * angle))
+        // Four cardinal tangencies remain closed. The channel terminates in
+        // the surface, with a broad crown and real incised normals, not stripes.
+        return round * (1 - 0.16 * groove * groove)
+    }
+
     fileprivate func sample(x: Int, y: Int) -> Sample? {
         guard columns.contains(x), rows.contains(y), radius > 0 else { return nil }
         let across = (Float(x) - axisX) / radius
-        let arc = sqrt(max(0, 1 - across * across))
-        let rimJoin = min(1, Float(min(y - rows.lowerBound, rows.upperBound - y)) / 3)
+        let transition: Float = flutes > 0 ? min(3, Float(rows.upperBound - rows.lowerBound) / 4) : 3
+        let rimJoin = min(1, Float(min(y - rows.lowerBound, rows.upperBound - y)) / transition)
         let blend = rimJoin * rimJoin * (3 - 2 * rimJoin)
         guard blend > 0 else { return nil }
-        return .init(shaft: self, front: radius * (arc - 1), back: -radius * (arc + 1),
-                     frontNormal: [across, 0, arc], backNormal: [across, 0, -arc], blend: blend)
+        func normal(side: Float) -> SIMD3<Float> {
+            if flutes == 0 { return [across, 0, side * arc(at: across, side: side)] }
+            if abs(across) >= 1 { return [across.sign == .minus ? -1 : 1, 0, 0] }
+            let step = min(0.028, (1 - abs(across)) / 2)
+            let slope = (arc(at: across + step, side: side) - arc(at: across - step, side: side)) / (2 * step)
+            return simd_normalize(SIMD3(-slope, 0, side))
+        }
+        return .init(shaft: self, front: radius * (arc(at: across, side: 1) - 1),
+                     back: -radius * (arc(at: across, side: -1) + 1),
+                     frontNormal: normal(side: 1), backNormal: normal(side: -1), blend: blend)
     }
 
     fileprivate struct Sample {
@@ -632,8 +700,15 @@ public struct DioramaTerrain {
         let strength = carvingStrength(x, y)
         var front = SIMD3(Float(x), Float(y), relief(x, y))
         if isRigidArtworkVertex(x, y) {
-            return .init(front: front, back: -9, inward: .zero, width: 0, sculpted: false,
-                         shelf: false, reliefBias: 0, shaft: nil)
+            let hasMasonry = samples.contains { kind(cells[$0].0, cells[$0].1) == .masonry }
+            let hasSteel = samples.contains { kind(cells[$0].0, cells[$0].1) == .steelArtwork }
+            let edge = SIMD2<Float>(Float(filled[1] + filled[3] - filled[0] - filled[2]),
+                                    Float(filled[2] + filled[3] - filled[0] - filled[1]))
+            // A uniform shallow chamfer keeps the entire authored cap planar.
+            // Never deform metal. Bevel only exposed edges of cut stone.
+            let bevel = hasMasonry && !hasSteel && edge != .zero
+            return .init(front: front, back: -9, inward: bevel ? simd_normalize(edge) : .zero,
+                         width: bevel ? 0.54 : 0, sculpted: false, shelf: false, reliefBias: 0, shaft: nil)
         }
         if let detail = authoredDetailVertex(x, y) {
             let offset = roundedDetailOffset(filled, material: detail)
@@ -840,8 +915,11 @@ public struct DioramaTerrain {
                 } else { x += 1 }
                 let final = i + x - origin
                 count += x - origin
-                quad(profiles[i].front, profiles[final].front, profiles[final + pitch].front,
-                     profiles[i + pitch].front, material, .front)
+                let corners = [profiles[i], profiles[final], profiles[final + pitch], profiles[i + pitch]]
+                let shaft = corners[0].shaft?.shaft
+                let wrap = (shaft?.flutes ?? 0) > 0 && corners.allSatisfy { $0.shaft?.shaft == shaft } ? shaft : nil
+                quad(corners[0].front, corners[1].front, corners[2].front,
+                     corners[3].front, material, .front, shaft: wrap)
             }
             for x in startX..<endX where occupied(x, y) {
                 let i = (y - startY) * pitch + x - startX
@@ -863,7 +941,10 @@ public struct DioramaTerrain {
                         && excavated(x + cutNeighbour.x, y + cutNeighbour.y)
                     var previousA = first.front, previousB = end.front
                     let smooth = first.width > 0 || end.width > 0
-                    for layer in layers where smooth || layer.depth == 1 {
+                    let chamfer: [(depth: Float, taper: Float, light: Float)] =
+                        [(0.065, 1, 0), (0.935, 1, 0), (1, 0.34, 0)]
+                    let rings = material == .masonry && smooth ? chamfer : layers
+                    for layer in rings where smooth || layer.depth == 1 {
                         let pointA = first.point(depth: layer.depth, taper: layer.taper)
                         let pointB = end.point(depth: layer.depth, taper: layer.taper)
                         if previousA != pointA || previousB != pointB {

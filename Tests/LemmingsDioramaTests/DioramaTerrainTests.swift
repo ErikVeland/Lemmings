@@ -33,6 +33,53 @@ final class DioramaTerrainTests: XCTestCase {
         } }, "tangent shoulders must not keep their old box-like vertical rim")
     }
 
+    func testTribesShaftRecognitionUsesSourceTileAndOpenSilhouette() throws {
+        let width = 64, height = 48
+        var solid = [UInt8](repeating: 0, count: width * height)
+        var ids = [UInt16](repeating: 0, count: width / 16 * (height / 8))
+        for y in 0..<height {
+            ids[y / 8 * 4 + 1] = 159
+            ids[y / 8 * 4 + 3] = 97 // equally rectangular but stone, not a shaft
+            for x in 16..<32 { solid[y * width + x] = 1 }
+            for x in 48..<64 { solid[y * width + x] = 1 }
+            if (16..<24).contains(y) { for x in 0..<16 { solid[y * width + x] = 1 } }
+        }
+        let shafts = DioramaTerrainColumn.recognizeClassicTribes(tiles: ids, width: width, height: height, solid: solid)
+        XCTAssertEqual(shafts, [.init(columns: 16...32, rows: 0...16, flutes: 8),
+                                .init(columns: 16...32, rows: 24...48, flutes: 8)])
+        XCTAssertEqual(DioramaTerrainColumn.classicTribesMaterial(tile: 97), .masonry)
+        XCTAssertEqual(DioramaTerrainColumn.classicTribesMaterial(tile: 10), .artworkRock)
+        XCTAssertNil(DioramaTerrainColumn.classicTribesMaterial(tile: 159))
+    }
+
+    func testFlutesAreGeometryAndWrappingDoesNotCrossTextureSeam() throws {
+        let size = 32
+        let mask: [UInt8] = (0..<(size * size)).map { (8..<24).contains($0 % size) ? 1 : 0 }
+        let materials = mask.map { _ in DioramaMaterial.artwork }
+        let shaft = DioramaTerrainColumn(columns: 8...24, rows: 2...29, flutes: 8)
+        var terrain = DioramaTerrain()
+        let mesh = try XCTUnwrap(terrain.update(width: size, height: size, solid: mask,
+            material: materials, authoredSolid: mask, columns: [shaft]).values.first)
+        let row: Float = 16
+        let front = mesh.faces.filter { $0.surface == .front && $0.shaft == shaft }
+        let points = front.flatMap { [$0.a, $0.b, $0.c, $0.d] }.filter { $0.y == row }
+        let groove = try XCTUnwrap(points.first { $0.x == 16 })
+        let ridge = try XCTUnwrap(points.first { $0.x == 19 })
+        XCTAssertLessThan(groove.z, -0.9)
+        XCTAssertGreaterThan(ridge.z, groove.z + 0.3)
+        XCTAssertNotNil(mesh.normals[groove])
+        let rear = mesh.faces.filter { $0.surface == .rear && $0.shaft == shaft }
+        let rearAtSeam = try XCTUnwrap(rear.first { face in
+            let all = [face.a, face.b, face.c, face.d]
+            return all.contains { $0.x == 16 } && all.contains { $0.x == 17 } && all.contains { $0.y == row }
+        })
+        let uv = shaft.wrappedFace([rearAtSeam.a, rearAtSeam.b, rearAtSeam.c, rearAtSeam.d]).map(\.x)
+        let minU = try XCTUnwrap(uv.min())
+        let maxU = try XCTUnwrap(uv.max())
+        XCTAssertLessThan(maxU - minU, 0.15, "Do not interpolate through a full revolution at the seam")
+        XCTAssertEqual(mesh.frontCellCount, mask.filter { $0 != 0 }.count)
+    }
+
     func testOriginalArtworkPillarReliefDoesNotChangeTerrainOrHideNewCuts() throws {
         let size = 32
         let original: [UInt8] = (0..<(size * size)).map { i in (8..<24).contains(i % size) ? 1 : 0 }

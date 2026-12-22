@@ -265,6 +265,7 @@ final class DioramaFigure {
         if lemmix { body.addChild(DioramaPuppetSculpt.lemmixScarf()) }
         if let seams { body.addChild(seams) }
         head.position = [0.08, 2.38, 0]
+        head.name = "actor-head"
         head.addChild(face.entity)
         body.addChild(head)
         leftArm.shoulder.position = [-0.10, 1.96, 1.02]
@@ -677,18 +678,20 @@ final class DioramaFigure {
                 return t * t * (3 - 2 * t)
             }
             let p = unit(frame / max(1, frames - 1))
-            let entry = ease(p / 0.23)
-            let submerge = ease((p - 0.65) / 0.35)
-            let reach = 1 - ease((p - 0.64) / 0.23)
-            let wave = reducedMotion ? 0 : sin(p * 6.4 * .pi) * reach
-            let bob = reducedMotion ? 0 : sin(p * 5 * .pi) * 0.37 * entry * reach
-            sink = 0.42 + 3.10 * entry + 4.52 * submerge + bob
-            lean = -0.21 * entry + 0.26 * submerge + 0.12 * wave
-            roll = 0.24 * wave
-            lookUp = 0.28 * entry * reach
-            opacity = 1 - ease((p - 0.90) / 0.10)
-            near = [0.61 + 0.28 * reach - 0.44 * wave, 1.27 + 1.72 * reach + 0.72 * wave, 1.34 + 0.43 * reach]
-            far = [0.62 + 0.19 * reach + 0.42 * wave, 1.23 + 1.55 * reach - 0.69 * wave, -1.35 - 0.37 * reach]
+            let entry = ease(p / 0.10)
+            let submerge = ease((p - 0.68) / 0.32)
+            let reach = 1 - ease((p - 0.66) / 0.26)
+            let wave = reducedMotion ? 0 : sin(p * 6.8 * .pi - 0.35) * reach
+            let bob = reducedMotion ? 0 : (0.55 * sin(p * 5.3 * .pi) + 0.32 * cos(p * 9.1 * .pi)) * entry * reach
+            // Hold the face and shoulders out of the water during the struggle.
+            // The last push trails down past the lowest rendered water surface.
+            sink = 0.53 + 1.54 * entry + 7.60 * submerge + bob
+            lean = -0.30 * entry + 0.38 * submerge + 0.24 * wave
+            roll = 0.31 * wave
+            lookUp = 0.46 * entry * reach
+            opacity = 1 - ease((p - 0.91) / 0.09)
+            near = [0.66 + 0.34 * reach - 0.81 * wave, 1.27 + 2.54 * reach + 1.02 * wave, 1.44 + 0.94 * reach + 0.40 * wave]
+            far = [0.64 + 0.35 * reach + 0.81 * wave, 1.23 + 2.48 * reach - 1.08 * wave, -1.45 - 0.94 * reach + 0.40 * wave]
             kick = wave
             fear = p < 0.85 ? 0.88 : 0.44
         }
@@ -1184,7 +1187,8 @@ final class DioramaFigure {
         let nearBend = 0.19 + max(0, nearSwing) * 0.33 + 0.41 * reaction.brace - 0.11 * reaction.release
         let farBend = 0.18 + max(0, farSwing) * 0.33 + 0.44 * reaction.brace - 0.10 * reaction.release
         let shoulderHeight: Float = overhead ? 2.44 : 1.96 + reaction.shoulder
-        let armScale: Float = if danceMotion != nil, !reducedEffects { leadsDance ? 1.08 : 1.03 }
+        let armScale: Float = if drowning != nil, !reducedEffects { 1.34 }
+            else if danceMotion != nil, !reducedEffects { leadsDance ? 1.08 : 1.03 }
             else { traversalHands == nil ? 1 : traversal?.armScale ?? 1 }
         leftArm.setReachScale(armScale)
         rightArm.setReachScale(armScale)
@@ -1192,7 +1196,8 @@ final class DioramaFigure {
         rightArm.shoulder.position.y = shoulderHeight
         let holdsItem = sample.chroniclesTool?.handTool != nil
         if let drowning {
-            poseGrips(near: drowning.near, far: drowning.far)
+            leftArm.pose(toward: drowning.near, pinned: true)
+            rightArm.pose(toward: drowning.far, pinned: true)
         } else if sample.warp != nil && !reducedEffects {
             let tuck = warpMotion.tuck
             poseGrips(near: [1.07 - 0.39 * tuck, 1.51 + 0.63 * tuck, 1.27],
@@ -1307,8 +1312,8 @@ final class DioramaFigure {
                 leftArm.pose(swing: reach.swing, flare: reach.flare, bend: reach.bend)
             }
         }
-        leftArm.showPalm(toward: blockerPost != nil && !holdsItem ? 1 : nil, relativeTo: body)
-        rightArm.showPalm(toward: blockerPost != nil ? -1 : nil, relativeTo: body)
+        leftArm.showPalm(toward: drowning != nil || (blockerPost != nil && !holdsItem) ? 1 : nil, relativeTo: body)
+        rightArm.showPalm(toward: drowning != nil || blockerPost != nil ? -1 : nil, relativeTo: body)
         poseClod(in: stroke)
         poseWrench(turn: wrenchTurn)
         poseTool(workImpact == .place && grip?.kind == .brick ? nil : grip, lean: lean)
