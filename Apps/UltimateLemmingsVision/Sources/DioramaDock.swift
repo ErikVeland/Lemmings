@@ -217,13 +217,7 @@ struct DioramaDock: View {
         for (index, frame) in frames.enumerated() {
             let skill = state.skills[index]
             let selected = play.selectedSkill == index
-            if chronicles {
-                if selected {
-                    // A short cool-coloured accent, never a gold tile behind the sprite.
-                    cg.setFillColor(CGColor(srgbRed: 0.52, green: 0.89, blue: 1, alpha: 0.94))
-                    cg.fill(CGRect(x: frame.midX - frame.width * 0.24, y: frame.maxY - 2, width: frame.width * 0.48, height: 2))
-                }
-            } else if !drawLemmixFace(frame, selected: selected, in: cg) {
+            if !drawLemmixFace(frame, selected: selected, in: cg) {
                 GameControlGroupArt.draw(in: cg, frame: frame, group: banks[index], selected: selected, face: .skill(index),
                                          bottomLeft: true, bottomRight: true, screenEdges: true,
                                          topLeft: true, topRight: true, screenRadius: DioramaHUDLayout.skillCornerRadius)

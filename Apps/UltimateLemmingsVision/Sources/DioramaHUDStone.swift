@@ -68,7 +68,7 @@ enum DioramaHUDStone {
         colour: UIColor(red: 0.19, green: 0.32, blue: 0.26, alpha: 1),
         tint: UIColor(red: 0.31, green: 0.63, blue: 0.64, alpha: 1))
 
-    static func models(for layout: DioramaHUDLayout, width: Float, lemmix: Bool = false, omitsSkillBackings: Bool = false) -> [ModelEntity] {
+    static func models(for layout: DioramaHUDLayout, width: Float, lemmix: Bool = false) -> [ModelEntity] {
         let desktop = layout.desktop
         let factor = CGFloat(width) / DioramaHUDLayout.width
         let centre = CGPoint(x: DioramaHUDLayout.width / 2, y: layout.height / 2)
@@ -103,7 +103,7 @@ enum DioramaHUDStone {
         }
 
         let skillBanks = layout.skillBanks
-        var models: [ModelEntity] = omitsSkillBackings ? [] : desktop.skills.enumerated().compactMap { index, frame in
+        var models = desktop.skills.enumerated().compactMap { index, frame in
             let bank = DioramaHUDLayout.skillContour(in: skillBanks[index], inset: faceInset)
             return plate("skill-\(index)", frame: frame, outline: cell(frame, in: bank))
         }
