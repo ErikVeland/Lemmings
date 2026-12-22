@@ -2,10 +2,10 @@ import Foundation
 import simd
 
 public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
-    case earth, strata, turf, stone, steel, construction, charcoal, ember, marble, plaster, crystal, artwork, ice, petrified, artworkRock, masonry, rootArtwork, boneArtwork, signArtwork, crossArtwork, wellRoof, wellPost, wellBody, markerArtwork, logArtwork, logLashing
+    case earth, strata, turf, stone, steel, construction, charcoal, ember, marble, plaster, crystal, artwork, ice, petrified, artworkRock, masonry, rootArtwork, boneArtwork, signArtwork, crossArtwork, wellRoof, wellPost, wellBody, markerArtwork, logArtwork, logLashing, steelArtwork
 
     public var usesTerrainArtwork: Bool {
-        self == .artwork || self == .artworkRock || self == .masonry || isAuthoredDetail
+        self == .artwork || self == .artworkRock || self == .masonry || self == .steelArtwork || isAuthoredDetail
     }
 
     public var isAuthoredDetail: Bool {
@@ -35,7 +35,7 @@ public enum DioramaMaterial: UInt8, CaseIterable, Sendable {
         case .artwork, .artworkRock: 0.55
         case .rootArtwork, .boneArtwork, .wellRoof, .wellBody, .logArtwork, .logLashing: 0.32
         case .crystal: 0.42
-        case .steel, .construction, .ice, .petrified, .masonry, .signArtwork, .crossArtwork, .wellPost, .markerArtwork: 0
+        case .steel, .steelArtwork, .construction, .ice, .petrified, .masonry, .signArtwork, .crossArtwork, .wellPost, .markerArtwork: 0
         }
     }
 }
@@ -209,7 +209,7 @@ public struct DioramaTerrain {
     private var columns: [DioramaTerrainColumn] = []
     private var vegetation: [Float] = []
     private var exterior: DioramaExterior = []
-    private var hasMasonry = false
+    private var hasRigidArtwork = false
     private var hasAuthoredDetails = false
     private var roofTaper: [Float] = []
     private var tunnelLips: [Float] = []
@@ -314,7 +314,7 @@ public struct DioramaTerrain {
         self.columns = columns
         self.vegetation = vegetation
         self.exterior = exterior
-        hasMasonry = material.contains(.masonry)
+        hasRigidArtwork = material.contains { $0 == .masonry || $0 == .steelArtwork }
         hasAuthoredDetails = material.contains(where: \.isAuthoredDetail)
         roofTaper = makeRoofTaper()
         tunnelLips = makeTunnelLips()
@@ -368,7 +368,7 @@ public struct DioramaTerrain {
     }
 
     private func relief(_ x: Int, _ y: Int) -> Float {
-        if isMasonryVertex(x, y) { return 0 }
+        if isRigidArtworkVertex(x, y) { return 0 }
         if let detail = authoredDetailVertex(x, y) {
             if let round = wellProfile(x, y, kind: detail) { return round.x }
             if detail == .logArtwork { return 0.66 + logShoulder(x, y) * 0.23 }
@@ -537,10 +537,10 @@ public struct DioramaTerrain {
         }
     }
 
-    private func isMasonryVertex(_ x: Int, _ y: Int) -> Bool {
-        guard hasMasonry else { return false }
+    private func isRigidArtworkVertex(_ x: Int, _ y: Int) -> Bool {
+        guard hasRigidArtwork else { return false }
         return [(x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)].contains {
-            occupied($0.0, $0.1) && kind($0.0, $0.1) == .masonry
+            occupied($0.0, $0.1) && (kind($0.0, $0.1) == .masonry || kind($0.0, $0.1) == .steelArtwork)
         }
     }
 
@@ -631,7 +631,7 @@ public struct DioramaTerrain {
         let depths = samples.map { depth(cells[$0].0, cells[$0].1) }
         let strength = carvingStrength(x, y)
         var front = SIMD3(Float(x), Float(y), relief(x, y))
-        if isMasonryVertex(x, y) {
+        if isRigidArtworkVertex(x, y) {
             return .init(front: front, back: -9, inward: .zero, width: 0, sculpted: false,
                          shelf: false, reliefBias: 0, shaft: nil)
         }

@@ -65,4 +65,27 @@ final class DioramaExteriorTests: XCTestCase {
         XCTAssertTrue(faces.filter { $0.material == .artworkRock && $0.surface == .rim }
             .contains { $0.a.x > Float(width) })
     }
+
+    func testTribesSteelArtworkStaysFlatBesideWeatheredRock() {
+        let size = 32
+        let mask = Array(repeating: UInt8(1), count: size * size)
+        let materials: [DioramaMaterial] = mask.indices.map { $0 % size < 8 ? .steelArtwork : .artworkRock }
+        var terrain = DioramaTerrain()
+        let chunks = terrain.update(width: size, height: size, solid: mask, material: materials,
+                                    authoredSolid: mask, exterior: [.left, .right, .top])
+        let faces = chunks.values.flatMap(\.faces)
+        let steel = faces.filter { $0.material == .steelArtwork }
+        XCTAssertFalse(steel.isEmpty)
+        XCTAssertTrue(DioramaMaterial.steelArtwork.usesTerrainArtwork)
+        XCTAssertTrue(steel.contains { $0.surface == .rim })
+        for face in steel {
+            for point in [face.a, face.b, face.c, face.d] {
+                XCTAssertTrue(point.z == 0 || point.z == -9)
+                XCTAssertTrue(point.x >= 0 && point.x <= 8)
+                XCTAssertTrue(point.y >= 0 && point.y <= Float(size))
+            }
+        }
+        XCTAssertTrue(faces.contains { $0.material == .artworkRock && $0.surface == .rim && $0.a.x > Float(size) })
+        XCTAssertEqual(chunks.values.reduce(0) { $0 + $1.frontCellCount }, mask.count)
+    }
 }

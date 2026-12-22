@@ -370,7 +370,8 @@ final class DioramaScene: ObservableObject {
                     }
                     solid.append(cell)
                     let frozen = icyRow.contains { $0.minX <= Double(x) && Double(x) < $0.maxX }
-                    materials.append(Self.material(at: i, solid: cell, frozen: frozen, in: map))
+                    materials.append(Self.material(at: i, solid: cell, frozen: frozen, in: map,
+                                                   rigidTribesSteel: session is Lemmings2MobileSession))
                 }
             }
             footing = DioramaFooting(width: width, height: height, solid: solid)
@@ -845,7 +846,8 @@ final class DioramaScene: ObservableObject {
         return .init(x: Double(point.x) + Double(section.x), y: Double(section.y) - Double(point.y))
     }
 
-    private static func material(at index: Int, solid: UInt8, frozen: Bool, in map: MobileDioramaTerrain) -> DioramaMaterial {
+    private static func material(at index: Int, solid: UInt8, frozen: Bool, in map: MobileDioramaTerrain,
+                                 rigidTribesSteel: Bool = false) -> DioramaMaterial {
         guard solid != 0 else { return .earth }
         let isSteel = map.steel.indices.contains(index) && map.steel[index] != 0
         if frozen, !isSteel { return .ice }
@@ -853,6 +855,7 @@ final class DioramaScene: ObservableObject {
         if map.initialSolid.indices.contains(index), map.initialSolid[index] == 0 { return .construction }
         let offset = index * 4
         guard map.artwork.indices.contains(offset + 3), map.artwork[offset + 3] > 0 else { return isSteel ? .steel : .earth }
+        if isSteel, rigidTribesSteel { return .steelArtwork }
         let r = Int(map.artwork[offset]), g = Int(map.artwork[offset + 1]), b = Int(map.artwork[offset + 2])
         if isSteel, max(r, g, b) - min(r, g, b) < 36 {
             return .steel
@@ -1069,6 +1072,7 @@ final class DioramaScene: ObservableObject {
             let finishMaterial: PhysicallyBasedMaterial?
             if finish.freshBasalt { finishMaterial = cutBasalt }
             else if !finish.artworkFront && material.isAuthoredDetail { finishMaterial = detailSide(material) }
+            else if material == .steelArtwork && !finish.artworkFront { finishMaterial = materials[.steel] }
             else if material.usesTerrainArtwork && !finish.artworkFront { finishMaterial = artworkSide ?? materials[material] }
             else { finishMaterial = materials[material] }
             guard let mesh = try? MeshResource.generate(from: [descriptor]),
@@ -1138,7 +1142,7 @@ final class DioramaScene: ObservableObject {
         case .strata: color = (195, 124, 66)
         case .turf: color = (104, 118, 46)
         case .stone: color = (126, 119, 105)
-        case .steel: color = (94, 121, 147)
+        case .steel, .steelArtwork: color = (94, 121, 147)
         case .construction: color = (211, 139, 63)
         case .charcoal: color = (61, 35, 45)
         case .ember: color = (174, 52, 34)
