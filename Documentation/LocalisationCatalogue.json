@@ -2071,12 +2071,12 @@
       "Sources/LemmingsLocal/ArcadeWindow.swift:989",
       "Sources/LemmingsLocal/ControllerMenuNavigator.swift:24",
       "Sources/LemmingsLocal/DialogKeyboardNavigation.swift:118",
-      "Sources/LemmingsLocal/GameScreen.swift:339",
-      "Sources/LemmingsLocal/GameScreen.swift:501",
-      "Sources/LemmingsLocal/GameScreen.swift:551",
-      "Sources/LemmingsLocal/GameScreen.swift:552",
-      "Sources/LemmingsLocal/GameScreen.swift:585",
-      "Sources/LemmingsLocal/GameScreen.swift:684",
+      "Sources/LemmingsLocal/GameScreen.swift:365",
+      "Sources/LemmingsLocal/GameScreen.swift:533",
+      "Sources/LemmingsLocal/GameScreen.swift:583",
+      "Sources/LemmingsLocal/GameScreen.swift:584",
+      "Sources/LemmingsLocal/GameScreen.swift:617",
+      "Sources/LemmingsLocal/GameScreen.swift:716",
       "Sources/LemmingsLocal/LeaderboardReplayWindow.swift:45",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2226",
       "Sources/LemmingsLocal/LevelHintWindow.swift:137",
@@ -2897,7 +2897,7 @@
       "Sources/LemmingsLocal/ControllerMenuNavigator.swift:24",
       "Sources/LemmingsLocal/ControllerMenuNavigator.swift:43",
       "Sources/LemmingsLocal/DialogKeyboardNavigation.swift:118",
-      "Sources/LemmingsLocal/GameScreen.swift:339",
+      "Sources/LemmingsLocal/GameScreen.swift:365",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2224",
       "Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2479",
       "Sources/LemmingsLocal/MusicLibraryWindow.swift:82",
@@ -4103,7 +4103,7 @@
       "Sources/LemmingsLocal/ControllerMenuNavigator.swift:24",
       "Sources/LemmingsLocal/ControllerMenuNavigator.swift:43",
       "Sources/LemmingsLocal/DialogKeyboardNavigation.swift:118",
-      "Sources/LemmingsLocal/GameScreen.swift:339",
+      "Sources/LemmingsLocal/GameScreen.swift:365",
       "Sources/LemmingsLocal/GameSettingsHelp.swift:127",
       "Sources/LemmingsLocal/GameplayKeyboard.swift:860",
       "Sources/LemmingsMobileUI/MobileDeskClockController.swift:100"
@@ -7027,8 +7027,8 @@
   "Game dialog": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/GameScreen.swift:570",
-      "Sources/LemmingsLocal/GameScreen.swift:621"
+      "Sources/LemmingsLocal/GameScreen.swift:602",
+      "Sources/LemmingsLocal/GameScreen.swift:653"
     ]
   },
   "Game lettering": {
@@ -8234,7 +8234,7 @@
   "Intro sequence": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsLocal/GameScreen.swift:201",
+      "Sources/LemmingsLocal/GameScreen.swift:224",
       "Sources/Ports/Lemm2/INTRODAT/GFXIFFS/INTRO.IFF:1"
     ]
   },
@@ -10525,7 +10525,7 @@
       "Sources/LemmingsGameArt/MobileInformationArt.swift:64",
       "Sources/LemmingsGameArt/ShortGamesArt.swift:17",
       "Sources/LemmingsLocal/AboutWindow.swift:120",
-      "Sources/LemmingsLocal/GameScreen.swift:166",
+      "Sources/LemmingsLocal/GameScreen.swift:179",
       "Sources/LemmingsLocal/GameScreen.swift:18",
       "Sources/LemmingsMobileUI/MobileAboutPages.swift:57",
       "Sources/LemmingsMobileUI/MobileGameHints.swift:59",
@@ -10847,7 +10847,7 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsGameArt/GameNavigationArt.swift:9",
-      "Sources/LemmingsLocal/GameScreen.swift:541",
+      "Sources/LemmingsLocal/GameScreen.swift:573",
       "Sources/LemmingsLocal/SettingsWindow.swift:773",
       "Sources/LemmingsLocal/main.swift:1300",
       "Sources/LemmingsMobileUI/MobileLevelDestination.swift:13"
@@ -15867,7 +15867,7 @@
       "Sources/LemmingsLocal/ControllerMenuNavigator.swift:24",
       "Sources/LemmingsLocal/DialogKeyboardNavigation.swift:118",
       "Sources/LemmingsLocal/GamePauseMenu.swift:69",
-      "Sources/LemmingsLocal/GameScreen.swift:339",
+      "Sources/LemmingsLocal/GameScreen.swift:365",
       "Sources/LemmingsLocal/GameplayKeyboard.swift:827",
       "Sources/LemmingsLocal/LearningJourneyMenu.swift:22",
       "Sources/LemmingsLocal/LearningJourneyMenu.swift:45",
