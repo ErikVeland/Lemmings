@@ -84,6 +84,18 @@ extension GameLoadingIntroHost where Self: NSView {
     }
 }
 
+@MainActor private final class GameStartupLoadingView: NSView, GameLoadingIntroHost {
+    var loadingIntroBackdrop: GameLoadingIntroBackdrop?
+
+    override var isOpaque: Bool { true }
+    override var isFlipped: Bool { true }
+
+    override func draw(_ dirtyRect: NSRect) {
+        GameStyle.fill(dirtyRect, .black)
+        loadingIntroBackdrop?.draw(in: bounds)
+    }
+}
+
 @MainActor protocol GameFullWindowPage: AnyObject {}
 
 /// Menus stay in the game window and return to the screen beneath them.
@@ -142,6 +154,7 @@ extension GameLoadingIntroHost where Self: NSView {
     }
     private var loadingID: UUID?
     private var loadingView: GameLoadingIndicator?
+    private var startupLoadingView: GameStartupLoadingView?
     private weak var loadingPage: GameMenuPage?
     private var loadingIntroTask: Task<Void, Never>?
     private var loadingIntroView: GameLoadingIntroView?
@@ -165,7 +178,7 @@ extension GameLoadingIntroHost where Self: NSView {
 
     @discardableResult func beginLoading(owner: NSWindow, message: String = L10n.text("Loading..."),
                                         gameLaunch _: Bool = false, introBehind page: GameMenuPage? = nil,
-                                        showsIntro: Bool = true) -> UUID {
+                                        showsIntro: Bool = true, coversGameAtStartup: Bool = false) -> UUID {
         clearLoading()
         let id = UUID()
         loadingID = id
@@ -174,20 +187,30 @@ extension GameLoadingIntroHost where Self: NSView {
             return id
         }
         let indicator = GameLoadingIndicator(frame: .zero, message: message)
-        if let page = pages.last?.view as? GameMenuPage {
+        if !coversGameAtStartup, let page = pages.last?.view as? GameMenuPage {
             page.setLoadingIndicator(indicator)
             loadingPage = page
         } else if let root = owner.contentView {
+            let surface: NSView
+            if coversGameAtStartup {
+                let startup = GameStartupLoadingView(frame: root.bounds)
+                startup.autoresizingMask = [.width, .height]
+                root.addSubview(startup, positioned: .above, relativeTo: nil)
+                startupLoadingView = startup
+                surface = startup
+            } else {
+                surface = root
+            }
             indicator.translatesAutoresizingMaskIntoConstraints = false
-            root.addSubview(indicator)
+            surface.addSubview(indicator)
             let preferredWidth = indicator.widthAnchor.constraint(equalToConstant: indicator.preferredWidth)
             preferredWidth.priority = .defaultHigh
             NSLayoutConstraint.activate([
                 preferredWidth,
-                indicator.leadingAnchor.constraint(greaterThanOrEqualTo: root.leadingAnchor, constant: 8),
-                indicator.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -8),
-                indicator.centerXAnchor.constraint(equalTo: root.centerXAnchor),
-                indicator.topAnchor.constraint(equalTo: root.topAnchor, constant: 12),
+                indicator.leadingAnchor.constraint(greaterThanOrEqualTo: surface.leadingAnchor, constant: 8),
+                indicator.trailingAnchor.constraint(lessThanOrEqualTo: surface.trailingAnchor, constant: -8),
+                indicator.centerXAnchor.constraint(equalTo: surface.centerXAnchor),
+                indicator.topAnchor.constraint(equalTo: surface.topAnchor, constant: 12),
                 indicator.heightAnchor.constraint(equalToConstant: GameLoadingIndicator.height),
             ])
         }
@@ -224,8 +247,9 @@ extension GameLoadingIntroHost where Self: NSView {
                 menu.setLoadingIntroBackground(intro)
                 self.loadingIntroPage = menu
                 self.loadingIntroView = intro
-            } else if let root = page ?? owner.contentView,
-                      let host = self.introHost(in: root) ?? (page == nil ? self.loadingIntroFallbackHost?(owner) : nil) {
+            } else if let host = self.startupLoadingView
+                        ?? (page ?? owner.contentView).flatMap({ self.introHost(in: $0) })
+                        ?? (page == nil ? self.loadingIntroFallbackHost?(owner) : nil) {
                 host.loadingIntroBackdrop = backdrop
                 host.loadingIntroSurface.needsDisplay = true
                 self.loadingIntroHost = host
@@ -300,6 +324,8 @@ extension GameLoadingIntroHost where Self: NSView {
         else { loadingView?.removeFromSuperview() }
         loadingPage = nil
         loadingView = nil
+        startupLoadingView?.removeFromSuperview()
+        startupLoadingView = nil
         loadingID = nil
     }
     let keyboardNavigation = DialogKeyboardNavigation()
@@ -422,7 +448,13 @@ extension GameLoadingIntroHost where Self: NSView {
         return true
     }
     func reattach(relayout: Bool = false) {
-        guard let root = gameWindow?.contentView, let current = pages.last else { return }
+        guard let root = gameWindow?.contentView else { return }
+        if let startup = startupLoadingView, root.subviews.last !== startup {
+            startup.removeFromSuperview()
+            startup.frame = root.bounds
+            root.addSubview(startup, positioned: .above, relativeTo: nil)
+        }
+        guard let current = pages.last else { return }
         let container = current.container
         let needsAttachment = container.superview !== root
         let needsReveal = needsAttachment || container.isHidden || current.view.isHidden

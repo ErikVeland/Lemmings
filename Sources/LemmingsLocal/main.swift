@@ -973,7 +973,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     buildInterface()
     restoreSettings()
     launchLoadingID = GameScreen.shared.beginLoading(owner: window,
-      message: L10n.text("Checking game files"), gameLaunch: true)
+      message: L10n.text("Checking game files"), coversGameAtStartup: true)
     window.contentView?.layoutSubtreeIfNeeded()
     window.makeKeyAndOrderFront(nil)
     window.contentView?.displayIfNeeded()
