@@ -7,6 +7,7 @@ Platform builds: Mac 136, iPhone/iPad/Duo 136, Apple TV 136
 ## What's new
 
 - Watch the new tabletop showcase from About, beside Play cracktro.
+- Mac startup keeps the loading screen and intro in front until the game is ready.
 - Shared tabletop rendering now follows authored terrain: rounded column shafts, distinct rigid masonry and metal, textured timber and sculpted roots.
 - Improved tabletop water, drowning, permanent-skill backpacks and skill toolbar presentation.
 - Full-height NeoLemmix dioramas and improved high-resolution terrain presentation.
