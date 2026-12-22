@@ -799,7 +799,17 @@ final class DioramaFigure {
             puppet.position.y = surface - root.position.y - drowning.sink
         }
         puppet.scale = warpMotion.scale
-        let heading = simd_quatf(angle: exit?.yaw ?? yaw, axis: [0, 1, 0])
+        // Original drowning strips are direction-neutral. Turn the puppet toward
+        // the front of its diorama so the open palms and panic face are visible,
+        // rather than drifting sideways with its previous locomotion heading.
+        var headingAngle = exit?.yaw ?? yaw
+        if drowning != nil {
+            let p = min(1, max(0, nativeFrame / 2))
+            let turn = p * p * (3 - 2 * p)
+            let delta = -Float.pi / 2 - headingAngle
+            headingAngle += atan2(sin(delta), cos(delta)) * turn
+        }
+        let heading = simd_quatf(angle: headingAngle, axis: [0, 1, 0])
         if let boots = sample.magnoBoots {
             let angle = DioramaMagnoMotion.angle(for: boots.orientation)
             let previous = magneticAngleFrom ?? angle
