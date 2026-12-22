@@ -10,7 +10,8 @@ import subprocess
 import sys
 import zipfile
 from neo_community import stage as stage_neo_community
-from neo_starter import starter_files
+from neo_starter import starter_files, verify_starter
+from prepare_music import bundle_resources as soundtrack_resources
 from prepare_open_starter import resources as starter_resources
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -94,6 +95,18 @@ def write_data_inventory(output):
                                      'files': rows}, indent=2) + '\n').encode())
 
 
+def prepare_branding(output, store):
+    from store_resources import lemmix_icon
+    for name, data in lemmix_icon().items():
+        write(output / name, data)
+    write(output / 'Licences/Distribution-scope.txt', (
+        'Lix graphics use CC0. Lix music uses CC0 and CC BY 4.0. The Lix font has its own licence.\n'
+        'Ultimate Lemmix uses its own app icon. See Licences/Ultimate-Lemmix-icon.md.\n' +
+        ('Interface lettering uses the shared Ultimate Lemmings pixel font.\n' if store else '') +
+        'Players supply any original game assets used for restoration.\n'
+        'Imports and this helper do not grant redistribution rights.\n').encode())
+
+
 def prepare_about(output):
     subprocess.run(['python3', ROOT / 'Scripts/bundle-about.py', output / 'About', '--lemmix'], check=True)
 
@@ -112,6 +125,8 @@ def prepare(output, alternatives, store=False):
             raise ValueError('An approved alternative asset changed: ' + row['path'])
         write(output / row['path'], data)
     write(output / 'Provenance/alternative-resource-source.json', PIN.read_bytes())
+    for name, data in soundtrack_resources().items():
+        write(output / name, data)
     copy_tree(ROOT / 'Sources/NxlvKit/Resources/Localization.bundle', output / 'Localization.bundle')
     for name in ('Hints', 'Progression', 'GameCenter'):
         copy_tree(ROOT / 'Resources' / name, output / name, '.json')
@@ -124,7 +139,7 @@ def prepare(output, alternatives, store=False):
     from sequel_packs import stage as stage_sequel_packs
     stage_sequel_packs(output)
     neo_source = os.environ.get('ULTIMATE_LEMMIX_NEO_STARTER_RESOURCES')
-    if neo_source:
+    if not store and neo_source:
         for name, data in starter_files(Path(neo_source)).items():
             write(output / name, data)
     elif not store:
@@ -132,23 +147,17 @@ def prepare(output, alternatives, store=False):
             write(output / 'Ports/ultimate_lemmix_starter' / name, data)
     stage_neo_community(output)
     copy_tree(ROOT / 'Resources/UltimateLemmix/MenuArtwork', output / 'MenuArtwork')
+    prepare_branding(output, store)
     if store:
-        from store_resources import clean_icon
-        from prepare_project_pixel import resources as pixel_resources
-        metadata = json.loads((output / 'AlternativeAssets/Lix/sprite-metadata.json').read_bytes())
-        sheet = output / 'AlternativeAssets/Lix/assets' / metadata['sourcePath']
-        for name, data in clean_icon(sheet.read_bytes(), metadata).items():
+        from fan_catalogue import resources as fan_resources
+        fans = fan_resources()
+        verify_starter(fans, require_community=True)
+        for name, data in fans.items():
             write(output / name, data)
+        from prepare_project_pixel import resources as pixel_resources
         for name, data in pixel_resources().items():
             write(output / name, data)
     else:
-        icon = ROOT / 'Resources/AppIcon/AppIcon.png'
-        write(output / 'AppIcon.png', icon.read_bytes())
-        write(output / 'Licences/Project-icon-source.md', (ROOT / 'Resources/AppIcon/README.md').read_bytes())
-        write(output / 'Provenance/project-icon-source.json', (json.dumps({
-            'kind': 'requested-existing-project-icon', 'cc0': False, 'redistributionCleared': False,
-            'rightsReviewRequired': True, 'sha256': hashlib.sha256(icon.read_bytes()).hexdigest(),
-            'notice': 'Licences/Project-icon-source.md'}, indent=2) + '\n').encode())
         boards = output / 'GameCenter/leaderboards.json'
         config = json.loads(boards.read_bytes())
         config['enabled'] = False
@@ -165,12 +174,6 @@ def prepare(output, alternatives, store=False):
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, data)
     write(integration / 'README.txt', guide)
-    write(output / 'Licences/Distribution-scope.txt', (
-        'Lix graphics and music retain their CC0 notices. The Lix font has its own full licence.\n' +
-        ('The Store icon uses the approved CC0 Lix sprite. Interface lettering uses the shared Ultimate Lemmings pixel font.\n'
-         if store else 'The requested existing project icon is separate and requires rights review.\n') +
-        'Players supply any original game assets used for restoration.\n'
-        'Imports and this helper do not grant redistribution rights.\n').encode())
     fingerprint = (output / 'Trolley/engine-fingerprint.txt').read_text().strip()
     print('Prepared current full-game metadata with alternative media. Engine fingerprint: ' + fingerprint)
 
@@ -179,10 +182,16 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--alternative-resources', type=Path)
-    parser.add_argument('--inventory-only', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--inventory-only', action='store_true')
+    mode.add_argument('--refresh-local-branding', action='store_true')
     arguments = parser.parse_args()
     if arguments.inventory_only:
         write_data_inventory(arguments.output)
+    elif arguments.refresh_local_branding:
+        prepare_branding(arguments.output, store=False)
+        for legacy in ('Provenance/project-icon-source.json', 'Licences/Project-icon-source.md'):
+            (arguments.output / legacy).unlink(missing_ok=True)
     else:
         if arguments.alternative_resources is None:
             parser.error('--alternative-resources is required when preparing data.')
