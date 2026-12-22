@@ -310,8 +310,27 @@ public final class Lemmings2MobileSession: MobileGameSession {
                   traversal: .tribes($0, in: runtime), ride: .tribes($0, in: runtime, contact: rideContacts[$0.id]),
                   dance: .tribes($0, in: runtime, timing: danceTiming), charge: .tribes($0, in: runtime),
                   jump: .tribes($0, in: runtime), blocker: blockerContacts[$0.id],
-                  canopy: .init(kind: .tribes, action: $0.state.rawValue, frame: $0.age, x: $0.x, y: $0.y, cue: canopies[$0.id]))
+                  canopy: .init(kind: .tribes, action: $0.state.rawValue, frame: $0.age, x: $0.x, y: $0.y, cue: canopies[$0.id]),
+                  passivePackColours: Self.passivePackColours(for: $0))
         }
+    }
+
+    private static func passivePackColours(for actor: Lemmings2Runtime.Lemming) -> [UInt32] {
+        switch actor.state {
+        case .exiting, .saved, .dead, .drowning, .exploding, .trapped, .trapDying: return []
+        default: break
+        }
+        var colours: [UInt32] = []
+        if actor.climber && actor.floater { colours.append(0x9B4EC6) }
+        else if actor.climber { colours.append(0x975C2F) }
+        else if actor.floater { colours.append(0xF08524) }
+        if actor.rockClimber { colours.append(0xC9A25E) }
+        if actor.parachuter { colours.append(0xF4BC67) }
+        if actor.swimmer { colours.append(0x00BBEE) }
+        if actor.runner { colours.append(0xB4D74D) }
+        if actor.slider { colours.append(0xE63965) }
+        if actor.skater { colours.append(0x9EA6EF) }
+        return colours
     }
 
     public var dioramaProps: [MobileDioramaProp] {

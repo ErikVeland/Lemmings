@@ -262,7 +262,18 @@ struct DioramaDock: View {
                 let device = max(1, abs(cg.convertToDeviceSpace(CGSize(width: 1, height: 0)).width))
                 let snapped = scale * device >= 1 ? floor(scale * device) / device : scale
                 let size = CGSize(width: image.width, height: image.height)
-                GameSkillSelectionArt.drawSprite(image, in: GameDesktopHUDLayout.spriteFrame(size: size, in: box, scale: snapped),
+                let destination: CGRect
+                if chronicles {
+                    // Use the centre of the stone itself, with no whole-point flooring.
+                    // chroniclesSkillArt trims from actual nonzero alpha, so its
+                    // visible silhouette (not the source tile) is at this centre.
+                    let width = size.width * snapped, height = size.height * snapped
+                    destination = CGRect(x: frame.midX - width / 2, y: frame.midY - height / 2,
+                                         width: width, height: height)
+                } else {
+                    destination = GameDesktopHUDLayout.spriteFrame(size: size, in: box, scale: snapped)
+                }
+                GameSkillSelectionArt.drawSprite(image, in: destination,
                     selected: selected && !chronicles, hardShadow: classicIcons == nil && !chronicles, halo: true, context: cg)
             }
             let caption = CGRect(x: frame.minX, y: frame.maxY - 26, width: frame.width, height: 20)
@@ -331,8 +342,9 @@ struct DioramaDock: View {
         for y in 0..<h { for x in 0..<w {
             let i = y*w+x
             if x < left || x > right || y < top || y > bottom || visited.contains(i) {
-                pixels.replaceSubrange((i*4)..<(i*4+4), with: [0,0,0,0])
-            } else {
+                pixels[i*4+3] = 0
+            }
+            if pixels[i*4+3] != 0 {
                 minX = min(minX,x); maxX = max(maxX,x); minY = min(minY,y); maxY = max(maxY,y)
             }
         }}

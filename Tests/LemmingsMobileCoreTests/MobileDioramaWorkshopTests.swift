@@ -25,6 +25,34 @@ struct MobileDioramaWorkshopTests {
         #expect(session.dioramaActors.first?.passivePackColours == [0x9B4EC6])
     }
 
+    @Test @MainActor func tribesDioramaBackpackFollowsPermanentSkillsAndIgnoresOneShotMoves() throws {
+        let width = 120, height = 80
+        let solid = (0..<(width * height)).map { $0 / width >= 60 }
+        let pixels: [UInt8] = solid.map { $0 ? 6 : 0 }
+        let tile = Lemmings2SpriteFrame(x: 0, y: 0, width: 1, height: 1, pixels: [7], opaque: [true])
+        let masks = try Lemmings2TerrainMasks(digger: tile, basher: Array(repeating: tile, count: 8),
+            miner: Array(repeating: tile, count: 4), exploder: tile, brick: tile,
+            stacker: Array(repeating: tile, count: 2), platformer: tile)
+        let runtime = try Lemmings2Runtime(configuration: .init(width: width, height: height,
+            pixels: pixels, solid: solid,
+            palette: Array(repeating: 255, count: 1_024), entrance: .init(x: 20, y: 45, width: 1, height: 1),
+            exits: [.init(x: 100, y: 50, width: 16, height: 16)],
+            skills: [.floater, .climber, .jumper], supplies: [1, 1, 1], total: 2, timeLimit: 120,
+            releaseInterval: 20, terrainMasks: masks, firstReleaseTick: 1))
+        let session = Lemmings2MobileSession(runtime: runtime, engineFingerprint: "pack", levelIdentifier: "pack",
+            levelIndex: 0, levelFingerprint: "pack")
+        for _ in 0..<80 where !session.dioramaActors.contains(where: { $0.action == "walking" }) { session.tick() }
+        let actor = try #require(session.dioramaActors.first(where: { $0.action == "walking" }))
+        func colours() -> [UInt32]? { session.dioramaActors.first(where: { $0.id == actor.id })?.passivePackColours }
+        #expect(colours() == [])
+        #expect(session.assign(control: 0, to: actor.id))
+        #expect(colours() == [0xF08524])
+        #expect(session.assign(control: 1, to: actor.id))
+        #expect(colours() == [0x9B4EC6])
+        #expect(session.assign(control: 2, to: actor.id))
+        #expect(colours() == [0x9B4EC6])
+    }
+
     @Test func neoDioramaBackpackReadsPreplacedPermanentTraits() throws {
         var terrain = try NeoLemmixTerrain(width: 100, height: 48)
         for x in 0..<100 { terrain.setSolid(true, x: x, y: 32) }

@@ -295,14 +295,30 @@ final class DioramaScene: ObservableObject {
         let allActors = session.dioramaActors
         let hazardContacts = session.dioramaHazardContacts
         recentWaterContacts = hazardContacts.filter { $0.kind != .fire }
-        hazardImpacts.update(hazardContacts, in: section, tick: tick, rate: Float(ticksPerSecond))
+        // Retain the original engine waterline for the entire drowning pose; an
+        // impact impulse itself still expires after its normal short interval.
+        let isChronicles = session is Lemmings3MobileSession
+        let markers = session.dioramaProps(in: section.bounds).filter { !isChronicles || $0.kind != .pickup }
+        let waterProps = markers.filter { $0.kind == .water }
+        var drowningSurfaces: [Int: Int] = [:]
+        var flails: [DioramaHazardImpacts.Flail] = []
+        for actor in allActors where actor.action.lowercased() == "drowning" {
+            let surface = hazardContacts.last(where: { $0.lemmingID == actor.id && $0.kind != .fire && $0.tick <= tick })?.surfaceY
+                ?? waterProps.first(where: { $0.contact.minX - 2 <= actor.foot.x && actor.foot.x <= $0.contact.maxX + 2
+                    && $0.contact.minY - 6 <= actor.foot.y && actor.foot.y <= $0.contact.maxY + 8 }).map { Int($0.contact.minY) }
+            guard let surface else { continue }
+            drowningSurfaces[actor.id] = surface
+            if session is ClassicMobileSession, [3, 7, 11].contains(actor.animationFrame) {
+                flails.append(.init(lemmingID: actor.id, tick: tick, x: Int(actor.foot.x), y: Int(actor.foot.y),
+                                    surfaceY: surface, facing: actor.direction))
+            }
+        }
+        hazardImpacts.update(hazardContacts, flailing: flails, in: section, tick: tick, rate: Float(ticksPerSecond))
         let hazardByActor = hazardContacts.reduce(into: [Int: LemmingHazardContact]()) { recent, contact in
             if contact.tick <= tick && (Float(tick) - Float(contact.tick)) / Float(ticksPerSecond) < 0.22 {
                 recent[contact.lemmingID] = contact
             }
         }
-        let isChronicles = session is Lemmings3MobileSession
-        let markers = session.dioramaProps(in: section.bounds).filter { !isChronicles || $0.kind != .pickup }
         let warpCues = session.dioramaWarpCues
         warpEffects.update(warpCues, sites: markers.compactMap(\.warp), in: section, tick: tick)
         gadgetEffects.update(session.dioramaGadgetCues, in: section, tick: tick)
@@ -545,7 +561,7 @@ final class DioramaScene: ObservableObject {
             figure.update(actor, x: left, y: top, tick: tick, interval: Float(1 / session.ticksPerSecond),
                 playing: playing, fraction: fraction, footing: footing, exitRoute: Self.exitRoute(for: actor, within: exits),
                 diggerFrameOffset: Float(diggerFrameOffset), terrainEngine: terrainEngine, terrainContact: strokes[actor.id],
-                hazardContact: hazardByActor[actor.id], warpReleaseTick: warpReleases[actor.id], valve: valveGrips[actor.id],
+                hazardContact: hazardByActor[actor.id], drowningSurfaceY: drowningSurfaces[actor.id], warpReleaseTick: warpReleases[actor.id], valve: valveGrips[actor.id],
                 poleGrip: poleGrips[actor.id], gust: gusts[actor.id] ?? .zero,
                 state: actor.isDioramaTargetable ? assignment[actor.id] : nil,
                 focused: actor.isDioramaTargetable && play.selectedActor == actor.id,
