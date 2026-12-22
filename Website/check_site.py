@@ -67,17 +67,22 @@ for path, page in pages.items():
         store_links = re.findall(r'href="(https://apps[.]apple[.]com/[^"]+)"', showcase)
         if store_links != [CONFIG['ar_app_store_url']] or 'visionOS' not in text:
             page.errors.append('Expected one Vision Pro App Store destination')
-        if 'Lemmix on your table.' not in text or 'Lemmings cross layers of clay and grass in one of the Workshop puzzles.' not in text:
-            page.errors.append('Expected the release name and a caption for the Workshop puzzle')
+        if not all(marker in showcase for marker in (
+            'Lemmings on the table.', 'One of the Workshop puzzles',
+            'rendered offline in RealityKit', 'stock visionOS Simulator room',
+            'href="/lemmings"', 'href="/"',
+        )):
+            page.errors.append('Expected separate cinematic and simulator labels and both product links')
         if len(re.findall(r'<img[^>]+src="[^"]*vision-[^"]*\.webp"',text)) != 3:
             page.errors.append('Expected three visionOS gameplay captures')
         clips = re.findall(r'<video\b[^>]*>', showcase)
-        if len(clips) != 3 or any(
+        if len(clips) != 5 or any(
             'controls' not in clip or 'autoplay' in clip or 'poster=' not in clip
             or 'preload="none"' not in clip for clip in clips
         ):
-            page.errors.append('Expected three playable, non-autoplay visionOS clips with posters')
-        for stem in ('vision-tribes-table', 'vision-chronicles-table', 'vision-neolemmix-tabletop'):
+            page.errors.append('Expected five playable, non-autoplay tabletop clips with posters')
+        for stem in ('tabletop-showcase-lemmings', 'tabletop-showcase',
+                     'vision-tribes-table', 'vision-chronicles-table', 'vision-neolemmix-tabletop'):
             if f'/{stem}.mp4"' not in showcase:
                 page.errors.append('Missing visionOS gameplay video: ' + stem)
     if route in ('/', '/lemmings', '/graphics') and 'href="/ar"' not in text:

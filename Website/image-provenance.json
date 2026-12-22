@@ -1,6 +1,9 @@
 {
   "tabletopShowcaseARPreview": {
     "asset": "tabletop-showcase.mp4",
+    "poster": "tabletop-lemmix-ar-poster.webp",
+    "posterTimeSeconds": 9.0,
+    "posterSha256": "5cc3076cd5baefc5e1a27447de68647dfd4d039d66ee09cee18a7484dc338470",
     "master": "Tower-of-Training-native.mov",
     "masterSha256": "5062f4e3dd795d1ee2520a5c39a5e470efc4363e6ee984109fca13190ffacc80",
     "sha256": "52c9eda2ba99dc8c700a9e3eff5c403a4cebc4e550266cbf78fd05f2c23ce71a",
@@ -13,6 +16,9 @@
   },
   "tabletopShowcaseTrailer": {
     "asset": "tabletop-showcase-lemmings.mp4",
+    "poster": "tabletop-lemmings-cinematic-poster.webp",
+    "posterTimeSeconds": 35.6,
+    "posterSha256": "c0e43a97f2dc3fbc96d39032b821df856a84fc67d872805bc5aef856776a104b",
     "master": "Ultimate Lemmings - Staggered Finale - 4K.mp4",
     "masterSha256": "4f6b4decced0baa853f8398d247f2942904d627eddd87194bbdad71cb4add1ed",
     "sha256": "142f1b6717faf3ff17846e8080e8937d18c5b9b3c8b19b52ada82194d1f63242",
