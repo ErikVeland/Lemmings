@@ -361,7 +361,7 @@
   "A bitmap context cannot decode the PNG graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2167"
+      "Sources/NxlvKit/NxlvRenderer.swift:2226"
     ]
   },
   "A brave attempt though it was, in order that the tribes survive, at least half of each tribe must be saved along with a full gold Talisman.": {
@@ -434,13 +434,13 @@
   "A gadget has no STYLE or PIECE value.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1486"
+      "Sources/NxlvKit/NxlvRenderer.swift:1545"
     ]
   },
   "A gadget has no valid X or Y coordinate.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1069"
+      "Sources/NxlvKit/NxlvRenderer.swift:1104"
     ]
   },
   "A gentle nudge": {
@@ -452,7 +452,7 @@
   "A graphic path escapes its resolved style directory.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2035"
+      "Sources/NxlvKit/NxlvRenderer.swift:2094"
     ]
   },
   "A high rescue rate, well above the minimum.": {
@@ -530,19 +530,19 @@
   "A piece in terrain group '{0}' cannot be normalized safely.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:930"
+      "Sources/NxlvKit/NxlvRenderer.swift:965"
     ]
   },
   "A piece in terrain group '{0}' has coordinates outside the supported integer range.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:873"
+      "Sources/NxlvKit/NxlvRenderer.swift:907"
     ]
   },
   "A piece in terrain group '{0}' has no valid X or Y coordinate.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:855"
+      "Sources/NxlvKit/NxlvRenderer.swift:889"
     ]
   },
   "A player keeps going until they lose a level.": {
@@ -668,25 +668,25 @@
   "A terrain group has no NAME field.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:820"
+      "Sources/NxlvKit/NxlvRenderer.swift:854"
     ]
   },
   "A terrain piece has coordinates outside the supported integer range.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1037"
+      "Sources/NxlvKit/NxlvRenderer.swift:1072"
     ]
   },
   "A terrain piece has no STYLE or PIECE value.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1397"
+      "Sources/NxlvKit/NxlvRenderer.swift:1432"
     ]
   },
   "A terrain piece has no valid X or Y coordinate.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1025"
+      "Sources/NxlvKit/NxlvRenderer.swift:1060"
     ]
   },
   "A valid clear through extreme intervention.": {
@@ -1396,7 +1396,7 @@
   "An ERASE terrain piece also uses NO_OVERWRITE and cannot erase existing terrain.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1046"
+      "Sources/NxlvKit/NxlvRenderer.swift:1081"
     ]
   },
   "An L2 valve or teleporter has no matching object.": {
@@ -4611,7 +4611,7 @@
   "Could not build the Lemmings 3 direction-picker test level: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileApplication.swift:165"
+      "Sources/LemmingsMobileUI/MobileApplication.swift:171"
     ]
   },
   "Could not clear completed checkpoint: {0}": {
@@ -5095,7 +5095,7 @@
   "Decoded graphics exceed the {0}-pixel aggregate limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2144"
+      "Sources/NxlvKit/NxlvRenderer.swift:2203"
     ]
   },
   "Decrease / increase speed": {
@@ -6937,7 +6937,7 @@
   "Gadget '{0}:{1}' has coordinates outside the supported integer range.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1085"
+      "Sources/NxlvKit/NxlvRenderer.swift:1120"
     ]
   },
   "Game": {
@@ -7817,7 +7817,6 @@
   "Hot Seat": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:20",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:112",
       "Sources/LemmingsGameArt/MobileCareerArt.swift:66",
       "Sources/LemmingsGameArt/MobileHomeArt.swift:49",
@@ -7836,12 +7835,6 @@
     "references": [
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:144",
       "Sources/LemmingsMobileUI/MobileGameViewController.swift:1855"
-    ]
-  },
-  "Hot Seat recovery keeps the player list and the next turn.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:20"
     ]
   },
   "Hot Seat starts": {
@@ -7959,13 +7952,13 @@
   "ImageIO cannot decode the PNG graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2161"
+      "Sources/NxlvKit/NxlvRenderer.swift:2220"
     ]
   },
   "ImageIO cannot open the PNG graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2091"
+      "Sources/NxlvKit/NxlvRenderer.swift:2150"
     ]
   },
   "Immanuel Kant emphasised moral duty and respect for people. People must never be treated merely as tools.": {
@@ -9402,7 +9395,7 @@
   "L3 direction": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileApplication.swift:150"
+      "Sources/LemmingsMobileUI/MobileApplication.swift:156"
     ]
   },
   "L3 played music before audio configuration": {
@@ -9979,7 +9972,7 @@
   "Lemmings 2 progress could not be saved: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileCore/Lemmings2MobileLibrary.swift:266"
+      "Sources/LemmingsMobileCore/Lemmings2MobileLibrary.swift:277"
     ]
   },
   "Lemmings 2 · {0}": {
@@ -10022,7 +10015,7 @@
   "Lemmings 3 must define its native Use control.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileApplication.swift:171"
+      "Sources/LemmingsMobileUI/MobileApplication.swift:177"
     ]
   },
   "Lemmings 3 object data contains a partial six-byte record.": {
@@ -10034,7 +10027,7 @@
   "Lemmings 3 progress could not be saved: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileCore/Lemmings3MobileLibrary.swift:316"
+      "Sources/LemmingsMobileCore/Lemmings3MobileLibrary.swift:318"
     ]
   },
   "Lemmings 3 · {0}": {
@@ -10332,7 +10325,7 @@
       "Sources/LemmingsLocal/main.swift:7594",
       "Sources/LemmingsLocal/main.swift:8723",
       "Sources/LemmingsLocal/main.swift:8797",
-      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:399",
+      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:409",
       "Sources/NxlvKit/FanLevelReader.swift:12",
       "Sources/NxlvKit/SequelBinary.swift:10"
     ]
@@ -11795,7 +11788,7 @@
   "NeoLemmix progress could not be saved: {0}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:401"
+      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:411"
     ]
   },
   "NeoLemmix sprites": {
@@ -12329,7 +12322,7 @@
   "No resolved {0} asset exists for '{1}:{2}'.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2017"
+      "Sources/NxlvKit/NxlvRenderer.swift:2076"
     ]
   },
   "No reviewed downloads": {
@@ -12652,31 +12645,31 @@
   "Object '{0}:{1}' could not generate its CE pickup skill artwork.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1546"
+      "Sources/NxlvKit/NxlvRenderer.swift:1605"
     ]
   },
   "Object '{0}:{1}' does not have exactly one resolved primary animation graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1580"
+      "Sources/NxlvKit/NxlvRenderer.swift:1639"
     ]
   },
   "Object '{0}:{1}' has an invalid generated animation size.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1564"
+      "Sources/NxlvKit/NxlvRenderer.swift:1623"
     ]
   },
   "Object '{0}:{1}' has no resolved metadata.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1503"
+      "Sources/NxlvKit/NxlvRenderer.swift:1562"
     ]
   },
   "Object '{0}:{1}' has no resolved primary animation graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1512"
+      "Sources/NxlvKit/NxlvRenderer.swift:1571"
     ]
   },
   "Object animation '{0}' contains an unsafe path component.": {
@@ -12837,6 +12830,12 @@
       "Sources/LemmingsMobileUI/MobileSolutionSwitchView.swift:90"
     ]
   },
+  "On Apple Vision Pro, play full-height levels on your table with sharper terrain, animated water and visible skill gear.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:20"
+    ]
+  },
   "On pause, play only isolated percussion. Tracks without a rhythm part stop.": {
     "kind": "text",
     "references": [
@@ -12946,6 +12945,12 @@
       "Sources/LemmingsLocal/main.swift:5163",
       "Sources/LemmingsLocal/main.swift:5177",
       "Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:102"
+    ]
+  },
+  "Open About and choose Watch showcase to see tabletop play in action.": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:23"
     ]
   },
   "Open Desk Clock": {
@@ -15548,7 +15553,6 @@
   "Replay moves after rewind": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:21",
       "Sources/LemmingsGameArt/MobileSettingsArt.swift:68",
       "Sources/LemmingsLocal/SettingsWindow.swift:351",
       "Sources/LemmingsTVUI/TVLibraryViewController.swift:227"
@@ -16261,12 +16265,6 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsLocal/GameplayKeyboard.swift:785"
-    ]
-  },
-  "Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:21"
     ]
   },
   "Rewind the current run": {
@@ -17139,12 +17137,6 @@
       "Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1"
     ]
   },
-  "Score": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:19"
-    ]
-  },
   "Score {0}": {
     "kind": "text",
     "references": [
@@ -17235,12 +17227,6 @@
     "kind": "text",
     "references": [
       "Sources/NxlvKit/NxlvDocument.swift:331"
-    ]
-  },
-  "See your score as you play. Rewind restores the score at that moment.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:19"
     ]
   },
   "Sega Genesis / Mega Drive FM": {
@@ -18770,12 +18756,6 @@
       "Sources/LemmingsMobileUI/MobileSupportOrders.swift:34"
     ]
   },
-  "Supporter rewards": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:24"
-    ]
-  },
   "Surfer": {
     "kind": "text",
     "references": [
@@ -18981,6 +18961,12 @@
     "kind": "text",
     "references": [
       "Sources/LemmingsAppCore/Input/GameplayCommands.swift:53"
+    ]
+  },
+  "Tabletop on Apple Vision Pro": {
+    "kind": "text",
+    "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:19"
     ]
   },
   "Tailored compact handheld level maps and chiptune audio.": {
@@ -19227,43 +19213,43 @@
   "Terrain group '{0}' cannot use WIDTH or HEIGHT.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1424"
+      "Sources/NxlvKit/NxlvRenderer.swift:1459"
     ]
   },
   "Terrain group '{0}' exceeds the {1}-pixel limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:909"
+      "Sources/NxlvKit/NxlvRenderer.swift:943"
     ]
   },
   "Terrain group '{0}' has no renderable pieces.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:896"
+      "Sources/NxlvKit/NxlvRenderer.swift:930"
     ]
   },
   "Terrain group '{0}' is defined more than once.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:830"
+      "Sources/NxlvKit/NxlvRenderer.swift:864"
     ]
   },
   "Terrain group '{0}' is not defined.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1415"
+      "Sources/NxlvKit/NxlvRenderer.swift:1450"
     ]
   },
   "Terrain group '{0}' is used before it is defined.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1414"
+      "Sources/NxlvKit/NxlvRenderer.swift:1449"
     ]
   },
   "Terrain group '{0}' mixes steel and non-steel pieces.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:887"
+      "Sources/NxlvKit/NxlvRenderer.swift:921"
     ]
   },
   "Terrain metadata '{0}:{1}' is ambiguous.": {
@@ -19579,19 +19565,19 @@
   "The PNG exceeds the {0}-pixel decode limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2133"
+      "Sources/NxlvKit/NxlvRenderer.swift:2192"
     ]
   },
   "The PNG exceeds the {0}-pixel dimension limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2121"
+      "Sources/NxlvKit/NxlvRenderer.swift:2180"
     ]
   },
   "The PNG has no valid image dimensions.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2112"
+      "Sources/NxlvKit/NxlvRenderer.swift:2171"
     ]
   },
   "The Planter terrain frames are required.": {
@@ -19888,7 +19874,7 @@
     "references": [
       "Sources/LemmingsLocal/main.swift:5082",
       "Sources/LemmingsLocal/main.swift:6610",
-      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:397",
+      "Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:407",
       "Sources/NxlvKit/SequelFanPack.swift:35"
     ]
   },
@@ -19913,32 +19899,32 @@
   "The graphic cannot be read.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2073"
+      "Sources/NxlvKit/NxlvRenderer.swift:2132"
     ]
   },
   "The graphic data is not PNG.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2097"
+      "Sources/NxlvKit/NxlvRenderer.swift:2156"
     ]
   },
   "The graphic exceeds the {0}-byte file limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2057",
-      "Sources/NxlvKit/NxlvRenderer.swift:2080"
+      "Sources/NxlvKit/NxlvRenderer.swift:2116",
+      "Sources/NxlvKit/NxlvRenderer.swift:2139"
     ]
   },
   "The graphic file attributes cannot be read.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2064"
+      "Sources/NxlvKit/NxlvRenderer.swift:2123"
     ]
   },
   "The graphic is not a regular file.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2050"
+      "Sources/NxlvKit/NxlvRenderer.swift:2109"
     ]
   },
   "The iCloud account changed. Existing saves were kept.": {
@@ -19993,25 +19979,25 @@
   "The level dimensions must be from 1 through {0}.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:733"
+      "Sources/NxlvKit/NxlvRenderer.swift:767"
     ]
   },
   "The level exceeds the {0}-group render limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:756"
+      "Sources/NxlvKit/NxlvRenderer.swift:790"
     ]
   },
   "The level exceeds the {0}-pixel render limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:744"
+      "Sources/NxlvKit/NxlvRenderer.swift:778"
     ]
   },
   "The level exceeds the {0}-placement render limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:777"
+      "Sources/NxlvKit/NxlvRenderer.swift:811"
     ]
   },
   "The level has ended.": {
@@ -20043,8 +20029,8 @@
   "The level placement count overflows.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:762",
-      "Sources/NxlvKit/NxlvRenderer.swift:768"
+      "Sources/NxlvKit/NxlvRenderer.swift:796",
+      "Sources/NxlvKit/NxlvRenderer.swift:802"
     ]
   },
   "The level pool has no eligible levels.": {
@@ -20359,7 +20345,7 @@
   "The resized {0} exceeds the {1}-pixel limit.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2299"
+      "Sources/NxlvKit/NxlvRenderer.swift:2358"
     ]
   },
   "The responsibility feels manageable.": {
@@ -20655,19 +20641,13 @@
   "The style resolution contains duplicate assets for '{0}:{1}'.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:797"
-    ]
-  },
-  "The support page explains both supporter rewards. Apple TV can restore your purchases.": {
-    "kind": "text",
-    "references": [
-      "Sources/LemmingsGameArt/GameReleaseCopy.swift:24"
+      "Sources/NxlvKit/NxlvRenderer.swift:831"
     ]
   },
   "The synthetic Lemmings 3 level must include an eligible tool holder.": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileApplication.swift:147"
+      "Sources/LemmingsMobileUI/MobileApplication.swift:153"
     ]
   },
   "The terrain data for this skill is unavailable.": {
@@ -20740,69 +20720,69 @@
   "The {0} INITIAL_FRAME is outside its animation strip and was clamped.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1975"
+      "Sources/NxlvKit/NxlvRenderer.swift:2034"
     ]
   },
   "The {0} contains an empty frame.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1860"
+      "Sources/NxlvKit/NxlvRenderer.swift:1919"
     ]
   },
   "The {0} does not have exactly one resolved graphic.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1899",
-      "Sources/NxlvKit/NxlvRenderer.swift:2914"
+      "Sources/NxlvKit/NxlvRenderer.swift:1958",
+      "Sources/NxlvKit/NxlvRenderer.swift:2979"
     ]
   },
   "The {0} frame count is not positive.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1821"
+      "Sources/NxlvKit/NxlvRenderer.swift:1880"
     ]
   },
   "The {0} has a negative trigger dimension.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2539"
+      "Sources/NxlvKit/NxlvRenderer.swift:2601"
     ]
   },
   "The {0} has an invalid generated size.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1886"
+      "Sources/NxlvKit/NxlvRenderer.swift:1945"
     ]
   },
   "The {0} has an invalid {1} value.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2374"
+      "Sources/NxlvKit/NxlvRenderer.swift:2434"
     ]
   },
   "The {0} has invalid {1} nine-slice margins.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2401",
-      "Sources/NxlvKit/NxlvRenderer.swift:2426"
+      "Sources/NxlvKit/NxlvRenderer.swift:2461",
+      "Sources/NxlvKit/NxlvRenderer.swift:2486"
     ]
   },
   "The {0} horizontal strip has remainder pixels; integer frame division was used.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1839"
+      "Sources/NxlvKit/NxlvRenderer.swift:1898"
     ]
   },
   "The {0} horizontal strip is too short for its frame count.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1831"
+      "Sources/NxlvKit/NxlvRenderer.swift:1890"
     ]
   },
   "The {0} ignores {1} because its metadata does not enable that resize axis.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2363"
+      "Sources/NxlvKit/NxlvRenderer.swift:2423"
     ]
   },
   "The {0} mask has {1} bytes. It needs {2} bytes.": {
@@ -20820,19 +20800,19 @@
   "The {0} trigger area exceeds the supported integer range.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:2549"
+      "Sources/NxlvKit/NxlvRenderer.swift:2611"
     ]
   },
   "The {0} vertical strip has remainder pixels; integer frame division was used.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1854"
+      "Sources/NxlvKit/NxlvRenderer.swift:1913"
     ]
   },
   "The {0} vertical strip is too short for its frame count.": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1846"
+      "Sources/NxlvKit/NxlvRenderer.swift:1905"
     ]
   },
   "The {0}x{1} destruction mask has {2} bytes.": {
@@ -22078,7 +22058,7 @@
   "UI TEST": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileUI/MobileApplication.swift:150"
+      "Sources/LemmingsMobileUI/MobileApplication.swift:156"
     ]
   },
   "UI size": {
@@ -22964,6 +22944,7 @@
   "Watch showcase": {
     "kind": "text",
     "references": [
+      "Sources/LemmingsGameArt/GameReleaseCopy.swift:23",
       "Sources/LemmingsGameArt/MobileAboutArt.swift:43",
       "Sources/LemmingsLocal/AboutWindow.swift:248",
       "Sources/LemmingsLocal/AboutWindow.swift:82",
@@ -23894,7 +23875,7 @@
   "pickup eraser for object '{0}:{1}'": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1533"
+      "Sources/NxlvKit/NxlvRenderer.swift:1592"
     ]
   },
   "ready to install": {
@@ -23955,9 +23936,9 @@
   "secondary animation for object '{0}:{1}'": {
     "kind": "text",
     "references": [
-      "Sources/NxlvKit/NxlvRenderer.swift:1667",
-      "Sources/NxlvKit/NxlvRenderer.swift:1674",
-      "Sources/NxlvKit/NxlvRenderer.swift:1693"
+      "Sources/NxlvKit/NxlvRenderer.swift:1726",
+      "Sources/NxlvKit/NxlvRenderer.swift:1733",
+      "Sources/NxlvKit/NxlvRenderer.swift:1752"
     ]
   },
   "section has {0} trailing bytes after four strips": {
@@ -24191,7 +24172,7 @@
   "{0} - Lemming {1}": {
     "kind": "text",
     "references": [
-      "Sources/LemmingsMobileCore/SequelMobileSessions.swift:944"
+      "Sources/LemmingsMobileCore/SequelMobileSessions.swift:990"
     ]
   },
   "{0} - Level {1}": {

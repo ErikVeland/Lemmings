@@ -174,7 +174,7 @@
 /* Sources/NxlvKit/TrolleyAffinity.swift:29 */
 "A balance of rescue, resource use and intervention." = "A balance of rescue, resource use and intervention.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2167 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2226 */
 "A bitmap context cannot decode the PNG graphic." = "A bitmap context cannot decode the PNG graphic.";
 
 /* Sources/Ports/Lemm2/FRONTEND/GFXIFFS/TOUGH.IFF:1 */
@@ -210,16 +210,16 @@
 /* Sources/NxlvKit/TrolleyAffinity.swift:18 */
 "A fictional play style inspired by the trolley problem: whether sacrificing one person to save several can be justified." = "A fictional play style inspired by the trolley problem: whether sacrificing one person to save several can be justified.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1486 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1545 */
 "A gadget has no STYLE or PIECE value." = "A gadget has no STYLE or PIECE value.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1069 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1104 */
 "A gadget has no valid X or Y coordinate." = "A gadget has no valid X or Y coordinate.";
 
 /* Sources/LemmingsAppCore/Hints/LevelHints.swift:63 */
 "A gentle nudge" = "A gentle nudge";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2035 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2094 */
 "A graphic path escapes its resolved style directory." = "A graphic path escapes its resolved style directory.";
 
 /* Sources/NxlvKit/TrolleyAffinity.swift:35 */
@@ -258,13 +258,13 @@
 /* Sources/NxlvKit/NxrpReplayPlayback.swift:216 */
 "A non-assigned result must contain a rejection reason." = "A non-assigned result must contain a rejection reason.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:930 */
+/* Sources/NxlvKit/NxlvRenderer.swift:965 */
 "A piece in terrain group '{0}' cannot be normalized safely." = "A piece in terrain group '{0}' cannot be normalized safely.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:873 */
+/* Sources/NxlvKit/NxlvRenderer.swift:907 */
 "A piece in terrain group '{0}' has coordinates outside the supported integer range." = "A piece in terrain group '{0}' has coordinates outside the supported integer range.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:855 */
+/* Sources/NxlvKit/NxlvRenderer.swift:889 */
 "A piece in terrain group '{0}' has no valid X or Y coordinate." = "A piece in terrain group '{0}' has no valid X or Y coordinate.";
 
 /* Sources/LemmingsAppCore/Profiles/ArcadeStore.swift:65 */
@@ -327,16 +327,16 @@
 /* Sources/NxlvKit/TrolleyAffinity.swift:32 */
 "A successful rescue through a documented unusual route." = "A successful rescue through a documented unusual route.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:820 */
+/* Sources/NxlvKit/NxlvRenderer.swift:854 */
 "A terrain group has no NAME field." = "A terrain group has no NAME field.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1037 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1072 */
 "A terrain piece has coordinates outside the supported integer range." = "A terrain piece has coordinates outside the supported integer range.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1397 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1432 */
 "A terrain piece has no STYLE or PIECE value." = "A terrain piece has no STYLE or PIECE value.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1025 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1060 */
 "A terrain piece has no valid X or Y coordinate." = "A terrain piece has no valid X or Y coordinate.";
 
 /* Sources/NxlvKit/TrolleyPhilosophy.swift:100 */
@@ -672,7 +672,7 @@
 /* Sources/LemmingsLocal/main.swift:10077 */
 "Amiga sound effects: {0}" = "Amiga sound effects: {0}";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1046 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1081 */
 "An ERASE terrain piece also uses NO_OVERWRITE and cannot erase existing terrain." = "An ERASE terrain piece also uses NO_OVERWRITE and cannot erase existing terrain.";
 
 /* Sources/NxlvKit/Lemmings2Runtime.swift:472 */
@@ -2070,7 +2070,7 @@
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1715 */
 "Could not animate the talisman: {0}" = "Could not animate the talisman: {0}";
 
-/* Sources/LemmingsMobileUI/MobileApplication.swift:165 */
+/* Sources/LemmingsMobileUI/MobileApplication.swift:171 */
 "Could not build the Lemmings 3 direction-picker test level: {0}" = "Could not build the Lemmings 3 direction-picker test level: {0}";
 
 /* Sources/LemmingsLocal/main.swift:9717 */
@@ -2298,7 +2298,7 @@
 /* Sources/LemmingsGameArt/MobileAboutArt.swift:160 */
 "Dave Jones programmed the original Amiga game. Gary Timmons animated it, Scott Johnston drew the graphics, and Brian Johnston and Tim Wright wrote the music." = "Dave Jones programmed the original Amiga game. Gary Timmons animated it, Scott Johnston drew the graphics, and Brian Johnston and Tim Wright wrote the music.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2144 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2203 */
 "Decoded graphics exceed the {0}-pixel aggregate limit." = "Decoded graphics exceed the {0}-pixel aggregate limit.";
 
 /* Sources/LemmingsLocal/ControllerDevicePresentation.swift:74; Sources/LemmingsLocal/GameplayKeyboard.swift:778 */
@@ -3144,7 +3144,7 @@
 /* Sources/NxlvKit/SequelBinary.swift:89 */
 "GSCM symbol exceeds the size limit." = "GSCM symbol exceeds the size limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1085 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1120 */
 "Gadget '{0}:{1}' has coordinates outside the supported integer range." = "Gadget '{0}:{1}' has coordinates outside the supported integer range.";
 
 /* Sources/LemmingsGameArt/MobileSettingsArt.swift:94; Sources/LemmingsLocal/main.swift:1314; Sources/LemmingsLocal/main.swift:9122 */
@@ -3552,14 +3552,11 @@
 /* Sources/LemmingsGameArt/MobileCareerArt.swift:100; Sources/LemmingsLocal/ArcadeWindow.swift:1078; Sources/LemmingsLocal/ArcadeWindow.swift:947 */
 "Host" = "Host";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:20; Sources/LemmingsGameArt/MobileCareerArt.swift:112; Sources/LemmingsGameArt/MobileCareerArt.swift:66; Sources/LemmingsGameArt/MobileHomeArt.swift:49; Sources/LemmingsLocal/ArcadeWindow.swift:1099; Sources/LemmingsLocal/ArcadeWindow.swift:939; Sources/LemmingsLocal/GameplayKeyboard.swift:798; Sources/LemmingsLocal/KeyboardCommandsView.swift:62; Sources/LemmingsLocal/ResultCelebrationView.swift:149; Sources/LemmingsLocal/main.swift:216; Sources/LemmingsTVUI/TVLibraryViewController.swift:156; Sources/LemmingsTVUI/TVLibraryViewController.swift:245 */
+/* Sources/LemmingsGameArt/MobileCareerArt.swift:112; Sources/LemmingsGameArt/MobileCareerArt.swift:66; Sources/LemmingsGameArt/MobileHomeArt.swift:49; Sources/LemmingsLocal/ArcadeWindow.swift:1099; Sources/LemmingsLocal/ArcadeWindow.swift:939; Sources/LemmingsLocal/GameplayKeyboard.swift:798; Sources/LemmingsLocal/KeyboardCommandsView.swift:62; Sources/LemmingsLocal/ResultCelebrationView.swift:149; Sources/LemmingsLocal/main.swift:216; Sources/LemmingsTVUI/TVLibraryViewController.swift:156; Sources/LemmingsTVUI/TVLibraryViewController.swift:245 */
 "Hot Seat" = "Hot Seat";
 
 /* Sources/LemmingsGameArt/MobileSettingsArt.swift:144; Sources/LemmingsMobileUI/MobileGameViewController.swift:1855 */
 "Hot Seat ghosts" = "Hot Seat ghosts";
-
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:20 */
-"Hot Seat recovery keeps the player list and the next turn." = "Hot Seat recovery keeps the player list and the next turn.";
 
 /* Sources/LemmingsGameArt/MobileInformationArt.swift:59 */
 "Hot Seat starts" = "Hot Seat starts";
@@ -3615,10 +3612,10 @@
 /* Sources/LemmingsLocal/SettingsWindow.swift:494 */
 "If another button has that action, the two bindings swap." = "If another button has that action, the two bindings swap.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2161 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2220 */
 "ImageIO cannot decode the PNG graphic." = "ImageIO cannot decode the PNG graphic.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2091 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2150 */
 "ImageIO cannot open the PNG graphic." = "ImageIO cannot open the PNG graphic.";
 
 /* Sources/NxlvKit/TrolleyAffinity.swift:8 */
@@ -4314,7 +4311,7 @@
 /* Sources/LemmingsLocal/Lemmings3PlayWindow.swift:797 */
 "L3 did not select its level music" = "L3 did not select its level music";
 
-/* Sources/LemmingsMobileUI/MobileApplication.swift:150 */
+/* Sources/LemmingsMobileUI/MobileApplication.swift:156 */
 "L3 direction" = "L3 direction";
 
 /* Sources/LemmingsLocal/Lemmings3PlayWindow.swift:789 */
@@ -4566,7 +4563,7 @@
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:1332; Sources/LemmingsLocal/Lemmings2PlayWindow.swift:160 */
 "Lemmings 2 - {0}" = "Lemmings 2 - {0}";
 
-/* Sources/LemmingsMobileCore/Lemmings2MobileLibrary.swift:266 */
+/* Sources/LemmingsMobileCore/Lemmings2MobileLibrary.swift:277 */
 "Lemmings 2 progress could not be saved: {0}" = "Lemmings 2 progress could not be saved: {0}";
 
 /* Sources/LemmingsLocal/TelemetryDashboard.swift:267 */
@@ -4587,13 +4584,13 @@
 /* Sources/NxlvKit/Lemmings3Level.swift:38 */
 "Lemmings 3 dimensions must be positive multiples of four." = "Lemmings 3 dimensions must be positive multiples of four.";
 
-/* Sources/LemmingsMobileUI/MobileApplication.swift:171 */
+/* Sources/LemmingsMobileUI/MobileApplication.swift:177 */
 "Lemmings 3 must define its native Use control." = "Lemmings 3 must define its native Use control.";
 
 /* Sources/NxlvKit/Lemmings3Level.swift:63 */
 "Lemmings 3 object data contains a partial six-byte record." = "Lemmings 3 object data contains a partial six-byte record.";
 
-/* Sources/LemmingsMobileCore/Lemmings3MobileLibrary.swift:316 */
+/* Sources/LemmingsMobileCore/Lemmings3MobileLibrary.swift:318 */
 "Lemmings 3 progress could not be saved: {0}" = "Lemmings 3 progress could not be saved: {0}";
 
 /* Sources/LemmingsLocal/TelemetryDashboard.swift:268 */
@@ -4722,7 +4719,7 @@
 /* Sources/LemmingsGameArt/MobileInformationArt.swift:57 */
 "Level starts" = "Level starts";
 
-/* Sources/LemmingsLocal/Lemmings3PlayWindow.swift:225; Sources/LemmingsLocal/main.swift:1220; Sources/LemmingsLocal/main.swift:3349; Sources/LemmingsLocal/main.swift:7249; Sources/LemmingsLocal/main.swift:7319; Sources/LemmingsLocal/main.swift:7357; Sources/LemmingsLocal/main.swift:7462; Sources/LemmingsLocal/main.swift:7475; Sources/LemmingsLocal/main.swift:7594; Sources/LemmingsLocal/main.swift:8723; Sources/LemmingsLocal/main.swift:8797; Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:399; Sources/NxlvKit/FanLevelReader.swift:12; Sources/NxlvKit/SequelBinary.swift:10 */
+/* Sources/LemmingsLocal/Lemmings3PlayWindow.swift:225; Sources/LemmingsLocal/main.swift:1220; Sources/LemmingsLocal/main.swift:3349; Sources/LemmingsLocal/main.swift:7249; Sources/LemmingsLocal/main.swift:7319; Sources/LemmingsLocal/main.swift:7357; Sources/LemmingsLocal/main.swift:7462; Sources/LemmingsLocal/main.swift:7475; Sources/LemmingsLocal/main.swift:7594; Sources/LemmingsLocal/main.swift:8723; Sources/LemmingsLocal/main.swift:8797; Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:409; Sources/NxlvKit/FanLevelReader.swift:12; Sources/NxlvKit/SequelBinary.swift:10 */
 "Level unavailable" = "Level unavailable";
 
 /* Sources/LemmingsLocal/main.swift:3787; Sources/LemmingsLocal/main.swift:3880; Sources/LemmingsLocal/main.swift:3926; Sources/LemmingsLocal/main.swift:4812; Sources/LemmingsLocal/main.swift:4852; Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:176; Sources/NxlvKit/SequelFanPack.swift:113 */
@@ -5376,7 +5373,7 @@
 /* Sources/NxlvKit/NeoLemmixPack.swift:14 */
 "NeoLemmix pack data could not be read: {0}" = "NeoLemmix pack data could not be read: {0}";
 
-/* Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:401 */
+/* Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:411 */
 "NeoLemmix progress could not be saved: {0}" = "NeoLemmix progress could not be saved: {0}";
 
 /* Sources/LemmingsLocal/SettingsWindow.swift:575 */
@@ -5607,7 +5604,7 @@
 /* Sources/LemmingsLocal/main.swift:5236 */
 "No repeats" = "No repeats";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2017 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2076 */
 "No resolved {0} asset exists for '{1}:{2}'." = "No resolved {0} asset exists for '{1}:{2}'.";
 
 /* Sources/LemmingsMobileUI/MobileLibraryViewController.swift:1900 */
@@ -5757,19 +5754,19 @@
 /* Sources/LemmingsMobileUI/MobileTVGameControls.swift:44 */
 "OVERVIEW" = "OVERVIEW";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1546 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1605 */
 "Object '{0}:{1}' could not generate its CE pickup skill artwork." = "Object '{0}:{1}' could not generate its CE pickup skill artwork.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1580 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1639 */
 "Object '{0}:{1}' does not have exactly one resolved primary animation graphic." = "Object '{0}:{1}' does not have exactly one resolved primary animation graphic.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1564 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1623 */
 "Object '{0}:{1}' has an invalid generated animation size." = "Object '{0}:{1}' has an invalid generated animation size.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1503 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1562 */
 "Object '{0}:{1}' has no resolved metadata." = "Object '{0}:{1}' has no resolved metadata.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1512 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1571 */
 "Object '{0}:{1}' has no resolved primary animation graphic." = "Object '{0}:{1}' has no resolved primary animation graphic.";
 
 /* Sources/NxlvKit/NxlvStyleResolver.swift:1715 */
@@ -5844,6 +5841,9 @@
 /* Sources/LemmingsGameArt/MobileSolutionSelectorArt.swift:79; Sources/LemmingsMobileUI/MobileMenuCanvas.swift:617; Sources/LemmingsMobileUI/MobileSolutionSwitchView.swift:90 */
 "On" = "On";
 
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:20 */
+"On Apple Vision Pro, play full-height levels on your table with sharper terrain, animated water and visible skill gear." = "On Apple Vision Pro, play full-height levels on your table with sharper terrain, animated water and visible skill gear.";
+
 /* Sources/LemmingsLocal/SettingsWindow.swift:277 */
 "On pause, play only isolated percussion. Tracks without a rhythm part stop." = "On pause, play only isolated percussion. Tracks without a rhythm part stop.";
 
@@ -5897,6 +5897,9 @@
 
 /* Sources/LemmingsLocal/main.swift:11822; Sources/LemmingsLocal/main.swift:5163; Sources/LemmingsLocal/main.swift:5177; Sources/LemmingsMobileUI/MobileCommunityPlaylists.swift:102 */
 "Open" = "Open";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:23 */
+"Open About and choose Watch showcase to see tabletop play in action." = "Open About and choose Watch showcase to see tabletop play in action.";
 
 /* Sources/LemmingsMobileUI/MobileSettingsPages.swift:112 */
 "Open Desk Clock" = "Open Desk Clock";
@@ -7062,7 +7065,7 @@
 /* Sources/LemmingsLocal/ReplayWindow.swift:402 */
 "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes." = "Replay controls. Space plays or pauses. Minus and plus change speed. S saves a movie. Escape closes.";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:21; Sources/LemmingsGameArt/MobileSettingsArt.swift:68; Sources/LemmingsLocal/SettingsWindow.swift:351; Sources/LemmingsTVUI/TVLibraryViewController.swift:227 */
+/* Sources/LemmingsGameArt/MobileSettingsArt.swift:68; Sources/LemmingsLocal/SettingsWindow.swift:351; Sources/LemmingsTVUI/TVLibraryViewController.swift:227 */
 "Replay moves after rewind" = "Replay moves after rewind";
 
 /* Sources/LemmingsLocal/ReplayWindow.swift:320; Sources/LemmingsMobileUI/MobileReplayExport.swift:17 */
@@ -7373,9 +7376,6 @@
 
 /* Sources/LemmingsLocal/GameplayKeyboard.swift:785 */
 "Rewind one tick" = "Rewind one tick";
-
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:21 */
-"Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused." = "Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused.";
 
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:507; Sources/LemmingsLocal/Lemmings3PlayWindow.swift:551 */
 "Rewind the current run" = "Rewind the current run";
@@ -7782,9 +7782,6 @@
 /* Sources/NxlvKit/SkillVocabulary.swift:55; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
 "Scooper" = "Scooper";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:19 */
-"Score" = "Score";
-
 /* Sources/LemmingsGameArt/AttemptScoreText.swift:9 */
 "Score {0}" = "Score {0}";
 
@@ -7823,9 +7820,6 @@
 
 /* Sources/NxlvKit/NxlvDocument.swift:331 */
 "Section ${0} has no matching $END." = "Section ${0} has no matching $END.";
-
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:19 */
-"See your score as you play. Rewind restores the score at that moment." = "See your score as you play. Rewind restores the score at that moment.";
 
 /* Sources/NxlvKit/ArchivalAudioRegistry.swift:39 */
 "Sega Genesis / Mega Drive FM" = "Sega Genesis / Mega Drive FM";
@@ -8508,9 +8502,6 @@
 /* Sources/LemmingsGameArt/GameSupport.swift:18; Sources/LemmingsMobileUI/MobileSupportOrders.swift:34 */
 "Supporter mug" = "Supporter mug";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:24 */
-"Supporter rewards" = "Supporter rewards";
-
 /* Sources/NxlvKit/SkillVocabulary.swift:68; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/INFO.IFF:1; Sources/Ports/Lemm2/FRONTEND/GFXIFFS/PRACTICE.IFF:1 */
 "Surfer" = "Surfer";
 
@@ -8606,6 +8597,9 @@
 
 /* Sources/LemmingsAppCore/Input/GameplayCommands.swift:53 */
 "Tab: Next skill" = "Tab: Next skill";
+
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:19 */
+"Tabletop on Apple Vision Pro" = "Tabletop on Apple Vision Pro";
 
 /* Sources/NxlvKit/ArchivalCatalog.swift:148 */
 "Tailored compact handheld level maps and chiptune audio." = "Tailored compact handheld level maps and chiptune audio.";
@@ -8721,25 +8715,25 @@
 /* Sources/NxlvKit/NxlvStyleResolver.swift:1597 */
 "Terrain graphic '{0}:{1}' is missing." = "Terrain graphic '{0}:{1}' is missing.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1424 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1459 */
 "Terrain group '{0}' cannot use WIDTH or HEIGHT." = "Terrain group '{0}' cannot use WIDTH or HEIGHT.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:909 */
+/* Sources/NxlvKit/NxlvRenderer.swift:943 */
 "Terrain group '{0}' exceeds the {1}-pixel limit." = "Terrain group '{0}' exceeds the {1}-pixel limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:896 */
+/* Sources/NxlvKit/NxlvRenderer.swift:930 */
 "Terrain group '{0}' has no renderable pieces." = "Terrain group '{0}' has no renderable pieces.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:830 */
+/* Sources/NxlvKit/NxlvRenderer.swift:864 */
 "Terrain group '{0}' is defined more than once." = "Terrain group '{0}' is defined more than once.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1415 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1450 */
 "Terrain group '{0}' is not defined." = "Terrain group '{0}' is not defined.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1414 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1449 */
 "Terrain group '{0}' is used before it is defined." = "Terrain group '{0}' is used before it is defined.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:887 */
+/* Sources/NxlvKit/NxlvRenderer.swift:921 */
 "Terrain group '{0}' mixes steel and non-steel pieces." = "Terrain group '{0}' mixes steel and non-steel pieces.";
 
 /* Sources/NxlvKit/NxlvStyleResolver.swift:1617 */
@@ -8895,13 +8889,13 @@
 /* Sources/NxlvKit/ClassicAchievements.swift:38 */
 "The Original" = "The Original";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2133 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2192 */
 "The PNG exceeds the {0}-pixel decode limit." = "The PNG exceeds the {0}-pixel decode limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2121 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2180 */
 "The PNG exceeds the {0}-pixel dimension limit." = "The PNG exceeds the {0}-pixel dimension limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2112 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2171 */
 "The PNG has no valid image dimensions." = "The PNG has no valid image dimensions.";
 
 /* Sources/NxlvKit/Lemmings2Runtime.swift:441 */
@@ -9045,7 +9039,7 @@
 /* Sources/LemmingsLocal/FanLevelLibrary.swift:550 */
 "The fan level archive could not be verified." = "The fan level archive could not be verified.";
 
-/* Sources/LemmingsLocal/main.swift:5082; Sources/LemmingsLocal/main.swift:6610; Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:397; Sources/NxlvKit/SequelFanPack.swift:35 */
+/* Sources/LemmingsLocal/main.swift:5082; Sources/LemmingsLocal/main.swift:6610; Sources/LemmingsMobileUI/NeoLemmixMobileLibrary.swift:407; Sources/NxlvKit/SequelFanPack.swift:35 */
 "The fan level pack changed or could not be read." = "The fan level pack changed or could not be read.";
 
 /* Sources/NxlvKit/ZipArchive.swift:14 */
@@ -9057,19 +9051,19 @@
 /* Sources/LemmingsMobileCore/MobileGameSession.swift:216 */
 "The game produced an invalid image." = "The game produced an invalid image.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2073 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2132 */
 "The graphic cannot be read." = "The graphic cannot be read.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2097 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2156 */
 "The graphic data is not PNG." = "The graphic data is not PNG.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2057; Sources/NxlvKit/NxlvRenderer.swift:2080 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2116; Sources/NxlvKit/NxlvRenderer.swift:2139 */
 "The graphic exceeds the {0}-byte file limit." = "The graphic exceeds the {0}-byte file limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2064 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2123 */
 "The graphic file attributes cannot be read." = "The graphic file attributes cannot be read.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2050 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2109 */
 "The graphic is not a regular file." = "The graphic is not a regular file.";
 
 /* Sources/LemmingsAppCore/Records/CloudLibraryTransport.swift:75 */
@@ -9096,16 +9090,16 @@
 /* Sources/NxlvKit/FanLevelReader.swift:21 */
 "The level description has no {0} field." = "The level description has no {0} field.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:733 */
+/* Sources/NxlvKit/NxlvRenderer.swift:767 */
 "The level dimensions must be from 1 through {0}." = "The level dimensions must be from 1 through {0}.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:756 */
+/* Sources/NxlvKit/NxlvRenderer.swift:790 */
 "The level exceeds the {0}-group render limit." = "The level exceeds the {0}-group render limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:744 */
+/* Sources/NxlvKit/NxlvRenderer.swift:778 */
 "The level exceeds the {0}-pixel render limit." = "The level exceeds the {0}-pixel render limit.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:777 */
+/* Sources/NxlvKit/NxlvRenderer.swift:811 */
 "The level exceeds the {0}-placement render limit." = "The level exceeds the {0}-placement render limit.";
 
 /* Sources/LemmingsAppCore/SkillRejectionFeedback.swift:59; Sources/LemmingsAppCore/SkillRejectionFeedback.swift:75 */
@@ -9120,7 +9114,7 @@
 /* Sources/NxlvKit/NeoLemmixSimulation.swift:658 */
 "The level needs an entrance for the lemmings that are not preplaced." = "The level needs an entrance for the lemmings that are not preplaced.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:762; Sources/NxlvKit/NxlvRenderer.swift:768 */
+/* Sources/NxlvKit/NxlvRenderer.swift:796; Sources/NxlvKit/NxlvRenderer.swift:802 */
 "The level placement count overflows." = "The level placement count overflows.";
 
 /* Sources/NxlvKit/LevelPlaylist.swift:29 */
@@ -9276,7 +9270,7 @@
 /* Sources/NxlvKit/TrolleyPhilosophy.swift:108 */
 "The rescue requirement has been satisfied with precision." = "The rescue requirement has been satisfied with precision.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2299 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2358 */
 "The resized {0} exceeds the {1}-pixel limit." = "The resized {0} exceeds the {1}-pixel limit.";
 
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:72 */
@@ -9420,13 +9414,10 @@
 /* Sources/NxlvKit/NxlvStyleResolver.swift:1045 */
 "The style reference contains an unsafe path component." = "The style reference contains an unsafe path component.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:797 */
+/* Sources/NxlvKit/NxlvRenderer.swift:831 */
 "The style resolution contains duplicate assets for '{0}:{1}'." = "The style resolution contains duplicate assets for '{0}:{1}'.";
 
-/* Sources/LemmingsGameArt/GameReleaseCopy.swift:24 */
-"The support page explains both supporter rewards. Apple TV can restore your purchases." = "The support page explains both supporter rewards. Apple TV can restore your purchases.";
-
-/* Sources/LemmingsMobileUI/MobileApplication.swift:147 */
+/* Sources/LemmingsMobileUI/MobileApplication.swift:153 */
 "The synthetic Lemmings 3 level must include an eligible tool holder." = "The synthetic Lemmings 3 level must include an eligible tool holder.";
 
 /* Sources/LemmingsAppCore/SkillRejectionFeedback.swift:32 */
@@ -9462,37 +9453,37 @@
 /* Sources/LemmingsAppCore/Records/LemmingAssessmentCatalogue.swift:105 */
 "The walk home felt shorter." = "The walk home felt shorter.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1975 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2034 */
 "The {0} INITIAL_FRAME is outside its animation strip and was clamped." = "The {0} INITIAL_FRAME is outside its animation strip and was clamped.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1860 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1919 */
 "The {0} contains an empty frame." = "The {0} contains an empty frame.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1899; Sources/NxlvKit/NxlvRenderer.swift:2914 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1958; Sources/NxlvKit/NxlvRenderer.swift:2979 */
 "The {0} does not have exactly one resolved graphic." = "The {0} does not have exactly one resolved graphic.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1821 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1880 */
 "The {0} frame count is not positive." = "The {0} frame count is not positive.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2539 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2601 */
 "The {0} has a negative trigger dimension." = "The {0} has a negative trigger dimension.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1886 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1945 */
 "The {0} has an invalid generated size." = "The {0} has an invalid generated size.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2374 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2434 */
 "The {0} has an invalid {1} value." = "The {0} has an invalid {1} value.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2401; Sources/NxlvKit/NxlvRenderer.swift:2426 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2461; Sources/NxlvKit/NxlvRenderer.swift:2486 */
 "The {0} has invalid {1} nine-slice margins." = "The {0} has invalid {1} nine-slice margins.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1839 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1898 */
 "The {0} horizontal strip has remainder pixels; integer frame division was used." = "The {0} horizontal strip has remainder pixels; integer frame division was used.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1831 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1890 */
 "The {0} horizontal strip is too short for its frame count." = "The {0} horizontal strip is too short for its frame count.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2363 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2423 */
 "The {0} ignores {1} because its metadata does not enable that resize axis." = "The {0} ignores {1} because its metadata does not enable that resize axis.";
 
 /* Sources/NxlvKit/NeoLemmixSimulation.swift:16 */
@@ -9501,13 +9492,13 @@
 /* Sources/NxlvKit/NeoLemmixSimulation.swift:722 */
 "The {0} skill count cannot be negative." = "The {0} skill count cannot be negative.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:2549 */
+/* Sources/NxlvKit/NxlvRenderer.swift:2611 */
 "The {0} trigger area exceeds the supported integer range." = "The {0} trigger area exceeds the supported integer range.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1854 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1913 */
 "The {0} vertical strip has remainder pixels; integer frame division was used." = "The {0} vertical strip has remainder pixels; integer frame division was used.";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1846 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1905 */
 "The {0} vertical strip is too short for its frame count." = "The {0} vertical strip is too short for its frame count.";
 
 /* Sources/NxlvKit/ClassicDOSSimulation.swift:610 */
@@ -10107,7 +10098,7 @@
 /* Sources/NxlvKit/Lemmings3Runtime.swift:41 */
 "U" = "U";
 
-/* Sources/LemmingsMobileUI/MobileApplication.swift:150 */
+/* Sources/LemmingsMobileUI/MobileApplication.swift:156 */
 "UI TEST" = "UI TEST";
 
 /* Sources/LemmingsGameArt/MobileSettingsArt.swift:119; Sources/LemmingsLocal/SettingsWindow.swift:726 */
@@ -10527,7 +10518,7 @@
 /* Sources/Ports/Lemm2/INTRODAT/GFXIFFS/WAKING.IFF:1 */
 "Watch and listen" = "Watch and listen";
 
-/* Sources/LemmingsGameArt/MobileAboutArt.swift:43; Sources/LemmingsLocal/AboutWindow.swift:248; Sources/LemmingsLocal/AboutWindow.swift:82; Sources/LemmingsLocal/AboutWindow.swift:91; Sources/LemmingsMobileUI/MobileAboutPages.swift:132 */
+/* Sources/LemmingsGameArt/GameReleaseCopy.swift:23; Sources/LemmingsGameArt/MobileAboutArt.swift:43; Sources/LemmingsLocal/AboutWindow.swift:248; Sources/LemmingsLocal/AboutWindow.swift:82; Sources/LemmingsLocal/AboutWindow.swift:91; Sources/LemmingsMobileUI/MobileAboutPages.swift:132 */
 "Watch showcase" = "Watch showcase";
 
 /* Sources/LemmingsMobileUI/MobileGameHints.swift:89 */
@@ -10947,7 +10938,7 @@
 /* Sources/NxlvKit/ProTrackerModule.swift:58 */
 "pattern data needs {0} bytes, file has {1}" = "pattern data needs {0} bytes, file has {1}";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1533 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1592 */
 "pickup eraser for object '{0}:{1}'" = "pickup eraser for object '{0}:{1}'";
 
 /* Sources/LemmingsLocal/main.swift:1011 */
@@ -10977,7 +10968,7 @@
 /* Sources/NxlvKit/PlatformProfile.swift:39 */
 "sample bank" = "sample bank";
 
-/* Sources/NxlvKit/NxlvRenderer.swift:1667; Sources/NxlvKit/NxlvRenderer.swift:1674; Sources/NxlvKit/NxlvRenderer.swift:1693 */
+/* Sources/NxlvKit/NxlvRenderer.swift:1726; Sources/NxlvKit/NxlvRenderer.swift:1733; Sources/NxlvKit/NxlvRenderer.swift:1752 */
 "secondary animation for object '{0}:{1}'" = "secondary animation for object '{0}:{1}'";
 
 /* Sources/NxlvKit/ClassicGraphics.swift:433 */
@@ -11091,7 +11082,7 @@
 /* Sources/LemmingsLocal/main.swift:6350 */
 "{0} ({1}) was locked, removed or changed. Check the playlist and try again." = "{0} ({1}) was locked, removed or changed. Check the playlist and try again.";
 
-/* Sources/LemmingsMobileCore/SequelMobileSessions.swift:944 */
+/* Sources/LemmingsMobileCore/SequelMobileSessions.swift:990 */
 "{0} - Lemming {1}" = "{0} - Lemming {1}";
 
 /* Sources/LemmingsLocal/Lemmings2PlayWindow.swift:2474 */

@@ -1,7 +1,5 @@
 /* Draft localisation. For in-app testing only. */
 
-"The video could not be played. Try again when you’re online." = "No s’ha pogut reproduir el vídeo. Torna-ho a provar quan tinguis connexió.";
-"Watch showcase" = "Mira la presentació";
 "\n\nKeep {0} available for later." = "\n\nReserva {0} per a més endavant.";
 "\n\nRelease rate in this example:\n" = "\n\nFreqüència de sortida en aquest exemple:\n";
 "\n\nThese changes affect crowd spacing. Their timing matters too. Pause to check the worker and direction at each marker." = "\n\nAquests canvis afecten la separació del grup. El moment també importa. Fes una pausa a cada marca per comprovar el treballador i la direcció.";
@@ -1188,7 +1186,6 @@
 "Host" = "Amfitrió";
 "Hot Seat" = "Torns locals";
 "Hot Seat ghosts" = "Fantasmes de torns locals";
-"Hot Seat recovery keeps the player list and the next turn." = "La recuperació de la partida per torns conserva els jugadors i el torn següent.";
 "Hot Seat starts" = "Inicis de torns locals";
 "Hot Seat was not saved" = "No s’han desat els torns locals";
 "Hot Seat: {0}" = "Torns locals: {0}";
@@ -1950,6 +1947,7 @@
 "Oh Yes! More Lemmings!" = "Oh Yes! More Lemmings!";
 "Oh dear!" = "Ai, mare!";
 "On" = "Activat";
+"On Apple Vision Pro, play full-height levels on your table with sharper terrain, animated water and visible skill gear." = "A l’Apple Vision Pro, juga a nivells de tota alçada sobre la taula amb terreny més nítid, aigua animada i equipament visible.";
 "On pause, play only isolated percussion. Tracks without a rhythm part stop." = "Durant la pausa, reprodueix només la percussió aïllada. Les peces sense part rítmica s’aturen.";
 "On your other device, choose Enter code." = "Tria Introdueix el codi a l’altre dispositiu.";
 "Once mistook a meeting for lunch." = "Una vegada va confondre una reunió amb un dinar.";
@@ -1968,6 +1966,7 @@
 "One use · Expires after 10 minutes" = "Un sol ús · Caduca al cap de 10 minuts";
 "One working route opens with:\n{0}\n\n{1}" = "Una ruta que funciona comença així:\n{0}\n\n{1}";
 "Open" = "Obre";
+"Open About and choose Watch showcase to see tabletop play in action." = "Obre Quant a i tria Mostra el vídeo per veure el joc sobre la taula.";
 "Open Desk Clock" = "Obre el rellotge de sobretaula";
 "Open Game Center" = "Obre el Game Center";
 "Open Game Center from the game window to sign in." = "Obre el Game Center des de la finestra del joc per iniciar-hi sessió.";
@@ -2460,7 +2459,6 @@
 "Rewards earned by {0}. {1} {2}. Page {3} of {4}. Escape returns to the result." = "Recompenses aconseguides per {0}. {1} {2}. Pàgina {3} de {4}. Esc torna al resultat.";
 "Rewind" = "Rebobina";
 "Rewind one tick" = "Rebobina una unitat de temps";
-"Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused." = "Rebobinar obre una branca nova. Activa l’opció de repetir les accions per revisar-les en pausa.";
 "Rewind the current run" = "Rebobina la partida actual";
 "Rewinds" = "Rebobinats";
 "Rewound {0}" = "Rebobinat {0}";
@@ -2596,7 +2594,6 @@
 "Scaling" = "Escala";
 "Scan or open this address on a phone or computer" = "Escaneja o obre aquesta adreça en un telèfon o ordinador";
 "Scooper" = "Buidatador";
-"Score" = "Puntuació";
 "Score {0}" = "Puntuació {0}";
 "Scores are saved locally. Retry to finish syncing." = "Les puntuacions s’han desat en local. Torna-ho a provar per completar la sincronització.";
 "Scores shared. Some replays remain local." = "Puntuacions compartides. Algunes repeticions es mantenen en local.";
@@ -2610,7 +2607,6 @@
 "Search levels" = "Cerca nivells";
 "Search playlists" = "Cerca llistes";
 "Section ${0} has no matching $END." = "La secció ${0} no té cap $END corresponent.";
-"See your score as you play. Rewind restores the score at that moment." = "Consulta la puntuació mentre jugues. En rebobinar es restaura la puntuació d’aquell moment.";
 "Sega Genesis / Mega Drive FM" = "FM de la Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM de la Sega Genesis";
 "Sega VDP 64-Color 320x224" = "VDP de Sega de 64 colors a 320×224";
@@ -2838,7 +2834,6 @@
 "Support purchases are available on iPhone and iPad." = "Les compres de suport estan disponibles a l’iPhone i l’iPad.";
 "Support purchases are unavailable in the App Store." = "Les compres de suport no estan disponibles a l’App Store.";
 "Supporter mug" = "Tassa de suport";
-"Supporter rewards" = "Recompenses de suport";
 "Surfer" = "Surfista";
 "Swap sticks" = "Intercanvia les palanques";
 "Swimmer" = "Nedador";
@@ -2871,6 +2866,7 @@
 "TRY AGAIN" = "TORNA-HO A PROVAR";
 "TWISTER" = "TORNADOR";
 "Tab: Next skill" = "Tab: habilitat següent";
+"Tabletop on Apple Vision Pro" = "Sobre la taula amb l’Apple Vision Pro";
 "Tailored compact handheld level maps and chiptune audio." = "Mapes compactes de nivell i àudio de xip adaptats a la consola portàtil.";
 "Take Most Saved from another local player by rescuing more." = "Pren el rècord de Més rescatats a un altre jugador local salvant-ne més.";
 "Take Most Saved, Least Skills and Clean Rescue from rivals in one clear." = "Pren Més rescatats, Menys habilitats i Rescat net als rivals en un sol nivell superat.";
@@ -3143,7 +3139,6 @@
 "The steel mask needs {0} bytes; found {1}." = "La màscara d’acer necessita {0} bytes; se n’han trobat {1}.";
 "The style reference contains an unsafe path component." = "La referència d’estil conté un component de camí no segur.";
 "The style resolution contains duplicate assets for '{0}:{1}'." = "La resolució d’estils conté recursos duplicats per a «{0}:{1}».";
-"The support page explains both supporter rewards. Apple TV can restore your purchases." = "La pàgina de suport explica les dues recompenses de suport. L'Apple TV pot restaurar les teves compres.";
 "The synthetic Lemmings 3 level must include an eligible tool holder." = "El nivell sintètic de Lemmings 3 ha d’incloure un portador d’eina compatible.";
 "The terrain data for this skill is unavailable." = "Les dades del terreny d’aquesta habilitat no estan disponibles.";
 "The time limit cannot be negative." = "El límit de temps no pot ser negatiu.";
@@ -3154,6 +3149,7 @@
 "The turn passes when a level ends, won or lost." = "El torn passa quan acaba un nivell, tant si se supera com si es perd.";
 "The vegetable was unspecified." = "No es va especificar quina verdura.";
 "The vessel will carry us far away" = "La nau ens durà ben lluny";
+"The video could not be played. Try again when you’re online." = "No s’ha pogut reproduir el vídeo. Torna-ho a provar quan tinguis connexió.";
 "The walk home felt shorter." = "La tornada a casa se li va fer més curta.";
 "The {0} INITIAL_FRAME is outside its animation strip and was clamped." = "El valor INITIAL_FRAME de {0} quedava fora de la tira d’animació i s’ha ajustat al límit.";
 "The {0} contains an empty frame." = "{0} conté un fotograma buit.";
@@ -3510,6 +3506,7 @@
 "Was invited back without asking." = "L’han tornat a convidar sense que ho demanés.";
 "Was thanked for noticing a draught." = "Li han agraït que notés un corrent d’aire.";
 "Watch and listen" = "Mira i escolta";
+"Watch showcase" = "Mira la presentació";
 "Watch solution?" = "Vols veure la solució?";
 "Watch the worker's direction before assigning a skill." = "Mira en quina direcció va el treballador abans d’assignar-li una habilitat.";
 "We built a Snow Lemming." = "Vam fer un lèmming de neu.";

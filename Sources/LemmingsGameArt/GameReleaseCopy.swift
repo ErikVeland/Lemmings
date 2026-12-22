@@ -15,12 +15,19 @@ public enum GameReleaseCopy {
     public static var musicSection: (String, String) {
         (L10n.text("Music favourites"), L10n.text("The DJ shuffle plays the forum's favourite tracks more often."))
     }
-    public static var releaseHighlights: [(String, String)] { [
-        (L10n.text("Score"), L10n.text("See your score as you play. Rewind restores the score at that moment.")),
-        (L10n.text("Hot Seat"), L10n.text("Hot Seat recovery keeps the player list and the next turn.")),
-        (L10n.text("Replay moves after rewind"), L10n.text("Rewind starts a new branch. Turn on Replay moves after rewind to review old moves while paused.")),
-    ] }
-    public static var sections: [(String, String)] { releaseHighlights + [
-        (L10n.text("Supporter rewards"), L10n.text("The support page explains both supporter rewards. Apple TV can restore your purchases."))
-    ] }
+    private static var tabletop: (String, String) {
+        (L10n.text("Tabletop on Apple Vision Pro"),
+         L10n.text("On Apple Vision Pro, play full-height levels on your table with sharper terrain, animated water and visible skill gear."))
+    }
+    private static var showcase: (String, String) {
+        (L10n.text("Watch showcase"), L10n.text("Open About and choose Watch showcase to see tabletop play in action."))
+    }
+    public static var releaseHighlights: [(String, String)] {
+        #if os(visionOS)
+        [tabletop]
+        #else
+        [showcase, tabletop]
+        #endif
+    }
+    public static var sections: [(String, String)] { releaseHighlights }
 }
