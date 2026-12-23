@@ -12,16 +12,18 @@ import Testing
     private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent()
 
-    @Test func chroniclesPressedArtworkIsClippedToTheActiveControls() throws {
+    @Test func chroniclesPressedArtworkOnlyAffectsTransportNotCleanSkillSilhouettes() throws {
         let storage = try AppStorage.temporary(named: "chronicles-pressed-art")
         defer { storage.removeTemporaryFiles() }
-        let library = try Lemmings3MobileLibrary(directory: Self.root.appendingPathComponent("Sources/Ports/LEM3CD"),
+        let library = try Lemmings3MobileLibrary(directory: Self.root.appendingPathComponent("Sources/Ports/LEM3CD").resolvingSymlinksInPath(),
             storage: MobileStorage(directory: storage.applicationSupport))
         let session = try #require(try library.loadLevel(at: 0).session as? Lemmings3MobileSession)
         let normal = try #require(session.panelFrame.flatMap(MobileBitmapRenderer.image))
         let pressed = try #require(session.pressedPanelFrame.flatMap(MobileBitmapRenderer.image))
         let snapshot = session.snapshot
         let active: [MobileHUDAction] = [.skill(2), .pause, .speed, .endRun]
+        let icons = snapshot.skills.indices.map { session.skillCursorFrame(control: $0).flatMap(MobileBitmapRenderer.image) }
+        #expect(icons.allSatisfy { $0 != nil })
         for (width, height, television) in [(320, 568, false), (834, 590, false), (1920, 1080, true)] {
             let layout = MobileHUDLayout.make(container: .init(width: Double(width), height: Double(height)),
                 safeArea: .init(), hasRate: false, skillCount: snapshot.skills.count,
@@ -37,7 +39,8 @@ import Testing
                 context.scaleBy(x: 1, y: -1)
                 MobileHUDRenderer(layout: layout, snapshot: snapshot, selectedSkill: 2, paused: true,
                     speed: 2, endRunArmed: true, panelImage: normal, pressedPanelImage: panel,
-                    typography: nil, readOnly: readOnly).draw(in: context, bounds: bounds)
+                    typography: nil, skillIcons: icons, readOnly: readOnly,
+                    statusDetails: .init(lostCount: 0, deathCounter: ("", ""), engineIdentifier: session.engineIdentifier)).draw(in: context, bounds: bounds)
                 return context
             }
             let withPressed = try render(pressed)
@@ -51,7 +54,7 @@ import Testing
                     let offset = row * withPressed.bytesPerRow + Int(box.minX) * 4
                     return memcmp(a.advanced(by: offset), b.advanced(by: offset), Int(box.width) * 4) != 0
                 }
-                let usesPressed = layout.panel?.style == .lemmings3 ? active.contains(target.action) : target.action == .skill(2)
+                let usesPressed = layout.panel?.style == .lemmings3 && [.pause, .speed, .endRun].contains(target.action)
                 #expect(changed == usesPressed, "\(width)×\(height) \(target.action)")
             }
             #expect(active.allSatisfy { action in targets.contains { $0.action == action } })
