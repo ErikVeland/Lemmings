@@ -4,6 +4,8 @@ import Foundation
 public struct Lemmings2ActorPose: Equatable, Sendable {
     public let name: String
     public let phase: Int
+    /// Native temporal phase, without packed left/right sprite-strip offsets.
+    public let motionPhase: Int
     public let offsetX: Int
     public let offsetY: Int
     public let mirrored: Bool
@@ -213,6 +215,6 @@ public struct Lemmings2ActorPose: Equatable, Sendable {
         let loops = lem.state == .attracting || lem.state == .dancing
         let framePhase = loops && count > 0 ? phase % count : phase
         let index = framePhase + (directional && lem.direction < 0 ? count / 2 : 0)
-        return Self(name: name, phase: index, offsetX: offsetX, offsetY: offsetY, mirrored: mirrored)
+        return Self(name: name, phase: index, motionPhase: lem.state == .arching ? lem.pose : phase, offsetX: offsetX, offsetY: offsetY, mirrored: mirrored)
     }
 }

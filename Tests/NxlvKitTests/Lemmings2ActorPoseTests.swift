@@ -29,6 +29,19 @@ struct Lemmings2ActorPoseTests {
         }
     }
 
+    @Test func spatialActorPhaseDoesNotIncludeSpriteStripDirection() {
+        let left = pose(.shimming, age: 9, direction: -1, count: 50)
+        let right = pose(.shimming, age: 9, direction: 1, count: 50)
+        #expect(left?.phase == 34)
+        #expect(right?.phase == 9)
+        #expect(left?.motionPhase == right?.motionPhase)
+        #expect(left?.motionPhase == 9)
+        #expect(pose(.arching, frame: 6, direction: -1, count: 71)?.motionPhase == 6)
+        #expect(pose(.arching, frame: 6, direction: 1, count: 71)?.motionPhase == 6)
+        #expect(pose(.blocking, age: 19, direction: -1, count: 16)?.motionPhase == 3)
+        #expect(pose(.blocking, age: 19, direction: 1, count: 16)?.motionPhase == 3)
+    }
+
     @Test func flightAndWaterKeepTheirHoldFrames() {
         #expect(pose(.jumping, age: 12, direction: -1, count: 10)?.phase == 9)
         #expect(pose(.diving, age: 18)?.phase == 8)
