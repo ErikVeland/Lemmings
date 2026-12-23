@@ -1,4 +1,6 @@
 import Foundation
+import CoreGraphics
+import LemmingsGameArt
 import LemmingsMobileCore
 import NxlvKit
 import Testing
@@ -9,7 +11,7 @@ struct NeoLemmixReleaseCatalogueTests {
         ?? ProcessInfo.processInfo.environment["LEMMINGS_NEO_RELEASE_RESOURCES"]
 
     @Test(.enabled(if: resources != nil, "Requires prepared release resources"))
-    func actualNeoLemmixToolbarProvidesAllSkillIcons() throws {
+    @MainActor func actualNeoLemmixToolbarProvidesAllSkillIcons() throws {
         let root = URL(fileURLWithPath: try #require(Self.resources))
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: scratch) }
@@ -20,6 +22,38 @@ struct NeoLemmixReleaseCatalogueTests {
         for control in session.snapshot.skills.indices {
             let frame = try #require(session.skillCursorFrame(control: control))
             #expect(frame.rgba.enumerated().contains { $0.offset % 4 == 3 && $0.element > 0 })
+        }
+        // Exercise the production HUD entry point, not just sprite extraction.
+        let snapshot = session.snapshot
+        let icons = snapshot.skills.indices.map { session.skillCursorFrame(control: $0).flatMap(MobileBitmapRenderer.image) }
+        for (width, height, television) in [(390, 844, false), (834, 590, false), (1920, 1080, true)] {
+            let layout = MobileHUDLayout.make(container: .init(width: Double(width), height: Double(height)),
+                safeArea: .init(), hasRate: true, skillCount: snapshot.skills.count,
+                engineIdentifier: session.engineIdentifier, television: television)
+            func draw(_ images: [CGImage?]) throws -> CGContext {
+                let cg = try #require(CGContext(data: nil, width: width, height: height,
+                    bitsPerComponent: 8, bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                cg.translateBy(x: 0, y: CGFloat(height)); cg.scaleBy(x: 1, y: -1)
+                MobileHUDRenderer(layout: layout, snapshot: snapshot, selectedSkill: 0, paused: false,
+                    speed: 1, endRunArmed: false, panelImage: nil, typography: nil,
+                    skillIcons: images, statusDetails: .init(lostCount: 0, deathCounter: ("", ""),
+                    engineIdentifier: session.engineIdentifier)).draw(in: cg, bounds: CGRect(x: 0, y: 0, width: width, height: height))
+                return cg
+            }
+            let blank = try draw([])
+            let actual = try draw(icons)
+            let a = try #require(actual.data), b = try #require(blank.data)
+            for item in MobileHUDRenderer.targets(layout: layout, snapshot: snapshot, selectedSkill: 0,
+                paused: false, speed: 1, endRunArmed: false) {
+                guard case .skill = item.action else { continue }
+                let box = item.frame.insetBy(dx: 3, dy: 3).integral
+                let changed = (Int(box.minY)..<Int(box.maxY)).contains { row in
+                    let offset = row * actual.bytesPerRow + Int(box.minX) * 4
+                    return memcmp(a.advanced(by: offset), b.advanced(by: offset), Int(box.width) * 4) != 0
+                }
+                #expect(changed, "NeoLemmix toolbar must draw each real skill at \(width)×\(height)")
+            }
         }
         let clone = try #require(session.makeReplayClone())
         for control in session.snapshot.skills.indices { #expect(clone.skillCursorFrame(control: control) == session.skillCursorFrame(control: control)) }
