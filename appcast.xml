@@ -1,6 +1,28 @@
 <?xml version='1.0' encoding='utf-8'?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
+        <title>Ultimate Lemmings</title>
+        <item>
+            <title>3.4.5</title>
+            <pubDate>Tue, 22 Dec 2026 20:22:48 +1000</pubDate>
+            <link>https://github.com/ErikVeland/Lemmings/releases</link>
+            <sparkle:version>129</sparkle:version>
+            <sparkle:shortVersionString>3.4.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <description>&lt;html&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;style&gt;:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif}h3{font-size:14px;margin:14px 0 4px}h4{font-size:13px;margin:10px 0 2px}ul{padding-left:18px;margin:4px 0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;!-- Release commit: 99dd1af6d1ebed15451ef697ce2fb2958f957e18 --&gt;
+&lt;h3&gt;What's new&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;Watch the new tabletop showcase from About, beside Play cracktro.&lt;/li&gt;&lt;li&gt;Mac startup keeps the loading screen and intro in front until the game is ready.&lt;/li&gt;&lt;li&gt;Shared tabletop rendering now follows authored terrain: rounded column shafts, distinct rigid masonry and metal, textured timber and sculpted roots.&lt;/li&gt;&lt;li&gt;Improved tabletop water, drowning, permanent-skill backpacks and skill toolbar presentation.&lt;/li&gt;&lt;li&gt;Full-height NeoLemmix dioramas and improved high-resolution terrain presentation.&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;Ultimate Lemmings ships for Mac. Tabletop game presentation is shared with the separate Vision Pro app, where supported; the Mac About showcase is available directly in this release.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;
+</description>
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4.5/UltimateLemmings-3.4.5-build129.zip" length="2095975215" type="application/octet-stream" sparkle:edSignature="C3qPYVbSwZ604XTMOhEBWvcJGSm/1RpQ+peL4uFMpuGcRmJl5YBy25UADmBjwLoG3U0guk26kQrpHNNg8m5WCA==" />
+            <sparkle:deltas>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4.5/UltimateLemmings-build129-from128.delta" sparkle:deltaFrom="128" length="7552838" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="yfRb+ND/bm9oVUoJHWte5tZNTIo2fJsXc1J9C3qqOBDDXU6eOieD3v74xfETlMd804uI8JdkLuULMd5o2f3/CA==" />
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4.5/UltimateLemmings-build129-from127.delta" sparkle:deltaFrom="127" length="55487250" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="cundaFbvCMJmLrAL6mqt1LQ1AK3D6m4/0ijRnmit/RUFUbxjZWKrKUYHokO4wLJLW4GAugbM7EklYCDvSlswAA==" />
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4.5/UltimateLemmings-build129-from126.delta" sparkle:deltaFrom="126" length="61239630" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="s0lr0Qq6r2saiAQqJT8ZXcsu3G0OqpeR35esr4R1JiUCNPTz5VZWFR2KP5qrJvBl3/duXGZL00kidRFEqw0bDQ==" />
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4.5/UltimateLemmings-build129-from124.delta" sparkle:deltaFrom="124" length="61462266" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="ftC2tQMXeZsF3dAYGTaMQWmqyqCEGTh/S3ng6oht8L0J0FBpaJgD7tfn1ROD7BdVlPTcizF1DX/PPai3TvT9AQ==" />
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4.5/UltimateLemmings-build129-from123.delta" sparkle:deltaFrom="123" length="60375874" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="bYkxUPL1JO7BlShP9q66yMUlai5TOlGigNI1p0b/GiwjFeni11QLycBcnPK+Da89gHW7frRP5qEa3G7BCrjIDw==" />
+            </sparkle:deltas>
+        </item>
         <item>
             <title>3.4</title>
             <pubDate>Sat, 19 Dec 2026 14:22:03 +1000</pubDate>
@@ -19,8 +41,7 @@
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4/UltimateLemmings-build128-from123.delta" sparkle:deltaFrom="123" length="55634586" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="8veuSxWs3KYszyVI7deiML0Q0WV6uRCRB27V6y9/AI8SL6xfJXMkVePbnubytc9G2mvs04+VlrwSHMRdIMu2Dg==" />
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4/UltimateLemmings-build128-from122.delta" sparkle:deltaFrom="122" length="56090714" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="rcMLcPCLHtoE/ho9Xf3RNrHCiNGBhmSjoGqq5XL5uiiWlGwCVlPx6tWRFofchgDUbAcPkn0kPi1nXtpyfDgmAA==" />
             </sparkle:deltas></item>
-        <title>Ultimate Lemmings</title>
-        <item>
+    <item>
             <title>3.3</title>
             <pubDate>Thu, 17 Dec 2026 15:48:16 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -43,7 +64,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.3/UltimateLemmings-build127-from121.delta" sparkle:deltaFrom="121" length="56441898" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="98xqGs6V0bUE4uVzyNgxzB4Be6I5QvHdHYT9q1tsaI2RNGJ+A2S2YaUX8WioyeLUFbtx2x+68bbzfe94W3NrAg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>3.2.1</title>
             <pubDate>Tue, 15 Dec 2026 10:39:20 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -64,7 +85,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2.1/UltimateLemmings-build126-from120.delta" sparkle:deltaFrom="120" length="45203774" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="n3+AHmWwdnCG3+0MuYmFQ2JhpLSmQKyZ0rSXyjys+lZwV8AeepqcUYfa2XfDvslayDkNChKs7K3bqpq1FquDAw==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>3.2</title>
             <pubDate>Mon, 14 Dec 2026 12:24:50 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -86,7 +107,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.2/UltimateLemmings-build124-from118.delta" sparkle:deltaFrom="118" length="45896850" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="BKj5857oDwqmb1cUp1SYNQVfLMrEJD+dAnNRq5XzAGTlhVqQpCAfAh+fFw5WWjGcn8nqZPe6XXaseFGE+RKnCQ==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>3.1.1</title>
             <pubDate>Fri, 11 Dec 2026 10:20:10 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -111,7 +132,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.1.1/UltimateLemmings-build123-from117.delta" sparkle:deltaFrom="117" length="47316330" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="hDnKjoQ8om+6zu6EVgeeZlzxMOsnMQhJwu7sQzTnUdaU3MT3HbPok3BU+zzJqBVND6DsHf50tc9TSCVAJI8zAQ==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>3.1</title>
             <pubDate>Thu, 10 Dec 2026 12:18:15 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -134,7 +155,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.1/UltimateLemmings-build122-from116.delta" sparkle:deltaFrom="116" length="48006534" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="23n9TDh9lNzhZzpPITSgsNyS+spmRvW6I8QeIIGFFdqaINSEkBY42pAc+okcn/8H/adtKYnTCu/+wqcul351CA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>3.0.1</title>
             <pubDate>Fri, 04 Dec 2026 11:28:12 +0000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -158,7 +179,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0.1/UltimateLemmings-build121-from115.delta" length="51845301" type="application/octet-stream" sparkle:deltaFrom="115" sparkle:edSignature="e7cLF/GB09DaqxRJ8vYYwMik3N7rwDZP+S18qqHfHv1nYQgPgYQPa5cPhoKB99YE6VbCPTLs9zs9CukEOv4lCA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>3.0</title>
             <pubDate>Wed, 02 Dec 2026 17:22:07 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -178,7 +199,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.0/UltimateLemmings-build120-from114.delta" sparkle:deltaFrom="114" length="45562174" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="692688" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="bi4U53+b+MQCQdrGtxgvw8Gc3wbuc6j1Ecga53a63vgJMer0d4xrWAqzxDq0MuNGQDo1AC9qNeNjnH7bthZLDw==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.9</title>
             <pubDate>Tue, 01 Dec 2026 03:27:17 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -199,7 +220,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.9/UltimateLemmings-build118-from113.delta" sparkle:deltaFrom="113" length="48409654" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="NcRaj7Zs4HT9bhtVTzfNDEI+yPprtskGpnjjxjSViMbuDknq2LHh5g1oEiSdtZnISjhloQ6r5q+DWIR65TRKAQ==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.8.1</title>
             <pubDate>Mon, 30 Nov 2026 18:12:52 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -219,7 +240,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.8.1/UltimateLemmings-build117-from112.delta" sparkle:deltaFrom="112" length="42239986" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="aXDupt8ungemGJy9YCXxHvlbdqWNrW8IvztlxDc4LD6jZwz9hCt4b2nvUkmD1BvAgYSovxumLGjdE8uCrjbeDg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.8</title>
             <pubDate>Mon, 30 Nov 2026 15:57:18 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -239,7 +260,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.8/UltimateLemmings-build116-from111.delta" sparkle:deltaFrom="111" length="43175102" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="TBb/0Z7O2B4Y9bgWE+B57EPaq3hVppJiYqOSfYhKAgk1g0VekUdKvaziuk6lk0vD16XkulyX3nrDtCzkdgauAA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.7.6</title>
             <pubDate>Mon, 30 Nov 2026 11:20:53 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -261,7 +282,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.6/UltimateLemmings-build115-from110.delta" sparkle:deltaFrom="110" length="50908762" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="fbn/YSvSG+PNCP7rdVMss6XVjI8wgDkLkP6U60bobfrH+1dTWxXD+J6sU+ncBuy7b4uRIsQZKSDcJFQLqWB2Cg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.7.5</title>
             <pubDate>Fri, 27 Nov 2026 14:42:05 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -281,7 +302,7 @@
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.5/UltimateLemmings-build114-from110.delta" sparkle:deltaFrom="110" length="49702306" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="aVQGxddwbCUSluBjnoGeWHqCXN0qMpms2P3xT6Z23eQ3OFi7XdT8LLv9J+IqwX0P3SFJ+PMRkPlY7iCbnWxABw==" />
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.5/UltimateLemmings-build114-from109.delta" sparkle:deltaFrom="109" length="50564886" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="zCH41sr9EtZvUw7cWIDQaBcEsZtKMcnxErltplQ6z7dibmOUsmaoJNSgxnar2U6SZ+OSjoe+dRet7ztM9+n8Bg==" />
             </sparkle:deltas></item>
-        <item>
+<item>
             <title>2.7.1</title>
             <pubDate>Thu, 26 Nov 2026 19:59:55 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -305,7 +326,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7.1/UltimateLemmings-build113-from106.delta" sparkle:deltaFrom="106" length="65415562" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="fHfof0Q1W6NFMUxoVRyd6I0UhwaANTJS3FRDHc5RLFPfqGwXn1SwiiVfiH0cX7d2zybCmccPiYJQ/TNkYxW+Cg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.7</title>
             <pubDate>Thu, 26 Nov 2026 18:36:47 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -331,7 +352,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.7/UltimateLemmings-build112-from105.delta" sparkle:deltaFrom="105" length="65261250" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="aAaAOY0U73YI0ckU/8CN+FYnlMmBTDoyYMjqQRRaLFeMYm8GU4uEwr7nk8xolzkJVRPEGtdgAYz/GxtvImzYDg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.6</title>
             <pubDate>Thu, 26 Nov 2026 05:02:41 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -359,7 +380,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.6/UltimateLemmings-build111-from104.delta" sparkle:deltaFrom="104" length="62310126" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="h9Joz88zJhvzmg2n4664ethRLO/b6We+mUd/Rj8SuFdAbO6H7f2NUGARr2iUhbFBeYTUv8ZxCThis0ZlW2YgCw==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.5</title>
             <pubDate>Wed, 25 Nov 2026 20:10:40 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -387,7 +408,7 @@
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.5/UltimateLemmings-build110-from102.delta" sparkle:deltaFrom="102" length="65206002" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="5WwtTdnu47LHTyvgyqrIh5GVCF/Lz5Tdna0t4DdGx9/y0G1EWEnABXhtlc0XG58Ji1M/60KslQL9xuigEXxNCA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.4.3</title>
             <pubDate>Sat, 21 Nov 2026 17:21:06 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -417,7 +438,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.4.3/UltimateLemmings-build109-from99.delta" sparkle:deltaFrom="99" length="67912230" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="ZEek8IjDnFR72DTG6JYrDw6jStQi7yoHcnJoDVd6se4oTEvKYOqfkrh9Y7ZlteUTn6kr5B48VWttRVqyOJGqCQ==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.4.2</title>
             <pubDate>Thu, 05 Nov 2026 16:56:07 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -440,7 +461,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.4.2/UltimateLemmings-build106-from98.delta" sparkle:deltaFrom="98" length="52088118" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="M+IComQy74WbLVazEmN11PEw9CJhSbO1hRh4ZcyQjUfCG9kiw8spSpVYbMe9NWqjCfnnvzs58RWn6fSql0ZmCg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.4.1</title>
             <pubDate>Tue, 03 Nov 2026 17:22:48 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -469,7 +490,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.4.1/UltimateLemmings-build105-from97.delta" sparkle:deltaFrom="97" length="52131218" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="ar,Base,ca,cs,da,de,el" sparkle:edSignature="kDA2tNCyKBfF0IrykOmLHwrfB+TcBiggm61NYo4uITu3nyZdptBu6TxassTl8IPUGGcSXyd8ADQBpZzWtiMrAQ==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.4</title>
             <pubDate>Sun, 01 Nov 2026 15:29:57 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -499,7 +520,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.4/UltimateLemmings-build104-from96.delta" sparkle:deltaFrom="96" length="48895994" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="ar,Base,ca,cs,da,de,el" sparkle:edSignature="uQ5z/LwpPIO+J5mSKPINv/DnkDZ3ygKfJwzuMvwVJe7SjqA7cdWuewwnoxPNJQICROtW0obkTizenLCgrT3ABA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.3</title>
             <pubDate>Tue, 27 Oct 2026 09:10:13 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -537,7 +558,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.3/UltimateLemmings-build102-from95.delta" sparkle:deltaFrom="95" length="43272750" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="h1jmaOf4gAZAwJTYoqTEDTf6AqG6HW3CX7TBVSojzPqYz0IDdrPfj6ZkOgftaDaraC+3nVSvLNHT093FpmoyAA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.2.2</title>
             <pubDate>Sat, 24 Oct 2026 11:01:18 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -570,7 +591,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.2.2/UltimateLemmings-build99-from93.delta" sparkle:deltaFrom="93" length="44116814" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="wWPF1ICgVBAxBiaPQ7PEoLw52PuVy27ON8gnVq8qkFnSrCFWi/tXmQIjl5uvp4qyJE8SqI2ORVNulbiqkK+CDA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.2.1</title>
             <pubDate>Fri, 23 Oct 2026 14:35:00 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -596,7 +617,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.2.1/UltimateLemmings-build98-from91.delta" sparkle:deltaFrom="91" length="48476810" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="kQ6Ck7r+SmgY4kFxDKIsvsikTPcab8M86NQV3o6Dlr76lBpEjTMQxKxu0MFdYec/ZOJWOQtH26wheT1KE3yPAg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.2</title>
             <pubDate>Fri, 23 Oct 2026 10:29:13 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -624,7 +645,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.2/UltimateLemmings-build97-from90.delta" sparkle:deltaFrom="90" length="48495886" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="8Tl1f5Gia7riUtCDnXYyxhYlEjV/+HQDr6CZh+NA/JFXEhqmngcS2UXPx8KPcAbr+YwgOUwRyBR3Js882uEjBg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.1.2</title>
             <pubDate>Thu, 22 Oct 2026 00:37:51 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -661,7 +682,7 @@
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.1.2/UltimateLemmings-build96-from90.delta" sparkle:deltaFrom="90" length="51024622" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="thG0Jioe7i4VqRYLQ519DD/EaHObo+nmjOw6+N29ZQWCmY+c5VtP2Iz7dJ4CdYaXqN0lMCG3qayssynpWc3hDw==" />
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.1.2/UltimateLemmings-build96-from87.delta" sparkle:deltaFrom="87" length="45422462" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="jvbZvuyGGfK/Fr3XdIgY8+Q15Zv8fyTxobY7kfl6HgZCEpNd3KPKR+hCTpKwbI1XOxKSnX+xzwW4t7y9+ibtCA==" />
             </sparkle:deltas></item>
-        <item>
+<item>
             <title>2.1.1</title>
             <pubDate>Wed, 21 Oct 2026 15:21:47 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -693,7 +714,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.1.1/UltimateLemmings-build95-from86.delta" sparkle:deltaFrom="86" length="44443478" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="M4M/TfLGWq7M+KEA3Ia/8PZPjSk3qTAxIDkRvsch3wMVvQvtjm0ByqJ2MRNWrv1G2Ak1x4TvmqyVZJ1svlNoDQ==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.1</title>
             <pubDate>Tue, 20 Oct 2026 12:12:25 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -729,7 +750,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.1/UltimateLemmings-build93-from85.delta" sparkle:deltaFrom="85" length="45343766" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="jcqUA8PIzshStF2r25O4SSrzMLRHnxXVSPuS/Jp0niwwMRmRLdm30SSQqEWh0wZeqMczOhoDnXZupHS5SwxeDQ==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.0.7</title>
             <pubDate>Mon, 19 Oct 2026 19:28:00 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -762,7 +783,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.0.7/UltimateLemmings-build91-from84.delta" sparkle:deltaFrom="84" length="50736462" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="7Okt6QiwfZuUW+D+YGadlsX7IcLIkUW1DDVqUAYhfJsiH/yWY6Ik5UkUqsHHHiVz9ODZruqUFoIBU8BG1YupBA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.0.6</title>
             <pubDate>Mon, 19 Oct 2026 15:05:46 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -807,7 +828,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.0.6/UltimateLemmings-build90-from83.delta" sparkle:deltaFrom="83" length="50899906" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="dI8/dN+PTXB1aOVv9Y3rTPuyzCmytJDl/YWuhHJW72AFtsoLmFxu2HKEw1cNEqt4sdY+9p7/amDcWuwlAqu9CA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.0.4</title>
             <pubDate>Sat, 17 Oct 2026 14:46:49 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -839,7 +860,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.0.4/UltimateLemmings-build87-from82.delta" sparkle:deltaFrom="82" length="4872806" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="ANLoe+5xJVip2fppcVGs2cmTu+fF1POSt2r3msLQIFGTBBcPBEXPFL3kgyHEMUvHlWW3Xx2f/kKBlo7lFcdNBg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.0.3</title>
             <pubDate>Fri, 16 Oct 2026 11:11:38 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -865,7 +886,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.0.3/UltimateLemmings-build86-from81.delta" sparkle:deltaFrom="81" length="7869386" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="/VSa+F6R8AHjd5cEadg/s+AiXyE916VkBNvrN95FT0HKhPbFXnnpf6E0iqF5j6mNPX+sh5BN5CDb5rTwYfltBg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.0.2</title>
             <pubDate>Fri, 16 Oct 2026 02:19:56 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -896,7 +917,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.0.2/UltimateLemmings-build85-from79.delta" sparkle:deltaFrom="79" length="9493054" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="Base,ar,ca,cs,da,de,el,en,es,fa,fi,fr,he,hr,hu,is,it,ja,ko,nb,nl,nn,pl,pt-BR,pt-PT,ro,ru,sk,sl,sv,th,tr,uk,zh_CN,zh_HK,zh_TW" sparkle:edSignature="BvjYQnMNQTV9sOwzhhDVmhAEUYccVOSWRx0CtkP1KFPPpdJZQjcf3YQ046md7s2tz5G0P6bmRik8F+6R2H/KCw==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.0.1</title>
             <pubDate>Fri, 16 Oct 2026 00:40:12 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -919,7 +940,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.0.1/UltimateLemmings-build84-from83.delta" sparkle:deltaFrom="83" length="2514406" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="7KmBktKDnfnmfFKI8WBp9VdMusDA1ZqUQm5nqV7TKKn0dXEFpw/psWoUjsr4YsjQXYT1b2mC2AluMEBoDxWcBw==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>2.0</title>
             <pubDate>Thu, 15 Oct 2026 15:03:37 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -955,7 +976,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v2.0/UltimateLemmings-build83-from82.delta" sparkle:deltaFrom="82" length="3107290" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="JOyoOJVih1t03JnaMpcbqmHH0pibQLOMMScik/geHsjU5UqMByU9rj6yUtG2mtwi0p9ErrJetqIk6wR7vYS7Aw==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>1.9.7</title>
             <pubDate>Thu, 15 Oct 2026 01:00:42 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -988,7 +1009,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.9.7/UltimateLemmings-build82-from81.delta" sparkle:deltaFrom="81" length="6681394" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="iVxWho2z/iH0QGKcMSBvbKntz9b2tAYzBBLdP6H7PojcU8OyBajp9EnRJF1vhffXXKqCL1buXXrnNQAyLqICCw==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>1.9.6</title>
             <pubDate>Wed, 14 Oct 2026 01:18:57 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1020,7 +1041,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.9.6/UltimateLemmings-build81-from79.delta" sparkle:deltaFrom="79" length="4944134" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="l1F6RZjxDgRnaH81V0inDYUag2aALxbwiEgs5pdMlP91+QUiiL2jitVLcFsS4nFwArgmJh1yMALXD7NvEfT2Bg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>1.9.4</title>
             <pubDate>Tue, 13 Oct 2026 03:52:48 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1048,7 +1069,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.9.4/UltimateLemmings-build79-from78.delta" sparkle:deltaFrom="78" length="1569334" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="D5r0ZcXEEaRyUX4LgjdD1+RL73kCM4n7lM6Z6Y+8c6PAWlvNgAtEQeNOLLca5V0gSKYdHJ5sP83h5mypDVT4AQ==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>1.9.3</title>
             <pubDate>Mon, 12 Oct 2026 19:14:33 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1074,7 +1095,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.9.3/UltimateLemmings-build78-from77.delta" sparkle:deltaFrom="77" length="1683234" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="69N4hGgT6iSVt92OfxiUfFkx/5vidxzeJ7DsMul+s1TZ7V4ruuBAoeZ0ilrZu4Hphi5sn37u2ZPBVy580molBQ==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>1.9.2</title>
             <pubDate>Sun, 11 Oct 2026 23:46:45 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1102,7 +1123,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.9.2/UltimateLemmings-build77-from76.delta" sparkle:deltaFrom="76" length="2039554" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="PVLTlHAphtxlLYlFDtOT3pzOYQ8M4G58CKGsVu/hf3XQpXQHL11egg0QgKidA2xRPPejvTe+hC8DjCSU5rRRAg==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>1.9.1</title>
             <pubDate>Sat, 10 Oct 2026 17:04:53 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1127,7 +1148,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.9.1/UltimateLemmings-build76-from75.delta" sparkle:deltaFrom="75" length="1250526" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="GoBMIwM8HfR9sYgOsj81jlivniGR3tA569YK9va39kM+chjOV+cX7d3SyxS3Lvhkzb8yyED1WnO+HuatDI8uBA==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>1.9</title>
             <pubDate>Sat, 10 Oct 2026 14:50:17 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1152,7 +1173,7 @@
 </description>
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.9/UltimateLemmings-1.9-build75.zip" length="2043795519" type="application/octet-stream" sparkle:edSignature="EQVuKDiz46Bi4yDjfpPs1bGBA6ezJ6rJs+o0PlbTIOFxxEJIoXbbAlpQFTmPgVvWdbZxU7IYJRBFPo5KhRoxCA==" />
         </item>
-        <item>
+<item>
             <title>1.8.5</title>
             <pubDate>Sat, 10 Oct 2026 01:53:44 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1172,7 +1193,7 @@
 </description>
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.8.5/UltimateLemmings-1.8.5-build74.zip" length="1944858923" type="application/octet-stream" sparkle:edSignature="DJIC4eyCco3tq5/TAT5r/0VHYT7RjLqeKuVaBarH4efmOhJzYpoe0XzBYyhNLV/K1dMtOy3946iPs5iYy4RABg==" />
         </item>
-        <item>
+<item>
             <title>1.8.4</title>
             <pubDate>Fri, 09 Oct 2026 12:26:24 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1198,7 +1219,7 @@
 </description>
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.8.4/UltimateLemmings-1.8.4-build73.zip" length="1944808624" type="application/octet-stream" sparkle:edSignature="SRZwmFpSDD9qi1jvTla2m6D0j3E1bnC7pvjlT9E0c+ferFPfKHX4oRjxRRUK7ZYA7gCdj0aI9ySaKlKU7ZoNCQ==" />
         </item>
-        <item>
+<item>
             <title>1.8.3</title>
             <pubDate>Thu, 08 Oct 2026 18:46:43 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1224,7 +1245,7 @@
 </description>
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.8.3/UltimateLemmings-1.8.3-build72.zip" length="1944623460" type="application/octet-stream" sparkle:edSignature="G89mKt64zpK9v+RZ0R2dsbIYDHf49pO4d07u7dahTg5tLWd6b4tHXCH7iGwe0ZCsWQtrtVbOJ8qgLkNvGernBw==" />
         </item>
-        <item>
+<item>
             <title>1.8.1</title>
             <pubDate>Tue, 06 Oct 2026 14:52:32 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1251,7 +1272,7 @@
                 <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.8.1/Ultimate%20Lemmings65-39.delta" sparkle:deltaFrom="39" length="1519960290" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="fPMdTZ4ISfhY+8GosNTa5GoDPFUtciqB8FWdeQHxDVy+9rOaNPGJyxW53aSdduAiMSH/a8iE0ai0He0AreszCw==" />
             </sparkle:deltas>
         </item>
-        <item>
+<item>
             <title>1.8</title>
             <pubDate>Mon, 05 Oct 2026 18:24:15 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1271,7 +1292,7 @@
 </description>
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.8/UltimateLemmings-1.8-build64.zip" length="1943417851" type="application/octet-stream" sparkle:edSignature="XkdmcLjgvsVge6iwVVlPbHpszlike+ANhP3+63WjMmJPgTxszl06Id+IgmsdJ0SDRLIp2StSklVJSxM77OB4Cg==" />
         </item>
-        <item>
+<item>
             <title>1.7.9</title>
             <pubDate>Sun, 04 Oct 2026 22:47:54 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -1293,5 +1314,5 @@
 </description>
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v1.7.9/UltimateLemmings-1.7.9-build63.zip" length="1943413088" type="application/octet-stream" sparkle:edSignature="Fj4+Gsx5k+0u5/2SIRGkdrs2Rmh30YLGXmUklg7GvGxPW0tVDLVO8kBE6W777klQ0ww+eDQhmoFzJf7y9r5MDg==" />
         </item>
-    </channel>
+</channel>
 </rss>
