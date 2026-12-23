@@ -1228,7 +1228,7 @@ struct ReticleFeedback {
   private var usesHomeLayout: Bool { isHomeScreen && macInterface != nil }
   private var homeViewport: CGRect {
     CGRect(x: 0, y: 0, width: bounds.width,
-      height: max(1, bounds.height - (overlayShowsLemmings ? 64 : 0) - (overlaySavedCounts == nil ? 0 : 40)))
+      height: max(1, bounds.height - (overlayShowsLemmings ? 64 : 0) - (overlaySavedCounts == nil ? 0 : 44)))
   }
   private func homeOverlay() -> (page: GameFrontEnd.Page, layout: GameFrontEnd.Layout, scale: CGFloat) {
     let rows = overlayLines.enumerated().map { index, title in
@@ -1359,8 +1359,13 @@ struct ReticleFeedback {
       highlighted: hovered, fillsCanvas: false, in: context)
     context.restoreGState()
     if let overlaySavedCounts {
-      drawMenuGameText(overlaySavedCounts, in: overlaySavedCountsFrame(overlayLayout()), face: .small, scale: 1,
-        palette: .blue, numberPalette: .green)
+      let rect = overlaySavedCountsFrame(overlayLayout())
+      let lines = overlaySavedCounts.components(separatedBy: "\n")
+      let height = rect.height / CGFloat(max(1, lines.count))
+      for (index, line) in lines.enumerated() {
+        let row = CGRect(x: rect.minX, y: rect.minY + CGFloat(index) * height, width: rect.width, height: height)
+        drawMenuGameText(line, in: row, face: .small, scale: 1, palette: .blue, numberPalette: .green)
+      }
     }
     if overlayShowsLemmings { drawMarchingLemmings() }
   }
@@ -1417,7 +1422,8 @@ struct ReticleFeedback {
   private func overlaySavedCountsFrame(_ layout: OverlayLayout) -> CGRect {
     if usesHomeLayout {
       let home = homeOverlay(), board = homeFrame(home.layout.board, scale: home.scale, layout: home.layout)
-      return CGRect(x: board.minX, y: min(bounds.height - 96, board.maxY + 8), width: board.width, height: 32)
+      let bottom = bounds.height - (overlayShowsLemmings ? 64 : 0)
+      return CGRect(x: board.minX, y: min(bottom - 40, board.maxY + 4), width: board.width, height: 40)
     }
     return CGRect(x: layout.board.minX + 20 * layout.scale,
       y: layout.board.minY + 23 * layout.scale + layout.headerHeight

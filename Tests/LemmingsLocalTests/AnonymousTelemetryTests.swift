@@ -314,9 +314,11 @@ final class AnonymousTelemetryTests: XCTestCase {
             playfield.overlayLines = ["ALL LEMMINGS", "CLASSIC", "OH NO", "HOLIDAY",
                                       "OH YES", "FAN", "LEMMINGS 2", "LEMMINGS 3"]
             playfield.overlayHighlight = 0
-            playfield.overlaySavedCounts = size.width == 1120
-                ? SavedLemmingsCounter(local: 1_239, global: 34_567).text
-                : SavedLemmingsCounter(local: 0, global: nil).text
+            let counter = size.width == 1120
+                ? SavedLemmingsCounter(local: 1_239, global: 34_567)
+                : SavedLemmingsCounter(local: 0, global: nil)
+            playfield.overlayShowsLemmings = true
+            playfield.overlaySavedCounts = counter.homeCaption
             playfield.overlayProfileInitials = "LEM"
             var selected = false, profiles = false
             playfield.onSelectOverlayLine = { _ in selected = true }
@@ -325,7 +327,7 @@ final class AnonymousTelemetryTests: XCTestCase {
             playfield.displayIgnoringOpacity(playfield.bounds,
                 in: NSGraphicsContext(bitmapImageRep: bitmap)!)
             let elements = playfield.accessibleControls(owner: playfield).compactMap { $0 as? GameAccessibleElement }
-            let saved = try XCTUnwrap(elements.first { $0.accessibilityLabel()?.contains("LEMMINGS SAVED") == true })
+            let saved = try XCTUnwrap(elements.first { $0.accessibilityLabel() == counter.homeCaption })
             XCTAssertEqual(saved.accessibilityRole(), .staticText)
             XCTAssertTrue(playfield.bounds.contains(saved.localFrame))
             XCTAssertFalse(saved.accessibilityPerformPress())
@@ -333,6 +335,9 @@ final class AnonymousTelemetryTests: XCTestCase {
             let profile = try XCTUnwrap(elements.first { $0.accessibilityLabel() == "Player profiles" })
             XCTAssertFalse(first.localFrame.intersects(saved.localFrame))
             XCTAssertFalse(profile.localFrame.intersects(saved.localFrame))
+            XCTAssertTrue(elements.filter { $0.accessibilityRole() == .button }.allSatisfy {
+                !$0.localFrame.intersects(saved.localFrame)
+            })
             XCTAssertTrue(first.accessibilityPerformPress())
             XCTAssertTrue(profile.accessibilityPerformPress())
             XCTAssertTrue(selected)
