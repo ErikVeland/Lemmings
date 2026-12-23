@@ -2,7 +2,7 @@
 
 Build: 137
 Release base: v3.4.5
-Platform builds: Mac, iPhone/iPad/Duo and Apple TV 137; Vision Pro 11
+Platform builds: Mac 137, iPhone/iPad/Duo 137, Apple TV 137
 
 ## What's new
 
