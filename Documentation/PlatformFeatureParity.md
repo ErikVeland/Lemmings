@@ -2542,3 +2542,15 @@ The Desk Clock widget can show the next timed calendar event after the player gr
 Golden Path result bars use total clears on the exact route, including clears after a gap. The next lesson and race comparison still use consecutive clears. A legacy public marker without a total does not supply a result bar.
 
 Saved Hot Seats distinguish the running session from archives and show Golden Path clears from each session’s own pinned queue when available. Mobile and TV hide only former sessions with explicit cloud retirement records and a matching surviving roster; they do not delete save files or change the Resume cursor.
+
+
+### Tabletop actor presentation
+
+AR uses the authoritative engine action and native temporal phase, independently
+of 2D sprite-strip facing offsets. The blocker is a stationary front-facing
+figure with spread open palms, planted feet, alternating native-cycle hand/head
+motion and independently timed left/right blocker-contact responses. Reduced
+Motion preserves the readable blocking stance without the idle cycle. A stale
+terrain contact cannot visually reinstate a previous work skill over blocking.
+Gameplay collision, simulation position and save state remain unchanged. Physical
+headset visual acceptance is separate from deterministic pose tests.

@@ -436,7 +436,8 @@ final class DioramaFigure {
         seams?.isEnabled = detailed && !animatedCoat
 
         let classicDig = next.gesture == .digging && next.chroniclesTool?.work == nil
-        let targetYaw: Float = classicDig ? DioramaDiggerStroke.yaw : (next.visualFacing < 0 ? .pi : 0)
+        let targetYaw: Float = next.gesture == .blocking ? DioramaBlockerMotion.heading
+            : (classicDig ? DioramaDiggerStroke.yaw : (next.visualFacing < 0 ? .pi : 0))
         if playing, !motionSettingChanged, let prior = sample,
            DioramaTickMotion.canBlend(fromTick: prior.tick, toTick: next.tick, from: prior.point, to: next.point,
                                       isWarp: prior.isWarping || next.isWarping) {
@@ -469,7 +470,7 @@ final class DioramaFigure {
                 || next.chroniclesTool?.releaseFacing != nil
             let switchesAimSide = locksFacing && next.visualFacing != prior.visualFacing
             yawFrom = hitTerrain || hitHazard || hitBlocker || reducedEffects || switchesAimSide || fixedTraversal || next.laser != nil
-                || next.ride?.support != nil ? targetYaw : yawTo
+                || next.ride?.support != nil || next.gesture == .blocking ? targetYaw : yawTo
             let heading = targetYaw - yawFrom
             yawTo = yawFrom + atan2(sin(heading), cos(heading))
             distanceFrom = distance
@@ -731,7 +732,7 @@ final class DioramaFigure {
     private static func workContact(_ contact: LemmingTerrainContact?, during action: String) -> LemmingTerrainContact? {
         guard let contact else { return nil }
         switch DioramaPuppetAction.resolve(action) {
-        case .exiting, .drowning, .splatting, .vaporizing, .ohno: return nil
+        case .exiting, .drowning, .splatting, .vaporizing, .ohno, .blocking: return nil
         default: break
         }
         guard action != "teleporting" else { return nil }
@@ -901,12 +902,12 @@ final class DioramaFigure {
         let workBeat: Float = reducedEffects || workImpact == nil || workMotion != nil || sample.toolOutlet != nil ? 0 : 1 - subframe
         let workLean = workBeat * (workImpact == .steel ? 0.21 : -0.12)
         let workCompression = workBeat * (workImpact == .steel ? 0.05 : 0.10)
-        let authoredPose = sample.skill?.pose(reducedMotion: reducedEffects)
-            ?? (canopyPose == nil ? sample.chroniclesTool?.pose(reducedMotion: reducedEffects) : nil)
+        let authoredPose = gesture == .blocking ? nil : (sample.skill?.pose(reducedMotion: reducedEffects)
+            ?? (canopyPose == nil ? sample.chroniclesTool?.pose(reducedMotion: reducedEffects) : nil))
         let skillPose = authoredPose.map { pose in
             skillFrom?.interpolated(to: pose, fraction: fraction) ?? pose
         }
-        let blockerPost: DioramaBlockerMotion.Post? = if gesture == .blocking, skillPose == nil {
+        let blockerPost: DioramaBlockerMotion.Post? = if gesture == .blocking {
             Self.blockerPost(for: sample, frame: nativeFrame, fraction: subframe, reducedMotion: reducedEffects)
         } else { nil }
         let blockerRecoil: DioramaBlockerMotion.Turn = if let turn = sample.blockerTurn,
@@ -1058,6 +1059,7 @@ final class DioramaFigure {
             var hip = body.position + body.orientation.act(SIMD3(0, 0.12, leg.side * 0.58) * body.scale)
             var stride = leg.side * 0.19
             var lift: Float = 0, pitch: Float = 0
+            var spread: Float = stroke == nil ? 0.70 : 1.04
             if let drowning {
                 stride = -0.18 + leg.side * 0.78 * drowning.kick
                 lift = 0.62 + leg.side * 0.39 * drowning.kick
@@ -1148,11 +1150,16 @@ final class DioramaFigure {
                     lift = liftAtStep - 0.46
                 }
             } else if blockerPost != nil {
-                stride = leg.side * 0.64
-                let worldX = rendered.x + stride * cos(yaw)
-                if let surface = footing?.surface(x: worldX, near: rendered.y) {
-                    lift = surface - rendered.y
-                } else { stride = 0 }
+                // The body faces the viewer, so foot separation is along
+                // local z, not the walking rig’s longitudinal x axis.
+                stride = 0.12
+                spread = 0.96
+                if let sole = plantedSoleLift(stride: stride, pitch: 0, depth: leg.side * spread) {
+                    lift = sole
+                } else {
+                    spread = 0.58
+                    lift = plantedSoleLift(stride: stride, pitch: 0, depth: leg.side * spread) ?? 0
+                }
             } else if let craft = sample.watercraft {
                 stride = craft.kind == .kayak ? 0.88 : leg.side * 0.86
                 lift = deck + (craft.kind == .kayak ? -0.06 : 0.52)
@@ -1216,7 +1223,7 @@ final class DioramaFigure {
             } else if gesture == .splatting {
                 stride = leg.side * 1.26
             }
-            leg.pose(hip: hip, stride: stride, lift: lift, pitch: pitch, spread: stroke == nil ? 0.70 : 1.04)
+            leg.pose(hip: hip, stride: stride, lift: lift, pitch: pitch, spread: spread)
         }
 
         let nearBase = sample.walking ? gait.armSwing * 0.95 : motion?.nearArm ?? 0
@@ -1310,7 +1317,8 @@ final class DioramaFigure {
             poseGrips(near: skillPose.near, far: skillPose.far)
         } else if let blockerPost {
             let near = holdsItem ? SIMD3<Float>(0.86, 1.62, 1.21) : blockerPost.nearGrip
-            poseGrips(near: near, far: blockerPost.farGrip)
+            leftArm.pose(toward: near, pinned: !holdsItem)
+            rightArm.pose(toward: blockerPost.farGrip, pinned: true)
         } else if let craft = sample.watercraft, let craftMotion {
             if craft.kind == .kayak {
                 let stroke = craftMotion.paddle
@@ -1354,8 +1362,8 @@ final class DioramaFigure {
                 leftArm.pose(swing: reach.swing, flare: reach.flare, bend: reach.bend)
             }
         }
-        leftArm.showPalm(toward: drowning != nil || (blockerPost != nil && !holdsItem) ? 1 : nil, relativeTo: body)
-        rightArm.showPalm(toward: drowning != nil || blockerPost != nil ? -1 : nil, relativeTo: body)
+        leftArm.showPalm(toward: drowning != nil || (blockerPost != nil && !holdsItem) ? 1 : nil, relativeTo: body, blocking: blockerPost != nil)
+        rightArm.showPalm(toward: drowning != nil || blockerPost != nil ? -1 : nil, relativeTo: body, blocking: blockerPost != nil)
         poseClod(in: stroke)
         poseWrench(turn: wrenchTurn)
         poseTool(workImpact == .place && grip?.kind == .brick ? nil : grip, lean: lean)
@@ -1573,9 +1581,8 @@ final class DioramaFigure {
     }
 
     private static func blockerPost(for sample: Sample, frame: Float, fraction: Float, reducedMotion: Bool) -> DioramaBlockerMotion.Post {
-        let facesRight = sample.visualFacing > 0
-        let near = facesRight ? sample.blocker?.right : sample.blocker?.left
-        let far = facesRight ? sample.blocker?.left : sample.blocker?.right
+        let near = sample.blocker?.left
+        let far = sample.blocker?.right
         let nearAge = near.map { Float(sample.tick - $0.tick) + fraction }
         let farAge = far.map { Float(sample.tick - $0.tick) + fraction }
         return DioramaBlockerMotion.post(frame: frame, nearTurn: nearAge, farTurn: farAge, reducedMotion: reducedMotion)
