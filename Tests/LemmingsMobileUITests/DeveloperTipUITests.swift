@@ -51,6 +51,7 @@ import LemmingsGameArt
             #expect(support.preview == nil)
             #expect(!support.page.preview)
             #expect(!support.page.details.joined().contains("coff.ee"))
+            #expect(!support.page.details.joined().contains("buymeacoffee.com"))
             #expect(support.page.backAction?.id == "developerTip.back")
         }
         #expect(MobileAboutArt.forumsPage.preview)

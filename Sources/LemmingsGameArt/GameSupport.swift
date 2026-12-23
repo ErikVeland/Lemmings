@@ -5,7 +5,7 @@ import NxlvKit
 
 /// One destination for menu, About and television support links.
 public enum GameSupport {
-    public static let coffeeURL = URL(string: "https://coff.ee/generik")!
+    public static let coffeeURL = URL(string: "https://buymeacoffee.com/generik")!
     public static var menuAction: GameFrontEnd.Action { .init("donate", L10n.text("Donate")) }
     public static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     public static let creditsEmail = "erik@veland.au"
@@ -20,9 +20,12 @@ public enum GameSupport {
     }
 
     public static var page: GameFrontEnd.Page {
-        var page = GameFrontEnd.Page(title: L10n.text("Buy me a coffee"), details: ["coff.ee/generik"],
+        var page = GameFrontEnd.Page(title: L10n.text("Buy me a coffee"), details: [coffeeURL.absoluteString],
               footer: [.init("settings", L10n.text("Back"))], preview: true)
         page.previewFitsImage = true
+        // URLs retain their authored case, including the case-sensitive path.
+        page.reading = true
+        page.listDetails = true
         return page
     }
 
