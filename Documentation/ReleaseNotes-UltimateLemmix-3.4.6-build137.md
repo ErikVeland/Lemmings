@@ -1,7 +1,7 @@
 # Ultimate Lemmix 3.4.6
 
 Build: 137
-Release base: v3.4.5
+Release base: 35cfad20
 Platform builds: Mac 137, iPhone/iPad/Duo 137, Apple TV 137
 
 ## What's new
