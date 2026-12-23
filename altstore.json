@@ -14,10 +14,19 @@
       "bundleIdentifier": "academy.glasscode.ultimatelemmix",
       "developerName": "Erik Veland",
       "subtitle": "Rescue the crowd in pixel puzzles.",
-      "localizedDescription": "Guide the crowd through pixel puzzles. Play three starter levels, take turns in local Hot Seat, and find new levels in Creator Spotlight.",
+      "localizedDescription": "Guide the crowd through pixel puzzles across the full compatible library, take turns in local Hot Seat, and discover fan levels in Creator Spotlight.",
       "iconURL": "https://raw.githubusercontent.com/ErikVeland/Lemmings/b55d48983d5690fdb54f2401ef027bc3fb5572db/Apps/UltimateLemmixIOS/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
       "category": "games",
       "versions": [
+        {
+          "version": "3.4.5",
+          "buildVersion": "136",
+          "date": "2026-12-23T02:45:11Z",
+          "localizedDescription": "Watch the new tabletop showcase from About, enjoy updated graphics and animations, and benefit from cross-platform fixes.",
+          "downloadURL": "https://github.com/ErikVeland/Lemmings/releases/download/ultimate-lemmix-3.4.5-build136-ios/UltimateLemmixIOS.ipa",
+          "size": 90123905,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "3.3",
           "buildVersion": "134",
