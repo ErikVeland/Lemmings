@@ -7178,8 +7178,10 @@ extension AppDelegate {
     statistics.performClick(nil)
     try capture(GameScreen.shared.controllerPage(in: window)!, "statistics-aligned")
     GameScreen.shared.dismissAll()
-    try check(AboutWindow.coffeeURL.absoluteString == "https://coff.ee/generik", "Incorrect coffee destination")
+    try check(AboutWindow.coffeeURL.absoluteString == "https://buymeacoffee.com/generik", "Incorrect coffee destination")
     try check(AboutWindow.coffeeURL == GameSupport.coffeeURL, "Home and About donation destinations differ")
+    try check(GameSupport.page.details == [GameSupport.coffeeURL.absoluteString] && GameSupport.page.readsDetail(0),
+      "Visible coffee destination must match the link and preserve its case")
     GameScreen.shared.dismissAll()
     // Donate is an About action in the Help menu. Home keeps only its five rows and Settings.
     let home = PlayfieldView(frame: CGRect(x: 0, y: 0, width: 1120, height: 720))
