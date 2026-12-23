@@ -1,5 +1,12 @@
 # Third-party notices
 
+The original code and original associated documentation owned by Erik Veland
+are licensed under the [MIT License](LICENSE). This is a source-code grant,
+not a blanket licence for everything in this repository or the built apps.
+All third-party code, game data, artwork, fonts, soundtracks, recordings,
+community levels, names and trademarks retain their respective rights.
+Keep all applicable third-party notices with any derivative distribution.
+
 ## Classic DOS file-format research
 
 The classic DAT, level, campaign-order, graphics, and related format work is

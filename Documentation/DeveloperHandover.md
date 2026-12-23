@@ -3,6 +3,9 @@
 This is the entry point for a developer evaluating or taking over the project.
 It describes the engineering handover, not permission to distribute the games.
 Read [third-party notices](../THIRD_PARTY_NOTICES.md) before sharing a package.
+For independent Windows, Linux, web or other targets, use the
+[porting guide](PortingGuide.md). The original source is MIT-licensed; this
+does not grant rights to game resources.
 
 ## First hour
 
