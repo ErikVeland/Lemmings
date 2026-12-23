@@ -95,7 +95,7 @@ without catalogue entries or intro credits do not appear.
 
 ## Support
 
-The coffee button opens `https://coff.ee/generik`. Opening the link does not
+The coffee button opens `https://buymeacoffee.com/generik`. Opening the link does not
 establish a donation or award a badge.
 
 Home also offers Donate beside its other footer actions on Mac, iPhone, iPad
