@@ -1,7 +1,11 @@
 # Release notes
 
-The current source version is **3.4.5** (Mac build 129, iOS build 48, tvOS build 23).
-The mobile build numbers are archival. Ultimate Lemmings 3.4.5 ships for Mac.
+The current source version is **3.4.6** (Mac build 130, iOS build 48, tvOS build 23).
+The mobile build numbers are archival. Ultimate Lemmings 3.4.6 ships for Mac.
+
+## [3.4.6 build 130](ReleaseNotes-3.4.6-build130.md)
+
+Corrected skill artwork and alignment, restored rescue counters and direct Support link.
 
 ## [3.4.5 build 129](ReleaseNotes-3.4.5-build129.md)
 
