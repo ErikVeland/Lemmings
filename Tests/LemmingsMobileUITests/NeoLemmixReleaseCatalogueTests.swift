@@ -1,11 +1,32 @@
 import Foundation
 import LemmingsMobileCore
+import NxlvKit
 import Testing
 @testable import LemmingsMobileUI
 
 struct NeoLemmixReleaseCatalogueTests {
     static let resources = ProcessInfo.processInfo.environment["LEMMINGS_RELEASE_RESOURCES"]
         ?? ProcessInfo.processInfo.environment["LEMMINGS_NEO_RELEASE_RESOURCES"]
+
+    @Test(.enabled(if: resources != nil, "Requires prepared release resources"))
+    func actualNeoLemmixToolbarProvidesAllSkillIcons() throws {
+        let root = URL(fileURLWithPath: try #require(Self.resources))
+        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        let library = try NeoLemmixMobileLibrary(directory: root.appendingPathComponent("NeoLemmix"),
+            storage: MobileStorage(directory: scratch), isolatesProgress: true)
+        let index = try #require(library.firstStarterIndex)
+        let session = try library.loadLevel(at: index).session
+        for control in session.snapshot.skills.indices {
+            let frame = try #require(session.skillCursorFrame(control: control))
+            #expect(frame.rgba.enumerated().contains { $0.offset % 4 == 3 && $0.element > 0 })
+        }
+        let clone = try #require(session.makeReplayClone())
+        for control in session.snapshot.skills.indices { #expect(clone.skillCursorFrame(control: control) == session.skillCursorFrame(control: control)) }
+        let all = MobileSkillArtwork.neoSkillIcons(NeoLemmixSkill.allCases, styles: root.appendingPathComponent("NeoLemmix/styles"), theme: "orig_dirt")
+        #expect(all.count == NeoLemmixSkill.allCases.count)
+        #expect(all.allSatisfy { $0 != nil })
+    }
 
     @Test(.enabled(if: resources != nil, "Requires the prepared release resources"))
     func everyBundledLevelStartsWithoutImports() throws {

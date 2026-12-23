@@ -948,7 +948,8 @@ public final class Lemmings3MobileSession: MobileGameSession {
 
     public func skillCursorFrame(control: Int) -> MobilePixelFrame? {
         guard (0..<5).contains(control), let panelFrame else { return nil }
-        return try? panelFrame.cropped(around: .init(x: Double(control * 35) + 17.5, y: 20), width: 35, height: 40)
+        guard let tile = try? panelFrame.cropped(around: .init(x: Double(control * 35) + 17.5, y: 20), width: 35, height: 40) else { return nil }
+        return MobileSkillArtwork.chroniclesSkillArt(tile)
     }
     public func skillCursorRemaining(control: Int, target: Int?) -> Int? {
         guard Lemmings3Runtime.Action.allCases.indices.contains(control),
@@ -1521,11 +1522,16 @@ public typealias NeoLemmixMobileRenderer = (
  */
 public final class NeoLemmixMobileSession: MobileGameSession {
     public var lesson: NeoLemmixLesson?
+    public var skillCursorFrames: [MobilePixelFrame?] = []
+    public func skillCursorFrame(control: Int) -> MobilePixelFrame? {
+        skillCursorFrames.indices.contains(control) ? skillCursorFrames[control] : nil
+    }
     public func makeReplayClone() -> (any MobileGameSession)? {
         let copy = NeoLemmixMobileSession(simulation: initial, controls: controls, engineFingerprint: engineFingerprint,
             levelIdentifier: levelIdentifier, levelIndex: levelIndex, levelFingerprint: levelFingerprint,
             renderer: renderer, ghostRenderer: ghostRenderer, gadgetSounds: gadgetSounds, soundDirectory: soundDirectory)
         copy.spriteProvider = spriteProvider
+        copy.skillCursorFrames = skillCursorFrames
         copy.artworkProvider = artworkProvider
         copy.dioramaArtwork = dioramaArtwork
         copy.dioramaHighResolutionArtwork = dioramaHighResolutionArtwork

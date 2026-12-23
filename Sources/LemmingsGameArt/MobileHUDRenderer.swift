@@ -355,8 +355,14 @@ public enum MobileHUDAction: Hashable, Sendable {
         }
         for item in items {
             switch item.action {
-            case let .skill(index) where index == selectedSkill:
-                drawPressedPanelCell(item, panel: panel, context: context)
+            case let .skill(index):
+                if let icon = skillIcons[safe: index] ?? nil {
+                    drawStoneSocket(item.frame, selected: index == selectedSkill, pixel: panel.bevel, face: .skill(index), context: context)
+                    let box = item.frame.insetBy(dx: 3 * panel.scale, dy: 3 * panel.scale)
+                    let scale = min(box.width / CGFloat(icon.width), box.height / CGFloat(icon.height))
+                    let w = CGFloat(icon.width) * scale, h = CGFloat(icon.height) * scale
+                    GameStoneArt.drawImage(icon, in: CGRect(x: box.midX - w/2, y: box.midY - h/2, width: w, height: h), context: context)
+                }
             case .pause where paused,
                  .endRun where endRunArmed || snapshot.isEndingRun == true,
                  .speed where speed > 1:
@@ -603,7 +609,8 @@ public enum MobileHUDAction: Hashable, Sendable {
             let visibleFrame = contentFrame(frame)
             let well = GameStoneArt.well(visibleFrame, pixel: 1)
             let caption = compactSkillCaptionFrame(for: name, in: visibleFrame, contour: edgeContentContour(for: visibleFrame) ?? contour)
-            let artTop = visibleFrame.minY + (duoCorners ? 24 : 22)
+            let chronicles = statusDetails?.engineIdentifier == "lemmings3" || layout.panel?.style == .lemmings3
+            let artTop = visibleFrame.minY + (chronicles ? 4 : duoCorners ? 24 : 22)
             let artBottom = caption.minY - (duoCorners ? 3 : 1)
             let art = CGRect(x: well.minX, y: artTop, width: well.width, height: max(0, artBottom - artTop))
             let iconScale: CGFloat = duoCorners ? 0.92 : 1
@@ -611,7 +618,7 @@ public enum MobileHUDAction: Hashable, Sendable {
             context.clip(to: selected ? well : well.intersection(art))
             if !monochrome && (readOnly || !skill.hasSupply) { context.setAlpha(0.35) }
             let nativePanel = selected && !readOnly ? pressedPanelImage : panelImage
-            let nativeGlyph = pressedPanelImage == nil ? nil
+            let nativeGlyph = chronicles || pressedPanelImage == nil ? nil
                 : nativePanel.flatMap { Lemmings3PanelArt.skillGlyph(in: $0, index: index) }
             let authoredIcon = authoredSkillIcons?[safe: index]
             if let icon = nativeGlyph ?? authoredIcon ?? (skillIcons[safe: index] ?? nil) {
@@ -635,7 +642,7 @@ public enum MobileHUDAction: Hashable, Sendable {
                 GameStoneArt.drawImage(image, in: iconFrame, context: context)
             }
             context.restoreGState()
-            drawCompactCount(item, in: visibleFrame, context: context)
+            if !chronicles { drawCompactCount(item, in: visibleFrame, context: context) }
             drawCompactCaption(name, in: caption,
                 textHeight: duoCorners ? captionHeight(for: visibleFrame.width - 4) : nil,
                 fitsBitmapCaption: monochrome && duoCorners, context: context)

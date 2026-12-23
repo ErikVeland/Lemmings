@@ -90,6 +90,7 @@ import NxlvKit
 
     private func drawHUD(_ game: TVGameExperience, context: CGContext) {
         let snapshot = game.session.snapshot
+        let chronicles = game.session.engineIdentifier == "lemmings3"
         let y = bounds.height - 142
         let skillCount = min(8, snapshot.skills.count)
         let start = max(0, min(game.selectedControl - 3, snapshot.skills.count - skillCount))
@@ -105,12 +106,14 @@ import NxlvKit
             GameStoneArt.drawTVDepth(in: context, frame: box, pixel: 2, raised: index == game.selectedControl)
             if index == game.selectedControl { SkillPointerBadge.innerGlow(in: box.insetBy(dx: 4, dy: 4), context: context) }
             if let icon = game.session.skillCursorFrame(control: index).flatMap(MobileBitmapRenderer.image) {
-                let iconScale = max(1, floor(min(44 / CGFloat(icon.width), 44 / CGFloat(icon.height))))
+                let extent: CGFloat = chronicles ? 76 : 44
+                let fit = min((box.width - 12) / CGFloat(icon.width), extent / CGFloat(icon.height))
+                let iconScale = fit >= 1 ? floor(fit) : fit
                 let size = CGSize(width: CGFloat(icon.width) * iconScale, height: CGFloat(icon.height) * iconScale)
-                GameStoneArt.drawImage(icon, in: CGRect(x: floor(box.midX - size.width / 2), y: floor(box.minY + 10 + (44 - size.height) / 2), width: size.width, height: size.height), context: context)
+                GameStoneArt.drawImage(icon, in: CGRect(x: floor(box.midX - size.width / 2), y: floor(box.minY + 10 + (extent - size.height) / 2), width: size.width, height: size.height), context: context)
             }
-            TVMenuArt.text(skill.isUnlimited ? "*" : String(skill.count), box: CGRect(x: box.minX + 8, y: box.minY + 56, width: box.width - 16, height: 32),
-                green: index == game.selectedControl, typography: typography, textScale: 1.25, context: context)
+            if !chronicles { TVMenuArt.text(skill.isUnlimited ? "*" : String(skill.count), box: CGRect(x: box.minX + 8, y: box.minY + 56, width: box.width - 16, height: 32),
+                green: index == game.selectedControl, typography: typography, textScale: 1.25, context: context) }
             TVMenuArt.text(SkillVocabulary.title(skill.name), box: CGRect(x: box.minX + 2, y: box.maxY - 42, width: box.width - 4, height: 38),
                 green: index == game.selectedControl, enabled: skill.count > 0 || skill.isUnlimited, typography: typography, textScale: labelScale, context: context)
         }

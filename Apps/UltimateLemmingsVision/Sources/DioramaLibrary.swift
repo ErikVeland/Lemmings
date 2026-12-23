@@ -34,53 +34,6 @@ struct DioramaLibrary: Identifiable {
     static let workshop = DioramaLibrary(id: "workshop", title: "Workshop",
         levels: MobileDioramaWorkshop.levels, open: { .init(content: try MobileDioramaWorkshop.open(index: $0)) })
 
-    private static func neoSkillIcons(_ controls: [NeoLemmixSkill], styles: URL, theme: String) -> [CGImage?] {
-        guard !controls.isEmpty,
-              let pixels = try? NeoLemmixSpritePixels(stylesRootURL: styles, themeStyle: theme) else { return [] }
-        return controls.map { skill in
-            // Representative poses mirror the desktop NeoLemmix skill panel.
-            let pose: (NeoLemmixAction, Int, NeoLemmixDirection) = switch skill {
-            case .walker, .cloner: (.walking, 1, .right)
-            case .jumper: (.jumping, 0, .right)
-            case .shimmier: (.shimmying, 1, .right)
-            case .slider: (.sliding, 0, .left)
-            case .climber: (.climbing, 3, .right)
-            case .swimmer: (.swimming, 2, .right)
-            case .floater: (.floating, 4, .right)
-            case .glider: (.gliding, 4, .right)
-            case .disarmer: (.disarming, 6, .right)
-            case .bomber: (.ohNo, 7, .right)
-            case .stoner: (.stoneFinish, 0, .right)
-            case .blocker: (.blocking, 0, .right)
-            case .platformer: (.platforming, 1, .right)
-            case .builder: (.building, 1, .right)
-            case .stacker: (.stacking, 0, .right)
-            case .laserer: (.lasering, 0, .right)
-            case .basher: (.bashing, 0, .right)
-            case .fencer: (.fencing, 1, .right)
-            case .miner: (.mining, 12, .right)
-            case .digger: (.digging, 4, .right)
-            }
-            func image(_ direction: NeoLemmixDirection) -> CGImage? {
-                for source in [NeoLemmixArtwork.Source.hr, .standard] {
-                    if let frame = pixels.frame(action: pose.0, direction: direction, animationFrame: pose.1,
-                                                traits: [], source: source) { return frame.image }
-                }
-                return nil
-            }
-            guard let primary = image(pose.2) else { return nil }
-            guard skill == .cloner, let secondary = image(.left) else { return primary }
-            let width = primary.width + secondary.width
-            let height = max(primary.height, secondary.height)
-            guard let cg = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-                                     space: CGColorSpaceCreateDeviceRGB(),
-                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return primary }
-            cg.interpolationQuality = .none
-            cg.draw(secondary, in: CGRect(x: 0, y: 0, width: secondary.width, height: secondary.height))
-            cg.draw(primary, in: CGRect(x: secondary.width, y: 0, width: primary.width, height: primary.height))
-            return cg.makeImage() ?? primary
-        }
-    }
 
     static func load(folder: URL, storage: MobileStorage) -> [Self] {
         var libraries: [Self] = []
@@ -158,8 +111,9 @@ struct DioramaLibrary: Identifiable {
                 session.dioramaHighResolutionArtwork = art.macTerrainRGBA
                 session.dioramaSpatialTerrainDetails = art.spatialTerrainDetails
                 session.dioramaAuthoredSurface = NeoLemmixMobileSession.dioramaSurface(for: level)
+                session.skillCursorFrames = MobileSkillArtwork.neoSkillIcons(controls, styles: styles, theme: level.themeStyle)
                 return .init(content: .init(summary: levels[index], session: session)) {
-                    neoSkillIcons(controls, styles: styles, theme: level.themeStyle)
+                    session.skillCursorFrames.map { $0?.dioramaCGImage }
                 }
             })
         }
