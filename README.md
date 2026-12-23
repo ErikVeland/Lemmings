@@ -22,6 +22,20 @@ The project is not affiliated with, endorsed by or licensed by Sony
 Interactive Entertainment. Read [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 before distributing a build.
 
+## Open source and ports
+
+The original project source code and associated original documentation are
+licensed under the [MIT License](LICENSE). Contributions and independent ports
+to other platforms are welcome. Start with the [porting guide](Documentation/PortingGuide.md)
+for the engine boundaries, dependencies, tests and milestones for a new target.
+
+The MIT grant does not apply to third-party code or assets, original game data,
+commercial music, artwork, sprites, fonts, level packs, trademarks or other
+third-party material. These retain their respective terms and notices.
+See [third-party notices](THIRD_PARTY_NOTICES.md). Port developers must supply
+or obtain rights to their own distributable data. A published repository or
+download does not grant rights to the original Lemmings games.
+
 ## Download
 
 Find published downloads on the
