@@ -3130,10 +3130,7 @@ import NxlvKit
                 GameControlGroupArt.draw(in: context, frame: displayFrame, group: displayGroup,
                     selected: index == selectedAction, face: .skill(index))
                 context.restoreGState()
-                let source = CGRect(x: CGFloat(Lemmings3Panel.edges[index] + 3) * CGFloat(pixels.width) / 320,
-                    y: 3 * CGFloat(pixels.height) / 40, width: 29 * CGFloat(pixels.width) / 320,
-                    height: 34 * CGFloat(pixels.height) / 40)
-                if let icon = pixels.cropping(to: source) {
+                if let icon = Lemmings3PanelArt.skillGlyph(in: pixels, index: index) {
                     let box = frame.insetBy(dx: 4 / zoom, dy: 4 / zoom)
                     let fit = min(box.width * zoom / CGFloat(icon.width), box.height * zoom / CGFloat(icon.height))
                     let pixelScale = fit >= 1 ? floor(fit) : 1 / ceil(1 / fit)
