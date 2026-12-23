@@ -211,7 +211,7 @@ struct DioramaDock: View {
         let neo = !play.neoSkillIcons.isEmpty
         let classicIcons = session is ClassicMobileSession ? play.macHUDArtwork?.skills : nil
         let icons = state.skills.indices.map { index -> CGImage? in
-            if chronicles { return session.skillCursorFrame(control: index).flatMap(Self.chroniclesSkillArt)?.dioramaCGImage }
+            if chronicles { return session.skillCursorFrame(control: index)?.dioramaCGImage }
             if play.neoSkillIcons.indices.contains(index), let icon = play.neoSkillIcons[index] { return icon }
             if play.usesLemmixArtwork {
                 let name = session is ClassicMobileSession && ClassicSkill.allCases.indices.contains(index)
@@ -325,48 +325,6 @@ struct DioramaDock: View {
     /// The original L3 panel bakes a bevel and two background shades into each 35×40 tile.
     /// Read those colours from the actual tribe-specific artwork. Remove only the connected
     /// background outside the outlined lemming, preserving all authored interior pixels.
-    static func chroniclesSkillArt(_ tile: MobilePixelFrame) -> MobilePixelFrame? {
-        guard tile.width == 35, tile.height == 40, tile.rgba.count == 35 * 40 * 4 else { return nil }
-        var pixels = [UInt8](tile.rgba)
-        let w = tile.width, h = tile.height
-        func color(_ x: Int, _ y: Int) -> UInt32 {
-            let i = (y * w + x) * 4
-            return UInt32(pixels[i]) << 16 | UInt32(pixels[i+1]) << 8 | UInt32(pixels[i+2])
-        }
-        let background = Set([color(4,4), color(33,4)])
-        // Skip the original one-to-three pixel outer button bevel.
-        let left = 3, right = 32, top = 3, bottom = 36
-        var visited = Set<Int>()
-        var queue = [Int]()
-        func enqueue(_ x: Int, _ y: Int) {
-            guard x >= left, x <= right, y >= top, y <= bottom,
-                  background.contains(color(x,y)) else { return }
-            let i = y*w+x
-            if visited.insert(i).inserted { queue.append(i) }
-        }
-        for x in left...right { enqueue(x,top); enqueue(x,bottom) }
-        for y in top...bottom { enqueue(left,y); enqueue(right,y) }
-        var head = 0
-        while head < queue.count {
-            let i = queue[head]; head += 1
-            let x = i % w, y = i / w
-            enqueue(x-1,y); enqueue(x+1,y); enqueue(x,y-1); enqueue(x,y+1)
-        }
-        var minX = w, maxX = -1, minY = h, maxY = -1
-        for y in 0..<h { for x in 0..<w {
-            let i = y*w+x
-            if x < left || x > right || y < top || y > bottom || visited.contains(i) {
-                pixels[i*4+3] = 0
-            }
-            if pixels[i*4+3] != 0 {
-                minX = min(minX,x); maxX = max(maxX,x); minY = min(minY,y); maxY = max(maxY,y)
-            }
-        }}
-        guard maxX >= minX, maxY >= minY,
-              let result = try? MobilePixelFrame(width:w,height:h,rgba:Data(pixels)) else { return nil }
-        return try? result.cropped(around: .init(x: Double(minX+maxX+1)/2,y: Double(minY+maxY+1)/2),
-                                   width:maxX-minX+1,height:maxY-minY+1)
-    }
 
     private func drawTransport(_ layout: GameDesktopHUDLayout, state: MobileGameSnapshot,
                                presets: [(Double, CGRect)], typography: GameMenuTypography?, in cg: CGContext) {

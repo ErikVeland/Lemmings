@@ -328,6 +328,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
             soundDirectory: stylesRoot.deletingLastPathComponent().appendingPathComponent("sound")) { [weak self] result in
                 if !preview { self?.record(result, key: identifier, at: index) }
             }
+        session.skillCursorFrames = MobileSkillArtwork.neoSkillIcons(controls, styles: stylesRoot, theme: level.themeStyle)
         session.dioramaArtwork = rendered.terrainRGBA
         session.dioramaHighResolutionArtwork = rendered.macTerrainRGBA
         session.dioramaSpatialTerrainDetails = rendered.spatialTerrainDetails
