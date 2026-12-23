@@ -8051,6 +8051,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   private func homeSavedCountsChanged() {
     homeSavedLastRefreshAt = -Double.infinity
+    showHomeSavedCounts()
+    refreshHomeSavedCountsIfNeeded()
+  }
+
+  private func showHomeSavedCounts() {
+    guard flow?.screen == .title, !homeShowsPlay, fanScreen == .off, !fanPlaying, !sequelIsActive else { return }
+    let counts = SavedLemmingsCounter(local: AnonymousTelemetry.shared.localSavedTotal, global: homeGlobalSaved)
+    playfield.overlaySavedCounts = counts.homeCaption
+    playfield.needsDisplay = true
   }
 
   private func refreshHomeSavedCountsIfNeeded(at now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
@@ -8062,8 +8071,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
       let total = try? await AnonymousTelemetry.shared.publicSavedTotal()
       guard let self else { return }
       self.homeSavedRefreshTask = nil
-      self.homeGlobalSaved = total
-      ArcadeWindow.shared.arcadeView.worldwideSaved = total
+      if let total { self.homeGlobalSaved = total }
+      self.showHomeSavedCounts()
+      ArcadeWindow.shared.arcadeView.worldwideSaved = self.homeGlobalSaved
     }
   }
 
@@ -9057,7 +9067,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
         : nil
       launchChoice = max(0, min(launchChoice, playfield.homeActionCount - 1))
       playfield.overlayHighlight = launchChoice
-      playfield.overlaySavedCounts = nil
+      if !homeShowsPlay {
+        showHomeSavedCounts()
+        refreshHomeSavedCountsIfNeeded()
+      }
       refreshHomeBackdrop()
       if !suppressLibraryTheme { playMusicForCurrentLevel() }
 
