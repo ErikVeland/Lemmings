@@ -269,7 +269,7 @@ enum DioramaPuppetSculpt {
             else { pose(swing: reach.swing, flare: reach.flare, bend: reach.bend) }
         }
 
-        func showPalm(toward side: Float?, relativeTo body: Entity) {
+        func showPalm(toward side: Float?, relativeTo body: Entity, blocking: Bool = false) {
             guard let side else {
                 guard let palm, palm.isEnabled else { return }
                 palm.isEnabled = false
@@ -292,7 +292,8 @@ enum DioramaPuppetSculpt {
             }
             palm.isEnabled = true
             for model in closedHand { model.isEnabled = false }
-            palm.setOrientation(.init(angle: side * 1.04, axis: [0, 1, 0]), relativeTo: body)
+            let angle: Float = blocking ? (side > 0 ? 0.55 : .pi - 0.55) : side * 1.04
+            palm.setOrientation(.init(angle: angle, axis: [0, 1, 0]), relativeTo: body)
         }
 
         private func pose(rotation: simd_quatf, bend: Float) {

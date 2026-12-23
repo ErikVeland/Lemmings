@@ -1,6 +1,8 @@
 import Foundation
 
 public enum DioramaBlockerMotion {
+    /// Front-facing, independent of the last direction of travel. Local +z is world left.
+    public static let heading: Float = -.pi / 2
     public struct Post: Equatable, Sendable {
         public let nearGrip: SIMD3<Float>
         public let farGrip: SIMD3<Float>
@@ -23,11 +25,14 @@ public enum DioramaBlockerMotion {
     public static func post(frame: Float, nearTurn: Float?, farTurn: Float?, reducedMotion: Bool) -> Post {
         let near = reducedMotion ? 0 : decay(nearTurn, length: 3.5)
         let far = reducedMotion ? 0 : decay(farTurn, length: 3.5)
-        let breath = reducedMotion ? 0 : 0.032 * sin(frame * .pi / 8)
-        return .init(nearGrip: [1.64 + 0.09 * near, 1.86 + 0.62 * near, 1.27],
-                     farGrip: [-1.14 - 0.07 * far, 1.81 + 0.60 * far, -1.23],
+        let sweep = reducedMotion ? 0 : sin(frame * .pi / 8)
+        let breath = reducedMotion ? 0 : 0.065 * cos(frame * .pi / 8)
+        // Both palms stay outstretched across the path. Alternate the small
+        // idle hand raises, and add an independent response to each contact.
+        return .init(nearGrip: [0.43, 1.96 + 0.18 * sweep + 0.58 * near, 2.42 - 0.07 * near],
+                     farGrip: [0.43, 1.96 - 0.18 * sweep + 0.58 * far, -2.42 + 0.07 * far],
                      rise: -0.12 - 0.08 * max(near, far) + breath,
-                     lean: 0.072 * (far - near), look: 0.24 * (near - far))
+                     lean: 0.072 * (far - near), look: 0.24 * (near - far) + 0.19 * sweep)
     }
 
     public static func turn(age: Float, duration: Float, airborne: Bool, reducedMotion: Bool) -> Turn {
