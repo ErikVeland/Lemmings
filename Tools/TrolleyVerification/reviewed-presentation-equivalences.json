@@ -6,5 +6,9 @@
   "NxlvRenderer.swift": {
     "reviewed": "bc2fb98ddc1aff31de9a47e8b36b3de677ce57a99f672b458f77c0d3da0d9724",
     "equivalent": "f5a04d7e7820401b786b69b9fe4b8f048c4a9d99f437646c3947b6c87c62c07d"
+  },
+  "Lemmings2ActorPose.swift": {
+    "reviewed": "c8c331846a221ab80e839066576a32057fdf2f527a830b509dafdfe02ba5923d",
+    "equivalent": "bac9d1f2457d200b5a52a0886eef7bd9cfb3847fa63c89a6a24eeda66aa934e5"
   }
 }
