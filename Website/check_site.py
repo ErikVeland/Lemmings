@@ -88,6 +88,14 @@ for path, page in pages.items():
     if route in ('/', '/lemmings', '/graphics') and 'href="/ar"' not in text:
         page.errors.append('Missing visionOS showcase link')
     if route in ('/', '/lemmings'):
+        coverage = re.search(r'<section class="press-strip" aria-labelledby="press-heading">.*?</section>', text, re.S)
+        expected = {
+            'https://www.emunews.fr/en/emulators/lemmings-ultimate-lemmings.html',
+            'https://thearchive.hiro.report/category/apps/' if route == '/' else
+            'https://www.macsourceports.com/game/lemmings/',
+        }
+        if not coverage or 'As featured on…' not in coverage.group() or set(re.findall(r'href="([^"]+)"', coverage.group())) != expected:
+            page.errors.append('Incorrect edition-specific independent coverage links')
         panels = re.search(r'<section id="play-beyond".*?</section>', text, re.S)
         if not panels or not all(marker in panels.group() for marker in (
             'href="/#duo"', 'href="/ar"', 'duo-tabletop-scene.webp', 'vision-tabletop.webp',
