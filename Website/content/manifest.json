@@ -5,6 +5,12 @@
   "releaseStatus": "published",
   "pages": [
     {
+      "route": "/leaderboard",
+      "title": "Worldwide rescue leaderboard",
+      "description": "Real shared lemmings rescued by voluntary country, with anonymous aggregate totals and no location tracking.",
+      "file": "leaderboard.html"
+    },
+    {
       "route": "/upgrade",
       "title": "Upgrade to Ultimate Lemmings",
       "description": "Use your own legally obtained compatible Lemmings assets to restore classic content in Ultimate Lemmix on Mac, iPhone, iPad or Apple TV.",

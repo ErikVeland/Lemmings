@@ -1,4 +1,4 @@
-<p>Prepared for Ultimate Lemmix 2.4.2, build 108. Updated 19 November 2026.</p>
+<p>Updated 25 December 2026. Country participation is available in compatible future app versions; earlier versions share no country information.</p>
 <section aria-labelledby="privacy-overview"><h2 id="privacy-overview">Your game and your data</h2>
 <p>Erik Veland develops Ultimate Lemmix. The app stores local players, progress, settings and imported game data on your device. Local play needs no separate hosted account.</p>
 <p>Cloud saves, optional play counts and community rankings use services at glasscode.academy. Apple provides iCloud and Game Center.</p>
@@ -15,6 +15,11 @@
 <p>Counts are sent after you choose <strong>Share counts and records</strong>. Fixed events describe installation opt-in, active days, level starts, outcomes, rescued characters and soundtrack choices.</p>
 <p>They exclude player names, email addresses, Apple accounts, device identifiers, replay identifiers and imported file paths.</p>
 <p>The counter service combines events into totals. The shared rescue count is public. Network providers receive connection information, including your network address.</p></section>
+<section aria-labelledby="country-rescues"><h2 id="country-rescues">Optional country rescue leaderboard</h2>
+<p>Country sharing is a separate voluntary choice. It starts disabled and only works when you also enable optional count sharing. You choose a country or region to represent; we do not infer it from GPS, IP address, device locale, Apple account or storefront.</p>
+<p>For a country-tagged rescue, the app sends the event type and version, chosen two-letter country code and number rescued. It does not send the game, level, mode, player name, device identifier, precise location, account or timestamp in that event. The local choice is kept in app preferences, not added to cloud saves.</p>
+<p>The collector stores only the lifetime rescue total per country/region and its worldwide total. Country is not stored with the general daily, level or gameplay aggregates. No raw country event log is retained. Reverse proxy access logging is disabled and client IP forwarding headers are stripped. Network providers process the connection address to deliver requests, but the collector does not use it to determine country.</p>
+<p>The <a href="/leaderboard">public leaderboard</a> publishes only lifetime country totals at or above 100 rescues; smaller country totals are grouped. This is a rescue-count threshold, not a count of distinct people or a promise of a minimum number of players. Historical or untagged rescues remain unassigned. Turning sharing off clears the country preference; selecting No country also stops future country tags. Earlier anonymous contributions cannot be isolated or deleted for an individual because no individual identifier is kept.</p></section>
 <section aria-labelledby="records"><h2 id="records">Public records and action replays</h2>
 <p>Sharing counts and records also enables public record sharing for players without a separate choice. An explicit record-sharing choice for each player remains separate.</p>
 <p>Shared records include player initials, scores, run identifiers and gameplay action replays. The service uses a separate random credential for each player.</p>

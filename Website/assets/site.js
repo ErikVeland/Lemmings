@@ -144,3 +144,70 @@ for (const comparison of document.querySelectorAll('[data-graphics-compare]')) {
   if (image.complete && image.naturalWidth) show();
   else image.addEventListener('load', show, {once: true});
 }
+
+// Only the first-party public aggregate route is requested. No cookies,
+// identifiers, analytics, geolocation, third-party scripts or invented ranks.
+const rescueBoard = document.querySelector('[data-country-board]');
+if (rescueBoard) {
+  const total = rescueBoard.querySelector('[data-rescue-total]');
+  const unassigned = rescueBoard.querySelector('[data-rescue-unattributed]');
+  const small = rescueBoard.querySelector('[data-rescue-small]');
+  const status = rescueBoard.querySelector('[data-rescue-status]');
+  const table = rescueBoard.querySelector('[data-rescue-table]');
+  const rows = rescueBoard.querySelector('[data-rescue-rows]');
+  const refresh = rescueBoard.querySelector('[data-rescue-refresh]');
+  const format = new Intl.NumberFormat();
+  let names;
+  try { names = new Intl.DisplayNames([document.documentElement.lang || 'en-AU'], {type: 'region'}); } catch {}
+  const isCount = n => Number.isSafeInteger(n) && n >= 0;
+  function validBoard(board) {
+    if (!board || ![board.saved, board.unattributed, board.smallCountryRescues, board.minimumCountryRescues].every(isCount) ||
+        board.minimumCountryRescues < 100 || !Array.isArray(board.countries) || board.countries.length > 249) return false;
+    if (new Set(board.countries.map(row => row?.country)).size !== board.countries.length) return false;
+    return board.countries.every(row => row && /^[A-Z]{2}$/.test(row.country) && isCount(row.saved) && row.saved >= board.minimumCountryRescues)
+      && board.unattributed + board.smallCountryRescues + board.countries.reduce((sum,row) => sum + row.saved,0) === board.saved;
+  }
+  function countryName(code) {
+    try { return names?.of(code) ?? code; } catch { return code; }
+  }
+  let loading = false;
+  async function loadRescues() {
+    if (loading) return;
+    loading = true; refresh.disabled = true; status.textContent = 'Fetching the real rescue counter…';
+    try {
+      const response = await fetch('/api/rescue-countries', {method:'GET', credentials:'omit', cache:'no-store', redirect:'error'});
+      if (!response.ok) throw new Error('Counter unavailable');
+      const body = await response.json();
+      if (!validBoard(body)) throw new Error('Invalid rescue totals');
+      total.textContent = format.format(body.saved);
+      unassigned.textContent = format.format(body.unattributed);
+      small.textContent = format.format(body.smallCountryRescues);
+      rows.replaceChildren();
+      let rank = 0, previous = -1;
+      body.countries.slice().sort((a,b) => b.saved-a.saved || a.country.localeCompare(b.country)).forEach((entry,index) => {
+        if (entry.saved !== previous) rank = index + 1;
+        previous = entry.saved;
+        const tr = document.createElement('tr'), rankCell = document.createElement('td'),
+              countryCell = document.createElement('th'), amount = document.createElement('td');
+        rankCell.textContent = String(rank);
+        countryCell.scope = 'row';
+        const flag = document.createElement('span');
+        flag.className = 'rescue-flag'; flag.setAttribute('aria-hidden','true');
+        flag.textContent = String.fromCodePoint(...[...entry.country].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+        countryCell.append(flag, document.createTextNode(' ' + countryName(entry.country)));
+        amount.className = 'rescue-count'; amount.textContent = format.format(entry.saved);
+        tr.append(rankCell,countryCell,amount); rows.append(tr);
+      });
+      table.hidden = body.countries.length === 0;
+      status.textContent = body.countries.length ?
+        'Live aggregate totals. Equal counts share a rank.' :
+        'No country has reached 100 shared rescues yet. These are the real worldwide totals; earlier counts had no country attached.';
+    } catch {
+      status.textContent = 'The live counter could not be refreshed. No unverified totals are shown.';
+      total.textContent = unassigned.textContent = small.textContent = '—';
+      rows.replaceChildren(); table.hidden = true;
+    } finally { loading = false; refresh.disabled = false; }
+  }
+  refresh.hidden = false; refresh.addEventListener('click',loadRescues);
+  loadRescues();
+}

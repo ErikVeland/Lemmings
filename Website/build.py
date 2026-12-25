@@ -114,7 +114,7 @@ def build():
                   'description': 'Guide the original little crowd through Classic Lemmings, The Tribes and more in Ultimate Lemmings.'})
     pages += [{'route':'/404', 'file':'404.html', 'title':'This way is blocked.', 'description':'That page is not here. Return to Ultimate Lemmix.'}, {'route':'/503', 'file':'503.html', 'title':'A short pause.', 'description':'The site is temporarily unavailable. Try again shortly.'}]
     nav = [('/', 'The game'), ('/upgrade', 'Upgrade'), ('/manual', 'Field guide'), ('/support', 'Get help')]
-    footer = nav + [('/privacy','Privacy'),('/privacy/choices','Privacy choices'),('/accessibility','Accessibility'),('/terms','Terms'),('/graphics','Graphics &amp; animation'),('/ar','Apple Vision Pro'),('/release-notes','Release notes'),('/legal','Legal'),('/credits','Credits')]
+    footer = nav + [('/leaderboard','Rescue leaderboard'),('/privacy','Privacy'),('/privacy/choices','Privacy choices'),('/accessibility','Accessibility'),('/terms','Terms'),('/graphics','Graphics &amp; animation'),('/ar','Apple Vision Pro'),('/release-notes','Release notes'),('/legal','Legal'),('/credits','Credits')]
     def links(items, route, classes=''):
         style = f' class="{classes}"' if classes else ''
         return ''.join(f'<a{style} href="{url}"' + (' aria-current="page"' if url == route else '') + f'>{label}</a>' for url, label in items)

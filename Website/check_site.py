@@ -87,6 +87,12 @@ for path, page in pages.items():
                 page.errors.append('Missing visionOS gameplay video: ' + stem)
     if route in ('/', '/lemmings', '/graphics') and 'href="/ar"' not in text:
         page.errors.append('Missing visionOS showcase link')
+    if route == '/leaderboard':
+        for marker in ('data-country-board', 'data-rescue-total', 'data-rescue-unattributed', 'data-rescue-small',
+                       'data-rescue-rows', 'role="status"', 'href="/privacy#country-rescues"'):
+            if marker not in text: page.errors.append('Missing country leaderboard marker: ' + marker)
+    if route in ('/', '/lemmings') and 'href="/leaderboard"' not in text:
+        page.errors.append('Missing rescue leaderboard link')
     if route in ('/', '/lemmings'):
         coverage = re.search(r'<section class="press-strip" aria-labelledby="press-heading">.*?</section>', text, re.S)
         expected = {
@@ -136,6 +142,7 @@ for path, page in pages.items():
         url = urlsplit(link)
         if url.scheme or url.netloc: continue
         if url.path == '/download/mac': continue  # Served by the download resolver.
+        if url.path == '/api/rescue-countries' and not url.query: continue  # Same-origin public aggregate GET.
         if not url.path:
             target = path
         else:
@@ -153,6 +160,6 @@ built_showcase_media = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                         for path in (OUT / 'assets').glob('*/graphics-*')}
 if built_showcase_media != showcase_media:
     errors.append('Graphics showcase media differs from its recorded provenance')
-assert len(pages) == 16, 'Expected both product pages, twelve feature and guide pages, and two error pages'
+assert len(pages) == 17, 'Expected both product pages, thirteen feature and guide pages, and two error pages'
 assert not errors, '\n'.join(errors)
 print(f'PASS {len(pages)} complete routes, internal links and anchors, metadata, images and CSS references')

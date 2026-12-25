@@ -212,3 +212,21 @@
   height: 90px;
   image-rendering: pixelated;
 }
+
+/* Anonymous country leaderboard, styled like the rest of the woodland guide. */
+.rescue-counter-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:1.4rem 0;color:#fff4cf}
+.rescue-counter-board>div{display:flex;flex-direction:column;gap:8px;padding:clamp(14px,2.8vw,25px);background:#263a2a;border:1px solid #87905a;box-shadow:inset 0 0 0 2px #14271c55;border-radius:9px}
+.rescue-counter-main{grid-column:1/-1}
+.rescue-counter-board span{font-size:clamp(.8rem,2vw,.96rem);color:#e5debb}
+.rescue-counter-board strong{font-size:clamp(1.4rem,5vw,2.4rem);font-variant-numeric:tabular-nums;line-height:1.15;color:#fff4cf}
+.rescue-counter-main strong{font-size:clamp(2.6rem,8vw,4.7rem);letter-spacing:-.045em;color:#c4df8a}
+.rescue-board-status{font-size:.94rem;min-height:2.6em}
+.rescue-table-wrap{overflow-x:auto;margin:1.1rem 0}
+.rescue-table{width:100%;border-collapse:collapse;table-layout:auto;font-variant-numeric:tabular-nums}
+.rescue-table caption{text-align:left;font-size:.92rem;padding:0 0 .75rem}
+.rescue-table th,.rescue-table td{padding:.65rem .45rem;border-bottom:1px solid #8b8a61;text-align:left}
+.rescue-table thead th{font-size:.82rem;line-height:1.3}
+.rescue-table :is(th,td):last-child{text-align:right;white-space:nowrap}
+.rescue-table tbody th{font-weight:600}
+.rescue-flag{font-size:1.2em}
+@media(max-width:480px){.rescue-table :is(th,td){font-size:.83rem;padding:.55rem .25rem}.rescue-counter-secondary{min-width:0}.rescue-counter-board strong{overflow-wrap:anywhere}}

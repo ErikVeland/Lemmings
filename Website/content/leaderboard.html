@@ -1,0 +1,32 @@
+<section aria-labelledby="rescue-board-heading" data-country-board>
+  <h2 id="rescue-board-heading">One crowd. Many countries.</h2>
+  <p>Every shared rescue counts towards the worldwide total. Players can also choose a country to represent in the game. No country is inferred from their location.</p>
+  <div class="rescue-counter-board" aria-label="Worldwide rescue totals">
+    <div class="rescue-counter-main"><span>Worldwide lemmings saved</span><strong data-rescue-total>—</strong></div>
+    <div class="rescue-counter-secondary"><span>Country not specified</span><strong data-rescue-unattributed>—</strong></div>
+    <div class="rescue-counter-secondary"><span>Small country totals grouped</span><strong data-rescue-small>—</strong></div>
+  </div>
+  <p class="rescue-board-status" role="status" aria-live="polite" data-rescue-status>Fetching the real rescue counter…</p>
+  <div class="rescue-table-wrap" data-rescue-table hidden>
+    <table class="rescue-table">
+      <caption>Shared rescues by voluntarily chosen country</caption>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Country / region</th><th scope="col">Lemmings saved</th></tr></thead>
+      <tbody data-rescue-rows></tbody>
+    </table>
+  </div>
+  <button class="moss-button moss-button--compact" type="button" data-rescue-refresh hidden>Refresh totals</button>
+  <noscript><p><a href="/api/rescue-countries">Read the live aggregate totals (JSON)</a>.</p></noscript>
+</section>
+
+<section aria-labelledby="how-ranking-works">
+  <h2 id="how-ranking-works">How the ranking works</h2>
+  <p>Choose a country or region under Settings &gt; Privacy &gt; Rescue country in a compatible app version. This choice is separate from optional count sharing, and you can change it or choose No country at any time. An internet connection is needed to share future rescue totals; local play does not require sharing.</p>
+  <p>The rankings use shared rescue counts, not downloads, users or a verified physical location. Historical rescues and rescues without a chosen country remain in the worldwide total under Country not specified. Equal totals share a rank. To reduce disclosure from small groups, countries with fewer than 100 shared rescues are combined and not named; that threshold counts rescues, not individual players.</p>
+</section>
+
+<section aria-labelledby="privacy-ranking">
+  <h2 id="privacy-ranking">Privacy by design</h2>
+  <p>For country participation, the app sends only the fixed rescue event type and format version, the number of lemmings saved, and your chosen two-letter country code. The message does not contain player names, accounts, device identifiers, game, level, mode or location. We do not infer your country using GPS, IP geolocation, device locale or storefront.</p>
+  <p>The collector adds the amount to anonymous lifetime country and worldwide totals, separately from general anonymous daily counts. It does not store a raw event history, country-linked gameplay records or client network addresses. The reverse proxy removes IP headers and disables access logging for this endpoint. Network providers still process the connection address to deliver your request.</p>
+  <p>Country tags are disabled by default. Turning off optional count sharing clears the local country choice. Past anonymous aggregate contributions cannot be separated and removed for a particular person because there is no individual identifier. See the <a href="/privacy#country-rescues">privacy policy</a> and <a href="/privacy/choices#country-choice">your privacy choices</a>.</p>
+</section>
