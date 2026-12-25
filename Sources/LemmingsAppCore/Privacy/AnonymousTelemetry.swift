@@ -37,28 +37,37 @@ public struct AnonymousTelemetryEvent: Encodable, Equatable, Sendable {
         case allSoundtracksDownloaded = "all_soundtracks_downloaded"
     }
 
-    public let v = 1
+    public var v: Int { country == nil ? 1 : 2 }
     public let event: Kind
     public let game: String?
     public let level: String?
     public let mode: String?
     public let amount: Int?
+    public let country: String?
 
     public init(_ event: Kind, game: String? = nil, level: String? = nil,
-         mode: String? = nil, amount: Int? = nil) {
+         mode: String? = nil, amount: Int? = nil, country: String? = nil) {
         self.event = event
         self.game = game
         self.level = level
         self.mode = mode
         self.amount = amount
+        self.country = event == .lemmingsSaved && country.map(RescueCountry.codes.contains) == true ? country : nil
     }
 
-    private enum CodingKeys: String, CodingKey { case v, event, game, level, mode, amount }
+    private enum CodingKeys: String, CodingKey { case v, event, game, level, mode, amount, country }
 
     public func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
         try values.encode(v, forKey: .v)
         try values.encode(event, forKey: .event)
+        if let country {
+            // Country participation sends only amount and the chosen country,
+            // never the level, game, mode or identifiers.
+            try values.encode(country, forKey: .country)
+            try values.encode(amount, forKey: .amount)
+            return
+        }
         try values.encode(game, forKey: .game)
         try values.encode(level, forKey: .level)
         try values.encode(mode, forKey: .mode)
@@ -168,6 +177,7 @@ public struct SavedLemmingsCounter: Sendable {
     public static let shared = AnonymousTelemetry()
     public static let consentKey = "AnonymousTelemetryConsentV1"
     public static let decidedKey = "AnonymousTelemetryDecisionV1"
+    private static let rescueCountryKey = "AnonymousTelemetryRescueCountryV1"
     private static let countsKey = "AnonymousTelemetryCountsV1"
     private static let countsBackupKey = "AnonymousTelemetryCountsBeforeResetV1"
     private static let activeDayKey = "AnonymousTelemetryActiveDayV1"
@@ -215,11 +225,30 @@ public struct SavedLemmingsCounter: Sendable {
     public var consentDecided: Bool { defaults.bool(forKey: Self.decidedKey) }
     public var sharesCounts: Bool { endpoint != nil && defaults.bool(forKey: Self.consentKey) }
 
+    /// Separate, explicit country participation. No default or inference from
+    /// locale, IP address or GPS. Revoking general sharing also clears it.
+    public var rescueCountry: String? {
+        guard sharesCounts, let code = defaults.string(forKey: Self.rescueCountryKey),
+              RescueCountry.codes.contains(code) else { return nil }
+        return code
+    }
+
+    @discardableResult public func setRescueCountry(_ code: String?) -> Bool {
+        if let code {
+            guard sharesCounts, RescueCountry.codes.contains(code) else { return false }
+            defaults.set(code, forKey: Self.rescueCountryKey)
+        } else {
+            defaults.removeObject(forKey: Self.rescueCountryKey)
+        }
+        return true
+    }
+
     public func setSharing(_ enabled: Bool) {
         let wasSharing = sharesCounts
         defaults.set(true, forKey: Self.decidedKey)
         defaults.set(enabled && endpoint != nil, forKey: Self.consentKey)
         if !enabled {
+            defaults.removeObject(forKey: Self.rescueCountryKey)
             uploads.values.forEach { $0.cancel() }
             uploads.removeAll()
             installationUploadID = nil
@@ -347,6 +376,19 @@ public struct SavedLemmingsCounter: Sendable {
 
     private struct PublicSavedTotal: Decodable { let saved: Int }
 
+    public func publicCountryLeaderboard() async throws -> CountryRescueLeaderboard {
+        guard let endpoint else { throw URLError(.badURL) }
+        let request = URLRequest(url: endpoint.appendingPathComponent("v1/saved-by-country"),
+                                 cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+        let (data, response) = try await transport.data(for: request)
+        guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+              data.count <= 48_000 else { throw URLError(.badServerResponse) }
+        let board = try JSONDecoder().decode(CountryRescueLeaderboard.self, from: data)
+        guard board.valid else { throw URLError(.badServerResponse) }
+        return board
+    }
+
+
     #if os(macOS)
     /// Owner credentials stay in this Mac's preferences, scoped to the service.
     public var savedDashboardToken: String? {
@@ -400,13 +442,8 @@ public struct SavedLemmingsCounter: Sendable {
 
     @discardableResult private func upload(_ event: AnonymousTelemetryEvent,
                                           onSuccess: (@MainActor () -> Void)? = nil) -> UUID? {
-        guard sharesCounts, let endpoint,
-              let body = try? JSONEncoder().encode(event) else { return nil }
-        var request = URLRequest(url: endpoint.appendingPathComponent("v1/event"))
-        request.httpMethod = "POST"
-        request.httpBody = body
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("UltimateLemmingsCounts/1", forHTTPHeaderField: "User-Agent")
+        guard sharesCounts, let endpoint else { return nil }
+        let chosenCountry = event.event == .lemmingsSaved ? rescueCountry : nil
         let id = UUID()
         uploads[id] = Task { [weak self, transport] in
             guard let self else { return }
@@ -415,9 +452,29 @@ public struct SavedLemmingsCounter: Sendable {
                 if self.installationUploadID == id { self.installationUploadID = nil }
             }
             guard !Task.isCancelled, self.sharesCounts else { return }
-            guard let (_, response) = try? await transport.data(for: request),
-                  let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+            // Recheck the opt-in just before transmittal. A queued rescue
+            // becomes a normal untagged count if participation was withdrawn.
+            let country = chosenCountry == self.rescueCountry ? chosenCountry : nil
+            let outgoing = AnonymousTelemetryEvent(event.event, game: event.game, level: event.level,
+                 mode: event.mode, amount: event.amount, country: country)
+            func request(_ value: AnonymousTelemetryEvent) throws -> URLRequest {
+                var result = URLRequest(url: endpoint.appendingPathComponent("v1/event"))
+                result.httpMethod = "POST"
+                result.httpBody = try JSONEncoder().encode(value)
+                result.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                result.setValue("UltimateLemmingsCounts/1", forHTTPHeaderField: "User-Agent")
+                return result
+            }
+            guard let (_, response) = try? await transport.data(for: request(outgoing)),
+                  let http = response as? HTTPURLResponse,
                   !Task.isCancelled, self.sharesCounts else { return }
+            if http.statusCode == 400, outgoing.country != nil {
+                // A legacy collector explicitly rejected v2 before writing.
+                // Fall back only on that rejection, never on an ambiguous timeout.
+                guard let (_, legacyResponse) = try? await transport.data(for: request(event)),
+                      let legacy = legacyResponse as? HTTPURLResponse, (200..<300).contains(legacy.statusCode),
+                      !Task.isCancelled, self.sharesCounts else { return }
+            } else if !(200..<300).contains(http.statusCode) { return }
             onSuccess?()
         }
         return id

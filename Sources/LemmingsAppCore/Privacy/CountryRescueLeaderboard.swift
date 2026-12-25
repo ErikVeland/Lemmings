@@ -1,0 +1,58 @@
+import Foundation
+
+/// Country is a voluntary team choice, not an inferred location. This fixed
+/// ISO 3166-1 alpha-2 list matches the server's public-domain IANA tz table.
+public enum RescueCountry {
+    public static let codes = Set("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(separator: " ").map(String.init))
+
+    public static func name(_ code: String, locale: Locale = .current) -> String {
+        locale.localizedString(forRegionCode: code) ?? code
+    }
+
+    public static func sortedCodes(locale: Locale = .current) -> [String] {
+        codes.sorted {
+            let left = name($0, locale: locale), right = name($1, locale: locale)
+            let order = left.compare(right, options: [.caseInsensitive, .diacriticInsensitive], locale: locale)
+            return order == .orderedSame ? $0 < $1 : order == .orderedAscending
+        }
+    }
+}
+
+public struct CountryRescueLeaderboard: Decodable, Sendable, Equatable {
+    public struct Row: Decodable, Sendable, Equatable {
+        public let country: String
+        public let saved: Int
+    }
+
+    public let saved: Int
+    public let unattributed: Int
+    public let smallCountryRescues: Int
+    public let minimumCountryRescues: Int
+    public let countries: [Row]
+
+    public var valid: Bool {
+        guard saved >= 0, unattributed >= 0, smallCountryRescues >= 0,
+              minimumCountryRescues >= 100, countries.count <= RescueCountry.codes.count,
+              Set(countries.map(\.country)).count == countries.count,
+              countries.allSatisfy({ RescueCountry.codes.contains($0.country) && $0.saved >= minimumCountryRescues })
+        else { return false }
+        var total = 0
+        for value in [unattributed, smallCountryRescues] + countries.map(\.saved) {
+            let (next, overflow) = total.addingReportingOverflow(value)
+            guard !overflow else { return false }
+            total = next
+        }
+        return total == saved
+    }
+
+    public var ranked: [(rank: Int, row: Row)] {
+        var rank = 0
+        var previous: Int?
+        return countries.sorted { $0.saved == $1.saved ? $0.country < $1.country : $0.saved > $1.saved }
+            .enumerated().map { index, row in
+                if row.saved != previous { rank = index + 1 }
+                previous = row.saved
+                return (rank, row)
+            }
+    }
+}

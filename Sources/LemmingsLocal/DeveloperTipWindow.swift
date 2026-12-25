@@ -2,6 +2,7 @@
 import AppKit
 import LemmingsAppCore
 import LemmingsGameArt
+import NxlvKit
 
 @MainActor final class DeveloperTipWindow {
     static let shared = DeveloperTipWindow()
@@ -63,6 +64,10 @@ import LemmingsGameArt
             button.identifier = .init(action.id)
             button.setAccessibilityLabel(action.title)
             button.isEnabled = action.enabled
+        }
+        page.addSecondaryAction(L10n.text("More Apps")) { [weak page] in
+            guard let window = page?.window else { return }
+            AboutWindow.showMoreApps(owner: window)
         }
         return page
     }

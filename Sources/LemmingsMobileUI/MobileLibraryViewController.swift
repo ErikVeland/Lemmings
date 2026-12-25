@@ -396,7 +396,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 if controller.route == .firstPlayer { controller.rebuild() }
             }
         }
-        if MobileResourceAccess.isStore {
+        if usesStoreSupportPage {
             supportPurchases.onChange = { [weak self] in
                 guard let self, self.route == .home || self.route == .support else { return }
                 self.rebuild()
@@ -803,7 +803,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                         #if os(iOS) || os(visionOS)
                         self.checkDeskClock()
                         #endif
-                        if MobileResourceAccess.isStore {
+                        if self.usesStoreSupportPage {
                             if self.route == .support { self.rebuild() }
                             Task { await self.supportPurchases.entitlements.refresh() }
                         }
@@ -1438,6 +1438,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                                 footer: [back])
             canvas.preview = nil
         }
+        if (route == .about && !playingAboutIntro) || route == .support || route == .developerTip {
+            canvas.page.footer.append(.init("portfolio.moreApps", L10n.text("More Apps")))
+        }
+        if route == .support && usesStoreSupportPage && developerTip != nil {
+            canvas.page.footer.append(.init("portfolio.tip", L10n.text("Leave a tip")))
+        }
         if !{ switch route { case .levels, .recordLevel, .recordHint: true; default: false } }() { canvas.previewSource = nil }
         view.setNeedsLayout()
         syncPages()
@@ -1689,6 +1695,13 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if handleAbout(id) { return }
         if handleSettings(id) { return }
         switch id {
+        case "portfolio.moreApps":
+            guard game == nil, route == .about || route == .support || route == .developerTip,
+                  presentedViewController == nil else { return }
+            present(MobilePortfolioViewController(), animated: true)
+        case "portfolio.tip":
+            guard route == .support, usesStoreSupportPage else { return }
+            showDeveloperTip()
         case "classic":
             guard library?.levels.isEmpty == false else { showMissingGameData(for: id); return }
             levelsBackRoute = .home; navigate(.levels); selectLevel(selectedIndex)
@@ -1762,10 +1775,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         #if os(iOS) || os(visionOS)
         case "deskClock": presentDeskClock(reason: .menu)
         case "support.coffee", "support.monthly":
-            guard route == .support, MobileResourceAccess.isStore else { return }
+            guard route == .support, usesStoreSupportPage else { return }
             Task { await supportPurchases.buy(action: id) }
         case "support.reload":
-            guard route == .support, MobileResourceAccess.isStore else { return }
+            guard route == .support, usesStoreSupportPage else { return }
             Task { await supportPurchases.load() }
         case "support.manage":
             guard route == .support, let scene = view.window?.windowScene else { return }
@@ -1783,7 +1796,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             guard route == .support else { return }
             navigate(previousRoute ?? .home)
             if route == .about && mobileAbout.status == nil { refreshAboutContributors() }
-        case "support.restore" where route == .support && MobileResourceAccess.isStore:
+        case "support.restore" where route == .support && usesStoreSupportPage:
             Task { await supportPurchases.restore() }
         case "donate":
             guard game == nil else { return }

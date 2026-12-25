@@ -16,7 +16,8 @@ enum MobileSupportPolicy {
     }
 
     static func usesStoreSupportPage(storeBuild: Bool) -> Bool {
-        storeBuild
+        // AR has a separate App Store record.
+        storeBuild && Bundle.main.bundleIdentifier != "academy.glasscode.ultimatelemmix.vision"
     }
 
     static func settingsActions(usesTipPage: Bool) -> [GameFrontEnd.Action] {
@@ -127,7 +128,7 @@ extension MobileLibraryViewController {
     }
 
     func showDeveloperTip() {
-        guard route == .about, game == nil, developerTip != nil else { return }
+        guard (route == .about || route == .support), game == nil, developerTip != nil else { return }
         navigate(.developerTip)
         guard route == .developerTip else { return }
         activateDeveloperTip()
@@ -154,8 +155,8 @@ extension MobileLibraryViewController {
         guard isDeveloperTipRoute, game == nil else { return true }
         switch id {
         case "developerTip.back":
-            navigate(.about)
-            if mobileAbout.status == nil { refreshAboutContributors() }
+            navigate(previousRoute ?? .about)
+            if route == .about && mobileAbout.status == nil { refreshAboutContributors() }
         case "developerTip.buy", "developerTip.buyAgain", "developerTip.retry":
             developerTip?.handle(id)
         default:

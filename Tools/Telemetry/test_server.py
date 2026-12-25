@@ -48,6 +48,45 @@ class TelemetryTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 validate_event(bad)
 
+    def test_country_v2_accepts_only_known_codes_on_rescues(self):
+        event = {"v": 2, "event": "lemmings_saved", "amount": 100, "country": "AU"}
+        self.assertEqual(validate_event(event), ("lemmings_saved", "", "", "", 100, "AU"))
+        for bad in [dict(event, country="ZZ"), dict(event, country="au"), dict(event, country="001"),
+                    dict(event, country=None), dict(event, country=[]), dict(event, v=1),
+                    dict(event, event="level_start"), dict(event, playerID="private"), dict(event, ip="1.2.3.4"),
+                    dict(event, game="lemmings"), dict(event, level="level-1"), dict(event, mode="solo"),
+                    dict(event, amount=0), dict(event, amount=True)]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate_event(bad)
+
+    def test_country_totals_match_worldwide_and_group_small_countries(self):
+        legacy = ("lemmings_saved", "lemmings", "level-1", "solo", 27)
+        self.store.add(legacy)
+        for amount, country in [(120, "AU"), (100, "NO"), (100, "GB"), (99, "NZ")]:
+            self.store.add(("lemmings_saved", "", "", "", amount, country))
+        self.store.add(("level_win", "lemmings", "level-1", "solo", 1))
+        result = self.store.saved_by_country()
+        self.assertEqual(result["saved"], 446)
+        self.assertEqual(self.store.saved_total(), 446)
+        self.assertEqual(result["unattributed"], 27)
+        self.assertEqual(result["smallCountryRescues"], 99)
+        self.assertEqual(result["countries"], [{"country":"AU","saved":120}, {"country":"GB","saved":100}, {"country":"NO","saved":100}])
+        with sqlite3.connect(self.store.path) as db:
+            self.assertEqual([row[1] for row in db.execute("PRAGMA table_info(country_saved_totals)")], ["country", "count"])
+            self.assertNotIn("country", [row[1] for row in db.execute("PRAGMA table_info(counts)")])
+
+    def test_legacy_database_remains_unattributed_after_additive_migration(self):
+        database = Path(self.temporary.name) / "old.sqlite3"
+        with sqlite3.connect(database) as db:
+            db.execute("CREATE TABLE lifetime_totals(name TEXT PRIMARY KEY, count INTEGER NOT NULL)")
+            db.execute("INSERT INTO lifetime_totals VALUES ('lemmings_saved', 198115)")
+        migrated = CountStore(database)
+        self.assertEqual(migrated.saved_by_country(), {"saved":198115, "unattributed":198115,
+            "smallCountryRescues":0, "minimumCountryRescues":100, "countries":[]})
+        migrated.add(("lemmings_saved", "", "", "", 105, "AU"))
+        self.assertEqual(migrated.saved_total(), 198220)
+        self.assertEqual(migrated.saved_by_country()["unattributed"], 198115)
+
     def test_store_contains_aggregate_counts_only(self):
         event = ("level_win", "lemmings", "level-54", "solo", 1)
         self.store.add(event)
@@ -131,6 +170,16 @@ class TelemetryTests(unittest.TestCase):
             self.assertEqual(connection.getresponse().status, 204)
             connection.request("GET", "/v1/saved")
             self.assertEqual(json.loads(connection.getresponse().read()), {"saved": 7})
+            connection.request("POST", "/v1/event", json.dumps({"v":2,"event":"lemmings_saved","amount":105,"country":"AU"}),
+                               {"Content-Type": "application/json"})
+            self.assertEqual(connection.getresponse().status, 204)
+            connection.request("GET", "/v1/saved-by-country")
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(json.loads(response.read()), {"saved":112,"unattributed":7,"smallCountryRescues":0,
+                "minimumCountryRescues":100,"countries":[{"country":"AU","saved":105}]})
+            connection.request("GET", "/v1/saved-by-country?country=AU")
+            self.assertEqual(connection.getresponse().status, 400)
             connection.request("GET", "/v1/saved?days=30")
             self.assertEqual(connection.getresponse().status, 400)
             connection.request("GET", "/v1/contributors.md")

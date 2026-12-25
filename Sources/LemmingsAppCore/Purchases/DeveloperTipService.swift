@@ -87,7 +87,13 @@ public enum DeveloperTipState: Equatable, Sendable {
 }
 
 @MainActor public final class DeveloperTipService {
-    public nonisolated static let productID = "academy.glasscode.ultimatelemmix.tip"
+    public nonisolated static let productID = productID(for: Bundle.main.bundleIdentifier)
+
+    public nonisolated static func productID(for bundleIdentifier: String?) -> String {
+        bundleIdentifier == "academy.glasscode.ultimatelemmix.vision"
+            ? "academy.glasscode.ultimatelemmix.vision.support.tip"
+            : "academy.glasscode.ultimatelemmix.tip"
+    }
     public static let shared = DeveloperTipService()
 
     public private(set) var state: DeveloperTipState = .idle
