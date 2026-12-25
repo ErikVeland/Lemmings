@@ -196,7 +196,7 @@ extension MobileLibraryViewController {
                       selected: telemetry.rescueCountry == code)
             }
             var page = GameFrontEnd.Page(title: L10n.text("Choose a country"),
-                subtitle: L10n.text("Optional. Only the country code and rescue count are shared."),
+                subtitle: L10n.text("Optional. Choose a team for future rescues; never your inferred location."),
                 rows: rows, footer: [back])
             page.backActionID = back.id
             return page
@@ -220,7 +220,7 @@ extension MobileLibraryViewController {
         }
         if !rankings.countryStatus.isEmpty, board != nil { details.append(rankings.countryStatus) }
         if !telemetry.sharesCounts { details.append(L10n.text("Enable optional count sharing in Privacy to take part.")) }
-        details.append(L10n.text("A chosen country is not your location. No IP, GPS, name or device ID is stored; small country totals stay grouped."))
+        details.append(L10n.text("Optional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually."))
         var page = GameFrontEnd.Page(title: L10n.text("Rescues by country"),
             rows: rows, details: details,
             footer: [back,

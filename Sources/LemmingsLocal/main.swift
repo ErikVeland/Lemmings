@@ -10897,7 +10897,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
         page.setSubtitle(L10n.text("Worldwide rescues") + ": " + board.saved.formatted())
         page.setStatistics([
           L10n.text("Country not specified") + ": " + board.unattributed.formatted(),
-          L10n.text("Small country totals grouped") + ": " + board.smallCountryRescues.formatted()
+          L10n.text("Small country totals grouped") + ": " + board.smallCountryRescues.formatted(),
+          L10n.text("Country teams rank after 100 rescues, not 100 people. Join or leave a team in Privacy settings.")
         ] + (board.countries.isEmpty ? [L10n.text("No country has reached 100 shared rescues yet.")] : []))
         for (index, entry) in board.ranked.enumerated() {
           let row = page.addListAction("\(entry.rank). \(RescueCountry.name(entry.row.country))  \(entry.row.saved.formatted())", at: index) {}
