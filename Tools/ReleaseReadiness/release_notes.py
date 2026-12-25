@@ -22,6 +22,20 @@ def render_release_notes(draft: str, build: str, base: str, commit: str) -> str:
         raise ValueError("The draft must not contain a release commit. The package adds it.")
 
     lines.insert(lines.index(build_line) + 1, f"Release commit: {commit}")
+    # Only direct Ultimate Lemmings publishes macOS assets. The preserved mobile
+    # build counters remain necessary in candidate history, but are not public
+    # downloads in the direct release. Do not relabel the separate Lemmix lane.
+    if lines and lines[0].startswith("# Ultimate Lemmings "):
+        archive = re.compile(r"Platform builds: Mac (\d+), iPhone/iPad/Duo (\d+), Apple TV (\d+)$")
+        for index, line in enumerate(lines):
+            match = archive.fullmatch(line)
+            if match:
+                mac, ios, tvos = match.groups()
+                if mac != build:
+                    raise ValueError("The Mac publication build differs from the draft.")
+                lines[index] = f"Platform builds: Mac {mac} (macOS-only direct download)"
+                lines.extend(["", "## Archived mobile build metadata", "", f"The archived preservation counters (iPhone/iPad/Duo {ios}, Apple TV {tvos}) are not included in this release.", "", "For current mobile and TV releases, see [Ultimate Lemmix on the App Store](https://apps.apple.com/au/app/id6836347807). Apple Vision Pro uses [Ultimate Lemmix AR](https://apps.apple.com/au/app/id6842349614). Their release versions are independent of this Mac download."])
+                break
     return "\n".join(lines) + "\n"
 
 

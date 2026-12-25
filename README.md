@@ -46,12 +46,17 @@ notes. Read [release scope](Documentation/ReleaseScope.md) for the distinction
 between advertised versions and retained acceptance evidence, and the
 [tester guide](Documentation/BetaTesting.md) for manual testing.
 
-iPhone and iPad users can add the
-[app source](https://raw.githubusercontent.com/ErikVeland/Lemmings/main/altstore.json)
-in AltStore Classic, SideStore or Feather, or download the IPA from the release.
-See the [installation guide](Documentation/AltStore.md) for signing and device-check
-limits, and the [iOS distribution register](Documentation/IOSDistribution.md) for
-other stores and outstanding submissions.
+The current direct **Ultimate Lemmings** release is [for macOS only](https://github.com/ErikVeland/Lemmings/releases/latest). For the separately published Apple apps, use
+[Ultimate Lemmix on the App Store](https://apps.apple.com/au/app/id6836347807)
+for iPhone, iPad and Apple TV, or [Ultimate Lemmix AR for Apple Vision Pro](https://apps.apple.com/au/app/id6842349614).
+The App Store versions follow their own release schedule.
+
+**Archived sideload builds:** iPhone and iPad users can still add the
+[archival app source](https://raw.githubusercontent.com/ErikVeland/Lemmings/main/altstore.json)
+in AltStore Classic, SideStore or Feather. The feed links the specific older IPA releases;
+the current direct Mac release does not contain an IPA. See the
+[installation guide](Documentation/AltStore.md) for signing and device-check limits,
+and the [iOS distribution register](Documentation/IOSDistribution.md) for other stores and outstanding submissions.
 
 Use this repository for project source, bug reports and release downloads,
 including supplemental artwork handoffs. See the

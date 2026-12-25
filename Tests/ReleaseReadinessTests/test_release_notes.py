@@ -17,6 +17,23 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertIn(f"Build: 45\nRelease commit: {self.COMMIT}\n", result)
         self.assertTrue(result.endswith("\n\nFixes.\n"))
 
+    def test_direct_mac_publication_labels_archival_platform_counters(self):
+        draft = self.DRAFT.replace("# 1.5", "# Ultimate Lemmings 1.5").replace("\n\nFixes", "\nPlatform builds: Mac 45, iPhone/iPad/Duo 48, Apple TV 23\n\nFixes")
+        result = render_release_notes(draft, "45", "v1.2-build41", self.COMMIT)
+        self.assertIn("Platform builds: Mac 45 (macOS-only direct download)", result)
+        self.assertNotIn("Platform builds: Mac 45, iPhone", result)
+        self.assertIn("## Archived mobile build metadata", result)
+        self.assertIn("(iPhone/iPad/Duo 48, Apple TV 23) are not included", result)
+        self.assertIn("https://apps.apple.com/au/app/id6836347807", result)
+        self.assertIn("https://apps.apple.com/au/app/id6842349614", result)
+        self.assertIn("Fixes.", result)
+
+    def test_lemmix_notes_are_not_relabelled_as_archival(self):
+        draft = self.DRAFT.replace("# 1.5", "# Ultimate Lemmix 1.5").replace("\n\nFixes", "\nPlatform builds: Mac 45, iPhone/iPad/Duo 45, Apple TV 45\n\nFixes")
+        result = render_release_notes(draft, "45", "v1.2-build41", self.COMMIT)
+        self.assertIn("Platform builds: Mac 45, iPhone/iPad/Duo 45, Apple TV 45", result)
+        self.assertNotIn("Archived mobile", result)
+
     def test_rejects_a_stale_build_or_base(self):
         with self.assertRaisesRegex(ValueError, "build 46"):
             render_release_notes(self.DRAFT, "46", "v1.2-build41", self.COMMIT)
