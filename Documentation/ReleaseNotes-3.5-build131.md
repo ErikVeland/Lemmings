@@ -6,7 +6,7 @@ Platform builds: Mac 131, archival iPhone/iPad/Duo 48 and Apple TV 23 (not submi
 
 ## What's new
 
-- Shared mobile code now opens Import & Convert directly from Home to use the established Game Data import and conversion flow. Play still holds the level library.
+- Shared mobile code now opens Import & Convert directly from Home to use the established Game Data import and conversion flow. The entry disappears after the original resource conversion is ready; Play still holds the level library.
 - Optional worldwide rescue leaderboard: select a country team in Privacy. Only future rescues that you choose to share receive a country attribution. Historical rescues stay unassigned, and countries appear in rankings after 100 rescues (not 100 people).
 - Seasonal home and desk clock art for Christmas and New Year, with no change to gameplay, music or preferences.
 - Explore More Apps in About and Support, with optional support purchases where available.

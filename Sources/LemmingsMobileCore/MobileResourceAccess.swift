@@ -15,6 +15,26 @@ public enum MobileResourceAccess {
                                     bundledResources: resources)
     }
 
+    /// The active resource tree is validated by the normal importer and startup restoration.
+    /// Require the actual original campaign/artwork payloads, rather than a saved installation
+    /// flag, a starter level, fan runtime or one imported game. Bundled preservation resources
+    /// satisfy the same check without asking the player to convert again.
+    public static let conversionRequiredResources = [
+        "Ports/lemmings_dos_1991-07-30/MAIN.DAT",
+        "Ports/lemmings_dos_1991-07-30/LEVEL000.DAT",
+        "Ports/lemmings_dos_1991-07-30/LEVEL009.DAT",
+        "Ports/Lemm2/VLEMMS.DAT",
+        "Ports/Lemm2/STYLES/CLASSIC.DAT",
+        "Ports/LEM3CD/GRAPHICS/TRIBE004.IND",
+        "Ports/LEM3CD/GRAPHICS/TRIBE005.IND",
+        "Ports/LEM3CD/GRAPHICS/TRIBE010.IND",
+        "MacArtwork/lemmings/manifest.json"
+    ]
+
+    public static func completeOriginalConversion(contains: (String) -> Bool = { GameResources.file($0) != nil }) -> Bool {
+        conversionRequiredResources.allSatisfy(contains)
+    }
+
     public static var hasOriginalGameData: Bool {
         guard let store = try? MobileContentStore() else { return false }
         return MobileGameDataKind.allCases.contains { kind in
