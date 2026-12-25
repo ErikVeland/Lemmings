@@ -159,9 +159,12 @@ def privacy_manifest():
         raise ValueError('The Store privacy collection declarations changed. Review their source evidence.')
     for category, row in categories.items():
         analytics = category == 'NSPrivacyCollectedDataTypeProductInteraction'
-        purpose = 'NSPrivacyCollectedDataTypePurposeAnalytics' if analytics else 'NSPrivacyCollectedDataTypePurposeAppFunctionality'
+        purposes = {'NSPrivacyCollectedDataTypePurposeAppFunctionality'}
+        if analytics:
+            # Anonymous rescue counts also drive a player-facing country leaderboard.
+            purposes.add('NSPrivacyCollectedDataTypePurposeAnalytics')
         if (row['NSPrivacyCollectedDataTypeTracking'] or row['NSPrivacyCollectedDataTypeLinked'] != (not analytics)
-                or row['NSPrivacyCollectedDataTypePurposes'] != [purpose]):
+                or set(row['NSPrivacyCollectedDataTypePurposes']) != purposes):
             raise ValueError('The Store privacy purpose or linkage declaration changed.')
     return data
 

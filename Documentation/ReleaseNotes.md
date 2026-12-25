@@ -1,6 +1,6 @@
 # Release notes
 
-The current source candidate is **3.5** (Mac build 131, iOS build 48, tvOS build 23).
+The current source version is **3.5** (Mac build 131, iOS build 48, tvOS build 23).
 The mobile build numbers are archival. The latest published Ultimate Lemmings release is 3.4.6.
 
 ## [3.5 build 131 candidate](ReleaseNotes-3.5-build131.md)
