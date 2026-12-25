@@ -1212,7 +1212,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
                 hotSeatTurn: hotSeat.map { playerName($0.turn) },
                 initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle, showsAbout: true,
                 television: television, quickPlayAvailable: catalogue != nil && !loading,
-                importAvailable: !loading && !restoringResources)
+                importAvailable: !loading && !restoringResources,
+                conversionComplete: MobileResourceAccess.completeOriginalConversion())
             if let support = supportPurchases.homeAction(storeBuild: MobileResourceAccess.isStore) {
                 canvas.page.footer.append(support)
             }

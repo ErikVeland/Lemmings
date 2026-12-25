@@ -1,5 +1,6 @@
 import Testing
 import LemmingsGameArt
+import LemmingsMobileCore
 import NxlvKit
 
 struct HomeContinueTests {
@@ -37,8 +38,25 @@ struct HomeContinueTests {
         }
         let busy = MobileHomeArt.page(continueAction: nil, initials: "", importAvailable: false)
         #expect(busy.rows.first { $0.id == "data" }?.enabled == false)
+        let ready = MobileHomeArt.page(continueAction: nil, initials: "", conversionComplete: true)
+        #expect(!ready.rows.contains { $0.id == "data" })
+        #expect(ready.rows.filter(\.primary).map(\.id) == ["play"])
+        let failed = MobileHomeArt.page(continueAction: nil, initials: "", importAvailable: true, conversionComplete: false)
+        #expect(failed.rows.first { $0.id == "data" }?.enabled == true)
         let tv = MobileHomeArt.page(continueAction: nil, initials: "", television: true)
         #expect(!tv.rows.contains { $0.id == "data" })
+    }
+
+    @Test func originalConversionRequiresRealCampaignAndArtworkFiles() {
+        let required = Set(MobileResourceAccess.conversionRequiredResources)
+        #expect(!MobileResourceAccess.completeOriginalConversion { _ in false })
+        let starterOnly = Set(["Ports/ultimate_lemmix_starter/MAIN.DAT", "FanRuntime/lemmings_dos_1991-07-30/MAIN.DAT"])
+        #expect(!MobileResourceAccess.completeOriginalConversion(contains: starterOnly.contains))
+        for missing in required {
+            let partial = required.subtracting([missing])
+            #expect(!MobileResourceAccess.completeOriginalConversion(contains: partial.contains))
+        }
+        #expect(MobileResourceAccess.completeOriginalConversion(contains: required.contains))
     }
 
     @Test func gamesAndCommunityCountersStayOffHome() {
