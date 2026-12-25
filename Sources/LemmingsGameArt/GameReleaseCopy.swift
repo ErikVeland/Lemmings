@@ -22,11 +22,20 @@ public enum GameReleaseCopy {
     private static var showcase: (String, String) {
         (L10n.text("Watch showcase"), L10n.text("Open About and choose Watch showcase to see tabletop play in action."))
     }
+    private static var countries: (String, String) {
+        (L10n.text("Worldwide rescues by country"), L10n.text("Choose an optional country team in Privacy. Future shared rescues count toward its worldwide total; past rescues stay unassigned."))
+    }
+    private static var holidays: (String, String) {
+        (L10n.text("Seasonal celebrations"), L10n.text("Look for quiet festive menu and desk clock artwork over Christmas and New Year."))
+    }
+    private static var portfolio: (String, String) {
+        (L10n.text("More apps"), L10n.text("Discover more apps from GenErik in About and Support."))
+    }
     public static var releaseHighlights: [(String, String)] {
         #if os(visionOS)
-        [tabletop]
+        [countries, holidays, portfolio, tabletop]
         #else
-        [showcase, tabletop]
+        [countries, holidays, portfolio, showcase, tabletop]
         #endif
     }
     public static var sections: [(String, String)] { releaseHighlights }

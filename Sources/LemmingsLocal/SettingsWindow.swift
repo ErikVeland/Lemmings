@@ -286,7 +286,7 @@ import NxlvKit
   private var privacyHelp: String {
     telemetry.endpoint == nil
       ? L10n.text("This build has no shared counts service. Play insights show this Mac only.")
-      : L10n.text("Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nCountry participation is optional. Only the selected country code and rescue count are sent for these rescues. No GPS or IP geolocation is used. Country totals are public only after 100 rescues; smaller totals are grouped. Anonymous past totals cannot be removed individually. Network providers process your address during delivery.")
+      : L10n.text("Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually.")
   }
 
   private func popUp(_ action: Selector) -> NSPopUpButton {
@@ -823,7 +823,7 @@ import NxlvKit
     guard telemetry.sharesCounts else { return }
     help.dismiss()
     let chooser = GameMenuPage(title: L10n.text("Choose a country"),
-      subtitle: L10n.text("Optional. Only the country code and rescue count are shared."))
+      subtitle: L10n.text("Optional. Choose a team for future rescues; never your inferred location."))
     chooser.listColumnsEnabled = false
     let select: (String?) -> Void = { [weak self, weak chooser] code in
       guard let self, let chooser, self.telemetry.setRescueCountry(code) else { return }
