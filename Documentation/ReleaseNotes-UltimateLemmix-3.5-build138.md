@@ -1,8 +1,9 @@
 # Ultimate Lemmix 3.5
 
 Build: 138
-Release base: 3.4.6
-Platform builds: Mac 138, iPhone/iPad/Duo 138, Apple TV 138, Apple Vision Pro 12
+Release base: 9425d5fcadc27527884d4143d5dd63e48c6a54b5
+Platform builds: Mac 138, iPhone/iPad/Duo 138, Apple TV 138
+Apple Vision Pro build: 12
 
 ## What's new
 
@@ -12,4 +13,4 @@ Platform builds: Mac 138, iPhone/iPad/Duo 138, Apple TV 138, Apple Vision Pro 12
 - Explore More Apps in About and Support, with optional support purchases where available.
 - Includes the corrected shared NeoLemmix and Chronicles skill artwork and the latest rendering regression tests.
 
-This is a release candidate; native builds, media and distribution checks must be completed before publication.
+Vision Pro has its own App Store record and build counter.

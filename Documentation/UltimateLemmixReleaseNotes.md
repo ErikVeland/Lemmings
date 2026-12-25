@@ -1,6 +1,9 @@
 # Ultimate Lemmix release history
 
-The current source version is **3.4.6** (Mac build 137, iOS build 137, tvOS build 137).
+The current source version is **3.5** (Mac build 138, iOS build 138, tvOS build 138).
+Read the [3.5 candidate release notes](ReleaseNotes-UltimateLemmix-3.5-build138.md).
+
+The most recent published source version is 3.4.6.
 Read the [3.4.6 release notes](ReleaseNotes-UltimateLemmix-3.4.6-build137.md).
 
 Read the [3.4.5 release notes](ReleaseNotes-UltimateLemmix-3.4.5-build136.md).
