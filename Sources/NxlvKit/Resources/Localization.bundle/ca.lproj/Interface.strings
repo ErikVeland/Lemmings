@@ -493,6 +493,7 @@
 "Choose a NeoLemmix level file." = "Tria un fitxer de nivell de NeoLemmix.";
 "Choose a NeoLemmix pack, or the 'levels' directory that contains packs." = "Tria un paquet de NeoLemmix o la carpeta «levels» que conté els paquets.";
 "Choose a button, then choose what it does during play." = "Tria un botó i decideix què fa durant el joc.";
+"Choose a country" = "Tria un país";
 "Choose a different available Classic artwork source for each level." = "Tria una font de gràfics clàssics diferent entre les disponibles per a cada nivell.";
 "Choose a different level." = "Tria un altre nivell.";
 "Choose a folder of ProTracker .mod files." = "Tria una carpeta de fitxers .mod del ProTracker.";
@@ -505,6 +506,7 @@
 "Choose a technique" = "Tria una tècnica";
 "Choose an action, then click a lemming. Walker turns or releases a blocker." = "Tria una acció i fes clic en un lemming. Caminador fa girar o allibera un bloquejador.";
 "Choose an action. Bricks and spades ask for a direction. Arrow keys move the camera." = "Tria una acció. Els maons i les pales requereixen una direcció. Les fletxes mouen la càmera.";
+"Choose an optional country team in Privacy. Future shared rescues count toward its worldwide total; past rescues stay unassigned." = "Tria un equip nacional opcional a Privadesa. Els rescats compartits futurs comptaran per al total mundial; els anteriors quedaran sense atribuir.";
 "Choose and order levels" = "Tria i ordena els nivells";
 "Choose another game or resume your journey." = "Tria un altre joc o reprèn el viatge.";
 "Choose another level or open Playlists to change the order." = "Tria un altre nivell o obre Llistes de reproducció per canviar-ne l’ordre.";
@@ -716,6 +718,9 @@
 "Counters" = "Comptadors";
 "Counting levels" = "Comptant els nivells";
 "Counting levels..." = "Comptant els nivells…";
+"Country leaderboard unavailable. Try again." = "Classificació per països no disponible. Torna-ho a provar.";
+"Country not specified" = "País no especificat";
+"Country teams rank after 100 rescues, not 100 people. Join or leave a team in Privacy settings." = "Els equips nacionals es classifiquen a partir de 100 rescats, no 100 persones. Uneix-te a un equip o deixa’l a la configuració de privadesa.";
 "Counts" = "Recomptes";
 "Create" = "Crea";
 "Create / View" = "Crea / Visualitza";
@@ -798,6 +803,7 @@
 "Disarmer" = "Desarmador";
 "Discard run" = "Descarta la partida";
 "Discard saved run" = "Descarta la partida desada";
+"Discover more apps from GenErik in About and Support." = "Descobreix més aplicacions de GenErik a Quant a i Suport.";
 "Discover: {0}" = "Descobreix: {0}";
 "Display" = "Pantalla";
 "Displayed it facing outward." = "La va posar de cara enfora.";
@@ -872,6 +878,7 @@
 "Enable controller" = "Activa el comandament";
 "Enable gamepad controls" = "Activa els controls del comandament";
 "Enable gamepad gameplay and menu controls in Classic, L2 and L3." = "Activa l’ús del comandament en el joc i als menús de Lemmings clàssic, L2 i L3.";
+"Enable optional count sharing in Privacy to take part." = "Activa la compartició opcional dels recomptes a Privadesa per participar-hi.";
 "End attempt" = "Acaba l’intent";
 "End attempt?" = "Vols acabar l’intent?";
 "End run" = "Acaba la partida";
@@ -1029,6 +1036,7 @@
 "Friends remain broadly supportive." = "Les amistats li continuen donant suport, a grans trets.";
 "From L2 menu: practice / tribe map / introduction" = "Des del menú de L2: pràctica / mapa de tribus / introducció";
 "Full" = "Complet";
+"Full leaderboard" = "Classificació completa";
 "Full rescue with no destructive skills or nuke." = "Rescat complet sense habilitats destructives ni detonació.";
 "Full solution" = "Solució completa";
 "Full studio CD-Audio arranged soundtrack and animated intro sequences." = "Banda sonora arranjada en estudi en CD d’àudio i seqüències d’introducció animades.";
@@ -1209,6 +1217,7 @@
 "Immanuel Kant emphasised moral duty and respect for people. People must never be treated merely as tools." = "Immanuel Kant destacava el deure moral i el respecte a les persones. Mai no se les ha de tractar com a simples eines.";
 "Immediately return to normal speed (1×)" = "Torna immediatament a la velocitat normal (1×)";
 "Import" = "Importa";
+"Import & Convert" = "Importa i converteix";
 "Import Lemmings 2 data" = "Importa les dades de Lemmings 2";
 "Import NeoLemmix data" = "Importa les dades de NeoLemmix";
 "Import fan pack" = "Importa un paquet de fans";
@@ -1611,6 +1620,7 @@
 "Look at the first wall in the route. Think about opening a passage at the height where the lemmings walk." = "Mira la primera paret de la ruta. Pensa com obrir un pas a l’alçada per on caminen els lemmings.";
 "Look below the lemmings. Changing the floor can open a route or keep the crowd in one place." = "Mira sota els lemmings. Modificar el terra pot obrir una ruta o retenir el grup en un lloc.";
 "Look for a diagonal route through the ground. Check where it would emerge and what lies below it." = "Busca una ruta en diagonal pel terreny. Comprova on sortiria i què hi ha a sota.";
+"Look for quiet festive menu and desk clock artwork over Christmas and New Year." = "Descobreix els discrets ornaments de Nadal i Cap d’Any al menú i al rellotge de taula.";
 "Look for the first gap or change in height. Work out where a staircase could reach firm ground." = "Busca el primer buit o desnivell. Calcula on podria arribar una escala fins a terra ferma.";
 "Lost" = "Perduts";
 "Low" = "Baix";
@@ -1728,6 +1738,8 @@
 "Moral surplus" = "Excedent moral";
 "More" = "Més";
 "More  {0}/{1}  ›" = "Més  {0}/{1}  ›";
+"More Apps" = "Més aplicacions";
+"More apps" = "Més aplicacions";
 "More rescued than the previous best-known target." = "Més rescats que el millor objectiu conegut fins ara.";
 "More {0}/{1} >" = "Més {0}/{1} >";
 "Mortar" = "Morter";
@@ -1843,6 +1855,8 @@
 "No announcement was necessary." = "No va caldre anunciar-ho.";
 "No appointment is required." = "No cal demanar hora.";
 "No complaints were received." = "No s’ha rebut cap queixa.";
+"No country" = "Cap país";
+"No country has reached 100 shared rescues yet." = "Cap país ha assolit encara els 100 rescats compartits.";
 "No entrance in the native L2 level." = "No hi ha cap entrada al nivell natiu de L2.";
 "No established target for this level yet." = "Encara no s’ha establert un objectiu per a aquest nivell.";
 "No fan level packs are available." = "No hi ha paquets de nivells de la comunitat disponibles.";
@@ -1983,6 +1997,8 @@
 "Opening moves" = "Moviments inicials";
 "Opens it for reassurance." = "L’obre per quedar-se més tranquil.";
 "Opted-in installs (all-time): {0}" = "Instal·lacions participants (total històric): {0}";
+"Optional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "Els totals per país són opcionals i fan servir l’equip que tries, no la teva ubicació. Només s’envien el codi del país escollit i el recompte de rescats atribuïts. No s’envien noms, identificadors de dispositiu ni coordenades GPS; no s’utilitza geolocalització IP. Els proveïdors de xarxa tracten la teva adreça durant la transmissió. Els països es classifiquen a partir de 100 rescats, no 100 persones. Els rescats anteriors no s’atribueixen a cap país. Tria Cap país en qualsevol moment per aturar les atribucions futures; les contribucions passades no es poden eliminar individualment dels totals.";
+"Optional. Choose a team for future rescues; never your inferred location." = "Opcional. Tria un equip per als rescats futurs; mai no es dedueix la teva ubicació.";
 "Options" = "Opcions";
 "Options / Menu" = "Opcions / Menú";
 "Or is it?" = "O potser no?";
@@ -2325,6 +2341,7 @@
 "Reduce added motion" = "Redueix el moviment afegit";
 "Reduce flashes" = "Redueix els flaixos";
 "Reduce motion" = "Redueix el moviment";
+"Refresh" = "Actualitza";
 "Release notes" = "Notes de la versió";
 "Release rate" = "Freqüència de sortida";
 "Release rate {0}" = "Freqüència de sortida {0}";
@@ -2374,6 +2391,7 @@
 "Rescue all {0} lemmings. Saved {1}." = "Rescata tots els {0} lemmings. Rescatats {1}.";
 "Rescue bonus {0}" = "Bonificació de rescat {0}";
 "Rescue count met. Complete the level to earn stars." = "Has assolit el recompte de rescat. Completa el nivell per guanyar estrelles.";
+"Rescue country" = "País de rescat";
 "Rescue every lemming in a level." = "Rescata tots els lemmings d’un nivell.";
 "Rescue lemmings from the preceding level first." = "Rescata primer els lemmings del nivell anterior.";
 "Rescue potential" = "Potencial de rescat";
@@ -2384,6 +2402,7 @@
 "Rescued {0} of {1}  ({2}%)" = "Rescatats {0} de {1}  ({2}%)";
 "Rescued {0}, up from your previous best of {1}." = "N’has rescatat {0}, per sobre del teu rècord anterior de {1}.";
 "Rescued: {0}. Required: {1}. {2}" = "Rescatats: {0}. Necessaris: {1}. {2}";
+"Rescues by country" = "Rescats per país";
 "Reserve carry-over unavailable" = "El trasllat de reserves no està disponible";
 "Reset" = "Restableix";
 "Reset button mappings" = "Restableix les assignacions dels botons";
@@ -2606,6 +2625,7 @@
 "Search keyboard commands" = "Cerca ordres de teclat";
 "Search levels" = "Cerca nivells";
 "Search playlists" = "Cerca llistes";
+"Seasonal celebrations" = "Festes de Nadal i Cap d’Any";
 "Section ${0} has no matching $END." = "La secció ${0} no té cap $END corresponent.";
 "Sega Genesis / Mega Drive FM" = "FM de la Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM de la Sega Genesis";
@@ -2651,7 +2671,7 @@
 "Shared records removed" = "Rècords compartits eliminats";
 "Shared tester library" = "Biblioteca compartida de provadors";
 "Shared: {0} days" = "Compartits: {0} dies";
-"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nThe shared saved total remains until the service owner resets it. The service sees your network address during delivery." = "Comparteix recomptes de joc i rècords mundials. Els rècords públics inclouen inicials dels jugadors, puntuacions i repeticions d’accions. No s’envia cap compte d’Apple ni cap adreça electrònica.\n\nEl total compartit de rescatats es conserva fins que el propietari del servei el restableix. El servei veu la teva adreça de xarxa durant l’enviament.";
+"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "Comparteix recomptes de joc i rècords mundials. Els rècords públics inclouen inicials dels jugadors, puntuacions i repeticions d’accions. No s’envia cap compte d’Apple ni cap adreça electrònica.\n\nEls totals per país són opcionals i fan servir l’equip que tries, no la teva ubicació. Només s’envien el codi del país escollit i el recompte de rescats atribuïts. No s’envien noms, identificadors de dispositiu ni coordenades GPS; no s’utilitza geolocalització IP. Els proveïdors de xarxa tracten la teva adreça durant la transmissió. Els països es classifiquen a partir de 100 rescats, no 100 persones. Els rescats anteriors no s’atribueixen a cap país. Tria Cap país en qualsevol moment per aturar les atribucions futures; les contribucions passades no es poden eliminar individualment dels totals.";
 "Sharing" = "Compartint";
 "Sharing..." = "Compartint…";
 "Shift+R: Retry" = "Shift+R: reintenta";
@@ -2713,6 +2733,7 @@
 "Slot {0}" = "Espai {0}";
 "Slower" = "Més lent";
 "Small Budget, Big Heart" = "Pressupost petit, cor gran";
+"Small country totals grouped" = "Totals petits per país agrupats";
 "Smooth Progression" = "Progrés gradual";
 "Solo starts" = "Inicis en solitari";
 "Solution" = "Solució";
@@ -3544,6 +3565,8 @@
 "Worldwide" = "Mundial";
 "Worldwide Game Center leaderboard. {0} {1}{2}" = "Classificació mundial del Game Center. {0} {1}{2}";
 "Worldwide rankings are not enabled in this build. Local records are saved." = "Les classificacions mundials no estan activades en aquesta versió. Els rècords locals es desen.";
+"Worldwide rescues" = "Rescats arreu del món";
+"Worldwide rescues by country" = "Rescats mundials per país";
 "Would happily go again." = "El repetiria de bon grat.";
 "Would recommend another." = "En recomanaria un altre.";
 "Xmas Lemmings 1991" = "Xmas Lemmings 1991";
@@ -3561,6 +3584,7 @@
 "Your Hot Seat stays saved. Continue with this player's solo progress." = "Els torns locals es mantenen desats. Continua amb el progrés en solitari d’aquest jugador.";
 "Your best rescue count on this level." = "El teu millor recompte de rescatats en aquest nivell.";
 "Your best: {0}" = "El teu rècord: {0}";
+"Your country" = "El teu país";
 "Your current attempt stays saved. The restored run starts paused." = "L’intent actual es manté desat. La partida restaurada comença en pausa.";
 "Your current session will stay saved." = "La sessió actual es mantindrà desada.";
 "Your fewest skills used to complete this level." = "El mínim d’habilitats que has utilitzat per superar aquest nivell.";

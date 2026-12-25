@@ -1211,7 +1211,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = MobileHomeArt.page(continueAction: homeContinuations().continueAction,
                 hotSeatTurn: hotSeat.map { playerName($0.turn) },
                 initials: initials, nextPlayerIndex: nextPlayerIndex, subtitle: subtitle, showsAbout: true,
-                television: television, quickPlayAvailable: catalogue != nil && !loading)
+                television: television, quickPlayAvailable: catalogue != nil && !loading,
+                importAvailable: !loading && !restoringResources)
             if let support = supportPurchases.homeAction(storeBuild: MobileResourceAccess.isStore) {
                 canvas.page.footer.append(support)
             }

@@ -32,14 +32,14 @@ public enum MobileHomeArt {
     }
 
     /// Home destinations after Continue. Settings stays in the footer.
-    public static let destinationIDs = ["hotSeat", "play", "profile", "worldwide"]
+    public static let destinationIDs = ["hotSeat", "play", "data", "profile", "worldwide"]
 
-    /// Home answers "what next?": one Continue action, then four destinations.
+    /// Home answers "what next?": one Continue action, then destinations.
     /// Games, saved routes and collections live on Play.
     public static func page(continueAction: GameFrontEnd.Action?, hotSeatTurn: String? = nil,
                             initials: String, nextPlayerIndex: Int? = nil,
                             subtitle: String = "", showsAbout: Bool = false, television: Bool = false,
-                            quickPlayAvailable: Bool = true) -> GameFrontEnd.Page {
+                            quickPlayAvailable: Bool = true, importAvailable: Bool = true) -> GameFrontEnd.Page {
         var rows: [GameFrontEnd.Action] = []
         if var action = continueAction {
             action.title = lineBreakProgress(action.title)
@@ -51,7 +51,8 @@ public enum MobileHomeArt {
             rows += [.init("play", L10n.text("Browse games")),
                      .init("shortGames", L10n.text("Quick play"), enabled: quickPlayAvailable), hotSeat]
         } else {
-            rows += [hotSeat, .init("play", L10n.text("Play"))]
+            rows += [hotSeat, .init("play", L10n.text("Play")),
+                     .init("data", L10n.text("Import & Convert"), enabled: importAvailable)]
         }
         rows += [.init("profile", L10n.text("Profile")), .init("worldwide", L10n.text("Community"))]
         let primaryID = continueAction.flatMap { $0.enabled ? $0.id : nil } ?? "play"

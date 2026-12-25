@@ -493,6 +493,7 @@
 "Choose a NeoLemmix level file." = "Kies een NeoLemmix-levelbestand.";
 "Choose a NeoLemmix pack, or the 'levels' directory that contains packs." = "Kies een NeoLemmix-pakket of de map 'levels' waarin de pakketten staan.";
 "Choose a button, then choose what it does during play." = "Kies een knop en stel daarna in wat die tijdens het spel doet.";
+"Choose a country" = "Kies een land";
 "Choose a different available Classic artwork source for each level." = "Kies per level een andere beschikbare bron voor Classic-illustraties.";
 "Choose a different level." = "Kies een ander level.";
 "Choose a folder of ProTracker .mod files." = "Kies een map met ProTracker-.mod-bestanden.";
@@ -505,6 +506,7 @@
 "Choose a technique" = "Kies een techniek";
 "Choose an action, then click a lemming. Walker turns or releases a blocker." = "Kies een actie en klik op een lemming. De loper keert deze om of bevrijdt een blokkeerder.";
 "Choose an action. Bricks and spades ask for a direction. Arrow keys move the camera." = "Kies een actie. Voor stenen en schoppen moet je een richting kiezen. Met de pijltjestoetsen beweeg je de camera.";
+"Choose an optional country team in Privacy. Future shared rescues count toward its worldwide total; past rescues stay unassigned." = "Kies vrijwillig een landenteam in Privacy. Toekomstige gedeelde reddingen tellen mee voor het wereldwijde totaal; eerdere reddingen blijven zonder land.";
 "Choose and order levels" = "Kies levels en bepaal de volgorde";
 "Choose another game or resume your journey." = "Kies een ander spel of hervat je reis.";
 "Choose another level or open Playlists to change the order." = "Kies een ander level of open Afspeellijsten om de volgorde te wijzigen.";
@@ -716,6 +718,9 @@
 "Counters" = "Tellers";
 "Counting levels" = "Levels tellen";
 "Counting levels..." = "Levels tellen…";
+"Country leaderboard unavailable. Try again." = "Landenranglijst niet beschikbaar. Probeer opnieuw.";
+"Country not specified" = "Land niet opgegeven";
+"Country teams rank after 100 rescues, not 100 people. Join or leave a team in Privacy settings." = "Landenteams worden na 100 reddingen gerangschikt, niet na 100 personen. Sluit je aan bij een team of verlaat het in de privacyinstellingen.";
 "Counts" = "Aantallen";
 "Create" = "Aanmaken";
 "Create / View" = "Maken / bekijken";
@@ -798,6 +803,7 @@
 "Disarmer" = "Ontmantelaar";
 "Discard run" = "Poging verwerpen";
 "Discard saved run" = "Opgeslagen spel wissen";
+"Discover more apps from GenErik in About and Support." = "Ontdek meer apps van GenErik bij Over en Ondersteuning.";
 "Discover: {0}" = "Ontdek: {0}";
 "Display" = "Weergave";
 "Displayed it facing outward." = "Zette het neer met de voorkant naar buiten.";
@@ -872,6 +878,7 @@
 "Enable controller" = "Controller inschakelen";
 "Enable gamepad controls" = "Gamepadbediening inschakelen";
 "Enable gamepad gameplay and menu controls in Classic, L2 and L3." = "Schakel gamepadbediening voor het spel en menu's in Classic, L2 en L3 in.";
+"Enable optional count sharing in Privacy to take part." = "Schakel optioneel delen van tellingen in Privacy in om mee te doen.";
 "End attempt" = "Poging beëindigen";
 "End attempt?" = "Poging beëindigen?";
 "End run" = "Poging beëindigen";
@@ -1029,6 +1036,7 @@
 "Friends remain broadly supportive." = "Vrienden blijven over het algemeen achter de beslissing staan.";
 "From L2 menu: practice / tribe map / introduction" = "Vanuit het L2-menu: oefenen / stammenkaart / introductie";
 "Full" = "Volledig";
+"Full leaderboard" = "Volledige ranglijst";
 "Full rescue with no destructive skills or nuke." = "Iedereen redden zonder destructieve vaardigheden of een nuke.";
 "Full solution" = "Volledige oplossing";
 "Full studio CD-Audio arranged soundtrack and animated intro sequences." = "Volledige, door de studio gearrangeerde cd-audiosoundtrack en geanimeerde introductiescènes.";
@@ -1209,6 +1217,7 @@
 "Immanuel Kant emphasised moral duty and respect for people. People must never be treated merely as tools." = "Immanuel Kant benadrukte morele plicht en respect voor mensen. Mensen mogen nooit louter als middel worden behandeld.";
 "Immediately return to normal speed (1×)" = "Direct terug naar normale snelheid (1×)";
 "Import" = "Importeren";
+"Import & Convert" = "Importeren en converteren";
 "Import Lemmings 2 data" = "Lemmings 2-gegevens importeren";
 "Import NeoLemmix data" = "NeoLemmix-gegevens importeren";
 "Import fan pack" = "Importeer fanpakket";
@@ -1611,6 +1620,7 @@
 "Look at the first wall in the route. Think about opening a passage at the height where the lemmings walk." = "Bekijk de eerste muur op de route. Denk na over een doorgang op de hoogte waar de lemmings lopen.";
 "Look below the lemmings. Changing the floor can open a route or keep the crowd in one place." = "Kijk onder de lemmings. Een aanpassing van de grond kan een route openen of de groep op één plek houden.";
 "Look for a diagonal route through the ground. Check where it would emerge and what lies below it." = "Zoek een diagonale route door de grond. Controleer waar die uitkomt en wat eronder ligt.";
+"Look for quiet festive menu and desk clock artwork over Christmas and New Year." = "Let rond Kerstmis en Nieuwjaar op subtiele feestversieringen in het menu en de bureauklok.";
 "Look for the first gap or change in height. Work out where a staircase could reach firm ground." = "Zoek de eerste opening of hoogteverandering. Bepaal waar een trap vaste grond kan bereiken.";
 "Lost" = "Verloren";
 "Low" = "Laag";
@@ -1728,6 +1738,8 @@
 "Moral surplus" = "Moreel overschot";
 "More" = "Meer";
 "More  {0}/{1}  ›" = "Meer  {0}/{1}  ›";
+"More Apps" = "Meer apps";
+"More apps" = "Meer apps";
 "More rescued than the previous best-known target." = "Meer gered dan bij het vorige bekende doel.";
 "More {0}/{1} >" = "Meer {0}/{1} >";
 "Mortar" = "Mortier";
@@ -1843,6 +1855,8 @@
 "No announcement was necessary." = "Een aankondiging was niet nodig.";
 "No appointment is required." = "Een afspraak maken is niet nodig.";
 "No complaints were received." = "Er zijn geen klachten binnengekomen.";
+"No country" = "Geen land";
+"No country has reached 100 shared rescues yet." = "Nog geen land heeft 100 gedeelde reddingen bereikt.";
 "No entrance in the native L2 level." = "Geen ingang in het native L2-level.";
 "No established target for this level yet." = "Voor dit level is nog geen doel vastgesteld.";
 "No fan level packs are available." = "Er zijn geen fanlevelpakketten beschikbaar.";
@@ -1983,6 +1997,8 @@
 "Opening moves" = "Openingszetten";
 "Opens it for reassurance." = "Doet het open ter geruststelling.";
 "Opted-in installs (all-time): {0}" = "Installaties met deelname (totaal): {0}";
+"Optional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "Landtotalen zijn optioneel en gebruiken je gekozen team, niet je locatie. Alleen de gekozen landcode en het aantal toegeschreven reddingen worden verzonden. Er worden geen naam, apparaat-ID of GPS-coördinaten verzonden; er wordt geen IP-geolocatie gebruikt. Netwerkproviders verwerken je adres tijdens de overdracht. Landen worden gerangschikt na 100 reddingen, niet na 100 personen. Eerdere reddingen krijgen geen land. Kies op elk moment Geen land om toekomstige toeschrijving te stoppen; individuele historische bijdragen kunnen niet uit de totalen worden verwijderd.";
+"Optional. Choose a team for future rescues; never your inferred location." = "Optioneel. Kies een team voor toekomstige reddingen; je locatie wordt nooit afgeleid.";
 "Options" = "Opties";
 "Options / Menu" = "Options / Menu";
 "Or is it?" = "Of toch wel?";
@@ -2325,6 +2341,7 @@
 "Reduce added motion" = "Extra beweging verminderen";
 "Reduce flashes" = "Lichtflitsen verminderen";
 "Reduce motion" = "Beweging verminderen";
+"Refresh" = "Vernieuwen";
 "Release notes" = "Releaseopmerkingen";
 "Release rate" = "Uitstroomsnelheid";
 "Release rate {0}" = "Uitstroomsnelheid {0}";
@@ -2374,6 +2391,7 @@
 "Rescue all {0} lemmings. Saved {1}." = "Red alle {0} lemmings. Gered: {1}.";
 "Rescue bonus {0}" = "Reddingsbonus {0}";
 "Rescue count met. Complete the level to earn stars." = "Reddingsdoel behaald. Voltooi het level om sterren te verdienen.";
+"Rescue country" = "Reddingsland";
 "Rescue every lemming in a level." = "Red elke lemming in een level.";
 "Rescue lemmings from the preceding level first." = "Red eerst de lemmings uit het vorige level.";
 "Rescue potential" = "Reddingspotentieel";
@@ -2384,6 +2402,7 @@
 "Rescued {0} of {1}  ({2}%)" = "{0} van {1} gered  ({2}%)";
 "Rescued {0}, up from your previous best of {1}." = "{0} gered, meer dan je vorige record van {1}.";
 "Rescued: {0}. Required: {1}. {2}" = "Gered: {0}. Vereist: {1}. {2}";
+"Rescues by country" = "Reddingen per land";
 "Reserve carry-over unavailable" = "Overdracht van de reserve niet beschikbaar";
 "Reset" = "Resetten";
 "Reset button mappings" = "Knoptoewijzingen herstellen";
@@ -2606,6 +2625,7 @@
 "Search keyboard commands" = "Toetsenbordopdrachten zoeken";
 "Search levels" = "Levels zoeken";
 "Search playlists" = "Afspeellijsten zoeken";
+"Seasonal celebrations" = "Feestdagen";
 "Section ${0} has no matching $END." = "Sectie ${0} heeft geen bijbehorende $END.";
 "Sega Genesis / Mega Drive FM" = "Sega Genesis / Mega Drive FM";
 "Sega Genesis FM" = "Sega Genesis FM";
@@ -2651,7 +2671,7 @@
 "Shared records removed" = "Gedeelde records verwijderd";
 "Shared tester library" = "Gedeelde testbibliotheek";
 "Shared: {0} days" = "Gedeeld: {0} dagen";
-"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nThe shared saved total remains until the service owner resets it. The service sees your network address during delivery." = "Deelt speltellingen en wereldwijde records. Openbare records bevatten initialen, scores en herhalingen van acties. Je Apple-account en e-mailadres worden niet verzonden.\n\nHet gedeelde aantal geredde lemmingen blijft bewaard totdat de beheerder het wist. De dienst ziet je netwerkadres tijdens de overdracht.";
+"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "Deelt speltellingen en wereldwijde records. Openbare records bevatten initialen, scores en herhalingen van acties. Je Apple-account en e-mailadres worden niet verzonden.\n\nLandtotalen zijn optioneel en gebruiken je gekozen team, niet je locatie. Alleen de gekozen landcode en het aantal toegeschreven reddingen worden verzonden. Er worden geen naam, apparaat-ID of GPS-coördinaten verzonden; er wordt geen IP-geolocatie gebruikt. Netwerkproviders verwerken je adres tijdens de overdracht. Landen worden gerangschikt na 100 reddingen, niet na 100 personen. Eerdere reddingen krijgen geen land. Kies op elk moment Geen land om toekomstige toeschrijving te stoppen; individuele historische bijdragen kunnen niet uit de totalen worden verwijderd.";
 "Sharing" = "Delen";
 "Sharing..." = "Delen…";
 "Shift+R: Retry" = "Shift+R: opnieuw proberen";
@@ -2713,6 +2733,7 @@
 "Slot {0}" = "Opslag {0}";
 "Slower" = "Langzamer";
 "Small Budget, Big Heart" = "Klein budget, groot hart";
+"Small country totals grouped" = "Kleine landtotalen gegroepeerd";
 "Smooth Progression" = "Vloeiende voortgang";
 "Solo starts" = "Gestarte solopartijen";
 "Solution" = "Oplossing";
@@ -3544,6 +3565,8 @@
 "Worldwide" = "Wereldwijd";
 "Worldwide Game Center leaderboard. {0} {1}{2}" = "Wereldwijde Game Center-ranglijst. {0} {1}{2}";
 "Worldwide rankings are not enabled in this build. Local records are saved." = "Wereldwijde ranglijsten zijn in deze build niet ingeschakeld. Lokale records worden opgeslagen.";
+"Worldwide rescues" = "Wereldwijde reddingen";
+"Worldwide rescues by country" = "Wereldwijde reddingen per land";
 "Would happily go again." = "Zou graag nog eens gaan.";
 "Would recommend another." = "Zou een ander exemplaar aanraden.";
 "Xmas Lemmings 1991" = "Xmas Lemmings 1991";
@@ -3561,6 +3584,7 @@
 "Your Hot Seat stays saved. Continue with this player's solo progress." = "Je Hot Seat blijft opgeslagen. Ga verder met de solovoortgang van deze speler.";
 "Your best rescue count on this level." = "Je beste reddingsaantal op dit level.";
 "Your best: {0}" = "Jouw record: {0}";
+"Your country" = "Jouw land";
 "Your current attempt stays saved. The restored run starts paused." = "Je huidige poging blijft opgeslagen. Het herstelde spel begint gepauzeerd.";
 "Your current session will stay saved." = "Je huidige sessie blijft opgeslagen.";
 "Your fewest skills used to complete this level." = "Je laagste aantal gebruikte vaardigheden om dit level te voltooien.";
