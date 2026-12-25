@@ -1,9 +1,9 @@
 # Release notes
 
 The current source version is **3.5** (Mac build 131, iOS build 48, tvOS build 23).
-The mobile build numbers are archival. The latest published Ultimate Lemmings release is 3.4.6.
+The mobile build numbers are archival. The latest published [Ultimate Lemmings 3.5 release](https://github.com/ErikVeland/Lemmings/releases/tag/v3.5) is for macOS only.
 
-## [3.5 build 131 candidate](ReleaseNotes-3.5-build131.md)
+## [3.5 build 131](ReleaseNotes-3.5-build131.md)
 
 Optional country rescue totals, seasonal artwork and More Apps.
 
