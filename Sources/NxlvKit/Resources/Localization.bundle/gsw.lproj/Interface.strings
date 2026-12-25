@@ -493,6 +493,7 @@
 "Choose a NeoLemmix level file." = "Wähl e NeoLemmix-Spilstufedatei.";
 "Choose a NeoLemmix pack, or the 'levels' directory that contains packs." = "Wähl e NeoLemmix-Sammlig oder de «levels»-Ordner mit de Sammlige.";
 "Choose a button, then choose what it does during play." = "Wähl e Taschte und denn, was si bim Spile macht.";
+"Choose a country" = "Land uswähle";
 "Choose a different available Classic artwork source for each level." = "Wähl für jedi Spilstufe zufällig en andere verfüegbare klassische Grafikschtil.";
 "Choose a different level." = "Wähl e anderi Spilstufe.";
 "Choose a folder of ProTracker .mod files." = "Wähl en Ordner mit .mod-Dateie vo ProTracker.";
@@ -505,6 +506,7 @@
 "Choose a technique" = "Technik uuswähle";
 "Choose an action, then click a lemming. Walker turns or releases a blocker." = "Wähl e Aktion und chlick en Lemming aa. «Läufer» wändet en oder git en Stopper frei.";
 "Choose an action. Bricks and spades ask for a direction. Arrow keys move the camera." = "Wähl e Aktion. Bi Ziegel und Schufle wählsch e Richtig. D Pfiiltaschte bewegend d Kamera.";
+"Choose an optional country team in Privacy. Future shared rescues count toward its worldwide total; past rescues stay unassigned." = "Wähl im Dateschutz freiwillig es Länderteam. Zuekünftigi teilti Rettige zähled zu sim wältwiite Total; bisherigi Rettige bliibed ohni Zueordnig.";
 "Choose and order levels" = "Spilstufe uuswähle und ordne";
 "Choose another game or resume your journey." = "Wähl es anders Spil oder mach mit dinere Reis wiiter.";
 "Choose another level or open Playlists to change the order." = "Wähl e anderi Spilstufe oder mach d Spillischtene uuf, zum d Reihefolg z ändere.";
@@ -716,6 +718,9 @@
 "Counters" = "Zähler";
 "Counting levels" = "Am Level zelle";
 "Counting levels..." = "Zellt d Spilstufe …";
+"Country leaderboard unavailable. Try again." = "Länderranglischte nöd verfüegbar. Probier’s nomal.";
+"Country not specified" = "Land nöd aageh";
+"Country teams rank after 100 rescues, not 100 people. Join or leave a team in Privacy settings." = "Länderteams werded ab 100 Rettige gwärtet, nöd ab 100 Persone. Du chasch i de Dateschutz-Iistellige eme Team biiträge oder’s verlaa.";
 "Counts" = "Aazahle";
 "Create" = "Erschtelle";
 "Create / View" = "Erschtelle / aluege";
@@ -798,6 +803,7 @@
 "Disarmer" = "Entschärfer";
 "Discard run" = "Rundi verwärfe";
 "Discard saved run" = "Gspeichereti Rundi verwärfe";
+"Discover more apps from GenErik in About and Support." = "Entdeck meh Apps vo GenErik under Über und Unterstützig.";
 "Discover: {0}" = "Entdecke: {0}";
 "Display" = "Aazeig";
 "Displayed it facing outward." = "Hät s mit de Vordersiite nach usse uufgschtellt.";
@@ -872,6 +878,7 @@
 "Enable controller" = "Spilcontroller iischalte";
 "Enable gamepad controls" = "Gamepad-Stüürig iischalte";
 "Enable gamepad gameplay and menu controls in Classic, L2 and L3." = "Gamepad fürs Spil und Menü im klassisch Spil, L2 und L3 iischalte.";
+"Enable optional count sharing in Privacy to take part." = "Aktivier im Dateschutz s freiwillige Teile vo Zählwärt, zum Mitmache.";
 "End attempt" = "Versuech beände";
 "End attempt?" = "Versuech beände?";
 "End run" = "Rundi beände";
@@ -1029,6 +1036,7 @@
 "Friends remain broadly supportive." = "D Fründe halted im Ganze wiiterhin dezue.";
 "From L2 menu: practice / tribe map / introduction" = "Vom L2-Menü: Üebig / Stammescharte / Iifüehrig";
 "Full" = "Voll";
+"Full leaderboard" = "Vollständigi Ranglischte";
 "Full rescue with no destructive skills or nuke." = "Alli rette, ohni öppis z zerstöre oder z spränge.";
 "Full solution" = "Ganz Lösig";
 "Full studio CD-Audio arranged soundtrack and animated intro sequences." = "Kompletti arrangierti Studio-Musig uf CD und animierti Iifüehrigs-Sequänze.";
@@ -1209,6 +1217,7 @@
 "Immanuel Kant emphasised moral duty and respect for people. People must never be treated merely as tools." = "Immanuel Kant hät moralischi Pflicht und Respäkt vor em Mänsch betont. Mer dörf Mänsche nie bloss als Wärchzüg behandle.";
 "Immediately return to normal speed (1×)" = "Sofort uf Normaltempo (1×) zrugg";
 "Import" = "Importiere";
+"Import & Convert" = "Importiere & konvertiere";
 "Import Lemmings 2 data" = "Lemmings-2-Date importiere";
 "Import NeoLemmix data" = "NeoLemmix-Date importiere";
 "Import fan pack" = "Fanpaket importiere";
@@ -1611,6 +1620,7 @@
 "Look at the first wall in the route. Think about opening a passage at the height where the lemmings walk." = "Lueg die erschti Wand uf em Wäg aa. Überleg, öb en Durchgang uf de Laufhöchi vo de Lemming hilft.";
 "Look below the lemmings. Changing the floor can open a route or keep the crowd in one place." = "Lueg under d Lemming. Wänn du de Bode ändersch, chasch en Wäg uufmache oder si a mene Ort bhalte.";
 "Look for a diagonal route through the ground. Check where it would emerge and what lies below it." = "Suech en schräge Wäg dur de Bode. Prüef, wo er usechäm und was drunder isch.";
+"Look for quiet festive menu and desk clock artwork over Christmas and New Year." = "Lueg a Wiehnachte und am Neujahr uf de diskrete Fäschtschmuck im Menü und uf de Tischuhr.";
 "Look for the first gap or change in height. Work out where a staircase could reach firm ground." = "Suech die erschti Lücke oder de erscht Höcheunterschiid. Überleg, wo e Stäge festen Bode erreiche chönnt.";
 "Lost" = "Verlore";
 "Low" = "Tüüf";
@@ -1728,6 +1738,8 @@
 "Moral surplus" = "Moralische Überschuss";
 "More" = "Mee";
 "More  {0}/{1}  ›" = "Meh  {0}/{1}  ›";
+"More Apps" = "Meh Apps";
+"More apps" = "Meh Apps";
 "More rescued than the previous best-known target." = "Meh Lemming grettet als s bisherige beschte bekannte Ziel.";
 "More {0}/{1} >" = "Meh {0}/{1} >";
 "Mortar" = "Mörser";
@@ -1843,6 +1855,8 @@
 "No announcement was necessary." = "Es hät kei Meldig bruucht.";
 "No appointment is required." = "Es bruucht kei Termin.";
 "No complaints were received." = "Es isch kei Beschwärd iigange.";
+"No country" = "Keis Land";
+"No country has reached 100 shared rescues yet." = "No kei Land hät 100 teilti Rettige erreicht.";
 "No entrance in the native L2 level." = "D Original-Spilstufe vo L2 hät kei Iigang.";
 "No established target for this level yet." = "Für die Spilstufe isch no kei Ziil feschtgleit.";
 "No fan level packs are available." = "Kei Fan-Sammlige verfüegbar.";
@@ -1983,6 +1997,8 @@
 "Opening moves" = "Erschti Züüg";
 "Opens it for reassurance." = "Macht s uuf, zum sich z beruhige.";
 "Opted-in installs (all-time): {0}" = "Installatione mit Zuestimmig (insgsamt): {0}";
+"Optional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "Freiwilligi Ländertotal verwänded dis gwählti Team, nöd din Standort. Für zuegordneti Rettige werded nur de gwählti Ländercode und d Aazahl Rettige gschickt. Name, Grät-ID und GPS-Koordinate werded nöd gschickt; es git kei IP-Geolokalisierig. Netzabüüter verarbeitid dini Adresse bi de Übertragig. Länder werded ab 100 Rettige gwärtet, nöd ab 100 Persone. Früehneri Rettige werded keinem Land zuegordnet. Wähl jederziit Keis Land, zum künftigi Zueordnige stoppe; einzelni früehneri Biiträg chönd nöd us de Total entfernt werde.";
+"Optional. Choose a team for future rescues; never your inferred location." = "Freiwillig. Wähl es Team für künftigi Rettige; din Standort wird nie abgleitet.";
 "Options" = "Optione";
 "Options / Menu" = "Optione / Menü";
 "Or is it?" = "Oder doch?";
@@ -2325,6 +2341,7 @@
 "Reduce added motion" = "Weniger zuesätzlichi Bewegig";
 "Reduce flashes" = "Weniger Blitz";
 "Reduce motion" = "Weniger Bewegig";
+"Refresh" = "Aktualisiere";
 "Release notes" = "Versionshinwiis";
 "Release rate" = "Uslassrate";
 "Release rate {0}" = "Iitrittstempo {0}";
@@ -2374,6 +2391,7 @@
 "Rescue all {0} lemmings. Saved {1}." = "Rett alli {0} Lemming. {1} grettet.";
 "Rescue bonus {0}" = "Rettigsbonus {0}";
 "Rescue count met. Complete the level to earn stars." = "Rettigszahl erreicht. Schlüss s Level ab, um Stärne z verdiene.";
+"Rescue country" = "Rettigsland";
 "Rescue every lemming in a level." = "Rett alli Lemming i einere Spilstufe.";
 "Rescue lemmings from the preceding level first." = "Rett zerscht d Lemming vo de vorige Spilstufe.";
 "Rescue potential" = "Rettigspotenzial";
@@ -2384,6 +2402,7 @@
 "Rescued {0} of {1}  ({2}%)" = "{0} vo {1} grettet  ({2}%)";
 "Rescued {0}, up from your previous best of {1}." = "{0} grettet, meh als din vorige Rekord vo {1}.";
 "Rescued: {0}. Required: {1}. {2}" = "Grettet: {0}. Brucht: {1}. {2}";
+"Rescues by country" = "Rettige pro Land";
 "Reserve carry-over unavailable" = "Reserve cha nöd übernoh werde";
 "Reset" = "Zruggsetze";
 "Reset button mappings" = "Taschtebelegige zruggsetze";
@@ -2606,6 +2625,7 @@
 "Search keyboard commands" = "Taschtaturbefähl sueche";
 "Search levels" = "Spilstufe sueche";
 "Search playlists" = "Spillischte sueche";
+"Seasonal celebrations" = "Fäschttäg";
 "Section ${0} has no matching $END." = "Im Abschnitt ${0} fählt s passende $END.";
 "Sega Genesis / Mega Drive FM" = "FM für Sega Genesis / Mega Drive";
 "Sega Genesis FM" = "FM vom Sega Genesis";
@@ -2651,7 +2671,7 @@
 "Shared records removed" = "Teilti Rekord entfernt";
 "Shared tester library" = "Teilti Testbibliothek";
 "Shared: {0} days" = "Teilt: {0} Täg";
-"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nThe shared saved total remains until the service owner resets it. The service sees your network address during delivery." = "Teilt Spielzahle und wältwiiti Rekord. Öffentlechi Rekord enthaldet Spielerinitiale, Resultat und Uufnahme vo de Aktione. Es wird kei Apple-Konto und kei E-Mail-Adrässe übermittlet.\n\nD teilti Gsamtzahl vo de Grettete bliibt erhalte, bis de Betreiber vom Dienscht si zruggsetzt. De Dienscht gseht dini Netzwerkaadrässe bi de Übermittlig.";
+"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "Teilt Spielzahle und wältwiiti Rekord. Öffentlechi Rekord enthaldet Spielerinitiale, Resultat und Uufnahme vo de Aktione. Es wird kei Apple-Konto und kei E-Mail-Adrässe übermittlet.\n\nFreiwilligi Ländertotal verwänded dis gwählti Team, nöd din Standort. Für zuegordneti Rettige werded nur de gwählti Ländercode und d Aazahl Rettige gschickt. Name, Grät-ID und GPS-Koordinate werded nöd gschickt; es git kei IP-Geolokalisierig. Netzabüüter verarbeitid dini Adresse bi de Übertragig. Länder werded ab 100 Rettige gwärtet, nöd ab 100 Persone. Früehneri Rettige werded keinem Land zuegordnet. Wähl jederziit Keis Land, zum künftigi Zueordnige stoppe; einzelni früehneri Biiträg chönd nöd us de Total entfernt werde.";
 "Sharing" = "Teile";
 "Sharing..." = "Teilt …";
 "Shift+R: Retry" = "Shift+R: Nomal probiere";
@@ -2713,6 +2733,7 @@
 "Slot {0}" = "Platz {0}";
 "Slower" = "Langsamer";
 "Small Budget, Big Heart" = "Chliises Budget, grosses Härz";
+"Small country totals grouped" = "Chliini Ländertotal zämegfasst";
 "Smooth Progression" = "Schrittwiise Fortschritt";
 "Solo starts" = "Agfangeni Solo-Rundene";
 "Solution" = "Lösig";
@@ -3544,6 +3565,8 @@
 "Worldwide" = "Wältwiit";
 "Worldwide Game Center leaderboard. {0} {1}{2}" = "Wältwiiti Game-Center-Ranglischte. {0} {1}{2}";
 "Worldwide rankings are not enabled in this build. Local records are saved." = "Wältwiiti Ranglischtene sind i dere Version nöd aktiv. Lokali Rekord sind gspeicheret.";
+"Worldwide rescues" = "Rettige wältwiit";
+"Worldwide rescues by country" = "Wältwiiti Rettige pro Land";
 "Would happily go again." = "Würd gärn nomal gah.";
 "Would recommend another." = "Würd nomal eis empfähle.";
 "Xmas Lemmings 1991" = "Xmas Lemmings 1991";
@@ -3561,6 +3584,7 @@
 "Your Hot Seat stays saved. Continue with this player's solo progress." = "Din Hot Seat bliibt gspeicheret. Mach mit em Solofortschritt vo däm Spieler wiiter.";
 "Your best rescue count on this level." = "Dini beschti Rettigsaazahl uf dere Spilstufe.";
 "Your best: {0}" = "Dis bescht Resultat: {0}";
+"Your country" = "Dis Land";
 "Your current attempt stays saved. The restored run starts paused." = "Din aktuelle Versuech bliibt gspeicheret. D widerhärgstellti Rundi startet i de Pause.";
 "Your current session will stay saved." = "Dini aktuelli Sitzig bliibt gspeicheret.";
 "Your fewest skills used to complete this level." = "Dini chlinschti Aazahl Fähigkeite, mit dene du die Spilstufe gschafft häsch.";

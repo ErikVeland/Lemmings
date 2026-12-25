@@ -9,7 +9,7 @@ struct HomeContinueTests {
     private let families: [GameFrontEnd.Action] = [.init("family.classic", "Classic Lemmings  0/120"),
                                                    .init("l2", "Lemmings 2", gameLogo: .lemmings2)]
 
-    @Test func homeIsContinueThenFourDestinations() {
+    @Test func homeIsContinueThenDestinations() {
         let page = MobileHomeArt.page(continueAction: resume[0], initials: "EKV")
         #expect(page.rows.map(\.id) == ["resume"] + MobileHomeArt.destinationIDs)
         #expect(page.rows.filter(\.primary).map(\.id) == ["resume"])
@@ -20,6 +20,25 @@ struct HomeContinueTests {
         let page = MobileHomeArt.page(continueAction: nil, initials: "EKV")
         #expect(page.rows.map(\.id) == MobileHomeArt.destinationIDs)
         #expect(page.rows.filter(\.primary).map(\.id) == ["play"])
+    }
+
+    @Test func homeOffersImportBesidePlayAndOnlyWhenAvailable() throws {
+        let page = MobileHomeArt.page(continueAction: resume[0], initials: "")
+        let ids = page.rows.map(\.id)
+        #expect(ids.firstIndex(of: "data") == ids.firstIndex(of: "play").map { $0 + 1 })
+        #expect(page.rows.first { $0.id == "data" }?.title == L10n.text("Import & Convert"))
+        #expect(page.rows.first { $0.id == "data" }?.primary == false)
+        for (width, height) in [(320.0, 568.0), (390, 720), (744, 422), (820, 1000)] {
+            let layout = GameFrontEnd.layout(page, width: width, minimumHeight: height)
+            let target = try #require(layout.targets.first { $0.action.id == "data" })
+            #expect(layout.action(at: .init(x: target.frame.midX, y: target.frame.midY)) == "data")
+            #expect(target.frame.height >= 44)
+            #expect(target.frame.maxY <= layout.size.height)
+        }
+        let busy = MobileHomeArt.page(continueAction: nil, initials: "", importAvailable: false)
+        #expect(busy.rows.first { $0.id == "data" }?.enabled == false)
+        let tv = MobileHomeArt.page(continueAction: nil, initials: "", television: true)
+        #expect(!tv.rows.contains { $0.id == "data" })
     }
 
     @Test func gamesAndCommunityCountersStayOffHome() {

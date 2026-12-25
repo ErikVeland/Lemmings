@@ -493,6 +493,7 @@
 "Choose a NeoLemmix level file." = "NeoLemmix அளவிலான கோப்பைத் தேர்ந்தெடுக்கவும்.";
 "Choose a NeoLemmix pack, or the 'levels' directory that contains packs." = "NeoLemmix தொகுப்பை அல்லது தொகுப்புகளைக் கொண்ட 'நிலைகள்' அடைவைத் தேர்ந்தெடுக்கவும்.";
 "Choose a button, then choose what it does during play." = "ஒரு பொத்தானைத் தேர்ந்தெடுத்து, விளையாடும் போது அது என்ன செய்கிறது என்பதைத் தேர்ந்தெடுக்கவும்.";
+"Choose a country" = "ஒரு நாட்டைத் தேர்ந்தெடு";
 "Choose a different available Classic artwork source for each level." = "ஒவ்வொரு மட்டத்திற்கும் வேறுபட்ட Classic கலைப்படைப்பு மூலத்தை தேர்வு செய்யவும்.";
 "Choose a different level." = "வேறு நிலையைத் தேர்ந்தெடுக்கவும்.";
 "Choose a folder of ProTracker .mod files." = "ProTracker .mod கோப்புகளின் கோப்புறையைத் தேர்ந்தெடுக்கவும்.";
@@ -505,6 +506,7 @@
 "Choose a technique" = "நுட்பத்தைத் தேர்ந்தெடு";
 "Choose an action, then click a lemming. Walker turns or releases a blocker." = "ஒரு செயலைத் தேர்ந்தெடுத்து லெம்மிங்கைச் சொடுக்கவும். நடப்பவர் செயல் லெம்மிங்கைத் திருப்பும் அல்லது தடுப்பவரை விடுவிக்கும்.";
 "Choose an action. Bricks and spades ask for a direction. Arrow keys move the camera." = "ஒரு செயலைத் தேர்ந்தெடுங்கள். செங்கல் மற்றும் கத்திகள் ஒரு திசையைக் கேட்கின்றன. அம்புகள் கேமராவை நகர்த்துகின்றன.";
+"Choose an optional country team in Privacy. Future shared rescues count toward its worldwide total; past rescues stay unassigned." = "தனியுரிமையில் விருப்பமான நாட்டு அணியைத் தேர்ந்தெடுங்கள். இனி பகிரப்படும் மீட்புகள் அதன் உலகளாவிய மொத்தத்தில் சேரும்; பழைய மீட்புகள் எந்த நாட்டுக்கும் ஒதுக்கப்படாது.";
 "Choose and order levels" = "நிலைகளைத் தேர்ந்தெடுத்து வரிசைப்படுத்து";
 "Choose another game or resume your journey." = "வேறொரு விளையாட்டைத் தேர்ந்தெடு அல்லது உன் பயணத்தைத் தொடர்.";
 "Choose another level or open Playlists to change the order." = "மற்றொரு நிலை தேர்ந்தெடுக்கவும் அல்லது வரிசையை மாற்ற பிளேலிஸ்ட்களைத் திறக்கவும்.";
@@ -716,6 +718,9 @@
 "Counters" = "எண்ணிகள்";
 "Counting levels" = "நிலைகளை எண்ணுகிறது";
 "Counting levels..." = "நிலைகள் எண்ணப்படுகின்றன...";
+"Country leaderboard unavailable. Try again." = "நாட்டு தரவரிசை கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.";
+"Country not specified" = "நாடு குறிப்பிடப்படவில்லை";
+"Country teams rank after 100 rescues, not 100 people. Join or leave a team in Privacy settings." = "100 மீட்புகளுக்குப் பிறகு நாட்டு அணிகள் தரவரிசைப்படுத்தப்படும், 100 நபர்களுக்குப் பிறகு அல்ல. தனியுரிமை அமைப்பில் அணியில் சேரலாம் அல்லது விலகலாம்.";
 "Counts" = "எண்ணிக்கைகள்";
 "Create" = "உருவாக்கு";
 "Create / View" = "உருவாக்கு / காண்";
@@ -798,6 +803,7 @@
 "Disarmer" = "பொறியைச் செயலிழக்கச் செய்பவர்";
 "Discard run" = "ஆட்டத்தைக் கைவிடு";
 "Discard saved run" = "சேமித்த ஆட்டத்தைக் கைவிடு";
+"Discover more apps from GenErik in About and Support." = "பற்றி மற்றும் ஆதரவு பகுதிகளில் GenErik இன் பிற செயலிகளைக் கண்டறியுங்கள்.";
 "Discover: {0}" = "கண்டறி: {0}";
 "Display" = "திரைக்காட்சி";
 "Displayed it facing outward." = "வெளிப்பக்கம் தெரியுமாறு வைத்தார்.";
@@ -872,6 +878,7 @@
 "Enable controller" = "கட்டுப்படுத்தியை இயக்கு";
 "Enable gamepad controls" = "கேம்பேட் கட்டுப்பாடுகளை இயக்கு";
 "Enable gamepad gameplay and menu controls in Classic, L2 and L3." = "Classic, L2 மற்றும் L3 இல் கேம்பேட் விளையாட்டு மற்றும் மெனு கட்டுப்பாடுகளை இயக்கவும்.";
+"Enable optional count sharing in Privacy to take part." = "பங்கேற்க தனியுரிமையில் எண்ணிக்கைகளைப் பகிரும் விருப்பத்தை இயக்கவும்.";
 "End attempt" = "முயற்சியை முடி";
 "End attempt?" = "முயற்சியை முடிக்கவா?";
 "End run" = "ஆட்டத்தை முடி";
@@ -1029,6 +1036,7 @@
 "Friends remain broadly supportive." = "நண்பர்கள் பொதுவாக ஆதரவாகவே இருக்கிறார்கள்.";
 "From L2 menu: practice / tribe map / introduction" = "L2 மெனுவிலிருந்து: பயிற்சி / பழங்குடி வரைபடம் / அறிமுகம்";
 "Full" = "முழுமை";
+"Full leaderboard" = "முழு தரவரிசை";
 "Full rescue with no destructive skills or nuke." = "அழிக்கும் திறன்களையோ அணுவெடிப்பையோ பயன்படுத்தாத முழு மீட்பு.";
 "Full solution" = "முழுத் தீர்வு";
 "Full studio CD-Audio arranged soundtrack and animated intro sequences." = "முழு ஸ்டுடியோ சிடி-ஆடியோ ஒலிப்பதிவு மற்றும் அனிமேஷன் அறிமுக வரிசைகளை ஏற்பாடு செய்தது.";
@@ -1209,6 +1217,7 @@
 "Immanuel Kant emphasised moral duty and respect for people. People must never be treated merely as tools." = "இம்மானுவேல் கான்ட், மனிதர்களுக்குரிய தார்மீக கடமை மற்றும் மரியாதையை வலியுறுத்தினார். மனிதர்கள் ஒருபோதும் வெறும் கருவிகளாக நடத்தப்படக்கூடாது.";
 "Immediately return to normal speed (1×)" = "உடனே இயல்பான வேகத்திற்குத் திரும்பு (1×)";
 "Import" = "இறக்குமதி செய்";
+"Import & Convert" = "இறக்குமதி செய்து மாற்று";
 "Import Lemmings 2 data" = "Lemmings 2 தரவை இறக்குமதி செய்";
 "Import NeoLemmix data" = "NeoLemmix தரவு இறக்குமதி";
 "Import fan pack" = "ரசிகர் தொகுப்பை இறக்குமதி செய்";
@@ -1611,6 +1620,7 @@
 "Look at the first wall in the route. Think about opening a passage at the height where the lemmings walk." = "பாதையின் முதல் சுவரைப் பார்க்கவும். லெம்மிங்கள் நடக்கும் உயரத்தில் பாதையைத் திறப்பதை யோசிக்கவும்.";
 "Look below the lemmings. Changing the floor can open a route or keep the crowd in one place." = "லெம்மிங்களுக்குக் கீழே பார்க்கவும். தரையை மாற்றினால் பாதையைத் திறக்கலாம் அல்லது கூட்டத்தை ஓரிடத்தில் வைத்திருக்கலாம்.";
 "Look for a diagonal route through the ground. Check where it would emerge and what lies below it." = "நிலத்தின் வழியாகச் சாய்வான பாதையைத் தேடவும். அது எங்கு வெளியேறும் என்றும் அதன் கீழ் என்ன உள்ளது என்றும் சரிபார்க்கவும்.";
+"Look for quiet festive menu and desk clock artwork over Christmas and New Year." = "கிறிஸ்துமஸ் மற்றும் புத்தாண்டில் பட்டியலிலும் மேசைக் கடிகாரத்திலும் மென்மையான பண்டிகை அலங்காரங்களைப் பாருங்கள்.";
 "Look for the first gap or change in height. Work out where a staircase could reach firm ground." = "முதல் இடைவெளியையோ உயர மாற்றத்தையோ தேடவும். படிக்கட்டு எங்கு உறுதியான தரையை அடையலாம் எனக் கணிக்கவும்.";
 "Lost" = "காணாமல் போனது";
 "Low" = "குறைவு";
@@ -1728,6 +1738,8 @@
 "Moral surplus" = "தார்மீக மீதமுள்ள";
 "More" = "மேலும்";
 "More  {0}/{1}  ›" = "மேலும் {0}/{1} ›";
+"More Apps" = "மேலும் செயலிகள்";
+"More apps" = "மேலும் செயலிகள்";
 "More rescued than the previous best-known target." = "முந்தைய மிகவும் அறியப்பட்ட இலக்கு விட அதிகமாக மீட்கப்பட்டது.";
 "More {0}/{1} >" = "மேலும் {0}/{1} >";
 "Mortar" = "எறிகணைப் பீரங்கி";
@@ -1843,6 +1855,8 @@
 "No announcement was necessary." = "எந்த அறிவிப்பும் தேவைப்படவில்லை.";
 "No appointment is required." = "முன்பதிவு தேவையில்லை.";
 "No complaints were received." = "புகார் எதுவும் வரவில்லை.";
+"No country" = "நாடு இல்லை";
+"No country has reached 100 shared rescues yet." = "இதுவரை எந்த நாடும் 100 பகிரப்பட்ட மீட்புகளை அடையவில்லை.";
 "No entrance in the native L2 level." = "L2 மட்டத்தில் நுழைவு இல்லை.";
 "No established target for this level yet." = "இந்த மட்டத்திற்கான இலக்கு இன்னும் நிர்ணயிக்கப்படவில்லை.";
 "No fan level packs are available." = "எந்த ரசிகர் நிலை தொகுப்புகளும் கிடைக்கவில்லை.";
@@ -1983,6 +1997,8 @@
 "Opening moves" = "தொடக்கச் செயல்கள்";
 "Opens it for reassurance." = "நிம்மதிக்காக அதைத் திறந்து பார்க்கிறார்.";
 "Opted-in installs (all-time): {0}" = "தேர்ந்தெடுக்கப்பட்ட நிறுவல்கள் (எல்லா நேரமும்): {0}";
+"Optional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "நாட்டு மொத்தங்கள் விருப்பமானவை; உங்கள் இருப்பிடத்தை அல்ல, நீங்கள் தேர்ந்தெடுத்த அணியைப் பயன்படுத்துகின்றன. நாட்டுடன் இணைக்கப்படும் மீட்புகளுக்கு தேர்ந்தெடுத்த நாட்டுக் குறியீடும் மீட்பு எண்ணிக்கையும் மட்டுமே அனுப்பப்படும். பெயர், சாதன அடையாளம், GPS ஆயத்தொலைவுகள் அனுப்பப்படாது; IP புவியிடமறிதல் பயன்படுத்தப்படாது. பரிமாற்றத்தின்போது வலையமைப்பு வழங்குநர்கள் உங்கள் முகவரியைச் செயலாக்குகின்றனர். 100 மீட்புகளுக்குப் பிறகு நாடுகள் தரவரிசைப்படுத்தப்படும், 100 நபர்களுக்குப் பிறகு அல்ல. முந்தைய மீட்புகள் எந்த நாட்டுக்கும் ஒதுக்கப்படாது. இனி நாட்டுடன் இணைப்பதை நிறுத்த எப்போது வேண்டுமானாலும் நாடு இல்லை என்பதைத் தேர்ந்தெடுக்கலாம்; கடந்தகாலத் தனிப்பட்ட பங்களிப்புகளை மொத்தத்திலிருந்து நீக்க முடியாது.";
+"Optional. Choose a team for future rescues; never your inferred location." = "விருப்பமானது. எதிர்கால மீட்புகளுக்கு அணியைத் தேர்ந்தெடுங்கள்; உங்கள் இருப்பிடம் ஊகிக்கப்படாது.";
 "Options" = "விருப்பங்கள்";
 "Options / Menu" = "விருப்பங்கள் / பட்டி";
 "Or is it?" = "அல்லது அது?";
@@ -2325,6 +2341,7 @@
 "Reduce added motion" = "கூடுதல் அசைவைக் குறை";
 "Reduce flashes" = "மின்னல்களைக் குறை";
 "Reduce motion" = "அசைவைக் குறை";
+"Refresh" = "புதுப்பி";
 "Release notes" = "பதிப்புக் குறிப்புகள்";
 "Release rate" = "வெளியீட்டு வீதம்";
 "Release rate {0}" = "வெளியீட்டு வீதம் {0}";
@@ -2374,6 +2391,7 @@
 "Rescue all {0} lemmings. Saved {1}." = "{0} லெம்மிங்களையும் மீட்கவும். மீட்டது {1}.";
 "Rescue bonus {0}" = "மீட்பு போனஸ் {0}";
 "Rescue count met. Complete the level to earn stars." = "மீட்பு எண்ணிக்கை முடிந்தது. நட்சத்திரங்கள் சம்பாதிக்க நிலை முடிக்க.";
+"Rescue country" = "மீட்பு நாடு";
 "Rescue every lemming in a level." = "ஒவ்வொரு லெம்மிங் ஒரு நிலை மீட்க.";
 "Rescue lemmings from the preceding level first." = "முந்தைய மட்டத்தில் இருந்து லெம்மிங்கள் காப்பாற்ற முதல்.";
 "Rescue potential" = "மீட்பு வாய்ப்பு";
@@ -2384,6 +2402,7 @@
 "Rescued {0} of {1}  ({2}%)" = "மீட்கப்பட்ட {0} {1} ({2}%)";
 "Rescued {0}, up from your previous best of {1}." = "முந்தைய சிறந்த மீட்பான {1} இலிருந்து {0} ஆக உயர்ந்தது.";
 "Rescued: {0}. Required: {1}. {2}" = "மீட்பு: {0}. தேவை: {1}. {2}";
+"Rescues by country" = "நாடுவாரியான மீட்புகள்";
 "Reserve carry-over unavailable" = "மீதமுள்ளவற்றை அடுத்த நிலைக்குக் கொண்டு செல்ல முடியாது";
 "Reset" = "மீளமை";
 "Reset button mappings" = "மீட்டமை பொத்தான்கள் வரைபடங்கள்";
@@ -2606,6 +2625,7 @@
 "Search keyboard commands" = "விசைப்பலகைக் கட்டளைகளைத் தேடு";
 "Search levels" = "நிலைகளைத் தேடு";
 "Search playlists" = "நிலைப்பட்டியல்களைத் தேடு";
+"Seasonal celebrations" = "பண்டிகைக் கொண்டாட்டங்கள்";
 "Section ${0} has no matching $END." = "பிரிவு ${0} பொருந்தும் $END இல்லை.";
 "Sega Genesis / Mega Drive FM" = "செகா ஜெனெசிஸ் / மெகா டிரைவ் எஃப்எம்";
 "Sega Genesis FM" = "Sega Genesis FM";
@@ -2651,7 +2671,7 @@
 "Shared records removed" = "பகிர்ந்த சாதனைகள் நீக்கப்பட்டன";
 "Shared tester library" = "சோதனையாளர்களின் பகிரப்பட்ட நூலகம்";
 "Shared: {0} days" = "பகிர்ந்தது: {0} நாட்கள்";
-"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nThe shared saved total remains until the service owner resets it. The service sees your network address during delivery." = "ஆட்டக் கணக்குகளையும் உலகச் சாதனைகளையும் பகிரும். பொதுச் சாதனைகளில் வீரரின் முதலெழுத்துகள், மதிப்பெண்கள், செயல்களின் மறுஒளிபரப்புகள் இடம்பெறும். Apple கணக்கோ மின்னஞ்சல் முகவரியோ அனுப்பப்படாது.\n\nசேவையின் உரிமையாளர் மீட்டமைக்கும் வரை பகிரப்பட்ட மீட்பு மொத்தம் இருக்கும். அனுப்பும்போது உன் பிணைய முகவரி சேவைக்குத் தெரியும்.";
+"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "ஆட்டக் கணக்குகளையும் உலகச் சாதனைகளையும் பகிரும். பொதுச் சாதனைகளில் வீரரின் முதலெழுத்துகள், மதிப்பெண்கள், செயல்களின் மறுஒளிபரப்புகள் இடம்பெறும். Apple கணக்கோ மின்னஞ்சல் முகவரியோ அனுப்பப்படாது.\n\nநாட்டு மொத்தங்கள் விருப்பமானவை; உங்கள் இருப்பிடத்தை அல்ல, நீங்கள் தேர்ந்தெடுத்த அணியைப் பயன்படுத்துகின்றன. நாட்டுடன் இணைக்கப்படும் மீட்புகளுக்கு தேர்ந்தெடுத்த நாட்டுக் குறியீடும் மீட்பு எண்ணிக்கையும் மட்டுமே அனுப்பப்படும். பெயர், சாதன அடையாளம், GPS ஆயத்தொலைவுகள் அனுப்பப்படாது; IP புவியிடமறிதல் பயன்படுத்தப்படாது. பரிமாற்றத்தின்போது வலையமைப்பு வழங்குநர்கள் உங்கள் முகவரியைச் செயலாக்குகின்றனர். 100 மீட்புகளுக்குப் பிறகு நாடுகள் தரவரிசைப்படுத்தப்படும், 100 நபர்களுக்குப் பிறகு அல்ல. முந்தைய மீட்புகள் எந்த நாட்டுக்கும் ஒதுக்கப்படாது. இனி நாட்டுடன் இணைப்பதை நிறுத்த எப்போது வேண்டுமானாலும் நாடு இல்லை என்பதைத் தேர்ந்தெடுக்கலாம்; கடந்தகாலத் தனிப்பட்ட பங்களிப்புகளை மொத்தத்திலிருந்து நீக்க முடியாது.";
 "Sharing" = "பகிரப்படுகிறது";
 "Sharing..." = "பகிரப்படுகிறது...";
 "Shift+R: Retry" = "Shift+R: மீண்டும் முயற்சிக்கவும்";
@@ -2713,6 +2733,7 @@
 "Slot {0}" = "இடம் {0}";
 "Slower" = "மெதுவாக";
 "Small Budget, Big Heart" = "சிறிய பட்ஜெட், பெரிய இதயம்";
+"Small country totals grouped" = "சிறிய நாட்டு மொத்தங்கள் ஒன்றாகத் தொகுக்கப்பட்டவை";
 "Smooth Progression" = "மென்மையான முன்னேற்றம்";
 "Solo starts" = "தனி ஆட்டத் தொடக்கங்கள்";
 "Solution" = "தீர்வு";
@@ -3544,6 +3565,8 @@
 "Worldwide" = "உலகளவில்";
 "Worldwide Game Center leaderboard. {0} {1}{2}" = "உலகளாவிய Game Center தரவரிசை. {0} {1}{2}";
 "Worldwide rankings are not enabled in this build. Local records are saved." = "உலக தரவரிசைகள் இந்த கட்டமைப்பில் இயங்கவில்லை. உள்ளூர் பதிவுகள் சேமிக்கப்படுகின்றன.";
+"Worldwide rescues" = "உலகளாவிய மீட்புகள்";
+"Worldwide rescues by country" = "நாடுவாரியான உலகளாவிய மீட்புகள்";
 "Would happily go again." = "மகிழ்ச்சியோடு மறுபடியும் போவார்.";
 "Would recommend another." = "இன்னொன்றைப் பரிந்துரைப்பார்.";
 "Xmas Lemmings 1991" = "Xmas Lemmings 1991";
@@ -3561,6 +3584,7 @@
 "Your Hot Seat stays saved. Continue with this player's solo progress." = "உங்கள் மாறிமுறை சேமிக்கப்படும். இந்த வீரர் தனி முன்னேற்றம் தொடரவும்.";
 "Your best rescue count on this level." = "உங்கள் சிறந்த மீட்பு இந்த மட்டத்தில் எண்ணும்.";
 "Your best: {0}" = "உங்கள் சிறந்த மதிப்பெண்: {0}";
+"Your country" = "உங்கள் நாடு";
 "Your current attempt stays saved. The restored run starts paused." = "உங்கள் தற்போதைய முயற்சி சேமிக்கப்படும். மீட்டெடுக்கப்பட்ட ஓட்டம் நிறுத்தப்படும் தொடங்குகிறது.";
 "Your current session will stay saved." = "உங்கள் தற்போதைய அமர்வு பாதுகாக்கப்படும்.";
 "Your fewest skills used to complete this level." = "இந்த மட்டத்தை முடிக்க நீங்கள் பயன்படுத்திய மிகக் குறைந்த திறன்கள்.";
