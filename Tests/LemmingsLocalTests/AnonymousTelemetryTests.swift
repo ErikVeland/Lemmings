@@ -37,6 +37,52 @@ final class AnonymousTelemetryTests: XCTestCase {
         XCTAssertEqual(savedFields["amount"] as? Int, 7)
     }
 
+    func testCountryRescueEventOmitsLevelGameAndMode() throws {
+        let event = AnonymousTelemetryEvent(.lemmingsSaved, game: "fan", level: "all",
+            mode: "solo", amount: 12, country: "AU")
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(event)) as? [String: Any])
+        XCTAssertEqual(Set(payload.keys), ["v", "event", "amount", "country"])
+        XCTAssertEqual(payload["v"] as? Int, 2)
+        XCTAssertEqual(payload["country"] as? String, "AU")
+        XCTAssertEqual(payload["amount"] as? Int, 12)
+        let nonRescue = AnonymousTelemetryEvent(.levelStart, game: "lemmings", level: "level-1",
+            mode: "solo", country: "AU")
+        XCTAssertNil(nonRescue.country)
+        XCTAssertEqual(nonRescue.v, 1)
+    }
+
+    @MainActor func testCountryParticipationRequiresExplicitChoiceAndClearsOnOptOut() async throws {
+        let suite = UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let transport = FakeTelemetryTransport()
+        let telemetry = AnonymousTelemetry(defaults: defaults,
+            endpoint: URL(string: "https://counts.example.org")!, transport: transport)
+        XCTAssertFalse(telemetry.setRescueCountry("AU"))
+        telemetry.setSharing(true)
+        XCTAssertNil(telemetry.rescueCountry)
+        XCTAssertFalse(telemetry.setRescueCountry("ZZ"))
+        XCTAssertTrue(telemetry.setRescueCountry("AU"))
+        let level = makeLevel(game: "lemmings", levelID: "level-3", packID: "private-pack")
+        let first = UUID()
+        telemetry.start(level, hotSeat: false, attemptID: first)
+        telemetry.finish(level, hotSeat: false, attemptID: first, won: true, saved: 7)
+        for _ in 0..<50 { await Task.yield() }
+        let payloads = try transport.requests.compactMap { request in
+            try request.httpBody.map { try XCTUnwrap(JSONSerialization.jsonObject(with: $0) as? [String: Any]) }
+        }
+        let rescue = try XCTUnwrap(payloads.first { $0["event"] as? String == "lemmings_saved" })
+        XCTAssertEqual(Set(rescue.keys), ["v", "event", "amount", "country"])
+        XCTAssertEqual(telemetry.localSavedTotal, 7)
+        XCTAssertEqual(payloads.filter { $0["country"] != nil }.count, 1)
+        telemetry.setRescueCountry(nil)
+        XCTAssertNil(telemetry.rescueCountry)
+        XCTAssertTrue(telemetry.setRescueCountry("NO"))
+        telemetry.setSharing(false)
+        telemetry.setSharing(true)
+        XCTAssertNil(telemetry.rescueCountry)
+    }
+
     @MainActor func testLocalCountsDeduplicateResultsAndHidePrivateLevelDetails() {
         let suite = UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!

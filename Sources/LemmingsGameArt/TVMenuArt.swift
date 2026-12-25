@@ -53,10 +53,11 @@ public enum TVMenuArt {
         context.setShouldAntialias(false)
         context.setFillColor(CGColor(gray: 0, alpha: 1)); context.fill(CGRect(origin: .zero, size: size))
         GameMenuFrameArt.draw(in: context, board: layout.board)
-        if page.home, let image = typography?.menuLogo {
+        if page.home, let mark = typography?.menuMark {
+            let image = mark.image
             let size = GameMenuLogo.logicalSize(of: image)
             let frame = GameMenuLogo.frame(canvasSize: size,
-                originalWidth: typography?.interface.logo.map { CGFloat($0.width) } ?? size.width,
+                originalWidth: mark.originalWidth,
                 in: layout.heading, wholeNumberScale: false)
             GameStoneArt.drawImage(image, in: frame, context: context)
         } else { text(page.title, box: layout.heading, title: true, green: true, typography: typography, context: context) }

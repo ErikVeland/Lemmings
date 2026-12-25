@@ -55,6 +55,10 @@ import NxlvKit
         }
         page.body.addSubview(tabs)
         page.addSecondaryAction("Lemmings Forums") { NSWorkspace.shared.open(AboutContent.forumsURL) }
+        page.addSecondaryAction(L10n.text("More Apps")) { [weak page] in
+            guard let window = page?.window else { return }
+            Self.showMoreApps(owner: window)
+        }
         #if !ULTIMATE_LEMMIX_STORE
         page.addPrimaryAction(L10n.text("Buy me a coffee")) { NSWorkspace.shared.open(Self.coffeeURL) }
         #else
@@ -75,6 +79,22 @@ import NxlvKit
         }
         refresh(contributors)
         return page
+    }
+
+    static func showMoreApps(owner: NSWindow) {
+        let apps = PortfolioApp.others(currentID: PortfolioApp.currentID())
+        let alert = NSAlert()
+        alert.messageText = L10n.text("More Apps")
+        let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 360, height: 30), pullsDown: false)
+        popup.addItems(withTitles: apps.map(\.label))
+        popup.setAccessibilityLabel(L10n.text("More Apps"))
+        alert.accessoryView = popup
+        alert.addButton(withTitle: L10n.text("Open"))
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        alert.beginSheetModal(for: owner) { response in
+            guard response == .alertFirstButtonReturn, apps.indices.contains(popup.indexOfSelectedItem) else { return }
+            NSWorkspace.shared.open(apps[popup.indexOfSelectedItem].url)
+        }
     }
 
     private func showShowcase(in window: NSWindow) {

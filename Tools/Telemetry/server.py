@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,12 +34,28 @@ L2_LEVEL = re.compile(r"t([1-9]|1[0-2])-l([1-9]|10)\Z")
 L3_LEVEL = re.compile(r"level-([1-9][0-9]?)\Z")
 MAX_BODY = 512
 RETENTION_DAYS = 90
+# ISO 3166-1 alpha-2 list from the public-domain IANA tz country table.
+COUNTRY_CODES = frozenset("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split())
+MIN_PUBLIC_COUNTRY_RESCUES = 100
 
 
-def validate_event(value: object) -> tuple[str, str, str, str, int]:
+def validate_event(value: object) -> tuple[str, str, str, str, int] | tuple[str, str, str, str, int, str]:
     """Accept only fixed counts. Never store names, paths or supplied dates."""
     if not isinstance(value, dict):
         raise ValueError("Invalid event fields")
+    # Country tagging is an explicit v2 saved event. Other events and every
+    # existing client retain the exact v1 schema. No supplied identity, network
+    # address, timestamp or arbitrary string is accepted.
+    if type(value.get("v")) is int and value["v"] == 2:
+        if set(value) != {"v", "event", "amount", "country"}:
+            raise ValueError("Invalid country event fields")
+        country, amount = value["country"], value["amount"]
+        if (value["event"] != SAVED_EVENT or not isinstance(country, str) or country not in COUNTRY_CODES
+                or type(amount) is not int or not 1 <= amount <= 1_000_000):
+            raise ValueError("Invalid country event")
+        # Country-tagged rescue events omit game, level and mode even in transit.
+        # Daily rescue totals remain additive, but their detail is unattributed.
+        return SAVED_EVENT, "", "", "", amount, country
     fields = {"v", "event", "game", "level", "mode"}
     if set(value) != (fields | {"amount"} if value.get("event") == SAVED_EVENT else fields):
         raise ValueError("Invalid event fields")
@@ -98,18 +115,32 @@ class CountStore:
                     count INTEGER NOT NULL CHECK (count >= 0)
                 )
             """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS country_saved_totals (
+                    country TEXT PRIMARY KEY CHECK (length(country) = 2),
+                    count INTEGER NOT NULL CHECK (count > 0)
+                )
+            """)
         self.path.chmod(0o600)
 
-    def connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def connect(self):
         db = sqlite3.connect(self.path, timeout=5)
-        db.execute("PRAGMA busy_timeout=5000")
-        db.execute("PRAGMA max_page_count=16384")  # At most 64 MiB at the default 4 KiB page size.
-        return db
+        try:
+            db.execute("PRAGMA busy_timeout=5000")
+            db.execute("PRAGMA max_page_count=16384")  # At most 64 MiB at the default 4 KiB page size.
+            with db:
+                yield db
+        finally:
+            db.close()
 
-    def add(self, event: tuple[str, str, str, str, int]) -> None:
+    def add(self, event: tuple[str, str, str, str, int] | tuple[str, str, str, str, int, str]) -> None:
         today = datetime.now(timezone.utc).date()
         cutoff = (today - timedelta(days=RETENTION_DAYS - 1)).isoformat()
-        kind, game, level, mode, amount = event
+        kind, game, level, mode, amount, *country_fields = event
+        country = country_fields[0] if country_fields else None
+        if country is not None and (kind != SAVED_EVENT or country not in COUNTRY_CODES):
+            raise ValueError("Invalid country aggregate")
         with self.connect() as db:
             db.execute("DELETE FROM counts WHERE day < ?", (cutoff,))
             db.execute("""
@@ -123,6 +154,29 @@ class CountStore:
                     INSERT INTO lifetime_totals (name, count) VALUES (?, ?)
                     ON CONFLICT (name) DO UPDATE SET count = count + excluded.count
                 """, (kind, amount))
+            # Never store country with daily, game, level, mode or individual
+            # identifiers. The country and global count commit atomically.
+            if country is not None:
+                db.execute("""
+                    INSERT INTO country_saved_totals(country, count) VALUES (?, ?)
+                    ON CONFLICT(country) DO UPDATE SET count = count + excluded.count
+                """, (country, amount))
+
+    def saved_by_country(self) -> dict[str, object]:
+        with self.connect() as db:
+            db.execute("BEGIN")
+            total = db.execute("SELECT count FROM lifetime_totals WHERE name = ?", (SAVED_EVENT,)).fetchone()
+            rows = db.execute("SELECT country, count FROM country_saved_totals ORDER BY count DESC, country ASC").fetchall()
+        saved = total[0] if total else 0
+        attributed = sum(count for _, count in rows)
+        if attributed > saved:
+            raise ValueError("Country total exceeds worldwide total")
+        public = [{"country": country, "saved": count} for country, count in rows if count >= MIN_PUBLIC_COUNTRY_RESCUES]
+        return {
+            "saved": saved, "unattributed": saved - attributed,
+            "smallCountryRescues": attributed - sum(row["saved"] for row in public),
+            "minimumCountryRescues": MIN_PUBLIC_COUNTRY_RESCUES, "countries": public,
+        }
 
     def saved_total(self) -> int:
         with self.connect() as db:
@@ -225,6 +279,15 @@ class TelemetryHandler(BaseHTTPRequestHandler):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
+            return
+        if parsed.path == "/v1/saved-by-country":
+            if parsed.query or parsed.fragment:
+                self.respond(400)
+            else:
+                try:
+                    self.respond(200, self.server.store.saved_by_country())
+                except (ValueError, sqlite3.Error):
+                    self.respond(503)
             return
         if parsed.path == "/v1/saved":
             if parsed.query or parsed.fragment:

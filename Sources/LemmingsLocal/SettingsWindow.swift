@@ -286,7 +286,7 @@ import NxlvKit
   private var privacyHelp: String {
     telemetry.endpoint == nil
       ? L10n.text("This build has no shared counts service. Play insights show this Mac only.")
-      : L10n.text("Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nThe shared saved total remains until the service owner resets it. The service sees your network address during delivery.")
+      : L10n.text("Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nCountry participation is optional. Only the selected country code and rescue count are sent for these rescues. No GPS or IP geolocation is used. Country totals are public only after 100 rescues; smaller totals are grouped. Anonymous past totals cannot be removed individually. Network providers process your address during delivery.")
   }
 
   private func popUp(_ action: Selector) -> NSPopUpButton {
@@ -775,6 +775,8 @@ import NxlvKit
     ])
   }
 
+  private weak var rescueCountryButton: NSButton?
+
   private func privacyPane() -> NSView {
     let names = GameButton(title: L10n.text("Familiar names"), target: self, action: #selector(openFamiliarNames))
     let share = GameCheckButton(title: L10n.text("Share counts and records"), target: self,
@@ -783,6 +785,11 @@ import NxlvKit
     share.isEnabled = telemetry.endpoint != nil
     share.setAccessibilityLabel(L10n.text("Share counts and records"))
     telemetryCheck = share
+    let country = GameButton(title: telemetry.rescueCountry.map { RescueCountry.name($0) } ?? L10n.text("No country"),
+                             target: self, action: #selector(chooseRescueCountry))
+    country.isEnabled = telemetry.sharesCounts
+    country.setAccessibilityLabel(L10n.text("Rescue country"))
+    rescueCountryButton = country
     let info = GameButton(title: L10n.text("Privacy info"), target: self, action: #selector(showPrivacyInfo(_:)))
     let insights = GameButton(title: L10n.text("View play insights"), target: self, action: #selector(openPlayInsights))
     let clear = GameButton(title: L10n.text("Clear this Mac's counts"), target: self, action: #selector(clearPlayInsights))
@@ -790,7 +797,7 @@ import NxlvKit
     restore.isEnabled = telemetry.hasLocalCountsBackup
     restoreCountsButton = restore
     return groupedPane([
-      (L10n.text("Sharing"), [(L10n.text("Counts"), share), (L10n.text("Details"), info)]),
+      (L10n.text("Sharing"), [(L10n.text("Counts"), share), (L10n.text("Rescue country"), country), (L10n.text("Details"), info)]),
       (L10n.text("This Mac"), [(L10n.text("Lemmings"), names), (L10n.text("Insights"), insights), (L10n.text("Reset"), clear), (L10n.text("Recovery"), restore)]),
     ])
   }
@@ -808,6 +815,28 @@ import NxlvKit
     help.dismiss()
     telemetry.setSharing(sender.state == .on)
     telemetryCheck?.state = telemetry.sharesCounts ? .on : .off
+    rescueCountryButton?.title = telemetry.rescueCountry.map { RescueCountry.name($0) } ?? L10n.text("No country")
+    rescueCountryButton?.isEnabled = telemetry.sharesCounts
+  }
+
+  @objc private func chooseRescueCountry() {
+    guard telemetry.sharesCounts else { return }
+    help.dismiss()
+    let chooser = GameMenuPage(title: L10n.text("Choose a country"),
+      subtitle: L10n.text("Optional. Only the country code and rescue count are shared."))
+    chooser.listColumnsEnabled = false
+    let select: (String?) -> Void = { [weak self, weak chooser] code in
+      guard let self, let chooser, self.telemetry.setRescueCountry(code) else { return }
+      self.rescueCountryButton?.title = code.map { RescueCountry.name($0) } ?? L10n.text("No country")
+      self.rescueCountryButton?.needsDisplay = true
+      GameScreen.shared.dismiss(chooser)
+    }
+    let none = chooser.addListAction(L10n.text("No country"), at: 0) { select(nil) }
+    for (index, code) in RescueCountry.sortedCodes().enumerated() {
+      chooser.addListAction(RescueCountry.name(code), at: index + 1) { select(code) }
+    }
+    chooser.onBack = { [weak chooser] in if let chooser { GameScreen.shared.dismiss(chooser) } }
+    GameScreen.shared.present(chooser, owner: page?.window, focus: none)
   }
 
   @objc private func openPlayInsights() {

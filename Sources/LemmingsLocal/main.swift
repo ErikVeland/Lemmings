@@ -10864,9 +10864,13 @@ let achievementProgressKey = "ClassicAchievementProgress"
   /// Community: the worldwide total above the leaderboards.
   @objc private func showCommunity() {
     let weeklyAvailable = GameCenterScores.shared.weeklyRound() != nil
-    guard weeklyAvailable || communityPlaylists.available else { playfield.onLeaderboards?(); return }
+    let countryAvailable = AnonymousTelemetry.shared.sharingAvailable
+    guard weeklyAvailable || communityPlaylists.available || countryAvailable else { playfield.onLeaderboards?(); return }
     let page = GameMenuPage(title: L10n.text("Community"))
     let boards = page.addListAction(L10n.text("Leaderboards"), at: 0) { [weak self] in self?.playfield.onLeaderboards?() }
+    if countryAvailable {
+      page.addListAction(L10n.text("Rescues by country"), at: 3) { [weak self] in self?.showCountryRescues() }
+    }
     if weeklyAvailable {
       page.addListAction(L10n.text("Weekly Rescue"), at: 1) { [weak self] in self?.showWeeklyRescue() }
     }
@@ -10877,6 +10881,30 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
     GameScreen.shared.present(page, owner: window, focus: boards)
+  }
+
+  private func showCountryRescues() {
+    let page = GameMenuPage(title: L10n.text("Rescues by country"), subtitle: L10n.text("Loading…"))
+    page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+    let web = page.addPrimaryAction(L10n.text("Full leaderboard")) {
+      if let url = URL(string: "https://lemmings.glasscode.academy/leaderboard") { NSWorkspace.shared.open(url) }
+    }
+    GameScreen.shared.present(page, owner: window, focus: web)
+    Task { [weak page] in
+      guard let page else { return }
+      do {
+        let board = try await AnonymousTelemetry.shared.publicCountryLeaderboard()
+        page.setSubtitle(L10n.text("Worldwide rescues") + ": " + board.saved.formatted())
+        page.setStatistics([
+          L10n.text("Country not specified") + ": " + board.unattributed.formatted(),
+          L10n.text("Small country totals grouped") + ": " + board.smallCountryRescues.formatted()
+        ] + (board.countries.isEmpty ? [L10n.text("No country has reached 100 shared rescues yet.")] : []))
+        for (index, entry) in board.ranked.enumerated() {
+          let row = page.addListAction("\(entry.rank). \(RescueCountry.name(entry.row.country))  \(entry.row.saved.formatted())", at: index) {}
+          row.isEnabled = false
+        }
+      } catch { page.setSubtitle(L10n.text("Country leaderboard unavailable. Try again.")) }
+    }
   }
 
   func application(_ application: NSApplication, open urls: [URL]) {

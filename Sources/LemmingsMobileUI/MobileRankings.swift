@@ -37,6 +37,12 @@ import UIKit
 @MainActor final class MobileRankingsController {
     enum Provider { case community, gameCenter }
     var provider = Provider.community
+    enum CountryScreen: Equatable { case players, board, chooser }
+    var countryScreen = CountryScreen.players
+    var countryReturnToPrivacy = false
+    var countryBoard: CountryRescueLeaderboard?
+    var countryLoading = false
+    var countryStatus = ""
     /// World ranks shared players; This device ranks local players.
     var world = true
     var category = HostedCategory.stars
@@ -84,6 +90,7 @@ extension MobileLibraryViewController {
 
     func rankingsPage(subtitle: String) -> GameFrontEnd.Page {
         let rankings = mobileRankings, community = rankings.community
+        if rankings.countryScreen != .players { return rescueCountryPage() }
         let rows: [GameFrontEnd.Action]
         if rankings.world {
             let me = profiles.active.name
@@ -100,6 +107,9 @@ extension MobileLibraryViewController {
             sharing: community.endpoint == nil ? nil : community.sharing(profiles.activeID),
             gameCenter: rankings.gameCenter.available,
             worldwide: SavedLemmingsCounter(local: AnonymousTelemetry.shared.localSavedTotal, global: worldwideSavedTotal).homeCaption)
+        if AnonymousTelemetry.shared.sharingAvailable {
+            page.footer.append(.init("rankCountry", L10n.text("Rescues by country")))
+        }
         if communityPlaylists.available {
             page.footer.append(.init("communityPlaylists", L10n.text("Community Playlists")))
         }
@@ -113,16 +123,47 @@ extension MobileLibraryViewController {
         let rankings = mobileRankings
         switch id {
         case "worldwide":
+            rankings.countryScreen = .players
+            rankings.countryReturnToPrivacy = false
             rankings.conditions = arcadeStore.records.runs.last { $0.profileID == profiles.activeID }?.level.conditions
             rankings.community.onChange = { [weak self] in if self?.route == .rankings { self?.rebuild() } }
             rankings.gameCenter.onChange = { [weak self] in if self?.route == .rankings { self?.rebuild() } }
             navigate(.rankings); refreshRankings()
+        case "rankCountry", "countrySettings":
+            rankings.countryReturnToPrivacy = id == "countrySettings"
+            rankings.countryScreen = .board
+            if route != .rankings { navigate(.rankings) } else { rebuild() }
+            refreshRescueCountries()
+        case "rankCountryChoose":
+            guard AnonymousTelemetry.shared.sharesCounts else { return true }
+            rankings.countryScreen = .chooser
+            rebuild()
+        case "rankCountryRefresh":
+            refreshRescueCountries()
+        case "rankCountryBack":
+            if rankings.countryScreen == .chooser {
+                rankings.countryScreen = .board; rebuild()
+            } else if rankings.countryReturnToPrivacy {
+                rankings.countryScreen = .players; rankings.countryReturnToPrivacy = false
+                navigate(.settingsGroup(.privacy))
+            } else {
+                rankings.countryScreen = .players; rebuild()
+            }
+        case "rescueCountry.none":
+            AnonymousTelemetry.shared.setRescueCountry(nil)
+            rankings.countryScreen = .board; rebuild()
         case "rankScope.world": rankings.world = true; refreshRankings(); rebuild()
         case "rankScope.local": rankings.world = false; rebuild()
         case "rankGameCenter": showGameCenterLeaderboards()
         case "rankShare":
             rankings.community.setSharing(!rankings.community.sharing(profiles.activeID), profile: profiles.activeID); rebuild()
         default:
+            if id.hasPrefix("rescueCountry.") {
+                let code = String(id.dropFirst("rescueCountry.".count))
+                guard rankings.countryScreen == .chooser,
+                      AnonymousTelemetry.shared.setRescueCountry(code) else { return true }
+                rankings.countryScreen = .board; rebuild(); return true
+            }
             if id.hasPrefix("rankCategory."), let category = HostedCategory(rawValue: String(id.dropFirst(13))) {
                 rankings.category = category
                 if rankings.world { refreshRankings() }
@@ -142,6 +183,69 @@ extension MobileLibraryViewController {
             }
         }
         return true
+    }
+
+    private func rescueCountryPage() -> GameFrontEnd.Page {
+        let rankings = mobileRankings, telemetry = AnonymousTelemetry.shared
+        let back = GameFrontEnd.Action("rankCountryBack", L10n.text("Back"), backNavigation: true)
+        if rankings.countryScreen == .chooser {
+            var rows = [GameFrontEnd.Action("rescueCountry.none", L10n.text("No country"),
+                                             selected: telemetry.rescueCountry == nil)]
+            rows += RescueCountry.sortedCodes().map { code in
+                .init("rescueCountry." + code, RescueCountry.name(code),
+                      selected: telemetry.rescueCountry == code)
+            }
+            var page = GameFrontEnd.Page(title: L10n.text("Choose a country"),
+                subtitle: L10n.text("Optional. Only the country code and rescue count are shared."),
+                rows: rows, footer: [back])
+            page.backActionID = back.id
+            return page
+        }
+        let board = rankings.countryBoard
+        let choice = telemetry.rescueCountry.map { RescueCountry.name($0) } ?? L10n.text("No country")
+        var details = [L10n.text("Your country") + ": " + choice]
+        var rows: [GameFrontEnd.Action] = []
+        if let board {
+            details += [L10n.text("Worldwide rescues") + ": " + board.saved.formatted(),
+                        L10n.text("Country not specified") + ": " + board.unattributed.formatted(),
+                        L10n.text("Small country totals grouped") + ": " + board.smallCountryRescues.formatted()]
+            rows = board.ranked.map { rank, row in
+                .init("rescueRank." + row.country,
+                      "\(rank). \(RescueCountry.name(row.country))  \(row.saved.formatted())",
+                      enabled: false, selected: row.country == telemetry.rescueCountry)
+            }
+            if rows.isEmpty { details.append(L10n.text("No country has reached 100 shared rescues yet.")) }
+        } else {
+            details.append(rankings.countryLoading ? L10n.text("Loading…") : rankings.countryStatus)
+        }
+        if !rankings.countryStatus.isEmpty, board != nil { details.append(rankings.countryStatus) }
+        if !telemetry.sharesCounts { details.append(L10n.text("Enable optional count sharing in Privacy to take part.")) }
+        details.append(L10n.text("A chosen country is not your location. No IP, GPS, name or device ID is stored; small country totals stay grouped."))
+        var page = GameFrontEnd.Page(title: L10n.text("Rescues by country"),
+            rows: rows, details: details,
+            footer: [back,
+                .init("rankCountryRefresh", L10n.text("Refresh"), enabled: !rankings.countryLoading),
+                .init("rankCountryChoose", L10n.text("Choose a country"), enabled: telemetry.sharesCounts)])
+        page.backActionID = back.id
+        return page
+    }
+
+    private func refreshRescueCountries() {
+        let rankings = mobileRankings
+        guard !rankings.countryLoading else { return }
+        rankings.countryLoading = true
+        rankings.countryStatus = ""
+        rebuild()
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                rankings.countryBoard = try await AnonymousTelemetry.shared.publicCountryLeaderboard()
+            } catch {
+                rankings.countryStatus = L10n.text("Country leaderboard unavailable. Try again.")
+            }
+            rankings.countryLoading = false
+            if self.route == .rankings && rankings.countryScreen == .board { self.rebuild() }
+        }
     }
 
     func showRankedActionReplay(_ replay: LeaderboardActionReplay, title: String) {

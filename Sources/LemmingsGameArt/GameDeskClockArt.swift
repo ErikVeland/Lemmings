@@ -174,6 +174,9 @@ public final class GameDeskClockArt: @unchecked Sendable {
         context.interpolationQuality = .none
 
         drawSky(time: time, in: context)
+        if let holiday = GameMenuHoliday.current(at: now, timeZone: sim.calendar.timeZone) {
+            GameHolidayArt.drawSky(holiday, usable: CGRect(origin: .zero, size: size), in: context)
+        }
         // Trapdoor: frames 1-9 open the doors, then frame 0 rests open.
         drawSprite(bank: Self.objectsBank, index: Self.hatchFrame(age: now.timeIntervalSince(sim.hatchOpenedAt)),
                    at: Self.hatch, in: context)
@@ -257,6 +260,10 @@ public final class GameDeskClockArt: @unchecked Sendable {
             context.setFillColor(CGColor(gray: sin((animated ? time * 2 : 0) + star.phase) > 0.6 ? 1 : 0.4, alpha: 1))
             context.fill(CGRect(x: CGFloat(star.x) / 208 * width,
                                 y: CGFloat(star.y) / 110 * ground, width: 0.5, height: 0.5))
+        }
+
+        if let holiday = GameMenuHoliday.current(at: now, timeZone: simulation.calendar.timeZone) {
+            GameHolidayArt.drawSky(holiday, usable: usable, in: context)
         }
 
         let wide = width > height * 1.5

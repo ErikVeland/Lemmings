@@ -92,6 +92,10 @@ extension MobileLibraryViewController {
                                foldable: foldable, calendarDenied: calendarDenied,
                                ghostsVisible: inGame && hotSeat != nil ? arcadeStore.hotSeatGhostsVisible : nil,
                                television: television)
+        if group == .privacy, !inGame, AnonymousTelemetry.shared.sharingAvailable {
+            let country = AnonymousTelemetry.shared.rescueCountry.map { RescueCountry.name($0) } ?? L10n.text("No country")
+            page.rows.insert(.init("countrySettings", L10n.text("Rescue country") + ": " + country), at: 1)
+        }
         if group == .graphics, GameArtworkResources.lixArtwork != nil {
             let source = GameArtworkSkin.lixEnabled ? "Lix" : L10n.text("Original")
             page.rows.insert(.init("setting.characterArtwork", L10n.text("Art set") + ": " + source,

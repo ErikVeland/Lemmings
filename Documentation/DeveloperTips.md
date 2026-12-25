@@ -31,6 +31,14 @@ handling and recovers unfinished transactions. Those records confer no purchase
 entitlement. Pending approval or unresolved verification prevents another tip;
 reopening the page does not initiate a purchase.
 
+## Separate AR App Store record
+
+Ultimate Lemmix AR has its own bundle identity and App Store record. Its proposed
+new consumable is `academy.glasscode.ultimatelemmix.vision.support.tip`.
+The existing Lemmix tip ID and approved non-consumable coffee and monthly
+subscription IDs/types remain unchanged; no production product creation, price
+selection, review submission or purchase is included in this patch.
+
 ## Configuration still required
 
 No price has been selected or configured as part of this change. App Store

@@ -38,16 +38,20 @@ public enum GameMenuLogo {
         private var key = ""
         private var value: Mark?
 
-        func mark(family: String) -> Mark? {
+        func mark(family: String, allowsChristmasFallback: Bool) -> Mark? {
             lock.lock()
             defer { lock.unlock() }
-            let next = GameResources.revision + "/" + family
+            let next = GameResources.revision + "/" + family + (allowsChristmasFallback ? "/christmas" : "")
             if key != next {
                 key = next
-                if let productImage {
+                if family == "new-year" {
+                    // New Year keeps the normal product logo, not the Christmas hat.
+                    value = decoratedStandard(.newYear)
+                } else if let productImage {
                     value = decoratedProduct.map { Mark(image: $0, originalWidth: logicalSize(of: productImage).width) }
                 } else {
                     value = seasonalArtwork(family) ?? seasonalArtwork(family == "xmas" ? "holiday" : "xmas")
+                        ?? (allowsChristmasFallback ? decoratedStandard(.christmas) : nil)
                 }
             }
             return value
@@ -65,11 +69,24 @@ public enum GameMenuLogo {
 
     public static func menuMark(at date: Date = Date()) -> Mark? {
         #if os(macOS) || os(iOS)
-        guard let family = decemberFamily(at: date) else { return nil }
-        return seasonal.mark(family: family)
+        let decemberTradition = true
         #else
-        return nil
+        let decemberTradition = false
         #endif
+        guard let family = GameMenuHoliday.logoFamily(at: date, decemberTradition: decemberTradition) else { return nil }
+        return seasonal.mark(family: family, allowsChristmasFallback: GameMenuHoliday.current(at: date) == .christmas)
+    }
+
+    private static func decoratedStandard(_ holiday: GameMenuHoliday) -> Mark? {
+        if let product = productImage {
+            return GameHolidayArt.decorate(product, holiday: holiday).map {
+                Mark(image: $0, originalWidth: logicalSize(of: product).width)
+            }
+        }
+        guard let logo = GameArtworkResources.menuInterface?.logo,
+              let rendered = image(for: logo),
+              let decorated = GameHolidayArt.decorate(rendered, holiday: holiday) else { return nil }
+        return Mark(image: decorated, originalWidth: CGFloat(logo.width))
     }
 
     private static let decoratedProduct = bundledProductImage.flatMap(winterMark)
