@@ -98,6 +98,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var nextSavedTotalRefresh: CFTimeInterval = 0
     var savedCountTask: Task<Void, Never>?
     var route = Route.home
+    enum SharingPromptScreen { case choice, country, privacy }
+    var sharingPromptScreen = SharingPromptScreen.choice
+    var sharingPromptCountry: String?
     struct NavigationPosition {
         let route: Route
         let offset: CGPoint
@@ -921,7 +924,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         } : []
         #endif
         canvas.usesMenuBackdrop = usesMenuOverlay || loadingIntro.isPresented
-        globalNavigation.isHidden = game != nil || route == .home || inFirstPlayerSetup || deskClockShown || confirmingGameAssetLicence
+        globalNavigation.isHidden = game != nil || route == .home || route == .telemetryConsent || inFirstPlayerSetup || deskClockShown || confirmingGameAssetLicence
         browser.showsBack = globalNavigation.isHidden
         switch route {
         case .about, .aboutForums, .developerTip: globalNavigation.secondaryTitle = nil
@@ -1532,6 +1535,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             && firstPlay.offerSharingOnHome(available: AnonymousTelemetry.shared.sharingAvailable,
                                             decided: AnonymousTelemetry.shared.consentDecided)
         let next = offerSharing ? .telemetryConsent : requested
+        if next != .telemetryConsent || route != .telemetryConsent {
+            sharingPromptScreen = .choice
+            sharingPromptCountry = nil
+        }
         if next == .home || next == .play || next == .family(.fan) {
             sequelFanReturn = nil
             collectionsFromFan = false

@@ -10886,6 +10886,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func showCountryRescues() {
     let page = GameMenuPage(title: L10n.text("Rescues by country"), subtitle: L10n.text("Loading…"))
     page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+    page.addSecondaryAction(L10n.text("Privacy info")) { [weak page] in
+      RescueSharingMenu.showPrivacy(in: page?.window, text: RescueSharingPrivacy.countryText)
+    }
     let web = page.addPrimaryAction(L10n.text("Full leaderboard")) {
       if let url = URL(string: "https://lemmings.glasscode.academy/leaderboard") { NSWorkspace.shared.open(url) }
     }

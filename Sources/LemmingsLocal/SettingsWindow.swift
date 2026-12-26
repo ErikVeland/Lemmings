@@ -277,17 +277,10 @@ import NxlvKit
     "pauseBeatChanged:": L10n.text("On pause, play only isolated percussion. Tracks without a rhythm part stop."),
     "bottomFallSoundsChanged:": L10n.text("Play a death sound when a lemming falls out of the bottom of the level in any of the three games."),
     "openMusicLibraries": L10n.text("Download or remove optional soundtrack libraries."),
-    "telemetryChanged:": privacyHelp,
-    "showPrivacyInfo:": privacyHelp,
+    "telemetryChanged:": L10n.text("Your rescues add to the worldwide total."),
     "openPlayInsights": L10n.text("View play counts and music use for this Mac, and shared totals when the service is available."),
     "clearPlayInsights:": L10n.text("Clear this Mac's play counts. This does not reset the service's shared saved total.")
   ] }
-
-  private var privacyHelp: String {
-    telemetry.endpoint == nil
-      ? L10n.text("This build has no shared counts service. Play insights show this Mac only.")
-      : L10n.text("Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually.")
-  }
 
   private func popUp(_ action: Selector) -> NSPopUpButton {
     let button = GamePopUpButton()
@@ -808,7 +801,10 @@ import NxlvKit
   }
 
   @objc private func showPrivacyInfo(_ sender: NSButton) {
-    help.show(privacyHelp, title: L10n.text("Privacy"), relativeTo: sender, pinned: true)
+    help.dismiss()
+    RescueSharingMenu.showPrivacy(in: sender.window, text: telemetry.sharingAvailable
+      ? RescueSharingPrivacy.fullText
+      : L10n.text("This build has no shared counts service. Play insights show this Mac only."))
   }
 
   @objc private func telemetryChanged(_ sender: NSButton) {
@@ -822,21 +818,11 @@ import NxlvKit
   @objc private func chooseRescueCountry() {
     guard telemetry.sharesCounts else { return }
     help.dismiss()
-    let chooser = GameMenuPage(title: L10n.text("Choose a country"),
-      subtitle: L10n.text("Optional. Choose a team for future rescues; never your inferred location."))
-    chooser.listColumnsEnabled = false
-    let select: (String?) -> Void = { [weak self, weak chooser] code in
-      guard let self, let chooser, self.telemetry.setRescueCountry(code) else { return }
+    RescueSharingMenu.chooseCountry(in: page?.window, selected: telemetry.rescueCountry) { [weak self] code in
+      guard let self, self.telemetry.setRescueCountry(code) else { return }
       self.rescueCountryButton?.title = code.map { RescueCountry.name($0) } ?? L10n.text("No country")
       self.rescueCountryButton?.needsDisplay = true
-      GameScreen.shared.dismiss(chooser)
     }
-    let none = chooser.addListAction(L10n.text("No country"), at: 0) { select(nil) }
-    for (index, code) in RescueCountry.sortedCodes().enumerated() {
-      chooser.addListAction(RescueCountry.name(code), at: index + 1) { select(code) }
-    }
-    chooser.onBack = { [weak chooser] in if let chooser { GameScreen.shared.dismiss(chooser) } }
-    GameScreen.shared.present(chooser, owner: page?.window, focus: none)
   }
 
   @objc private func openPlayInsights() {

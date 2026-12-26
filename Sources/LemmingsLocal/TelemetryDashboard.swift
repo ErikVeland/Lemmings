@@ -12,6 +12,8 @@ import NxlvKit
     private let telemetry: AnonymousTelemetry
     private var page: GameMenuPage?
     private var answer: ((Bool) -> Void)?
+    private var pendingCountry: String?
+    private weak var countryButton: GameActionButton?
     var isShowing: Bool { page != nil }
     /// Answers the open question, as Join or Not now would.
     func respond(join: Bool) { answer?(join) }
@@ -24,7 +26,27 @@ import NxlvKit
     func showIfNeeded(in window: NSWindow, worldwide: String = "", completion: @escaping () -> Void) {
         guard telemetry.endpoint != nil, !telemetry.consentDecided else { completion(); return }
         let page = GameMenuPage(title: L10n.text("Join the count?"), subtitle: worldwide)
+        page.showsGlobalNavigation = false
         page.backTitle = L10n.text("Not now")
+        pendingCountry = nil
+        let country = GameActionButton(title: RescueSharingPrivacy.countryTitle(nil), primary: false)
+        country.frame = CGRect(x: 160, y: 115, width: 672, height: 64)
+        country.wrapsTitle = true
+        countryButton = country
+        country.onPress = { [weak self, weak window] in
+            guard let self, let window else { return }
+            RescueSharingMenu.chooseCountry(in: window, selected: self.pendingCountry) { [weak self] code in
+                guard let self else { return }
+                self.pendingCountry = code
+                self.countryButton?.title = RescueSharingPrivacy.countryTitle(code)
+                self.countryButton?.setAccessibilityLabel(RescueSharingPrivacy.countryTitle(code))
+                self.countryButton?.needsDisplay = true
+            }
+        }
+        page.body.addSubview(country)
+        page.addSecondaryAction(L10n.text("Privacy info")) { [weak window] in
+            RescueSharingMenu.showPrivacy(in: window)
+        }
         let details = [
             L10n.text("Your rescues add to the worldwide total."),
             L10n.text("Your initials, scores and replays can appear on public leaderboards."),
@@ -38,7 +60,8 @@ import NxlvKit
         }
         let choose: (Bool) -> Void = { [weak self, weak page] enabled in
             guard let self else { return }
-            self.telemetry.setSharing(enabled)
+            self.telemetry.decideInitialSharing(enabled, country: self.pendingCountry)
+            self.pendingCountry = nil
             if let page { GameScreen.shared.dismiss(page) }
             self.page = nil
             self.answer = nil
@@ -50,6 +73,70 @@ import NxlvKit
         page.preferControllerControl(page.controllerBackButton)
         self.page = page
         GameScreen.shared.present(page, owner: window)
+    }
+}
+
+/// Reuse the same explicit choice and disclosure in first-run and Settings.
+@MainActor enum RescueSharingMenu {
+    static func chooseCountry(in window: NSWindow?, selected: String?, onSelect: @escaping (String?) -> Void) {
+        let page = GameMenuPage(title: L10n.text("Choose a country"),
+            subtitle: L10n.text("Optional. Choose a team for future rescues; never your inferred location."))
+        page.showsGlobalNavigation = false
+        page.listColumnsEnabled = false
+        let select: (String?) -> Void = { [weak page] code in
+            onSelect(code)
+            if let page { GameScreen.shared.dismiss(page) }
+        }
+        let none = page.addListAction(L10n.text("No country"), at: 0) { select(nil) }
+        var focus = none
+        for (index, code) in RescueCountry.sortedCodes().enumerated() {
+            let row = page.addListAction(RescueCountry.name(code), at: index + 1) { select(code) }
+            if code == selected { focus = row }
+        }
+        page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+        GameScreen.shared.present(page, owner: window, focus: focus)
+    }
+
+    static func showPrivacy(in window: NSWindow?, text: String = RescueSharingPrivacy.fullText) {
+        let page = GameMenuPage(title: L10n.text("Privacy"))
+        page.showsGlobalNavigation = false
+        page.scrollableBodyHeight = 400
+        let reading = RescuePrivacyReadingView(text: text)
+        reading.frame = page.body.bounds
+        reading.autoresizingMask = [.width, .height]
+        page.body.addSubview(reading)
+        page.onBack = { [weak page] in if let page { GameScreen.shared.dismiss(page) } }
+        GameScreen.shared.present(page, owner: window, focus: page.controllerBackButton)
+    }
+}
+
+@MainActor private final class RescuePrivacyReadingView: NSView {
+    private let scroll = NSScrollView()
+    private let document = GameSettingsDocument()
+    private let label: GameLabel
+    override var isFlipped: Bool { true }
+
+    init(text: String) {
+        label = GameLabel(wrappingLabelWithString: text)
+        super.init(frame: .zero)
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.hasHorizontalScroller = false
+        scroll.documentView = document
+        label.alignment = .left
+        document.addSubview(label)
+        addSubview(scroll)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+
+    override func layout() {
+        super.layout()
+        scroll.frame = bounds
+        let width = max(1, scroll.contentSize.width - 32)
+        label.preferredMaxLayoutWidth = width
+        let height = label.intrinsicContentSize.height
+        label.frame = CGRect(x: 16, y: 12, width: width, height: height)
+        document.setFrameSize(NSSize(width: scroll.contentSize.width, height: max(scroll.contentSize.height, height + 24)))
     }
 }
 

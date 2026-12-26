@@ -83,6 +83,33 @@ final class AnonymousTelemetryTests: XCTestCase {
         XCTAssertNil(telemetry.rescueCountry)
     }
 
+    @MainActor func testInitialCountryConsentPersistsOnlyTheAnsweredChoice() async throws {
+        for (enabled, country, expected) in [(true, "AU", "AU"), (true, nil, nil),
+                                             (false, "AU", nil), (true, "ZZ", nil)] as [(Bool, String?, String?)] {
+            let suite = UUID().uuidString, transport = FakeTelemetryTransport()
+            let defaults = UserDefaults(suiteName: suite)!
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let telemetry = AnonymousTelemetry(defaults: defaults,
+                endpoint: URL(string: "https://counts.example.org")!, transport: transport)
+            XCTAssertFalse(telemetry.consentDecided)
+            XCTAssertNil(telemetry.rescueCountry)
+            XCTAssertTrue(transport.requests.isEmpty)
+            telemetry.decideInitialSharing(enabled, country: country)
+            XCTAssertTrue(telemetry.consentDecided)
+            XCTAssertEqual(telemetry.sharesCounts, enabled)
+            XCTAssertEqual(telemetry.rescueCountry, expected)
+            let reopened = AnonymousTelemetry(defaults: defaults,
+                endpoint: URL(string: "https://counts.example.org")!, transport: transport)
+            XCTAssertEqual(reopened.rescueCountry, expected)
+            // The initial-consent API cannot change a choice that already exists.
+            reopened.decideInitialSharing(!enabled, country: "NO")
+            XCTAssertEqual(reopened.sharesCounts, enabled)
+            XCTAssertEqual(reopened.rescueCountry, expected)
+            for _ in 0..<20 { await Task.yield() }
+            if !enabled { XCTAssertTrue(transport.requests.isEmpty) }
+        }
+    }
+
     @MainActor func testLocalCountsDeduplicateResultsAndHidePrivateLevelDetails() {
         let suite = UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
@@ -828,7 +855,9 @@ final class AnonymousTelemetryTests: XCTestCase {
             (view as? NSButton).map { [$0] } ?? view.subviews.flatMap(buttons)
         }
         let share = try XCTUnwrap(buttons(in: page).first { $0.title == "Join" })
-        for control in [page.controllerBackButton, share] {
+        let country = try XCTUnwrap(buttons(in: page).first { $0.title == RescueSharingPrivacy.countryTitle(nil) })
+        let privacy = try XCTUnwrap(buttons(in: page).first { $0.title == "Privacy info" })
+        for control in [page.controllerBackButton, share, country, privacy] {
             let rect = control.convert(control.bounds, to: page)
             XCTAssertTrue(page.bounds.contains(rect))
             let hit = page.hitTest(NSPoint(x: rect.midX, y: rect.midY))
@@ -840,6 +869,20 @@ final class AnonymousTelemetryTests: XCTestCase {
             try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
                 .write(to: URL(fileURLWithPath: path))
         }
+        privacy.performClick(nil)
+        let info = try XCTUnwrap(GameScreen.shared.controllerPage(in: window) as? GameMenuPage)
+        XCTAssertFalse(info === page)
+        XCTAssertFalse(telemetry.consentDecided)
+        info.controllerBackButton.performClick(nil)
+        XCTAssertTrue(GameScreen.shared.controllerPage(in: window) === page)
+        country.performClick(nil)
+        let chooser = try XCTUnwrap(GameScreen.shared.controllerPage(in: window) as? GameMenuPage)
+        let australia = try XCTUnwrap(buttons(in: chooser).first { $0.title == RescueCountry.name("AU") })
+        australia.performClick(nil)
+        XCTAssertEqual(country.title, RescueSharingPrivacy.countryTitle("AU"))
+        XCTAssertFalse(telemetry.consentDecided)
+        XCTAssertNil(telemetry.rescueCountry)
+        XCTAssertTrue(transport.requests.isEmpty)
         page.onBack?()
         XCTAssertTrue(continued)
         XCTAssertTrue(telemetry.consentDecided)

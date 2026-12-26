@@ -590,7 +590,8 @@ import LemmingsAppCore
         let keepsReading = false
         #endif
         if !keepsReading && !available.contains(where: { $0.id == focusedID && $0.enabled }) {
-            focusedID = actions.first(where: { $0.enabled && $0.title.uppercased() == L10n.text("CANCEL").uppercased() })?.id
+            focusedID = actions.first(where: { $0.enabled && $0.id == page.preferredInitialActionID })?.id
+                ?? actions.first(where: { $0.enabled && $0.title.uppercased() == L10n.text("CANCEL").uppercased() })?.id
                 ?? actions.first(where: { $0.primary && $0.enabled })?.id
                 ?? actions.first(where: \.enabled)?.id
         }
