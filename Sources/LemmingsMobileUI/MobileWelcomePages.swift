@@ -24,7 +24,8 @@ struct MobileFirstPlay {
     }
     func offerSharingOnHome(available: Bool, decided: Bool) -> Bool {
         guard defaults.string(forKey: key) == "result" else { return false }
-        defaults.removeObject(forKey: key)
+        // Keep the pending choice across a restart until it actually has an answer.
+        if decided { defaults.removeObject(forKey: key) }
         return available && !decided
     }
 }
@@ -56,6 +57,9 @@ extension MobileLibraryViewController {
             if ForumOnlinePresentation.candidateEnabled(),hotSeat == nil,
                 (try? MobileForumDailyArchive.standard(profileID:profiles.activeID).onlineOutbox().consent) == .undecided {
                 route = .forumOnlineConsent; forumOnlineConsentReturn = .home
+            } else if firstPlay.offerSharingOnHome(available: AnonymousTelemetry.shared.sharingAvailable,
+                                            decided: AnonymousTelemetry.shared.consentDecided) {
+                route = .telemetryConsent
             }
             return
         }
@@ -144,7 +148,15 @@ extension MobileLibraryViewController {
         #endif
     }
     func telemetryConsentPage() -> GameFrontEnd.Page {
-        MobileInformationArt.telemetryConsent(worldwide: SavedLemmingsCounter.worldwideText(worldwideSavedTotal))
+        switch sharingPromptScreen {
+        case .choice:
+            MobileInformationArt.telemetryConsent(worldwide: SavedLemmingsCounter.worldwideText(worldwideSavedTotal),
+                                                   country: sharingPromptCountry)
+        case .country:
+            MobileInformationArt.countryChooser(country: sharingPromptCountry, prefix: "telemetryCountry.", backID: "telemetryBack")
+        case .privacy:
+            MobileInformationArt.rescueSharingPrivacy(backID: "telemetryBack")
+        }
     }
     func handleWelcome(_ id: String) -> Bool {
         switch id {
@@ -166,13 +178,39 @@ extension MobileLibraryViewController {
             let source = whatsNewReturn ?? .home
             whatsNewReturn = nil
             navigate(source)
-        case "telemetryYes", "telemetryNo":
+        case "telemetryCountry", "telemetryPrivacy":
+            guard route == .telemetryConsent, sharingPromptScreen == .choice else { return true }
+            sharingPromptScreen = id == "telemetryCountry" ? .country : .privacy
+            refreshSharingPrompt()
+        case "telemetryBack":
             guard route == .telemetryConsent else { return true }
-            AnonymousTelemetry.shared.setSharing(id == "telemetryYes")
+            let focus = sharingPromptScreen == .privacy ? "telemetryPrivacy" : "telemetryCountry"
+            sharingPromptScreen = .choice
+            refreshSharingPrompt(focus: focus)
+        case "telemetryYes", "telemetryNo":
+            guard route == .telemetryConsent, sharingPromptScreen == .choice else { return true }
+            AnonymousTelemetry.shared.decideInitialSharing(id == "telemetryYes", country: sharingPromptCountry)
             navigate(.home)
-        default: return false
+        default:
+            guard route == .telemetryConsent, sharingPromptScreen == .country,
+                  id.hasPrefix("telemetryCountry.") else { return false }
+            let code = String(id.dropFirst("telemetryCountry.".count))
+            guard code == "none" || RescueCountry.codes.contains(code) else { return true }
+            sharingPromptCountry = code == "none" ? nil : code
+            sharingPromptScreen = .choice
+            refreshSharingPrompt(focus: "telemetryCountry")
         }
         return true
+    }
+
+    private func refreshSharingPrompt(focus: String? = nil) {
+        canvas.focusedID = nil
+        scrollView.setContentOffset(.zero, animated: false)
+        rebuild()
+        if let focus {
+            view.layoutIfNeeded()
+            canvas.focusAction(focus)
+        }
     }
 }
 #endif

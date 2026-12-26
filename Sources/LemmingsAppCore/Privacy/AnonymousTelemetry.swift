@@ -243,6 +243,18 @@ public struct SavedLemmingsCounter: Sendable {
         return true
     }
 
+    /// Commit the first-run choice only when the player answers Join or Not now.
+    /// A selected country is staged in the UI, not the store, until consent.
+    public func decideInitialSharing(_ enabled: Bool, country: String?) {
+        guard !consentDecided else { return }
+        if enabled, sharingAvailable, let country, RescueCountry.codes.contains(country) {
+            defaults.set(country, forKey: Self.rescueCountryKey)
+        } else {
+            defaults.removeObject(forKey: Self.rescueCountryKey)
+        }
+        setSharing(enabled)
+    }
+
     public func setSharing(_ enabled: Bool) {
         let wasSharing = sharesCounts
         defaults.set(true, forKey: Self.decidedKey)

@@ -6,6 +6,35 @@ import LemmingsGameArt
 import Testing
 
 @MainActor struct CommunityTotalLayoutTests {
+    @Test func firstRunCountryIsOptionalAndPrivacyIsSeparate() {
+        let consent = MobileInformationArt.telemetryConsent(country: nil)
+        #expect(consent.rows.map(\.id) == ["telemetryCountry", "telemetryPrivacy"])
+        #expect(consent.rows[0].title == RescueSharingPrivacy.countryTitle(nil))
+        #expect(consent.backAction?.id == "telemetryNo")
+        #expect(consent.preferredInitialActionID == "telemetryNo")
+        #expect(!consent.details.contains { $0.contains("historical aggregate") })
+        let selected = MobileInformationArt.telemetryConsent(country: "AU")
+        #expect(selected.rows[0].title == RescueSharingPrivacy.countryTitle("AU"))
+        let chooser = MobileInformationArt.countryChooser(country: nil, prefix: "telemetryCountry.", backID: "telemetryBack")
+        #expect(chooser.rows.count == RescueCountry.codes.count + 1)
+        #expect(chooser.rows.filter(\.selected).map(\.id) == ["telemetryCountry.none"])
+        #expect(chooser.backAction?.id == "telemetryBack")
+        #expect(chooser.preferredInitialActionID == "telemetryCountry.none")
+        let privacy = MobileInformationArt.rescueSharingPrivacy(backID: "telemetryBack")
+        #expect(privacy.reading)
+        #expect(privacy.details == RescueSharingPrivacy.paragraphs)
+        #expect(privacy.backAction?.id == "telemetryBack")
+        for size in [CGSize(width: 320, height: 568), CGSize(width: 589, height: 794),
+                     CGSize(width: 834, height: 1194), CGSize(width: 1920, height: 1080)] {
+            for page in [consent, selected, chooser, privacy] {
+                let layout = GameFrontEnd.layout(page, width: size.width, minimumHeight: size.height)
+                for target in layout.targets {
+                    #expect(layout.action(at: CGPoint(x: target.frame.midX, y: target.frame.midY)) == target.action.id)
+                }
+            }
+        }
+    }
+
     @Test func arrivingCommunityTotalsPreserveTargets() throws {
         let output = ProcessInfo.processInfo.environment["LEMMINGS_ASYNC_RENDER_DIR"].map { URL(fileURLWithPath: $0) }
         if let output { try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true) }

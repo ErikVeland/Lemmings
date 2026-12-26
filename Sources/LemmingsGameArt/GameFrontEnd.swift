@@ -115,6 +115,8 @@ public struct GameFrontEnd {
         public var footer: [Action]
         /// Hardware Back can choose a safe, visible action on a required-choice page.
         public var backActionID: String?
+        /// A required choice can retain its primary styling while focusing a safer action.
+        public var preferredInitialActionID: String?
         public var backAction: Action? {
             let actions = rows + footer
             if let backActionID { return actions.first { $0.id == backActionID && $0.enabled } }
