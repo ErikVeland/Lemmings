@@ -51,6 +51,22 @@ import UIKit
         }
     }
 
+    @Test func firstSharingPromptUsesSafeFocusAndNestedBackActions() {
+        let canvas = MobileMenuCanvas()
+        var actions: [String] = []
+        canvas.onAction = { actions.append($0) }
+        canvas.page = MobileInformationArt.telemetryConsent()
+        #expect(canvas.focusedID == "telemetryNo")
+        canvas.goBack()
+        #expect(actions == ["telemetryNo"])
+        canvas.page = MobileInformationArt.countryChooser(country: "AU", prefix: "telemetryCountry.", backID: "telemetryBack")
+        #expect(canvas.focusedID == "telemetryCountry.AU")
+        canvas.goBack()
+        canvas.page = MobileInformationArt.rescueSharingPrivacy(backID: "telemetryBack")
+        canvas.goBack()
+        #expect(actions == ["telemetryNo", "telemetryBack", "telemetryBack"])
+    }
+
     @Test func accessibilityFocusSurvivesAMenuReflowAndRefresh() throws {
         let narrow: CGFloat = 465
         #if os(tvOS)

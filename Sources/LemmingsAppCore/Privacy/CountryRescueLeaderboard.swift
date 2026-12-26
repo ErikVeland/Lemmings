@@ -1,4 +1,24 @@
 import Foundation
+import NxlvKit
+
+/// Shared localized disclosure, available on demand from the consent and country screens.
+public enum RescueSharingPrivacy {
+    public static var fullText: String {
+        L10n.text("Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually.")
+    }
+
+    public static var countryText: String {
+        L10n.text("Optional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually.")
+    }
+
+    public static var paragraphs: [String] {
+        fullText.components(separatedBy: "\n\n")
+    }
+
+    public static func countryTitle(_ code: String?) -> String {
+        L10n.text("Rescue country") + ": " + (code.map { RescueCountry.name($0) } ?? L10n.text("No country"))
+    }
+}
 
 /// Country is a voluntary team choice, not an inferred location. This fixed
 /// ISO 3166-1 alpha-2 list matches the server's public-domain IANA tz table.

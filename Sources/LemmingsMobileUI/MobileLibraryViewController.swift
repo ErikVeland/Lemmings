@@ -105,6 +105,9 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var forumOnlineCountryDraft: String?
     var forumOnlineContinue: (() -> Void)?
     var forumOnlineConsentReturn = Route.home
+    enum SharingPromptScreen { case choice, country, privacy }
+    var sharingPromptScreen = SharingPromptScreen.choice
+    var sharingPromptCountry: String?
     struct NavigationPosition {
         let route: Route
         let offset: CGPoint
@@ -928,7 +931,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         } : []
         #endif
         canvas.usesMenuBackdrop = usesMenuOverlay || loadingIntro.isPresented
-        globalNavigation.isHidden = game != nil || route == .home || inFirstPlayerSetup || deskClockShown || confirmingGameAssetLicence
+        globalNavigation.isHidden = game != nil || route == .home || route == .telemetryConsent || route == .forumOnlineConsent || inFirstPlayerSetup || deskClockShown || confirmingGameAssetLicence
         browser.showsBack = globalNavigation.isHidden
         switch route {
         case .about, .aboutForums, .developerTip: globalNavigation.secondaryTitle = nil
@@ -1549,6 +1552,10 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             && firstPlay.offerSharingOnHome(available: AnonymousTelemetry.shared.sharingAvailable,
                                             decided: AnonymousTelemetry.shared.consentDecided)
         let next = offerSharing ? .telemetryConsent : requested
+        if next != .telemetryConsent || route != .telemetryConsent {
+            sharingPromptScreen = .choice
+            sharingPromptCountry = nil
+        }
         if next == .home || next == .play || next == .family(.fan) {
             sequelFanReturn = nil
             collectionsFromFan = false
@@ -1595,7 +1602,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if next != .developerTip { developerTip?.end() }
         confirmingRecordsReset = false
         // The launch notice must not cancel the library and saved-run load beneath it.
-        let welcomeRoutes: [Route] = [.firstPlayer, .home, .about, .support, .whatsNew, .effectsWelcome, .telemetryConsent, .soundtrack]
+        let welcomeRoutes: [Route] = [.firstPlayer, .home, .about, .support, .whatsNew, .effectsWelcome, .telemetryConsent, .forumOnlineConsent, .soundtrack]
         let preserveWelcomeLoad = welcomeLibraryLoad && library == nil && libraryTask != nil
             && welcomeRoutes.contains(route) && welcomeRoutes.contains(next)
         if next == .hotSeat, hotSeatRoster == nil {

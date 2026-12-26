@@ -40,8 +40,10 @@ public enum MobileInformationArt {
     }
     /// Asked after the player has a profile, when the worldwide total means something to them.
     /// States each practical consequence once. The full list stays in Settings > Privacy.
-    public static func telemetryConsent(worldwide: String = "") -> GameFrontEnd.Page {
+    public static func telemetryConsent(worldwide: String = "", country: String? = nil) -> GameFrontEnd.Page {
         var page = GameFrontEnd.Page(title: L10n.text("Join the count?"), subtitle: worldwide,
+              rows: [.init("telemetryCountry", RescueSharingPrivacy.countryTitle(country)),
+                     .init("telemetryPrivacy", L10n.text("Privacy info"))],
               details: [L10n.text("Your rescues add to the worldwide total."),
                         L10n.text("Your initials, scores and replays can appear on public leaderboards."),
                         L10n.text("Anonymous play counts show which levels need work. The service sees your network address."),
@@ -49,6 +51,29 @@ public enum MobileInformationArt {
               footer: [.init("telemetryNo", L10n.text("Not now")), .init("telemetryYes", L10n.text("Join"), primary: true)], footerColumns: 2)
         if !worldwide.isEmpty { page.subtitleSizingText = SavedLemmingsCounter.worldwideText(.max) }
         page.backActionID = "telemetryNo"
+        page.preferredInitialActionID = "telemetryNo"
+        return page
+    }
+
+    public static func countryChooser(country: String?, prefix: String, backID: String) -> GameFrontEnd.Page {
+        var rows = [GameFrontEnd.Action(prefix + "none", L10n.text("No country"), selected: country == nil)]
+        rows += RescueCountry.sortedCodes().map { code in
+            .init(prefix + code, RescueCountry.name(code), selected: country == code)
+        }
+        var page = GameFrontEnd.Page(title: L10n.text("Choose a country"),
+            subtitle: L10n.text("Optional. Choose a team for future rescues; never your inferred location."),
+            rows: rows, footer: [.init(backID, L10n.text("Back"), backNavigation: true)])
+        page.backActionID = backID
+        page.preferredInitialActionID = prefix + (country ?? "none")
+        return page
+    }
+
+    public static func rescueSharingPrivacy(backID: String, countryOnly: Bool = false) -> GameFrontEnd.Page {
+        var page = GameFrontEnd.Page(title: L10n.text("Privacy"),
+            details: countryOnly ? [RescueSharingPrivacy.countryText] : RescueSharingPrivacy.paragraphs,
+            footer: [.init(backID, L10n.text("Back"), backNavigation: true)])
+        page.reading = true
+        page.backActionID = backID
         return page
     }
     public static func insights(counts: [String: Int], shared: Bool, days: Int,

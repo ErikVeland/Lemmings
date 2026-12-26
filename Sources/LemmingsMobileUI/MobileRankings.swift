@@ -37,9 +37,10 @@ import UIKit
 @MainActor final class MobileRankingsController {
     enum Provider { case community, gameCenter }
     var provider = Provider.community
-    enum CountryScreen: Equatable { case players, board, chooser }
+    enum CountryScreen: Equatable { case players, board, chooser, privacy }
     var countryScreen = CountryScreen.players
     var countryReturnToPrivacy = false
+    var countryInfoReturnToSettings = false
     var countryBoard: CountryRescueLeaderboard?
     var countryLoading = false
     var countryStatus = ""
@@ -138,10 +139,26 @@ extension MobileLibraryViewController {
             guard AnonymousTelemetry.shared.sharesCounts else { return true }
             rankings.countryScreen = .chooser
             rebuild()
+        case "rankCountryPrivacy", "countryPrivacySettings":
+            guard AnonymousTelemetry.shared.sharingAvailable else { return true }
+            rankings.countryInfoReturnToSettings = id == "countryPrivacySettings"
+            rankings.countryScreen = .privacy
+            if route != .rankings { navigate(.rankings) }
+            else { scrollView.setContentOffset(.zero, animated: false); rebuild() }
         case "rankCountryRefresh":
             refreshRescueCountries()
         case "rankCountryBack":
-            if rankings.countryScreen == .chooser {
+            if rankings.countryScreen == .privacy {
+                if rankings.countryInfoReturnToSettings {
+                    rankings.countryScreen = .players
+                    rankings.countryInfoReturnToSettings = false
+                    navigate(.settingsGroup(.privacy))
+                } else {
+                    rankings.countryScreen = .board
+                    scrollView.setContentOffset(.zero, animated: false)
+                    rebuild()
+                }
+            } else if rankings.countryScreen == .chooser {
                 rankings.countryScreen = .board; rebuild()
             } else if rankings.countryReturnToPrivacy {
                 rankings.countryScreen = .players; rankings.countryReturnToPrivacy = false
@@ -150,6 +167,7 @@ extension MobileLibraryViewController {
                 rankings.countryScreen = .players; rebuild()
             }
         case "rescueCountry.none":
+            guard rankings.countryScreen == .chooser else { return true }
             AnonymousTelemetry.shared.setRescueCountry(nil)
             rankings.countryScreen = .board; rebuild()
         case "rankScope.world": rankings.world = true; refreshRankings(); rebuild()
@@ -189,17 +207,12 @@ extension MobileLibraryViewController {
         let rankings = mobileRankings, telemetry = AnonymousTelemetry.shared
         let back = GameFrontEnd.Action("rankCountryBack", L10n.text("Back"), backNavigation: true)
         if rankings.countryScreen == .chooser {
-            var rows = [GameFrontEnd.Action("rescueCountry.none", L10n.text("No country"),
-                                             selected: telemetry.rescueCountry == nil)]
-            rows += RescueCountry.sortedCodes().map { code in
-                .init("rescueCountry." + code, RescueCountry.name(code),
-                      selected: telemetry.rescueCountry == code)
-            }
-            var page = GameFrontEnd.Page(title: L10n.text("Choose a country"),
-                subtitle: L10n.text("Optional. Choose a team for future rescues; never your inferred location."),
-                rows: rows, footer: [back])
-            page.backActionID = back.id
-            return page
+            return MobileInformationArt.countryChooser(country: telemetry.rescueCountry,
+                                                       prefix: "rescueCountry.", backID: back.id)
+        }
+        if rankings.countryScreen == .privacy {
+            return MobileInformationArt.rescueSharingPrivacy(backID: back.id,
+                                                             countryOnly: !rankings.countryInfoReturnToSettings)
         }
         let board = rankings.countryBoard
         let choice = telemetry.rescueCountry.map { RescueCountry.name($0) } ?? L10n.text("No country")
@@ -220,10 +233,10 @@ extension MobileLibraryViewController {
         }
         if !rankings.countryStatus.isEmpty, board != nil { details.append(rankings.countryStatus) }
         if !telemetry.sharesCounts { details.append(L10n.text("Enable optional count sharing in Privacy to take part.")) }
-        details.append(L10n.text("Optional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually."))
         var page = GameFrontEnd.Page(title: L10n.text("Rescues by country"),
             rows: rows, details: details,
             footer: [back,
+                .init("rankCountryPrivacy", L10n.text("Privacy info")),
                 .init("rankCountryRefresh", L10n.text("Refresh"), enabled: !rankings.countryLoading),
                 .init("rankCountryChoose", L10n.text("Choose a country"), enabled: telemetry.sharesCounts)])
         page.backActionID = back.id

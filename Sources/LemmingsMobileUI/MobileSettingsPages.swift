@@ -95,6 +95,7 @@ extension MobileLibraryViewController {
         if group == .privacy, !inGame, AnonymousTelemetry.shared.sharingAvailable {
             let country = AnonymousTelemetry.shared.rescueCountry.map { RescueCountry.name($0) } ?? L10n.text("No country")
             page.rows.insert(.init("countrySettings", L10n.text("Rescue country") + ": " + country), at: 1)
+            page.rows.insert(.init("countryPrivacySettings", L10n.text("Privacy info")), at: 2)
         }
         if group == .graphics, GameArtworkResources.lixArtwork != nil {
             let source = GameArtworkSkin.lixEnabled ? "Lix" : L10n.text("Original")

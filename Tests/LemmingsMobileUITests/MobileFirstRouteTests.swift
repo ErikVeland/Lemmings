@@ -52,6 +52,8 @@ struct MobileFirstRouteTests {
         let relaunched = MobileFirstPlay(defaults: defaults)
         relaunched.recordResult()
         #expect(relaunched.offerSharingOnHome(available: true, decided: false))
+        #expect(relaunched.offerSharingOnHome(available: true, decided: false))
+        #expect(!relaunched.offerSharingOnHome(available: true, decided: true))
         #expect(!relaunched.offerSharingOnHome(available: true, decided: false))
         first.deferSharing()
         first.recordResult()
