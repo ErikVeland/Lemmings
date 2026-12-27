@@ -154,7 +154,8 @@ def privacy_manifest():
     manifest = plistlib.loads(data)
     categories = {row['NSPrivacyCollectedDataType']: row for row in manifest['NSPrivacyCollectedDataTypes']}
     expected = {'NSPrivacyCollectedDataTypeUserID', 'NSPrivacyCollectedDataTypeDeviceID',
-                'NSPrivacyCollectedDataTypeGameplayContent', 'NSPrivacyCollectedDataTypeProductInteraction'}
+                'NSPrivacyCollectedDataTypeGameplayContent', 'NSPrivacyCollectedDataTypeProductInteraction',
+                'NSPrivacyCollectedDataTypeOtherUserContent', 'NSPrivacyCollectedDataTypeOtherDataTypes'}
     if manifest['NSPrivacyTracking'] or set(categories) != expected:
         raise ValueError('The Store privacy collection declarations changed. Review their source evidence.')
     for category, row in categories.items():
@@ -163,7 +164,9 @@ def privacy_manifest():
         if analytics:
             # Anonymous rescue counts also drive a player-facing country leaderboard.
             purposes.add('NSPrivacyCollectedDataTypePurposeAnalytics')
-        if (row['NSPrivacyCollectedDataTypeTracking'] or row['NSPrivacyCollectedDataTypeLinked'] != (not analytics)
+        linked = category in {'NSPrivacyCollectedDataTypeUserID', 'NSPrivacyCollectedDataTypeDeviceID',
+                              'NSPrivacyCollectedDataTypeGameplayContent'}
+        if (row['NSPrivacyCollectedDataTypeTracking'] or row['NSPrivacyCollectedDataTypeLinked'] != linked
                 or set(row['NSPrivacyCollectedDataTypePurposes']) != purposes):
             raise ValueError('The Store privacy purpose or linkage declaration changed.')
     return data

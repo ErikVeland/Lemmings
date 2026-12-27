@@ -163,6 +163,12 @@ def validate_privacy(privacy):
         "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"],
     } for kind in ("NSPrivacyCollectedDataTypeUserID", "NSPrivacyCollectedDataTypeDeviceID",
                    "NSPrivacyCollectedDataTypeGameplayContent")]
+    expected.extend({
+        "NSPrivacyCollectedDataType": kind,
+        "NSPrivacyCollectedDataTypeLinked": False,
+        "NSPrivacyCollectedDataTypeTracking": False,
+        "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"],
+    } for kind in ("NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeOtherDataTypes"))
     if privacy.get("NSPrivacyCollectedDataTypes") != expected:
         raise ValueError("Collected data changed from the reviewed IDs and gameplay privacy scope.")
 
