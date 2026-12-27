@@ -9,7 +9,10 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[2]
 import sys
 sys.path.insert(0, str(ROOT / "Tools/ReleaseReadiness"))
-from automatic_updates import published_release_for_checkout, validate_appcast, validate_info_plist, validate_repository
+from automatic_updates import (
+    SPARKLE_NAMESPACE, item_build, published_release_for_checkout, validate_appcast,
+    validate_info_plist, validate_repository, verify_published_b132_history,
+)
 
 
 class AutomaticUpdateTests(unittest.TestCase):
@@ -40,6 +43,56 @@ class AutomaticUpdateTests(unittest.TestCase):
         self.assertRegex(version, r"^\d+\.\d+(?:\.\d+)?$")
         self.assertTrue(build.isdigit())
         self.assertGreaterEqual(items, 0)
+
+    def test_published_b132_history_is_the_exact_old_feed_only(self):
+        # Test the immutable publication, not whatever update tip main might
+        # contain after a later release. No external package is downloaded.
+        original = subprocess.check_output(
+            ["git", "show", "119ab1aa8ea69c4508c45c77ba2f3a0f445de402:appcast.xml"], cwd=ROOT)
+        with tempfile.TemporaryDirectory() as directory:
+            feed = Path(directory) / "appcast.xml"
+            feed.write_bytes(original)
+            verify_published_b132_history(ROOT, feed)
+            # The generic candidate feed gate never receives the exception.
+            with self.assertRaisesRegex(ValueError, "Missing deltas"):
+                validate_appcast(feed, expected_release=("3.6", "132"), require_delta_coverage=True)
+            for attribute, changed in (
+                    ("length", "2097787975"),
+                    ("url", "https://example.invalid/other.zip"),
+                    (f"{{{SPARKLE_NAMESPACE}}}edSignature", "changed")):
+                with self.subTest(attribute=attribute):
+                    root = ElementTree.fromstring(original)
+                    item = max(root.findall("./channel/item"), key=item_build)
+                    item.find("enclosure").set(attribute, changed)
+                    ElementTree.ElementTree(root).write(feed, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "differs"):
+                        verify_published_b132_history(ROOT, feed)
+            root = ElementTree.fromstring(original)
+            old = min(root.findall("./channel/item"), key=item_build)
+            old.find("enclosure").set("url", "https://example.invalid/old.zip")
+            ElementTree.ElementTree(root).write(feed, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "differs"):
+                verify_published_b132_history(ROOT, feed)
+
+    def test_future_release_cannot_inherit_historical_b132_qualification(self):
+        original = subprocess.check_output(
+            ["git", "show", "119ab1aa8ea69c4508c45c77ba2f3a0f445de402:appcast.xml"], cwd=ROOT)
+        root = ElementTree.fromstring(original)
+        item = ElementTree.SubElement(root.find("channel"), "item")
+        ElementTree.SubElement(item, f"{{{SPARKLE_NAMESPACE}}}version").text = "133"
+        ElementTree.SubElement(item, f"{{{SPARKLE_NAMESPACE}}}shortVersionString").text = "3.7"
+        ElementTree.SubElement(item, "enclosure", {
+            "url": "https://example.invalid/future.zip",
+            f"{{{SPARKLE_NAMESPACE}}}edSignature": "future-signature",
+            "length": "100",
+        })
+        with tempfile.TemporaryDirectory() as directory:
+            feed = Path(directory) / "appcast.xml"
+            ElementTree.ElementTree(root).write(feed, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "differs"):
+                verify_published_b132_history(ROOT, feed)
+            with self.assertRaisesRegex(ValueError, "Missing deltas"):
+                validate_appcast(feed, expected_release=("3.7", "133"), require_delta_coverage=True)
 
     def test_a_newer_feed_requires_its_release_commit(self):
         with tempfile.TemporaryDirectory() as directory:

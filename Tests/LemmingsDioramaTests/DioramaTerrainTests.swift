@@ -19,7 +19,12 @@ final class DioramaTerrainTests: XCTestCase {
         XCTAssertEqual(mesh.normals[leftShoulder], SIMD3(-1, 0, 0))
         XCTAssertEqual(mesh.normals[rightShoulder], SIMD3(1, 0, 0))
         let rear = mesh.faces.filter { $0.surface == .rear && $0.shaft == shaft }
-        let vertices = rear.flatMap { [$0.a, $0.b, $0.c, $0.d] }.filter { $0.y == 14 || $0.y == 19 }
+        let rearVertices: [SIMD3<Float>] = rear.flatMap { face in
+            [face.a, face.b, face.c, face.d]
+        }
+        let vertices = rearVertices.filter { point in
+            point.y == Float(14) || point.y == Float(19)
+        }
         XCTAssertGreaterThan(vertices.count, 20)
         for point in vertices {
             let dx = point.x - shaft.axisX, dz = point.z + shaft.radius
@@ -303,7 +308,8 @@ final class DioramaTerrainTests: XCTestCase {
         func uv(_ p: SIMD3<Float>, authored: Bool) -> SIMD2<Float> {
             DioramaTerrainUV.coordinate(at: p, material: .artwork, authoredFront: authored, width: 40, height: 20)
         }
-        XCTAssertEqual(uv(point, authored: true), [11 / 40, 1 - 9 / 20])
+        let expected = SIMD2<Float>(Float(11) / Float(40), Float(1) - Float(9) / Float(20))
+        XCTAssertEqual(uv(point, authored: true), expected)
         XCTAssertEqual(uv(point, authored: true), uv(displaced, authored: true))
         XCTAssertNotEqual(uv(point, authored: false).x, uv(displaced, authored: false).x)
         XCTAssertNotEqual(uv(point, authored: false).y, uv(displaced, authored: false).y)

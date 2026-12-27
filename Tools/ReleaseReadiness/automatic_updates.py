@@ -3,6 +3,9 @@
 
 import argparse
 import base64
+from hashlib import sha256
+from io import BytesIO
+import json
 from pathlib import Path
 import plistlib
 import re
@@ -173,6 +176,76 @@ def published_release_for_checkout(root, candidate):
     return published["CFBundleShortVersionString"], published["CFBundleVersion"]
 
 
+# One already-published, source-bound full-only release. This is not an
+# option for new release preparation or for the archive publication gate.
+PUBLISHED_B132_RECEIPT_SHA256 = "ae10b10967b5e9ec7c307a12325358f783d04b31c666198f6971c4a54a36db23"
+PUBLISHED_B132_COMMIT = "1b9f7e1a507aa7ad5d7acc31fd59b6db07d5f90d"
+
+
+def verify_published_b132_history(root, feed):
+    """Verify the exact historical feed and source; never qualify a new archive."""
+    root, feed = Path(root), Path(feed)
+    receipt_path = root / "Tools/ReleaseReadiness/published-b132-full-update.json"
+    if not receipt_path.is_file() or receipt_path.is_symlink():
+        raise ValueError("The reviewed historical b132 qualification receipt is missing.")
+    data = receipt_path.read_bytes()
+    if sha256(data).hexdigest() != PUBLISHED_B132_RECEIPT_SHA256:
+        raise ValueError("The historical b132 qualification receipt changed.")
+    receipt = json.loads(data)
+    evidence = receipt["sourceEvidence"]
+    if (receipt["schemaVersion"], receipt["tag"], evidence["version"], evidence["build"],
+            evidence["sourceCommit"], evidence["updateMode"]) != (
+            1, "v3.6", "3.6", 132, PUBLISHED_B132_COMMIT, "full-update-only"):
+        raise ValueError("The qualification is only for the published b132 full update.")
+    if sha256((json.dumps(evidence, indent=2) + "\n").encode()).hexdigest() != receipt["sourceEvidenceSHA256"]:
+        raise ValueError("The original source evidence identity changed.")
+    if sha256(feed.read_bytes()).hexdigest() != evidence["appcastSHA256"]:
+        raise ValueError("The published historical b132 feed differs from the reviewed bytes.")
+    tag = subprocess.run(["git", "rev-parse", "refs/tags/v3.6^{commit}"], cwd=root, capture_output=True,
+                         text=True)
+    if tag.returncode or tag.stdout.strip() != PUBLISHED_B132_COMMIT:
+        raise ValueError("The exact published v3.6 source tag is unavailable.")
+    def source_file(name):
+        result = subprocess.run(["git", "show", PUBLISHED_B132_COMMIT + ":" + name],
+                                cwd=root, capture_output=True)
+        if result.returncode:
+            raise ValueError("The published b132 source history is unavailable.")
+        return result.stdout
+    info = plistlib.loads(source_file("Resources/Info.plist"))
+    if (info["CFBundleShortVersionString"], info["CFBundleVersion"], info["CFBundleIdentifier"]) != (
+            "3.6", "132", evidence["bundleID"]):
+        raise ValueError("The published b132 source identity changed.")
+    prior = source_file("appcast.xml")
+    if sha256(prior).hexdigest() != receipt["previousFeedSHA256"]:
+        raise ValueError("The previous signed feed does not match the historical receipt.")
+    validate_appcast(BytesIO(prior), expected_release=("3.5", "131"), require_delta_coverage=True)
+    validate_appcast(feed, expected_release=("3.6", "132"))
+    old_items = ElementTree.fromstring(prior).findall("./channel/item")
+    items = ElementTree.parse(feed).findall("./channel/item")
+    matching = [item for item in items if item_build(item) == 132]
+    if len(matching) != 1 or len(items) != len(old_items) + 1:
+        raise ValueError("The historical full-only feed may add only b132.")
+    def canonical(item):
+        return ElementTree.canonicalize(ElementTree.tostring(item, encoding="unicode")).strip()
+    if [canonical(item) for item in items if item_build(item) != 132] != [canonical(item) for item in old_items]:
+        raise ValueError("Earlier published feed items or deltas changed.")
+    if [item_build(item) for item in required_delta_items(items, 132)] != receipt["missingBuilds"]:
+        raise ValueError("The missing historical delta bases do not match the reviewed receipt.")
+    item = matching[0]
+    if item.find(f"{{{SPARKLE_NAMESPACE}}}deltas") is not None or len(item.findall("enclosure")) != 1:
+        raise ValueError("The historical qualification covers exactly one full b132 enclosure.")
+    enclosure = item.find("enclosure")
+    expected = receipt["fullEnclosure"]
+    signature = enclosure.get(f"{{{SPARKLE_NAMESPACE}}}edSignature")
+    if (enclosure.get("url"), enclosure.get("length"), signature) != (
+            expected["url"], str(expected["length"]), expected["edSignature"]):
+        raise ValueError("The historical b132 enclosure changed.")
+    if len(base64.b64decode(signature, validate=True)) != 64:
+        raise ValueError("The historical b132 Ed25519 signature is invalid.")
+    if f"<!-- Release commit: {PUBLISHED_B132_COMMIT} -->" not in item.findtext("description", ""):
+        raise ValueError("The historical b132 release source evidence changed.")
+
+
 def validate_repository(root, allow_empty=False, allow_stale_release=False, verify_published_source=False):
     root = Path(root)
     version, build = validate_info_plist(root / "Resources/Info.plist")
@@ -188,10 +261,18 @@ def validate_repository(root, allow_empty=False, allow_stale_release=False, veri
             raise ValueError(f"Required release script is not executable: {relative}")
     candidate = (version, build)
     expected = published_release_for_checkout(root, candidate) if verify_published_source else candidate
+    # Only an older source checkout inspecting the already-published exact
+    # b132 tip may use this historical receipt. A new candidate still needs
+    # its own full delta coverage (or the separately qualified release lane).
+    historical_b132 = (verify_published_source and expected == ("3.6", "132")
+                       and int(candidate[1]) < 132
+                       and (root / "Tools/ReleaseReadiness/published-b132-full-update.json").is_file())
+    if historical_b132:
+        verify_published_b132_history(root, root / "appcast.xml")
     items = validate_appcast(root / "appcast.xml", allow_empty=allow_empty,
                              expected_release=expected,
                              allow_stale_release=allow_stale_release and expected == candidate,
-                             require_delta_coverage=True)
+                             require_delta_coverage=not historical_b132)
     return version, build, items
 
 

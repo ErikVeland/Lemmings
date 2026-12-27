@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -109,8 +110,37 @@ class IOSSourceGateTests(unittest.TestCase):
             self.assertEqual((fixture / "About/Contributors.md").read_bytes(), (gate.ROOT / "Tools/Telemetry/contributors.md").read_bytes())
             publication = json.loads((gate.ROOT / "Resources/Publishing/ultimate-lemmix.json").read_text())
             history = (fixture / "About/VersionHistory.md").read_text()
-            self.assertTrue(history.startswith("# Ultimate Lemmix " + publication["version"]))
-            self.assertIn("\n# Ultimate Lemmix 2.4.2\n", history)
+            version = publication["version"]
+            build = publication["platforms"]["macos"]["build"]
+            current = gate.ROOT / f"Documentation/ReleaseNotes-UltimateLemmix-{version}-build{build}.md"
+            self.assertTrue(current.is_file())
+
+            def meaningful_lines(text):
+                return [line.strip() for line in text.splitlines() if line.strip()]
+
+            def sections(text):
+                return [section.strip() for section in re.split(r"(?m)(?=^# Ultimate Lemmix )", text)
+                        if section.strip()]
+
+            # The historical Store product used by main's mixed-product job
+            # predates the separate About archive. Never require an entry
+            # which the selected product does not contain. For any product
+            # which does contain it, verify every eligible authored entry.
+            published_lines = [line for line in meaningful_lines(current.read_text())
+                               if not line.startswith(("Build:", "Release base:", "Release commit:", "Platform builds:"))]
+            self.assertEqual(published_lines[0], f"# Ultimate Lemmix {version}")
+            expected = [published_lines]
+            archive = gate.ROOT / "Resources/About/UltimateLemmixHistory.md"
+            if archive.is_file():
+                def version_key(value):
+                    return tuple(map(int, value.split(".")))
+                prefix = "# Ultimate Lemmix "
+                for section in sections(archive.read_text()):
+                    lines = meaningful_lines(section)
+                    self.assertTrue(lines[0].startswith(prefix))
+                    if version_key(lines[0].removeprefix(prefix)) < version_key(version):
+                        expected.append(lines)
+            self.assertEqual([meaningful_lines(section) for section in sections(history)], expected)
             self.assertNotIn(" · Build ", history)
             self.assertNotIn("\nPlatform builds:", history)
             allowed = {**os.environ, "IOS_SOURCE_GATE_ONLY": "1", "CODE_SIGNING_ALLOWED": "NO", "ULTIMATE_LEMMIX_RELEASE_CHECKS": "0"}

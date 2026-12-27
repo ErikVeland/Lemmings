@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "tag": "v3.6",
+  "sourceEvidence": {
+    "sourceCommit": "1b9f7e1a507aa7ad5d7acc31fd59b6db07d5f90d",
+    "product": "ultimate-lemmings",
+    "platform": "macos",
+    "channel": "sparkle",
+    "version": "3.6",
+    "build": 132,
+    "bundleID": "academy.glasscode.lemmings",
+    "appcastSHA256": "427ac47cecf7014b8646e977947e4edd8e28f8a7e745ef5e69e85ad416a3fce3",
+    "updateMode": "full-update-only",
+    "missingBaseReceiptSHA256": "bea867189d5ac371c3b62bbec80a1ce312fe594823c305d3f7bf68cb44681795",
+    "archive": "UltimateLemmings-3.6-build132.zip",
+    "sha256": "cf84a0621ae7fd601e06ff25ffd7a504371c0f2f96153b021b44090da476d35c"
+  },
+  "sourceEvidenceSHA256": "0c585a8c9cca22f29be092bf59e399f06b6371481d7064dd99eefad6076c96ca",
+  "previousFeedSHA256": "2ccbbde077d060a3e4bfc56be3cb53881b7c095bc371e9c7df86525cd47cb047",
+  "missingBuilds": [
+    131,
+    130,
+    129,
+    128,
+    127
+  ],
+  "fullEnclosure": {
+    "url": "https://github.com/ErikVeland/Lemmings/releases/download/v3.6/UltimateLemmings-3.6-build132.zip",
+    "length": 2097787976,
+    "edSignature": "88qpuMqByf4P7CEaQE+qhU6c39rv+EmsY2BPPALTHXm++Zq3qraXMeL54gZdbbZO+FUOoLLiT6xNFMUYtJyIAg=="
+  },
+  "verifiedPackageReceiptSHA256": "a2ff9ff36fde6132460008a0c239d7a115a0aeb7dc480a8d70cda257283e7652",
+  "qualification": "Existing release-branch full-only package, Ed25519 update signature, notarization ticket, strict code signature and exact prior-feed history verified at publication; no new release authorization."
+}
