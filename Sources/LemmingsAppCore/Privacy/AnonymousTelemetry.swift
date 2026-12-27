@@ -5,6 +5,10 @@ import NxlvKit
     func data(for request: URLRequest) async throws -> (Data, URLResponse)
 }
 
+private final class AnonymousTelemetryNoRedirect:NSObject,URLSessionTaskDelegate,@unchecked Sendable {
+    func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler:@escaping @Sendable (URLRequest?)->Void) {completionHandler(nil)}
+}
+
 @MainActor private final class URLSessionAnonymousTelemetryTransport: AnonymousTelemetryTransport {
     private let session: URLSession
 
@@ -13,7 +17,8 @@ import NxlvKit
         config.httpCookieAcceptPolicy = .never
         config.httpShouldSetCookies = false
         config.urlCache = nil
-        session = URLSession(configuration: config)
+        config.httpCookieStorage=nil;config.urlCredentialStorage=nil
+        session = URLSession(configuration: config,delegate:AnonymousTelemetryNoRedirect(),delegateQueue:nil)
     }
 
     func data(for request: URLRequest) async throws -> (Data, URLResponse) {
@@ -204,21 +209,34 @@ public struct SavedLemmingsCounter: Sendable {
     private var finishedAttempts = Set<UUID>()
     private var uploads: [UUID: Task<Void, Never>] = [:]
     private var installationUploadID: UUID?
+    private let rescueOutbox:AnonymousRescueOutboxStore?
+    private let rescueRetryBase:UInt64
+    private var rescueWorker:Task<Void,Never>?
+    private var rescueWorkerID:UUID?
+    public private(set) var rescueQueueUnavailable=false
+    public var pendingRescueEvents:Int {(try? rescueOutbox?.load().pending.count) ?? 0}
     public var onCountsChanged: (() -> Void)?
     public var onSharingChanged: (() -> Void)?
 
     /// A nil `defaults` uses `storage.defaults`. A nil `endpoint` uses the Info.plist value of `storage.bundle`.
     public init(storage: AppStorage = .current(), defaults: UserDefaults? = nil, endpoint: URL? = nil,
-                transport: (any AnonymousTelemetryTransport)? = nil) {
+                transport: (any AnonymousTelemetryTransport)? = nil, rescueEventsV3:Bool?=nil, rescueRetryNanoseconds:UInt64=2_000_000_000) {
         self.defaults = defaults ?? storage.defaults
-        let supplied = endpoint ?? (storage.bundle.object(forInfoDictionaryKey: "AnonymousTelemetryURL") as? String)
-            .flatMap(URL.init(string:))
+        let isolated=storage.isIntegrationTestBuild || (storage.bundle.bundleIdentifier?.contains("integration-tests") ?? false)
+        let supplied = endpoint ?? (isolated ? nil : (storage.bundle.object(forInfoDictionaryKey:"AnonymousTelemetryURL") as? String).flatMap(URL.init(string:)))
         self.endpoint = supplied.flatMap { url in
             guard url.scheme == "https", url.host != nil, url.user == nil, url.password == nil,
                   url.query == nil, url.fragment == nil else { return nil }
             return url
         }
         self.transport = transport ?? URLSessionAnonymousTelemetryTransport()
+        self.rescueRetryBase=max(1_000_000,min(300_000_000_000,rescueRetryNanoseconds))
+        let v3=rescueEventsV3 ?? (!isolated && storage.bundle.object(forInfoDictionaryKey:"AnonymousRescueEventsV3") as? Bool == true)
+        self.rescueOutbox=v3 ? .init(storage:storage):nil
+        if v3 {
+            if sharesCounts { reconcileQueuedCountry();resumeRescueEvents() }
+            else { clearQueuedRescues() }
+        }
     }
 
     public var sharingAvailable: Bool { endpoint != nil }
@@ -240,6 +258,7 @@ public struct SavedLemmingsCounter: Sendable {
         } else {
             defaults.removeObject(forKey: Self.rescueCountryKey)
         }
+        reconcileQueuedCountry();resumeRescueEvents()
         return true
     }
 
@@ -264,8 +283,10 @@ public struct SavedLemmingsCounter: Sendable {
             uploads.values.forEach { $0.cancel() }
             uploads.removeAll()
             installationUploadID = nil
+            rescueWorker?.cancel();rescueWorker=nil;rescueWorkerID=nil
+            clearQueuedRescues()
         }
-        if enabled { recordActiveDay() }
+        if enabled { recordActiveDay();resumeRescueEvents() }
         if sharesCounts != wasSharing { onSharingChanged?(); onCountsChanged?() }
     }
 
@@ -342,8 +363,11 @@ public struct SavedLemmingsCounter: Sendable {
         record(.init(won ? .levelWin : .levelFail,
                      game: current.game, level: current.level, mode: current.mode))
         if saved > 0 && saved <= 1_000_000 {
-            record(.init(.lemmingsSaved, game: current.game, level: current.level,
-                         mode: current.mode, amount: saved))
+            let rescue=AnonymousTelemetryEvent(.lemmingsSaved,game:current.game,level:current.level,mode:current.mode,amount:saved)
+            if rescueOutbox != nil {
+                recordLocal(rescue)
+                captureRescueEvent(attempt:attemptID,amount:saved)
+            } else {record(rescue)}
             onCountsChanged?()
         }
     }
@@ -436,6 +460,96 @@ public struct SavedLemmingsCounter: Sendable {
                      forKey: "AnonymousTelemetryDashboardTokenV1")
         #endif
         return summary
+    }
+
+    // MARK: - Durable anonymous aggregate v3 delivery
+    private func clearQueuedRescues() {
+        guard let rescueOutbox else{return}
+        do {try rescueOutbox.clear();rescueQueueUnavailable=false}
+        catch {rescueQueueUnavailable=true}
+    }
+    private func reconcileQueuedCountry() {
+        guard let rescueOutbox,sharesCounts else{return}
+        do {
+            let initial=try rescueOutbox.load();var updated=initial
+            updated.reconcileCountry(rescueCountry)
+            if updated != initial {try rescueOutbox.save(updated)}
+        } catch {rescueQueueUnavailable=true}
+    }
+    private func captureRescueEvent(attempt:UUID,amount:Int) {
+        guard sharesCounts,let rescueOutbox else{return}
+        do {
+            var value=try rescueOutbox.load()
+            try value.capture(attempt:attempt,amount:amount,country:rescueCountry)
+            try rescueOutbox.save(value);rescueQueueUnavailable=false
+            resumeRescueEvents()
+        } catch {rescueQueueUnavailable=true}
+    }
+    /// Invoked at launch and after a new eligible rescue. Only explicitly
+    /// authorised, already-captured queue entries are considered, never old
+    /// local aggregate history. No fallback after a possible v3 write.
+    public func resumeRescueEvents() {
+        guard rescueWorker==nil,sharesCounts,let rescueOutbox else{return}
+        do {guard try !rescueOutbox.load().pending.isEmpty else{return}}
+        catch {rescueQueueUnavailable=true;return}
+        let token=UUID();rescueWorkerID=token
+        rescueWorker=Task { [weak self] in await self?.drainRescueEvents(token:token) }
+    }
+    private func drainRescueEvents(token:UUID)async {
+        defer {if rescueWorkerID==token {rescueWorker=nil;rescueWorkerID=nil}}
+        guard let endpoint,let rescueOutbox else{return}
+        var capable=false,delay=rescueRetryBase
+        while !Task.isCancelled,sharesCounts,rescueWorkerID==token {
+            do {
+                var queue=try rescueOutbox.load()
+                guard !queue.pending.isEmpty else{return}
+                // Explicit authenticated HTTPS service capability. An older
+                // collector is left untouched; the new client keeps its v3
+                // queue instead of issuing any ambiguous legacy count write.
+                if !capable {
+                    let url=endpoint.appendingPathComponent("v3/capabilities")
+                    var request=URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData)
+                    request.setValue("UltimateLemmingsCounts/3",forHTTPHeaderField:"User-Agent")
+                    let (data,response)=try await transport.data(for:request)
+                    guard !Task.isCancelled,sharesCounts,rescueWorkerID==token else{return}
+                    guard let http=response as? HTTPURLResponse,http.url==url,http.statusCode==200,data.count<=4096,
+                          let body=try JSONSerialization.jsonObject(with:data) as? [String:Any],Set(body.keys)==["rescueEvents"],body["rescueEvents"] as? Int==1 else{throw URLError(.badServerResponse)}
+                    capable=true;delay=rescueRetryBase
+                    // The actor may have reentered on consent/country changes.
+                    continue
+                }
+                let before=queue;queue.reconcileCountry(rescueCountry)
+                if queue != before {try rescueOutbox.save(queue)}
+                guard let entry=queue.begin() else{return}
+                try rescueOutbox.save(queue) // persistent attempted identity before any packet
+                let url=endpoint.appendingPathComponent("v3/rescue-events")
+                var request=URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData)
+                request.httpMethod="POST";request.httpBody=try JSONEncoder().encode(entry.wire)
+                request.setValue("application/json",forHTTPHeaderField:"Content-Type")
+                request.setValue("UltimateLemmingsCounts/3",forHTTPHeaderField:"User-Agent")
+                let (data,response)=try await transport.data(for:request)
+                guard !Task.isCancelled,sharesCounts,rescueWorkerID==token else{return}
+                // Re-read durable head: an opt-out or changed country may
+                // have removed this uncertain contribution during the await.
+                var current=try rescueOutbox.load()
+                guard current.pending.first==entry else{delay=rescueRetryBase;continue}
+                guard let http=response as? HTTPURLResponse,http.url==url,data.count<=4096 else{throw URLError(.badServerResponse)}
+                if http.statusCode==200 {
+                    guard let body=try JSONSerialization.jsonObject(with:data) as? [String:Any],Set(body.keys)==["outcome"],
+                          let outcome=body["outcome"] as? String,["accepted","unchanged"].contains(outcome) else{throw URLError(.cannotParseResponse)}
+                    current.retire(entry);try rescueOutbox.save(current);rescueQueueUnavailable=false;delay=rescueRetryBase
+                } else if http.statusCode==400 || http.statusCode==409 {
+                    // A permanently rejected nonce is not silently reissued
+                    // under a new identity, which might duplicate a count.
+                    current.retire(entry,rejected:true);try rescueOutbox.save(current);rescueQueueUnavailable=true;delay=rescueRetryBase
+                } else {throw URLError(.badServerResponse)}
+            } catch {
+                guard sharesCounts,!Task.isCancelled,rescueWorkerID==token else{return}
+                rescueQueueUnavailable=true
+                do {try await Task.sleep(nanoseconds:delay)} catch {return}
+                delay=min(300_000_000_000,delay*2)
+            }
+        }
     }
 
     private func record(_ event: AnonymousTelemetryEvent) {

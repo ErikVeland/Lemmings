@@ -41,7 +41,7 @@ public enum ForumOnlinePresentation {
     public static var consentText:[String] { [
         L10n.text("Share new verified daily challenge scores automatically, once you choose public initials."),
         L10n.text("Your public entry uses 1–3 uppercase initials and an optional country. No country is the default."),
-        L10n.text(ForumOnlineEndpoint.configured() == nil ? "This candidate build stores your choice and proof locally. It has no online score connection." : "Verified replays are submitted to the ranking service. Public initials and optional country are shown with your score, not your account or location."),
+        L10n.text(ForumOnlineEndpoint.configured() == nil ? "This candidate build stores your choice and proof locally. It has no online score connection." : "Verified replays are submitted to the ranking service. Public initials and optional country are shown with your score, not your account or location. Network providers process your address during delivery; no country is inferred."),
         L10n.text("You can play privately, change your choice or request removal separately from anonymous rescue counts.")
     ] }
     public static func identity(_ draft:String,country:String?) -> ForumOnlineIdentity? {

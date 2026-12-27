@@ -53,6 +53,7 @@ extension MobileLibraryViewController {
             defaults.set(returning, forKey: Self.firstPlayerCompleteKey)
         }
         guard !defaults.bool(forKey: Self.firstPlayerCompleteKey) else {
+            MobileForumDailyArchive.resumeExistingOnlineArchives()
             MobileForumDailyArchive.standard(profileID:profiles.activeID).resumeOnline()
             if ForumOnlinePresentation.candidateEnabled(),hotSeat == nil,
                 (try? MobileForumDailyArchive.standard(profileID:profiles.activeID).onlineOutbox().consent) == .undecided {

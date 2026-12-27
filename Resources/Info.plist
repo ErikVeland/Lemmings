@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ForumRankingsHTTPSOrigin</key>
+	<string>https://glasscode.academy</string>
+	<key>AnonymousRescueEventsV3</key>
+	<true/>
 	<key>AnonymousTelemetryURL</key>
 	<string>https://glasscode.academy/lemmings-api</string>
 	<key>CFBundleDevelopmentRegion</key>
@@ -35,9 +39,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>3.5</string>
+	<string>3.6</string>
 	<key>CFBundleVersion</key>
-	<string>131</string>
+	<string>132</string>
 	<key>CloudLibraryCloudKitEnabled</key>
 	<false/>
 	<key>CloudLibraryURL</key>

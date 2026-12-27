@@ -224,10 +224,12 @@ public enum MobileForumDaily {
 public struct MobileForumDailyArchive: Sendable {
     private let storage: MobileStorage
     public init(directory: URL) { storage = .init(directory: directory) }
-    public static func standard(profileID: String) -> Self {
-        let folder = FileManager.default.urls(for: MobileStorage.localDirectory, in: .userDomainMask)[0]
+    private static var archiveRoot: URL {
+        FileManager.default.urls(for: MobileStorage.localDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Ultimate Lemmings/ForumDaily", isDirectory: true)
-            .appendingPathComponent(MobileForumDaily.digest(Data(profileID.utf8)), isDirectory: true)
+    }
+    public static func standard(profileID: String) -> Self {
+        let folder = archiveRoot.appendingPathComponent(MobileForumDaily.digest(Data(profileID.utf8)), isDirectory: true)
         return .init(directory: folder)
     }
     // No recoverable stale consent backup: corruption must fail closed,
@@ -259,6 +261,18 @@ public struct MobileForumDailyArchive: Sendable {
         }
     }
     internal var onlineKey:URL { onlineURL }
+    public static func resumeExistingOnlineArchives() {
+        guard ForumOnlineEndpoint.configured() != nil else { return }
+        let keys:Set<URLResourceKey> = [.isDirectoryKey,.isSymbolicLinkKey]
+        guard let folders = try? FileManager.default.contentsOfDirectory(at:archiveRoot,includingPropertiesForKeys:Array(keys)) else { return }
+        for folder in folders {
+            let name=folder.lastPathComponent
+            guard name.utf8.count==64,name.utf8.allSatisfy({ (48...57).contains($0)||(97...102).contains($0) }),
+                  let attributes=try? folder.resourceValues(forKeys:keys),attributes.isDirectory==true,attributes.isSymbolicLink != true else { continue }
+            let archive=Self(directory:folder)
+            if (try? archive.onlineOutbox().nextOperation) != nil { archive.resumeOnline() }
+        }
+    }
     public func resumeOnline() {
         guard let endpoint=ForumOnlineEndpoint.configured() else{return}
         Task { await ForumOnlinePump.shared.kick(archive:self,endpoint:endpoint) }

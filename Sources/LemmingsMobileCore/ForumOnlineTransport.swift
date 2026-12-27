@@ -26,8 +26,9 @@ public struct ForumOnlineEndpoint: Sendable, Equatable {
         root=url
     }
     public static func configured(bundle:Bundle = .main)->Self? {
-        guard ForumOnlinePresentation.candidateEnabled(resources:bundle.resourceURL),
-              let value=bundle.object(forInfoDictionaryKey:"ForumRankingsHTTPSOrigin") as? String else {return nil}
+        guard !(bundle.bundleIdentifier?.contains("integration-tests") ?? false),
+              let value=bundle.object(forInfoDictionaryKey:"ForumRankingsHTTPSOrigin") as? String,
+              ForumOnlinePresentation.candidateEnabled(resources:bundle.resourceURL) else {return nil}
         return try? .init(httpsOrigin:value)
     }
     fileprivate func url(path:String)throws->URL {
@@ -59,6 +60,7 @@ public struct ForumOnlineHTTP:Sendable {
         let url=try endpoint.url(path:path)
         var r=URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:40)
         r.httpMethod=body == nil ? "GET":"POST";r.setValue("application/json",forHTTPHeaderField:"Accept")
+        r.setValue("UltimateLemmings/3.6 DailyRankings/1",forHTTPHeaderField:"User-Agent")
         if let body {r.httpBody=body;r.setValue("application/json",forHTTPHeaderField:"Content-Type")}
         let (stream,response)=try await session.bytes(for:r)
         guard let http=response as? HTTPURLResponse,http.url==url,
