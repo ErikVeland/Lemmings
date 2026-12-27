@@ -98,6 +98,16 @@ import NxlvKit
     private var globallyMuted = false
     private let sounds: Lemmings2SoundPlayer
     private var campaign: Lemmings2Campaign
+    struct ForumContext {
+        let source: Lemmings2ForumSource
+        let event: Lemmings2ForumEvent
+        let archive: MobileForumDailyArchive
+        let mixed: ForumMixedEvent
+    }
+    private let forumContext: ForumContext?
+    private var forumRun: Lemmings2ForumSession?
+    private var restoringForum = false
+    var dailyForumEvent: Lemmings2ForumEvent? { forumContext?.event }
     private var game: Lemmings2Runtime?
     private var initial: Lemmings2Runtime? { didSet { arcadeLevelSnapshot = nil } }
     private var style: Lemmings2Style?
@@ -142,6 +152,7 @@ import NxlvKit
     var hasCompletedAttempt: Bool { game?.isComplete == true }
     private var arcadeLevelSnapshot: ArcadeLevel?
     private var arcadeLevel: ArcadeLevel? {
+        guard forumContext == nil else { return nil }
         if let arcadeLevelSnapshot { return ExtraSkillMac.level(arcadeLevelSnapshot, attemptID: arcadeRunID, profileID: arcadeProfileID) }
         guard let game else { return nil }
         let c = game.configuration
@@ -189,8 +200,8 @@ import NxlvKit
     private var award: Lemmings2Award?
     private var hoverTribe: Int?
     private let progressKey: String
-    private var level: Lemmings2Level { fanLevel ?? practiceLevel ?? campaign.current }
-    private var startingPopulation: Int { sequelFan?.population ?? campaign.population }
+    private var level: Lemmings2Level { forumContext?.source.level ?? fanLevel ?? practiceLevel ?? campaign.current }
+    private var startingPopulation: Int { forumContext?.event.entry.rules.population ?? sequelFan?.population ?? campaign.population }
     private var savesAttempt: Bool { recordsCampaignProgress || sequenceRecovery != nil || sequelFan != nil }
 
     private struct DecodedAssets: Sendable {
@@ -240,7 +251,10 @@ import NxlvKit
          expectedSourceRevision: String? = nil,
          recordsCampaignProgress: Bool = true,
          sequelFan: SequelFanSelection? = nil,
-         expectedRecoveryEngine: String = RunRecovery.bundledEngine) throws {
+         expectedRecoveryEngine: String = RunRecovery.bundledEngine,
+         forum: ForumContext? = nil) throws {
+        guard forum == nil || recovery == nil && selection == nil && sequelFan == nil else { throw Lemmings2ForumError.wrongEvent }
+        forumContext = forum
         if let recovery {
             _ = try recovery.validated()
             // A newer engine must not strand a saved run; the replay below checks the state.
@@ -267,11 +281,11 @@ import NxlvKit
         sounds = try Lemmings2SoundPlayer(root: root, bank: decoded.sound)
         campaign = decoded.campaign; sprites = decoded.sprites; masks = decoded.masks
         intern = decoded.intern; explosion = decoded.explosion; walker = decoded.walker
-        self.recordsCampaignProgress = recordsCampaignProgress && sequelFan == nil
+        self.recordsCampaignProgress = forum == nil && recordsCampaignProgress && sequelFan == nil
         progressKey = Self.campaignProgressKey(root: root)
         if !recordsCampaignProgress, let sequenceProgress {
             try campaign.restore(JSONDecoder().decode(Lemmings2Campaign.Progress.self, from: sequenceProgress))
-        } else if sequelFan == nil, let data = UserDefaults.standard.data(forKey: progressKey),
+        } else if forum == nil, sequelFan == nil, let data = UserDefaults.standard.data(forKey: progressKey),
            let saved = try? JSONDecoder().decode(Lemmings2Campaign.Progress.self, from: data) {
             try? campaign.restore(saved)
         }
@@ -357,9 +371,9 @@ import NxlvKit
         canvas.timeline.enabled = { [weak self] action in
             guard let self, self.screen == .playing, let game = self.game else { return false }
             switch action {
-            case .rewind, .backward: return game.tick > 0
+            case .rewind, .backward: return self.forumContext == nil && game.tick > 0
             case .forward: return !game.isComplete || self.canStepForward
-            case .hints: return true
+            case .hints: return self.forumContext == nil
             }
         }
         canvas.timeline.perform = { [weak keyboard] action in
@@ -603,6 +617,20 @@ import NxlvKit
             arcadeLevelSnapshot = arcadeLevel
             restoringRun = false
             releasePointerInput(); refreshGame()
+        } else if let forum {
+            let saved = try forum.archive.desktopCheckpoint(for: forum.event)
+            restoringForum = true
+            prepareBriefing(); startLevel()
+            guard forumRun != nil else { throw Lemmings2ForumError.wrongSource }
+            if let saved {
+                let restored = try Lemmings2ForumSession.restoring(saved, source: forum.source,
+                    rules: forum.event.entry.rules, eventID: forum.event.leaderboardID)
+                guard !restored.game.isComplete, restored.game.tick < Lemmings2ForumSession.maximumTicks else { throw Lemmings2ForumError.incomplete }
+                forumRun = restored
+                game = restored.game
+                paused = true; canvas.startCountdown.cancel(); refreshGame()
+            }
+            restoringForum = false
         } else if selection != nil || sequelFan != nil { prepareBriefing() }
         timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.update() }
@@ -854,13 +882,13 @@ import NxlvKit
     }
     #endif
 
-    func present() { showWindow(nil); window?.makeKeyAndOrderFront(nil); window?.makeFirstResponder(front) }
+    func present() { showWindow(nil); window?.makeKeyAndOrderFront(nil); window?.makeFirstResponder(screen == .playing ? canvas : front) }
     func showLearningHints() {
         paused = true; accumulator = 0
         showLevelHints()
     }
     func showLevelHints() {
-        guard let window, screen == .playing || screen == .briefing || screen == .results else { return }
+        guard forumContext == nil, let window, screen == .playing || screen == .briefing || screen == .results else { return }
         let names = game?.configuration.skills.map(\.name) ?? []
         let deck = LevelHintDeck.practice(title: level.title, skills: names)
         paused = true; accumulator = 0; releasePointerInput(); saveCheckpoint(immediately: true); refreshGame()
@@ -1181,6 +1209,12 @@ import NxlvKit
         ArcadeStore.shared.notifyProgressChanged()
     }
     private func show(_ screen: Screen) {
+        if forumContext != nil {
+            switch screen {
+            case .briefing, .playing, .results, .message: break
+            default: onReturnToLibrary?(); return
+            }
+        }
         if onSequenceContinue != nil {
             switch screen {
             case .map, .practice, .load, .save:
@@ -1251,7 +1285,12 @@ import NxlvKit
             let runtime = try practiceLevel != nil
                 ? Lemmings2Practice.runtime(level:level,style:style,masks:masks,skills:practiceSkills)
                 : Lemmings2Runtime(level:level,style:style,masks:masks,total:startingPopulation)
-            let replacement = runtime.withAttemptScoring()
+            let replacement: Lemmings2Runtime
+            if let forumContext {
+                let run = try Lemmings2ForumSession(source: forumContext.source, entry: forumContext.event.entry,
+                    utcDay: forumContext.event.utcDay, edition: forumContext.event.edition)
+                forumRun = run; replacement = run.game
+            } else { replacement = runtime.withAttemptScoring() }
             try canvas.load(level: level, style: style, sprites: sprites, intern: intern, explosion: explosion, walker: walker)
             game = replacement; initial = replacement
             dj.resetLevel()
@@ -1278,7 +1317,12 @@ import NxlvKit
     private func restart() {
         saveCheckpoint(immediately: true, waitForDisk: false)
         guard let initial else { return }
-        game = initial; beginReplay(); dj.resetLevel(); canvas.resetCamera(level: level)
+        if let forumContext {
+            guard let run = try? Lemmings2ForumSession(source: forumContext.source, entry: forumContext.event.entry,
+                utcDay: forumContext.event.utcDay, edition: forumContext.event.edition) else { return }
+            forumRun = run; game = run.game
+        } else { game = initial }
+        beginReplay(); dj.resetLevel(); canvas.resetCamera(level: level)
         countdownWarning.reset(seconds: initial.remainingSeconds)
         beforeNuke = nil
         canvas.startCountdown.arm(); paused = true; speedControl.newLevel(); accumulator = 0; nukeGesture.reset(); sounds.silence()
@@ -1321,6 +1365,13 @@ import NxlvKit
         arcadeRunID = UUID(); arcadeProfileID = ArcadeStore.shared.playingProfileID; arcadeHotSeatID = ArcadeStore.shared.hotSeatID
         arcadeLevelSnapshot = nil
         refreshPlayerControls()
+        if forumContext != nil {
+            canvas.hotSeatGhosts = nil
+            canvas.setPrecisionZoom(false)
+            canvas.precisionStatus = .init()
+            arcadeReport = nil; usedRewind = false; nukeCount = 0; undoCount = 0
+            return
+        }
         PrecisionZoomController.shared.start(attemptID: arcadeRunID, profileID: arcadeProfileID)
         syncPrecisionZoom()
         arcadeReport = nil; usedRewind = false; nukeCount = 0; undoCount = 0
@@ -1341,7 +1392,7 @@ import NxlvKit
                             height: max(2, floor(canvas.bounds.height * scale / 2) * 2))
     }
     private func togglePrecisionZoom(_ kind: PrecisionZoomKind) {
-        guard screen == .playing, game?.isComplete == false else { return }
+        guard forumContext == nil, screen == .playing, game?.isComplete == false else { return }
         gameplayKeyboard?.revealRewards()
         let wallet = PrecisionZoomController.shared
         guard wallet.toggle(kind) else {
@@ -1356,7 +1407,7 @@ import NxlvKit
     }
 
     private func scrollPrecisionZoom(_ action: PrecisionZoomScrollAction, at point: CGPoint) {
-        guard screen == .playing, game?.isComplete == false else { return }
+        guard forumContext == nil, screen == .playing, game?.isComplete == false else { return }
         let wallet = PrecisionZoomController.shared
         switch wallet.applyScroll(action) {
         case .changed:
@@ -1369,6 +1420,7 @@ import NxlvKit
     }
 
     private func syncPrecisionZoom(at point: CGPoint? = nil) {
+        guard forumContext == nil else { return }
         let wallet = PrecisionZoomController.shared
         canvas.setPrecisionZoom(wallet.active != nil, magnification: CGFloat(wallet.magnification), at: point)
         speedControl.bulletTimeActive = wallet.active == .superzoom
@@ -1380,7 +1432,7 @@ import NxlvKit
     }
 
     private var extraSkillAvailable: Bool {
-        guard screen == .playing, let game, !game.isComplete, canvas.precisionStatus.extraSkills > 0,
+        guard forumContext == nil, screen == .playing, let game, !game.isComplete, canvas.precisionStatus.extraSkills > 0,
               ArcadeStore.shared.records.extraSkillSpent(attemptID: arcadeRunID, profileID: arcadeProfileID) == nil else { return false }
         return game.configuration.skills.indices.contains { game.canGrantBonusSkill(slot: $0) }
     }
@@ -1409,6 +1461,7 @@ import NxlvKit
     }
 
     private func captureReplayFrame() {
+        guard forumContext == nil else { return }
         runMovie.setMusic(url: dj.isPlaying ? dj.currentURL : music.currentURL,
             gain: globallyMuted || audioSettings.music == .silent || music.muted ? 0 : Float(audioSettings.musicVolume))
         runMovie.capture(ReplayFrameCapture.image(size: replaySize) {
@@ -1440,7 +1493,7 @@ import NxlvKit
         } else { prepareBriefing() }
     }
     private func undoNuke() {
-        guard let beforeNuke else { return }
+        guard forumContext == nil, let beforeNuke else { return }
         usedRewind = true; undoCount += 1
         lastFanInput = nil; lastAimInput = nil
         recoveryInputs = Array(recoveryInputs.prefix(beforeNukeInputCount))
@@ -1448,8 +1501,10 @@ import NxlvKit
         game = beforeNuke; assignmentFocus.rewind(to: beforeNuke.tick); canvas.assignmentHighlight.clear(); self.beforeNuke = nil; sounds.silence(); accumulator = 0
     }
     private func activateNuke() {
+        guard game?.isNuking == false, forumContext == nil || forumRun?.rules.allowsNuke == true else { return }
         beforeNukeInputCount = recoveryInputs.count
-        beforeNuke = game; nukeCount += 1
+        if forumContext == nil { beforeNuke = game }
+        nukeCount += 1
         canvas.startCountdown.cancel()
         performRecoveryInput(.nuke); paused = false; updateUserMusicPause(); fanSelected = false; accumulator = 0
         if let game { haptics.update(nuking: game.isNuking, tick: game.tick, cues: []) }
@@ -1471,6 +1526,7 @@ import NxlvKit
             nukeAction = nukeGesture.click(canUndo: beforeNuke != nil, time: time, interval: NSEvent.doubleClickInterval)
         } else { nukeGesture.reset(); nukeAction = .none }
         if slot < 8 {
+            if let forumRun, forumRun.permittedSupply(slot: slot) == 0 { return }
             selected = slot; fanSelected = false
             gameplayKeyboard?.showControlTip(.assignment)
         } else {
@@ -1502,7 +1558,26 @@ import NxlvKit
         default: break
         }
         let input = L2RunRecovery.Input(tick: current.tick, action: action)
-        do { try L2RunRecovery.apply(input, to: &current) } catch { return false }
+        if forumRun != nil {
+            let event: Lemmings2RouteEvent
+            switch action {
+            case let .assign(slot,id):
+                guard current.configuration.skills.indices.contains(slot) else { return false }
+                event = .assign(skill: current.configuration.skills[slot].rawValue, lemming: id)
+            case .bonusSkill: return false
+            case let .fan(x,y,active): event = .fan(x:x,y:y,active:active)
+            case let .aim(x,y,held): event = .aim(x:x,y:y,held:held)
+            case .releasePointer: event = .releasePointer
+            case let .machine(x,y): event = .machine(x:x,y:y)
+            case let .chain(x,y): event = .chain(x:x,y:y)
+            case .nuke: event = .nuke
+            }
+            guard forumRun?.apply(event) == true, let native = forumRun?.game else { return false }
+            current = native
+            _ = forumRun?.drainSoundEvents()
+        } else {
+            do { try L2RunRecovery.apply(input, to: &current) } catch { return false }
+        }
         game = current
         switch action {
         case .fan: lastFanInput = action
@@ -1540,6 +1615,13 @@ import NxlvKit
         return checkpoint
     }
     func saveCheckpoint(immediately: Bool = false, waitForDisk: Bool = true) {
+        if let forumContext {
+            let now = ProcessInfo.processInfo.systemUptime
+            guard !restoringForum, (immediately || now - lastCheckpointTime >= 5), let run = forumRun, !run.game.isComplete, run.game.tick < Lemmings2ForumSession.maximumTicks else { return }
+            do { try forumContext.archive.saveDesktopCheckpoint(run.checkpoint, for: forumContext.event); lastCheckpointTime = now }
+            catch { message = error.localizedDescription }
+            return
+        }
         guard savesAttempt else { return }
         let now = ProcessInfo.processInfo.systemUptime
         guard immediately || now - lastCheckpointTime >= 5 else { return }
@@ -1552,6 +1634,10 @@ import NxlvKit
     }
 
     func saveBeforeSessionChange() throws {
+        if let forumContext, let run = forumRun {
+            if !run.game.isComplete, run.game.tick < Lemmings2ForumSession.maximumTicks { try forumContext.archive.saveDesktopCheckpoint(run.checkpoint, for: forumContext.event) }
+            return
+        }
         guard savesAttempt else { return }
         if let game, let checkpoint = try makeCheckpoint(engine: RunRecovery.bundledEngine) {
             recoveryStore.save(checkpoint, immediately: true,
@@ -1575,7 +1661,7 @@ import NxlvKit
             assignmentFocus.record(id: id, skill: slot, tick: game?.tick ?? 0)
             canvas.didAssign(to: id)
         } else if let game {
-            canvas.showFocusNotice(SkillRejectionFeedback.lemmings2(slot: slot, target: id, in: game))
+            canvas.showFocusNotice(forumContext != nil ? L10n.text("Daily challenge skill limit or unavailable action") : SkillRejectionFeedback.lemmings2(slot: slot, target: id, in: game))
             if let lemming = game.lemmings.first(where: { $0.id == id && $0.active }) {
                 sounds.play([Lemmings2SoundRequest(supplemental: .actionRejected).positioned(x: lemming.x, y: lemming.y)])
             }
@@ -1584,7 +1670,7 @@ import NxlvKit
     func playReadySound() { sounds.playInterface(.ready) }
     private var ghostAttemptID: UUID?
     private func refreshHotSeatGhosts() {
-        guard ghostAttemptID != arcadeRunID, let initial else { return }
+        guard forumContext == nil, ghostAttemptID != arcadeRunID, let initial else { return }
         ghostAttemptID = arcadeRunID
         canvas.hotSeatGhosts = ArcadeStore.shared.hotSeatGhosts(initial: .lemmings2(initial),
             level: arcadeLevel, playerID: arcadeProfileID, sessionID: arcadeHotSeatID)
@@ -1648,7 +1734,7 @@ import NxlvKit
         let label = game.isNuking || armed ? L10n.text("NUKE") : fanSelected ? L10n.text("FAN") : hover ?? (fastForward ? L10n.text("SPEED \(speedControl.label.replacingOccurrences(of: "×", with: "X"))") : SkillVocabulary.title(game.configuration.skills[selected].name))
         canvas.rewindOriginTick = rewindOriginState?.tick
         canvas.rewindCurrentTick = game.tick
-        if let rendered = try? assets.panel.render(skills: game.configuration.skills.map(\.rawValue), supplies: game.supplies,
+        if let rendered = try? assets.panel.render(skills: game.configuration.skills.map(\.rawValue), supplies: game.supplies.indices.map { forumRun?.permittedSupply(slot: $0) ?? game.supplies[$0] },
             selected: selected, saved: game.saved, remaining: game.lemmings.filter(\.active).count,
             seconds: game.remainingSeconds, label: label, palette: palette, highlightedControls: controls) {
             canvas.setPanel(rendered)
@@ -1751,7 +1837,11 @@ import NxlvKit
         while accumulator >= 1 / Lemmings2Runtime.ticksPerSecond && !game.isComplete {
             accumulator -= 1 / Lemmings2Runtime.ticksPerSecond
             countdownWarning.reset(seconds: game.remainingSeconds)
-            game.step()
+            if forumRun != nil {
+                forumRun?.step()
+                if let native = forumRun?.game { game = native }
+                _ = forumRun?.drainSoundEvents()
+            } else { game.step() }
             if countdownWarning.update(seconds: game.remainingSeconds) { sounds.play([.init(supplemental: .timerWarning)]) }
             let requests = game.drainSoundEvents()
             let fuse = game.isNuking ? game.lemmings.lazy.compactMap(\.bombTicks).min() : nil
@@ -1777,6 +1867,35 @@ import NxlvKit
     }
     var onSequenceResult: ((Bool) -> Void)?
     private func finishIfComplete(_ game: Lemmings2Runtime) {
+        if let forumContext, let run = forumRun, game.isComplete || game.tick >= Lemmings2ForumSession.maximumTicks {
+            paused = true
+            var detail = L10n.text("No verified finish.")
+            do {
+                if run.didWin {
+                    let result = try forumContext.archive.recordFinish(run, event: forumContext.event, onlineEvent: forumContext.mixed)
+                    detail = "Verified daily finish · \(result.score.saved) saved · \(result.score.value(for: forumContext.event.entry.rules.metric)) ranked skills"
+                }
+                try forumContext.archive.saveDesktopCheckpoint(nil, for: forumContext.event)
+            } catch { detail = L10n.text("Daily result could not be verified or saved.") }
+            resultMusic.begin(attempt: arcadeRunID)
+            show(.results)
+            let page = GameMenuPage(title: L10n.text("Daily Challenge"), subtitle: MobileForumDaily.dateLabel(forumContext.event.utcDay))
+            page.setStatistics([detail, ForumOnlinePresentation.status(try? forumContext.archive.onlineOutbox())])
+            let back = page.addPrimaryAction(L10n.text("Daily Challenge")) { [weak self,weak page] in
+                guard let self,let page,let window=self.window else{return}
+                GameScreen.shared.dismiss(page)
+                ForumOnlineDesktopMenu.finishIdentityIfNeeded(archive:forumContext.archive,window:window) { [weak self] in self?.onReturnToLibrary?() }
+            }
+            page.addSecondaryAction(L10n.text("Retry")) { [weak self] in self?.retryLevel() }
+            if ForumOnlinePresentation.candidateEnabled(), (try? forumContext.archive.onlineOutbox().needsIdentity) == true {
+                page.addSecondaryAction(L10n.text("Choose Public Initials"),at:1) { [weak self,weak page] in
+                    guard let self,let page,let window=self.window else {return};GameScreen.shared.dismiss(page)
+                    ForumOnlineDesktopMenu.showIdentity(archive:forumContext.archive,window:window) { [weak self] in self?.onReturnToLibrary?() }
+                }
+            }
+            GameScreen.shared.present(page, owner: window, focus: back)
+            return
+        }
         if game.isComplete {
             onSequenceResult?(game.didWin)
             if let arcadeLevel {
@@ -1823,14 +1942,18 @@ import NxlvKit
         // Release held fan/aim input before taking the single physics step.
         game = self.game!
         countdownWarning.reset(seconds: game.remainingSeconds)
-        game.step()
+        if forumRun != nil {
+            forumRun?.step()
+            if let native = forumRun?.game { game = native }
+            _ = forumRun?.drainSoundEvents()
+        } else { game.step() }
         if countdownWarning.update(seconds: game.remainingSeconds) { sounds.play([.init(supplemental: .timerWarning)]) }
         sounds.play(game.drainSoundEvents()); canvas.flashExplosions(game)
         self.game = game; refreshGame(); captureReplayFrame(); saveCheckpoint(immediately: true)
         finishIfComplete(game)
     }
     private func beginContinuousRewind(advanceImmediately: Bool = true) -> Bool {
-        guard screen == .playing, game?.tick ?? 0 > 0, !rewindHeld else { return false }
+        guard forumContext == nil, screen == .playing, game?.tick ?? 0 > 0, !rewindHeld else { return false }
         if audioSettings.replayMovesAfterRewind { captureRewindOrigin() }
         rewindHeld = true
         rewindTimer?.invalidate()
@@ -1925,7 +2048,7 @@ import NxlvKit
     }
     @discardableResult
     private func rewind(seconds: Double) -> Bool {
-        guard screen == .playing, let initial, let current = game, current.tick > 0 else { return false }
+        guard forumContext == nil, screen == .playing, let initial, let current = game, current.tick > 0 else { return false }
         if audioSettings.replayMovesAfterRewind { captureRewindOrigin() }
         let target = max(0, current.tick - Int((seconds * Lemmings2Runtime.ticksPerSecond).rounded()))
         guard target < current.tick else { return false }
@@ -1953,7 +2076,7 @@ import NxlvKit
     }
     @discardableResult
     private func stepForward(seconds: Double) -> Bool {
-        guard let initial, let current = game, let origin = rewindOriginState,
+        guard forumContext == nil, let initial, let current = game, let origin = rewindOriginState,
               current.tick < origin.tick else { return false }
         let target = min(origin.tick, current.tick + Int((seconds * Lemmings2Runtime.ticksPerSecond).rounded()))
         guard target > current.tick else { return false }
@@ -1986,6 +2109,18 @@ import NxlvKit
         } catch { explain(L10n.text("Could not load the introduction: \(error)"),returnTo:.menu) }
     }
     private func key(_ key: String) {
+        if forumContext != nil {
+            if key == "\u{1b}" {
+                if screen == .playing { presentPauseMenu() } else { onReturnToLibrary?() }
+                return
+            }
+            if screen == .results {
+                if key.lowercased() == "r" { retryLevel() }
+                else if key == "\r" { onReturnToLibrary?() }
+                return
+            }
+            if screen == .briefing && ["left", "right"].contains(key) { return }
+        }
         if screen == .results {
             if key.lowercased() == "r" { prepareBriefing(); return }
             if key.lowercased() == "b" { showLevelRecords(); return }
@@ -2045,7 +2180,7 @@ import NxlvKit
         }
     }
     private func changeLevel(_ direction: Int) {
-        guard practiceLevel == nil else { return }
+        guard forumContext == nil, practiceLevel == nil else { return }
         guard onSequenceContinue == nil else {
             explain(
                 L10n.text("Return to the library before choosing another level."),
@@ -2055,6 +2190,7 @@ import NxlvKit
         if (try? campaign.select(tribe: campaign.tribe, level: campaign.level + direction)) != nil { prepareBriefing() }
     }
     private func continueResult() {
+        if forumContext != nil { onReturnToLibrary?(); return }
         if practiceLevel != nil { show(.practice); return }
         guard let game else { return }
         if onSequenceContinue != nil, !game.didWin {
@@ -2079,13 +2215,21 @@ import NxlvKit
         return RecordLevelNavigation.levels(current: current, entries: entries)
     }
     func showLevelRecords() {
+        if let forumContext {
+            let record = (try? forumContext.archive.loadL2Ledger())?.personalBest(for: forumContext.event)
+            let page = GameMenuPage(title: L10n.text("Personal best"), subtitle: MobileForumDaily.dateLabel(forumContext.event.utcDay))
+            page.setStatistics([record.map { "\($0.score.saved) saved · \($0.score.value(for: forumContext.event.entry.rules.metric)) ranked skills" } ?? L10n.text("No verified finish yet")])
+            let back = page.addPrimaryAction(L10n.text("Back")) { GameScreen.shared.dismissAll() }
+            GameScreen.shared.present(page, owner: window, focus: back)
+            return
+        }
         if screen == .playing { releasePointerInput() }
         ArcadeWindow.shared.actionReplayContext = { [weak self] in self?.leaderboardReplayContext() }
         ArcadeWindow.shared.showRecords(level: arcadeLevel, owner: window, background: arcadeBackdrop, levels: recordLevelChoices())
     }
     var arcadeBackdrop: CGImage? { ArcadeWindow.captureScene(canvas) }
     func leaderboardReplayContext() -> LeaderboardReplayContext? {
-        guard let initial, let style, let conditions = arcadeLevel?.conditions else { return nil }
+        guard forumContext == nil, let initial, let style, let conditions = arcadeLevel?.conditions else { return nil }
         let level = level, sprites = sprites, intern = intern, explosion = explosion, walker = walker, panel = assets.panel
         return LeaderboardReplayContext(conditions: conditions.fingerprint, initial: .lemmings2(initial), makeField: {
             let field = Lemmings2Canvas()
@@ -2147,6 +2291,18 @@ import NxlvKit
     private func presentPauseMenu() {
         paused = true; accumulator = 0; releasePointerInput()
         saveCheckpoint(immediately: true); updateUserMusicPause(); refreshGame()
+        if forumContext != nil {
+            let page = GameMenuPage(title: L10n.text("Paused"), subtitle: L10n.text("Daily Challenge"))
+            let resume = page.addPrimaryAction(L10n.text("Resume")) { [weak self] in
+                GameScreen.shared.dismissAll()
+                guard let self else { return }
+                self.paused = false; self.accumulator = 0; self.updateUserMusicPause(); self.refreshGame()
+            }
+            page.addSecondaryAction(L10n.text("Retry")) { [weak self] in GameScreen.shared.dismissAll(); self?.retryLevel() }
+            page.addSecondaryAction(L10n.text("Daily Challenge")) { [weak self] in GameScreen.shared.dismissAll(); self?.onReturnToLibrary?() }
+            GameScreen.shared.present(page, owner: window, focus: resume)
+            return
+        }
         let learning = learningResultActions
         let skip = arcadeLevel.flatMap { level -> PauseLevelSkip? in
             if let learning {
@@ -2265,11 +2421,14 @@ import NxlvKit
                 try? campaign.select(tribe: tribe); persist(); prepareBriefing()
             }
         case .briefing:
-            if sequelFan != nil { startLevel() }
+            if forumContext != nil || sequelFan != nil { startLevel() }
             else if inside(148, 120, 40, 31) { changeLevel(-1) }
             else if inside(273, 120, 40, 31) { changeLevel(1) }
             else { startLevel() }
         case .results:
+            if forumContext != nil {
+                if inside(0,178,100,22) { retryLevel() } else { onReturnToLibrary?() }; return
+            }
             if (145..<172).contains(y) { runMovie.review(save: x >= 160); return }
             if inside(0, 178, 100, 22) { retryLevel() }
             else if inside(220, 178, 100, 22) { show(.menu) }

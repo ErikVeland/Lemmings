@@ -1617,6 +1617,17 @@ public struct NeoLemmixSimulation: Codable, Equatable, Sendable {
         return sequence
     }
 
+    /// A forum edited-stock variant is created only on a pristine source.
+    /// The authored configuration and its identity stay unchanged; the
+    /// challenge descriptor independently pins the substituted inventory.
+    public func startingWithForumStock(_ stock: [NeoLemmixSkill:Int]) -> Self? {
+        guard tickCount == 0, releasedCount == 0, queuedCommands.isEmpty, !isNuking, bonusSkill == nil,
+              stock.count <= 10, stock.values.allSatisfy({ (0...100_000).contains($0) }) else { return nil }
+        var copy = self
+        copy.skills = stock.mapValues { .finite($0) }
+        return copy
+    }
+
     public mutating func enqueueReplay(_ replay: [NeoLemmixReplayCommand]) {
         queuedCommands.append(contentsOf: replay.filter { $0.tick > tickCount })
         if let maximum = replay.map(\.sequence).max(), maximum >= nextCommandSequence {

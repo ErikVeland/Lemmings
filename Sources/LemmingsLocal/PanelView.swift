@@ -707,6 +707,7 @@ enum PanelButton: Equatable {
       let active = (button == .pause && isPaused) || (button == .fastForward && isFastForward)
         || (button == .nuke && session?.canUndoNuke == true)
       drawStoneButton(frame, selected: active, button: button)
+      if !isEnabled(button) { NSGraphicsContext.current?.cgContext.setAlpha(0.3) }
       if glyph.isOriginalTile, let image = glyph.image(fitting: controlIconBox(frame).size, transparentRock: true) {
         drawSingleControlGlyph(image, in: frame)
       } else if let image = glyph.image(fitting: glyph == .undo ? glyph.fittingSize(in: frame.size)
@@ -776,6 +777,7 @@ enum PanelButton: Equatable {
       let selected = button == .skill(selectedSkillIndex) || (button == .pause && isPaused)
         || (button == .fastForward && isFastForward) || (button == .nuke && session?.canUndoNuke == true)
       drawStoneButton(frame, selected: selected, button: button)
+      if !isEnabled(button) { NSGraphicsContext.current?.cgContext.setAlpha(0.3) }
       if case let .skill(index) = button, let image = macSkillImages[safe: index] ?? nil {
         let box = skillArtworkFrame(frame)
         let preferredScale = index == 1 ? floaterScale : scale
@@ -953,6 +955,21 @@ enum PanelButton: Equatable {
   }
 
   private func isEnabled(_ button: PanelButton) -> Bool {
+    if let classic = session as? ClassicSession, classic.forumEvent != nil {
+      switch button {
+      case .nuke: return false
+      case .rateDown, .rateUp: return classic.simulation.challengeRules?.fixedReleaseRate == nil
+      case .skill(let index): return classic.skills.indices.contains(index) && classic.skills[index].count > 0
+      default: break
+      }
+    }
+    if let neo = session as? NeoLemmixSession, neo.forumEvent != nil {
+      switch button {
+      case .nuke: return neo.forumAllowsNuke && !neo.isNuking
+      case .skill(let index): return neo.skills.indices.contains(index) && (neo.skills[index].count > 0 || neo.skills[index].isInfinite)
+      default: break
+      }
+    }
     switch button {
     case .rateDown, .rateUp:
       return (session as? NeoLemmixSession)?.simulation.configuration.spawnIntervalLocked != true
@@ -975,6 +992,7 @@ enum PanelButton: Equatable {
     if usesWideDeck {
       switch button {
       case .pause, .nuke:
+        NSGraphicsContext.current?.cgContext.setAlpha(isEnabled(button) ? 1 : 0.3)
         PanelGlyph.forButton(button, isPaused: isPaused, canUndoNuke: session?.canUndoNuke == true)?
           .drawHUDIcon(in: frame, monochrome: isMonochrome, selected: selected, macNukeImage: macNukeImage)
         return

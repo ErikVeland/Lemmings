@@ -1,0 +1,682 @@
+[
+  {
+    "engine": "classic-dos-original",
+    "family": "one-each",
+    "finalStateHash": "9770c3a8808c23c53282d9ce8ecca8632f661f556f108f94c8b238f1f619b103",
+    "levelFingerprint": "951ae32172e7e236d176fb0ce6c4b20da8532bbb630d9211fbe38f03a69f612b",
+    "number": 1,
+    "provenSaved": 10,
+    "provenTicks": 662,
+    "rank": "Fun",
+    "rules": {
+      "caps": [],
+      "noRewind": false,
+      "skillStockOverride": [
+        "blocker",
+        1,
+        "climber",
+        1,
+        "basher",
+        1,
+        "miner",
+        1,
+        "digger",
+        1,
+        "bomber",
+        1,
+        "floater",
+        1,
+        "builder",
+        1
+      ]
+    },
+    "rulesFingerprint": "25a9e60b3693772435e211c929e632fdd1cd64e890ac2440b8c35096b2394367",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1000.0",
+    "title": "Just dig!"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-per-lemming",
+    "finalStateHash": "d9ca10b078815f9adf3b64d4e94fb6443317b704a5228d3da2699e365dbb2f7b",
+    "levelFingerprint": "bb1c78d40b3723af30cac238c67ce261001d607abbf35d2ba02f151435fbfb56",
+    "number": 2,
+    "provenSaved": 40,
+    "provenTicks": 2813,
+    "rank": "Tricky",
+    "rules": {
+      "caps": [],
+      "maxPerLemming": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "af4aef6d6a40f871f23e669fa53f9e43b4adf1a1203a079fa088192155722bd5",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1050.0",
+    "title": "We all fall down"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "single-type",
+    "finalStateHash": "e8505b5dcac45b24f5a5824757f655acf6ed7ca4d9e4a081fd632d2dd471b81e",
+    "levelFingerprint": "e027309e055504e17693b11f9aa2a4a3a77a29dafd10f0bdae7a73ca10e8382b",
+    "number": 23,
+    "provenSaved": 80,
+    "provenTicks": 2932,
+    "rank": "Taxing",
+    "rules": {
+      "caps": [],
+      "maxTypes": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "c7c71348594b10c8556ea4071ae5d7915783da1153f240f5788515a8b1e10269",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1034.0",
+    "title": "King of the castle"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-minute",
+    "finalStateHash": "3498bbc55e743d48e813f661ffb9f6f95ae8270d85a8631a6d1603c33713c59b",
+    "levelFingerprint": "215f3983c9b7dab2fdf24a2308cfe2f9aa05f0e2db5153c8e13bdded7b0ee3a4",
+    "number": 16,
+    "provenSaved": 50,
+    "provenTicks": 1000,
+    "rank": "Mayhem",
+    "rules": {
+      "caps": [],
+      "maxTicks": 1020,
+      "noRewind": false
+    },
+    "rulesFingerprint": "38acb2d04e88ecae81999a59686c543ff7a9aea0d74daa8f335e69e6647ba6dd",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1005.0",
+    "title": "Just a Minute..."
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-per-lemming",
+    "finalStateHash": "acb40c3cfc528529f8dace007e643b623adaabcd0330ab08a50cfcb204d63650",
+    "levelFingerprint": "025c00623932f40553c415aa10a3c05de66b2d96363aecbfc6a22064b636e15a",
+    "number": 7,
+    "provenSaved": 50,
+    "provenTicks": 924,
+    "rank": "Fun",
+    "rules": {
+      "caps": [],
+      "maxPerLemming": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "af4aef6d6a40f871f23e669fa53f9e43b4adf1a1203a079fa088192155722bd5",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1050.0",
+    "title": "Builders will help you here"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-each",
+    "finalStateHash": "72eed8125c2b34b4fef165f69cfee505870dac4179f38ae6ec2155612a806f58",
+    "levelFingerprint": "761e778bc8e5548cb8aecf467affc43a7d3256cd1eff578805b261e905035b73",
+    "number": 19,
+    "provenSaved": 50,
+    "provenTicks": 2938,
+    "rank": "Tricky",
+    "rules": {
+      "caps": [],
+      "noRewind": false,
+      "skillStockOverride": [
+        "blocker",
+        1,
+        "climber",
+        1,
+        "basher",
+        1,
+        "miner",
+        1,
+        "digger",
+        1,
+        "bomber",
+        1,
+        "floater",
+        1,
+        "builder",
+        1
+      ]
+    },
+    "rulesFingerprint": "25a9e60b3693772435e211c929e632fdd1cd64e890ac2440b8c35096b2394367",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1000.0",
+    "title": "Postcard from Lemmingland"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-per-lemming",
+    "finalStateHash": "eba2c1c39de3126a12e57a4f418342bba971100afe2e10e3cb02b4c968c600b4",
+    "levelFingerprint": "4c199cad5814aaf11a8085cbc828f2b11357f03d199719d271004b13e0b44569",
+    "number": 21,
+    "provenSaved": 20,
+    "provenTicks": 1755,
+    "rank": "Taxing",
+    "rules": {
+      "caps": [],
+      "maxPerLemming": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "af4aef6d6a40f871f23e669fa53f9e43b4adf1a1203a079fa088192155722bd5",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1050.0",
+    "title": "Feel the heat!"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "single-type",
+    "finalStateHash": "94f47c5cbcba40173c1e5bb8bc422f84d0d1f9abffe801a72fe27bb4ba5fef28",
+    "levelFingerprint": "016fec3394757a52c43f98998649eaa80d624d6a3c7d17b84da651d47e36468b",
+    "number": 4,
+    "provenSaved": 50,
+    "provenTicks": 818,
+    "rank": "Mayhem",
+    "rules": {
+      "caps": [],
+      "maxTypes": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "c7c71348594b10c8556ea4071ae5d7915783da1153f240f5788515a8b1e10269",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1034.0",
+    "title": "The Crossroads"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-each",
+    "finalStateHash": "0a01f09792b7a054023ea0e9a4a87e12e48a46745c8d627095752fc61607bdc0",
+    "levelFingerprint": "82be6166d8462ce5a181933715dcf157278db9878a78b5c64d0a61fc2422a541",
+    "number": 21,
+    "provenSaved": 80,
+    "provenTicks": 2781,
+    "rank": "Fun",
+    "rules": {
+      "caps": [],
+      "noRewind": false,
+      "skillStockOverride": [
+        "blocker",
+        1,
+        "climber",
+        1,
+        "basher",
+        1,
+        "miner",
+        1,
+        "digger",
+        1,
+        "bomber",
+        1,
+        "floater",
+        1,
+        "builder",
+        1
+      ]
+    },
+    "rulesFingerprint": "25a9e60b3693772435e211c929e632fdd1cd64e890ac2440b8c35096b2394367",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1000.0",
+    "title": "You Live and Lem"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-per-lemming",
+    "finalStateHash": "1d834a1c54cd97866cdfb13cecde49fd2bc8c408f57b031f5816d628395393da",
+    "levelFingerprint": "1303d86156f93ba3a6ee4ceb610b81051e03f86cfa1fde0486598463060dbf8a",
+    "number": 18,
+    "provenSaved": 9,
+    "provenTicks": 902,
+    "rank": "Tricky",
+    "rules": {
+      "caps": [],
+      "maxPerLemming": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "af4aef6d6a40f871f23e669fa53f9e43b4adf1a1203a079fa088192155722bd5",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1050.0",
+    "title": "It's Lemmingentry Watson"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "rescue-target",
+    "finalStateHash": "765c42be893c3ee27c2e09f26f728609b11656b759c832587f2ca20b7f11f9d4",
+    "levelFingerprint": "982b219c1d344ca29ca45ca39333778b090b5f881a9521257db783f7266723e0",
+    "number": 6,
+    "provenSaved": 50,
+    "provenTicks": 1517,
+    "rank": "Taxing",
+    "rules": {
+      "caps": [],
+      "minimumSaved": 50,
+      "noRewind": false
+    },
+    "rulesFingerprint": "fc6b1d81a4d7033bc4b687f2b918484acc01a48ffb896f3f02a051e219335a4a",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1383.0",
+    "title": "Compression Method 1"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-each",
+    "finalStateHash": "a6467ee4f39a8842fd5c230a8cbc35f5b44c3e56fe73563198ac42e927f32b77",
+    "levelFingerprint": "c3b8430662374b514f2d289c31894bdff560aafa395d749936f0e8241c0d3fff",
+    "number": 3,
+    "provenSaved": 25,
+    "provenTicks": 872,
+    "rank": "Mayhem",
+    "rules": {
+      "caps": [],
+      "noRewind": false,
+      "skillStockOverride": [
+        "blocker",
+        1,
+        "climber",
+        1,
+        "basher",
+        1,
+        "miner",
+        1,
+        "digger",
+        1,
+        "bomber",
+        1,
+        "floater",
+        1,
+        "builder",
+        1
+      ]
+    },
+    "rulesFingerprint": "25a9e60b3693772435e211c929e632fdd1cd64e890ac2440b8c35096b2394367",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1000.0",
+    "title": "It`s hero time!"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-per-lemming",
+    "finalStateHash": "2d27643aacf9e0b73b7a92b3887d7b7a56997a1ff1696914f5e45077b93466d8",
+    "levelFingerprint": "d54128ee141caf24463f8e040e3dbf4b1b81b9e35c1f32c8a1297a44baec2610",
+    "number": 13,
+    "provenSaved": 20,
+    "provenTicks": 1753,
+    "rank": "Fun",
+    "rules": {
+      "caps": [],
+      "maxPerLemming": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "af4aef6d6a40f871f23e669fa53f9e43b4adf1a1203a079fa088192155722bd5",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1050.0",
+    "title": "We all fall down"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "rescue-target",
+    "finalStateHash": "5b225b27a4a87ef98813262f12a05152370d170eeed2084ad4a80f06dc9b13c2",
+    "levelFingerprint": "227200d9abb5e3e7ed92b6a2e6fc0751fd3772401fe98d08d1f8e4b08db378ee",
+    "number": 15,
+    "provenSaved": 7,
+    "provenTicks": 835,
+    "rank": "Tricky",
+    "rules": {
+      "caps": [],
+      "minimumSaved": 7,
+      "noRewind": false
+    },
+    "rulesFingerprint": "f83f0d44d2671d9fff1b45f1a44e16e9d679d1d33cf31572f149dc98e2012e99",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1383.0",
+    "title": "Ozone friendly Lemmings"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "single-type",
+    "finalStateHash": "8b59e889083c44043c95652bb684d2628826d70666aa1a796cd307eeec412bd1",
+    "levelFingerprint": "365569f4151ccd52fd8d296a254cd37cbd376fd47d0384965ac1cb8215a95589",
+    "number": 24,
+    "provenSaved": 80,
+    "provenTicks": 2092,
+    "rank": "Taxing",
+    "rules": {
+      "caps": [],
+      "maxTypes": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "c7c71348594b10c8556ea4071ae5d7915783da1153f240f5788515a8b1e10269",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1034.0",
+    "title": "Take a running jump....."
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-minute",
+    "finalStateHash": "dfc024f4a148c7f860a89abc739e01a1940309306cdb1a64c4efceda00afd9a7",
+    "levelFingerprint": "6b757d3f057f902408c9e4f134053c757a0bdabca155d7fbd98181ac267222b2",
+    "number": 27,
+    "provenSaved": 50,
+    "provenTicks": 972,
+    "rank": "Mayhem",
+    "rules": {
+      "caps": [],
+      "maxTicks": 1020,
+      "noRewind": false
+    },
+    "rulesFingerprint": "38acb2d04e88ecae81999a59686c543ff7a9aea0d74daa8f335e69e6647ba6dd",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1005.0",
+    "title": "Just a Minute (Part Two)"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "single-type",
+    "finalStateHash": "b2940a7077afc89f2fa413071131a3067b4918958ee8d4fc2ac468e75f8162f6",
+    "levelFingerprint": "5214dc0c8407e7825e83f8ad7afdc687f61dc7754d026daddf1d29d2c581fdf2",
+    "number": 5,
+    "provenSaved": 50,
+    "provenTicks": 1929,
+    "rank": "Fun",
+    "rules": {
+      "caps": [],
+      "maxTypes": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "c7c71348594b10c8556ea4071ae5d7915783da1153f240f5788515a8b1e10269",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1034.0",
+    "title": "You need bashers this time"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-minute",
+    "finalStateHash": "8417acfc1b21aa316491c18935938cd630427002caec8d08f018991a77a25679",
+    "levelFingerprint": "158c1a3851ba5dc4e03d6b2259da1836c4b0931d7800367f2f2e7b7e05235ca9",
+    "number": 26,
+    "provenSaved": 80,
+    "provenTicks": 696,
+    "rank": "Tricky",
+    "rules": {
+      "caps": [],
+      "maxTicks": 1020,
+      "noRewind": false
+    },
+    "rulesFingerprint": "38acb2d04e88ecae81999a59686c543ff7a9aea0d74daa8f335e69e6647ba6dd",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1005.0",
+    "title": "I have a cunning plan"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-per-lemming",
+    "finalStateHash": "0c199c8761c64ce96fc96079809d2030704e37ce76dd9de96a81c81d02584046",
+    "levelFingerprint": "646320f75546248379dea610dd4075a4201a740a78255e30b1e256c3532179e8",
+    "number": 30,
+    "provenSaved": 60,
+    "provenTicks": 1513,
+    "rank": "Taxing",
+    "rules": {
+      "caps": [],
+      "maxPerLemming": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "af4aef6d6a40f871f23e669fa53f9e43b4adf1a1203a079fa088192155722bd5",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1050.0",
+    "title": "We all fall down"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-per-lemming",
+    "finalStateHash": "8d9c305678511a5178ad420599c7f0b7cad88cc7fea33408a6760d0685be6424",
+    "levelFingerprint": "10b9e4a23412db996300dc8ef6a4afb520000115b4c0f011d27ebf6f35e2d3cd",
+    "number": 24,
+    "provenSaved": 50,
+    "provenTicks": 411,
+    "rank": "Mayhem",
+    "rules": {
+      "caps": [],
+      "maxPerLemming": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "af4aef6d6a40f871f23e669fa53f9e43b4adf1a1203a079fa088192155722bd5",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1050.0",
+    "title": "All or Nothing"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "right-only",
+    "finalStateHash": "6cb9381fe9cb17e1cff3e44177885dd06634ff49e9b655c1aeec336058225eba",
+    "levelFingerprint": "a01e848fce87193f46224e4b47e1a768ab9b3727a2e854160006b90a99d7cff0",
+    "number": 9,
+    "provenSaved": 80,
+    "provenTicks": 535,
+    "rank": "Fun",
+    "rules": {
+      "caps": [],
+      "direction": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "8f5d5e49fb950870616e6d67394285491e1d8233e4478df5818c55c9322c714a",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1317.0",
+    "title": "As long as you try your best"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "single-type",
+    "finalStateHash": "b6658e65fecb183232c76aab6bc758087f138f81aff31f991be2cd0351a542c4",
+    "levelFingerprint": "ae0647b5c02e247ccca7d0ca3fd8d860042c27ff5f621d9fbab74ebc5c70e217",
+    "number": 15,
+    "provenSaved": 80,
+    "provenTicks": 4672,
+    "rank": "Taxing",
+    "rules": {
+      "caps": [],
+      "maxTypes": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "c7c71348594b10c8556ea4071ae5d7915783da1153f240f5788515a8b1e10269",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1034.0",
+    "title": "What an AWESOME level"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "rescue-target",
+    "finalStateHash": "1a33c00c1d732468f38eb63d3bc43c82d0192adfdca017d2435d91dbf7d96ca2",
+    "levelFingerprint": "b19d3f9208f8ad154cee68eec7cfb4568b84e55bce583542ad26ab48b7264476",
+    "number": 10,
+    "provenSaved": 73,
+    "provenTicks": 2233,
+    "rank": "Mayhem",
+    "rules": {
+      "caps": [],
+      "minimumSaved": 73,
+      "noRewind": false
+    },
+    "rulesFingerprint": "faf457d8ea630655913167cba6def33f1bafeaf4f0d575af75e3029a50909aec",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1383.0",
+    "title": "Pillars of Hercules"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "single-type",
+    "finalStateHash": "010ce3ff472a52052bd4ef9eaeb3b464f659a1c51c8225d8bf78cee98168d8f4",
+    "levelFingerprint": "1aaee61d51f72ce083d3adf32c891dd818c8c3bafdc82792735ef0b2376b9f12",
+    "number": 17,
+    "provenSaved": 48,
+    "provenTicks": 1694,
+    "rank": "Tricky",
+    "rules": {
+      "caps": [],
+      "maxTypes": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "c7c71348594b10c8556ea4071ae5d7915783da1153f240f5788515a8b1e10269",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1034.0",
+    "title": "Diet Lemmingaid"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "rescue-target",
+    "finalStateHash": "052d7f5912e0a869d6736bdf06c6882e32ec09246d3903605402b6d77c22f308",
+    "levelFingerprint": "130a877f87ec479ed2e16f34b2d8b02e29c689d3e658116b8104a3be2f57ba39",
+    "number": 19,
+    "provenSaved": 65,
+    "provenTicks": 1293,
+    "rank": "Taxing",
+    "rules": {
+      "caps": [],
+      "minimumSaved": 65,
+      "noRewind": false
+    },
+    "rulesFingerprint": "8e46610d4f3dbfbb0ee55bf7358f60b6c5cf98518ed4149cbae4faa2b51ac2da",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1383.0",
+    "title": "Bomboozal"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "rescue-target",
+    "finalStateHash": "38b2a3601e45bfe2138be71f91463c1e04bbb98a3314704fcad9f52f6fbb419e",
+    "levelFingerprint": "d74c50e8574150d410b9ca1593fb541cf446b1be676a393d6abd7bc8cc784791",
+    "number": 29,
+    "provenSaved": 78,
+    "provenTicks": 5100,
+    "rank": "Mayhem",
+    "rules": {
+      "caps": [],
+      "minimumSaved": 78,
+      "noRewind": false
+    },
+    "rulesFingerprint": "b708f3cb0983c84b4b335c39c47fd05dbd3ecbb66407fe32c19a9ddb1c02cf8f",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1383.0",
+    "title": "Save Me"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-per-lemming",
+    "finalStateHash": "32473471821b0ad5d3e5cc14e98a84ad97c915459d813bc9df926eae4c2e7669",
+    "levelFingerprint": "0d5e3e09d529ed39f02bb8ee08e309a2095b0fc692e056cca34542037ac7978a",
+    "number": 2,
+    "provenSaved": 10,
+    "provenTicks": 605,
+    "rank": "Fun",
+    "rules": {
+      "caps": [],
+      "maxPerLemming": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "af4aef6d6a40f871f23e669fa53f9e43b4adf1a1203a079fa088192155722bd5",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1050.0",
+    "title": "Only floaters can survive this"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "single-type",
+    "finalStateHash": "ef52b0ea374c123e048c284d4ebdcfdfa4c65e47d681977f9a53ecadecd43627",
+    "levelFingerprint": "3406d0cae880410e3e9e55aa0c5ea8f9af6d7a0e6718497bfebd28d8b4f2af6f",
+    "number": 8,
+    "provenSaved": 80,
+    "provenTicks": 2932,
+    "rank": "Tricky",
+    "rules": {
+      "caps": [],
+      "maxTypes": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "c7c71348594b10c8556ea4071ae5d7915783da1153f240f5788515a8b1e10269",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1034.0",
+    "title": "Lemming sanctuary in sight"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-minute",
+    "finalStateHash": "d8e5df37ebe8a08300bb99f311df192f65ca08c12269f7bdea0ca5bf52b74426",
+    "levelFingerprint": "cb93dd33704f7e658b04a3a0373ada5511c93b51c3a084eb776f04b2e6c02082",
+    "number": 9,
+    "provenSaved": 20,
+    "provenTicks": 470,
+    "rank": "Taxing",
+    "rules": {
+      "caps": [],
+      "maxTicks": 1020,
+      "noRewind": false
+    },
+    "rulesFingerprint": "38acb2d04e88ecae81999a59686c543ff7a9aea0d74daa8f335e69e6647ba6dd",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1005.0",
+    "title": "Perseverance"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "one-per-lemming",
+    "finalStateHash": "bbb15d9557bce23a6abb035234589334b5b15f57cd0e140f52954a1293d8d957",
+    "levelFingerprint": "d1a5906250c00412722eaf7d10dbe7b8288b7c75cb36838a27623fcca79e033b",
+    "number": 11,
+    "provenSaved": 80,
+    "provenTicks": 1773,
+    "rank": "Mayhem",
+    "rules": {
+      "caps": [],
+      "maxPerLemming": 1,
+      "noRewind": false
+    },
+    "rulesFingerprint": "af4aef6d6a40f871f23e669fa53f9e43b4adf1a1203a079fa088192155722bd5",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1050.0",
+    "title": "We all fall down"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "rescue-target",
+    "finalStateHash": "8a3fb6586f1857c844547c0fdf91281f03dc209638b5cb224132a8e33fd2fa98",
+    "levelFingerprint": "a892643f1bb90882b8066f48d396a7d034c6dadfec57ba5043af6117ef20853e",
+    "number": 23,
+    "provenSaved": 79,
+    "provenTicks": 847,
+    "rank": "Tricky",
+    "rules": {
+      "caps": [],
+      "minimumSaved": 79,
+      "noRewind": false
+    },
+    "rulesFingerprint": "5899e63d454ea6997f6c674302c5619193368b73b46ebe4e3ff4c778138272bd",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1383.0",
+    "title": "From The Boundary Line"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "rescue-target",
+    "finalStateHash": "0a1bf71544b065cca5bb20ad15e49b0cd67360c636b103d5e5b9aa0fd63f9e00",
+    "levelFingerprint": "67595fd8849fa5c8fd195ba1b84f8595141a4909f815ba740f227ec75561cc74",
+    "number": 19,
+    "provenSaved": 48,
+    "provenTicks": 3113,
+    "rank": "Mayhem",
+    "rules": {
+      "caps": [],
+      "minimumSaved": 48,
+      "noRewind": false
+    },
+    "rulesFingerprint": "7dd1610a903054533de1354502f92bdcd32e8adb17b6b8cc481f507589ecc239",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1383.0",
+    "title": "Time to get up!"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "rate-99",
+    "finalStateHash": "dcb9fc18f500ca9b711ef58a9f76af1cfff97f04fffb2513ac1d383360a9ab97",
+    "levelFingerprint": "951ae32172e7e236d176fb0ce6c4b20da8532bbb630d9211fbe38f03a69f612b",
+    "number": 1,
+    "provenSaved": 10,
+    "provenTicks": 663,
+    "rank": "Fun",
+    "rules": {
+      "caps": [],
+      "fixedReleaseRate": 99,
+      "noRewind": false
+    },
+    "rulesFingerprint": "1e3cf71428b4155320693efb84714a559d9e213eb941fd246dba4d46773ea9d2",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1038.0",
+    "title": "Just dig!"
+  },
+  {
+    "engine": "classic-dos-original",
+    "family": "rate-99",
+    "finalStateHash": "8e9c43e680be6ee253cf197f2c75abcd13b4e0aa19325a586621b249cd7c276b",
+    "levelFingerprint": "ae25610f0a2098de31088a3ee711a41bbb3324c57c731aa85681b1ad0000d457",
+    "number": 30,
+    "provenSaved": 46,
+    "provenTicks": 839,
+    "rank": "Fun",
+    "rules": {
+      "caps": [],
+      "fixedReleaseRate": 99,
+      "noRewind": false
+    },
+    "rulesFingerprint": "1e3cf71428b4155320693efb84714a559d9e213eb941fd246dba4d46773ea9d2",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1038.0",
+    "title": "Lock up your Lemmings"
+  }
+]

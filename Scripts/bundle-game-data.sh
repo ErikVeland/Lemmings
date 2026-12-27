@@ -37,6 +37,28 @@ cp "$project_dir/Resources/Progression/learning.json" "$resources_dir/Progressio
 cp "$project_dir/Resources/Progression/easy-puzzles.json" "$resources_dir/Progression/easy-puzzles.json"
 cp "$project_dir/Resources/Progression/journey-breaks.json" "$resources_dir/Progression/journey-breaks.json"
 cp "$project_dir/Resources/Progression/solutions.json" "$resources_dir/Progression/solutions.json"
+cp "$project_dir/Resources/Progression/forum-daily-v2.json" "$resources_dir/Progression/forum-daily-v2.json"
+mkdir -p "$resources_dir/Progression/ForumMixed"
+for catalogue in L2-catalogue-v1 Neo-catalogue-v1 Chronicles-app-native-v1 Classic-expansions-v1 Classic-historical-v1; do
+  cp "$project_dir/Resources/Progression/ForumMixed/$catalogue.json" "$resources_dir/Progression/ForumMixed/$catalogue.json"
+done
+# Identical signed, bundle-local opt-in for the native mixed challenge candidate.
+forum_marker="$resources_dir/Progression/ForumMixed/candidate-activation-v1.txt"
+forum_expanded_marker="$resources_dir/Progression/ForumMixed/candidate-activation-v2.txt"
+forum_cutover="${FORUM_MIXED_EXPANSIONS_CUTOVER_UTC_DAY:-}"
+if [[ -n "$forum_cutover" ]]; then
+  if [[ ! "$forum_cutover" =~ ^[0-9]{5}$ ]] || (( forum_cutover < 20815 || forum_cutover > 21438 )); then
+    echo "Invalid daily challenge expansion cutover UTC day." >&2
+    exit 1
+  fi
+  rm -f "$forum_marker"
+  printf 'mixed-forum-v2-20261227:%s\n' "$forum_cutover" > "$forum_expanded_marker"
+elif [[ "${FORUM_MIXED_CHALLENGES:-0}" == "1" ]]; then
+  rm -f "$forum_expanded_marker"
+  printf 'mixed-forum-v1-20261227\n' > "$forum_marker"
+else
+  rm -f "$forum_marker" "$forum_expanded_marker"
+fi
 cp "$project_dir/Resources/Progression/bundled-playable-exclusions.json" \
   "$resources_dir/Progression/bundled-playable-exclusions.json"
 # Event sounds that no original bank supplies, named after the event.

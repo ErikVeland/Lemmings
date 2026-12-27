@@ -92,6 +92,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
                                      palette: runtime.configuration.palette)
     }
     public func makeReplayClone() -> (any MobileGameSession)? {
+        guard forumRun == nil else { return nil }
         let copy = Lemmings2MobileSession(runtime: initial, engineFingerprint: engineFingerprint,
             levelIdentifier: levelIdentifier, levelIndex: levelIndex, levelFingerprint: levelFingerprint,
             renderer: renderer, ghostRenderer: ghostRenderer, soundBank: soundBank, danceTiming: danceTiming)
@@ -177,6 +178,34 @@ public final class Lemmings2MobileSession: MobileGameSession {
     private let ghostRenderer: Lemmings2MobileGhostRenderer?
     public var hotSeatGhosts: HotSeatGhostPlayback?
     private var runtime: Lemmings2Runtime
+    private var forumRun: Lemmings2ForumSession?
+    public private(set) var forumEvent: Lemmings2ForumEvent?
+    public var forumAllowsNuke: Bool { forumRun?.rules.allowsNuke == true }
+    func beginForumAttempt(source: Lemmings2ForumSource, event: Lemmings2ForumEvent) throws {
+        guard runtime.tick == 0, event.entry.accepts(source), forumRun == nil else {
+            throw Lemmings2ForumError.wrongSource
+        }
+        let run = try Lemmings2ForumSession(source: source, entry: event.entry,
+                                            utcDay: event.utcDay, edition: event.edition)
+        forumRun = run
+        forumEvent = event
+        runtime = run.game
+        familiarNamesStore = nil
+    }
+    private func applyForum(_ event: Lemmings2RouteEvent) -> Bool {
+        guard forumRun?.apply(event) == true else { return false }
+        synchroniseForumRuntime()
+        return true
+    }
+    private func synchroniseForumRuntime() {
+        guard forumRun != nil else { return }
+        if let requests = forumRun?.drainSoundEvents() { appendSoundRequests(requests) }
+        if let game = forumRun?.game { runtime = game }
+    }
+    public func recordForumFinish(ledger: inout Lemmings2ForumLedger) throws -> Lemmings2ForumLocalAttempt {
+        guard let forumRun, let forumEvent else { throw Lemmings2ForumError.wrongEvent }
+        return try ledger.record(forumRun, event: forumEvent)
+    }
     public let soundBank: Lemmings2SoundBank?
     private var soundRequests: [Lemmings2SoundRequest] = []
     private var explosionTimeline = PixelExplosionTimeline()
@@ -205,7 +234,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
         name.lowercased().replacingOccurrences(of: " ", with: "_")
     }
     public var extraSkillChoices: [MobileExtraSkillChoice] {
-        guard bonusSkillID == nil else { return [] }
+        guard forumRun == nil, bonusSkillID == nil else { return [] }
         return runtime.configuration.skills.enumerated().compactMap { index, skill in
             guard runtime.canGrantBonusSkill(slot: index) else { return nil }
             return .init(skillID: Self.skillKey(skill.name), title: SkillVocabulary.title(skill.name), control: index)
@@ -218,7 +247,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
         return true
     }
     @discardableResult public func retainExtraSkillUse(_ skillID: String) -> Bool {
-        guard existingLevelSkills.contains(skillID), bonusSkillID == nil || bonusSkillID == skillID else { return false }
+        guard forumRun == nil, existingLevelSkills.contains(skillID), bonusSkillID == nil || bonusSkillID == skillID else { return false }
         bonusSkillID = skillID
         return true
     }
@@ -415,7 +444,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
     public var assignedSkillCount: Int {
         inputs.filter { if case .assign = $0 { return true }; return false }.count
     }
-    public var supportsRewind: Bool { true }
+    public var supportsRewind: Bool { forumRun == nil }
 
     public var isFanActive: Bool {
         for input in inputs.reversed() {
@@ -434,7 +463,8 @@ public final class Lemmings2MobileSession: MobileGameSession {
         if let previous = inputs.last, case let .fan(_, oldX, oldY, oldActive) = previous,
            oldActive == active, (!active || (oldX == x && oldY == y)) { return }
         if !active && !isFanActive { return }
-        runtime.setFan(x: x, y: y, active: active)
+        if forumRun != nil { guard applyForum(.fan(x: x, y: y, active: active)) else { return } }
+        else { runtime.setFan(x: x, y: y, active: active) }
         history.append(.fan(tick: runtime.tick, x: x, y: y, active: active))
     }
 
@@ -443,8 +473,9 @@ public final class Lemmings2MobileSession: MobileGameSession {
         let x = Int(min(levelSize.width - 1, max(0, point.x)))
         let y = Int(min(levelSize.height - 1, max(0, point.y)))
         guard pointerAim?.x != x || pointerAim?.y != y || pointerAim?.held != held else { return }
+        if forumRun != nil { guard applyForum(.aim(x: x, y: y, held: held)) else { return } }
+        else { runtime.setAim(x: x, y: y, held: held) }
         pointerAim = (x, y, held)
-        runtime.setAim(x: x, y: y, held: held)
         history.append(.aim(tick: runtime.tick, x: x, y: y, held: held))
     }
 
@@ -452,8 +483,8 @@ public final class Lemmings2MobileSession: MobileGameSession {
         guard !runtime.isComplete, !runtime.isNuking, point.x.isFinite, point.y.isFinite else { return false }
         let x = Int(min(levelSize.width - 1, max(0, point.x)))
         let y = Int(min(levelSize.height - 1, max(0, point.y)))
-        if runtime.moveMachine(x: x, y: y) { history.append(.machine(tick: runtime.tick, x: x, y: y)) }
-        else if runtime.releaseChain(x: x, y: y) { history.append(.chain(tick: runtime.tick, x: x, y: y)) }
+        if (forumRun != nil ? applyForum(.machine(x: x, y: y)) : runtime.moveMachine(x: x, y: y)) { history.append(.machine(tick: runtime.tick, x: x, y: y)) }
+        else if (forumRun != nil ? applyForum(.chain(x: x, y: y)) : runtime.releaseChain(x: x, y: y)) { history.append(.chain(tick: runtime.tick, x: x, y: y)) }
         else { return false }
         appendSoundRequests(runtime.drainSoundEvents())
         return true
@@ -461,31 +492,33 @@ public final class Lemmings2MobileSession: MobileGameSession {
 
     public func releasePointerInput() {
         guard pointerAim != nil || isFanActive else { return }
-        runtime.releasePointerInput()
+        if forumRun != nil { guard applyForum(.releasePointer) else { return } }
+        else { runtime.releasePointerInput() }
         pointerAim = nil
         history.append(.releasePointer(tick: runtime.tick))
     }
 
-    public var isSimulationComplete: Bool { runtime.isComplete }
+    public var isSimulationComplete: Bool { runtime.isComplete || (forumRun != nil && runtime.tick >= Lemmings2ForumSession.maximumTicks) }
 
     public var maximumHUDSeconds: Int? { initial.remainingSeconds }
 
     public var snapshot: MobileGameSnapshot {
-        MobileGameSnapshot(
+        let required = forumRun.map { $0.rules.goal == .gold ? $0.rules.population - $0.source.level.allowedLossesForGold : 1 } ?? 1
+        return MobileGameSnapshot(
             tick: runtime.tick,
             released: runtime.released,
             total: runtime.configuration.total,
             saved: runtime.saved,
-            required: 1,
+            required: required,
             remainingSeconds: runtime.remainingSeconds,
             releaseRate: nil,
-            isComplete: runtime.isComplete,
-            didWin: runtime.didWin,
+            isComplete: isSimulationComplete,
+            didWin: forumRun?.didWin ?? runtime.didWin,
             isEndingRun: runtime.isNuking,
             skills: runtime.configuration.skills.enumerated().map { index, skill in
-                MobileSkillState(name: skill.name, count: runtime.supplies[index])
+                MobileSkillState(name: skill.name, count: forumRun?.permittedSupply(slot: index) ?? runtime.supplies[index])
             },
-            attemptScore: runtime.attemptScore
+            attemptScore: forumRun == nil ? runtime.attemptScore : nil
         )
     }
 
@@ -495,6 +528,12 @@ public final class Lemmings2MobileSession: MobileGameSession {
     }
 
     private func advanceSimulation() {
+        if forumRun != nil {
+            forumRun?.step()
+            synchroniseForumRuntime()
+            explosionTimeline.update(tick: runtime.tick, bursts: PixelExplosion.lemmings2(runtime))
+            return
+        }
         runtime.step()
         appendSoundRequests(runtime.drainSoundEvents())
         explosionTimeline.update(tick: runtime.tick, bursts: PixelExplosion.lemmings2(runtime))
@@ -528,13 +567,14 @@ public final class Lemmings2MobileSession: MobileGameSession {
         let skill = runtime.configuration.skills[control]
         let isBombSkill = skill == .bomber || skill == .blastBomber
         let results = runtime.assignmentResults(slot: control)
+        let hasDailySupply = (forumRun?.permittedSupply(slot: control) ?? Int.max) > 0
         return runtime.lemmings.enumerated().compactMap { index, lemming in
             guard lemming.active else { return nil }
             return MobileTargetCandidate(
                 id: lemming.id,
                 point: MobilePoint(x: Double(lemming.x), y: Double(lemming.y - 5)),
                 direction: lemming.direction,
-                assignment: results[index] ? .eligible : .unavailable,
+                assignment: results[index] && hasDailySupply ? .eligible : .unavailable,
                 isBuilding: lemming.state == .building,
                 isBuilderContinuation: lemming.state == .building || lemming.state == .shrugging,
                 isBlocking: lemming.state == .blocking,
@@ -546,13 +586,19 @@ public final class Lemmings2MobileSession: MobileGameSession {
     }
 
     public func assignmentRejection(control: Int, to target: Int) -> String? {
+        if let forumRun, !forumRun.permittedSkill(slot: control, lemming: target), runtime.canAssign(slot: control, to: target) {
+            return L10n.text("Daily challenge skill limit")
+        }
         guard !runtime.canAssign(slot: control, to: target) else { return nil }
         return SkillRejectionFeedback.lemmings2(slot: control, target: target, in: runtime)
     }
 
     @discardableResult
     public func assign(control: Int, to target: Int) -> Bool {
-        guard runtime.assign(slot: control, to: target) else { return false }
+        if forumRun != nil {
+            guard runtime.configuration.skills.indices.contains(control),
+                  applyForum(.assign(skill: runtime.configuration.skills[control].rawValue, lemming: target)) else { return false }
+        } else { guard runtime.assign(slot: control, to: target) else { return false } }
         appendSoundRequests(runtime.drainSoundEvents())
         history.append(.assign(tick: runtime.tick, control: control, target: target))
         spriteFeedback.assigned(to: target, tick: runtime.tick)
@@ -574,8 +620,12 @@ public final class Lemmings2MobileSession: MobileGameSession {
     @discardableResult
     public func beginEndRun() -> Bool {
         guard !runtime.isComplete, !runtime.isNuking, beforeEndRun == nil else { return false }
-        beforeEndRun = runtime
-        runtime.nuke()
+        if forumRun != nil {
+            guard applyForum(.nuke) else { return false }
+        } else {
+            beforeEndRun = runtime
+            runtime.nuke()
+        }
         appendSoundRequests(runtime.drainSoundEvents())
         history.append(.endRun(tick: runtime.tick))
         nukeCount += 1
@@ -584,7 +634,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
 
     @discardableResult
     public func undoEndRun() -> Bool {
-        guard let beforeEndRun else { return false }
+        guard forumRun == nil, let beforeEndRun else { return false }
         runtime = beforeEndRun
         rewindFrames.removeAll()
         soundRequests.removeAll(keepingCapacity: true)
@@ -620,7 +670,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
         return try renderer(runtime, highlight)
     }
 
-    public var actionReplayInitial: ActionReplayState? { .lemmings2(initial) }
+    public var actionReplayInitial: ActionReplayState? { forumRun == nil ? .lemmings2(initial) : nil }
 
     public var lemmingInspection: LemmingInspection? {
         guard let capture = actionCapture() else { return nil }
@@ -628,6 +678,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
     }
 
     public func actionCapture() -> MobileActionCapture? {
+        guard forumRun == nil else { return nil }
         let commands = inputs.map { input -> LeaderboardActionReplay.Command in
             switch input {
             case let .assign(tick, control, target): .init(tick: tick, action: "assign", lemming: target, skill: control)
@@ -648,7 +699,8 @@ public final class Lemmings2MobileSession: MobileGameSession {
     }
 
     public func prepareCheckpointPayload() -> MobileCheckpointPayload {
-        MobileCheckpointPayload(Checkpoint(
+        if let forumRun { return MobileCheckpointPayload(forumRun.checkpoint) }
+        return MobileCheckpointPayload(Checkpoint(
             initialFingerprint: levelFingerprint,
             tick: runtime.tick,
             inputs: inputs,
@@ -661,6 +713,33 @@ public final class Lemmings2MobileSession: MobileGameSession {
     }
 
     public func restoreCheckpointPayload(_ data: Data) throws {
+        if let attempt = forumRun {
+            let saved = try JSONDecoder().decode(Lemmings2ForumCheckpoint.self, from: data)
+            let restored = try Lemmings2ForumSession.restoring(saved, source: attempt.source, rules: attempt.rules, eventID: attempt.eventID)
+            guard !restored.game.isComplete, restored.game.tick < Lemmings2ForumSession.maximumTicks else { throw MobileSessionError.invalidCheckpoint }
+            forumRun = restored
+            synchroniseForumRuntime()
+            soundRequests.removeAll()
+            explosionTimeline.reset()
+            spriteFeedback.reset()
+            pointerAim = nil
+            history = PausedInputHistory(saved.events.compactMap { timed in
+                switch timed.event {
+                case let .assign(raw, target):
+                    guard let slot = runtime.configuration.skills.firstIndex(where: { $0.rawValue == raw }) else { return nil }
+                    return .assign(tick: timed.tick, control: slot, target: target)
+                case let .aim(x, y, held): pointerAim = (x,y,held); return .aim(tick: timed.tick, x: x, y: y, held: held)
+                case let .fan(x, y, active): return .fan(tick: timed.tick, x: x, y: y, active: active)
+                case .releasePointer: pointerAim = nil; return .releasePointer(tick: timed.tick)
+                case let .machine(x,y): return .machine(tick: timed.tick, x: x, y: y)
+                case let .chain(x,y): return .chain(tick: timed.tick, x: x, y: y)
+                case .nuke: return .endRun(tick: timed.tick)
+                case .bonusSkill: return nil
+                }
+            })
+            nukeCount = saved.events.filter { $0.event == .nuke }.count
+            return
+        }
         let checkpoint = try JSONDecoder().decode(Checkpoint.self, from: data)
         guard checkpoint.version == 1 else { throw MobileCheckpointError.version }
         guard checkpoint.initialFingerprint == levelFingerprint else { throw MobileSessionError.changedLevel }
@@ -685,7 +764,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
 
     @discardableResult
     public func rewind(seconds: Double) -> Bool {
-        guard seconds.isFinite, seconds >= 0 else { return false }
+        guard forumRun == nil, seconds.isFinite, seconds >= 0 else { return false }
         let distance = Int(min(Double(runtime.tick), (seconds * ticksPerSecond).rounded()))
         guard distance > 0 else { return false }
         soundRequests.removeAll(keepingCapacity: true)
@@ -694,6 +773,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
 
     @discardableResult
     public func stepBackward() -> Bool {
+        guard forumRun == nil else { return false }
         soundRequests.removeAll(keepingCapacity: true)
         return move(to: runtime.tick - 1)
     }
@@ -722,7 +802,7 @@ public final class Lemmings2MobileSession: MobileGameSession {
     public func resumeFromCurrentTick() { history.discardFuture() }
 
     public func prepareSeek(to tick: Int, backwardSteps: Int) -> MobileSeekOperation? {
-        guard tick >= 0, tick < runtime.tick else { return nil }
+        guard forumRun == nil, tick >= 0, tick < runtime.tick else { return nil }
         let retainedInputs = retainedReplayInputs(inputs, through: tick, inputTick: inputTick)
         let frame = rewindFrames.last { $0.tick <= tick && $0.inputCount <= retainedInputs.count }
         var restored = frame?.runtime ?? initial
@@ -874,6 +954,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
         return macSpriteCache.sprite(value, category: .lemmings3Actor, palette: actorPalette)
     }
     public func makeReplayClone() -> (any MobileGameSession)? {
+        guard forumRun == nil else { return nil }
         let copy = Lemmings3MobileSession(runtime: initial, engineFingerprint: engineFingerprint,
             levelIdentifier: levelIdentifier, levelIndex: levelIndex, levelFingerprint: levelFingerprint,
             panelFrame: panelFrame, pressedPanelFrame: pressedPanelFrame,
@@ -962,6 +1043,24 @@ public final class Lemmings3MobileSession: MobileGameSession {
     private let ghostRenderer: Lemmings3MobileGhostRenderer?
     public var hotSeatGhosts: HotSeatGhostPlayback?
     private var runtime: Lemmings3Runtime
+    private var forumRun: Lemmings3ForumSession?
+    public private(set) var forumEvent: Lemmings3ForumEvent?
+    public var forumAllowsNuke: Bool { forumRun?.rules.allowsAbort == true }
+    public func beginForumAttempt(source: Lemmings3ForumSource, event: Lemmings3ForumEvent) throws {
+        guard runtime.tick == 0, event.entry.accepts(source), forumRun == nil else { throw Lemmings3ForumError.wrongSource }
+        let run = try Lemmings3ForumSession(source: source, rules: event.entry.rules, eventID: event.leaderboardID)
+        forumEvent = event; forumRun = run; runtime = run.game; familiarNamesStore = nil
+    }
+    private func applyForum(action: String, target: Int?, direction: String? = nil) -> Bool {
+        guard forumRun?.apply(.init(tick: runtime.tick, action: action, lemming: target, direction: direction)) == true,
+              let native = forumRun?.game else { return false }
+        runtime = native
+        return true
+    }
+    public func recordForumFinish(ledger: inout Lemmings3ForumLedger) throws -> Lemmings3ForumLocalAttempt {
+        guard let forumRun, let forumEvent else { throw Lemmings3ForumError.wrongEvent }
+        return try ledger.record(forumRun, event: forumEvent)
+    }
     public let soundBank: Lemmings3SoundBank?
     private var soundCues: [PositionedSoundCue] = []
     private var explosionTimeline = PixelExplosionTimeline()
@@ -984,7 +1083,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
             .union(initial.lemmings.compactMap(\.tool).filter { $0 != .clock }.map { String(describing: $0) })
     }
     public var extraSkillChoices: [MobileExtraSkillChoice] {
-        guard bonusSkillID == nil else { return [] }
+        guard forumRun == nil, bonusSkillID == nil else { return [] }
         return runtime.lemmings.compactMap { lemming in
             guard runtime.canGrantBonusTool(to: lemming.id), let tool = lemming.tool else { return nil }
             let name = SkillVocabulary.title(String(describing: tool))
@@ -1001,7 +1100,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
         return true
     }
     @discardableResult public func retainExtraSkillUse(_ skillID: String) -> Bool {
-        guard existingLevelSkills.contains(skillID), bonusSkillID == nil || bonusSkillID == skillID else { return false }
+        guard forumRun == nil, existingLevelSkills.contains(skillID), bonusSkillID == nil || bonusSkillID == skillID else { return false }
         bonusSkillID = skillID
         return true
     }
@@ -1129,26 +1228,30 @@ public final class Lemmings3MobileSession: MobileGameSession {
     public var assignedSkillCount: Int { assignedSkills.values.reduce(0, +) }
     /// Extras start on the map and are not included in the entrance's released count.
     public var lostLemmingCount: Int { runtime.lost }
-    public var supportsRewind: Bool { true }
+    public var supportsRewind: Bool { forumRun == nil }
 
-    public var isSimulationComplete: Bool { runtime.isComplete }
+    public var isSimulationComplete: Bool { runtime.isComplete || (forumRun != nil && runtime.tick >= Lemmings3ForumSession.tickLimit) }
 
     public var maximumHUDSeconds: Int? { initial.configuration.timeLimit + initial.pickups.filter { $0.tool == .clock }.reduce(0) { $0 + 60 * $1.quantity } }
 
     public var snapshot: MobileGameSnapshot {
-        MobileGameSnapshot(
+        let stocks = forumRun.map { run in Lemmings3Runtime.Action.allCases.map { action in
+            let count = run.actionBudget(action)
+            return MobileSkillState(name: action.rawValue.capitalized, count: count ?? 0, isUnlimited: count == nil)
+        }} ?? skillStates
+        return MobileGameSnapshot(
             tick: runtime.tick,
             released: runtime.released,
             total: runtime.configuration.total,
             saved: runtime.saved,
-            required: 1,
+            required: forumRun?.rules.minimumSaved ?? 1,
             remainingSeconds: runtime.remainingSeconds,
             releaseRate: nil,
-            isComplete: runtime.isComplete,
-            didWin: runtime.isComplete && runtime.saved > 0,
+            isComplete: isSimulationComplete,
+            didWin: forumRun?.didWin ?? (runtime.isComplete && runtime.saved > 0),
             isEndingRun: false,
-            skills: skillStates,
-            attemptScore: runtime.attemptScore
+            skills: stocks,
+            attemptScore: forumRun == nil ? runtime.attemptScore : nil
         )
     }
 
@@ -1159,6 +1262,13 @@ public final class Lemmings3MobileSession: MobileGameSession {
 
     private func advanceSimulation() {
         let before = Lemmings3SoundCue.Snapshot(runtime)
+        if forumRun != nil {
+            forumRun?.step()
+            if let native = forumRun?.game { runtime = native }
+            soundCues += Lemmings3SoundCue.positionedCues(before: before, after: .init(runtime))
+            explosionTimeline.update(tick: runtime.tick, bursts: PixelExplosion.lemmings3(runtime))
+            return
+        }
         runtime.step()
         soundCues += Lemmings3SoundCue.positionedCues(before: before, after: .init(runtime))
         explosionTimeline.update(tick: runtime.tick, bursts: PixelExplosion.lemmings3(runtime))
@@ -1202,7 +1312,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
                 id: lemming.id,
                 point: MobilePoint(x: Double(lemming.x), y: Double(lemming.y - 8)),
                 direction: lemming.direction,
-                assignment: accepted ? .eligible : .unavailable,
+                assignment: (accepted && (forumRun?.permittedAction(action, to: lemming.id) ?? true)) ? .eligible : .unavailable,
                 isBuilding: lemming.state == .building,
                 isBlocking: lemming.state == .blocking,
                 isPerformingSkill: lemming.hasSkillTargetPriority,
@@ -1218,6 +1328,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
         guard Lemmings3Runtime.Action.allCases.indices.contains(control),
               let lemming = runtime.lemmings.first(where: { $0.id == target && $0.active }) else { return nil }
         let action = Lemmings3Runtime.Action.allCases[control]
+        if let forumRun, !forumRun.permittedAction(action, to: target) { return L10n.text("Daily challenge action limit") }
         if action == .use {
             guard !Lemmings3Runtime.Direction.allCases.contains(where: {
                 runtime.canUseTool(lemming, direction: $0)
@@ -1231,6 +1342,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
     }
 
     public func toolUseRejection(to target: Int, direction: Lemmings3Runtime.Direction) -> String? {
+        if let forumRun, !forumRun.permittedAction(.use, to: target, direction: direction) { return L10n.text("Daily challenge action limit or unavailable direction") }
         guard let lemming = runtime.lemmings.first(where: { $0.id == target && $0.active }),
               !runtime.canUseTool(lemming, direction: direction) else { return nil }
         return SkillRejectionFeedback.lemmings3(.use, lemming: lemming,
@@ -1244,7 +1356,10 @@ public final class Lemmings3MobileSession: MobileGameSession {
         let action = Lemmings3Runtime.Action.allCases[control]
         let lemming = runtime.lemmings.first { $0.id == target }
         let before = Lemmings3SoundCue.Snapshot(runtime)
-        guard runtime.assign(action, to: target) else { return false }
+        if forumRun != nil {
+            let direction = action == .use ? lemming.map { ($0.direction > 0 ? Lemmings3Runtime.Direction.right : .left).rawValue } : nil
+            guard applyForum(action: action.rawValue, target: target, direction: direction) else { return false }
+        } else { guard runtime.assign(action, to: target) else { return false } }
         spriteFeedback.assigned(to: target, tick: runtime.tick)
         if let lemming {
             soundCues.append(.init(action == .use && lemming.tool == .bomb ? .ohNo : .assignSkill,
@@ -1266,7 +1381,9 @@ public final class Lemmings3MobileSession: MobileGameSession {
         guard !runtime.isComplete else { return false }
         let lemming = runtime.lemmings.first { $0.id == target }
         let before = Lemmings3SoundCue.Snapshot(runtime)
-        guard runtime.useTool(to: target, direction: direction) else { return false }
+        if forumRun != nil {
+            guard applyForum(action: "use", target: target, direction: direction.rawValue) else { return false }
+        } else { guard runtime.useTool(to: target, direction: direction) else { return false } }
         spriteFeedback.assigned(to: target, tick: runtime.tick)
         if let lemming {
             soundCues.append(.init(lemming.tool == .bomb ? .ohNo : .assignSkill,
@@ -1289,8 +1406,10 @@ public final class Lemmings3MobileSession: MobileGameSession {
     public func beginEndRun() -> Bool {
         guard !runtime.isComplete else { return false }
         let before = Lemmings3SoundCue.Snapshot(runtime)
+        if forumRun != nil {
+            guard applyForum(action: "abort", target: nil) else { return false }
+        } else { runtime.abort() }
         history.append(Input(tick: runtime.tick, action: "abort", target: nil))
-        runtime.abort()
         soundCues += Lemmings3SoundCue.positionedCues(before: before, after: .init(runtime))
         return true
     }
@@ -1316,9 +1435,10 @@ public final class Lemmings3MobileSession: MobileGameSession {
         return try renderer(runtime, highlight)
     }
 
-    public var actionReplayInitial: ActionReplayState? { .lemmings3(initial) }
+    public var actionReplayInitial: ActionReplayState? { forumRun == nil ? .lemmings3(initial) : nil }
 
     public var lemmingInspection: LemmingInspection? {
+        guard forumRun == nil else { return nil }
         let commands = inputs.map {
             LeaderboardActionReplay.Command(tick: $0.tick, action: $0.action, lemming: $0.target, skill: $0.tool, direction: $0.direction)
         }
@@ -1327,7 +1447,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
 
     public func actionCapture() -> MobileActionCapture? {
         // Runs saved before tool directions were recorded cannot be expressed exactly.
-        guard inputs.allSatisfy({ $0.action != Lemmings3Runtime.Action.use.rawValue || $0.direction != nil }) else { return nil }
+        guard forumRun == nil, inputs.allSatisfy({ $0.action != Lemmings3Runtime.Action.use.rawValue || $0.direction != nil }) else { return nil }
         let commands = inputs.map {
             LeaderboardActionReplay.Command(tick: $0.tick, action: $0.action, lemming: $0.target, skill: $0.tool, direction: $0.direction)
         }
@@ -1339,7 +1459,8 @@ public final class Lemmings3MobileSession: MobileGameSession {
     }
 
     public func prepareCheckpointPayload() throws -> MobileCheckpointPayload {
-        guard !runtime.isComplete else { throw MobileSessionError.invalidCheckpoint }
+        guard !isSimulationComplete else { throw MobileSessionError.invalidCheckpoint }
+        if let forumRun { return MobileCheckpointPayload(forumRun.checkpoint) }
         return MobileCheckpointPayload(Checkpoint(
             initialFingerprint: levelFingerprint,
             tick: runtime.tick,
@@ -1351,6 +1472,15 @@ public final class Lemmings3MobileSession: MobileGameSession {
     }
 
     public func restoreCheckpointPayload(_ data: Data) throws {
+        if let attempt = forumRun {
+            let checkpoint = try JSONDecoder().decode(Lemmings3ForumCheckpoint.self, from: data)
+            let restored = try Lemmings3ForumSession.restoring(checkpoint, source: attempt.source, rules: attempt.rules, eventID: attempt.eventID)
+            guard !restored.game.isComplete, restored.game.tick < Lemmings3ForumSession.tickLimit else { throw MobileSessionError.invalidCheckpoint }
+            forumRun = restored; runtime = restored.game
+            rewindFrames.removeAll(); soundCues.removeAll(); explosionTimeline.reset(); spriteFeedback.reset()
+            history = PausedInputHistory(checkpoint.inputs.map { .init(tick: $0.tick, action: $0.action, target: $0.lemming, direction: $0.direction) })
+            return
+        }
         let checkpoint = try JSONDecoder().decode(Checkpoint.self, from: data)
         guard checkpoint.version == 1 else { throw MobileCheckpointError.version }
         guard checkpoint.initialFingerprint == levelFingerprint else { throw MobileSessionError.changedLevel }
@@ -1369,7 +1499,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
 
     @discardableResult
     public func rewind(seconds: Double) -> Bool {
-        guard seconds.isFinite, seconds >= 0 else { return false }
+        guard forumRun == nil, seconds.isFinite, seconds >= 0 else { return false }
         let distance = Int(min(Double(runtime.tick), (seconds * ticksPerSecond).rounded()))
         guard distance > 0 else { return false }
         soundCues.removeAll(keepingCapacity: true)
@@ -1378,6 +1508,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
 
     @discardableResult
     public func stepBackward() -> Bool {
+        guard forumRun == nil else { return false }
         soundCues.removeAll(keepingCapacity: true)
         return move(to: runtime.tick - 1)
     }
@@ -1397,7 +1528,7 @@ public final class Lemmings3MobileSession: MobileGameSession {
     public func resumeFromCurrentTick() { history.discardFuture() }
 
     public func prepareSeek(to tick: Int, backwardSteps: Int) -> MobileSeekOperation? {
-        guard tick >= 0, tick < runtime.tick else { return nil }
+        guard forumRun == nil, tick >= 0, tick < runtime.tick else { return nil }
         let retainedInputs = retainedReplayInputs(inputs, through: tick, inputTick: { $0.tick })
         let frame = rewindFrames.last { $0.tick <= tick && $0.inputCount <= retainedInputs.count }
         var restored = frame?.runtime ?? initial
@@ -1527,6 +1658,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         skillCursorFrames.indices.contains(control) ? skillCursorFrames[control] : nil
     }
     public func makeReplayClone() -> (any MobileGameSession)? {
+        guard forumRun == nil else { return nil }
         let copy = NeoLemmixMobileSession(simulation: initial, controls: controls, engineFingerprint: engineFingerprint,
             levelIdentifier: levelIdentifier, levelIndex: levelIndex, levelFingerprint: levelFingerprint,
             renderer: renderer, ghostRenderer: ghostRenderer, gadgetSounds: gadgetSounds, soundDirectory: soundDirectory)
@@ -1744,6 +1876,23 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     private var historyBaseBeforeNuke: NeoLemmixSimulation?
     private var historyBaseRequestedInterval: Int?
     private var simulation: NeoLemmixSimulation
+    private var forumRun: NeoLemmixForumSession?
+    public private(set) var forumEvent: NeoLemmixForumEvent?
+    public var forumAllowsNuke: Bool { forumRun?.rules.allowsNuke == true }
+    public func beginForumAttempt(source: NeoLemmixForumSource, event: NeoLemmixForumEvent) throws {
+        guard simulation.tickCount == 0, event.entry.accepts(source), forumRun == nil else { throw NeoLemmixForumError.wrongSource }
+        let run = try NeoLemmixForumSession(source: source, rules: event.entry.rules, eventID: event.leaderboardID)
+        forumRun = run; forumEvent = event; simulation = run.game
+    }
+    private func applyForum(_ command: NeoLemmixCommand) -> Bool {
+        guard forumRun?.apply(command) == true, let native = forumRun?.game else { return false }
+        simulation = native
+        return true
+    }
+    public func recordForumFinish(ledger: inout NeoLemmixForumLedger) throws -> NeoLemmixForumLocalAttempt {
+        guard let forumRun, let forumEvent else { throw NeoLemmixForumError.wrongEvent }
+        return try ledger.record(forumRun, event: forumEvent)
+    }
     private var simulationBeforeNuke: NeoLemmixSimulation?
     private var requestedSpawnInterval: Int?
     private var history = PausedInputHistory<Input>()
@@ -1764,7 +1913,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         })
     }
     public var extraSkillChoices: [MobileExtraSkillChoice] {
-        guard bonusSkillID == nil else { return [] }
+        guard forumRun == nil, bonusSkillID == nil else { return [] }
         return controls.enumerated().compactMap { control, skill in
             simulation.canGrantBonusSkill(skill)
                 ? .init(skillID: skill.rawValue, title: SkillVocabulary.title(skill.rawValue), control: control) : nil
@@ -1778,7 +1927,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         return true
     }
     @discardableResult public func retainExtraSkillUse(_ skillID: String) -> Bool {
-        guard existingLevelSkills.contains(skillID), bonusSkillID == nil || bonusSkillID == skillID else { return false }
+        guard forumRun == nil, existingLevelSkills.contains(skillID), bonusSkillID == nil || bonusSkillID == skillID else { return false }
         bonusSkillID = skillID
         return true
     }
@@ -1809,7 +1958,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         levelSize = MobileSize(width: Double(simulation.terrain.width), height: Double(simulation.terrain.height))
     }
 
-    public var isSimulationComplete: Bool { simulation.isComplete }
+    public var isSimulationComplete: Bool { simulation.isComplete || (forumRun.map { simulation.tickCount >= ($0.rules.maxTicks ?? NeoLemmixForumSession.hardTickLimit) } ?? false) }
 
     public var maximumHUDPopulation: Int {
         let config = initial.configuration
@@ -1827,7 +1976,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         let fixed = simulation.configuration.spawnIntervalLocked
             || simulation.configuration.spawnInterval == NeoLemmixRules.minimumSpawnInterval
         let skillStates = controls.map { skill -> MobileSkillState in
-            switch state.skills[skill] ?? .finite(0) {
+            switch forumRun?.permittedSupply(skill) ?? state.skills[skill] ?? .finite(0) {
             case let .finite(count): MobileSkillState(name: skill.rawValue.capitalized, count: count)
             case .infinite: MobileSkillState(name: skill.rawValue.capitalized, count: 0, isUnlimited: true)
             }
@@ -1837,19 +1986,19 @@ public final class NeoLemmixMobileSession: MobileGameSession {
             released: state.releasedCount + simulation.configuration.preplacedLemmings.count + simulation.clonedCount,
             total: simulation.totalPopulation,
             saved: state.savedCount,
-            required: simulation.configuration.requiredToSave,
+            required: max(simulation.configuration.requiredToSave, forumRun?.rules.minimumSaved ?? 0),
             remainingSeconds: state.remainingTimeTicks.map { max(0, $0 / NeoLemmixRules.ticksPerSecond) },
             releaseRate: max(1, min(99, (53 - interval) * 2)),
             releaseRateLimit: fixed ? .locked : (interval == NeoLemmixRules.minimumSpawnInterval ? .maximum : nil),
-            isComplete: state.isComplete,
-            didWin: state.didWin,
+            isComplete: isSimulationComplete,
+            didWin: forumRun?.didWin ?? state.didWin,
             isEndingRun: state.isNuking || simulationBeforeNuke != nil,
             skills: skillStates,
-            attemptScore: simulation.attemptScore
+            attemptScore: forumRun == nil ? simulation.attemptScore : nil
         )
     }
 
-    public var supportsRewind: Bool { true }
+    public var supportsRewind: Bool { forumRun == nil }
     public var assignedSkillCount: Int {
         inputs.filter { if case .assign = $0 { return true }; return false }.count
     }
@@ -1860,6 +2009,13 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     }
 
     private func advanceSimulation() {
+        if forumRun != nil {
+            forumRun?.step()
+            if let native = forumRun?.game { simulation = native }
+            appendSoundCues(for: simulation.lastTickEvents)
+            requestedSpawnInterval = simulation.spawnInterval
+            return
+        }
         let events = simulation.tick()
         appendSoundCues(for: events)
         requestedSpawnInterval = simulation.spawnInterval
@@ -1899,7 +2055,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
                 id: lemming.id,
                 point: MobilePoint(x: Double(lemming.position.x), y: Double(lemming.position.y - 5)),
                 direction: lemming.direction == .left ? -1 : 1,
-                assignment: accepted ? .eligible : .unavailable,
+                assignment: (accepted && (forumRun?.permitted(skill, to: lemming.id) ?? true)) ? .eligible : .unavailable,
                 isBuilding: lemming.action == .building || lemming.action == .platforming,
                 isBuilderContinuation: lemming.action == .building || lemming.action == .platforming || lemming.action == .shrugging,
                 isBlocking: lemming.action == .blocking,
@@ -1914,6 +2070,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     public func assignmentRejection(control: Int, to target: Int) -> String? {
         guard controls.indices.contains(control) else { return nil }
         let skill = controls[control]
+        if let forumRun, !forumRun.permitted(skill, to: target) { return L10n.text("Daily challenge skill limit") }
         var probe = simulation
         guard case let .rejected(_, _, reason) = probe.assign(skill: skill, to: target) else { return nil }
         let lemming = simulation.lemmings.first { $0.id == target }
@@ -1927,9 +2084,13 @@ public final class NeoLemmixMobileSession: MobileGameSession {
               simulationBeforeNuke == nil else { return false }
         let skill = controls[control]
         // A rejected command replaces the engine's event list but never enters the replay.
-        var candidate = simulation
-        guard candidate.assign(skill: skill, to: target).wasAssigned else { return false }
-        simulation = candidate
+        if forumRun != nil {
+            guard applyForum(.assign(lemmingID: target, skill: skill)) else { return false }
+        } else {
+            var candidate = simulation
+            guard candidate.assign(skill: skill, to: target).wasAssigned else { return false }
+            simulation = candidate
+        }
         appendSoundCues(for: simulation.lastTickEvents)
         history.append(.assign(tick: simulation.tickCount, skill: skill, target: target))
         spriteFeedback.assigned(to: target, tick: simulation.tickCount)
@@ -1964,8 +2125,9 @@ public final class NeoLemmixMobileSession: MobileGameSession {
         guard delta != 0, let (current, limits) = adjustableSpawnInterval else { return false }
         let next = min(limits.upperBound, max(limits.lowerBound, current - delta))
         guard next != current else { return false }
+        if forumRun != nil { guard applyForum(.setSpawnInterval(next)) else { return false } }
+        else { simulation.enqueue(.setSpawnInterval(next)) }
         requestedSpawnInterval = next
-        simulation.enqueue(.setSpawnInterval(next))
         history.append(.spawnInterval(tick: simulation.tickCount, value: next))
         return true
     }
@@ -1973,8 +2135,9 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     @discardableResult public func setSpawnInterval(_ value: Int) -> Bool {
         guard !simulation.isComplete, !simulation.isNuking, !simulation.configuration.spawnIntervalLocked,
               (NeoLemmixRules.minimumSpawnInterval...simulation.configuration.spawnInterval).contains(value) else { return false }
+        if forumRun != nil { guard applyForum(.setSpawnInterval(value)) else { return false } }
+        else { simulation.enqueue(.setSpawnInterval(value)) }
         requestedSpawnInterval = value
-        simulation.enqueue(.setSpawnInterval(value))
         history.append(.spawnInterval(tick: simulation.tickCount, value: value))
         return true
     }
@@ -1982,8 +2145,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     @discardableResult
     public func beginEndRun() -> Bool {
         guard !simulation.isComplete, !simulation.isNuking, simulationBeforeNuke == nil else { return false }
-        simulationBeforeNuke = simulation
-        simulation.enqueue(.nuke)
+        if forumRun != nil { guard applyForum(.nuke) else { return false } }
+        else { simulationBeforeNuke = simulation; simulation.enqueue(.nuke) }
         history.append(.nuke(tick: simulation.tickCount))
         nukeCount += 1
         return true
@@ -1991,7 +2154,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
 
     @discardableResult
     public func undoEndRun() -> Bool {
-        guard let simulationBeforeNuke, !simulation.isComplete else { return false }
+        guard forumRun == nil, let simulationBeforeNuke, !simulation.isComplete else { return false }
         rewindFrames.removeAll()
         soundCues.removeAll(keepingCapacity: true)
         spriteFeedback.reset()
@@ -2031,7 +2194,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     }
 
     public var actionReplayInitial: ActionReplayState? {
-        initial.tickCount == 0 && historyBase.tickCount == 0 ? .neolemmix(initial) : nil
+        forumRun == nil && initial.tickCount == 0 && historyBase.tickCount == 0 ? .neolemmix(initial) : nil
     }
 
     public var assignedSkills: [String: Int] {
@@ -2042,7 +2205,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
 
     public func actionCapture() -> MobileActionCapture? {
         // Legacy saves with only a mid-level state cannot reconstruct the whole attempt.
-        guard initial.tickCount == 0, historyBase.tickCount == 0 else { return nil }
+        guard forumRun == nil, initial.tickCount == 0, historyBase.tickCount == 0 else { return nil }
         let order = NeoLemmixSkill.allCases.filter { initial.configuration.skills[$0] != nil }
         var interval = initial.spawnInterval
         var requested = interval
@@ -2072,7 +2235,8 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     }
 
     public func prepareCheckpointPayload() throws -> MobileCheckpointPayload {
-        guard !simulation.isComplete else { throw MobileSessionError.invalidCheckpoint }
+        guard !isSimulationComplete else { throw MobileSessionError.invalidCheckpoint }
+        if let forumRun { return MobileCheckpointPayload(forumRun.checkpoint) }
         return MobileCheckpointPayload(Checkpoint(
             levelFingerprint: levelFingerprint,
             simulation: simulation,
@@ -2091,6 +2255,21 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     }
 
     public func restoreCheckpointPayload(_ data: Data) throws {
+        if let attempt = forumRun {
+            let checkpoint = try JSONDecoder().decode(NeoLemmixForumCheckpoint.self, from: data)
+            let restored = try NeoLemmixForumSession.restoring(checkpoint, source: attempt.source, rules: attempt.rules, eventID: attempt.eventID)
+            guard !restored.game.isComplete, restored.game.tickCount < (restored.rules.maxTicks ?? NeoLemmixForumSession.hardTickLimit) else { throw MobileSessionError.invalidCheckpoint }
+            forumRun = restored; simulation = restored.game; requestedSpawnInterval = simulation.spawnInterval
+            rewindFrames.removeAll(); soundCues.removeAll(); spriteFeedback.reset()
+            history = PausedInputHistory(checkpoint.commands.map {
+                switch $0.command {
+                case let .assign(id,skill): return .assign(tick: $0.tick, skill: skill, target: id)
+                case let .setSpawnInterval(value): return .spawnInterval(tick: $0.tick, value: value)
+                case .nuke: return .nuke(tick: $0.tick)
+                }
+            })
+            return
+        }
         let checkpoint = try JSONDecoder().decode(Checkpoint.self, from: data)
         guard checkpoint.version == 1 else { throw MobileCheckpointError.version }
         guard checkpoint.levelFingerprint == levelFingerprint else { throw MobileSessionError.changedLevel }
@@ -2158,6 +2337,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
 
     @discardableResult
     public func rewind(seconds: Double) -> Bool {
+        guard forumRun == nil else { return false }
         guard seconds.isFinite, seconds >= 0 else { return false }
         let currentTick = simulation.snapshot().tickCount
         let distance = Int(min(Double(currentTick - historyBase.tickCount), (seconds * ticksPerSecond).rounded()))
@@ -2169,6 +2349,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
 
     @discardableResult
     public func stepBackward() -> Bool {
+        guard forumRun == nil else { return false }
         soundCues.removeAll(keepingCapacity: true)
         spriteFeedback.reset()
         return move(to: simulation.snapshot().tickCount - 1)
@@ -2192,6 +2373,7 @@ public final class NeoLemmixMobileSession: MobileGameSession {
     public var earliestRewindTick: Int { historyBase.tickCount }
 
     public func prepareSeek(to tick: Int, backwardSteps: Int) -> MobileSeekOperation? {
+        guard forumRun == nil else { return nil }
         guard tick >= historyBase.tickCount, tick < simulation.tickCount else { return nil }
         let retainedInputs = retainedReplayInputs(inputs, through: tick, inputTick: inputTick)
         let frame = rewindFrames.last { $0.tick <= tick && $0.inputCount <= retainedInputs.count }

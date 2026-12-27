@@ -1,0 +1,554 @@
+[
+  {
+    "finalStateHash": "aa7636ba76e5c0639e9f87a06ecfaf43fff54ce1e740e0c663e21ca92e28d4dc",
+    "index": 0,
+    "levelFingerprint": "2be6334f0423ee3ac635946ee855aa8caa4bc8cdd53190c6f16d8cc7d806cc8e",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 7,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 3074,
+      "totalSkills": 20
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 20,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "29098b62f5314e913d12ef855ec921c087cd06ea6a51fd3f4d122eba6e79bbd7",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "2c688bf3cf6c092bb838086718aa520d81e04f0588f1ddd66faffc9bb8bcbe27",
+    "title": "Do You Remember?",
+    "tribe": "Classic"
+  },
+  {
+    "finalStateHash": "aa7636ba76e5c0639e9f87a06ecfaf43fff54ce1e740e0c663e21ca92e28d4dc",
+    "index": 0,
+    "levelFingerprint": "2be6334f0423ee3ac635946ee855aa8caa4bc8cdd53190c6f16d8cc7d806cc8e",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 7,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 3074,
+      "totalSkills": 20
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "gold",
+      "maximum": 20,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "70759e61fef9662fe843431fd3fe2c7c2d5b93c288102e35c19c4720c31a34f4",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1223.0",
+    "sourceFingerprint": "2c688bf3cf6c092bb838086718aa520d81e04f0588f1ddd66faffc9bb8bcbe27",
+    "title": "Do You Remember?",
+    "tribe": "Classic"
+  },
+  {
+    "finalStateHash": "aa7636ba76e5c0639e9f87a06ecfaf43fff54ce1e740e0c663e21ca92e28d4dc",
+    "index": 0,
+    "levelFingerprint": "2be6334f0423ee3ac635946ee855aa8caa4bc8cdd53190c6f16d8cc7d806cc8e",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 7,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 3074,
+      "totalSkills": 20
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "gold",
+      "maximum": 7,
+      "metric": "distinctSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "0fe5d9ffadabec89413045ccc78fbb5a6b8f3ab3df21e5e94273e4b35e6ae7eb",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1231.0",
+    "sourceFingerprint": "2c688bf3cf6c092bb838086718aa520d81e04f0588f1ddd66faffc9bb8bcbe27",
+    "title": "Do You Remember?",
+    "tribe": "Classic"
+  },
+  {
+    "finalStateHash": "59634ae9401c7380af3992bc6968c16430a8046d003146fb3840636b7a72f878",
+    "index": 50,
+    "levelFingerprint": "1e8c3c968995e19183dd9fc7e48ebd2605568e70d50a424215ea14de8c9317b4",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 2,
+      "medal": 3,
+      "saved": 60,
+      "specifiedSkillUses": 1,
+      "ticks": 1941,
+      "totalSkills": 5
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "gold",
+      "maximum": 1,
+      "metric": "specifiedSkill",
+      "population": 60,
+      "specifiedSkill": 46
+    },
+    "rulesFingerprint": "4da5d917815586f3e4eb44cdcd86e47695f9c70352011d3a6a940f5d4bb0c01f",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1230.0",
+    "sourceFingerprint": "940dc34f526c796d0cacab30d51572c00f08e9bfd780236d711fcc9681585a49",
+    "title": "CREAM OF LEMMING SOUP",
+    "tribe": "Highland"
+  },
+  {
+    "finalStateHash": "56075906e1b4172bde5ea1b4fd8396dd4f2d0dd5a2bda8091b9aa344f46f6055",
+    "index": 11,
+    "levelFingerprint": "11835510902dfa77b7dd30d8e7b15622a5c61c212957adbd5007bb82d7303fcb",
+    "number": 2,
+    "proven": {
+      "distinctSkills": 4,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 2066,
+      "totalSkills": 6
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 6,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "33f13a1dc2e59177c88f0c9153044932f0be1d015f10c6592855cf03275ecf51",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "bf520f372b9a544453e8eabcf1b1b31d6b8c8145e043553b34c2baa1687c98cd",
+    "title": "The Barley Mow....",
+    "tribe": "Beach"
+  },
+  {
+    "finalStateHash": "56075906e1b4172bde5ea1b4fd8396dd4f2d0dd5a2bda8091b9aa344f46f6055",
+    "index": 11,
+    "levelFingerprint": "11835510902dfa77b7dd30d8e7b15622a5c61c212957adbd5007bb82d7303fcb",
+    "number": 2,
+    "proven": {
+      "distinctSkills": 4,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 2066,
+      "totalSkills": 6
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "gold",
+      "maximum": 6,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "77ba7c209b9a90004b44c18b7b7917ac83eaafb3e6d01341589d84f79997d203",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1223.0",
+    "sourceFingerprint": "bf520f372b9a544453e8eabcf1b1b31d6b8c8145e043553b34c2baa1687c98cd",
+    "title": "The Barley Mow....",
+    "tribe": "Beach"
+  },
+  {
+    "finalStateHash": "56075906e1b4172bde5ea1b4fd8396dd4f2d0dd5a2bda8091b9aa344f46f6055",
+    "index": 11,
+    "levelFingerprint": "11835510902dfa77b7dd30d8e7b15622a5c61c212957adbd5007bb82d7303fcb",
+    "number": 2,
+    "proven": {
+      "distinctSkills": 4,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 2066,
+      "totalSkills": 6
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "gold",
+      "maximum": 4,
+      "metric": "distinctSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "700db3f34fbc1ca408bc685ffd9da82d39d4fb9d24af65f49cea8df620507617",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1231.0",
+    "sourceFingerprint": "bf520f372b9a544453e8eabcf1b1b31d6b8c8145e043553b34c2baa1687c98cd",
+    "title": "The Barley Mow....",
+    "tribe": "Beach"
+  },
+  {
+    "finalStateHash": "ab7f6c09fb6094b2e5b442c297797eb3872a039059da9ee9f0c34a93801a216b",
+    "index": 14,
+    "levelFingerprint": "c98522bc8bcc00dbf5ba1a61a184851dd97b79efa5ab14f97668b621a018d96b",
+    "number": 5,
+    "proven": {
+      "distinctSkills": 4,
+      "medal": 2,
+      "saved": 54,
+      "ticks": 1987,
+      "totalSkills": 4
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 4,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "d7d711d09d42ec0f9965f2cc2e4c8e7884448973a0b1a3b99161d691db715802",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "5eec51fb4be1327ac118ff5eceb70430db41626cb5ad4712dae91bccab5004be",
+    "title": "Sand Stone",
+    "tribe": "Beach"
+  },
+  {
+    "finalStateHash": "59634ae9401c7380af3992bc6968c16430a8046d003146fb3840636b7a72f878",
+    "index": 50,
+    "levelFingerprint": "1e8c3c968995e19183dd9fc7e48ebd2605568e70d50a424215ea14de8c9317b4",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 2,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 1941,
+      "totalSkills": 5
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "gold",
+      "maximum": 5,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "0a59e3e3a5f92937fdd6da8a6df44851abc81b6bee9e4a451562a2f777bbac55",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1223.0",
+    "sourceFingerprint": "940dc34f526c796d0cacab30d51572c00f08e9bfd780236d711fcc9681585a49",
+    "title": "CREAM OF LEMMING SOUP",
+    "tribe": "Highland"
+  },
+  {
+    "finalStateHash": "59634ae9401c7380af3992bc6968c16430a8046d003146fb3840636b7a72f878",
+    "index": 50,
+    "levelFingerprint": "1e8c3c968995e19183dd9fc7e48ebd2605568e70d50a424215ea14de8c9317b4",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 2,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 1941,
+      "totalSkills": 5
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "gold",
+      "maximum": 2,
+      "metric": "distinctSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "14ee604a00a3b2a6d0ba5985c8472046316bc2d0a177aa443a66cfdbe66f1982",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1231.0",
+    "sourceFingerprint": "940dc34f526c796d0cacab30d51572c00f08e9bfd780236d711fcc9681585a49",
+    "title": "CREAM OF LEMMING SOUP",
+    "tribe": "Highland"
+  },
+  {
+    "finalStateHash": "8ddaf2a14bb2a64759d80ec2fd31269dca554727161fbf68505b30abe08519e3",
+    "index": 15,
+    "levelFingerprint": "7263e9fc100f5b43fa4dceba9c0979545061c94414306a68938f34d5c4a3bcf8",
+    "number": 6,
+    "proven": {
+      "distinctSkills": 2,
+      "medal": 2,
+      "saved": 54,
+      "ticks": 1670,
+      "totalSkills": 3
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 3,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "7f6d28c5d1e4d5f6647c235e663f9586a087c5b824088165f8d124ea9a7b0531",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "6fb1701c9985bd6cfbef85f6c9d76fe87fe14ee6a5a3477fe8d45bdfbd2fd5f9",
+    "title": "Beach Lems",
+    "tribe": "Beach"
+  },
+  {
+    "finalStateHash": "4985dc071760ff1fa04851c4a82bda5d3b13c2ae16c3e0d47c457c79743d9ea4",
+    "index": 80,
+    "levelFingerprint": "c4a6e555264ffd588e987d81e0346fe7054ecf0583b4d28dc563e24820beb73a",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 5,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 1829,
+      "totalSkills": 9
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "gold",
+      "maximum": 9,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "f6ee2b0d7383365a15e42f5e19d0b8633e3c0723093a54ca185435df1aefd54c",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1223.0",
+    "sourceFingerprint": "02a46d939a268fdb8cf6536c4dda75cdf53b6155ecfcadd6b7334344e229da16",
+    "title": "Lem Me Out !",
+    "tribe": "Polar"
+  },
+  {
+    "finalStateHash": "4985dc071760ff1fa04851c4a82bda5d3b13c2ae16c3e0d47c457c79743d9ea4",
+    "index": 80,
+    "levelFingerprint": "c4a6e555264ffd588e987d81e0346fe7054ecf0583b4d28dc563e24820beb73a",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 5,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 1829,
+      "totalSkills": 9
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "gold",
+      "maximum": 5,
+      "metric": "distinctSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "6ba1ae49c788a59ae606e8a7cf181fe8c42814add85d6049b8b6df83b1e517b4",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1231.0",
+    "sourceFingerprint": "02a46d939a268fdb8cf6536c4dda75cdf53b6155ecfcadd6b7334344e229da16",
+    "title": "Lem Me Out !",
+    "tribe": "Polar"
+  },
+  {
+    "finalStateHash": "2c2f01447ce94ca945dd8c5dcf9b1c625d11dd672a34653809cd30bd386ec228",
+    "index": 20,
+    "levelFingerprint": "1094544c5d82d3fe95d445af818e5944ac5b63185951a49ce365444526a6d380",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 3,
+      "medal": 2,
+      "saved": 59,
+      "ticks": 1794,
+      "totalSkills": 10
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 10,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "a1081e4bb8b8ddd8fec604ea2bae98d7141000c02b15bbd38acf9e59423e8a8a",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "f837bb7b721be73a0d77dabb91d2e4e29d23ad3dd71855b14e0f007aadbc7ab7",
+    "title": "Audex Powder",
+    "tribe": "Cavelems"
+  },
+  {
+    "finalStateHash": "7c3887ff8caa42fd096df046cab8946d653dce8d2e348fff9093e2a9a152168f",
+    "index": 28,
+    "levelFingerprint": "a385fefecdbfc7237bf7ca02c9b51376f0b2a734c2d8819029fb05648f00dc78",
+    "number": 9,
+    "proven": {
+      "distinctSkills": 4,
+      "medal": 1,
+      "saved": 1,
+      "ticks": 1681,
+      "totalSkills": 4
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 4,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "d7d711d09d42ec0f9965f2cc2e4c8e7884448973a0b1a3b99161d691db715802",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "cf1d25bd589d450d850b1326ca7d3f3b2a6d0c5b9729f42408d03e80a6046b64",
+    "title": "EVOLUTION OF LEMMINGS",
+    "tribe": "Cavelems"
+  },
+  {
+    "finalStateHash": "d6a7c1bfcae08fe239a64e898587d081b62659f08ad2c0cd0182c0375108a89b",
+    "index": 43,
+    "levelFingerprint": "ea030d70e3e1b5a94fe131537ff9d9787e6adb7e5a92f6561994bb8f84b06fce",
+    "number": 4,
+    "proven": {
+      "distinctSkills": 1,
+      "medal": 2,
+      "saved": 58,
+      "ticks": 1690,
+      "totalSkills": 1
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 1,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "128386ad68f27c0ed0cbd9318b8f86756a70e37ae099643f6a55c5e58e965ed3",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "ef843e73815c8e5948cd9e0c37651e822a09a4efe9b8e734f69688643e24cf62",
+    "title": "Spiralling DNA",
+    "tribe": "Egyptian"
+  },
+  {
+    "finalStateHash": "59634ae9401c7380af3992bc6968c16430a8046d003146fb3840636b7a72f878",
+    "index": 50,
+    "levelFingerprint": "1e8c3c968995e19183dd9fc7e48ebd2605568e70d50a424215ea14de8c9317b4",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 2,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 1941,
+      "totalSkills": 5
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 5,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "f934e3a4459135ede4b5d8ebececeb23c4084b33b2f8c5bb4294ee0b952b0a48",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "940dc34f526c796d0cacab30d51572c00f08e9bfd780236d711fcc9681585a49",
+    "title": "CREAM OF LEMMING SOUP",
+    "tribe": "Highland"
+  },
+  {
+    "finalStateHash": "083ab72856b9503ddcac8ee97cbada339ec5a42fcd0c7f297413aea335230f2a",
+    "index": 70,
+    "levelFingerprint": "72332f8e6f2a920a1648b541483901c04df60328614a560286758a37c7a79646",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 5,
+      "medal": 2,
+      "saved": 59,
+      "ticks": 2033,
+      "totalSkills": 51
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 51,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "181f723fc033e0cc1c5fde0390f7e89d4163edd5662f5a015ec8a2aa29e2f5ce",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "6b98fabab4439104a6a36aff00e415bc45de4a1f02fce16beb88441f54cb9a75",
+    "title": "Pa-tent-ly Obvious",
+    "tribe": "Outdoor"
+  },
+  {
+    "finalStateHash": "bdbfd3c2aca9dbb2b031dd02835bfeb360357ef47c582092a9f4584a2770dd1a",
+    "index": 75,
+    "levelFingerprint": "52345aa9ffb62463e9f062b4b16e8edcef5ee5afaffe0bd6dfd29645c48b5e82",
+    "number": 6,
+    "proven": {
+      "distinctSkills": 2,
+      "medal": 1,
+      "saved": 1,
+      "ticks": 1462,
+      "totalSkills": 4
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 4,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "d7d711d09d42ec0f9965f2cc2e4c8e7884448973a0b1a3b99161d691db715802",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "eb5fd4e9a32082822be1886a8d6a63a5b06464b8f065ff20512d5e08e2b96f41",
+    "title": "The Magic of Mushrooms",
+    "tribe": "Outdoor"
+  },
+  {
+    "finalStateHash": "4985dc071760ff1fa04851c4a82bda5d3b13c2ae16c3e0d47c457c79743d9ea4",
+    "index": 80,
+    "levelFingerprint": "c4a6e555264ffd588e987d81e0346fe7054ecf0583b4d28dc563e24820beb73a",
+    "number": 1,
+    "proven": {
+      "distinctSkills": 5,
+      "medal": 3,
+      "saved": 60,
+      "ticks": 1829,
+      "totalSkills": 9
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 9,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "741828d5dcb3940ddf6055150a44819cdd48704009b234034bd14206cdcb14c9",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "02a46d939a268fdb8cf6536c4dda75cdf53b6155ecfcadd6b7334344e229da16",
+    "title": "Lem Me Out !",
+    "tribe": "Polar"
+  },
+  {
+    "finalStateHash": "f3add5980816c03c080c932a2c57638966d314e7693f7aad743c33446e3535eb",
+    "index": 104,
+    "levelFingerprint": "2d09ebbd322100ef5aa784b4b5f332789caad32ee42f979b3429f243df43f764",
+    "number": 5,
+    "proven": {
+      "distinctSkills": 3,
+      "medal": 1,
+      "saved": 1,
+      "ticks": 1498,
+      "totalSkills": 3
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 3,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "7f6d28c5d1e4d5f6647c235e663f9586a087c5b824088165f8d124ea9a7b0531",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "c1a6ab4bad935c97e932dc63fd504dfcda60533e1664b7d4e3fc111ec443c813",
+    "title": "The Stainless Steel Lemm",
+    "tribe": "Space"
+  },
+  {
+    "finalStateHash": "df14a5e356d30bfcd4431a01f75b1d0216448f50d8f7f607768e87f8c9d9d053",
+    "index": 111,
+    "levelFingerprint": "af7eb2bfde9d3f2ac92a65b31f526cdef73d6c11c35caa3daa8b17340395d647",
+    "number": 2,
+    "proven": {
+      "distinctSkills": 3,
+      "medal": 2,
+      "saved": 56,
+      "ticks": 8100,
+      "totalSkills": 4
+    },
+    "rules": {
+      "allowsNuke": true,
+      "goal": "atLeastOne",
+      "maximum": 4,
+      "metric": "totalSkills",
+      "population": 60
+    },
+    "rulesFingerprint": "d7d711d09d42ec0f9965f2cc2e4c8e7884448973a0b1a3b99161d691db715802",
+    "source": "https://www.lemmingsforums.net/index.php?topic=1602.0",
+    "sourceFingerprint": "6e289ae36a4fe2a1e5c681477cd8201655d567b7b45a0be44d2ffd0ec6735091",
+    "title": "School Sports Day",
+    "tribe": "Sports"
+  }
+]

@@ -262,7 +262,16 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
 
     func loadPreviewLevel(at index: Int) throws -> MobileLevelContent { try loadLevel(at: index, preview: true) }
 
-    private func loadLevel(at index: Int, preview: Bool) throws -> MobileLevelContent {
+    func loadForumDaily(entry: NeoLemmixForumEntry, day: Int, edition: String) throws -> MobileLevelContent {
+        guard let index = entries.firstIndex(where: {
+            $0.level.sourceRevision == entry.sourceRevision &&
+            $0.level.url.path.hasSuffix("/Original_Lemmings/Lemmings/" + entry.relativePath)
+        }), let styles = entries[index].stylesRoot else { throw NeoLemmixForumError.wrongSource }
+        let source = try NeoLemmixForumSource(pack: entry.pack, relativePath: entry.relativePath, levelURL: entries[index].level.url, stylesRoot: styles)
+        let event = try NeoLemmixForumEvent(edition: edition, utcDay: day, entry: entry, source: source)
+        return try loadLevel(at: index, preview: true, forum: (source, event))
+    }
+    private func loadLevel(at index: Int, preview: Bool, forum: (NeoLemmixForumSource, NeoLemmixForumEvent)? = nil) throws -> MobileLevelContent {
         try Task.checkCancellation()
         guard entries.indices.contains(index) else { throw MobileSessionError.changedLevel }
         let entry = entries[index]
@@ -309,7 +318,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
                                                    stylesRootURL: stylesRoot, artwork: .init())
         let gadgetSounds = NeoLemmixSoundCue.gadgetSounds(for: rendered.gadgets, resolution: resolution)
         let fingerprint = try Self.fingerprint(levelData: data, resolution: resolution)
-        let identifier = entry.identifier
+        let identifier = forum?.1.leaderboardID ?? entry.identifier
         progressLock.lock()
         defer { progressLock.unlock() }
         if let progressFailure { throw NeoLemmixMobileLibraryError.progressSave(progressFailure) }
@@ -322,7 +331,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
         }
         let session = NeoLemmixMobileSession(simulation: simulation, controls: controls,
             engineFingerprint: Self.engineFingerprint, levelIdentifier: identifier,
-            levelIndex: index, levelFingerprint: fingerprint, renderer: renderer.render,
+            levelIndex: index, levelFingerprint: forum?.0.fingerprint ?? fingerprint, renderer: renderer.render,
             ghostRenderer: renderer.render,
             gadgetSounds: gadgetSounds,
             soundDirectory: stylesRoot.deletingLastPathComponent().appendingPathComponent("sound")) { [weak self] result in
@@ -357,6 +366,7 @@ final class NeoLemmixMobileLibrary: MobileCampaignPreviewLibrary {
                 stylesRootURL: stylesRoot, artwork: artwork, fallbackTerrain: fallback, backpacks: backpacks)
             return .init(render: renderer.render, sprite: renderer.spriteHighlight)
         }
+        if let (source,event) = forum { try session.beginForumAttempt(source: source, event: event) }
         session.applySettings(ClassicSettings())
         return MobileLevelContent(summary: entry.summary, session: session)
     }

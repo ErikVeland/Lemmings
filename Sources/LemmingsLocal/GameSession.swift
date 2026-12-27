@@ -173,6 +173,14 @@ final class ClassicSession: GameSession {
   private(set) var initialStateHash: String
   private(set) var initialSimulation: ClassicDOSSimulation
   private var history: ClassicDOSRewind
+  private struct ForumContext {
+    let base: ClassicDOSSimulation
+    let calendar: ClassicForumChallengeCalendar
+    let event: ClassicForumChallengeEvent
+    let attemptID: UUID
+  }
+  private var forumContext: ForumContext?
+  var forumEvent: ClassicForumChallengeEvent? { forumContext?.event }
   private var beforeNuke: ClassicDOSRewind?
   private(set) var terrainRevision: UInt64 = 0
   private(set) var usedRewind = false
@@ -206,6 +214,34 @@ final class ClassicSession: GameSession {
     history = ClassicDOSRewind(simulation: simulation)
     levelWidth = width
     levelHeight = height
+  }
+
+  convenience init(forumBase: ClassicDOSSimulation, calendar: ClassicForumChallengeCalendar, day: Int,
+                   saved: ClassicForumChallengeCheckpoint?, width: Int, height: Int) throws {
+    let fresh = try ClassicForumChallengeSession(calendar: calendar, onUTC: day, base: forumBase)
+    self.init(simulation: fresh.simulation, width: width, height: height)
+    let run = try saved.map { try ClassicForumChallengeSession.restoring($0, calendar: calendar, base: forumBase) } ?? fresh
+    guard run.event == fresh.event, run.mode == .replayVerified, !run.simulation.isComplete else {
+      throw ClassicForumChallengeSessionError.wrongEvent
+    }
+    history = run.history
+    forumContext = .init(base: forumBase, calendar: calendar, event: fresh.event, attemptID: run.attemptID)
+  }
+
+  var forumCheckpoint: ClassicForumChallengeCheckpoint? {
+    guard let context = forumContext else { return nil }
+    return .init(leaderboardID: context.event.leaderboardID, utcDay: context.event.utcDay, attemptID: context.attemptID,
+      mode: .replayVerified, tick: simulation.tickCount, events: recoveryEvents)
+  }
+
+  func verifiedForumFinish() throws -> ClassicForumChallengeSession {
+    guard let context = forumContext, let checkpoint = forumCheckpoint else { throw ClassicForumChallengeSessionError.wrongEvent }
+    let native = try ClassicForumChallengeSession.restoring(checkpoint, calendar: context.calendar, base: context.base)
+    guard native.simulation.didWin,
+      ClassicDOSReplayRecorder.stateHash(of: native.simulation) == ClassicDOSReplayRecorder.stateHash(of: simulation) else {
+      throw ClassicForumChallengeSessionError.resultMismatch
+    }
+    return native
   }
 
   var recoveryEvents: [ClassicDOSReplayEvent] {
@@ -280,7 +316,7 @@ final class ClassicSession: GameSession {
     lastCues = []
   }
 
-  var supportsRewind: Bool { true }
+  var supportsRewind: Bool { simulation.challengeRules?.noRewind != true }
   var currentTick: Int { history.currentTick }
 
   @discardableResult func rewind(seconds: Double) -> Bool {
@@ -329,8 +365,8 @@ final class ClassicSession: GameSession {
   var released: Int { simulation.releasedCount }
   var total: Int { simulation.configuration.totalLemmings }
   var saved: Int { simulation.savedCount }
-  var required: Int { simulation.configuration.requiredToSave }
-  var attemptScore: AttemptScore? { simulation.attemptScore }
+  var required: Int { simulation.effectiveRequiredToSave }
+  var attemptScore: AttemptScore? { forumContext == nil ? simulation.attemptScore : nil }
   var rate: Int { simulation.releaseRate }
   var rateLabel: String { L10n.text("Rate") }
   var remainingSeconds: Int? { simulation.remainingTimeSeconds }
@@ -342,7 +378,7 @@ final class ClassicSession: GameSession {
     ClassicSkill.allCases.map {
       SessionSkill(
         name: $0.rawValue.capitalized,
-        count: simulation.remainingSkillCount($0),
+        count: simulation.challengeRemainingSkillCount($0),
         isInfinite: false)
     }
   }
@@ -395,7 +431,7 @@ final class ClassicSession: GameSession {
   func setRateLimit(maximum: Bool) { history.setReleaseRate(maximum ? 99 : 0) }
   var canUndoNuke: Bool { beforeNuke != nil }
   func nuke() {
-    guard !simulation.isComplete, !simulation.isNuking, beforeNuke == nil else { return }
+    guard forumContext == nil, !simulation.isComplete, !simulation.isNuking, beforeNuke == nil else { return }
     nukeCount += 1
     beforeNuke = history
     history.beginNuke()
@@ -468,6 +504,29 @@ func spritePose(for action: NeoLemmixAction) -> ClassicLemmingPose {
 final class NeoLemmixSession: GameSession {
   func terrainIsSolid(x: Int, y: Int) -> Bool { simulation.terrain.isSolid(x: x, y: y) }
   private(set) var simulation: NeoLemmixSimulation
+  private var forumRun: NeoLemmixForumSession?
+  private(set) var forumEvent: NeoLemmixForumEvent?
+  var forumCheckpoint: NeoLemmixForumCheckpoint? { forumRun?.checkpoint }
+  var forumAllowsNuke: Bool { forumRun?.rules.allowsNuke == true }
+  func verifiedForumFinish() throws -> NeoLemmixForumSession {
+    guard let forumRun, forumRun.didWin else { throw NeoLemmixForumError.incomplete }
+    let replay = try NeoLemmixForumSession.restoring(forumRun.checkpoint, source: forumRun.source, rules: forumRun.rules, eventID: forumRun.eventID)
+    guard replay.game == simulation, replay.didWin else { throw NeoLemmixForumError.outcomeMismatch }
+    return replay
+  }
+  convenience init(forumSource: NeoLemmixForumSource, event: NeoLemmixForumEvent, saved: NeoLemmixForumCheckpoint?,
+                   width: Int, height: Int, gadgetSounds: [Int: String]) throws {
+    let fresh = try NeoLemmixForumSession(source: forumSource, rules: event.entry.rules, eventID: event.leaderboardID)
+    self.init(simulation: fresh.game, width: width, height: height, gadgetSounds: gadgetSounds)
+    let run = try saved.map { try NeoLemmixForumSession.restoring($0, source: forumSource, rules: event.entry.rules, eventID: event.leaderboardID) } ?? fresh
+    guard event.entry.accepts(forumSource), !run.game.isComplete else { throw NeoLemmixForumError.wrongSource }
+    forumRun = run; forumEvent = event; simulation = run.game
+    skillAssignments = Dictionary(uniqueKeysWithValues: run.usage.map { ($0.key.rawValue, $0.value) })
+  }
+  private func applyForum(_ command: NeoLemmixCommand) -> Bool {
+    guard forumRun?.apply(command) == true, let game = forumRun?.game else { return false }
+    simulation = game; return true
+  }
   private struct Frame {
     let simulation: NeoLemmixSimulation
     let assignments: [String: Int]
@@ -668,8 +727,8 @@ final class NeoLemmixSession: GameSession {
   var released: Int { total - simulation.originalLemmingsRemainingToRelease }
   var total: Int { simulation.totalPopulation }
   var saved: Int { simulation.savedCount }
-  var required: Int { simulation.configuration.requiredToSave }
-  var attemptScore: AttemptScore? { simulation.attemptScore }
+  var required: Int { max(simulation.configuration.requiredToSave, forumRun?.rules.minimumSaved ?? 0) }
+  var attemptScore: AttemptScore? { forumRun == nil ? simulation.attemptScore : nil }
   var rate: Int {
     guard !simulation.configuration.spawnIntervalLocked else { return simulation.spawnInterval }
     for command in simulation.queuedCommands.reversed() where command.tick == currentTick + 1 {
@@ -685,13 +744,13 @@ final class NeoLemmixSession: GameSession {
       ($0 + NeoLemmixRules.ticksPerSecond - 1) / NeoLemmixRules.ticksPerSecond
     }
   }
-  var isComplete: Bool { simulation.isComplete }
-  var didWin: Bool { simulation.didWin }
+  var isComplete: Bool { simulation.isComplete || (forumRun.map { simulation.tickCount >= ($0.rules.maxTicks ?? NeoLemmixForumSession.hardTickLimit) } ?? false) }
+  var didWin: Bool { forumRun?.didWin ?? simulation.didWin }
   var isNuking: Bool { simulation.isNuking }
 
   var skills: [SessionSkill] {
     skillOrder.map { skill in
-      switch simulation.skills[skill] {
+      switch forumRun?.permittedSupply(skill) ?? simulation.skills[skill] {
       case let .finite(count):
         return SessionSkill(name: skill.rawValue.capitalized, count: count, isInfinite: false)
       case .infinite:
@@ -712,15 +771,15 @@ final class NeoLemmixSession: GameSession {
       zones: simulation.configuration.zones, gadgetSounds: gadgetSounds)
   }
 
-  var supportsRewind: Bool { true }
+  var supportsRewind: Bool { forumRun == nil }
   var currentTick: Int { simulation.tickCount }
   @discardableResult func rewind(seconds: Double) -> Bool {
-    guard seconds.isFinite, seconds > 0 else { return false }
+    guard forumRun == nil, seconds.isFinite, seconds > 0 else { return false }
     let available = currentTick - historyBase.simulation.tickCount
     let ticks = min(Double(available), (seconds * Double(ticksPerSecond)).rounded())
     return seekBack(to: currentTick - Int(ticks))
   }
-  @discardableResult func stepBackward() -> Bool { seekBack(to: currentTick - 1) }
+  @discardableResult func stepBackward() -> Bool { forumRun == nil && seekBack(to: currentTick - 1) }
   @discardableResult func stepForward() -> Bool {
     guard !simulation.isComplete else { return false }
     if appliedInputCount == recoveryInputs.count {
@@ -745,6 +804,11 @@ final class NeoLemmixSession: GameSession {
 
   func tick() {
     resumeFromRewind()
+    if forumRun != nil {
+      forumRun?.step()
+      if let native = forumRun?.game { simulation = native }
+      updateSoundCues(); return
+    }
     _ = simulation.tick()
     cacheFrame()
     updateSoundCues()
@@ -753,6 +817,7 @@ final class NeoLemmixSession: GameSession {
   func assignmentState(skillIndex: Int, to lemmingID: Int) -> AssignmentState {
     guard skillOrder.indices.contains(skillIndex) else { return .unavailable }
     let skill = skillOrder[skillIndex]
+    if let forumRun, !forumRun.permitted(skill, to: lemmingID) { return .unavailable }
     var probe = simulation
     if case let .rejected(_, _, reason) = probe.assign(skill: skill, to: lemmingID) {
       if let lemming = simulation.lemmings.first(where: { $0.id == lemmingID && $0.canReceiveSkills }),
@@ -767,6 +832,12 @@ final class NeoLemmixSession: GameSession {
     lastPositionedCues = []
     guard skillOrder.indices.contains(skillIndex) else { return L10n.text("no such skill") }
     let skill = skillOrder[skillIndex]
+    if forumRun != nil {
+      guard applyForum(.assign(lemmingID: lemmingID, skill: skill)) else { return L10n.text("Daily challenge skill limit") }
+      updateSoundCues()
+      skillAssignments[skill.rawValue, default: 0] += 1
+      return nil
+    }
     var candidate = simulation
     let result = candidate.assign(skill: skill, to: lemmingID)
     if case let .rejected(_, _, reason) = result {
@@ -782,7 +853,7 @@ final class NeoLemmixSession: GameSession {
   }
 
   func canGrantExtraSkill(at index: Int) -> Bool {
-    !bonusSpent && skillOrder.indices.contains(index) && simulation.canGrantBonusSkill(skillOrder[index])
+    forumRun == nil && !bonusSpent && skillOrder.indices.contains(index) && simulation.canGrantBonusSkill(skillOrder[index])
   }
   @discardableResult func grantExtraSkill(at index: Int) -> Bool {
     guard canGrantExtraSkill(at: index), simulation.grantBonusSkill(skillOrder[index]) else { return false }
@@ -799,6 +870,7 @@ final class NeoLemmixSession: GameSession {
     let maximum = simulation.configuration.spawnInterval
     let next = current + min(maximum - current, max(NeoLemmixRules.minimumSpawnInterval - current, delta))
     guard next != current else { return }
+    if forumRun != nil { _ = applyForum(.setSpawnInterval(next)); return }
     // Old checkpoints and shared replays measure every delta from the last applied interval.
     record(.rate(delta: next - simulation.spawnInterval))
     simulation.enqueue(.setSpawnInterval(next))
@@ -817,6 +889,7 @@ final class NeoLemmixSession: GameSession {
   func nuke() {
     lastPositionedCues = []
     guard !simulation.isComplete, !simulation.isNuking, beforeNuke == nil else { return }
+    if forumRun != nil { if applyForum(.nuke) { nukeCount += 1 }; return }
     nukeCount += 1
     beforeNuke = frame
     record(.nuke)
@@ -824,7 +897,7 @@ final class NeoLemmixSession: GameSession {
   }
   func undoNuke() {
     lastPositionedCues = []
-    guard let beforeNuke else { return }
+    guard forumRun == nil, let beforeNuke else { return }
     restoreFrame(beforeNuke)
     keyframes.removeAll { $0.frame.inputCount > appliedInputCount || $0.frame.simulation.tickCount > currentTick }
     resumeFromRewind()

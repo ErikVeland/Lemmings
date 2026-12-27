@@ -158,6 +158,20 @@ public final class Lemmings3MobileLibrary: MobileCampaignPreviewLibrary {
             }
     }
 
+    public func loadForumDaily(entry: Lemmings3ForumEntry, day: Int, edition: String) throws -> MobileLevelContent {
+        let source = try Lemmings3ForumSource(root: directory, number: entry.number, population: entry.population)
+        let event = try Lemmings3ForumEvent(edition: edition, utcDay: day, entry: entry, source: source)
+        let index = (source.tribe.rawValue - 1) * 30 + entry.number - source.tribe.firstLevel
+        guard levels.indices.contains(index) else { throw MobileSessionError.changedLevel }
+        let permanent = try Lemmings3Objects(data: Data(contentsOf: objectURL(source.level.permanentObjectsReference, temporary: false)))
+        let temporary = try Lemmings3Objects(data: Data(contentsOf: objectURL(source.level.temporaryObjectsReference, temporary: true)))
+        let content = try makeContent(level: source.level, permanent: permanent, temporary: temporary,
+            population: entry.population, summary: levels[index], identifier: event.leaderboardID, fingerprint: source.fingerprint, onComplete: { _ in })
+        guard let session = content.session as? Lemmings3MobileSession else { throw MobileSessionError.changedLevel }
+        try session.beginForumAttempt(source: source, event: event)
+        return content
+    }
+
     func loadFanLevel(_ entry: SequelFanPack.Level, population: Int, summary: MobileLevelSummary,
                       identifier: String, fingerprint: String,
                       onComplete: @escaping (Lemmings3Runtime) -> Void) throws -> MobileLevelContent {

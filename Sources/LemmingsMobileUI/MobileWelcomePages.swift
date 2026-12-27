@@ -51,7 +51,14 @@ extension MobileLibraryViewController {
             #endif
             defaults.set(returning, forKey: Self.firstPlayerCompleteKey)
         }
-        guard !defaults.bool(forKey: Self.firstPlayerCompleteKey) else { return }
+        guard !defaults.bool(forKey: Self.firstPlayerCompleteKey) else {
+            MobileForumDailyArchive.standard(profileID:profiles.activeID).resumeOnline()
+            if ForumOnlinePresentation.candidateEnabled(),hotSeat == nil,
+                (try? MobileForumDailyArchive.standard(profileID:profiles.activeID).onlineOutbox().consent) == .undecided {
+                route = .forumOnlineConsent; forumOnlineConsentReturn = .home
+            }
+            return
+        }
         route = .firstPlayer
         nameDraft = MobileCareerArt.firstInitials(profiles.active.name)
         draftPortrait = profiles.active.portrait
@@ -103,7 +110,14 @@ extension MobileLibraryViewController {
             firstPlay.deferSharing()
         }
         guideFirstRescue = guided && firstPlayerStarterRoot != nil
-        if browse { navigate(.home) }
+        if ForumOnlinePresentation.candidateEnabled(),
+           (try? MobileForumDailyArchive.standard(profileID:profiles.activeID).onlineOutbox().consent) == .undecided {
+            forumOnlineContinue = { [weak self] in
+                if browse { self?.navigate(.home) } else { self?.playFirstLevel() }
+            }
+            forumOnlineConsentReturn = .home
+            navigate(.forumOnlineConsent)
+        } else if browse { navigate(.home) }
         else { playFirstLevel() }
     }
 

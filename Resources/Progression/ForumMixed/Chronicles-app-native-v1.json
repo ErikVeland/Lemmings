@@ -1,0 +1,622 @@
+[
+  {
+    "finalStateHash": "39824122e1683790b465dba428636098cbfdb51d72df7a09ad0073a6b96ed7dd",
+    "levelFingerprint": "7f4e6fd9b04f6fbcfa4fe3fa6a563458d928ea3ce08f1664a2d633767b5e8c96",
+    "number": 1,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 482,
+      "toolStarts": 0,
+      "totalActions": 10
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxActions": 10,
+      "metric": "totalActions",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "9ed9cd488db6effa05e1dfaeb38e7183c3333d77217fe46b185a3b8702f7aacd",
+    "sourceFingerprint": "3cce5ea55196592f1e7bdd7ca7575fb4c9bdeaa6feb698e16b909febaa7336eb"
+  },
+  {
+    "finalStateHash": "39824122e1683790b465dba428636098cbfdb51d72df7a09ad0073a6b96ed7dd",
+    "levelFingerprint": "7f4e6fd9b04f6fbcfa4fe3fa6a563458d928ea3ce08f1664a2d633767b5e8c96",
+    "number": 1,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 482,
+      "toolStarts": 0,
+      "totalActions": 10
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxToolStarts": 0,
+      "metric": "toolStarts",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "da8e831f3c753d1455cf8e2f2b62396c70f8c33e7752041e74682409d74380c9",
+    "sourceFingerprint": "3cce5ea55196592f1e7bdd7ca7575fb4c9bdeaa6feb698e16b909febaa7336eb"
+  },
+  {
+    "finalStateHash": "39824122e1683790b465dba428636098cbfdb51d72df7a09ad0073a6b96ed7dd",
+    "levelFingerprint": "7f4e6fd9b04f6fbcfa4fe3fa6a563458d928ea3ce08f1664a2d633767b5e8c96",
+    "number": 1,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 482,
+      "toolStarts": 0,
+      "totalActions": 10
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxTypes": 1,
+      "metric": "distinctTypes",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "52e8577dcf8a712940960265b0a3f549d9b11e52cf4871dd337236bb08f516e6",
+    "sourceFingerprint": "3cce5ea55196592f1e7bdd7ca7575fb4c9bdeaa6feb698e16b909febaa7336eb"
+  },
+  {
+    "finalStateHash": "39824122e1683790b465dba428636098cbfdb51d72df7a09ad0073a6b96ed7dd",
+    "levelFingerprint": "7f4e6fd9b04f6fbcfa4fe3fa6a563458d928ea3ce08f1664a2d633767b5e8c96",
+    "number": 1,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 482,
+      "toolStarts": 0,
+      "totalActions": 10
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "rescues",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "6013a67272cfc6b107988aa750a3e35c4dba4141d9eedfa893daecc7aac2b175",
+    "sourceFingerprint": "3cce5ea55196592f1e7bdd7ca7575fb4c9bdeaa6feb698e16b909febaa7336eb"
+  },
+  {
+    "finalStateHash": "39824122e1683790b465dba428636098cbfdb51d72df7a09ad0073a6b96ed7dd",
+    "levelFingerprint": "7f4e6fd9b04f6fbcfa4fe3fa6a563458d928ea3ce08f1664a2d633767b5e8c96",
+    "number": 1,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 482,
+      "toolStarts": 0,
+      "totalActions": 10
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "survivors",
+      "minimumSaved": 1,
+      "minimumSurvivors": 20
+    },
+    "rulesFingerprint": "9731d72cf44c098ec6796ae36424e7a18206e9e74fd237c20bf3547b8a5ff0cf",
+    "sourceFingerprint": "3cce5ea55196592f1e7bdd7ca7575fb4c9bdeaa6feb698e16b909febaa7336eb"
+  },
+  {
+    "finalStateHash": "efd9683a23d5a63589bfb6309bf373e60b424a2b5aa0389e4e46fd00653c40b4",
+    "levelFingerprint": "bc269a77ebb2d145ee18b0cf2a6b03d6019043c35094dfd57f879e1da0bf92f2",
+    "number": 2,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 12,
+      "survivors": 22,
+      "ticks": 1059,
+      "toolStarts": 3,
+      "totalActions": 3
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxActions": 3,
+      "metric": "totalActions",
+      "minimumSaved": 12
+    },
+    "rulesFingerprint": "ca9349ffe33d486987523267dbf0ed8c9511f221f0e3f8c8bacfa49846e9383c",
+    "sourceFingerprint": "b580be6d54d7a79b045f6c61941c0da904793f39f14938644e1d242e47f55d3b"
+  },
+  {
+    "finalStateHash": "efd9683a23d5a63589bfb6309bf373e60b424a2b5aa0389e4e46fd00653c40b4",
+    "levelFingerprint": "bc269a77ebb2d145ee18b0cf2a6b03d6019043c35094dfd57f879e1da0bf92f2",
+    "number": 2,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 12,
+      "survivors": 22,
+      "ticks": 1059,
+      "toolStarts": 3,
+      "totalActions": 3
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxToolStarts": 3,
+      "metric": "toolStarts",
+      "minimumSaved": 12
+    },
+    "rulesFingerprint": "552df82fb0232c487bcb04eae8a569451059bd5538c8e9215426591f25293ff8",
+    "sourceFingerprint": "b580be6d54d7a79b045f6c61941c0da904793f39f14938644e1d242e47f55d3b"
+  },
+  {
+    "finalStateHash": "efd9683a23d5a63589bfb6309bf373e60b424a2b5aa0389e4e46fd00653c40b4",
+    "levelFingerprint": "bc269a77ebb2d145ee18b0cf2a6b03d6019043c35094dfd57f879e1da0bf92f2",
+    "number": 2,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 12,
+      "survivors": 22,
+      "ticks": 1059,
+      "toolStarts": 3,
+      "totalActions": 3
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxTypes": 1,
+      "metric": "distinctTypes",
+      "minimumSaved": 12
+    },
+    "rulesFingerprint": "d8ef5ace8f23990cab67c5be921686f935179a3cb81f68ad6f61b2965035c4e7",
+    "sourceFingerprint": "b580be6d54d7a79b045f6c61941c0da904793f39f14938644e1d242e47f55d3b"
+  },
+  {
+    "finalStateHash": "efd9683a23d5a63589bfb6309bf373e60b424a2b5aa0389e4e46fd00653c40b4",
+    "levelFingerprint": "bc269a77ebb2d145ee18b0cf2a6b03d6019043c35094dfd57f879e1da0bf92f2",
+    "number": 2,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 12,
+      "survivors": 22,
+      "ticks": 1059,
+      "toolStarts": 3,
+      "totalActions": 3
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "rescues",
+      "minimumSaved": 12
+    },
+    "rulesFingerprint": "13628a9be9c9acaa9957d259956235bea4364a62bbb00350f3380d5daf5a9208",
+    "sourceFingerprint": "b580be6d54d7a79b045f6c61941c0da904793f39f14938644e1d242e47f55d3b"
+  },
+  {
+    "finalStateHash": "efd9683a23d5a63589bfb6309bf373e60b424a2b5aa0389e4e46fd00653c40b4",
+    "levelFingerprint": "bc269a77ebb2d145ee18b0cf2a6b03d6019043c35094dfd57f879e1da0bf92f2",
+    "number": 2,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 12,
+      "survivors": 22,
+      "ticks": 1059,
+      "toolStarts": 3,
+      "totalActions": 3
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "survivors",
+      "minimumSaved": 1,
+      "minimumSurvivors": 22
+    },
+    "rulesFingerprint": "b7d48e666839f8ba0b7aa6903304c007b6663cdcdd80eb5e22af8eb3622db92b",
+    "sourceFingerprint": "b580be6d54d7a79b045f6c61941c0da904793f39f14938644e1d242e47f55d3b"
+  },
+  {
+    "finalStateHash": "6120498182548218aa70ffbc5dce8768ca35c49700bdc7db11674945cf720d46",
+    "levelFingerprint": "a8c0df1b5a2754a8ec452652dae5ceb63d75e53f1b2dc57af3b3af2a5d7f12fa",
+    "number": 3,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 2,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 479,
+      "toolStarts": 1,
+      "totalActions": 2
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxActions": 2,
+      "metric": "totalActions",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "9421d52b8c46dd9aaf6ea22c313c642e601d57fff9404e41b5d3b9a90e0ec131",
+    "sourceFingerprint": "908c547697ad0f279b055f50625d91912ff898f725390cc7ccd3cd292d6876b8"
+  },
+  {
+    "finalStateHash": "6120498182548218aa70ffbc5dce8768ca35c49700bdc7db11674945cf720d46",
+    "levelFingerprint": "a8c0df1b5a2754a8ec452652dae5ceb63d75e53f1b2dc57af3b3af2a5d7f12fa",
+    "number": 3,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 2,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 479,
+      "toolStarts": 1,
+      "totalActions": 2
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxToolStarts": 1,
+      "metric": "toolStarts",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "6a78944bdf5e79b1f1df7d4c1a0c9f3649267d8662e63c08b407fce7f136018e",
+    "sourceFingerprint": "908c547697ad0f279b055f50625d91912ff898f725390cc7ccd3cd292d6876b8"
+  },
+  {
+    "finalStateHash": "6120498182548218aa70ffbc5dce8768ca35c49700bdc7db11674945cf720d46",
+    "levelFingerprint": "a8c0df1b5a2754a8ec452652dae5ceb63d75e53f1b2dc57af3b3af2a5d7f12fa",
+    "number": 3,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 2,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 479,
+      "toolStarts": 1,
+      "totalActions": 2
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxTypes": 2,
+      "metric": "distinctTypes",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "1ae5460cb8d6782bc314ed59d61d4b40e979ae65d953244bb7865097704e4500",
+    "sourceFingerprint": "908c547697ad0f279b055f50625d91912ff898f725390cc7ccd3cd292d6876b8"
+  },
+  {
+    "finalStateHash": "6120498182548218aa70ffbc5dce8768ca35c49700bdc7db11674945cf720d46",
+    "levelFingerprint": "a8c0df1b5a2754a8ec452652dae5ceb63d75e53f1b2dc57af3b3af2a5d7f12fa",
+    "number": 3,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 2,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 479,
+      "toolStarts": 1,
+      "totalActions": 2
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "rescues",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "6013a67272cfc6b107988aa750a3e35c4dba4141d9eedfa893daecc7aac2b175",
+    "sourceFingerprint": "908c547697ad0f279b055f50625d91912ff898f725390cc7ccd3cd292d6876b8"
+  },
+  {
+    "finalStateHash": "6120498182548218aa70ffbc5dce8768ca35c49700bdc7db11674945cf720d46",
+    "levelFingerprint": "a8c0df1b5a2754a8ec452652dae5ceb63d75e53f1b2dc57af3b3af2a5d7f12fa",
+    "number": 3,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 2,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 479,
+      "toolStarts": 1,
+      "totalActions": 2
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "survivors",
+      "minimumSaved": 1,
+      "minimumSurvivors": 20
+    },
+    "rulesFingerprint": "9731d72cf44c098ec6796ae36424e7a18206e9e74fd237c20bf3547b8a5ff0cf",
+    "sourceFingerprint": "908c547697ad0f279b055f50625d91912ff898f725390cc7ccd3cd292d6876b8"
+  },
+  {
+    "finalStateHash": "a00cca283a9b369be40c5aec99f88503f43611326737f9b771f74038b7f81b8b",
+    "levelFingerprint": "ee624776ad7ba103a00ff1f47e555c688c12a1301ed16c7c4ab0c747ab9919b1",
+    "number": 101,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 3,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 594,
+      "toolStarts": 2,
+      "totalActions": 104
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxActions": 104,
+      "metric": "totalActions",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "5881553875ed86f52387ce1d942e91451349ab847b842890510067f9ffd33b8f",
+    "sourceFingerprint": "83c46c1e50663e47aab7e58b77333162341c515a0dda20f4c896cf0f36611a8d"
+  },
+  {
+    "finalStateHash": "a00cca283a9b369be40c5aec99f88503f43611326737f9b771f74038b7f81b8b",
+    "levelFingerprint": "ee624776ad7ba103a00ff1f47e555c688c12a1301ed16c7c4ab0c747ab9919b1",
+    "number": 101,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 3,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 594,
+      "toolStarts": 2,
+      "totalActions": 104
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxToolStarts": 2,
+      "metric": "toolStarts",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "2d111d99c79d2c6d52c1d94580f212cdc8a2cf527564de4c6ac8b9e9ba63761e",
+    "sourceFingerprint": "83c46c1e50663e47aab7e58b77333162341c515a0dda20f4c896cf0f36611a8d"
+  },
+  {
+    "finalStateHash": "a00cca283a9b369be40c5aec99f88503f43611326737f9b771f74038b7f81b8b",
+    "levelFingerprint": "ee624776ad7ba103a00ff1f47e555c688c12a1301ed16c7c4ab0c747ab9919b1",
+    "number": 101,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 3,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 594,
+      "toolStarts": 2,
+      "totalActions": 104
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxTypes": 3,
+      "metric": "distinctTypes",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "871485d18a8220c8a3ccfe81d0dbdb96a32d52319cc892e34fa270b6f4fa50bd",
+    "sourceFingerprint": "83c46c1e50663e47aab7e58b77333162341c515a0dda20f4c896cf0f36611a8d"
+  },
+  {
+    "finalStateHash": "a00cca283a9b369be40c5aec99f88503f43611326737f9b771f74038b7f81b8b",
+    "levelFingerprint": "ee624776ad7ba103a00ff1f47e555c688c12a1301ed16c7c4ab0c747ab9919b1",
+    "number": 101,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 3,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 594,
+      "toolStarts": 2,
+      "totalActions": 104
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "rescues",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "6013a67272cfc6b107988aa750a3e35c4dba4141d9eedfa893daecc7aac2b175",
+    "sourceFingerprint": "83c46c1e50663e47aab7e58b77333162341c515a0dda20f4c896cf0f36611a8d"
+  },
+  {
+    "finalStateHash": "a00cca283a9b369be40c5aec99f88503f43611326737f9b771f74038b7f81b8b",
+    "levelFingerprint": "ee624776ad7ba103a00ff1f47e555c688c12a1301ed16c7c4ab0c747ab9919b1",
+    "number": 101,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 3,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 594,
+      "toolStarts": 2,
+      "totalActions": 104
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "survivors",
+      "minimumSaved": 1,
+      "minimumSurvivors": 20
+    },
+    "rulesFingerprint": "9731d72cf44c098ec6796ae36424e7a18206e9e74fd237c20bf3547b8a5ff0cf",
+    "sourceFingerprint": "83c46c1e50663e47aab7e58b77333162341c515a0dda20f4c896cf0f36611a8d"
+  },
+  {
+    "finalStateHash": "0ce7708681ca8563283f69237bd8f5d07c2ec71df23d2a7c19f6eecaa426271c",
+    "levelFingerprint": "8be4d280d4abff5f9d6d8088637b7a61bded5a7e0eca8bc91fd12d7e562e8bd5",
+    "number": 201,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 502,
+      "toolStarts": 1,
+      "totalActions": 1
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxActions": 1,
+      "metric": "totalActions",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "93be198fa4b7d6ce40f68110617ea959f24684ea97c8894485d98b19e592a73d",
+    "sourceFingerprint": "a82921c58a557b0d7fc2c49dd657e6eb385a5dc8e11f39b55591a5986f31d574"
+  },
+  {
+    "finalStateHash": "0ce7708681ca8563283f69237bd8f5d07c2ec71df23d2a7c19f6eecaa426271c",
+    "levelFingerprint": "8be4d280d4abff5f9d6d8088637b7a61bded5a7e0eca8bc91fd12d7e562e8bd5",
+    "number": 201,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 502,
+      "toolStarts": 1,
+      "totalActions": 1
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxToolStarts": 1,
+      "metric": "toolStarts",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "6a78944bdf5e79b1f1df7d4c1a0c9f3649267d8662e63c08b407fce7f136018e",
+    "sourceFingerprint": "a82921c58a557b0d7fc2c49dd657e6eb385a5dc8e11f39b55591a5986f31d574"
+  },
+  {
+    "finalStateHash": "0ce7708681ca8563283f69237bd8f5d07c2ec71df23d2a7c19f6eecaa426271c",
+    "levelFingerprint": "8be4d280d4abff5f9d6d8088637b7a61bded5a7e0eca8bc91fd12d7e562e8bd5",
+    "number": 201,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 502,
+      "toolStarts": 1,
+      "totalActions": 1
+    },
+    "rules": {
+      "allowsAbort": false,
+      "maxTypes": 1,
+      "metric": "distinctTypes",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "52e8577dcf8a712940960265b0a3f549d9b11e52cf4871dd337236bb08f516e6",
+    "sourceFingerprint": "a82921c58a557b0d7fc2c49dd657e6eb385a5dc8e11f39b55591a5986f31d574"
+  },
+  {
+    "finalStateHash": "0ce7708681ca8563283f69237bd8f5d07c2ec71df23d2a7c19f6eecaa426271c",
+    "levelFingerprint": "8be4d280d4abff5f9d6d8088637b7a61bded5a7e0eca8bc91fd12d7e562e8bd5",
+    "number": 201,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 502,
+      "toolStarts": 1,
+      "totalActions": 1
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "rescues",
+      "minimumSaved": 10
+    },
+    "rulesFingerprint": "6013a67272cfc6b107988aa750a3e35c4dba4141d9eedfa893daecc7aac2b175",
+    "sourceFingerprint": "a82921c58a557b0d7fc2c49dd657e6eb385a5dc8e11f39b55591a5986f31d574"
+  },
+  {
+    "finalStateHash": "0ce7708681ca8563283f69237bd8f5d07c2ec71df23d2a7c19f6eecaa426271c",
+    "levelFingerprint": "8be4d280d4abff5f9d6d8088637b7a61bded5a7e0eca8bc91fd12d7e562e8bd5",
+    "number": 201,
+    "origin": "app-native-chronicles-adaptation",
+    "population": 20,
+    "proven": {
+      "distinctTypes": 1,
+      "lost": 0,
+      "reserves": 10,
+      "saved": 10,
+      "survivors": 20,
+      "ticks": 502,
+      "toolStarts": 1,
+      "totalActions": 1
+    },
+    "rules": {
+      "allowsAbort": false,
+      "metric": "survivors",
+      "minimumSaved": 1,
+      "minimumSurvivors": 20
+    },
+    "rulesFingerprint": "9731d72cf44c098ec6796ae36424e7a18206e9e74fd237c20bf3547b8a5ff0cf",
+    "sourceFingerprint": "a82921c58a557b0d7fc2c49dd657e6eb385a5dc8e11f39b55591a5986f31d574"
+  }
+]

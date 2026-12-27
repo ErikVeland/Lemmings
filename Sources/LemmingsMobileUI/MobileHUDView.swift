@@ -140,6 +140,8 @@ import LemmingsAppCore
     private var paused = true
     private(set) var speed = 1.0
     private var endRunArmed = false
+    private var forumDaily = false
+    private var forumDailyNukeAllowed = false
     var skillIcons: [CGImage?] = [] { didSet { setNeedsDisplay(); skillCanvas.setNeedsDisplay() } }
     var authoredSkillIcons: [CGImage]? { didSet { setNeedsDisplay(); skillCanvas.setNeedsDisplay() } }
     var monochrome = false {
@@ -329,13 +331,13 @@ import LemmingsAppCore
         endRunArmed: Bool,
         panel: MobilePixelFrame?,
         pressedPanel: MobilePixelFrame? = nil,
-        readOnly: Bool = false
+        readOnly: Bool = false, forumDaily: Bool = false, forumDailyNukeAllowed: Bool = false
     ) {
         let previousSnapshot = self.snapshot
         let skillsChanged = self.layout != layout || previousSnapshot?.skills != snapshot.skills
             || self.selectedSkill != selectedSkill || cachedPanel != panel || cachedPressedPanel != pressedPanel || self.readOnly != readOnly
         let presentationChanged = skillsChanged || self.paused != paused || self.speed != speed
-            || self.endRunArmed != endRunArmed || drawnStatusDetails != statusDetails
+            || self.endRunArmed != endRunArmed || self.forumDaily != forumDaily || self.forumDailyNukeAllowed != forumDailyNukeAllowed || drawnStatusDetails != statusDetails
             || previousSnapshot?.released != snapshot.released || previousSnapshot?.saved != snapshot.saved
             || (!readOnly && previousSnapshot?.attemptScore?.total != snapshot.attemptScore?.total)
             || previousSnapshot?.total != snapshot.total || previousSnapshot?.required != snapshot.required
@@ -347,6 +349,8 @@ import LemmingsAppCore
             || (previousSnapshot?.tick == 0) != (snapshot.tick == 0)
         drawnStatusDetails = statusDetails
         self.readOnly = readOnly
+        self.forumDaily = forumDaily
+        self.forumDailyNukeAllowed = forumDailyNukeAllowed
         if !presentationChanged { self.snapshot = snapshot; return }
         let layoutChanged = self.layout != layout
         self.layout = layout
@@ -654,9 +658,11 @@ import LemmingsAppCore
     private func isEnabled(_ action: MobileHUDAction) -> Bool {
         switch action {
         case .releaseRate: return !readOnly && snapshot?.canAdjustReleaseRate == true
-        case .skill, .endRun: return !readOnly
+        case .skill(let index): return !readOnly && (!forumDaily || (snapshot?.skills.indices.contains(index) == true && snapshot!.skills[index].hasSupply))
+        case .endRun: return !readOnly && (!forumDaily || (forumDailyNukeAllowed && snapshot?.isEndingRun != true))
+        case .hints: return !forumDaily
         case .step: return paused
-        case .rewind, .stepBackward: return (snapshot?.tick ?? 0) > 0
+        case .rewind, .stepBackward: return !forumDaily && (snapshot?.tick ?? 0) > 0
         default: return true
         }
     }

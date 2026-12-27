@@ -17,6 +17,12 @@ import LemmingsGameArt
         return sharedRenderer
     }
     private static var renderFixture: MacInterfaceRenderer?
+    static func withRendererAsync<Result>(_ renderer: MacInterfaceRenderer, _ body: @MainActor () async throws -> Result) async rethrows -> Result {
+        let previous = renderFixture
+        renderFixture = renderer
+        defer { renderFixture = previous }
+        return try await body()
+    }
     static func renderer() -> MacInterfaceRenderer? { renderFixture ?? currentRenderer() }
     /// Offscreen captures can supply the shipped artwork without an app bundle.
     static func withRenderer<Result>(_ renderer: MacInterfaceRenderer, _ body: () throws -> Result) rethrows -> Result {
