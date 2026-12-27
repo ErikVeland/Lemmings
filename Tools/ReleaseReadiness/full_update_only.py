@@ -81,15 +81,15 @@ def validate_receipt(receipt, prior, build, *, commit=None, check_missing=True):
         raise ValueError("Receipt needs audited search directories.")
     for name in directories:
         path = Path(name)
-        if not path.is_absolute() or path != path.resolve() or not path.is_dir():
+        if not path.is_absolute() or (check_missing and (path != path.resolve() or not path.is_dir())):
             raise ValueError("Receipt search directories must be existing absolute canonical paths.")
         if check_missing and any((path / row["archive"]).exists() for row in expected):
             raise ValueError("An exact named base is present in an audited search directory; full-only mode is not justified.")
     return v
 
 
-def verify_feed(receipt, prior, feed, build, *, commit=None, directory=None):
-    v = validate_receipt(receipt, prior, build, commit=commit)
+def verify_feed(receipt, prior, feed, build, *, commit=None, directory=None, check_missing=True):
+    v = validate_receipt(receipt, prior, build, commit=commit, check_missing=check_missing)
     validate_appcast(feed)
     old = ET.parse(prior).findall("./channel/item")
     new = ET.parse(feed).findall("./channel/item")
@@ -113,6 +113,62 @@ def verify_feed(receipt, prior, feed, build, *, commit=None, directory=None):
         if any((directory / row["archive"]).exists() for row in v["missingBases"]):
             raise ValueError("Full-only staging contains a published base archive.")
     return matching[0]
+
+
+def verify_published_historical(root, feed, audit_receipt, package_receipt):
+    """Validate only an already-published full-only tip; never authorise a new upload.
+
+    The private package source receipt can only originate from the full-only
+    record path after actual Ed25519, extraction, signature, staple and
+    Gatekeeper checks. Historical verification retains exact byte/hash bindings
+    without requiring old missing directories or the giant archive forever.
+    """
+    root, feed = Path(root), Path(feed)
+    audit, package = strict_json(audit_receipt), strict_json(package_receipt)
+    if feed.read_bytes() != subprocess.check_output(["git","show","HEAD:appcast.xml"],cwd=root):
+        raise ValueError("Historical full-only qualification requires the exact committed published feed bytes.")
+    digest_pattern = r"[0-9a-f]{64}"
+    commit = package.get("sourceCommit", "")
+    if not re.fullmatch("[0-9a-f]{40}", commit) or audit.get("sourceCommit") != commit:
+        raise ValueError("Historical full-only receipts do not identify one frozen release source.")
+    if subprocess.run(["git","merge-base","--is-ancestor",commit,"HEAD"],cwd=root,
+                      stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
+        raise ValueError("Historical full-only source is not an ancestor of this checkout.")
+    if (package.get("product"),package.get("platform"),package.get("channel"),package.get("updateMode")) != (
+            "ultimate-lemmings","macos","sparkle",MODE):
+        raise ValueError("Historical receipt must identify an actually qualified direct Mac full update.")
+    if package.get("missingBaseReceiptSHA256") != digest(audit_receipt) or package.get("appcastSHA256") != digest(feed):
+        raise ValueError("Historical receipt or exact published feed bytes differ from the qualified package.")
+    if not re.fullmatch(digest_pattern, package.get("sha256","")):
+        raise ValueError("Historical package receipt lacks a full ZIP SHA256.")
+    build=package.get("build")
+    version=package.get("version")
+    if type(build) is not int or not isinstance(version,str) or not re.fullmatch(r"[0-9.]+",version):
+        raise ValueError("Historical package version or build is malformed.")
+    if package.get("archive") != f"UltimateLemmings-{version}-build{build}.zip":
+        raise ValueError("Historical package is not the expected full update archive.")
+    info=plistlib.loads(subprocess.check_output(["git","show",commit+":Resources/Info.plist"],cwd=root))
+    if (info.get("CFBundleShortVersionString"),info.get("CFBundleVersion"),info.get("CFBundleIdentifier")) != (
+            version,str(build),package.get("bundleID")):
+        raise ValueError("Historical receipt app identity does not match the frozen source.")
+    # Exact prior-feed bytes originate in the verified frozen source, never in a
+    # caller-supplied replacement. Only the latest already-qualified feed is valid.
+    with tempfile.TemporaryDirectory(prefix="historical-feed-") as t:
+        prior=Path(t)/"previous.xml"
+        prior.write_bytes(subprocess.check_output(["git","show",commit+":appcast.xml"],cwd=root))
+        item=verify_feed(audit_receipt,prior,feed,build,commit=commit,check_missing=False)
+    full=item.find("enclosure")
+    expected_url=f"https://github.com/ErikVeland/Lemmings/releases/download/v{version}/{package['archive']}"
+    if full.get("url") != expected_url or not full.get("length","").isdecimal() or int(full.get("length")) <= 0:
+        raise ValueError("Historical full enclosure is not the expected public artifact.")
+    if (item.findtext(f"{{{NS}}}shortVersionString") or full.get(f"{{{NS}}}shortVersionString")) != version:
+        raise ValueError("Historical full enclosure version differs from source.")
+    if f"Release commit: {commit}" not in (item.findtext("description") or ""):
+        raise ValueError("Historical full enclosure notes lack the frozen source commit.")
+    sig=base64.b64decode(full.get(f"{{{NS}}}edSignature",""),validate=True)
+    if len(sig) != 64:
+        raise ValueError("Historical full enclosure signature metadata is invalid.")
+    return build
 
 
 def verify_archive_identity(item, archive, version, build, expected_pubkey, bundle_id):

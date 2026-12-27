@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import plistlib
 import sys
+import subprocess
+import shutil
 import tempfile
 import unittest
 from xml.etree import ElementTree as ET
@@ -12,7 +14,7 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Tools/ReleaseReadiness"))
 from automatic_updates import SPARKLE_NAMESPACE as NS
 from delta_updates import delta_assets
-from full_update_only import base_inventory, digest, validate_receipt, verify_archive_identity, verify_feed
+from full_update_only import base_inventory, digest, validate_receipt, verify_archive_identity, verify_feed, verify_published_historical
 
 class FullUpdateOnlyTests(unittest.TestCase):
     def setUp(self):
@@ -88,6 +90,52 @@ class FullUpdateOnlyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Malformed"): verify_archive_identity(item,self.archive,"3.6",132,self.pubkey,"test.bundle")
         item=self.check();item.find("enclosure").set("length","1")
         with self.assertRaisesRegex(ValueError,"length"): verify_archive_identity(item,self.archive,"3.6",132,self.pubkey,"test.bundle")
+
+    def test_historical_exact_published_receipts_without_old_directories(self):
+        repo=self.p/"repo";repo.mkdir()
+        def git(*args):
+            return subprocess.check_output(["git",*args],cwd=repo,text=True).strip()
+        git("init","-q")
+        git("config","user.name","Fixture")
+        git("config","user.email","fixture@example.invalid")
+        git("config","commit.gpgSign","false")
+        shutil.copyfile(self.old,repo/"appcast.xml")
+        (repo/"Resources").mkdir()
+        (repo/"Resources/Info.plist").write_bytes(plistlib.dumps({
+            "CFBundleVersion":"132","CFBundleShortVersionString":"3.6","CFBundleIdentifier":"test.bundle"}))
+        git("add",".");git("commit","-qm","Frozen prior")
+        commit=git("rev-parse","HEAD")
+        self.receipt_data["sourceCommit"]=commit;self.save()
+        self.newitem=self.newitem.replace("Prior notes 132","Release commit: "+commit)
+        self.new.write_text(self.wrap([self.newitem,*self.olditems]))
+        package=self.p/"package.source.json"
+        data={"sourceCommit":commit,"platform":"macos","product":"ultimate-lemmings","channel":"sparkle",
+              "version":"3.6","build":132,"bundleID":"test.bundle","archive":self.archive.name,
+              "sha256":digest(self.archive),"appcastSHA256":digest(self.new),"updateMode":"full-update-only",
+              "missingBaseReceiptSHA256":digest(self.receipt)}
+        package.write_text(json.dumps(data))
+        shutil.copyfile(self.new,repo/"appcast.xml")
+        git("add","appcast.xml");git("commit","-qm","Record published feed")
+        # The original audit remains exact even after its directories are recovered/removed.
+        shutil.rmtree(self.update_dir)
+        self.assertEqual(verify_published_historical(repo,repo/"appcast.xml",self.receipt,package),132)
+        self.update_dir.mkdir()
+        (self.update_dir/self.receipt_data["missingBases"][0]["archive"]).write_bytes(b"Recovered")
+        self.assertEqual(verify_published_historical(repo,repo/"appcast.xml",self.receipt,package),132)
+        # Neither a changed current feed nor the next new build can borrow the historical exception.
+        original=(repo/"appcast.xml").read_text()
+        (repo/"appcast.xml").write_text(original+"\n")
+        with self.assertRaisesRegex(ValueError,"feed bytes"):
+            verify_published_historical(repo,repo/"appcast.xml",self.receipt,package)
+        (repo/"appcast.xml").write_text(self.wrap([self.newitem.replace(">132<",">133<"),self.newitem,*self.olditems]))
+        with self.assertRaisesRegex(ValueError,"feed bytes"):
+            verify_published_historical(repo,repo/"appcast.xml",self.receipt,package)
+        (repo/"appcast.xml").write_text(original)
+        with self.assertRaisesRegex(ValueError,"Missing deltas"):
+            delta_assets(repo/"appcast.xml",132,self.update_dir)
+        data["missingBaseReceiptSHA256"]="0"*64;package.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError,"receipt"):
+            verify_published_historical(repo,repo/"appcast.xml",self.receipt,package)
 
 if __name__ == "__main__":
     unittest.main()

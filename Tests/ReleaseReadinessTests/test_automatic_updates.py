@@ -1,4 +1,5 @@
 import base64
+import os
 from pathlib import Path
 import plistlib
 import subprocess
@@ -33,7 +34,13 @@ class AutomaticUpdateTests(unittest.TestCase):
                             validate_info_plist(path)
 
     def test_current_repository_inputs_are_valid(self):
-        version, build, items = validate_repository(ROOT, allow_empty=True, allow_stale_release=True, verify_published_source=True)
+        historical = os.environ.get("HISTORICAL_FULL_UPDATE_ONLY_RECEIPT")
+        package = os.environ.get("HISTORICAL_FULL_UPDATE_PACKAGE_RECEIPT")
+        # CI keeps the default strict unless an exact historical evidence pair
+        # is explicitly provisioned on the test runner outside repository source.
+        version, build, items = validate_repository(ROOT, allow_empty=True, allow_stale_release=True,
+            verify_published_source=True, historical_receipt=Path(historical) if historical else None,
+            historical_package_receipt=Path(package) if package else None)
         info = plistlib.loads((ROOT / "Resources/Info.plist").read_bytes())
         self.assertEqual(version, info["CFBundleShortVersionString"])
         self.assertEqual(build, info["CFBundleVersion"])

@@ -37,6 +37,17 @@ elif [[ -n "${FULL_UPDATE_VERIFICATION_SCRATCH:-}" ]]; then
   print -u2 "FAILED: verification scratch requires explicit full-only receipt."
   exit 1
 fi
+historical_base="${HISTORICAL_FULL_UPDATE_ONLY_RECEIPT:-}"
+historical_package="${HISTORICAL_FULL_UPDATE_PACKAGE_RECEIPT:-}"
+if [[ -n "$historical_base" || -n "$historical_package" ]]; then
+  [[ -n "$historical_base" && -n "$historical_package" ]] || { print -u2 "FAILED: historical full-only qualification requires both private receipts."; exit 1; }
+  # A historical exception is allowed only against the exact committed feed.
+  # A newly generated feed must satisfy the strict new-build coverage (or its
+  # own explicit new full-only audit); historical receipts cannot authorise it.
+  if cmp -s "$project_dir/appcast.xml" <(git -C "$project_dir" show HEAD:appcast.xml); then
+    args+=(--historical-full-only-receipt "$historical_base" --historical-full-only-package-receipt "$historical_package")
+  fi
+fi
 python3 "$project_dir/Tools/ReleaseReadiness/automatic_updates.py" "${args[@]}"
 zsh "$project_dir/Scripts/check-release-history.sh"
 git -C "$project_dir" diff --check

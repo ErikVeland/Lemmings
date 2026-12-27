@@ -174,7 +174,8 @@ def published_release_for_checkout(root, candidate):
 
 
 def validate_repository(root, allow_empty=False, allow_stale_release=False, verify_published_source=False,
-                        *, full_only_receipt=None, previous_feed=None, commit=None):
+                        *, full_only_receipt=None, previous_feed=None, commit=None,
+                        historical_receipt=None, historical_package_receipt=None):
     root = Path(root)
     version, build = validate_info_plist(root / "Resources/Info.plist")
     package = (root / "Package.swift").read_text()
@@ -189,7 +190,15 @@ def validate_repository(root, allow_empty=False, allow_stale_release=False, veri
             raise ValueError(f"Required release script is not executable: {relative}")
     candidate = (version, build)
     expected = published_release_for_checkout(root, candidate) if verify_published_source else candidate
-    if full_only_receipt is not None:
+    historical = historical_receipt is not None or historical_package_receipt is not None
+    if historical:
+        if historical_receipt is None or historical_package_receipt is None:
+            raise ValueError("Historical full-only qualification requires both private receipts.")
+        if full_only_receipt is not None or previous_feed is not None or commit is not None:
+            raise ValueError("Historical and new full-only qualifications cannot be mixed.")
+        from full_update_only import verify_published_historical
+        verify_published_historical(root, root / "appcast.xml", historical_receipt, historical_package_receipt)
+    elif full_only_receipt is not None:
         if previous_feed is None or commit is None:
             raise ValueError("Full-only validation needs audited receipt, exact previous feed and frozen source.")
         from full_update_only import verify_feed
@@ -199,7 +208,7 @@ def validate_repository(root, allow_empty=False, allow_stale_release=False, veri
     items = validate_appcast(root / "appcast.xml", allow_empty=allow_empty,
                              expected_release=expected,
                              allow_stale_release=allow_stale_release and expected == candidate,
-                             require_delta_coverage=full_only_receipt is None)
+                             require_delta_coverage=full_only_receipt is None and not historical)
     return version, build, items
 
 
@@ -211,10 +220,13 @@ def main():
     parser.add_argument("--full-only-receipt", type=Path)
     parser.add_argument("--previous-feed", type=Path)
     parser.add_argument("--commit")
+    parser.add_argument("--historical-full-only-receipt", type=Path)
+    parser.add_argument("--historical-full-only-package-receipt", type=Path)
     args = parser.parse_args()
     version, build, items = validate_repository(
         args.root, args.allow_empty_appcast, args.allow_stale_appcast,
-        full_only_receipt=args.full_only_receipt, previous_feed=args.previous_feed, commit=args.commit)
+        full_only_receipt=args.full_only_receipt, previous_feed=args.previous_feed, commit=args.commit,
+        historical_receipt=args.historical_full_only_receipt, historical_package_receipt=args.historical_full_only_package_receipt)
     print(f"PASS {version} update inputs: version {version}, build {build}, appcast items {items}")
 
 
