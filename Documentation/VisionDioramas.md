@@ -5,9 +5,9 @@ Home and game interface. The game window can display the live attempt as a
 diorama or a flat playfield. A table in mixed immersion can display the same
 attempt. The Workshop remains available from its own window.
 
-The [approved woodland textile reference](VisualDirection.md) sets the
-visual target for diorama artwork, characters and animation. The rendering
-notes below describe the current implementation.
+The [diorama production plan](VisionDioramaProductionPlan.md) describes the
+review criteria for artwork, characters and animation. The rendering notes
+below describe the current implementation.
 
 ## Ultimate Lemmix Vision
 

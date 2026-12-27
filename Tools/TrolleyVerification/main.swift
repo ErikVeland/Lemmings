@@ -47,6 +47,17 @@ var sourceHashes = legacyPresentationHashes
 for file in sourceFiles where file.pathExtension == "swift" && !file.lastPathComponent.hasPrefix("Trolley") && !file.lastPathComponent.hasPrefix("Arcade") && !presentationFiles.contains(file.lastPathComponent) && legacyPresentationHashes[file.lastPathComponent] == nil {
     sourceHashes[file.lastPathComponent] = try fileHash(file)
 }
+// Apply only the exact independently reviewed presentation revisions used by
+// catalogue.py. Do not remap a file after any additional edit.
+struct ReviewedPresentationEquivalence: Decodable {
+    let reviewed: String
+    let equivalent: String
+}
+let reviewedEquivalences = try JSONDecoder().decode([String: ReviewedPresentationEquivalence].self, from:
+    Data(contentsOf: project.appendingPathComponent("Tools/TrolleyVerification/reviewed-presentation-equivalences.json")))
+for (name, equivalence) in reviewedEquivalences where sourceHashes[name] == equivalence.reviewed {
+    sourceHashes[name] = equivalence.equivalent
+}
 let engineHash = try hash(compact(sourceHashes))
 if family == "fingerprint" {
     print(engineHash)

@@ -1,9 +1,9 @@
 # Handcrafted Vision Pro dioramas
 
-Use the [approved woodland textile Lemmix](VisualDirection.md) to review
-character shapes, materials, motion, environments and promotional art. Start
-with this image for new work on either product. Compare gameplay views with
-the reference at seated distance and in close-up.
+Use the [current diorama implementation notes](VisionDioramas.md) alongside
+this production plan to review character shapes, materials, motion,
+environments and promotional art. Compare gameplay views at seated
+distance and in close-up.
 
 ## Classic first
 
