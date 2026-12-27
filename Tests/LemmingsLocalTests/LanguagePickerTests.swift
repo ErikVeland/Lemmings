@@ -197,7 +197,7 @@ final class LanguagePickerTests: XCTestCase {
                 GameScreen.shared.dismissAll()
                 GameLocalisation.setLanguage(choice)
                 XCTAssertEqual(ReleaseWelcome.subtitle, GameLocalisation.text("Pull up a chair. We've got a level to finish."))
-                let expectedHeadings = ["Worldwide rescues by country", "Seasonal celebrations", "More apps",
+                let expectedHeadings = ["Daily forum challenges", "Optional daily rankings", "Reliable worldwide rescue counts", "Worldwide rescues by country", "Seasonal celebrations", "More apps",
                                         "Watch showcase", "Tabletop on Apple Vision Pro"]
                     .map { GameLocalisation.text($0) }
                 XCTAssertEqual(ReleaseWelcome.sections.prefix(expectedHeadings.count).map { $0.0 },

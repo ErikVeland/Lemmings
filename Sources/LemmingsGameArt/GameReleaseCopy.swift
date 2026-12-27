@@ -31,11 +31,20 @@ public enum GameReleaseCopy {
     private static var portfolio: (String, String) {
         (L10n.text("More apps"), L10n.text("Discover more apps from GenErik in About and Support."))
     }
+    private static var forumDaily: (String, String) {
+        (L10n.text("Daily forum challenges"), L10n.text("A daily rotation of 336 verified level-and-rule combinations with enforced rules, individual rankings and separate local results. Some challenges require imported original level data."))
+    }
+    private static var dailyRankings: (String, String) {
+        (L10n.text("Optional daily rankings"), L10n.text("Opt in once, choose initials and an optional country, and verified eligible completions enter that day's leaderboard automatically. Play privately or withdraw at any time."))
+    }
+    private static var reliableRescues: (String, String) {
+        (L10n.text("Reliable worldwide rescue counts"), L10n.text("New shared rescues can resume after a connection loss without counting twice. Your optional country applies only to future shared rescues."))
+    }
     public static var releaseHighlights: [(String, String)] {
         #if os(visionOS)
-        [countries, holidays, portfolio, tabletop]
+        [forumDaily, dailyRankings, reliableRescues, countries, holidays, portfolio, tabletop]
         #else
-        [countries, holidays, portfolio, showcase, tabletop]
+        [forumDaily, dailyRankings, reliableRescues, countries, holidays, portfolio, showcase, tabletop]
         #endif
     }
     public static var sections: [(String, String)] { releaseHighlights }

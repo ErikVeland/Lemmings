@@ -5,6 +5,7 @@ import NxlvKit
 
 @MainActor enum ForumOnlineDesktopMenu {
     static func offerIfUndecided(archive:MobileForumDailyArchive,window:NSWindow,candidateEnabled:Bool=ForumOnlinePresentation.candidateEnabled(),completion:@escaping ()->Void) {
+        MobileForumDailyArchive.resumeExistingOnlineArchives()
         archive.resumeOnline()
         guard candidateEnabled, (try? archive.onlineOutbox().consent) == .undecided else { completion(); return }
         showConsent(archive:archive,window:window,completion:completion)

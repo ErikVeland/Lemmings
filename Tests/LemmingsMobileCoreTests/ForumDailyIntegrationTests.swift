@@ -588,3 +588,30 @@ struct ForumDailyIntegrationTests {
         #expect(withdrawn == .verified([]))
     }
 }
+
+@Suite struct ForumProductionReadOnlyTests {
+    @Test(.enabled(if:ProcessInfo.processInfo.environment["FORUM_LIVE_READ_ONLY"] == "1"))
+    func actualNativeTLSReadOnlyBoardAndAggregateCapability()async throws {
+        let env=ProcessInfo.processInfo.environment
+        let folder=URL(fileURLWithPath:try #require(env["FORUM_CATALOGUE_DIR"]))
+        let classic=try Data(contentsOf:URL(fileURLWithPath:try #require(env["FORUM_MANIFEST_PATH"])))
+        func read(_ name:String)throws->Data {try Data(contentsOf:folder.appendingPathComponent(name))}
+        let base=try MobileForumDaily.mixedSchedule(classic:classic,l2:read("L2-catalogue-v1.json"),neo:read("Neo-catalogue-v1.json"),chronicles:read("Chronicles-app-native-v1.json"))
+        let schedule=try MobileForumDaily.expandedSchedule(base:base,expansions:read("Classic-expansions-v1.json"),historical:read("Classic-historical-v1.json"),fromUTCDay:20815)
+        let today=try #require(ClassicForumChallengeCalendar.utcDay(Date()))
+        let event=try #require(schedule.event(onUTC:today))
+        let origin=try ForumOnlineEndpoint(httpsOrigin:"https://glasscode.academy")
+        let client=ForumOnlineHTTP(endpoint:origin)
+        let world=try await client.board(.worldwide(challengeID:event.leaderboardID))
+        let country=try await client.board(.country(challengeID:event.leaderboardID,code:"AU"))
+        guard case .verified=world,case .verified=country else{Issue.record("Native live board response invalid");return}
+        var request=URLRequest(url:URL(string:"https://glasscode.academy/lemmings-api/v3/capabilities")!)
+        request.setValue("UltimateLemmingsCounts/3",forHTTPHeaderField:"User-Agent")
+        let (bytes,response)=try await URLSession(configuration:.ephemeral).data(for:request)
+        let http=try #require(response as? HTTPURLResponse)
+        let capability=try #require(JSONSerialization.jsonObject(with:bytes) as? [String:Any])
+        #expect(http.statusCode==200 && http.url==request.url)
+        #expect(Set(capability.keys)==["rescueEvents"] && capability["rescueEvents"] as? Int==1)
+        print("PASS actual native TLS READ ONLY current board day \(today), independent AU view, aggregate v3 capability")
+    }
+}

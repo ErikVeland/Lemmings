@@ -130,6 +130,11 @@ def prepare(output, alternatives, store=False):
     copy_tree(ROOT / 'Sources/NxlvKit/Resources/Localization.bundle', output / 'Localization.bundle')
     for name in ('Hints', 'Progression', 'GameCenter'):
         copy_tree(ROOT / 'Resources' / name, output / name, '.json')
+    marker = Path('Progression/ForumMixed/candidate-activation-v2.txt')
+    marker_data = (ROOT / 'Resources' / marker).read_bytes()
+    if marker_data != b'mixed-forum-v2-20261227:20815\n':
+        raise ValueError('Mismatched production daily challenge cutover')
+    write(output / marker, marker_data)
     prepare_game_center(output / 'GameCenter')
     subprocess.run(['python3', ROOT / 'Tools/TrolleyVerification/catalogue.py', 'bundle', output / 'Trolley'], check=True)
     prepare_about(output)

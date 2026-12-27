@@ -1,5 +1,8 @@
 {
   "changes": [
+    "Daily forum challenges rotate 336 verified level-and-rule combinations with enforced limits. Some require imported original level data.",
+    "Optional separate daily rankings: choose initials and an optional country once; verified eligible completions are submitted automatically.",
+    "New shared rescues retry safely after a lost connection without double counting. Your country applies only to future rescues.",
     "Start or resume your Journey from Home. Earlier saved Hot Seats remain available, and level previews open the selected level.",
     "Joined stone controls group skills, speed and transport. A pulsing marker shows a selected lemming’s walking direction.",
     "Classic keeps recent rewind states close. Repeated rewind presses move further back.",

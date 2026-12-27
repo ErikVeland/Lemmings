@@ -221,7 +221,7 @@ extension MobileLibraryViewController {
         if let board {
             details += [L10n.text("Worldwide rescues") + ": " + board.saved.formatted(),
                         L10n.text("Country not specified") + ": " + board.unattributed.formatted(),
-                        L10n.text("Small country totals grouped") + ": " + board.smallCountryRescues.formatted()]
+                        L10n.text("Small country totals grouped") + ": " + board.groupedSmallCountryRescues.formatted()]
             rows = board.ranked.map { rank, row in
                 .init("rescueRank." + row.country,
                       "\(rank). \(RescueCountry.name(row.country))  \(row.saved.formatted())",

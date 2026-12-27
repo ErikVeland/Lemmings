@@ -45,7 +45,7 @@ public enum MobileInformationArt {
               rows: [.init("telemetryCountry", RescueSharingPrivacy.countryTitle(country)),
                      .init("telemetryPrivacy", L10n.text("Privacy info"))],
               details: [L10n.text("Your rescues add to the worldwide total."),
-                        L10n.text("Your initials, scores and replays can appear on public leaderboards."),
+                        L10n.text("Choose an optional country team. Public daily rankings ask separately."),
                         L10n.text("Anonymous play counts show which levels need work. The service sees your network address."),
                         L10n.text("Change this later in Settings > Privacy.")],
               footer: [.init("telemetryNo", L10n.text("Not now")), .init("telemetryYes", L10n.text("Join"), primary: true)], footerColumns: 2)

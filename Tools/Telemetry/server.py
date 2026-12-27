@@ -7,6 +7,7 @@ import argparse
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from hmac import compare_digest
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -37,6 +38,51 @@ RETENTION_DAYS = 90
 # ISO 3166-1 alpha-2 list from the public-domain IANA tz country table.
 COUNTRY_CODES = frozenset("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split())
 MIN_PUBLIC_COUNTRY_RESCUES = 100
+# Only voluntary new team choices use the updated list. Legacy records and
+# version-2 submissions remain compatible and no totals are removed.
+RESCUE_COUNTRY_CODES = COUNTRY_CODES - {"IL"}
+RESCUE_NONCE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\Z")
+# Keep receipts indefinitely; stop accepting new receipts before the existing
+# 64 MiB DB ceiling, reserving ample headroom for legacy aggregates. Duplicate
+# acknowledgements continue when capacity is reached.
+RESCUE_MAX_DATABASE_BYTES = 40 * 1024 * 1024
+
+
+class NonceConflict(ValueError):
+    pass
+
+
+class ReceiptCapacity(RuntimeError):
+    pass
+
+
+def validate_rescue(value: object) -> tuple[int, str | None, bytes, bytes]:
+    if not isinstance(value, dict) or set(value) not in (
+        {"event", "amount", "nonce"}, {"event", "amount", "country", "nonce"}
+    ):
+        raise ValueError("Invalid rescue fields")
+    amount, country, nonce = value["amount"], value.get("country"), value["nonce"]
+    if (value["event"] != SAVED_EVENT or type(amount) is not int or not 1 <= amount <= 1_000_000
+        or (country is not None and (not isinstance(country, str) or country not in RESCUE_COUNTRY_CODES))
+        or not isinstance(nonce, str) or not RESCUE_NONCE.fullmatch(nonce)):
+        raise ValueError("Invalid rescue event")
+    # Neither raw nonce nor amount/country are kept per event. Bind payload
+    # fingerprint to independently random nonce so it cannot be reverse
+    # enumerated from the database without knowing the nonce.
+    nonce_bytes = nonce.encode("ascii")
+    key = sha256(b"LemmingsRescueNonce.v3\0" + nonce_bytes).digest()
+    payload = sha256(b"LemmingsRescuePayload.v3\0" + nonce_bytes + b"\0" +
+                     str(amount).encode("ascii") + b"\0" + (country or "").encode("ascii")).digest()
+    return amount, country, key, payload
+
+
+def unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key")
+        result[key] = value
+    return result
 
 
 def validate_event(value: object) -> tuple[str, str, str, str, int] | tuple[str, str, str, str, int, str]:
@@ -121,6 +167,12 @@ class CountStore:
                     count INTEGER NOT NULL CHECK (count > 0)
                 )
             """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS rescue_nonce_receipts (
+                    nonce_hash BLOB PRIMARY KEY CHECK (length(nonce_hash)=32),
+                    payload_hash BLOB NOT NULL CHECK (length(payload_hash)=32)
+                ) WITHOUT ROWID
+            """)
         self.path.chmod(0o600)
 
     @contextmanager
@@ -142,25 +194,50 @@ class CountStore:
         if country is not None and (kind != SAVED_EVENT or country not in COUNTRY_CODES):
             raise ValueError("Invalid country aggregate")
         with self.connect() as db:
-            db.execute("DELETE FROM counts WHERE day < ?", (cutoff,))
+            self._add_in_transaction(db, today.isoformat(), cutoff, kind, game, level, mode, amount, country)
+
+    @staticmethod
+    def _add_in_transaction(db, day, cutoff, kind, game, level, mode, amount, country):
+        db.execute("DELETE FROM counts WHERE day < ?", (cutoff,))
+        db.execute("""
+            INSERT INTO counts (day, event, game, level, mode, count)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT (day, event, game, level, mode)
+            DO UPDATE SET count = count + excluded.count
+        """, (day, kind, game, level, mode, amount))
+        if kind in {SAVED_EVENT, INSTALLATION_EVENT}:
             db.execute("""
-                INSERT INTO counts (day, event, game, level, mode, count)
-                VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT (day, event, game, level, mode)
-                DO UPDATE SET count = count + excluded.count
-            """, (today.isoformat(), kind, game, level, mode, amount))
-            if kind in {SAVED_EVENT, INSTALLATION_EVENT}:
-                db.execute("""
-                    INSERT INTO lifetime_totals (name, count) VALUES (?, ?)
-                    ON CONFLICT (name) DO UPDATE SET count = count + excluded.count
-                """, (kind, amount))
-            # Never store country with daily, game, level, mode or individual
-            # identifiers. The country and global count commit atomically.
-            if country is not None:
-                db.execute("""
-                    INSERT INTO country_saved_totals(country, count) VALUES (?, ?)
-                    ON CONFLICT(country) DO UPDATE SET count = count + excluded.count
-                """, (country, amount))
+                INSERT INTO lifetime_totals (name, count) VALUES (?, ?)
+                ON CONFLICT (name) DO UPDATE SET count = count + excluded.count
+            """, (kind, amount))
+        # Never store country with daily, game, level, mode or individual
+        # identifiers. The country and global count commit atomically.
+        if country is not None:
+            db.execute("""
+                INSERT INTO country_saved_totals(country, count) VALUES (?, ?)
+                ON CONFLICT(country) DO UPDATE SET count = count + excluded.count
+            """, (country, amount))
+
+    def add_rescue(self, rescue: tuple[int, str | None, bytes, bytes]) -> str:
+        amount, country, key, payload = rescue
+        today = datetime.now(timezone.utc).date()
+        cutoff = (today - timedelta(days=RETENTION_DAYS - 1)).isoformat()
+        with self.connect() as db:
+            # Serializes competing submissions, atomically commits receipt and
+            # counts, rolls back both if storage or aggregate write fails.
+            db.execute("BEGIN IMMEDIATE")
+            existing = db.execute("SELECT payload_hash FROM rescue_nonce_receipts WHERE nonce_hash = ?", (key,)).fetchone()
+            if existing is not None:
+                if not compare_digest(existing[0], payload):
+                    raise NonceConflict("Nonce reused with another event")
+                return "unchanged"
+            page_count = db.execute("PRAGMA page_count").fetchone()[0]
+            page_size = db.execute("PRAGMA page_size").fetchone()[0]
+            if page_count * page_size >= RESCUE_MAX_DATABASE_BYTES:
+                raise ReceiptCapacity("Receipt capacity reached")
+            db.execute("INSERT INTO rescue_nonce_receipts (nonce_hash, payload_hash) VALUES (?, ?)", (key, payload))
+            self._add_in_transaction(db, today.isoformat(), cutoff, SAVED_EVENT, "", "", "", amount, country)
+            return "accepted"
 
     def saved_by_country(self) -> dict[str, object]:
         with self.connect() as db:
@@ -171,7 +248,7 @@ class CountStore:
         attributed = sum(count for _, count in rows)
         if attributed > saved:
             raise ValueError("Country total exceeds worldwide total")
-        public = [{"country": country, "saved": count} for country, count in rows if count >= MIN_PUBLIC_COUNTRY_RESCUES]
+        public = [{"country": country, "saved": count} for country, count in rows if country in RESCUE_COUNTRY_CODES and count >= MIN_PUBLIC_COUNTRY_RESCUES]
         return {
             "saved": saved, "unattributed": saved - attributed,
             "smallCountryRescues": attributed - sum(row["saved"] for row in public),
@@ -239,7 +316,7 @@ class TelemetryHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def do_POST(self) -> None:
-        if self.path != "/v1/event":
+        if self.path not in {"/v1/event", "/v3/rescue-events"}:
             self.respond(404)
             return
         if (self.headers.get("Origin") or self.headers.get("Transfer-Encoding")
@@ -253,16 +330,38 @@ class TelemetryHandler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", ""))
             if not 1 <= length <= MAX_BODY:
                 raise ValueError("Invalid body size")
-            value = json.loads(self.rfile.read(length))
-            event = validate_event(value)
+            raw = self.rfile.read(length)
+            if len(raw) != length:
+                raise ValueError("Incomplete body")
+            if self.path == "/v3/rescue-events":
+                rescue = validate_rescue(json.loads(raw, object_pairs_hook=unique_json_object))
+            else:
+                event = validate_event(json.loads(raw))
         except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
             self.respond(400)
             return
-        self.server.store.add(event)
+        if self.path == "/v3/rescue-events":
+            try:
+                outcome = self.server.store.add_rescue(rescue)
+            except NonceConflict:
+                self.respond(409, {"error": "nonce_conflict"})
+            except (ReceiptCapacity, sqlite3.Error):
+                self.respond(503)
+            else:
+                self.respond(200, {"outcome": outcome})
+            return
+        try:
+            self.server.store.add(event)
+        except sqlite3.Error:
+            self.respond(503)
+            return
         self.respond(204)
 
     def do_GET(self) -> None:
         parsed = urlsplit(self.path)
+        if self.path == "/v3/capabilities":
+            self.respond(200, {"rescueEvents": 1})
+            return
         if parsed.path == "/v1/contributors.md" and not parsed.query and not parsed.fragment:
             try:
                 body = Path(__file__).with_name("contributors.md").read_bytes()
