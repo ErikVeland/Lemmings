@@ -3,6 +3,27 @@
     <channel>
         <title>Ultimate Lemmings</title>
         <item>
+            <title>3.5</title>
+            <pubDate>Fri, 25 Dec 2026 18:02:24 +1000</pubDate>
+            <link>https://github.com/ErikVeland/Lemmings/releases</link>
+            <sparkle:version>131</sparkle:version>
+            <sparkle:shortVersionString>3.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.3</sparkle:minimumSystemVersion>
+            <description>&lt;html&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;style&gt;:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif}h3{font-size:14px;margin:14px 0 4px}h4{font-size:13px;margin:10px 0 2px}ul{padding-left:18px;margin:4px 0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;!-- Release commit: d027b8a03a4ed688c4c0328c78b47511bb841222 --&gt;
+&lt;h3&gt;What's new&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;Shared mobile code now opens Import &amp;amp; Convert directly from Home to use the established Game Data import and conversion flow. The entry disappears after the original resource conversion is ready; Play still holds the level library.&lt;/li&gt;&lt;li&gt;Optional worldwide rescue leaderboard: select a country team in Privacy. Only future rescues that you choose to share receive a country attribution. Historical rescues stay unassigned, and countries appear in rankings after 100 rescues (not 100 people).&lt;/li&gt;&lt;li&gt;Seasonal home and desk clock art for Christmas and New Year, with no change to gameplay, music or preferences.&lt;/li&gt;&lt;li&gt;Explore More Apps in About and Support, with optional support purchases where available.&lt;/li&gt;&lt;li&gt;Includes the corrected shared NeoLemmix and Chronicles skill artwork and the latest rendering regression tests.&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;The mobile numbers in the Ultimate Lemmings preservation lane are archival. Ultimate Lemmix carries mobile and Apple TV releases.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;
+</description>
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.5/UltimateLemmings-3.5-build131.zip" length="2096079234" type="application/octet-stream" sparkle:edSignature="tHfyn6KpswbSMqQYATzOnUaCpXFx+HIqfJf12Ta8hvlcWTw4ZHeRDdvGIFlMyNtRX1yD8EY5zhEi6a7969IbAA==" />
+            <sparkle:deltas>
+                <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.5/UltimateLemmings-build131-from130.delta" sparkle:deltaFrom="130" length="48355522" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="HAmpAJmCOYlywKytT8LZdVqyW0TBeygqvoSt7MtTRxJqATBTQe1aZqOR+gTPpg1JXuEV0nKEkz/Iol8wyFedBQ==" />
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.5/UltimateLemmings-build131-from129.delta" sparkle:deltaFrom="129" length="49002482" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="ytarB3ZNcEGvDz76E3kCVqTYueaiNW4eJm05mU1NArMJ7nLlmMJe14VN+gyiUn6qM1pMxA0HttA9wUGBOB/OCw==" />
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.5/UltimateLemmings-build131-from128.delta" sparkle:deltaFrom="128" length="54405150" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="TK3vI/p4CHkXWGE9oZrx+bDgemorsT5Cy1XAt2V7TGn26GM3vCc7z4CJzlMr7gB/vlfV78ifGZBN0/m/VuApCg==" />
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.5/UltimateLemmings-build131-from127.delta" sparkle:deltaFrom="127" length="53463082" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="OjkZgCews/6JNo5cTN83ZBhLrnZbPg7WRzNYKcWo4C5ULUPP7KTGCjy5BO5E/UTQHAv9SdeeufOvK3kh/I0vDg==" />
+            <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.5/UltimateLemmings-build131-from126.delta" sparkle:deltaFrom="126" length="62937910" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="VD5kpZiZggIGUQ3Co5pFrMEIRmu1x5Df1/vjNhi+w9t9kWhye9V6fYSSdITuexUclJ15FfXYdNOye/Yy3hQjDA==" />
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>3.4.6</title>
             <pubDate>Thu, 24 Dec 2026 02:17:44 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -23,7 +44,7 @@
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4.6/UltimateLemmings-build130-from124.delta" sparkle:deltaFrom="124" length="61490050" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="sh3Cx36Ec8TsWe0sfR4W5HFR413Q3PT9obd+nXQ/7cu1My9QAptNCYcEgQDAnNQgh3dd3DAmexchncD5c6T7DA==" />
             </sparkle:deltas>
         </item>
-        <item>
+    <item>
             <title>3.4.5</title>
             <pubDate>Tue, 22 Dec 2026 20:22:48 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
@@ -44,7 +65,7 @@
             <enclosure url="https://github.com/ErikVeland/Lemmings/releases/download/v3.4.5/UltimateLemmings-build129-from123.delta" sparkle:deltaFrom="123" length="60375874" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="862496" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,en" sparkle:edSignature="bYkxUPL1JO7BlShP9q66yMUlai5TOlGigNI1p0b/GiwjFeni11QLycBcnPK+Da89gHW7frRP5qEa3G7BCrjIDw==" />
             </sparkle:deltas>
         </item>
-    <item>
+<item>
             <title>3.4</title>
             <pubDate>Sat, 19 Dec 2026 14:22:03 +1000</pubDate>
             <link>https://github.com/ErikVeland/Lemmings/releases</link>
