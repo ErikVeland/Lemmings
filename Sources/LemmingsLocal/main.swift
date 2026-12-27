@@ -83,6 +83,16 @@ let achievementProgressKey = "ClassicAchievementProgress"
         .compactMap { $0 }
   }
 
+  private struct ForumDailyDesktop {
+    let calendar: ClassicForumChallengeCalendar?
+    let mixed: ForumMixedEvent
+    let event: ClassicForumChallengeEvent?
+    let archive: MobileForumDailyArchive
+    let previousFlow: ClassicGameFlow?
+    let previousGameIndex: Int
+    let previousLevelIndex: Int
+  }
+  private var forumDaily: ForumDailyDesktop?
   private var session: (any GameSession)?
   private var timer: Timer?
   private var rewindTimer: Timer?
@@ -194,6 +204,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     case fullQuest
     case neoStarter, neoReplay
     case collections
+    case forumDaily
     case browse(HomeContentFamily)
     case play
     case hotSeat
@@ -524,6 +535,13 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private var recoveryEngine: String { RunRecovery.bundledEngine }
 
   private func saveRunCheckpoint(immediately: Bool = false, waitForDisk: Bool = true) {
+    if forumDaily != nil {
+      let now = ProcessInfo.processInfo.systemUptime
+      guard immediately || now - lastCheckpointTime >= 5 else { return }
+      do { try saveForumDailyCheckpoint(); lastCheckpointTime = now }
+      catch { setStatus(L10n.text("Daily challenge save failed: \(error.localizedDescription)")) }
+      return
+    }
     guard !sequenceRecoveryFailed, weeklyPlaying == nil else { return }
     if let nativeL2Window { nativeL2Window.saveCheckpoint(immediately: immediately, waitForDisk: waitForDisk); return }
     if let nativeL3Window { nativeL3Window.saveCheckpoint(immediately: immediately, waitForDisk: waitForDisk); return }
@@ -1124,6 +1142,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     traceLaunch("music-start")
     playMusicForCurrentLevel()
     warmLevelBrowserCatalogue()
+    if firstProfilePage == nil, showsMainMenu, !sequelIsActive, !sequenceIsActive {
+      ForumOnlineDesktopMenu.offerIfUndecided(archive:forumDesktopArchive,window:window) {}
+    }
   }
 
   private func setExperiencePreset(_ enabled: Bool) {
@@ -1169,9 +1190,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
       storage.defaults.set(true, forKey: firstProfileKey)
       let destination = page.firstDestination
       GameScreen.shared.dismiss(page)
-      if destination == .library, let introduction { introduction(destination); return }
-      consent.showIfNeeded(in: window, worldwide: worldwide) {
-        if let introduction { introduction(destination) } else { onPlay() }
+      ForumOnlineDesktopMenu.offerIfUndecided(archive:.standard(profileID:ArcadeStore.shared.playingProfileID),window:window) {
+        if destination == .library, let introduction { introduction(destination); return }
+        consent.showIfNeeded(in: window, worldwide: worldwide) {
+          if let introduction { introduction(destination) } else { onPlay() }
+        }
       }
     }
     GameScreen.shared.present(page, owner: window, focus: page)
@@ -1877,7 +1900,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
                             expectedSourceRevision: String? = nil,
                             sequenceRunID: UUID? = nil,
                             sequenceIdentity: LevelCatalogueIdentity? = nil,
-                            sequelFan: SequelFanSelection? = nil) -> Bool {
+                            sequelFan: SequelFanSelection? = nil,
+                            forum: Lemmings2PlayWindow.ForumContext? = nil) -> Bool {
     do {
       let selectedRoot = try root ?? AppDistribution.lemmings2()
       let next = try recovered ?? Lemmings2PlayWindow(
@@ -1888,8 +1912,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
           Lemmings2PlayWindow.playlistProgressID(root: selectedRoot)],
         expectedLevelID: expectedLevelID,
         expectedSourceRevision: expectedSourceRevision,
-        recordsCampaignProgress: sequenceRunID == nil,
-        sequelFan: sequelFan)
+        recordsCampaignProgress: sequenceRunID == nil && forum == nil,
+        sequelFan: sequelFan, forum: forum)
       if selection != nil || sequelFan != nil { retainBrowserForReturn() }
       GameScreen.shared.dismissAll()
       if !sequelIsActive { classicContent = window.contentView }
@@ -1956,7 +1980,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
                             expectedSourceRevision: String? = nil,
                             sequenceRunID: UUID? = nil,
                             sequenceIdentity: LevelCatalogueIdentity? = nil,
-                            sequelFan: SequelFanSelection? = nil) -> Bool {
+                            sequelFan: SequelFanSelection? = nil,
+                            forum: Lemmings3PlayWindow.ForumContext? = nil) -> Bool {
     do {
       let next = try recovered ?? Lemmings3PlayWindow(
         root: root ?? AppDistribution.lemmings3(),
@@ -1964,8 +1989,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
         selection: selection,
         expectedLevelID: expectedLevelID,
         expectedSourceRevision: expectedSourceRevision,
-        recordsCampaignProgress: sequenceRunID == nil,
-        sequelFan: sequelFan)
+        recordsCampaignProgress: sequenceRunID == nil && forum == nil,
+        sequelFan: sequelFan, forum: forum)
       if selection != nil || sequelFan != nil { retainBrowserForReturn() }
       GameScreen.shared.dismissAll()
       if !sequelIsActive { classicContent = window.contentView }
@@ -2047,6 +2072,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func allowNavigationAwayFromSequence() -> Bool {
+    if forumDaily != nil {
+      GameScreen.shared.message(L10n.text("Daily Challenge"),
+        detail: L10n.text("Return to the Daily Challenge menu before choosing another game or session."))
+      return false
+    }
     guard sequenceIsActive else {
       cancelLevelSelectionLoading()
       return true
@@ -2087,6 +2117,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func returnToBrowsing() {
+    if forumDaily != nil { returnToLibrary(); return }
     guard canLeaveCurrentAttempt() else { return }
     let attempt = nativeL2Window?.currentAttemptID ?? nativeL3Window?.currentAttemptID ?? arcadeRunID
     let completed = nativeL2Window?.hasCompletedAttempt ?? nativeL3Window?.hasCompletedAttempt ?? (session?.isComplete == true)
@@ -2132,6 +2163,13 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   @objc private func returnToLibrary() {
+    if let daily = forumDaily {
+      guard canLeaveCurrentAttempt() else { return }
+      prepareLibrary(preservingMusic: false)
+      let day=daily.mixed.utcDay
+      ForumOnlineDesktopMenu.finishIdentityIfNeeded(archive:daily.archive,window:window) { [weak self] in self?.showForumDaily(day:day) }
+      return
+    }
     browserReturn?.cancel(); browserReturn = nil
     browserPlayingIdentity = nil; browserPlayingFingerprint = nil; browserResume = nil; refreshBrowserPrimary = nil; refreshBrowserProgress = nil
     LevelHintWindow.shared.clearSolution()
@@ -2147,6 +2185,15 @@ let achievementProgressKey = "ClassicAchievementProgress"
     handoverRetry = nil
     let wasSequenceActive = sequenceIsActive
     saveRunCheckpoint(immediately: true)
+    let wasDaily = forumDaily != nil
+    if let daily = forumDaily {
+      flow = daily.previousFlow
+      if daily.previousGameIndex >= 0 && daily.previousGameIndex < gamePicker.numberOfItems { gamePicker.selectItem(at: daily.previousGameIndex) }
+      if daily.previousLevelIndex >= 0 && daily.previousLevelIndex < picker.numberOfItems { picker.selectItem(at: daily.previousLevelIndex) }
+      forumDaily = nil
+      session = nil; panel.session = nil; playfield.session = nil
+      arcadeLevel = nil; arcadeReport = nil
+    }
     weeklyPlaying = nil
     sequenceLaunchRunID = nil
     setSequencePlayingIdentity(nil)
@@ -2154,7 +2201,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     fanScreen = .off
     fanPlaying = false
     fanQueue = []
-    suspendCurrentEngine(savesProgress: !wasSequenceActive, keepingJourneyMusic: keepingJourneyMusic)
+    suspendCurrentEngine(savesProgress: !wasSequenceActive && !wasDaily, keepingJourneyMusic: keepingJourneyMusic)
     activeTitle = nil
     currentNxlvURL = nil
     currentNeoStylesRoot = nil
@@ -2246,6 +2293,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func launchTitle(_ title: ClassicTitle) {
+    guard forumDaily == nil else { return }
     guard library.entries.contains(where: { $0.title == title && $0.available }) else { return }
     switch title {
     case .lemmings2TheTribes: openNativeL2()
@@ -2325,6 +2373,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   @objc private func selectGameFromMenu(_ sender: NSMenuItem) {
+    guard forumDaily == nil else { return }
     guard allowNavigationAwayFromSequence() else { return }
     guard let value = sender.representedObject as? String, let title = ClassicTitle(rawValue: value) else { return }
     launchMode = .singleTitle
@@ -2333,6 +2382,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   @objc private func selectLevelFromMenu(_ sender: NSMenuItem) {
+    guard forumDaily == nil else { return }
     guard allowNavigationAwayFromSequence() else { return }
     guard !sequelIsActive else { return }
     guard settings.unlockAllClassicLevels || flow?.isLevelUnlocked(sender.tag) == true else {
@@ -2403,7 +2453,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       switch action {
       case .rewind, .backward: return session.supportsRewind && session.currentTick > 0
       case .forward: return !session.isComplete
-      case .hints: return true
+      case .hints: return self.forumDaily == nil
       }
     }
     panel.timeline.perform = { [weak self] action in
@@ -3049,6 +3099,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   @objc private func selectDataSet() {
+    if let daily = forumDaily {
+      if daily.previousGameIndex >= 0 && daily.previousGameIndex < gamePicker.numberOfItems { gamePicker.selectItem(at: daily.previousGameIndex) }
+      return
+    }
     let index = max(0, min(gamePicker.indexOfSelectedItem, dataSets.count - 1))
     guard index < dataSets.count else { return }
     do { try applyDataSetSelection(at: index) }
@@ -3208,6 +3262,10 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   @objc private func levelChanged() {
+    if let daily = forumDaily {
+      if daily.previousLevelIndex >= 0 && daily.previousLevelIndex < picker.numberOfItems { picker.selectItem(at: daily.previousLevelIndex) }
+      return
+    }
     guard var current = flow, let campaign,
       picker.indexOfSelectedItem < campaign.levels.count else { return }
     // Choosing from the list jumps there, keeping the run intact.
@@ -3330,7 +3388,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   private func buildLevel(
     _ entry: ClassicCampaignLevel, groundOverride: ClassicGroundSet? = nil,
     specialOverride: ClassicSpecialGraphic? = nil, assetsOverride: ClassicMainDATAssets? = nil,
-    mechanicsOverride: ClassicDOSMechanics? = nil
+    mechanicsOverride: ClassicDOSMechanics? = nil,
+    forum: (calendar: ClassicForumChallengeCalendar, day: Int, saved: ClassicForumChallengeCheckpoint?)? = nil
   ) -> Bool {
     currentNxlvURL = nil
     currentNeoStylesRoot = nil
@@ -3351,7 +3410,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
       }
       let rendered = try ClassicLevelRenderer.render(
         level, groundSet: ground, specialGraphic: groundOverride == nil ? specials[level.specialStyle] : specialOverride,
-        objectSemantics: groundOverride == nil ? .dos : .forFanLevel(level, groundSet: ground))
+        objectSemantics: groundOverride == nil || forum != nil ? .dos : .forFanLevel(level, groundSet: ground))
 
       // The DOS engine derives entrances, exits and hazards from the level's
       // own trigger zones, so nothing is positioned by hand here. Fan levels
@@ -3361,7 +3420,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         title = dataSets[gamePicker.indexOfSelectedItem].set.title
       }
       let mechanics = mechanicsOverride ?? ClassicDOSMechanics(title: title, rank: entry.rank)
-      let clock: ClassicDOSClock = groundOverride == nil ? .dos : .golems
+      let clock: ClassicDOSClock = groundOverride == nil || forum != nil ? .dos : .golems
       let simulation: ClassicDOSSimulation
       if let assets = assetsOverride ?? assets {
         simulation = try ClassicDOSSimulation(
@@ -3383,11 +3442,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
       configureArtwork(level, rendered: rendered, groundOverride: groundOverride,
         specialOverride: specialOverride)
       applyClassicPalette(from: ground)
-      panel.panelImage = makePanelImage()
+      panel.panelImage = makePanelImage(assetsOverride: assetsOverride)
 
-      adopt(
-        ClassicSession(
-          simulation: simulation, width: rendered.width, height: rendered.height))
+      if let forum {
+        adopt(try ClassicSession(forumBase: simulation, calendar: forum.calendar, day: forum.day,
+          saved: forum.saved, width: rendered.width, height: rendered.height))
+      } else {
+        adopt(ClassicSession(simulation: simulation, width: rendered.width, height: rendered.height))
+      }
       // startX is the authored left edge of the original 320-pixel view.
       playfield.viewport.center(on: Double(level.startX) + 160)
       syncPanelViewport()
@@ -6417,6 +6479,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func saveBeforeSessionChange() throws {
+    if forumDaily != nil { try saveForumDailyCheckpoint(); return }
     if let nativeL2Window { try nativeL2Window.saveBeforeSessionChange() }
     else if let nativeL3Window { try nativeL3Window.saveBeforeSessionChange() }
     else {
@@ -7442,6 +7505,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     sequenceRunID: UUID? = nil,
     recovery suppliedRecovery: RunRecovery? = nil
   ) {
+    guard forumDaily == nil else { return }
     let saved = sequenceRunID == nil ? previewRecovery(for: identity) : nil
     let recovery = suppliedRecovery ?? saved
     if let sequenceRunID {
@@ -8039,6 +8103,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     if let index = items.firstIndex(where: { $0.action == homeContinueAction(journey: journey, sequence: savedSequence, recovery: recovery) }) {
       items.insert(items.remove(at: index), at: 0)
     }
+    items.append(HomeMenuItem(title: L10n.text("Daily Challenge"), action: .forumDaily))
     items += HomeContentFamily.allCases.map { family in
       if [.lemmings2, .lemmings3].contains(family) {
         return HomeMenuItem(title: family.displayName, action: .browse(family))
@@ -8693,7 +8758,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
     packName: String? = nil,
     sequenceIdentity: LevelCatalogueIdentity? = nil,
     expectedSourceRevision: String? = nil,
-    weeklyRound: WeeklyRescue.Round? = nil
+    weeklyRound: WeeklyRescue.Round? = nil,
+    forum: (NeoLemmixForumSource, NeoLemmixForumEvent, NeoLemmixForumCheckpoint?)? = nil
   ) -> Bool {
     // A NeoLemmix level draws every piece from a style pack, so the styles
     // directory must be known before the level can render.
@@ -8756,7 +8822,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
         retainBrowserForReturn()
         browserPlayingIdentity = catalogueIdentity; browserResume = nil
       }
-      prepareLessonChange(runID: sequenceIdentity == nil ? nil : sequencePlaylistStore?.activeRun?.id)
+      if forum == nil { prepareLessonChange(runID: sequenceIdentity == nil ? nil : sequencePlaylistStore?.activeRun?.id) }
       weeklyPlaying = weeklyRound
       flow = nil
       loadedFlowProgressKey = nil
@@ -8784,10 +8850,14 @@ let achievementProgressKey = "ClassicAchievementProgress"
         soundDirectory: stylesDirectory.deletingLastPathComponent().appendingPathComponent("sound"),
         amigaDirectory: GameResources.resourceURL?.appendingPathComponent("Ports/amiga_extracted/lemmings"),
         fallbackSoundDirectory: GameResources.resourceURL?.appendingPathComponent("NeoLemmix/sound"))
-      adopt(
-        NeoLemmixSession(
-          simulation: simulation, width: rendered.width, height: rendered.height,
-          gadgetSounds: gadgetSounds))
+      if let (source,event,saved) = forum {
+        adopt(try NeoLemmixSession(forumSource: source, event: event, saved: saved,
+            width: rendered.width, height: rendered.height, gadgetSounds: gadgetSounds))
+        if saved != nil { isPaused = true; panel.isPaused = true; playfield.startCountdown.cancel() }
+      } else {
+        adopt(NeoLemmixSession(simulation: simulation, width: rendered.width, height: rendered.height,
+            gadgetSounds: gadgetSounds))
+      }
       stopMenuWorkForGameplay()
       phase = .playing; playfield.phase = .playing
       if !restoringCheckpoint, let arcadeLevel {
@@ -8812,7 +8882,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   // MARK: - Session handling
 
   private func adopt(_ new: any GameSession) {
-    saveRunCheckpoint(immediately: true, waitForDisk: false)
+    if forumDaily == nil { saveRunCheckpoint(immediately: true, waitForDisk: false) }
     if !(new is NeoLemmixSession) {
       playfield.neoSprites = nil
       playfield.neoMacArtworkEnabled = false
@@ -8825,90 +8895,103 @@ let achievementProgressKey = "ClassicAchievementProgress"
     assignmentFocus = AssignmentFocus()
     playfield.assignmentHighlight.clear()
     session = new
-    checkpointFan = fanPlaying && new is ClassicSession && fanQueue.indices.contains(fanQueueIndex)
-      ? FanRunRecovery(queue: fanQueue.map { .init(file: $0.file, section: $0.section, label: $0.label) }, index: fanQueueIndex,
-          baseDataSetID: dataSets.indices.contains(gamePicker.indexOfSelectedItem)
-            ? dataSetID(dataSets[gamePicker.indexOfSelectedItem]) : nil) : nil
-    checkpointSourceURL = checkpointFan != nil ? fanPack : new is NeoLemmixSession ? currentNxlvURL : nil
-    checkpointLocation = checkpointFan != nil ? ("fan-classic", fanQueueIndex)
-      : !fanPlaying && currentNxlvURL == nil && dataSets.indices.contains(gamePicker.indexOfSelectedItem)
-        ? (dataSetID(dataSets[gamePicker.indexOfSelectedItem]), picker.indexOfSelectedItem) : nil
-    hintMap = playfield.levelImage
-    let previousAttemptID = arcadeRunID
-    arcadeRunID = UUID(); arcadeProfileID = ArcadeStore.shared.playingProfileID; arcadeHotSeatID = ArcadeStore.shared.hotSeatID; arcadeReport = nil
-    sequenceRecoveryFailed = false
-    arcadeSequenceRecovery = sequencePlaylistStore?.activeRun.flatMap {
-      $0.currentEntry.identity == sequencePlayingIdentity
-        ? SequenceRunRecovery(runID: $0.id, entry: $0.currentEntry) : nil
-    }
-    refreshPlayerControls()
-    LevelHintWindow.shared.rebindSolution(session: new as? ClassicSession, owner: window, runID: arcadeRunID,
-      ownerKey: solutionRetentionKey, pause: { [weak self, weak new] in
-        guard let self, let new else { return }
-        self.pauseLiveForSolution(new)
-      })
-    if !restoringCheckpoint {
-      PrecisionZoomController.shared.start(attemptID: arcadeRunID, profileID: arcadeProfileID)
-      syncPrecisionZoom()
-    }
-    let source = currentNxlvURL.flatMap { try? Data(contentsOf: $0) }
-    let fingerprint = TrolleyCapture.sessionFingerprint(new, source: source)
-    let gameID = currentNxlvURL != nil ? "neolemmix"
-      : fanPlaying ? "fan" : activeTitle?.rawValue ?? "lemmings"
-    let packID = currentNeoCatalogueIdentity?.packID
-      ?? currentNxlvURL?.deletingLastPathComponent().lastPathComponent
-      ?? (fanPlaying ? (fanPack?.lastPathComponent ?? "fan")
-        : (dataSets.indices.contains(gamePicker.indexOfSelectedItem)
-          ? dataSetID(dataSets[gamePicker.indexOfSelectedItem]) : gameID))
-    let stableID: String
-    if fanPlaying, fanQueue.indices.contains(fanQueueIndex) {
-      let entry = fanQueue[fanQueueIndex]
-      stableID = entry.file + ":" + (entry.section.map(String.init) ?? "whole-file")
+    if forumDaily != nil {
+      checkpointFan = nil; checkpointSourceURL = nil; checkpointLocation = nil
+      arcadeSequenceRecovery = nil; arcadeLevel = nil; arcadeReport = nil
+      arcadeRunID = UUID()
+      LevelHintWindow.shared.clearSolution()
+      playfield.hotSeatGhosts = nil
+      runMovie.discard()
+      effects.onPlay = nil
+      playfield.setPrecisionZoom(false)
+      playfield.precisionStatus = .init()
+      speedControl.bulletTimeActive = false
     } else {
-      stableID = currentNeoCatalogueIdentity?.levelID
-        ?? currentNxlvURL?.lastPathComponent
-        ?? "level-\(picker.indexOfSelectedItem)"
-    }
-    let rules = new is ClassicSession ? "classic-dos-v1" : "neolemmix-v1"
-    let conditions = weeklyPlaying?.puzzle.conditions ?? TrolleyConditions(gameID: gameID, packID: packID, levelID: stableID, levelFingerprint: fingerprint,
-        rulesetVersion: rules, physicsMode: rules, population: new.total, rescueRequirement: new.required,
-        startingSkills: TrolleyCapture.skills(new.skills), timeLimitSeconds: new.remainingSeconds.map(Double.init))
-    if let classic = new as? ClassicSession {
-      ArcadeStore.shared.prepareSolutionTarget(initial: classic.initialSimulation, conditions: conditions,
-          resources: GameResources.resourceURL, buildVersion: TrolleyCapture.buildVersion)
-    }
-    arcadeLevel = ArcadeLevel(id: conditions.gameID + ":" + conditions.levelID,
-        title: currentNxlvURL?.deletingPathExtension().lastPathComponent ?? artworkLevel?.title ?? L10n.text("Lemmings"),
-        game: weeklyPlaying != nil ? L10n.text("Weekly Rescue")
-          : currentNxlvURL != nil ? (currentNeoPackName ?? L10n.text("NeoLemmix"))
-          : fanPlaying ? L10n.text("Fan levels") : activeTitle?.displayName ?? campaign?.name ?? L10n.text("Lemmings"),
-        rules: conditions.rulesetVersion, total: new.total, required: new.required, conditions: conditions)
-    if let classic = new as? ClassicSession {
-      playfield.hotSeatGhosts = ArcadeStore.shared.hotSeatGhosts(initial: .classic(classic.initialSimulation),
-        level: arcadeLevel, playerID: arcadeProfileID, sessionID: arcadeHotSeatID)
-    } else if let neo = new as? NeoLemmixSession {
-      playfield.hotSeatGhosts = ArcadeStore.shared.hotSeatGhosts(initial: .neolemmix(neo.recovery.initialState),
-        level: arcadeLevel, playerID: arcadeProfileID, sessionID: arcadeHotSeatID)
-    } else { playfield.hotSeatGhosts = nil }
-    if !restoringCheckpoint {
-      LevelCollections.record(currentCollectionEntry(), profileID: arcadeProfileID, attemptID: arcadeRunID)
-      if sequencePlayingIdentity == nil {
-        ArcadeStore.shared.beginAttempt(
-          id: arcadeRunID,
-          profileID: arcadeProfileID,
-          level: arcadeLevel!,
-          previousID: previousAttemptID)
+      checkpointFan = fanPlaying && new is ClassicSession && fanQueue.indices.contains(fanQueueIndex)
+        ? FanRunRecovery(queue: fanQueue.map { .init(file: $0.file, section: $0.section, label: $0.label) }, index: fanQueueIndex,
+            baseDataSetID: dataSets.indices.contains(gamePicker.indexOfSelectedItem)
+              ? dataSetID(dataSets[gamePicker.indexOfSelectedItem]) : nil) : nil
+      checkpointSourceURL = checkpointFan != nil ? fanPack : new is NeoLemmixSession ? currentNxlvURL : nil
+      checkpointLocation = checkpointFan != nil ? ("fan-classic", fanQueueIndex)
+        : !fanPlaying && currentNxlvURL == nil && dataSets.indices.contains(gamePicker.indexOfSelectedItem)
+          ? (dataSetID(dataSets[gamePicker.indexOfSelectedItem]), picker.indexOfSelectedItem) : nil
+      hintMap = playfield.levelImage
+      let previousAttemptID = arcadeRunID
+      arcadeRunID = UUID(); arcadeProfileID = ArcadeStore.shared.playingProfileID; arcadeHotSeatID = ArcadeStore.shared.hotSeatID; arcadeReport = nil
+      sequenceRecoveryFailed = false
+      arcadeSequenceRecovery = sequencePlaylistStore?.activeRun.flatMap {
+        $0.currentEntry.identity == sequencePlayingIdentity
+          ? SequenceRunRecovery(runID: $0.id, entry: $0.currentEntry) : nil
       }
-      runMovie.begin(ticksPerSecond: Double(new.ticksPerSecond), title: artworkLevel?.title ?? L10n.text("Lemmings"))
-    }
-    runMovie.onWillReview = { [weak self] in
-      self?.music.suspendOutput(); self?.soundtrack.suspendOutput(); self?.dj.suspendOutput(); self?.effects.suspendOutput()
-    }
-    runMovie.onDidReview = { [weak self] in
-      try? self?.music.resumeOutput(); self?.soundtrack.resumeOutput(); self?.dj.resumeOutput(); try? self?.effects.resumeOutput()
-    }
-    if let recorder = runMovie.recorder {
-      effects.onPlay = { [weak recorder] samples, rate, gain in recorder?.sound(samples: samples, rate: rate, gain: gain) }
+      refreshPlayerControls()
+      LevelHintWindow.shared.rebindSolution(session: new as? ClassicSession, owner: window, runID: arcadeRunID,
+        ownerKey: solutionRetentionKey, pause: { [weak self, weak new] in
+          guard let self, let new else { return }
+          self.pauseLiveForSolution(new)
+        })
+      if !restoringCheckpoint {
+        PrecisionZoomController.shared.start(attemptID: arcadeRunID, profileID: arcadeProfileID)
+        syncPrecisionZoom()
+      }
+      let source = currentNxlvURL.flatMap { try? Data(contentsOf: $0) }
+      let fingerprint = TrolleyCapture.sessionFingerprint(new, source: source)
+      let gameID = currentNxlvURL != nil ? "neolemmix"
+        : fanPlaying ? "fan" : activeTitle?.rawValue ?? "lemmings"
+      let packID = currentNeoCatalogueIdentity?.packID
+        ?? currentNxlvURL?.deletingLastPathComponent().lastPathComponent
+        ?? (fanPlaying ? (fanPack?.lastPathComponent ?? "fan")
+          : (dataSets.indices.contains(gamePicker.indexOfSelectedItem)
+            ? dataSetID(dataSets[gamePicker.indexOfSelectedItem]) : gameID))
+      let stableID: String
+      if fanPlaying, fanQueue.indices.contains(fanQueueIndex) {
+        let entry = fanQueue[fanQueueIndex]
+        stableID = entry.file + ":" + (entry.section.map(String.init) ?? "whole-file")
+      } else {
+        stableID = currentNeoCatalogueIdentity?.levelID
+          ?? currentNxlvURL?.lastPathComponent
+          ?? "level-\(picker.indexOfSelectedItem)"
+      }
+      let rules = new is ClassicSession ? "classic-dos-v1" : "neolemmix-v1"
+      let conditions = weeklyPlaying?.puzzle.conditions ?? TrolleyConditions(gameID: gameID, packID: packID, levelID: stableID, levelFingerprint: fingerprint,
+          rulesetVersion: rules, physicsMode: rules, population: new.total, rescueRequirement: new.required,
+          startingSkills: TrolleyCapture.skills(new.skills), timeLimitSeconds: new.remainingSeconds.map(Double.init))
+      if let classic = new as? ClassicSession {
+        ArcadeStore.shared.prepareSolutionTarget(initial: classic.initialSimulation, conditions: conditions,
+            resources: GameResources.resourceURL, buildVersion: TrolleyCapture.buildVersion)
+      }
+      arcadeLevel = ArcadeLevel(id: conditions.gameID + ":" + conditions.levelID,
+          title: currentNxlvURL?.deletingPathExtension().lastPathComponent ?? artworkLevel?.title ?? L10n.text("Lemmings"),
+          game: weeklyPlaying != nil ? L10n.text("Weekly Rescue")
+            : currentNxlvURL != nil ? (currentNeoPackName ?? L10n.text("NeoLemmix"))
+            : fanPlaying ? L10n.text("Fan levels") : activeTitle?.displayName ?? campaign?.name ?? L10n.text("Lemmings"),
+          rules: conditions.rulesetVersion, total: new.total, required: new.required, conditions: conditions)
+      if let classic = new as? ClassicSession {
+        playfield.hotSeatGhosts = ArcadeStore.shared.hotSeatGhosts(initial: .classic(classic.initialSimulation),
+          level: arcadeLevel, playerID: arcadeProfileID, sessionID: arcadeHotSeatID)
+      } else if let neo = new as? NeoLemmixSession {
+        playfield.hotSeatGhosts = ArcadeStore.shared.hotSeatGhosts(initial: .neolemmix(neo.recovery.initialState),
+          level: arcadeLevel, playerID: arcadeProfileID, sessionID: arcadeHotSeatID)
+      } else { playfield.hotSeatGhosts = nil }
+      if !restoringCheckpoint {
+        LevelCollections.record(currentCollectionEntry(), profileID: arcadeProfileID, attemptID: arcadeRunID)
+        if sequencePlayingIdentity == nil {
+          ArcadeStore.shared.beginAttempt(
+            id: arcadeRunID,
+            profileID: arcadeProfileID,
+            level: arcadeLevel!,
+            previousID: previousAttemptID)
+        }
+        runMovie.begin(ticksPerSecond: Double(new.ticksPerSecond), title: artworkLevel?.title ?? L10n.text("Lemmings"))
+      }
+      runMovie.onWillReview = { [weak self] in
+        self?.music.suspendOutput(); self?.soundtrack.suspendOutput(); self?.dj.suspendOutput(); self?.effects.suspendOutput()
+      }
+      runMovie.onDidReview = { [weak self] in
+        try? self?.music.resumeOutput(); self?.soundtrack.resumeOutput(); self?.dj.resumeOutput(); try? self?.effects.resumeOutput()
+      }
+      if let recorder = runMovie.recorder {
+        effects.onPlay = { [weak recorder] samples, rate, gain in recorder?.sound(samples: samples, rate: rate, gain: gain) }
+      }
     }
     let rootSize = window.contentView?.bounds.size ?? CGSize(width: 1280, height: 720)
     replaySize = CGSize(width: 1280, height: max(240, min(960, floor(1280 * rootSize.height / max(1, rootSize.width) / 2) * 2)))
@@ -8958,6 +9041,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   /// Saves progress for the game currently loaded.
   private func saveProgress() {
+    guard forumDaily == nil else { return }
     defer { ArcadeStore.shared.notifyProgressChanged() }
     guard !sequenceIsActive else { return }
     guard let flow, let key = loadedFlowProgressKey else { return }
@@ -8996,6 +9080,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   /// Draws whichever screen the game is on.
   private func renderScreen() {
+    if forumDaily != nil && phase == .results { return }
     let previousPhase = phase
     defer {
       applyDisplayMode()
@@ -9234,6 +9319,11 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   /// Moves past whichever screen is showing.
   private func advancePhase() {
+    if let daily = forumDaily {
+      if phase == .results { returnToLibrary() }
+      else if phase == .briefing { startForumDaily(day: daily.mixed.utcDay) }
+      return
+    }
     if currentNxlvURL != nil {
       guard phase == .results else { return }
       if let round = weeklyPlaying { startWeeklyRescue(round); return }
@@ -9268,6 +9358,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
         playFirstLevel(browse: homeItems[launchChoice].action == .neoReplay)
       case .collections:
         presentLevelCollections()
+      case .forumDaily:
+        showForumDaily()
       case .play:
         showHomePlay(true)
       case .hotSeat:
@@ -9335,6 +9427,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func requestQuit() {
+    if forumDaily != nil { returnToLibrary(); return }
     guard var current = flow else { return }
     current.requestQuit()
     flow = current
@@ -9385,8 +9478,8 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   /// Builds the status bar image from the imported panel graphics.
-  private func makePanelImage() -> CGImage? {
-    guard let graphics = assets?.panel else { return nil }
+  private func makePanelImage(assetsOverride: ClassicMainDATAssets? = nil) -> CGImage? {
+    guard let graphics = (assetsOverride ?? assets)?.panel else { return nil }
     let bytes = graphics.rgba(using: ClassicLemmingPalette.panelVGA)
     guard !bytes.isEmpty, let provider = CGDataProvider(data: bytes as CFData) else { return nil }
     return CGImage(
@@ -9711,6 +9804,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   private func finishSessionIfNeeded() {
     guard phase == .playing, let session, session.isComplete else { return }
+    if forumDaily != nil { finishForumDaily(); return }
     if let identity = sequencePlayingIdentity, let runID = sequencePlaylistStore?.activeRun?.id {
       recordSequenceWin(completed: identity, runID: runID, won: session.didWin)
     }
@@ -9871,8 +9965,9 @@ let achievementProgressKey = "ClassicAchievementProgress"
     }
     if isFastForward { parts.append(L10n.text("SPEED \(speedControl.label.replacingOccurrences(of: "×", with: "X"))")) }
     if session.isNuking { parts.append(L10n.text("NUKING")) }
+    if forumDaily != nil { parts.append(L10n.text("Daily Challenge")) }
     if session.isComplete {
-      parts.append(session.didWin ? L10n.text("COMPLETE — press N") : L10n.text("FAILED — press R"))
+      parts.append(forumDaily != nil ? L10n.text("Daily Challenge") : session.didWin ? L10n.text("COMPLETE — press N") : L10n.text("FAILED — press R"))
     }
     setStatus(parts.joined(separator: "   "))
     panel.gameplayStatus = (.init(tick: 0, released: session.released, total: session.total,
@@ -9903,6 +9998,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
     case .pause: togglePause()
     case .fastForward: toggleFastForward()
     case .nuke:
+      guard forumDaily == nil || (session as? NeoLemmixSession)?.forumAllowsNuke == true else { return }
       if session.canUndoNuke {
         session.undoNuke()
         haptics.seek(nuking: session.isNuking, tick: session.currentTick)
@@ -10567,7 +10663,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   @objc private func zoomOut() { setZoom(playfield.viewport.zoom - 1) }
 
   private func togglePrecisionZoom(_ kind: PrecisionZoomKind) {
-    guard phase == .playing, session?.isComplete == false else { return }
+    guard forumDaily == nil, phase == .playing, session?.isComplete == false else { return }
     gameplayKeyboard?.revealRewards()
     let wallet = PrecisionZoomController.shared
     guard wallet.toggle(kind) else {
@@ -10580,7 +10676,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func scrollPrecisionZoom(_ action: PrecisionZoomScrollAction, at point: CGPoint) {
-    guard phase == .playing, session?.isComplete == false else { return }
+    guard forumDaily == nil, phase == .playing, session?.isComplete == false else { return }
     let wallet = PrecisionZoomController.shared
     switch wallet.applyScroll(action) {
     case .changed: gameplayKeyboard?.revealRewards(); syncPrecisionZoom(at: point)
@@ -10590,6 +10686,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func syncPrecisionZoom(at point: CGPoint? = nil) {
+    guard forumDaily == nil else { return }
     let wallet = PrecisionZoomController.shared
     playfield.setPrecisionZoom(wallet.active != nil, magnification: CGFloat(wallet.magnification), at: point)
     speedControl.bulletTimeActive = wallet.active == .superzoom
@@ -10601,7 +10698,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private var extraSkillAvailable: Bool {
-    weeklyPlaying == nil && phase == .playing && session?.isComplete == false && playfield.precisionStatus.extraSkills > 0
+    forumDaily == nil && weeklyPlaying == nil && phase == .playing && session?.isComplete == false && playfield.precisionStatus.extraSkills > 0
       && ArcadeStore.shared.records.extraSkillSpent(attemptID: arcadeRunID, profileID: arcadeProfileID) == nil
       && session.map { session in session.skills.indices.contains { session.canGrantExtraSkill(at: $0) } } == true
   }
@@ -10670,6 +10767,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func retry() {
+    if let daily = forumDaily { startForumDaily(day: daily.mixed.utcDay, fresh: true); return }
     if let round = weeklyPlaying { startWeeklyRescue(round); return }
     let keepsLearningMusic = isLearningJourneyActive
     if !keepsLearningMusic { brakeMusicForRetry() }
@@ -10814,7 +10912,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
 
   /// Level skips apply to campaign ranks, not fan packs, playlists or practice.
   private var canSkipClassicLevel: Bool {
-    !fanPlaying && sequencePlayingIdentity == nil
+    forumDaily == nil && !fanPlaying && sequencePlayingIdentity == nil
       && classicSelectionRecordsCampaignProgress && flow?.canSkipLevel == true
   }
 
@@ -10845,6 +10943,13 @@ let achievementProgressKey = "ClassicAchievementProgress"
   @objc private func showLevelRecords() {
     if let nativeL2Window { nativeL2Window.showLevelRecords(); return }
     if let nativeL3Window { nativeL3Window.showLevelRecords(); return }
+    if let daily = forumDaily {
+      let page = GameMenuPage(title: L10n.text("Personal best"), subtitle: MobileForumDaily.dateLabel(daily.mixed.utcDay))
+      page.setStatistics([(try? daily.archive.best(daily.mixed)) ?? L10n.text("No verified finish yet")])
+      let back = page.addPrimaryAction(L10n.text("Back")) { GameScreen.shared.dismissAll() }
+      GameScreen.shared.present(page, owner: window, focus: back)
+      return
+    }
     ArcadeWindow.shared.actionReplayContext = { [weak self] in self?.leaderboardReplayContext() }
     ArcadeWindow.shared.showRecords(level: arcadeLevel, owner: window, background: playfield.levelImage, levels: recordLevelChoices())
   }
@@ -10929,6 +11034,212 @@ let achievementProgressKey = "ClassicAchievementProgress"
           flow?.screen == .title, GameCenterScores.shared.weeklyRound() != nil else { return }
     waitingForWeeklyActivity = false
     showWeeklyRescue()
+  }
+
+  private var forumDesktopArchive: MobileForumDailyArchive {
+    .standard(profileID: ArcadeStore.shared.playingProfileID)
+  }
+
+  private func showForumDaily(day: Int? = nil) {
+    guard let schedule = try? MobileForumDaily.activeSchedule(),
+      let today = ClassicForumChallengeCalendar.utcDay(Date()) else {
+      GameScreen.shared.message(L10n.text("Daily Challenge"), detail: L10n.text("Challenge catalogue unavailable.")); return
+    }
+    let selected = day ?? today
+    guard selected <= today, let event = schedule.event(onUTC: selected) else {
+      showForumDailyArchive(); return
+    }
+    let archive = forumDesktopArchive
+    let best = try? archive.best(event)
+    let page = GameMenuPage(title: L10n.text("Daily Challenge"), subtitle: MobileForumDaily.dateLabel(selected) + " UTC")
+    page.setStatistics([MobileForumDaily.mixedTitle(event), L10n.text("Personal best") + ": " + (best ?? L10n.text("No verified finish yet"))]
+      + MobileForumDaily.mixedRules(event) + [ForumOnlinePresentation.status(try? archive.onlineOutbox())])
+    let play = page.addPrimaryAction(L10n.text("Play or Resume")) { [weak self] in self?.startForumDaily(day: selected) }
+    let available: Bool
+    switch event.variant {
+    case .classic(let entry): available = dataSets.contains { $0.set.title == entry.sourceTitle && !GameStarterContent.isStarter(directory: $0.directory) }
+    case .lemmings2: available = (try? AppDistribution.lemmings2()) != nil
+    case .neoLemmix: available = !neoLemmixSources.isEmpty
+    case .chronicles: available = (try? AppDistribution.lemmings3()) != nil
+    }
+    play.isEnabled = !ArcadeStore.shared.hotSeatIsActive && available
+    if !play.isEnabled { page.setDetail(L10n.text("Matching original DOS game data or solo mode is unavailable.")) }
+    page.addSecondaryAction(L10n.text("Archive")) { [weak self] in self?.showForumDailyArchive() }
+    if ForumOnlinePresentation.candidateEnabled(), !ArcadeStore.shared.hotSeatIsActive {
+      page.addSecondaryAction(L10n.text("Rankings"),at:1) { [weak self,weak page] in
+        guard let self,let page else{return}; GameScreen.shared.dismiss(page)
+        ForumOnlineDesktopMenu.showBoard(event:event,archive:archive,window:window) { [weak self] in self?.showForumDaily(day:selected) }
+      }
+    }
+    if let urlString = event.variant.forumSource {
+      page.addSecondaryAction(L10n.text("Forum Challenge Source"), at: 1) {
+        if let source = URL(string: urlString) { NSWorkspace.shared.open(source) }
+      }
+    }
+    GameScreen.shared.present(page, owner: window, focus: play)
+  }
+
+  private func showForumDailyArchive() {
+    guard let schedule = try? MobileForumDaily.activeSchedule(), let today = ClassicForumChallengeCalendar.utcDay(Date()) else { return }
+    let page = GameMenuPage(title: L10n.text("Daily Challenge Archive"))
+    let start = MobileForumDaily.firstUTCDay
+    var focus: NSButton?
+    if today >= start {
+      for (index, day) in stride(from: min(today, schedule.seasons.last!.endExclusiveUTCDay - 1), through: start, by: -1).enumerated() {
+        guard let event = schedule.event(onUTC: day) else { continue }
+        let button = page.addListAction("\(MobileForumDaily.dateLabel(day)) · " + MobileForumDaily.mixedTitle(event), at: index) { [weak self] in
+          self?.showForumDaily(day: day)
+        }
+        if focus == nil { focus = button }
+      }
+    }
+    GameScreen.shared.present(page, owner: window, focus: focus)
+  }
+
+  private func startForumDaily(day: Int, fresh: Bool = false) {
+    guard !ArcadeStore.shared.hotSeatIsActive, !sequenceIsActive,
+          let today = ClassicForumChallengeCalendar.utcDay(Date()), day <= today,
+          let mixed = try? MobileForumDaily.activeSchedule().event(onUTC: day)
+    else {
+      GameScreen.shared.message(L10n.text("Daily Challenge"), detail: L10n.text("Matching original game data or solo mode is unavailable.")); return
+    }
+    if forumDaily == nil {
+      guard canLeaveCurrentAttempt() else { return }
+      saveProgress()
+    }
+    let archive = forumDesktopArchive
+    let previousFlow = forumDaily?.previousFlow ?? flow
+    let previousGameIndex = forumDaily?.previousGameIndex ?? gamePicker.indexOfSelectedItem
+    let previousLevelIndex = forumDaily?.previousLevelIndex ?? picker.indexOfSelectedItem
+    let calendar = mixed.classicCalendar()
+    let event = calendar?.scheduledEvent(onUTC: day)
+    do {
+      switch mixed.variant {
+      case .lemmings2(let entry):
+        let root = try AppDistribution.lemmings2()
+        let source = try Lemmings2ForumSource(root: root, index: entry.index)
+        let nativeEvent = try Lemmings2ForumEvent(edition: mixed.edition, utcDay: day, entry: entry, source: source)
+        if fresh { try archive.saveDesktopCheckpoint(nil, for: nativeEvent) }
+        forumDaily = .init(calendar: nil, mixed: mixed, event: nil, archive: archive, previousFlow: previousFlow,
+                           previousGameIndex: previousGameIndex, previousLevelIndex: previousLevelIndex)
+        guard openNativeL2(root, forum: .init(source: source, event: nativeEvent, archive: archive, mixed: mixed)) else { throw Lemmings2ForumError.wrongSource }
+        return
+      case .neoLemmix(let entry):
+        var found: (NeoLemmixForumSource, URL, URL)?
+        for candidate in neoLemmixSources {
+          guard let styles = candidate.stylesRoot else { continue }
+          let url = candidate.levelsRoot.appendingPathComponent("Original_Lemmings/Lemmings").appendingPathComponent(entry.relativePath)
+          guard let resolved = try? NeoLemmixForumSource(pack: entry.pack, relativePath: entry.relativePath, levelURL: url, stylesRoot: styles),
+                entry.accepts(resolved) else { continue }
+          found = (resolved, url, styles); break
+        }
+        guard let (source,url,styles) = found else { throw NeoLemmixForumError.wrongSource }
+        let nativeEvent = try NeoLemmixForumEvent(edition: mixed.edition, utcDay: day, entry: entry, source: source)
+        let saved = fresh ? nil : try archive.desktopCheckpoint(for: nativeEvent)
+        forumDaily = .init(calendar: nil, mixed: mixed, event: nil, archive: archive, previousFlow: previousFlow,
+                           previousGameIndex: previousGameIndex, previousLevelIndex: previousLevelIndex)
+        GameScreen.shared.dismissAll()
+        suspendCurrentEngine(savesProgress: false)
+        guard loadNxlv(url, stylesDirectory: styles, packName: entry.pack, expectedSourceRevision: entry.sourceRevision,
+                       forum: (source, nativeEvent, saved)) else { throw NeoLemmixForumError.wrongSource }
+        return
+      case .chronicles(let entry):
+        let root = try AppDistribution.lemmings3()
+        let source = try Lemmings3ForumSource(root: root, number: entry.number, population: entry.population)
+        let nativeEvent = try Lemmings3ForumEvent(edition: mixed.edition, utcDay: day, entry: entry, source: source)
+        if fresh { try archive.saveDesktopCheckpoint(nil, for: nativeEvent) }
+        forumDaily = .init(calendar: nil, mixed: mixed, event: nil, archive: archive, previousFlow: previousFlow,
+                           previousGameIndex: previousGameIndex, previousLevelIndex: previousLevelIndex)
+        guard openNativeL3(root, forum: .init(source: source, event: nativeEvent, archive: archive, mixed: mixed)) else { throw Lemmings3ForumError.wrongSource }
+        return
+      case .classic: break
+      }
+      guard !sequelIsActive, let calendar, let event,
+          let title = event.entry.sourceTitle,
+          let source = dataSets.first(where: { $0.set.title == title && !GameStarterContent.isStarter(directory: $0.directory) }),
+          let index = source.set.campaign.levels.firstIndex(where: { $0.rank == event.entry.rank && $0.number == event.entry.number })
+      else { throw ClassicForumChallengeSessionError.wrongSource }
+      let saved = fresh ? nil : try archive.desktopCheckpoint(for: event)
+      let entry = source.set.campaign.levels[index]
+      let ground = try ClassicGroundSet.load(style: entry.level.groundStyle, from: source.directory)
+      let special = entry.level.specialStyle == 0 ? nil : try ClassicSpecialGraphic.load(index: entry.level.specialStyle - 1, from: source.directory)
+      let sprites = try ClassicMainDATAssets.load(from: source.directory)
+      forumDaily = .init(calendar: calendar, mixed: mixed, event: event, archive: archive, previousFlow: previousFlow,
+        previousGameIndex: previousGameIndex, previousLevelIndex: previousLevelIndex)
+      GameScreen.shared.dismissAll()
+      activeTitle = title
+      classicSelectionRecordsCampaignProgress = false
+      var isolated = ClassicGameFlow(ranks: [.init(name: entry.rank, levelIndices: [index])])
+      isolated.selectLevel(rank: 0, position: 0, recordsCampaignProgress: false)
+      isolated.beginPlaying()
+      flow = isolated
+      guard buildLevel(entry, groundOverride: ground, specialOverride: special, assetsOverride: sprites,
+                       mechanicsOverride: ClassicDOSMechanics(title: title, rank: entry.rank), forum: (calendar, day, saved)) else {
+        throw ClassicForumChallengeSessionError.wrongSource
+      }
+      panel.resetNukeGesture()
+      if saved != nil { playfield.startCountdown.cancel(); isPaused = true; panel.isPaused = true }
+      panel.isMenuMode = false
+      phase = .playing
+      renderScreen()
+      effects.play(.levelStart)
+      saveRunCheckpoint(immediately: true)
+    } catch {
+      if forumDaily != nil { prepareLibrary(preservingMusic: false) }
+      GameScreen.shared.message(L10n.text("Daily Challenge"), detail: L10n.text("The exact original level or daily save could not be loaded."))
+    }
+  }
+
+  private func saveForumDailyCheckpoint() throws {
+    guard let daily = forumDaily else { return }
+    if let nativeL2Window { try nativeL2Window.saveBeforeSessionChange(); return }
+    if let nativeL3Window { try nativeL3Window.saveBeforeSessionChange(); return }
+    if let neo = session as? NeoLemmixSession, let event = neo.forumEvent, !neo.isComplete, let saved = neo.forumCheckpoint {
+      try daily.archive.saveDesktopCheckpoint(saved, for: event); return
+    }
+    guard let event = daily.event, let classic = session as? ClassicSession,
+      classic.forumEvent == event, !classic.isComplete, let saved = classic.forumCheckpoint else { return }
+    try daily.archive.saveDesktopCheckpoint(saved, for: event)
+  }
+
+  private func finishForumDaily() {
+    guard let daily = forumDaily, let session else { return }
+    phase = .results; playfield.phase = .results
+    panel.isMenuMode = true
+    isPaused = true; panel.isPaused = true
+    stopAttemptMusic()
+    var detail = L10n.text("No verified finish.")
+    var canRetry = true
+    do {
+      if let classic = session as? ClassicSession, let calendar = daily.calendar, let event = daily.event {
+        if classic.didWin {
+          let result = try daily.archive.recordFinish(classic.verifiedForumFinish(), calendar: calendar, onlineEvent: daily.mixed)
+          detail = L10n.text("Verified daily finish") + " · " + MobileForumDaily.scoreLabel(result.score)
+        }
+        try daily.archive.saveDesktopCheckpoint(nil, for: event)
+      } else if let neo = session as? NeoLemmixSession, let event = neo.forumEvent {
+        if neo.didWin {
+          let result = try daily.archive.recordFinish(neo.verifiedForumFinish(), event: event, onlineEvent: daily.mixed)
+          detail = L10n.text("Verified daily finish") + " · " + MobileForumDailyArchive.scoreLabel(result.score)
+        }
+        try daily.archive.saveDesktopCheckpoint(nil, for: event)
+      } else { throw ForumMixedCalendarError.invalidManifest }
+    } catch {
+      detail = L10n.text("Daily result could not be verified or saved.")
+      canRetry = false
+    }
+    playfield.overlayTitle = session.didWin && canRetry ? L10n.text("Daily Challenge Complete") : L10n.text("Daily Challenge")
+    playfield.overlayLines = [detail, ForumOnlinePresentation.status(try? daily.archive.onlineOutbox())]
+    playfield.overlayFooter = L10n.text("Return to Daily Challenge")
+    let result = GameMenuPage(title: playfield.overlayTitle ?? L10n.text("Daily Challenge"), subtitle: MobileForumDaily.dateLabel(daily.mixed.utcDay))
+    result.setStatistics([detail])
+    let back = result.addPrimaryAction(L10n.text("Daily Challenge")) { [weak self] in self?.returnToLibrary() }
+    if canRetry {
+      result.addSecondaryAction(L10n.text("Retry")) { [weak self] in self?.startForumDaily(day: daily.mixed.utcDay, fresh: true) }
+    } else {
+      result.addSecondaryAction(L10n.text("Try saving again")) { [weak self] in self?.finishForumDaily() }
+    }
+    GameScreen.shared.present(result, owner: window, focus: back)
   }
 
   private func showWeeklyRescue() {
@@ -11042,6 +11353,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func nextLevel() {
+    if forumDaily != nil { returnToLibrary(); return }
     guard allowNavigationAwayFromSequence() else { return }
     guard currentNxlvURL == nil, let campaign else { return }
     let next = picker.indexOfSelectedItem + 1
@@ -11061,6 +11373,7 @@ let achievementProgressKey = "ClassicAchievementProgress"
   }
 
   private func presentLevelHints(guided: Bool) {
+    guard forumDaily == nil else { return }
     if let nativeL2Window { nativeL2Window.showLevelHints(); return }
     if let nativeL3Window { nativeL3Window.showLevelHints(); return }
     guard let session, phase == .playing || phase == .briefing || phase == .results else {

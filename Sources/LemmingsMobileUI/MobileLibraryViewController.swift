@@ -31,7 +31,8 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         case firstPlayer, whatsNew, effectsWelcome, telemetryConsent, insightsToken, insightsClear, familiarNames
         case about, aboutForums, developerTip
         case levelDetails
-        case journey, progression, techniques, rankings, weeklyRescue
+        case journey, progression, techniques, rankings, weeklyRescue, forumDaily, forumDailyArchive, forumDailyDay(Int)
+        case forumOnlineConsent, forumOnlineIdentity(Int), forumOnlineCountry(Int, Bool, String?), forumOnlineBoard(Int, String?)
         case communityPlaylists, communityPlaylist, communityPlaylistInput, communityPublication(UUID)
         case collections, creatorSpotlights, shortGames, l2Practice, playlists, playlist(UUID), addToPlaylist, players, cloudSaves, shuffleAll, hotSeat, hotSeats, progress, profileStatistics, progressPlayer(String), progressLevel(String, String?), records, achievements, recordLevel(String), recordHint(String)
     }
@@ -98,6 +99,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
     var nextSavedTotalRefresh: CFTimeInterval = 0
     var savedCountTask: Task<Void, Never>?
     var route = Route.home
+    var forumOnlineBoardState:ForumOnlineBoardState = .unavailable
+    var forumOnlineBoardTask:Task<Void,Never>?
+    var forumOnlineInitialsDraft = ""
+    var forumOnlineCountryDraft: String?
+    var forumOnlineContinue: (() -> Void)?
+    var forumOnlineConsentReturn = Route.home
     struct NavigationPosition {
         let route: Route
         let offset: CGPoint
@@ -1217,11 +1224,15 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             if let support = supportPurchases.homeAction(storeBuild: MobileResourceAccess.isStore) {
                 canvas.page.footer.append(support)
             }
+            if ForumOnlinePresentation.candidateEnabled(), hotSeat == nil, game == nil,
+               (try? MobileForumDailyArchive.standard(profileID:profiles.activeID).onlineOutbox().consent) == .undecided {
+                canvas.page.footer.append(.init("forum.online.offer", L10n.text("Optional Daily Rankings")))
+            }
             canvas.preview = nil
         case .play:
             let routes = homeContinuations()
             canvas.page = MobileHomeArt.playPage(journey: routes.journey, resume: routes.resume,
-                families: gameFamilyActions(), collectionsAvailable: catalogue != nil, subtitle: subtitle,
+                families: [.init("forumDaily", L10n.text("Daily Challenge"))] + gameFamilyActions(), collectionsAvailable: catalogue != nil, subtitle: subtitle,
                 television: television, showsCreatorSpotlight: !CreatorSpotlight.published().isEmpty)
             canvas.preview = nil
         case .support:
@@ -1330,6 +1341,12 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
             canvas.page = progressionPage(subtitle: subtitle); canvas.preview = nil
         case .techniques:
             canvas.page = techniquePage(subtitle: subtitle); canvas.preview = nil
+        case .forumDaily, .forumDailyArchive, .forumDailyDay:
+            canvas.page = forumDailyPage()
+            canvas.preview = nil
+        case .forumOnlineConsent, .forumOnlineIdentity, .forumOnlineCountry, .forumOnlineBoard:
+            canvas.page = forumOnlinePage()
+            canvas.preview = nil
         case .weeklyRescue:
             canvas.page = weeklyRescuePage()
             canvas.preview = nil
@@ -1613,6 +1630,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         if route != next { canvas.focusedID = nil }
         globalNavigation.focusedID = nil
         route = next; notice = ""
+        refreshForumOnlineBoard()
         if next == .home, let id = pendingCommunityPlaylist {
             Task { [weak self] in
                 guard let self, self.route == .home, self.pendingCommunityPlaylist == id else { return }
@@ -1641,6 +1659,7 @@ extension MobileLibraryViewController: UIDocumentPickerDelegate {}
         }
     }
     func handle(_ id: String) {
+        if handleForumOnline(id) || handleForumDaily(id) { return }
         if handleWeeklyRescue(id) { return }
         if confirmingGameAssetLicence {
             guard id == "gameAssets.cancel" || id == "gameAssets.agree" else { return }

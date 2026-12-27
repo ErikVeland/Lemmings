@@ -29,6 +29,11 @@ def copy_parity_resources(resources, app):
             shutil.rmtree(destination)
         if source.is_dir():
             shutil.copytree(source, destination)
+    if os.environ.get("FORUM_MIXED_CHALLENGES") == "1":
+        marker = app / "Progression/ForumMixed/candidate-activation-v1.txt"
+        if not marker.parent.is_dir():
+            raise RuntimeError("Missing pinned mixed challenge manifests")
+        marker.write_text("mixed-forum-v1-20261227\n")
     activation = os.environ.get("IOS_GAME_CENTER_ACTIVATION")
     if activation:
         from game_center import validate_activation

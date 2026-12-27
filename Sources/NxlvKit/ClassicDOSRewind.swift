@@ -122,6 +122,7 @@ public struct ClassicDOSRewind: Codable, Sendable {
     public mutating func beginNuke() {
         guard !simulation.isNuking else { return }
         simulation.beginNuke()
+        guard simulation.isNuking else { return }
         discardFutureCommands()
         commands.append(LoggedCommand(tick: simulation.tickCount, action: .nuke))
         appliedCommandCount = commands.count
@@ -166,7 +167,7 @@ public struct ClassicDOSRewind: Codable, Sendable {
     /// The earliest tick that history still reaches.
     public var earliestTick: Int { keyframes.first?.tick ?? simulation.tickCount }
     public var currentTick: Int { simulation.tickCount }
-    public var canRewind: Bool { simulation.tickCount > earliestTick }
+    public var canRewind: Bool { simulation.challengeRules?.noRewind != true && simulation.tickCount > earliestTick }
     /// Commands that belong to the current point, excluding a future kept for scrubbing.
     public var appliedCommands: [LoggedCommand] { Array(commands.prefix(appliedCommandCount)) }
 
@@ -221,7 +222,7 @@ public struct ClassicDOSRewind: Codable, Sendable {
 
     /// Prepare a private cursor without replaying ticks on the caller's input path.
     public func preparedSeek(toTick target: Int) -> ClassicDOSRewind? {
-        guard target >= earliestTick else { return nil }
+        guard target >= earliestTick, simulation.challengeRules?.noRewind != true || target >= currentTick else { return nil }
         var copy = self
         if target < simulation.tickCount {
             guard let keyframe = keyframes.last(where: { $0.tick <= target }) else { return nil }
@@ -238,7 +239,7 @@ public struct ClassicDOSRewind: Codable, Sendable {
     /// Returns false when the target is outside the history that is still held.
     @discardableResult
     public mutating func seek(toTick target: Int) -> Bool {
-        guard target >= earliestTick else { return false }
+        guard target >= earliestTick, simulation.challengeRules?.noRewind != true || target >= currentTick else { return false }
         if target == simulation.tickCount { return true }
 
         // Seeking forward from here is cheaper than restarting from a keyframe.

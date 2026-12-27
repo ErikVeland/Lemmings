@@ -53,6 +53,7 @@ extension MobileGameViewController {
     }
 
     func showHints(stage: Int = 0, returningTo caller: (() -> Void)? = nil) {
+        guard !isForumDaily else { return }
         guard !session.isReadOnly else { pausePlay(showControls: true); return }
         let returnToCaller = caller ?? overlayReturnAction()
         pauseForPlanning()

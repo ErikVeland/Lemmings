@@ -1,0 +1,203 @@
+[
+  {
+    "engine" : "classic-dos-original",
+    "family" : "anthology-263-rescue",
+    "finalStateHash" : "8a3fb6586f1857c844547c0fdf91281f03dc209638b5cb224132a8e33fd2fa98",
+    "levelFingerprint" : "a892643f1bb90882b8066f48d396a7d034c6dadfec57ba5043af6117ef20853e",
+    "number" : 23,
+    "provenSaved" : 79,
+    "provenTicks" : 847,
+    "rank" : "Tricky",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "minimumSaved" : 73,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "faf457d8ea630655913167cba6def33f1bafeaf4f0d575af75e3029a50909aec",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "From The Boundary Line"
+  },
+  {
+    "engine" : "classic-dos-original",
+    "family" : "anthology-263-rescue",
+    "finalStateHash" : "765c42be893c3ee27c2e09f26f728609b11656b759c832587f2ca20b7f11f9d4",
+    "levelFingerprint" : "982b219c1d344ca29ca45ca39333778b090b5f881a9521257db783f7266723e0",
+    "number" : 6,
+    "provenSaved" : 50,
+    "provenTicks" : 1517,
+    "rank" : "Taxing",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "minimumSaved" : 50,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "fc6b1d81a4d7033bc4b687f2b918484acc01a48ffb896f3f02a051e219335a4a",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "Compression Method 1"
+  },
+  {
+    "engine" : "classic-dos-original",
+    "family" : "anthology-263-rescue",
+    "finalStateHash" : "e76057f6875e2b5ed908848861d03219bd24cc653f0fa633260177de76c4f25a",
+    "levelFingerprint" : "79f03693e23db97e71c9db8fa09f7bd8491b3fa6b1c4077c88124864c31cb489",
+    "number" : 13,
+    "provenSaved" : 80,
+    "provenTicks" : 3506,
+    "rank" : "Taxing",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "minimumSaved" : 80,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "7c74555125cb4c4f95436041a8aa5c3c350aed90bb7c9edd3967df6ba384ac83",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "Upsidedown World"
+  },
+  {
+    "engine" : "classic-dos-original",
+    "family" : "anthology-263-capped",
+    "finalStateHash" : "7c945035d66e9826cea2915934a6885ae2722e9ea7b67ecbdb9e307c3fefeb9a",
+    "levelFingerprint" : "f25e2f6321415a670af03391d562e29bf22e1f487d9112abbaf39a5fc8a962d9",
+    "number" : 26,
+    "provenSaved" : 80,
+    "provenTicks" : 2108,
+    "rank" : "Taxing",
+    "rules" : {
+      "caps" : [
+        "builder",
+        8
+      ],
+      "minimumSaved" : 79,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "e2b2e0a763a8566e685faed7c817b72331a24da0605882e7a9ebf3a7d105d5bd",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "Triple Trouble"
+  },
+  {
+    "engine" : "classic-dos-original",
+    "family" : "anthology-263-rescue",
+    "finalStateHash" : "e8505b5dcac45b24f5a5824757f655acf6ed7ca4d9e4a081fd632d2dd471b81e",
+    "levelFingerprint" : "e027309e055504e17693b11f9aa2a4a3a77a29dafd10f0bdae7a73ca10e8382b",
+    "number" : 23,
+    "provenSaved" : 80,
+    "provenTicks" : 2932,
+    "rank" : "Taxing",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "minimumSaved" : 80,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "7c74555125cb4c4f95436041a8aa5c3c350aed90bb7c9edd3967df6ba384ac83",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "King of the castle"
+  },
+  {
+    "engine" : "classic-dos-original",
+    "family" : "anthology-263-rescue",
+    "finalStateHash" : "8ed762932822b29c53dfb0ece04011412af4c8e3ef3c7471aaf59713ac9cc8f1",
+    "levelFingerprint" : "568227528c1142b0a07ce7af4cc32f8a00c0f61d6728c896530c1c35acd4f732",
+    "number" : 1,
+    "provenSaved" : 80,
+    "provenTicks" : 5328,
+    "rank" : "Mayhem",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "minimumSaved" : 80,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "7c74555125cb4c4f95436041a8aa5c3c350aed90bb7c9edd3967df6ba384ac83",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "Steel Works"
+  },
+  {
+    "engine" : "classic-dos-original",
+    "family" : "anthology-263-rescue",
+    "finalStateHash" : "fc49ad5e94e3e820be4f01a6c6fb97c5ae34f0196b79555c0e2ef433812a13d9",
+    "levelFingerprint" : "dcf5493d885935f92e0c92b454ee160367013be75af7a5876627259ef40f6d4d",
+    "number" : 9,
+    "provenSaved" : 80,
+    "provenTicks" : 2817,
+    "rank" : "Mayhem",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "minimumSaved" : 80,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "7c74555125cb4c4f95436041a8aa5c3c350aed90bb7c9edd3967df6ba384ac83",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "Curse of the Pharaohs"
+  },
+  {
+    "engine" : "classic-dos-original",
+    "family" : "anthology-263-rescue",
+    "finalStateHash" : "38b2a3601e45bfe2138be71f91463c1e04bbb98a3314704fcad9f52f6fbb419e",
+    "levelFingerprint" : "d74c50e8574150d410b9ca1593fb541cf446b1be676a393d6abd7bc8cc784791",
+    "number" : 29,
+    "provenSaved" : 78,
+    "provenTicks" : 5100,
+    "rank" : "Mayhem",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "minimumSaved" : 76,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "b55d5736b1202cdfc9d3ca29c172f021fa1164f4ef9431be081f80d8cabc2ddf",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "Save Me"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "anthology-263-capped",
+    "finalStateHash" : "7551b30991d6d9cee8fb389b58d9c85669a9b88732ed7c6a1ea0b63ccf318b7c",
+    "levelFingerprint" : "2db19cb33b2f275b06dcb80c93d3b4f35f6c9885c3c0c13f7603c0ecc32486fe",
+    "number" : 4,
+    "provenSaved" : 20,
+    "provenTicks" : 3025,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+        "climber",
+        1
+      ],
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "fb97ed8e29082aed6ce9f7c602e31396b7ab363d3d19856d261027d26434687d",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "The race against cliches"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "anthology-263-capped",
+    "finalStateHash" : "866e3d36b47156949d9437064a799c90a39c77402ee9ccc6bea63038272d9434",
+    "levelFingerprint" : "643646494d9760c3317d9d9a9259498b5367c506ac7629e4e4e191f90b67f709",
+    "number" : 1,
+    "provenSaved" : 56,
+    "provenTicks" : 1163,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+        "bomber",
+        2
+      ],
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "1a9db72ada10d0e22f25f87ea842af5316b4a23174f1b986abfe67beb24093b4",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=263.0",
+    "title" : "LeMming ToMato KetchUp fAcilitY"
+  }
+]

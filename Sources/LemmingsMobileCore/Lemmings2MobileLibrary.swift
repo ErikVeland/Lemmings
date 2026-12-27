@@ -160,6 +160,17 @@ public final class Lemmings2MobileLibrary: MobileCampaignPreviewLibrary {
             fingerprint: levelFingerprints[index], recordsProgress: !preview && override == nil)
     }
 
+    public func loadForumDaily(entry: Lemmings2ForumChallengeEntry, day: Int, edition: String) throws -> MobileLevelContent {
+        let source = try Lemmings2ForumSource(root: directory, index: entry.index)
+        let event = try Lemmings2ForumEvent(edition: edition, utcDay: day, entry: entry, source: source)
+        let content = try makeContent(level: source.level, style: source.style,
+            population: entry.rules.population, skills: nil, summary: levels[entry.index],
+            identifier: event.leaderboardID, fingerprint: source.fingerprint, recordsProgress: false)
+        guard let session = content.session as? Lemmings2MobileSession else { throw MobileSessionError.changedLevel }
+        try session.beginForumAttempt(source: source, event: event)
+        return content
+    }
+
     public func loadPractice(at index: Int, skills: [Lemmings2Runtime.Skill]) throws -> MobileLevelContent {
         guard skills.count == 8, Set(skills).count == 8, !skills.contains(.unused) else { throw MobileSessionError.unsupportedControl }
         let practice = try Lemmings2Practice(root: directory)

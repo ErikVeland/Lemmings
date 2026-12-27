@@ -203,7 +203,7 @@ extension MobileGameViewController {
         case .pause:
             handle(.pause)
         case .library: leaveToLibrary()
-        case .hints: pauseForPlanning(); showHints()
+        case .hints: if !isForumDaily { pauseForPlanning(); showHints() }
         case .help: pauseForPlanning(); showControlsHelp()
         case .settings: pauseForPlanning(); showInGameSettings()
         case .djShuffle: shuffleMusic()

@@ -1,0 +1,2705 @@
+[
+  {
+    "adaptation": false,
+    "allowed": [
+      "basher",
+      "digger"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 8,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "basher",
+      "miner"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 8,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 20,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 1,
+      "climber": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 20,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": 60,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {
+      "builder": 4
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 24,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 24,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tricky",
+    "seconds": 60,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "basher": 0,
+      "bomber": 0,
+      "digger": 0,
+      "miner": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "percent",
+    "number": 28,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": 98,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder",
+      "miner"
+    ],
+    "caps": {
+      "builder": 8,
+      "miner": 4
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 30,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 3
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 8,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Taxing",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 12,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Taxing",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 5
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 26,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Taxing",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 13,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 12,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "digger"
+    ],
+    "caps": {
+      "digger": 9
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 11,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "digger"
+    ],
+    "caps": {
+      "digger": 7
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 30,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Taxing",
+    "seconds": 60,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "climber": 0,
+      "floater": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 13,
+    "offset": 0,
+    "population": 20,
+    "post": 24866,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": 19,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 9,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 26,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 10,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 16,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 3,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Taxing",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 20,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 27,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 6,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 10,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Taxing",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 15,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Taxing",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 18,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 13,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 17,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 18,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 3,
+    "offset": 0,
+    "population": 80,
+    "post": 24866,
+    "rank": "Wild",
+    "seconds": null,
+    "strict": false,
+    "target": 66,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {
+      "builder": 12
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 18,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 26,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 29,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 9,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "builder",
+      "digger"
+    ],
+    "caps": {
+      "builder": 2,
+      "digger": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 1,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "miner"
+    ],
+    "caps": {
+      "miner": 5
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "percent",
+    "number": 2,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": 98,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "miner"
+    ],
+    "caps": {
+      "miner": 5
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "percent",
+    "number": 3,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": 98,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "digger"
+    ],
+    "caps": {
+      "digger": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 4,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": null,
+    "caps": {
+      "basher": 1,
+      "digger": 0,
+      "miner": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 5,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "miner"
+    ],
+    "caps": {
+      "miner": 1000
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 6,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "climber",
+      "blocker",
+      "basher",
+      "miner",
+      "digger"
+    ],
+    "caps": {
+      "basher": 1,
+      "blocker": 1,
+      "climber": 2,
+      "digger": 1,
+      "miner": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 7,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "climber",
+      "builder"
+    ],
+    "caps": {
+      "builder": 2,
+      "climber": 20
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 8,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": 60,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "basher"
+    ],
+    "caps": {
+      "basher": 1000
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 9,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "climber",
+      "miner"
+    ],
+    "caps": {
+      "climber": 1,
+      "miner": 3
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 10,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "blocker",
+      "builder",
+      "digger"
+    ],
+    "caps": {
+      "blocker": 1,
+      "builder": 3,
+      "digger": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "percent",
+    "number": 11,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": 60,
+    "strict": false,
+    "target": 96,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "builder",
+      "miner"
+    ],
+    "caps": {
+      "builder": 4,
+      "miner": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 12,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": 60,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": null,
+    "caps": {
+      "builder": 3
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 13,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": 60,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {
+      "builder": 8
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 14,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "blocker",
+      "basher",
+      "digger"
+    ],
+    "caps": {
+      "basher": 1,
+      "blocker": 3,
+      "digger": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "percent",
+    "number": 15,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": 94,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "builder",
+      "miner"
+    ],
+    "caps": {
+      "builder": 1,
+      "miner": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 16,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": null,
+    "caps": {
+      "basher": 0,
+      "digger": 0,
+      "miner": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "percent",
+    "number": 17,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": 98,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": null,
+    "caps": {
+      "basher": 1,
+      "digger": 0,
+      "miner": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 18,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": [
+      "climber",
+      "floater",
+      "bomber",
+      "blocker",
+      "builder",
+      "basher",
+      "miner",
+      "digger"
+    ],
+    "caps": {
+      "basher": 1,
+      "blocker": 1,
+      "bomber": 1,
+      "builder": 1,
+      "climber": 1,
+      "digger": 1,
+      "floater": 1,
+      "miner": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 19,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": true,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 20,
+    "offset": 0,
+    "population": null,
+    "post": 24866,
+    "rank": "Tame",
+    "seconds": 31,
+    "strict": false,
+    "target": null,
+    "topic": 908
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "bomber": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "losses",
+    "number": 2,
+    "offset": 135,
+    "population": null,
+    "post": 10797,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": 1,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 15,
+    "offset": 165,
+    "population": 50,
+    "post": 11127,
+    "rank": "Wild",
+    "seconds": null,
+    "strict": false,
+    "target": 47,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 15,
+    "offset": 180,
+    "population": 50,
+    "post": 11158,
+    "rank": "Wild",
+    "seconds": null,
+    "strict": false,
+    "target": 48,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 20,
+    "offset": 210,
+    "population": null,
+    "post": 11397,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0,
+      "digger": 2,
+      "floater": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 11,
+    "offset": 225,
+    "population": null,
+    "post": 11504,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0,
+      "digger": 1,
+      "floater": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 11,
+    "offset": 225,
+    "population": null,
+    "post": 11537,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 7,
+    "offset": 225,
+    "population": null,
+    "post": 11572,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "percent",
+    "number": 11,
+    "offset": 225,
+    "population": null,
+    "post": 11572,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": 98,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 30,
+    "offset": 225,
+    "population": null,
+    "post": 11572,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0,
+      "climber": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 12,
+    "offset": 225,
+    "population": null,
+    "post": 11602,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 12,
+    "offset": 240,
+    "population": 80,
+    "post": 11658,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 79,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "percent",
+    "number": 18,
+    "offset": 270,
+    "population": null,
+    "post": 11817,
+    "rank": "Taxing",
+    "seconds": null,
+    "strict": false,
+    "target": 98,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "climber",
+      "blocker",
+      "builder",
+      "basher",
+      "miner",
+      "digger"
+    ],
+    "caps": {
+      "basher": 3,
+      "blocker": 2,
+      "builder": 1,
+      "climber": 2,
+      "digger": 2,
+      "miner": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "target",
+    "number": 17,
+    "offset": 270,
+    "population": 80,
+    "post": 11981,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": 77,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 6
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "target",
+    "number": 4,
+    "offset": 285,
+    "population": 40,
+    "post": 12120,
+    "rank": "Taxing",
+    "seconds": null,
+    "strict": false,
+    "target": 36,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 4
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 8,
+    "offset": 285,
+    "population": null,
+    "post": 12143,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "digger",
+      "basher",
+      "builder"
+    ],
+    "caps": {
+      "basher": 1,
+      "builder": 1,
+      "digger": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 5,
+    "offset": 285,
+    "population": null,
+    "post": 12177,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder",
+      "digger"
+    ],
+    "caps": {
+      "builder": 3,
+      "digger": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 3,
+    "offset": 285,
+    "population": null,
+    "post": 12179,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 7
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 19,
+    "offset": 285,
+    "population": null,
+    "post": 12180,
+    "rank": "Wild",
+    "seconds": 120,
+    "strict": true,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 14,
+    "offset": 285,
+    "population": null,
+    "post": 12181,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 3
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 20,
+    "offset": 300,
+    "population": null,
+    "post": 12192,
+    "rank": "Wild",
+    "seconds": 60,
+    "strict": true,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 6,
+    "offset": 330,
+    "population": null,
+    "post": 12652,
+    "rank": "Wild",
+    "seconds": 60,
+    "strict": true,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 17,
+    "offset": 330,
+    "population": null,
+    "post": 12652,
+    "rank": "Wild",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 12
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 13,
+    "offset": 330,
+    "population": null,
+    "post": 12675,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "basher": 2,
+      "builder": 11
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 13,
+    "offset": 330,
+    "population": null,
+    "post": 12708,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 7,
+    "offset": 375,
+    "population": 80,
+    "post": 13467,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 76,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "bomber": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 6,
+    "offset": 90,
+    "population": 80,
+    "post": 8980,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 79,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 1,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": 48,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 3,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": 48,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 10,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": 79,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 11,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": 40,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 14,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": 48,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 19,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": 49,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 5,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Wild",
+    "seconds": null,
+    "strict": false,
+    "target": 75,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 12,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Wild",
+    "seconds": null,
+    "strict": false,
+    "target": 49,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 13,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Wild",
+    "seconds": null,
+    "strict": false,
+    "target": 77,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 15,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Wild",
+    "seconds": null,
+    "strict": false,
+    "target": 47,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 18,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Wild",
+    "seconds": null,
+    "strict": false,
+    "target": 78,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 1,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 49,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 4,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 49,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 6,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 79,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 7,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 75,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 8,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 46,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 9,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 48,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 10,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 48,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 12,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 78,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 15,
+    "offset": 45,
+    "population": 50,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 46,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 16,
+    "offset": 45,
+    "population": 6,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 5,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 20,
+    "offset": 45,
+    "population": 70,
+    "post": 8564,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": 69,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 10,
+    "offset": 45,
+    "population": 21,
+    "post": 8564,
+    "rank": "Havoc",
+    "seconds": null,
+    "strict": false,
+    "target": 12,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 13,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Havoc",
+    "seconds": null,
+    "strict": false,
+    "target": 79,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 15,
+    "offset": 45,
+    "population": 10,
+    "post": 8564,
+    "rank": "Havoc",
+    "seconds": null,
+    "strict": false,
+    "target": 9,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 17,
+    "offset": 45,
+    "population": 80,
+    "post": 8564,
+    "rank": "Havoc",
+    "seconds": null,
+    "strict": false,
+    "target": 79,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 20,
+    "offset": 45,
+    "population": 60,
+    "post": 8564,
+    "rank": "Havoc",
+    "seconds": null,
+    "strict": false,
+    "target": 53,
+    "topic": 263
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "bomber",
+      "blocker"
+    ],
+    "caps": {
+      "bomber": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "native",
+    "number": 6,
+    "offset": 105,
+    "population": null,
+    "post": 28559,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "basher",
+      "miner"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 8,
+    "offset": 105,
+    "population": null,
+    "post": 28559,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "basher",
+      "digger"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 8,
+    "offset": 105,
+    "population": null,
+    "post": 28559,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "climber",
+      "floater",
+      "bomber",
+      "builder"
+    ],
+    "caps": {
+      "builder": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "native",
+    "number": 12,
+    "offset": 105,
+    "population": null,
+    "post": 28663,
+    "rank": "Tricky",
+    "seconds": 60,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "climber",
+      "floater",
+      "bomber",
+      "builder"
+    ],
+    "caps": {
+      "bomber": 5,
+      "builder": 2,
+      "climber": 3,
+      "floater": 3
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "native",
+    "number": 12,
+    "offset": 105,
+    "population": null,
+    "post": 28663,
+    "rank": "Tricky",
+    "seconds": 60,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "climber",
+      "blocker",
+      "builder",
+      "basher"
+    ],
+    "caps": {
+      "basher": 5,
+      "blocker": 2,
+      "builder": 3,
+      "climber": 2
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "percent",
+    "number": 24,
+    "offset": 120,
+    "population": null,
+    "post": 28702,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": 93,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "blocker",
+      "basher",
+      "floater",
+      "builder"
+    ],
+    "caps": {
+      "basher": 2,
+      "blocker": 2,
+      "builder": 4,
+      "floater": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 10,
+    "offset": 165,
+    "population": null,
+    "post": 28817,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "basher": 2,
+      "bomber": 0,
+      "digger": 0,
+      "miner": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "percent",
+    "number": 18,
+    "offset": 165,
+    "population": null,
+    "post": 28817,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": 66,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "basher": 1,
+      "bomber": 0,
+      "digger": 0,
+      "miner": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "native",
+    "number": 5,
+    "offset": 180,
+    "population": null,
+    "post": 28833,
+    "rank": "Tricky",
+    "seconds": 180,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "climber",
+      "builder",
+      "basher",
+      "miner",
+      "digger"
+    ],
+    "caps": {
+      "basher": 2,
+      "builder": 2,
+      "climber": 1,
+      "digger": 1,
+      "miner": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 22,
+    "offset": 180,
+    "population": null,
+    "post": 28854,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "basher": 0,
+      "climber": 0,
+      "digger": 10,
+      "miner": 10
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 29,
+    "offset": 195,
+    "population": null,
+    "post": 28910,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": 20,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 29,
+    "offset": 210,
+    "population": null,
+    "post": 29393,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {
+      "builder": 20
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "native",
+    "number": 13,
+    "offset": 240,
+    "population": null,
+    "post": 29709,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 15,
+    "offset": 255,
+    "population": null,
+    "post": 30219,
+    "rank": "Taxing",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "blocker",
+      "builder",
+      "basher"
+    ],
+    "caps": {
+      "basher": 1,
+      "blocker": 2,
+      "builder": 8
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "percent",
+    "number": 4,
+    "offset": 285,
+    "population": null,
+    "post": 30850,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": 98,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "basher": 0,
+      "blocker": 1,
+      "bomber": 0,
+      "builder": 0,
+      "miner": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "native",
+    "number": 12,
+    "offset": 30,
+    "population": null,
+    "post": 26212,
+    "rank": "Fun",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 7
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 25,
+    "offset": 330,
+    "population": null,
+    "post": 32849,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 6,
+      "floater": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 25,
+    "offset": 330,
+    "population": null,
+    "post": 32855,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 3
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 13,
+    "offset": 330,
+    "population": null,
+    "post": 32904,
+    "rank": "Tricky",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "basher": 0,
+      "builder": 7,
+      "digger": 0,
+      "floater": 0,
+      "miner": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "losses",
+    "number": 25,
+    "offset": 345,
+    "population": null,
+    "post": 32997,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": 3,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "floater",
+      "basher",
+      "builder",
+      "climber"
+    ],
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "all",
+    "number": 6,
+    "offset": 360,
+    "population": null,
+    "post": 33278,
+    "rank": "Tricky",
+    "seconds": 60,
+    "strict": true,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "blocker": 0
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "native",
+    "number": 9,
+    "offset": 375,
+    "population": null,
+    "post": 35852,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {},
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 9,
+    "offset": 390,
+    "population": null,
+    "post": 35929,
+    "rank": "Wicked",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder",
+      "basher",
+      "digger"
+    ],
+    "caps": {
+      "basher": 2,
+      "builder": 2,
+      "digger": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "all",
+    "number": 4,
+    "offset": 45,
+    "population": null,
+    "post": 26334,
+    "rank": "Havoc",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "builder": 8
+    },
+    "edited": null,
+    "engine": "classic-dos-original",
+    "goal": "native",
+    "number": 18,
+    "offset": 45,
+    "population": null,
+    "post": 26351,
+    "rank": "Mayhem",
+    "seconds": null,
+    "strict": false,
+    "target": null,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": null,
+    "caps": {
+      "climber": 0,
+      "floater": 0,
+      "miner": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "target",
+    "number": 13,
+    "offset": 60,
+    "population": 20,
+    "post": 27178,
+    "rank": "Crazy",
+    "seconds": null,
+    "strict": false,
+    "target": 19,
+    "topic": 946
+  },
+  {
+    "adaptation": false,
+    "allowed": [
+      "builder"
+    ],
+    "caps": {
+      "builder": 1
+    },
+    "edited": null,
+    "engine": "classic-dos-onml",
+    "goal": "percent",
+    "number": 13,
+    "offset": 60,
+    "population": null,
+    "post": 27276,
+    "rank": "Tame",
+    "seconds": null,
+    "strict": false,
+    "target": 50,
+    "topic": 946
+  }
+]

@@ -1,0 +1,256 @@
+[
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "fec96319267234318190481f3dde130c79ea83875c33ea747f056f1d6a9d1de2",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 488,
+      "lost": 0,
+      "maxRepeat": 1,
+      "saved": 10,
+      "ticks": 660,
+      "totalSkills": 1
+    },
+    "relativePath": "Fun/01_Just_dig!.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "maxTotal": 1,
+      "metric": "totalSkills",
+      "topic": 5199
+    },
+    "rulesFingerprint": "7e7754bf2f0f9bf314b877e3a6e74e840847202492bf97e0b49a00b35b47cf25",
+    "source": "https://www.lemmingsforums.net/index.php?topic=5199.0",
+    "sourceFingerprint": "fbe121997d975663f05a153c0df8f174b73ea9eaf9b644b5948d70583a199a7b",
+    "sourceRevision": "7bcf7004a3e7ebad0ba6ac24755b4593bd9ca09af519533c7ec8daa4882998bf",
+    "title": "Just dig!"
+  },
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "42894c4f67293fe4a169f07cdf09093421bbb800d01b4785a9315bba6cf62e8c",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 488,
+      "lost": 0,
+      "maxRepeat": 1,
+      "saved": 10,
+      "ticks": 660,
+      "totalSkills": 1
+    },
+    "relativePath": "Fun/01_Just_dig!.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "maxTypes": 1,
+      "metric": "distinctSkills",
+      "topic": 5278
+    },
+    "rulesFingerprint": "6942174308a2191c70ab336148e52c6f61fdecd659af0af55d6634d44f8fd74f",
+    "source": "https://www.lemmingsforums.net/index.php?topic=5278.0",
+    "sourceFingerprint": "fbe121997d975663f05a153c0df8f174b73ea9eaf9b644b5948d70583a199a7b",
+    "sourceRevision": "7bcf7004a3e7ebad0ba6ac24755b4593bd9ca09af519533c7ec8daa4882998bf",
+    "title": "Just dig!"
+  },
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "c5c56bf504a11b96cc59468a552d7dbbb9546c8c766851577bf86a518baf5731",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 488,
+      "lost": 0,
+      "maxRepeat": 1,
+      "saved": 10,
+      "ticks": 660,
+      "totalSkills": 1
+    },
+    "relativePath": "Fun/01_Just_dig!.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "maxEach": 1,
+      "metric": "mostRepeatedSkill",
+      "topic": 5330
+    },
+    "rulesFingerprint": "301cc9a35e46b042701ff72a0d296ba8724cec0983b405b70ad47cc94050ea03",
+    "source": "https://www.lemmingsforums.net/index.php?topic=5330.0",
+    "sourceFingerprint": "fbe121997d975663f05a153c0df8f174b73ea9eaf9b644b5948d70583a199a7b",
+    "sourceRevision": "7bcf7004a3e7ebad0ba6ac24755b4593bd9ca09af519533c7ec8daa4882998bf",
+    "title": "Just dig!"
+  },
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "c492d45d6e2fb1d7e41eae6631205e6c58ffad5adbd97da366b3c355d4531096",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 488,
+      "lost": 0,
+      "maxRepeat": 1,
+      "saved": 10,
+      "specifiedSkillUses": 1,
+      "ticks": 660,
+      "totalSkills": 1
+    },
+    "relativePath": "Fun/01_Just_dig!.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "cappedSkill": "digger",
+      "cappedSkillMaximum": 1,
+      "metric": "specifiedSkill",
+      "topic": 4614
+    },
+    "rulesFingerprint": "83ca3bba816e61d6411e0ed1ca3a6774fc7df9c3d28271eb3a58383e693d6549",
+    "source": "https://www.lemmingsforums.net/index.php?topic=4614.0",
+    "sourceFingerprint": "fbe121997d975663f05a153c0df8f174b73ea9eaf9b644b5948d70583a199a7b",
+    "sourceRevision": "7bcf7004a3e7ebad0ba6ac24755b4593bd9ca09af519533c7ec8daa4882998bf",
+    "title": "Just dig!"
+  },
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "1930691f636e8def06bdd64dfd1386fb7bc7abb797ef0c9da0b5aeb8983e3ce8",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 488,
+      "lost": 0,
+      "maxRepeat": 1,
+      "saved": 10,
+      "ticks": 660,
+      "totalSkills": 1
+    },
+    "relativePath": "Fun/01_Just_dig!.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "metric": "saved",
+      "minimumSaved": 10,
+      "topic": 4612
+    },
+    "rulesFingerprint": "e10896ae174e8deb6a440a36e7e6c84794dffc1b1a11c3012429eef2d60ba55f",
+    "source": "https://www.lemmingsforums.net/index.php?topic=4612.0",
+    "sourceFingerprint": "fbe121997d975663f05a153c0df8f174b73ea9eaf9b644b5948d70583a199a7b",
+    "sourceRevision": "7bcf7004a3e7ebad0ba6ac24755b4593bd9ca09af519533c7ec8daa4882998bf",
+    "title": "Just dig!"
+  },
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "ffdae652893299f221ce7a38be2e8fc02908627cdd356c316885d30c4b4fda54",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 352,
+      "lost": 9,
+      "maxRepeat": 1,
+      "saved": 1,
+      "ticks": 481,
+      "totalSkills": 1
+    },
+    "relativePath": "Fun/02_Only_floaters_can_survive_this.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "maxTotal": 1,
+      "metric": "totalSkills",
+      "topic": 5199
+    },
+    "rulesFingerprint": "7e7754bf2f0f9bf314b877e3a6e74e840847202492bf97e0b49a00b35b47cf25",
+    "source": "https://www.lemmingsforums.net/index.php?topic=5199.0",
+    "sourceFingerprint": "f79c4fc025dfcdd48936313b5af512c21d5f69263be891fdb8ea8375312a0ad2",
+    "sourceRevision": "5553b8b5393f389d9b4528ccbfa93c95c654a423225d9f9875b0577259f6aefc",
+    "title": "Only floaters can survive this"
+  },
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "79ba310babc55259650782287ffc0b167b6b6751cf8bc1d8474428bf1f7e7ca3",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 352,
+      "lost": 9,
+      "maxRepeat": 1,
+      "saved": 1,
+      "ticks": 481,
+      "totalSkills": 1
+    },
+    "relativePath": "Fun/02_Only_floaters_can_survive_this.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "maxTypes": 1,
+      "metric": "distinctSkills",
+      "topic": 5278
+    },
+    "rulesFingerprint": "6942174308a2191c70ab336148e52c6f61fdecd659af0af55d6634d44f8fd74f",
+    "source": "https://www.lemmingsforums.net/index.php?topic=5278.0",
+    "sourceFingerprint": "f79c4fc025dfcdd48936313b5af512c21d5f69263be891fdb8ea8375312a0ad2",
+    "sourceRevision": "5553b8b5393f389d9b4528ccbfa93c95c654a423225d9f9875b0577259f6aefc",
+    "title": "Only floaters can survive this"
+  },
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "53de8cf89a2ea1dc323349a46d4b83a8ddc1a8e13a75d2e5f2b88a248e7c5d40",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 352,
+      "lost": 9,
+      "maxRepeat": 1,
+      "saved": 1,
+      "ticks": 481,
+      "totalSkills": 1
+    },
+    "relativePath": "Fun/02_Only_floaters_can_survive_this.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "maxEach": 1,
+      "metric": "mostRepeatedSkill",
+      "topic": 5330
+    },
+    "rulesFingerprint": "301cc9a35e46b042701ff72a0d296ba8724cec0983b405b70ad47cc94050ea03",
+    "source": "https://www.lemmingsforums.net/index.php?topic=5330.0",
+    "sourceFingerprint": "f79c4fc025dfcdd48936313b5af512c21d5f69263be891fdb8ea8375312a0ad2",
+    "sourceRevision": "5553b8b5393f389d9b4528ccbfa93c95c654a423225d9f9875b0577259f6aefc",
+    "title": "Only floaters can survive this"
+  },
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "681dc5941f5bf9a38c3640347035e85482379058c3ef2e0c73226d849ada3532",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 352,
+      "lost": 9,
+      "maxRepeat": 1,
+      "saved": 1,
+      "specifiedSkillUses": 1,
+      "ticks": 481,
+      "totalSkills": 1
+    },
+    "relativePath": "Fun/02_Only_floaters_can_survive_this.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "cappedSkill": "floater",
+      "cappedSkillMaximum": 1,
+      "metric": "specifiedSkill",
+      "topic": 4614
+    },
+    "rulesFingerprint": "3dafca28c103c2a9121b0feb69ccc72ca65a2f3aef49203c350b1cd7f048da22",
+    "source": "https://www.lemmingsforums.net/index.php?topic=4614.0",
+    "sourceFingerprint": "f79c4fc025dfcdd48936313b5af512c21d5f69263be891fdb8ea8375312a0ad2",
+    "sourceRevision": "5553b8b5393f389d9b4528ccbfa93c95c654a423225d9f9875b0577259f6aefc",
+    "title": "Only floaters can survive this"
+  },
+  {
+    "pack": "Original Lemmings / Lemmings",
+    "proofDigest": "91301ed41c0c4cc0522aaf823210d321cada630e532a42796a7a89006d8b0374",
+    "proven": {
+      "distinctSkills": 1,
+      "firstRescueTick": 352,
+      "lost": 0,
+      "maxRepeat": 10,
+      "saved": 10,
+      "ticks": 604,
+      "totalSkills": 10
+    },
+    "relativePath": "Fun/02_Only_floaters_can_survive_this.nxlv",
+    "rules": {
+      "allowsNuke": false,
+      "metric": "saved",
+      "minimumSaved": 10,
+      "topic": 4612
+    },
+    "rulesFingerprint": "e10896ae174e8deb6a440a36e7e6c84794dffc1b1a11c3012429eef2d60ba55f",
+    "source": "https://www.lemmingsforums.net/index.php?topic=4612.0",
+    "sourceFingerprint": "f79c4fc025dfcdd48936313b5af512c21d5f69263be891fdb8ea8375312a0ad2",
+    "sourceRevision": "5553b8b5393f389d9b4528ccbfa93c95c654a423225d9f9875b0577259f6aefc",
+    "title": "Only floaters can survive this"
+  }
+]

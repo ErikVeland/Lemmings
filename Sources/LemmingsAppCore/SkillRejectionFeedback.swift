@@ -30,6 +30,7 @@ public enum SkillRejectionFeedback {
         case .wrongOneWayDirection: return L10n.text("The one-way wall blocks this direction.")
         case .overlappingBlockerField: return L10n.text("This blocker would overlap another blocker.")
         case .destructionMasksUnavailable: return L10n.text("The terrain data for this skill is unavailable.")
+        case .challengeRestricted: return L10n.text("This assignment is not allowed by the challenge rules.")
         }
     }
 

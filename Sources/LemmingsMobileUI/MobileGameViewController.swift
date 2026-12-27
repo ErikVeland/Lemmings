@@ -63,6 +63,9 @@ typealias MobileGameControllerBase = UIViewController
     }
     var isEasyPuzzle = false
     var isJourneyBreak = false
+    var isForumDaily = false
+    var onForumIdentityNeeded: (() -> Bool)?
+    var onForumChooseIdentity: (() -> Void)?
     var isWeeklyRescue = false
     var onWeeklyResult: (() -> Void)?
     var onWeeklyInvite: (() -> Void)?
@@ -1171,7 +1174,7 @@ typealias MobileGameControllerBase = UIViewController
         case .menu:
             pausePlay(showControls: true)
         case .hints:
-            guard !session.isReadOnly else { return }
+            guard !isForumDaily, !session.isReadOnly else { return }
             showHints { [weak self] in
                 guard let self, playState.phase == .planning, lifecycle.isForeground,
                       !lifecycle.isInterrupted, !lifecycle.requiresPlayerResume else { return }
@@ -1185,7 +1188,8 @@ typealias MobileGameControllerBase = UIViewController
                 UIAccessibility.post(notification: .screenChanged, argument: hud.hintButton)
             }
         case .endRun:
-            guard !session.isReadOnly else { return }
+            let forumNuke = ((session as? Lemmings2MobileSession)?.forumAllowsNuke == true || (session as? NeoLemmixMobileSession)?.forumAllowsNuke == true || (session as? Lemmings3MobileSession)?.forumAllowsNuke == true)
+            guard !session.isReadOnly, !isForumDaily || forumNuke && !session.snapshot.isEndingRun else { return }
             let undo = session.snapshot.isEndingRun
             guard undo || endRunConfirmed else { showEndRunConfirmation(); return }
             guard undo ? session.undoEndRun() : session.beginEndRun() else { return }
@@ -1812,7 +1816,7 @@ typealias MobileGameControllerBase = UIViewController
         showOverlay(title: L10n.text("PAUSED"), actions: [
             (session.isReadOnly ? (session.snapshot.isComplete ? L10n.text("REPLAY") : L10n.text("PLAY")) : L10n.text("RESUME"), { [weak self] in self?.resumeSelectedView() }),
             (session.isReadOnly ? L10n.text("BACK") : L10n.text("Back to library"), { [weak self] in self?.leaveToLibrary() }),
-        ] + (session.isReadOnly ? [] : [
+        ] + (session.isReadOnly || isForumDaily ? [] : [
             (L10n.text("HINT"), { [weak self] in self?.onHints?() }),
             (L10n.text("RESTART LEVEL"), { [weak self] in self?.showRestartLevel() }),
         ]) + [(L10n.text("GAME CONTROLS"), { [weak self] in self?.showTVControls() })], pauseOverview: true)
@@ -2022,6 +2026,7 @@ typealias MobileGameControllerBase = UIViewController
             (L10n.text("RESTART LEVEL"), { [weak self] in self?.showRestartLevel() }),
             (L10n.text("CONTROLS HELP"), { [weak self] in self?.onControlsHelp?() }),
         ]
+        if isForumDaily { actions.removeFirst() }
         if session is Lemmings2MobileSession {
             actions.append((fanMode ? L10n.text("SKILL MODE") : L10n.text("FAN"), { [weak self] in
                 guard let self else { return }
@@ -2176,7 +2181,13 @@ typealias MobileGameControllerBase = UIViewController
                 (L10n.text("BACK"), { [weak self] in self?.finish(.library) }),
             ]
         }
-        if isWeeklyRescue {
+        if isForumDaily {
+            actions = [(L10n.text("Retry"), { [weak self] in self?.finish(.retry) }),
+                       (L10n.text("Daily Challenge"), { [weak self] in self?.finish(.library) })]
+            if snapshot.didWin, onForumIdentityNeeded?() == true {
+                actions.insert((L10n.text("Choose Public Initials"), { [weak self] in self?.onForumChooseIdentity?() }),at:0)
+            }
+        } else if isWeeklyRescue {
             actions = [(L10n.text("Retry"), { [weak self] in self?.finish(.retry) }),
                        (L10n.text("Weekly Rescue"), { [weak self] in self?.onWeeklyResult?() })]
             if let onWeeklyInvite { actions.append((L10n.text("Challenge a Friend"), onWeeklyInvite)) }
@@ -2715,7 +2726,8 @@ typealias MobileGameControllerBase = UIViewController
             endRunArmed: false,
             panel: session.panelFrame,
             pressedPanel: (session as? Lemmings3MobileSession)?.pressedPanelFrame,
-            readOnly: session.isReadOnly
+            readOnly: session.isReadOnly, forumDaily: isForumDaily,
+            forumDailyNukeAllowed: ((session as? Lemmings2MobileSession)?.forumAllowsNuke == true || (session as? NeoLemmixMobileSession)?.forumAllowsNuke == true || (session as? Lemmings3MobileSession)?.forumAllowsNuke == true)
         )
         updatePlayfieldAccessibility(snapshot: snapshot, candidates: candidates)
     }

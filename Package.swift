@@ -96,7 +96,7 @@ let package = Package(
         ),
         .testTarget(
             name: "LemmingsLocalTests",
-            dependencies: ["LemmingsAppCore", "LemmingsAudio", "LemmingsLocal", "NxlvKit"],
+            dependencies: ["LemmingsAppCore", "LemmingsAudio", "LemmingsLocal", "LemmingsMobileCore", "NxlvKit"],
             path: "Tests/LemmingsLocalTests"
         ),
         .testTarget(

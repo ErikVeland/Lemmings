@@ -344,6 +344,22 @@ public struct ClassicDOSTerrain: Codable, Equatable, Sendable {
 
     // Older checkpoints can restore their collision mask without this field.
     private var visualErasures: VisualErasures?
+    // Only challenge copies requiring terrain provenance allocate this mask.
+    // Optional fields keep ordinary play and old checkpoint decoding unchanged.
+    private var challengeOriginalSolid: Data?
+    private(set) var challengeDidDamageOriginal: Bool?
+
+    internal mutating func startChallengeTerrainProvenance() {
+        challengeOriginalSolid = Data(solidPixels)
+        challengeDidDamageOriginal = false
+    }
+
+    internal var challengeHasAdditions: Bool {
+        guard let original = challengeOriginalSolid, original.count == solidPixels.count else { return true }
+        return original.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
+            solidPixels.indices.contains { solidPixels[$0] != 0 && bytes[$0] == 0 }
+        }
+    }
 
     public init(width: Int, height: Int, solidMask: Data, steelMask: Data) throws {
         guard width > 0, height > 0, width <= Int.max / height else {
@@ -450,6 +466,9 @@ public struct ClassicDOSTerrain: Codable, Equatable, Sendable {
         }
         visualErasures?.insert(index)
         guard solidPixels[index] != 0 else { return false }
+        if let original = challengeOriginalSolid, original.count == solidPixels.count, original[index] != 0 {
+            challengeDidDamageOriginal = true
+        }
         solidPixels[index] = 0
         return true
     }
@@ -549,6 +568,7 @@ public enum ClassicDOSAssignmentResult: String, Codable, Equatable, Sendable {
     case wrongOneWayDirection
     case overlappingBlockerField
     case destructionMasksUnavailable
+    case challengeRestricted
 }
 
 public struct ClassicDOSSkillCommand: Codable, Equatable, Sendable {
@@ -644,6 +664,8 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
     public private(set) var blockerContacts: [LemmingBlockerContact]?
     public private(set) var canopyCues: [LemmingCanopyCue]?
     public let configuration: ClassicDOSConfiguration
+    public private(set) var challengeRules: ClassicForumChallengeRules?
+    public private(set) var challengeUsage: ClassicForumChallengeUsage?
     private var attemptScoring: AttemptScoring?
     public var attemptScore: AttemptScore? { attemptScoring?.score }
 
@@ -687,10 +709,20 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
     public var activeCount: Int { lemmings.lazy.filter(\.isActive).count }
     public var entrancesAreOpen: Bool { tickCount >= ClassicDOSRules.entranceOpenTick }
     public var didTimeOut: Bool { remainingTimeTicks == 0 }
-    public var isComplete: Bool {
-        didTimeOut || (releasedCount >= releaseLimit && activeCount == 0)
+    public var challengeRuleViolated: Bool {
+        challengeUsage?.violatedTurnLimit == true
+            || (challengeRules?.terrainRule == .preserveOriginal && terrain.challengeDidDamageOriginal == true)
     }
-    public var didWin: Bool { isComplete && savedCount >= configuration.requiredToSave }
+    public var isComplete: Bool {
+        challengeRuleViolated || didTimeOut || (releasedCount >= releaseLimit && activeCount == 0)
+    }
+    public var effectiveRequiredToSave: Int {
+        max(challengeRules?.rescueRequirementOverride ?? configuration.requiredToSave, challengeRules?.minimumSaved ?? 0)
+    }
+    public var didWin: Bool {
+        isComplete && !challengeRuleViolated && savedCount >= effectiveRequiredToSave
+            && (challengeRules?.terrainRule != .removeAdditionsAtEnd || !terrain.challengeHasAdditions)
+    }
     public var remainingTimeSeconds: Int? {
         remainingTimeTicks.map { ($0 + ClassicDOSRules.ticksPerSecond - 1) / ClassicDOSRules.ticksPerSecond }
     }
@@ -898,12 +930,41 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         )
     }
 
+    /// Create an isolated challenge attempt; never mutate the source level or
+    /// allow a rule change after a command, bonus, nuke, or tick.
+    public func startingWithChallenge(_ rules: ClassicForumChallengeRules) -> ClassicDOSSimulation? {
+        guard challengeRules == nil, challengeUsage == nil, tickCount == 0, lemmings.isEmpty,
+              queuedCommands.isEmpty, !isNuking, !bonusSkillUsed,
+              releaseRate == configuration.initialReleaseRate, rules.validates(configuration)
+        else { return nil }
+        var copy = self
+        copy.challengeRules = rules
+        copy.challengeUsage = ClassicForumChallengeUsage()
+        if rules.terrainRule != nil { copy.terrain.startChallengeTerrainProvenance() }
+        if let stock = rules.skillStockOverride { copy.skills = stock }
+        if let rate = rules.fixedReleaseRate { copy.releaseRate = rate }
+        if let deadline = rules.maxTicks {
+            copy.remainingTimeTicks = min(copy.remainingTimeTicks ?? deadline, deadline)
+        }
+        return copy
+    }
+
+    /// Display capped stock without changing the original stock or its source fingerprint.
+    public func challengeRemainingSkillCount(_ skill: ClassicSkill) -> Int {
+        guard let rules = challengeRules else { return remainingSkillCount(skill) }
+        guard let usage = challengeUsage, rules.allowedSkills?.contains(skill) != false else { return 0 }
+        if usage.bySkill[skill, default: 0] == 0 && usage.bySkill.count >= (rules.maxTypes ?? Int.max) { return 0 }
+        return max(0,min(remainingSkillCount(skill),(rules.caps[skill] ?? Int.max)-usage.bySkill[skill, default: 0],
+            (rules.maxTotal ?? Int.max)-usage.total))
+    }
+
     /// The same level before its first tick under another rule set, or nil
     /// after the first tick. Saved runs use this to continue under the rules
     /// they started with.
     public func startingWithMechanics(_ mechanics: ClassicDOSMechanics) -> ClassicDOSSimulation? {
         guard tickCount == 0, lemmings.isEmpty else { return nil }
         if mechanics == configuration.mechanics { return self }
+        guard challengeRules == nil else { return nil }
         let shift = mechanics.hatchOffsetX - configuration.mechanics.hatchOffsetX
         let sourceDelta = hatchSourceDeltaX ?? []
         let c = configuration
@@ -926,7 +987,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
 
     /// Adds one use from the level's original finite skill supply.
     public func canGrantBonusSkill(_ skill: ClassicSkill) -> Bool {
-        !isComplete && !isNuking && !bonusSkillUsed
+        challengeRules == nil && !isComplete && !isNuking && !bonusSkillUsed
             && (configuration.initialSkills[skill] ?? 0) > 0
             && remainingSkillCount(skill) >= 0 && remainingSkillCount(skill) < Int.max
     }
@@ -963,14 +1024,14 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         lastTickEvents = []
         let minimum = min(99, max(0, configuration.initialReleaseRate))
         let adjusted = min(99, max(minimum, value))
-        guard adjusted != releaseRate else { return }
+        guard challengeRules?.fixedReleaseRate == nil, adjusted != releaseRate else { return }
         releaseRate = adjusted
         lastTickEvents = [.releaseRateChanged(adjusted)]
     }
 
     public mutating func beginNuke() {
         lastTickEvents = []
-        guard !isNuking else { return }
+        guard challengeRules == nil, !isNuking else { return }
         isNuking = true
         releaseLimit = releasedCount
         nukeCursor = 0
@@ -1078,6 +1139,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
             triggerStates[index].cooldown -= 1
         }
         applyQueuedCommands(events: &events)
+        if let rules = challengeRules { challengeUsage?.observeTurns(events, under: rules) }
         attemptScoring?.finishTick(saved: savedCount, required: configuration.requiredToSave, tick: tickCount)
         lastTickEvents = events
         return events
@@ -1115,6 +1177,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         let result = assign(skill, toLemmingAt: index, events: &events, sourceReplay: sourceReplay)
         if result == .assigned {
             skills[skill, default: 0] -= 1
+            challengeUsage?.record(skill, lemmingID: lemmingID)
             events.append(.skillAssigned(lemmingID: lemmingID, skill: skill))
         }
         return result
@@ -1157,6 +1220,10 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
     private func assignmentResult(_ skill: ClassicSkill, toLemmingAt index: Int,
                                   sourceReplay: Bool) -> ClassicDOSAssignmentResult {
         let lemming = lemmings[index]
+        if let rules = challengeRules {
+            guard !isComplete, challengeUsage?.permits(skill, lemming: lemming, under: rules) == true
+            else { return .challengeRestricted }
+        }
         switch skill {
         case .climber:
             guard !lemming.hasClimber else { return .alreadyHasSkill }
@@ -1428,7 +1495,7 @@ public struct ClassicDOSSimulation: Codable, Equatable, Sendable {
         }
         if distance == 3 {
             lemming.fallDistance += 3
-        } else if lemming.fallDistance > configuration.mechanics.maximumSafeFallDistance {
+        } else if lemming.fallDistance > (challengeRules?.maximumSafeFallDistance ?? configuration.mechanics.maximumSafeFallDistance) {
             transition(&lemming, to: .splatting, events: &events)
         } else {
             transition(&lemming, to: .walking, events: &events)

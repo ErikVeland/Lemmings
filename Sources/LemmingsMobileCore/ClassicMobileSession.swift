@@ -68,6 +68,18 @@ public final class ClassicMobileLibrary: MobileGameLibrary {
         levels.indices.contains(index) ? sourceVerification : nil
     }
 
+    public func loadForumDaily(calendar: ClassicForumChallengeCalendar, day: Int) throws -> MobileLevelContent {
+        guard !isStarter, let event = calendar.scheduledEvent(onUTC: day),
+              let sourceTitle = event.entry.sourceTitle, dataSet.title == sourceTitle,
+              let index = levels.firstIndex(where: { $0.rank == event.entry.rank && $0.number == event.entry.number })
+        else { throw MobileSessionError.changedLevel }
+        let content = try loadLevel(at: index)
+        guard let classic = content.session as? ClassicMobileSession else { throw MobileSessionError.changedLevel }
+        return .init(summary: .init(index: index, rank: event.entry.rank, number: event.entry.number,
+            title: content.summary.title, origin: .unspecified, packName: L10n.text("Daily Challenge")),
+            session: try classic.forumAttempt(calendar: calendar, day: day))
+    }
+
     public func loadLevel(at index: Int) throws -> MobileLevelContent {
         try Task.checkCancellation()
         guard dataSet.campaign.levels.indices.contains(index) else {
@@ -200,6 +212,14 @@ public final class ClassicMobileSession: MobileGameSession {
     public var nukeRemainingTicks: Int? { simulation.lemmings.lazy.filter(\.isActive).compactMap(\.bomberCountdown).min() }
     private let assets: ClassicMainDATAssets?
     private let palette: [ClassicRGBColor]
+    private struct ForumContext {
+        let calendar: ClassicForumChallengeCalendar
+        let pristine: ClassicDOSSimulation
+        let day: Int
+        var attemptID: UUID
+    }
+    private var forum: ForumContext?
+    public var forumEvent: ClassicForumChallengeEvent? { forum.flatMap { $0.calendar.scheduledEvent(onUTC: $0.day) } }
     private var history: ClassicDOSRewind
     private var simulation: ClassicDOSSimulation { history.simulation }
     private var beforeEndRun: ClassicDOSRewind?
@@ -221,7 +241,7 @@ public final class ClassicMobileSession: MobileGameSession {
         Set(levelInitial.configuration.initialSkills.filter { $0.value > 0 }.map { $0.key.rawValue })
     }
     public var extraSkillChoices: [MobileExtraSkillChoice] {
-        guard !isReadOnly, bonusSkillID == nil else { return [] }
+        guard forum == nil, !isReadOnly, bonusSkillID == nil else { return [] }
         return ClassicSkill.allCases.enumerated().compactMap { index, skill in
             guard history.canGrantBonusSkill(skill) else { return nil }
             return .init(skillID: skill.rawValue, title: SkillVocabulary.title(skill.rawValue), control: index)
@@ -235,7 +255,7 @@ public final class ClassicMobileSession: MobileGameSession {
         return true
     }
     @discardableResult public func retainExtraSkillUse(_ skillID: String) -> Bool {
-        guard !isReadOnly, existingLevelSkills.contains(skillID), bonusSkillID == nil || bonusSkillID == skillID else { return false }
+        guard forum == nil, !isReadOnly, existingLevelSkills.contains(skillID), bonusSkillID == nil || bonusSkillID == skillID else { return false }
         bonusSkillID = skillID
         return true
     }
@@ -246,7 +266,7 @@ public final class ClassicMobileSession: MobileGameSession {
     }
     public var rescueSprites: [MobileSpriteHighlight] {
         guard settings?.hdEffectsEnabled == true, settings?.reduceFlashes != true,
-              RescueCelebration.isSecured(saved: simulation.savedCount, required: simulation.configuration.requiredToSave,
+              RescueCelebration.isSecured(saved: simulation.savedCount, required: simulation.effectiveRequiredToSave,
                   isComplete: isSimulationComplete, didWin: simulation.didWin) else { return [] }
         return simulation.lemmings.filter(Self.canHighlight).compactMap(spriteHighlight)
     }
@@ -286,7 +306,7 @@ public final class ClassicMobileSession: MobileGameSession {
     }
     public var finalSimulation: ClassicDOSSimulation { simulation }
     public var initialSimulation: ClassicDOSSimulation { levelInitial }
-    public var supportsRewind: Bool { true }
+    public var supportsRewind: Bool { simulation.challengeRules?.noRewind != true }
     public var isReadOnly: Bool { playbackReplay != nil }
     public var replayEndTick: Int? { playbackEndTick }
 
@@ -472,16 +492,17 @@ public final class ClassicMobileSession: MobileGameSession {
             released: simulation.releasedCount,
             total: simulation.configuration.totalLemmings,
             saved: simulation.savedCount,
-            required: simulation.configuration.requiredToSave,
+            required: simulation.effectiveRequiredToSave,
             remainingSeconds: simulation.remainingTimeSeconds,
             releaseRate: simulation.releaseRate,
+            releaseRateLimit: simulation.challengeRules?.fixedReleaseRate == nil ? nil : .locked,
             isComplete: simulation.isComplete || (isReadOnly && playbackEndTick.map { simulation.tickCount >= $0 } == true),
             didWin: simulation.didWin,
             isEndingRun: simulation.isNuking,
             skills: ClassicSkill.allCases.map {
-                MobileSkillState(name: $0.rawValue.capitalized, count: simulation.remainingSkillCount($0))
+                MobileSkillState(name: $0.rawValue.capitalized, count: simulation.challengeRemainingSkillCount($0))
             },
-            attemptScore: simulation.attemptScore
+            attemptScore: forum == nil ? simulation.attemptScore : nil
         )
     }
 
@@ -617,7 +638,7 @@ public final class ClassicMobileSession: MobileGameSession {
     @discardableResult
     public func beginEndRun() -> Bool {
         cachedRender = nil
-        guard !isReadOnly, !simulation.isComplete, !simulation.isNuking, beforeEndRun == nil else { return false }
+        guard forum == nil, !isReadOnly, !simulation.isComplete, !simulation.isNuking, beforeEndRun == nil else { return false }
         beforeEndRun = history
         history.beginNuke()
         nukeCount += 1
@@ -655,7 +676,7 @@ public final class ClassicMobileSession: MobileGameSession {
 
     /// Install only after the player has revealed the verified full solution.
     @discardableResult public func installGhostSolution(_ replay: ClassicDOSReplay) -> Bool {
-        guard !isReadOnly, let ghost = ClassicSolutionGhost(initial: levelInitial, replay: replay) else { return false }
+        guard forum == nil, !isReadOnly, let ghost = ClassicSolutionGhost(initial: levelInitial, replay: replay) else { return false }
         solutionGhost = ghost
         ghostReplay = replay
         ghostSolutionEnabled = false
@@ -671,9 +692,9 @@ public final class ClassicMobileSession: MobileGameSession {
     private var ghostPlayback: HotSeatGhostPlayback?
     public var hotSeatGhosts: HotSeatGhostPlayback? {
         get { ghostPlayback }
-        set { ghostPlayback = newValue; cachedRender = nil }
+        set { ghostPlayback = forum == nil ? newValue : nil; cachedRender = nil }
     }
-    public var actionReplayInitial: ActionReplayState? { .classic(levelInitial) }
+    public var actionReplayInitial: ActionReplayState? { forum == nil ? .classic(levelInitial) : nil }
 
     public var lemmingInspection: LemmingInspection? {
         guard !isReadOnly else { return nil }
@@ -828,8 +849,37 @@ public final class ClassicMobileSession: MobileGameSession {
         try prepareCheckpointPayload().encode()
     }
 
+    private var forumCheckpoint: ClassicForumChallengeCheckpoint? {
+        guard let context = forum, let event = forumEvent else { return nil }
+        return .init(leaderboardID: event.leaderboardID, utcDay: context.day, attemptID: context.attemptID,
+            mode: .replayVerified, tick: simulation.tickCount,
+            events: history.appliedCommands.map { .init(tick: $0.tick, action: $0.action, afterTick: true) })
+    }
+
+    fileprivate func forumAttempt(calendar: ClassicForumChallengeCalendar, day: Int) throws -> ClassicMobileSession {
+        let run = try ClassicForumChallengeSession(calendar: calendar, onUTC: day, base: levelInitial)
+        let result = ClassicMobileSession(simulation: run.simulation, renderedLevel: renderedLevel, assets: assets,
+            palette: palette, levelIdentifier: "forum-daily/" + run.event.leaderboardID,
+            levelIndex: levelIndex, startX: Int(initialCameraOrigin.x), authoredLevel: authoredLevel, ground: ground,
+            artworkFamily: artworkFamily, artworkMatch: artworkMatch, artworkRoot: artworkRoot)
+        result.history = run.history
+        result.forum = .init(calendar: calendar, pristine: levelInitial, day: day, attemptID: run.attemptID)
+        result.artworkProvider = artworkProvider
+        result.familiarNamesStore = nil
+        return result
+    }
+
+    public func recordForumFinish(ledger: inout ClassicForumChallengeLedger) throws -> ClassicForumChallengeRecordedAttempt {
+        guard let context = forum, let saved = forumCheckpoint else { throw MobileSessionError.invalidCheckpoint }
+        let restored = try ClassicForumChallengeSession.restoring(saved, calendar: context.calendar, base: context.pristine)
+        guard ClassicDOSReplayRecorder.stateHash(of: restored.simulation) == ClassicDOSReplayRecorder.stateHash(of: simulation)
+        else { throw ClassicForumChallengeSessionError.resultMismatch }
+        return try restored.finish(calendar: context.calendar, ledger: &ledger)
+    }
+
     public func prepareCheckpointPayload() -> MobileCheckpointPayload {
-        MobileCheckpointPayload(Checkpoint(
+        if let checkpoint = forumCheckpoint { return MobileCheckpointPayload(checkpoint) }
+        return MobileCheckpointPayload(Checkpoint(
             initialStateHash: initialStateHash,
             simulation: simulation,
             beforeEndRun: beforeEndRun?.simulation,
@@ -847,6 +897,16 @@ public final class ClassicMobileSession: MobileGameSession {
     public func restoreCheckpointPayload(_ data: Data) throws {
         cachedRender = nil
         terrainFrame = nil
+        if var context = forum {
+            let saved = try JSONDecoder().decode(ClassicForumChallengeCheckpoint.self, from: data)
+            guard saved.utcDay == context.day, saved.mode == .replayVerified else { throw MobileSessionError.invalidCheckpoint }
+            let restored = try ClassicForumChallengeSession.restoring(saved, calendar: context.calendar, base: context.pristine)
+            guard !restored.simulation.isComplete else { throw MobileSessionError.invalidCheckpoint }
+            context.attemptID = restored.attemptID
+            forum = context
+            history = restored.history
+            return
+        }
         let checkpoint = try JSONDecoder().decode(Checkpoint.self, from: data)
         guard [1, 2].contains(checkpoint.version) else { throw MobileCheckpointError.version }
         guard checkpoint.initialStateHash == initialStateHash else { throw MobileSessionError.changedLevel }
@@ -966,10 +1026,11 @@ public final class ClassicMobileSession: MobileGameSession {
     }
 
     public func replayDocument() throws -> Data? {
+        guard forum == nil else { return nil }
         let hash = ClassicDOSReplayRecorder.stateHash(of: replayInitial)
         let outcome = ClassicDOSReplayOutcome(ticks: simulation.tickCount,
             released: simulation.releasedCount, saved: simulation.savedCount,
-            required: simulation.configuration.requiredToSave, didWin: simulation.didWin,
+            required: simulation.effectiveRequiredToSave, didWin: simulation.didWin,
             stateHash: ClassicDOSReplayRecorder.stateHash(of: simulation))
         return try JSONEncoder().encode(ClassicDOSReplay(rank: "", number: levelIndex + 1,
             title: levelIdentifier, initialStateHash: hash,
@@ -979,6 +1040,7 @@ public final class ClassicMobileSession: MobileGameSession {
     }
 
     public func makeReplaySession(document: Data) throws -> (any MobileGameSession)? {
+        guard forum == nil else { return nil }
         let replay = try JSONDecoder().decode(ClassicDOSReplay.self, from: document)
         if let expectedFingerprint = replay.initialLevelFingerprint,
            expectedFingerprint != levelInitial.levelSourceFingerprint {

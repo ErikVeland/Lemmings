@@ -1,0 +1,3402 @@
+[
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "7195426d4db31c3f816fb5ce493a8439f52aeabae8b1f16b26b5f91dcde71a26",
+    "levelFingerprint" : "4abdb561add108d47a19a8949bf5d39727fd24c517c0adb404c3ca2e813030de",
+    "number" : 1,
+    "provenSaved" : 50,
+    "provenTicks" : 2841,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2841,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "0b63a70d82b65ddaf44670c5d67c1cdbd156f460fafe1a98e2037a4dbe1cd596",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Down And Out Lemmings"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "bc459f5c44a51f331455eae4e111bb5afcb6e6dcafb33ba118d268d19bcc9efc",
+    "levelFingerprint" : "b5d23a74972a249291206b4acd8dff7d18fb4ce754b743a5371aa0a169fc5305",
+    "number" : 2,
+    "provenSaved" : 49,
+    "provenTicks" : 2928,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2928,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "23ae9b36d2be06ea9be790cf4d70a289da2313c8a6169f3e2a6e2c7707eccc8d",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Rent-a-Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "c916bb905ba3c964417d5ffdbb01cc4f9a68d22e6633ffc549a9a92bf3a457d2",
+    "levelFingerprint" : "e425c4a85e33eabae5b622662b5cc3bd777be8d3e8bd2470779e7413d6bb5906",
+    "number" : 3,
+    "provenSaved" : 50,
+    "provenTicks" : 3359,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3359,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "2cec9068a72be42ea6694d2986a4eb414f3336970deb887619cff7a5a97c3f37",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Undercover Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "5614ef57ae8e715cf99722c948584be29994ec8c09a322e73f3dbc42d0e70833",
+    "levelFingerprint" : "b4fe4dcb76f038caebb1476cd7ac70f52c61d55e414059d3235cfcd26a04ecb5",
+    "number" : 4,
+    "provenSaved" : 50,
+    "provenTicks" : 3098,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3098,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "fdc23fcf3ba562c33b4bfc176441628ab508c2d8d6c0a82a3f8e038732a32672",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Downwardly Mobile Lemmings"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "9482c1db7acdae1305cb996a9f1a65db7be3daf6751372372af890b4527de0d7",
+    "levelFingerprint" : "02b0087eed95d577b14f2108b55a86c277fde221d593998c8a3f3dee3c085d1b",
+    "number" : 5,
+    "provenSaved" : 46,
+    "provenTicks" : 3035,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3035,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "99cfb2384bb867786ca02783dd3c3afb2e2b69f237cc3644d466b5ce03591520",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Snuggle up to a Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "495d5cab49a1d540d21fb70cf50f00538c98d76495a2d4219afb946cb168e485",
+    "levelFingerprint" : "cf30028112d4b8ad6d42366e0119261af9f1541265f632a1810eb6add3351ec4",
+    "number" : 6,
+    "provenSaved" : 50,
+    "provenTicks" : 3060,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3060,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "11801eabd84d831d8d835248d8de9235225b3bd56dc46936bdd85c625820fc69",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Intsy-Wintsy...Lemming?"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "f4569f96abe6263d7fe11724d6a28ce12a473068608d51da9c095e8c9e3b7051",
+    "levelFingerprint" : "68c4cd134f9c24f50d6d6999c2e49bd5c4cb2c2eab2a4bfed3c5ae38ca0257ce",
+    "number" : 7,
+    "provenSaved" : 49,
+    "provenTicks" : 3075,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3075,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "e623b6d9c0fbc5011b87011b2d8d1e67ae1421c341f4df8eed1484aa1be0a602",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Who`s That Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "000708d10a18fa92c8bdb660856b3464e42b9133f7ce890445a7853f44b1a51d",
+    "levelFingerprint" : "2177de77a21acfda59abf5653428483b1f159aaf1c770edba39276d95b23d6e0",
+    "number" : 8,
+    "provenSaved" : 49,
+    "provenTicks" : 3033,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3033,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "b18fbe4090eb452b1f8eae3fd163eeb74f2cf8f9b17a3928ca3c4a0c774e9da2",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Dangerzone"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "205919fb487e30bcec15d39bda052de9c1b8c77e82ee6c6eb5c265faf2e9712a",
+    "levelFingerprint" : "2c8bcd651334982c33e71fcfbc9902eba3c03624819df04f6072250ff9f71679",
+    "number" : 9,
+    "provenSaved" : 49,
+    "provenTicks" : 4045,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4045,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "1920d1bb8bc2f1dc07c50bcc7eda3861dd2263f5112086f57eed8bcd465797f8",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "And now this..."
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "c5172230f353307dd3d4c0fdfd23c04000524a9c1d82a761181df5278e05bf1e",
+    "levelFingerprint" : "7150c2f0ff4a1a0f60fa29b7ddd1a5635f2a94305d6fa0175210ed4e602e9040",
+    "number" : 10,
+    "provenSaved" : 50,
+    "provenTicks" : 3191,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3191,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "f963898ce4a8f2ba88058d191444410062499094bc40f621d426db2908a7ca3e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "New Lemmings On The Block"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "e32a00ee4128f6f5f0a0b1032176ce8e8fe85f62d435e7bff098b72171010125",
+    "levelFingerprint" : "bfb98a039ac6684c3262c16f3a8c9f4ca8c09da4211cb52491a6343988fea1ea",
+    "number" : 11,
+    "provenSaved" : 50,
+    "provenTicks" : 2897,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2897,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "3967e2bfe835139193b97d30f30688f7adc7c5416f6752c7007c31a4d2824934",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "With Compliments"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "2a7908c827418abafe67083bc0ec3170214efacef87287ab1177e9f5804a3ef2",
+    "levelFingerprint" : "395a303c1151231ad08f4993571a901c83cb383774264ac216e433894a316fae",
+    "number" : 12,
+    "provenSaved" : 50,
+    "provenTicks" : 3066,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3066,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "48230506f78969ff4d82fffd49fe42ee07ee30fabd5f169e65ec23de5d6a0eef",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Citizen Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "c19de756bbe72f07992fee858313ba2dd0bc4874f877b59a53fcc69231968579",
+    "levelFingerprint" : "1dc23dd0a5683f6e1294f3e2c3192d69f416225ac692572f63f636bb497c892a",
+    "number" : 13,
+    "provenSaved" : 50,
+    "provenTicks" : 3179,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3179,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "2942478f0cf834b7ca5364a75dba35eeb9534ac185864042df950f590d54c57d",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Thunder-Lemmings are go!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "f152e60295c81fc517b091d528b2d6bcc3b13067388da619da27cdb07edc59d9",
+    "levelFingerprint" : "eaf8a69e7b334033b8b4772dbcce8d8ee7fa85e23a83a553c8b84045a9da8060",
+    "number" : 14,
+    "provenSaved" : 49,
+    "provenTicks" : 4080,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Get a little extra help"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "6e1d37130e7d0915f7ba9858f86e70f2e634cc1624a8d1cda375fff7c79607bb",
+    "levelFingerprint" : "fac514748acadd805359248b329505a32aa27a6dc46fea8559eee0dcd451d6f3",
+    "number" : 15,
+    "provenSaved" : 49,
+    "provenTicks" : 3813,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3813,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "b0bd661d529ff111fa7c9a138c9953a4acf40b5b249d4aa741105144f4083719",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Not just a pretty Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "d94f0d64854a24b743e260c048174b6cd31c8d52e8109820e01de95184c05154",
+    "levelFingerprint" : "cea7210005eaaa3982a88759556269c630cf2f30534238a3da9c68606ea8abf2",
+    "number" : 16,
+    "provenSaved" : 50,
+    "provenTicks" : 3026,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3026,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "cc818908883686cdbf2260f5f64ebccb0a18d8dafbc3031be5adbffd50eee3cb",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Gone With The Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "ee5e96f18731fb9a5f72b23a7f33f6ed523b7d11f4d087d43bc3271d8fefccf8",
+    "levelFingerprint" : "94e370acf68506db3eb5adeadcd681f780a3bb42cd29cfaa261fc275d4a354a5",
+    "number" : 17,
+    "provenSaved" : 50,
+    "provenTicks" : 2963,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2963,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "95e2d20205c4cd0dca57b1936a683f746c3c1ed7c94b96afe79685756d77584f",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Honey, I Saved The Lemmings"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "d77e85343a5dcb8dfa192d2cb4c9f207744d50212bd465145dc015eb1ac08fd0",
+    "levelFingerprint" : "994c1485aa571205223f6d6e202cb8d34927e03acf9d7d91762ab5b42f8e9c37",
+    "number" : 18,
+    "provenSaved" : 50,
+    "provenTicks" : 3208,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3208,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "8b09cae5d220ce0544860ab40f7d01b3c38eb55dce97eb663e211f015283e291",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemmings For Presidents!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "7110f23d33bdc0017187d6da081e887b8bed2a873d86deea1a865fcada923ea8",
+    "levelFingerprint" : "699a147fa0d0ac612efe386e56d23cad56a36b939425e40deb100cd659845073",
+    "number" : 19,
+    "provenSaved" : 49,
+    "provenTicks" : 3107,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3107,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "04331fdead3c61014e3c9277080a7a3bac775ce37e891ab0600175e71722a902",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemming Productions Present..."
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "f16e88a876f5cf7aace7a8f3b0d45a839678feef1935a7003706c1bbbe228643",
+    "levelFingerprint" : "3edeb8d2a1e35f495eed765d232d1f5125c320d805c7fec3ec386285ba392e99",
+    "number" : 20,
+    "provenSaved" : 50,
+    "provenTicks" : 2933,
+    "rank" : "Tame",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2933,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "be9ab5bb5da82c4b44c1f8ce2f8439c171f31a3cda098b5dcf3dfdf5e27284be",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Custom built for Lemmings"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "e4fa2d488bc2aa924d70d03ffc02a6609f474258098aff3848f022933d0b0646",
+    "levelFingerprint" : "33c05f787301d27913e82dc886f4d898dedae2670c16352adc82ea09825931df",
+    "number" : 2,
+    "provenSaved" : 80,
+    "provenTicks" : 2847,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2847,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "8f52a2fc9eaa50d7066ef8dbeb1a55dd3d18ab18cf64cdf6522c4eeab72cb4c8",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Dolly Dimple"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "4bcca03f1768ad7cbe9c574f7aa47b490d104734c9c9ee2797e433af996bda74",
+    "levelFingerprint" : "8a0b1182904978f4841731db21703e1fca8558cad6f020fe479f295ea6c2be57",
+    "number" : 3,
+    "provenSaved" : 48,
+    "provenTicks" : 1105,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1105,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "aa591f51601d2a9136db96c2315e0a6cb39186bd2bcde5a3e4cf1ccefa6bba28",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Many Lemmings make level work"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "c47c6fd3a28c88adaf83366a2f99778da125f41fe8f494c6a133dfb2a2529f19",
+    "levelFingerprint" : "7b875a0f23131eea327ce1c989d04554562863903a650fb2d3fee5247aa699bf",
+    "number" : 4,
+    "provenSaved" : 20,
+    "provenTicks" : 2494,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2494,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "fb3f1c59af09fb57559dc87090023e65656ff0548518f7a6b28c9bc99a5358fc",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemming Express"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "undamaged",
+    "finalStateHash" : "1e149e2c1c993f04dcc3a04f333ee4da034ea89994a63994e751b5c79bdba988",
+    "levelFingerprint" : "7b875a0f23131eea327ce1c989d04554562863903a650fb2d3fee5247aa699bf",
+    "number" : 4,
+    "provenSaved" : 20,
+    "provenTicks" : 2494,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "noRewind" : false,
+      "terrainRule" : "preserveOriginal"
+    },
+    "rulesFingerprint" : "6aa788c880381cd0cc9489dfc622d8c01b462d53ea7fa97dac84e11d3952564e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1494.0",
+    "title" : "Lemming Express"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "4d74bc71d4c1ed40d29f3ab7e61002c4a50b82b8413cd4853777346e9da2dee6",
+    "levelFingerprint" : "7ddb05ddd4347bc4ad8d97e09305c8ef0137d72e5ef8f46622362636fd973b0e",
+    "number" : 5,
+    "provenSaved" : 80,
+    "provenTicks" : 2587,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2587,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "129d06a71fe5a7f33c48a58bc78123ae6083f977c617a82273e2db67aea72769",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "24 hour Lemathon"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "undamaged",
+    "finalStateHash" : "d1ce142af9c180c88e3c7cdd85031d3e0f6416f790f265ae21fc0307def894b8",
+    "levelFingerprint" : "7ddb05ddd4347bc4ad8d97e09305c8ef0137d72e5ef8f46622362636fd973b0e",
+    "number" : 5,
+    "provenSaved" : 80,
+    "provenTicks" : 2587,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "noRewind" : false,
+      "terrainRule" : "preserveOriginal"
+    },
+    "rulesFingerprint" : "6aa788c880381cd0cc9489dfc622d8c01b462d53ea7fa97dac84e11d3952564e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1494.0",
+    "title" : "24 hour Lemathon"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "956e1ca18fcf4d0819b31dc7acc3651281544751b1850aade45edb920d531811",
+    "levelFingerprint" : "0a8e17862078d0905fc613fc4bc5d994d8205692b2df8ac6dc6b62b3aef17872",
+    "number" : 6,
+    "provenSaved" : 20,
+    "provenTicks" : 2783,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2783,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "19af233a309e679489c156436ab70a8816291ed4f77cb4b27792768694abd864",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Stack"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "a8d84b81002cb6e38f5cdcca010dc9723f9413a1958d63e64c2bce0e47c155ca",
+    "levelFingerprint" : "94aa25e0ada56250d1be89959cfa5503a5aa87b8f4e1e381b0875d09edd9356b",
+    "number" : 7,
+    "provenSaved" : 50,
+    "provenTicks" : 2769,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2769,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "a3d52f4d381d95c6fbf3ae99828714e5279381103b9d02081e70c5477383a3cd",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "And now, the end is near..."
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "89883e1b36d41ddd4b7b57785bf39842a1793ed794145705cf5f4ec8e757bd1c",
+    "levelFingerprint" : "d5c53bd0a05f25dacf51f758dc614af47420d1f430eda62617c00cd013e0888c",
+    "number" : 8,
+    "provenSaved" : 75,
+    "provenTicks" : 4080,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "KEEP ON TRUCKING"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "f65a6e195de12b3e906eba49cb0592ec9b982acc78c8a77085148f1b7cbfe260",
+    "levelFingerprint" : "90e0120801e0f6c9b56be6e7b9fc2c73a85ec7abed9eda67969554104b41fcfb",
+    "number" : 9,
+    "provenSaved" : 20,
+    "provenTicks" : 2772,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2772,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9bbb1c858a1983c64bad567a6b6feb9b14a4d3b13cc3b533a889583df1808e20",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "On the Antarctic Coast"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "e2ede19838c0e25a71a5a4a2fff511d2ab1e139cbce7c27f5f5402987f45d202",
+    "levelFingerprint" : "ce52776e06c5c171343b7d0e70b147dee7f1b34f4377eb88fe34ace0034285de",
+    "number" : 10,
+    "provenSaved" : 79,
+    "provenTicks" : 3006,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3006,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "c25ae5ec92930d955e4215bbbed20cee628b937f4e53d83c0e9934373d8f3843",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "ROCKY VI"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "3ad9e8d91794d9694a49463cb43de01ac766f5748cf7438d3cbdd10577cbcc67",
+    "levelFingerprint" : "b4694239afdfa3b1774b7102c6e6d2e59d6b1b3d8c96f9e20c7df350e6d9978d",
+    "number" : 11,
+    "provenSaved" : 8,
+    "provenTicks" : 1020,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1020,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "38acb2d04e88ecae81999a59686c543ff7a9aea0d74daa8f335e69e6647ba6dd",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "No Problemming!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "undamaged",
+    "finalStateHash" : "3ad9e8d91794d9694a49463cb43de01ac766f5748cf7438d3cbdd10577cbcc67",
+    "levelFingerprint" : "b4694239afdfa3b1774b7102c6e6d2e59d6b1b3d8c96f9e20c7df350e6d9978d",
+    "number" : 11,
+    "provenSaved" : 8,
+    "provenTicks" : 1020,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "noRewind" : false,
+      "terrainRule" : "preserveOriginal"
+    },
+    "rulesFingerprint" : "6aa788c880381cd0cc9489dfc622d8c01b462d53ea7fa97dac84e11d3952564e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1494.0",
+    "title" : "No Problemming!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "f539809e788f1c5677b22192f0586eba968d7973d177954e120af155e5352a9f",
+    "levelFingerprint" : "9d751895abfc7e94cbd5c726eea135b29217e38fd06c4291493da919d1054df1",
+    "number" : 12,
+    "provenSaved" : 80,
+    "provenTicks" : 1994,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1994,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "68dadd95a6d4720cb21afc7784140c737f43caf2241cdc7adc10c3d5ce181e39",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemming Friendly"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "d1c903840c4471e14cd442ad19d106005102901d3306f2ace78e55ca3e522d45",
+    "levelFingerprint" : "c319983e54eb3614bd24ac49df1479b3385aca27961ca7b211e45efc12392203",
+    "number" : 13,
+    "provenSaved" : 11,
+    "provenTicks" : 1903,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1903,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "70240d818f64d928e3045baecc71c0e2aded26c454c3835a4571c335c7adf82f",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "It`s a trade off"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "72217d458d1d50869951b21b46e59d10b541ad5ca5cd559ee174d2e14222e93c",
+    "levelFingerprint" : "7d4f6cc96624178c62b6703f946c8909806a87c0964594d5bf2a406b4b28849a",
+    "number" : 15,
+    "provenSaved" : 49,
+    "provenTicks" : 2185,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2185,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "004fc93a1c7f8f7bffddcd0c2d45d637f5303192b28f0f45b7c92829ce3aae58",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Worra load of old blocks!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "2cfb189d4531f7b430a19caaca0d27d16a5ee92bdc9e5119153ef129aefe8506",
+    "levelFingerprint" : "da8a75c2f77966b608180e49bc1d34dbf7295480d3b2e286991cca5509d79801",
+    "number" : 16,
+    "provenSaved" : 16,
+    "provenTicks" : 1370,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1370,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "e28bc6438441564ca7f8ebbdb536f6ba0bc201d1020500171dc1d28c4a68dcc1",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Across The Gap"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "fb3b1558b02e8ecd49e9a955e3c8e9245c2bc7402cded450fcac9c083bec4863",
+    "levelFingerprint" : "02daa2711d5048b8e8b53acc7bff23781f76ecd1180c96058732bf70a7cfb5ae",
+    "number" : 17,
+    "provenSaved" : 49,
+    "provenTicks" : 2893,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2893,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "4b9acda04603d066754ce8df9830812573e420385702a6f1a324c683538e0428",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "DIGGING FOR VICTORY"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "10d218029a30156717f35df46b45699088142a0b44ecb75f2eb7c47704c127f4",
+    "levelFingerprint" : "00637466b0d4d8b5d97d93aa3c847470e953e481cf98a9afbd9e15a401b108df",
+    "number" : 18,
+    "provenSaved" : 46,
+    "provenTicks" : 3033,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3033,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "b18fbe4090eb452b1f8eae3fd163eeb74f2cf8f9b17a3928ca3c4a0c774e9da2",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "NO PROBLEM"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "c7f28cf16c191e1b59efe495f56e7226041e23a2041e8d7bcf22cd5da57f2ae9",
+    "levelFingerprint" : "824340744a6f1c3cba07cfc73d40c58e7d2f3b247005940c84f34e7193b547d2",
+    "number" : 19,
+    "provenSaved" : 46,
+    "provenTicks" : 2523,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2523,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "a46379db48f0faca8c402e11a63d8dea05ce38c126f62f69a2910f79ecfbe9b9",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "DON`T PANIC"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "2f131a73a994a7cf2f0e165c3e6c9f36b3efcbb9cb1a39cbb8e4362d221b2519",
+    "levelFingerprint" : "6a8dd8049b2c0d4b32b40e468d9f18d44df195425b001ae7293a3f0d9111aac8",
+    "number" : 20,
+    "provenSaved" : 10,
+    "provenTicks" : 4080,
+    "rank" : "Crazy",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Ice Ice Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "7bce516fcc797ad039777cd8568db2042fbea8c4050035a773b968f77ed1b684",
+    "levelFingerprint" : "4667dd06879d7c05ca852b4ed2a291dee7a85056a620526281f9fa0a273b89f4",
+    "number" : 1,
+    "provenSaved" : 60,
+    "provenTicks" : 1563,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1563,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "5e5514711a6cb84b6b52f249e09715066f2ffbf6bc28441ae78f5c59b6ad1fba",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "PoP YoR ToP!!!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "376fcbd21475340a5bd878fee252ff4eb9be5895e004411e3dc28faa744a73c0",
+    "levelFingerprint" : "260a3b0c4982acf19d7226acd0545fc7959c41f712178da8a8898f93c35e9f81",
+    "number" : 4,
+    "provenSaved" : 80,
+    "provenTicks" : 2454,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2454,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "f3a1238ed290fa5ec55a06383d6e601571582a1800da93d84a4ae93ae146b81d",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Meeting Adjourned"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "03193f6ff0716d1cc195db378a0274df31ba8acc967599f865b0e35870553c81",
+    "levelFingerprint" : "2d1e2e572dfd7a6173077838f45ed15966b8180bbfa7319398362a2cb7c5cfc9",
+    "number" : 5,
+    "provenSaved" : 75,
+    "provenTicks" : 4080,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemming Head"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "e93ad01b2a9da8bc99457d90a13613379bbcca08b913e366340be5f3a000c22c",
+    "levelFingerprint" : "ea7dfd53b4d5558d4138347d2109b1c981b07aaead9749fa27e3f045642c211d",
+    "number" : 6,
+    "provenSaved" : 80,
+    "provenTicks" : 1431,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1431,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "66907a85b6c7211bfa7ea296d6fdaec0358031d7065e50ba30c2bf80f7b61cb8",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Just A Quicky"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "de96a50efc90d1b64459d5bc75469d85233a66e6c6ff5d102ab4222a48327abc",
+    "levelFingerprint" : "961865bb4b5d090a9640d9c5c6a3668622868b190cf3242c35cfe7486474e982",
+    "number" : 7,
+    "provenSaved" : 80,
+    "provenTicks" : 1853,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1853,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "904d976dc5ea69096ca263f6bfdea3408e2bab4ffd2fa9496546f31d3809380c",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "You Take the High Road"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "1e94eb29875c12786de66e70666ae5d30ff529f1ad0d55b4b3ba2070faa98a1b",
+    "levelFingerprint" : "04ee21d1385930dc2d6d15001bc74b1cb7d70060cf7b4d8cd2824a41748f1d62",
+    "number" : 8,
+    "provenSaved" : 10,
+    "provenTicks" : 781,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 781,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "54ba4e4d88d03bb3198b0303549ba587b805068efa30d2f2894479720ac8080b",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "It`s a tight fit!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "undamaged",
+    "finalStateHash" : "ed1d88321b034efdf31c4f514da344cb28bc7b40ce60d5bee97be6bc52e47014",
+    "levelFingerprint" : "04ee21d1385930dc2d6d15001bc74b1cb7d70060cf7b4d8cd2824a41748f1d62",
+    "number" : 8,
+    "provenSaved" : 10,
+    "provenTicks" : 781,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "noRewind" : false,
+      "terrainRule" : "preserveOriginal"
+    },
+    "rulesFingerprint" : "6aa788c880381cd0cc9489dfc622d8c01b462d53ea7fa97dac84e11d3952564e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1494.0",
+    "title" : "It`s a tight fit!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "953e161cee538549f2423d33e0cbb181143ec5783bcacd6097c578b4e6e3cc29",
+    "levelFingerprint" : "ee6aa1c9a0bf33c3638255a7c9eaff61c07e7a7a6cd6b9619ac2762242f7949c",
+    "number" : 9,
+    "provenSaved" : 40,
+    "provenTicks" : 2904,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2904,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "0afb3c393decc6c4a8c78dd85e57b41adb333402d3955b3ff0159e8b3173b6a3",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Ice Station Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "55de97f413ab0f2a98aabde205a95fcfb3260c1442aee3fa62bcdbf0a9a4d96f",
+    "levelFingerprint" : "3472bf27ed1c5793814f1aa0d1dd095be21b0ce913a22136377857bc3fb17ba9",
+    "number" : 10,
+    "provenSaved" : 72,
+    "provenTicks" : 1800,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1800,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "12aa11a3e2b999a66c01e47e273026a5c7dda0c1ca4f005a9c9671c17b75cd92",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Higgledy Piggledy"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "744e94f5291228e7be61084207a0a15faf252a64b0807bca3b7ade62581c8d9d",
+    "levelFingerprint" : "22d339e1007b2d695f65914b5ea63edc78d97a72a5a3a1070990eaee7faeccee",
+    "number" : 11,
+    "provenSaved" : 49,
+    "provenTicks" : 1280,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1280,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "34d4a73e03adadb25002494d6e4b8f996748050acf003438da4d5c0bc08ab26e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Mutiny On The Bounty"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "5cb30eddd31330d8540343385bf7f02ee958df709c3d37b5daa1c256cbe62cb0",
+    "levelFingerprint" : "236c33b57338e4351a91c6b1419cc020ba382622acde0dbffacd46e8cfd360b6",
+    "number" : 12,
+    "provenSaved" : 42,
+    "provenTicks" : 2595,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2595,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "1bc62133eafeefc1ae07e39a8c8c5d1b8bc64e3bdf94f5ec5610bbd169019c9f",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "SNOW JOKE"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "c98065aa8954973a43729ca6f1dd0066c155db7f84ae513b3792c8e470901f8d",
+    "levelFingerprint" : "c6c2fa3f9c9ee0fca85b367eee78fc3855c83b46a34fa82de05ec1f4451184e8",
+    "number" : 13,
+    "provenSaved" : 76,
+    "provenTicks" : 2887,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2887,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "1eb4dbb36fe9aebeccb786725775393866bfe990a2fdc3361d7aeb6e2f479b93",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "ONWARD AND UPWARD"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "b6124c7a56f7d8136bea75c28454a7b3a3bd2276f90c1d54a5639757d8a7aab6",
+    "levelFingerprint" : "4cb0613988cd6becb3225ccee81fa5f7b1e4904651711779ec0aa789f212fa08",
+    "number" : 14,
+    "provenSaved" : 80,
+    "provenTicks" : 3534,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3534,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "a03effe47977bc71c62a58ce618d68ccf68c3036c045c64df1de4865c6137fd5",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "ICE SPY"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "ac796e609fdb9cd206a01b1bdcb6247d4668433c354a7dc32b32b8c59206d735",
+    "levelFingerprint" : "d3933641d8ecc2a3a706b9b328865909cf5c6047da8af83faf5c3616192f5c38",
+    "number" : 15,
+    "provenSaved" : 40,
+    "provenTicks" : 3060,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3060,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "11801eabd84d831d8d835248d8de9235225b3bd56dc46936bdd85c625820fc69",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "THE SILENCE OF THE LEMMINGS"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "ebdc9e16bdb3e0f9fd4cd9a1fa78a1cf86839df5926a36e28d603e41c06c756d",
+    "levelFingerprint" : "d751d6d36c51aa27d1351e954076aeb14fa9ebfc290d71e2bec79c861b37d90c",
+    "number" : 16,
+    "provenSaved" : 1,
+    "provenTicks" : 1544,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1544,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "e893677b2b575529a7178514d2cdce2b7bda5b6afcd3a27b831f522ca47ae4c7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Take care, Sweetie"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "undamaged",
+    "finalStateHash" : "58c8b57dacda2fd1b01db47b5cf1a362004bfdd4dde67c038f5a8eb8ac85d6d1",
+    "levelFingerprint" : "d751d6d36c51aa27d1351e954076aeb14fa9ebfc290d71e2bec79c861b37d90c",
+    "number" : 16,
+    "provenSaved" : 1,
+    "provenTicks" : 1544,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "noRewind" : false,
+      "terrainRule" : "preserveOriginal"
+    },
+    "rulesFingerprint" : "6aa788c880381cd0cc9489dfc622d8c01b462d53ea7fa97dac84e11d3952564e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1494.0",
+    "title" : "Take care, Sweetie"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "11bf2c772d7920e72af91f010b428fb717f1f3b0f5591cf27b370eae927d652b",
+    "levelFingerprint" : "d38fd107dcae5c11d5bba9398df40d46d5aac41e917f308dd6fed87e6eb94213",
+    "number" : 17,
+    "provenSaved" : 80,
+    "provenTicks" : 1358,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1358,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "4598e73a0d2e72adc03afcb78e639c40357cebb92d31afe862977e5a0455ae7a",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Chain with no name"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "7e8183044756c180a985b55a4441d20d10667d6be9e59c69e04361a8915dc319",
+    "levelFingerprint" : "ce6bb1c32fc1d171388dcd677f344badad1b8a31c185d61715fcdd80158fcaf0",
+    "number" : 18,
+    "provenSaved" : 71,
+    "provenTicks" : 1912,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1912,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "4d7c9fa5c3ecc6e3eff6c02790e702f46b6449c670b6a489e01cbd6116a389c0",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Dr Lemminggood"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "cb11ca3b73f62ac990939c5c30caf9f4d5700c0ce6474dc61ffd86660e02b58a",
+    "levelFingerprint" : "45c850758c6c86d68e3e4292c86e95733e21aa8aa061b8f08c7ed6ffc50c6379",
+    "number" : 19,
+    "provenSaved" : 65,
+    "provenTicks" : 2686,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2686,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "1c3a2073650f80c6c20d25e0dd9e540e76b7af32f61c3b376d11bdbd3a04fdb2",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemmingdelica"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "fbe08b4e30bcbc2d0eeb197464bd5c515b7978ea3b4e27ed5adf73de52ecf15f",
+    "levelFingerprint" : "da802d5a568dc25d9917d74665d9cf7a37d613dc6ef5cc1213d333048401fca9",
+    "number" : 20,
+    "provenSaved" : 29,
+    "provenTicks" : 1150,
+    "rank" : "Wild",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1150,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "107080f35fbad8bfb05640bc1ff8cb46cc673b3e6fe60b2d01b6a0d23a92612f",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Got anything....Lemmingy???"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "6e849170b45762eb4c2893e50b15f4f6f264b28d829c384938c37767956e7e4c",
+    "levelFingerprint" : "643646494d9760c3317d9d9a9259498b5367c506ac7629e4e4e191f90b67f709",
+    "number" : 1,
+    "provenSaved" : 56,
+    "provenTicks" : 1163,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1163,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "73382a5315802d321cc6d4d523513e3b261b5e8badade74cf29a73b7c3ebcaed",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "LeMming ToMato KetchUp fAcilitY"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "c50fca928ecbf41afcb6b2a9a95f5638f5902773dca13f57f33b334571f83fc4",
+    "levelFingerprint" : "d7434bd3e4eadd7613f65151d08b990b34c9740285dbe544fe8f04d86f7b8602",
+    "number" : 2,
+    "provenSaved" : 1,
+    "provenTicks" : 3559,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3559,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "20077a42ae24fe0cd4989b886994255d632d2bf3c86893ef480c578473ea0923",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Inroducing SUPERLEMMING"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "4aaa69de51a580955f3366cc1828d546a9fa6f989e4c3f9e6f5b8fbf91921904",
+    "levelFingerprint" : "3b6d9d5de4dea6a7ac6dbe33ebf550b7bdb9fa284fef2ca8ac7a24e3264b0784",
+    "number" : 3,
+    "provenSaved" : 50,
+    "provenTicks" : 1377,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1377,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "780c767e9c95ed723560b606cf22e8a5852b97440210da675789237f192bd2d6",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "This Corrosion"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "230724f5982654637d8c36c047ab7c41a27c47cafb5d3f328222060ab5224d92",
+    "levelFingerprint" : "5ef19129ad9b247f18b082ce1ae3f8439692d47415853330a3b9b96c38437f9e",
+    "number" : 4,
+    "provenSaved" : 41,
+    "provenTicks" : 2636,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2636,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "7649cc7fbc4651ca4aaa44e22336c2dc8a2c9bcaf987558eb3445712db78a2f0",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Oh No! It`s the 4TH DIMENSION!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "ddae4730934edd63b2335c32478961323e70bc6a761ff334c362a107f5b49b94",
+    "levelFingerprint" : "78a3adfee1d58f72bd0b87321f6135738b4a4b076e79024c5c159f5ea0cb394b",
+    "number" : 5,
+    "provenSaved" : 20,
+    "provenTicks" : 1923,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1923,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "511c0d63fe287cb8d31890fe12ce28523d585e729e89b5b4e689b65ea30f6660",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Chill out!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "120b60e74fa2c14153eb672f3f169efb1339b77f7b2ea6cde2a95020fe3715b9",
+    "levelFingerprint" : "d523ab0de2b7ce7e023397096b609bdd424cbfe25200d2f7d66f213b7c465c5d",
+    "number" : 6,
+    "provenSaved" : 40,
+    "provenTicks" : 8160,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 8160,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "5b6719c134abf14ba11968465f69bdeb1da72e4c252163e69fb57fb5a714f2cb",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "PoP TiL YoU DrOp!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "fb8acdeee533533b0433922f57413fe42dbcbeb4fa3d1c8e2d6154a7927ab23e",
+    "levelFingerprint" : "c53b578e9d11a14b6fc53cb99aaf1d7c04adb48e17a3a4487eba144444f0e7bf",
+    "number" : 7,
+    "provenSaved" : 74,
+    "provenTicks" : 2040,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2040,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "bacb3428538ddc1a8f5e822b90dec78c1ddfb5b92e9305b27258d673e9e398a4",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Last Lemming To Lemmingcentral"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "546dc5f5ca4dbe1ea7b6a47647d7ad88a5739dc279893933f3f3db3e8d4119a8",
+    "levelFingerprint" : "152aea088577c09709d145bc4b48c46e72c187ce517e531d54c4ec708b81753b",
+    "number" : 8,
+    "provenSaved" : 46,
+    "provenTicks" : 1614,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1614,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "03da63898ac3a432655bc93bb6fcf3ca6522d92ab3a6159b52833a343a808706",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "A TOWERING PROBLEM"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "fc4cdbc076ad43dee35c3531d2f6d07c649a939eb3b2eccdba1eafa6e8356956",
+    "levelFingerprint" : "882be3add0ddf74d10eae9f1e9cefa8969b5cdf77423ec4d7a67e66bc6eb024b",
+    "number" : 9,
+    "provenSaved" : 45,
+    "provenTicks" : 4080,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "How on Earth?"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "undamaged",
+    "finalStateHash" : "fc4cdbc076ad43dee35c3531d2f6d07c649a939eb3b2eccdba1eafa6e8356956",
+    "levelFingerprint" : "882be3add0ddf74d10eae9f1e9cefa8969b5cdf77423ec4d7a67e66bc6eb024b",
+    "number" : 9,
+    "provenSaved" : 45,
+    "provenTicks" : 4080,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "noRewind" : false,
+      "terrainRule" : "preserveOriginal"
+    },
+    "rulesFingerprint" : "6aa788c880381cd0cc9489dfc622d8c01b462d53ea7fa97dac84e11d3952564e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1494.0",
+    "title" : "How on Earth?"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "ba9748a225b158c77ab029165da67460ab96293a03d57a2db9a702ea2a93117a",
+    "levelFingerprint" : "356b3cce5ff68b1bd456a6d984e2635c0872f1bd3e58fe6d2975327d5fcfa3ab",
+    "number" : 10,
+    "provenSaved" : 49,
+    "provenTicks" : 4080,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Temple of Love"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "62b18379e7c51a8193ef521c88fba022acdcfccd66fdacc4c4c1f2eda3eea1e3",
+    "levelFingerprint" : "bfce45e9f2d4a13135b34b0a9c69aa82662b1a966af671ba0ff8e0f48bc5a760",
+    "number" : 11,
+    "provenSaved" : 44,
+    "provenTicks" : 3754,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3754,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "6fcde8353fcfa97ef1381d9c964b654d09e1776d0bd65ea6244d0c012b9cb35e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "ROCKY ROAD"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "5e65344589eb44362744887a15a443c8960a9466f2e449c1378cebed274b5196",
+    "levelFingerprint" : "fa159e60a2b3dec9623030e112f4f40d214f847e42c745005b468b13ac00e2f8",
+    "number" : 12,
+    "provenSaved" : 78,
+    "provenTicks" : 4080,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Suicidal Tendencies"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "b01abc58691ca53011a7c5dc607641b36ef21b69a49f36adb8a3baca4075f537",
+    "levelFingerprint" : "201b4a0bdc71368d1dd0a3fb6a5a77570eead5381b32de4103da196b98c2a7ee",
+    "number" : 13,
+    "provenSaved" : 73,
+    "provenTicks" : 2886,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2886,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "97aa51e23e5bdaf1fa76e4bc22cda174034910e2333b65c1c1dfe28c63ddef5a",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Almost Nearly Virtual Reality"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "ff2a9939a9ded0444986546abdad2658945786976b20ce1035e13485460b4108",
+    "levelFingerprint" : "f588461a8d1fe2d0b7de9849425c231471d14042418380ca07c617bad1267254",
+    "number" : 14,
+    "provenSaved" : 80,
+    "provenTicks" : 1229,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1229,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "f988c6797f8333217f2de19704e94a97dec651efdd80abd27b0028e3ea2da530",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Lemming Learning Curve"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "bca17338fddadae9c3dde40a60c0987849ef555bb5d04b29df5cfaeddc11866d",
+    "levelFingerprint" : "fc5225082abe948b461eee2997a22ad489c33d55bfd99677577cc6e2cd997424",
+    "number" : 15,
+    "provenSaved" : 42,
+    "provenTicks" : 4080,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "SPAM,SPAM,SPAM,EGG AND LEMMING"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "c559a95e814c31cb84202f3dbd7cbae1b8fb899e75ebf2c404bb812f1b8ba8bb",
+    "levelFingerprint" : "fcb2737f8db578e97e3f7fbd7a6cd23a701fe820d2b7f01d2ee04560cafda8c5",
+    "number" : 16,
+    "provenSaved" : 5,
+    "provenTicks" : 614,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 614,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "aa4c7ef0ef3afc2d0509a9495599a20af7754585726db00e05291cfa168f9370",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Five Alive"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "7a1a7a0b5e729e003372ba665d2e0cec5c84c7f9251c3177e7f1487fb8575d95",
+    "levelFingerprint" : "13962f83644d94e1ec4d4031db3e924ef003f1058c24863add9a219f949b104d",
+    "number" : 17,
+    "provenSaved" : 29,
+    "provenTicks" : 823,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 823,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "1aff45b7421eaea7e2a7ba3b68729f7e958cf7c39ca177c7d8e456f36d1e221e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Down the tube"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "44533b0a2af5b032a94ed1a5b20b65dbb6b5800f3f45fa2a5ef4c0386d76e41c",
+    "levelFingerprint" : "3bc6816240567736a362aa6c11e540332c03f5503f17498a6450459973cb4159",
+    "number" : 18,
+    "provenSaved" : 60,
+    "provenTicks" : 1754,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1754,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "266e2e5d0d8aa02de7d10d002688ca2aa107a5ab646ddca0c0e77ca35ec9a790",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "LoTs moRe wHeRe TheY caMe fRom"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "22839096489d45f6648cd1301f23cfae128a36940b9ee5f023302f5d0c6d3933",
+    "levelFingerprint" : "a267e9998c45bbf9486c5c30596f8b8085c20d02582d2e1a86ed9b3204a6d1fe",
+    "number" : 19,
+    "provenSaved" : 46,
+    "provenTicks" : 1538,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1538,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "715b0b615bdf708b944510ec13bb3d9396d88f239d68437f802851c912b3a702",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Up, Down or Round and Round"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "2d9cdb7fd630279bc25c9af4cbf366c05ba701c6c4c1c5c78af320c5d810c08d",
+    "levelFingerprint" : "edd6f0f6dbde50393aabb2b13569707bbc976f154deda7bc94a3c29557752350",
+    "number" : 20,
+    "provenSaved" : 68,
+    "provenTicks" : 949,
+    "rank" : "Wicked",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 949,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "777fa7aa62a75aeb60e4a5f300ac312e6c4e92e752a1d476aa126f3562b0b30f",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Lemming Funhouse"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "b6d1dbcd6c6690b038a65662050546376b6b6ff34b7da392d47f7925e1ce4503",
+    "levelFingerprint" : "38b4224b28f093468f3877abaf212e2c5bb782e1786a9f76ce9178251aa4ebd7",
+    "number" : 1,
+    "provenSaved" : 76,
+    "provenTicks" : 2903,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2903,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "e890cd4ca7186c911e6a5bbf7c3fb98839f0a8a01be8e3a5609b578c7ff649fb",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Tubular Lemmings"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "9688610f36d914d280410f1d5556103997c2596ed68b48e09460b5b53d83dfbd",
+    "levelFingerprint" : "cc2fcf56365d8a27a1af6dbf1a8fb02142f8a9ceb671109367de57c44cf7cd99",
+    "number" : 2,
+    "provenSaved" : 29,
+    "provenTicks" : 4080,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Be more than just a number"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "eba39ac06db679dbd3a77904e5f347f023e5827ae65374a367d6bcece540be78",
+    "levelFingerprint" : "be4a17bf1ef0622a2d063e8b9bd04cdaf0e3ec2bfbe36dc558d5b48c57050469",
+    "number" : 3,
+    "provenSaved" : 50,
+    "provenTicks" : 1946,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1946,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "705985c0504d77e00db5e488b2a366c3dc40370ac8c5be950ab5951de6470a0d",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "It`s the price you have to pay"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "d1a2d1b211d73ba8616e30a56cd35545374ce7b5f924dc29d851d4726417a858",
+    "levelFingerprint" : "2db19cb33b2f275b06dcb80c93d3b4f35f6c9885c3c0c13f7603c0ecc32486fe",
+    "number" : 4,
+    "provenSaved" : 20,
+    "provenTicks" : 3025,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3025,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "74cdb9e57f7496240cbbc8947a7ede21a2f9461deb13455be18458f6e81deaa5",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The race against cliches"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "d9414be125c348185dff6b425c61c90a7bd4bc5762f40891b002d43ed716ac77",
+    "levelFingerprint" : "71aa7f3ce4fe0819e9d2ff92bee8334da96dbe6388b666eca2cc467242cdb5bb",
+    "number" : 5,
+    "provenSaved" : 20,
+    "provenTicks" : 2160,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2160,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "eafc25bcbc3c4b4c1ff4d6baaaf683bd67b1d6060a74afbdc22c428ba2c2a3d9",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "There`s madness in the method"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "6e4c2f8ee4a0f1490f8b4f982dbdfecf7b93a6d18d41a30592e2a4eca12f793e",
+    "levelFingerprint" : "4d87c24f6ad8c83678c4a6d0be89333f4c508d39fa9a1e683db390e45a08bc4d",
+    "number" : 6,
+    "provenSaved" : 50,
+    "provenTicks" : 969,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 969,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "61c5674f0c870f94845d7586cd9780dec479be4f32cc9501a1d0f438b4796b85",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Now get out of that!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "39303b44c644045c00c9c1897c1622fc7059f91b4b7d7edeffed39abebf9ff87",
+    "levelFingerprint" : "abef397c4c2a16b9ab0f71edea0b3adb5b29a3eb2fa839db925eb516513bc08a",
+    "number" : 7,
+    "provenSaved" : 18,
+    "provenTicks" : 3060,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3060,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "11801eabd84d831d8d835248d8de9235225b3bd56dc46936bdd85c625820fc69",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Creature Discomforts"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "5e1010a6b797b8dc1a562b35f62f78b0d3f66bdfcc04b99cb5664f52a3905e40",
+    "levelFingerprint" : "267fa9c2bc97365dfff5a870410907575f7abf8960f4c4fc8fcfb2a87c4419e2",
+    "number" : 8,
+    "provenSaved" : 50,
+    "provenTicks" : 3552,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3552,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "d19f2f725dca11eb67aea0f5bb8a9d8c625cc1eed8266615e97321694acd7181",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemming about town"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "0d757511f0cc4171c9f6bb091c640d68f2d45f434ab88f2323fbfff9ba95fb2d",
+    "levelFingerprint" : "27bafbcaa7655128071b664598f372fb215883d98e27231b845cd9e13779cbbd",
+    "number" : 9,
+    "provenSaved" : 50,
+    "provenTicks" : 2368,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2368,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "dec70df0ef458967968721656030359882efd09460fc81cbc8c80423e20077d4",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "AAAAAARRRRRRGGGGGGHHHHHH!!!!!!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "3837a370690ab0c746005aab9b74372595e78864dabae4c663f771d99e630fd1",
+    "levelFingerprint" : "c03e90e0beace56cc85da6efc540037db596764c16ec6ce046e57add1e669fbe",
+    "number" : 10,
+    "provenSaved" : 5,
+    "provenTicks" : 454,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 454,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "aa665f65ddbc3a5181591b5159b2b7929f57e8dda1d00e26ee950ec39b8e3a50",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Flow Control"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "undamaged",
+    "finalStateHash" : "11b8ce3f8137fbe704852fe3789178a93fbe8b0a73e25bb55ee8b830cbe3dca5",
+    "levelFingerprint" : "c03e90e0beace56cc85da6efc540037db596764c16ec6ce046e57add1e669fbe",
+    "number" : 10,
+    "provenSaved" : 5,
+    "provenTicks" : 454,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "noRewind" : false,
+      "terrainRule" : "preserveOriginal"
+    },
+    "rulesFingerprint" : "6aa788c880381cd0cc9489dfc622d8c01b462d53ea7fa97dac84e11d3952564e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1494.0",
+    "title" : "Flow Control"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "2f0676cc6e5d8e16386c0634e3c5bb5985d2c25e988eb5bb8daa0b52c7f34a08",
+    "levelFingerprint" : "4086231ea7761f3e9c87a22a1ed0a990266618ffa4bbe614e69efe54ddbd4e69",
+    "number" : 11,
+    "provenSaved" : 80,
+    "provenTicks" : 2803,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2803,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "55a955df0aa00f185caf93b4650a71979fa5b71a901f0c2366d129d4716c1646",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Welcome to the party, pal!"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "d93faca8ca9498e38c8845fbfe854d8c96fd13fa99b0d545ff8ad64bbdc2ff5e",
+    "levelFingerprint" : "f9be62b4b4f0a1e88b60d29cb9131b5c9a45896c860badd7e25651d215f3c57d",
+    "number" : 12,
+    "provenSaved" : 80,
+    "provenTicks" : 1006,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1006,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "a335ed34528e884506f399df4b86b059b3542aad4bb68814d1a094c77cad8b50",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "It`s all a matter of timing"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "undamaged",
+    "finalStateHash" : "afba35b8492706b0e48ce5b5481fb74a1c3dd4baa754ea903f30c0e921ec0325",
+    "levelFingerprint" : "f9be62b4b4f0a1e88b60d29cb9131b5c9a45896c860badd7e25651d215f3c57d",
+    "number" : 12,
+    "provenSaved" : 80,
+    "provenTicks" : 1006,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "noRewind" : false,
+      "terrainRule" : "preserveOriginal"
+    },
+    "rulesFingerprint" : "6aa788c880381cd0cc9489dfc622d8c01b462d53ea7fa97dac84e11d3952564e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1494.0",
+    "title" : "It`s all a matter of timing"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "3173dbba1fa1cde78bfdc29258ab55d8795ec187eb2fb28e0779598204fc2e0b",
+    "levelFingerprint" : "f69ae770ce6852bb52835a260cf90a8ae84219c19db90177c63649ac0481c5ea",
+    "number" : 14,
+    "provenSaved" : 80,
+    "provenTicks" : 989,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 989,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "0aca1580c7c35cf006b1933ff14652b39c1d79842033dae012186ab7afbe7c54",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Synchronised Lemming"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "39103fc12605304fcfcf7e550d711db04371ae17c7fb83b0ebc65e84f0ab788f",
+    "levelFingerprint" : "0f077689cb9ba83027570d34fd920bba1a1972357f1a6446e693edd49028db44",
+    "number" : 15,
+    "provenSaved" : 10,
+    "provenTicks" : 3541,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3541,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "03739a79f77bec370393089dbe6aa04ed21cfa1a9a0dda37b341a3779fe6d296",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Have an ice day"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "99427747e42b0ef1d15f797dc803b9ef5eea707ef424671d30ab3b1f3e94260a",
+    "levelFingerprint" : "0a23e05fc548e833ee1b16f4a4b32bcc9e3615b4e7a1a37c92f668ddf6b158ed",
+    "number" : 16,
+    "provenSaved" : 48,
+    "provenTicks" : 2040,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2040,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "bacb3428538ddc1a8f5e822b90dec78c1ddfb5b92e9305b27258d673e9e398a4",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Scaling the Heights"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "ae1b4e7409dd13b26fd1ad2cfe8a43121ade9bedd9c1a2f54e93aaa5f0ef5668",
+    "levelFingerprint" : "f08e3fb1428f147d41d838443229813f3b3039649c56fec52960dee12264c964",
+    "number" : 17,
+    "provenSaved" : 78,
+    "provenTicks" : 2040,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2040,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "bacb3428538ddc1a8f5e822b90dec78c1ddfb5b92e9305b27258d673e9e398a4",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Where Lemmings Dare"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "ff7ff47046c02af9580e91314fc43336927f19a3e7278aefc2d7203bdb510e98",
+    "levelFingerprint" : "c87956799f23cc4f00ad717292b3515fecce876100ff05de4b6d62e221368b54",
+    "number" : 18,
+    "provenSaved" : 69,
+    "provenTicks" : 4016,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4016,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "cc9cc0a7c64903f63538df5a6efc3a5a84a51e851ad0bbb8f64bb9652dc8261e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemmings in a situation"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "e39183b0637321001a4f501259f04f0501f903eb57488ad5aeb4e0ed5d760fa7",
+    "levelFingerprint" : "76f70a0b3ed203b11afdb5f17f9e62c643f884e46f3f3c661c3eb91174faeef1",
+    "number" : 19,
+    "provenSaved" : 80,
+    "provenTicks" : 1432,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1432,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "ffc23d08a34364f3c76d0c7d8a6db05abd8d488fe4671542082f227bdb1dcd11",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Looks a Bit Nippy Out There"
+  },
+  {
+    "engine" : "classic-dos-onml",
+    "family" : "speed",
+    "finalStateHash" : "6c60eadeaf4543f066af85362ee6aefb7329e1b42616faa7c50bfa2644fda536",
+    "levelFingerprint" : "51986304413b372c56147826a04a13214a02621fe5e63760e3968e8bd8c825b6",
+    "number" : 20,
+    "provenSaved" : 50,
+    "provenTicks" : 6038,
+    "rank" : "Havoc",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 6038,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "71600ae5c6adb26498cbfde5a9196c4d89269fdd624db272573d02a36a7a22d4",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "LOoK BeFoRe YoU LeAp!"
+  },
+  {
+    "engine" : "classic-dos-xmas-1991",
+    "family" : "speed",
+    "finalStateHash" : "b8667b17e950144751281be9b0d96ee5519a08a3106d9345d81275ab143a81fc",
+    "levelFingerprint" : "d698f26c9e0943a8bb1920f933feb41483532aa8b90207c64e30a1d56b4a3557",
+    "number" : 1,
+    "provenSaved" : 50,
+    "provenTicks" : 4866,
+    "rank" : "Xmas",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4866,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "3f2a217c8d7323b397bf424374a5da0f93a408966d0fd82488f4b5da07699962",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Merry Christmas Mr Lemming"
+  },
+  {
+    "engine" : "classic-dos-xmas-1991",
+    "family" : "speed",
+    "finalStateHash" : "ee9a17ef50ecdbb496e56b6cad4254fa25d2dd7f0c8f685e5e8bd4803ecbdcbd",
+    "levelFingerprint" : "c22adb79f9739494e0c4bb35c39076de31ffd8b8cc3ef9e64cf9829e845103b3",
+    "number" : 2,
+    "provenSaved" : 50,
+    "provenTicks" : 4565,
+    "rank" : "Xmas",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4565,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "4bdbed7d3c5e337b1f63230674aa42134ecf5bdd634bbd950710cc3bba1ad92e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Christmas Bonus"
+  },
+  {
+    "engine" : "classic-dos-xmas-1991",
+    "family" : "speed",
+    "finalStateHash" : "4aaa69de51a580955f3366cc1828d546a9fa6f989e4c3f9e6f5b8fbf91921904",
+    "levelFingerprint" : "3b6d9d5de4dea6a7ac6dbe33ebf550b7bdb9fa284fef2ca8ac7a24e3264b0784",
+    "number" : 4,
+    "provenSaved" : 50,
+    "provenTicks" : 1377,
+    "rank" : "Xmas",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1377,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "780c767e9c95ed723560b606cf22e8a5852b97440210da675789237f192bd2d6",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "This Corrosion"
+  },
+  {
+    "engine" : "classic-dos-xmas-1992",
+    "family" : "speed",
+    "finalStateHash" : "0d03dff812c3f769613772a15c6ea884ca6185e71ec7ce95461a7da8188c1fd2",
+    "levelFingerprint" : "59f283c4871f21afdc2f1839cf416440cd5125993cc8cbddc749710dd6873091",
+    "number" : 1,
+    "provenSaved" : 50,
+    "provenTicks" : 1604,
+    "rank" : "Xmas",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1604,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "88e3c5f03170c93e10206c84c673405bf6c64d09b8bcab89df4d9196ba61df9d",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Jingle Lemming"
+  },
+  {
+    "engine" : "classic-dos-xmas-1992",
+    "family" : "speed",
+    "finalStateHash" : "7960072b3765c19448dd0d67531af4abfe815258ebef41d7bf6d71cac181eeac",
+    "levelFingerprint" : "c2403c14be29b03fc1cfeb6fe8f8b5f80bd8f392cf016c716c94bfd933ce495d",
+    "number" : 2,
+    "provenSaved" : 80,
+    "provenTicks" : 4655,
+    "rank" : "Xmas",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4655,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "71fb45dfe6a3cd7be981e32c27ee55538ad85f76abd0702b02acaf3e174a960a",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Happy Holidays Mr Lemming!"
+  },
+  {
+    "engine" : "classic-dos-xmas-1992",
+    "family" : "speed",
+    "finalStateHash" : "8fb0be7e40933dbf2d3c95e64576e9325e5ba857c0d650e4595db58fb444d5e7",
+    "levelFingerprint" : "a4e3b091a14007bb81bcc13eb3d7145e22e0bde6605f0c594c80bd0a78f1db89",
+    "number" : 3,
+    "provenSaved" : 80,
+    "provenTicks" : 7532,
+    "rank" : "Xmas",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 7532,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "b604db8af1340de067a2eafad60c071633b2e17e1d8bee4206411a49a5732390",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "A Lemming Holiday"
+  },
+  {
+    "engine" : "classic-dos-xmas-1992",
+    "family" : "speed",
+    "finalStateHash" : "fecf9c0a055e373814678bbe40db28e990b7198d30e36fbb6b9b102f41e4495a",
+    "levelFingerprint" : "07326dc05aa5d527205a75f00e3a8d9bbf694cfd068a71215b8d9fea690af814",
+    "number" : 4,
+    "provenSaved" : 2,
+    "provenTicks" : 2380,
+    "rank" : "Xmas",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2380,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "24b836fa77697b4db83647c6f9a8b007fcf4641e43e7e4ded1805599c17324bc",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The North Poles"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "3cb6726b4d42131900e899f6d8cfd406957859772ced62a377cc03c8b63c1a78",
+    "levelFingerprint" : "a8962d464252884ac2eedb06000521c9f04e3bf0319c88176778289a24cd8bda",
+    "number" : 1,
+    "provenSaved" : 10,
+    "provenTicks" : 1156,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1156,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "8bede9bfea894b5dacbcdf7fb7b34ee23d39430a9da6552b6cb95010f2cd833b",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Climbing to the Top!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "7261fd85721cef616267bd32f7ce26ba0240d481f1884e9351e008fa4622315a",
+    "levelFingerprint" : "b5295281ccbff34f07adad993780909dc4d8cf4881b9f39196fa1555e190999b",
+    "number" : 2,
+    "provenSaved" : 20,
+    "provenTicks" : 1116,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1116,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "b2f50587c64b3e1559ddd410c36c85fb2e997c6387921c72d87a5c7cd965416e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Floating Lemming Flurry"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "d1763df5f45d8bf1837ec9f203b5d73e18f416a76b2a8066eb2552b59ff68fd1",
+    "levelFingerprint" : "36b54360c5487fe81f55bc8a665a854a67d0a627f8243de3a05765cffc973313",
+    "number" : 3,
+    "provenSaved" : 80,
+    "provenTicks" : 3360,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3360,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "0ee9b3424be2bf0a2f2582944b9543fd9e89a0e2b75d36027f0cfd080913a430",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Holiday Mining"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "52b53c6248d330e2339195fa4c9e3f9050a6ab47a5e2d73101ed26aad5516cca",
+    "levelFingerprint" : "4d05eb9fc8eba168100c219922c36c6c4c8970aa5ae1119703ec008debce816d",
+    "number" : 4,
+    "provenSaved" : 50,
+    "provenTicks" : 2706,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2706,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "a609a24b9dc9bfde1d61ce8763d5f84ea4290e20e6fe378673c6d11d6abccbcb",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemming Tracks in the Snow!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "51927bedf822273a0584f148aa755891144005bbb4ba0b53e31b3ab56e5c65f0",
+    "levelFingerprint" : "59a9f46d8749f5c99d28cc0d4968e2d45b13183e404611fd42388aa455f4e7eb",
+    "number" : 5,
+    "provenSaved" : 75,
+    "provenTicks" : 2977,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2977,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "f9ae0973d0e53e965a6b9544ef87131b1778fb0c71df8d4e24cdbca3a39fd449",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Christmas South of the Equator"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "80ba88960adbb56dd8b39ba5b42e3a874028818d317d053d5dbdd50ac1b7d540",
+    "levelFingerprint" : "b22fa11fcf7ef7a041140ba6bfad3b1bf7026fc476cc2432a5d767a0428dfb27",
+    "number" : 6,
+    "provenSaved" : 80,
+    "provenTicks" : 4281,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4281,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "95044f68e7e01019350b63fb28ab8e3ebe53adc87ca71e53cd8aafd327d43cfd",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemming Snowfall"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "542172bde7f666a497b0cc4cffe36caf23286c815b95a6bccdaacca5730686af",
+    "levelFingerprint" : "ca8234ee39808f4f96ce89694c7e59f2f0a4fd900488c02fec8a5c5d25fc4f22",
+    "number" : 7,
+    "provenSaved" : 50,
+    "provenTicks" : 3205,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3205,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "610db9c4768ccf10f49dcd59271a98bfdd463d351ab2fca02c47422a1ec44d00",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemming Snowjourn"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "a83d6307aa07f9158d2da4cd15ea0ae700f64b83c62461dadf8d603fe5fa6007",
+    "levelFingerprint" : "3dbf8e647d86ce651fad21afc43fe45868a19df7ef814b774b77273c8e9c8a90",
+    "number" : 8,
+    "provenSaved" : 77,
+    "provenTicks" : 6120,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 6120,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "7b2c876130febe86e4f0221fb1f8d0c6cb04fd63800bd6329d2d5c86986e8c03",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Clouds of Lemmings"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "92f93b5cdcf1a486e8c0fa5b4c17177ec28d0d570150c167e8b1ff6f1c182d98",
+    "levelFingerprint" : "748ecd5bdd30381d25f0f5645afb9aaad51cdba0cd77e3d04465e68651340128",
+    "number" : 9,
+    "provenSaved" : 80,
+    "provenTicks" : 3832,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3832,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "28d3e3c2c53daecf638e5c922078769d5419cfd4e2c060717ab1caac8c3d0273",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "A Block from Home"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "6632e8a14bdbbfb4ebeeeffc5d622ecec574683abfb55cdf2bfc2bbc8a903eea",
+    "levelFingerprint" : "3cb8c7cd25141c7183ca514af4148c2077029ccdf8cc168789b363c0a5b1daf2",
+    "number" : 10,
+    "provenSaved" : 32,
+    "provenTicks" : 3833,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3833,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fdd1147764d38298a73210ecd4f5415931cf5d803f5c2866fb9bd7edb011b39",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "32 Lemmings Below Zero"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "becf875b73956329c7ad92e6ea1bd38a7b72d04d29cb1fa4586720e374a661e1",
+    "levelFingerprint" : "70892c957e6a67406c8581389c60e98bee3916f53f3679c1a0c565af5136f168",
+    "number" : 11,
+    "provenSaved" : 80,
+    "provenTicks" : 1519,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1519,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "72dda5c9b181da5254220eae9e378575611e05e29b802d6536b7ccfb1cf9a2da",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "At Home in a Cave"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "0abedb7d021ea442152a744b349f91ad541bd8aea1d58819eef1a50a7aa13d24",
+    "levelFingerprint" : "d1760fd1b67ec87943e7ec7268085c559e6646f6cd66ab94194ecfb24a4c3bc5",
+    "number" : 12,
+    "provenSaved" : 80,
+    "provenTicks" : 1717,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1717,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "77b71f194730edfc7eb675d63c727e35cc0e38483a8c7b692bf8d60fdd85b44c",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Presents of Mind"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "7c75ace3822de3b18a3d49309839537e30f717a2e8e4a9882b96f07d560d4793",
+    "levelFingerprint" : "aa8bb0cc701174de4d337c50a1e8030abbdbb6218c02d5ac1036c0cae96753b4",
+    "number" : 13,
+    "provenSaved" : 80,
+    "provenTicks" : 1977,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1977,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "2612aef00ae4506a62fba596089fe80d9c4f7af001297f03464e681fab3aa69e",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Yo-yo Lem-lem"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "f24bcc75a2f32dd13ba4e42e15358b844f6f09b7d509c5b04760bf62b77381b0",
+    "levelFingerprint" : "8e6bc29adb9d61e07a0cb194d87e2cf2e2112cd8111ebabf3de8e9d286022a39",
+    "number" : 14,
+    "provenSaved" : 80,
+    "provenTicks" : 2171,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2171,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "3bfcc383fd20473bef80e7634fd5318a16864a080c96ac399df7d1495364fc68",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Marshmallow Land"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "ca5e8205bed8d18102a097d5631904d1266a90062e8dac4c40a79e264505c617",
+    "levelFingerprint" : "ca3e9200af651287d5938b7ef4523610ca1bd874dce86dd36e4ec4b28bb3b704",
+    "number" : 15,
+    "provenSaved" : 10,
+    "provenTicks" : 718,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 718,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "b781b09550930210beb06d930b8ee8da39693cab4975fbe386a9d250cde55c0f",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Head for the Hills!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "25ad10e8c0bf2253f1fccdeaedc5ff9ebed834199cf06d55bee1e70eced46f83",
+    "levelFingerprint" : "98c04cd5035af6c6ca68ccaa090b54c121362f62aa0d411ac6df4b79b9691738",
+    "number" : 16,
+    "provenSaved" : 48,
+    "provenTicks" : 4080,
+    "rank" : "Flurry",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4080,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9fb8f7bbf98b537f1144a83d7d2648704ef2663a994e5ad5fa306a4e37eec2d7",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Long Way Around"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "78006c8c24f5658eed698aceb60514a9c3afea11a683573dda1f1137e1a2ae46",
+    "levelFingerprint" : "c37e1929e8caf83aff9842063c93b22119a666101d7f1c6b61bc0070f008ad2f",
+    "number" : 2,
+    "provenSaved" : 80,
+    "provenTicks" : 2176,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2176,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "4b7f6862e6a131a59e27715d100f7a2e29ae5ceb599ae89fd412b76e2ad2797b",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemmings Up High"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "4b1cb50368b979f7fdeef7d37409b916dd2270f8737307844d2958aff8525714",
+    "levelFingerprint" : "bd0785f66a4a913cdca3c8688f9f23cc3f0d8164627865e94484abe63f76f435",
+    "number" : 3,
+    "provenSaved" : 80,
+    "provenTicks" : 1448,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1448,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "faa3840d797c72d40b58606a53f73b0f790b2fa7e95d244e5ec0eb2de3141fe6",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Check Your Hints!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "b4384c6d01ecb570f0eb1ab47e6d0febfe9b86500386aac090e3fbf458188e25",
+    "levelFingerprint" : "ea2f9a21b44fb31fe381e9ebe5c39d96334066ff3a7706a5686933ea5958cf1d",
+    "number" : 4,
+    "provenSaved" : 80,
+    "provenTicks" : 5732,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 5732,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "3258658881aabb2a6069687cf9cd2bcc10eefa121fe77fa4388d366abdf449c3",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Santus Lemmingus"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "c50e73a01246e657b570f7af69c96c1680428c4c2ce1a49d4bf001b70fb271cb",
+    "levelFingerprint" : "14f2b22d58743e772f5ece83452119b1e50fc8e66e5b79c894ec330326a22e56",
+    "number" : 5,
+    "provenSaved" : 77,
+    "provenTicks" : 5100,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 5100,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "407fa6d1e1435f27e66e4f7edd18ee180c7b4bbde13e781733a266046b9839ab",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "It Came Upon a Lemnight Clear"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "e4c34041de3f58bc9a4fe5cd7f1a5491d14df757db55a4f47ee236b563137218",
+    "levelFingerprint" : "7f4bbe5205f742402a6d32883a7ad10de86bd69edbd42e0c6b94fa7d9eac67da",
+    "number" : 6,
+    "provenSaved" : 80,
+    "provenTicks" : 1604,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1604,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "88e3c5f03170c93e10206c84c673405bf6c64d09b8bcab89df4d9196ba61df9d",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "A Single Lemming..."
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "1d438c7c72c6507ab3b32c60a96380ca9c25c912f4b6ebda8c7594be2b009212",
+    "levelFingerprint" : "ee9c9f4164f12724db050cdb3a249250e9c18c79dd6b5af1c89a734929068402",
+    "number" : 7,
+    "provenSaved" : 60,
+    "provenTicks" : 3050,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3050,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "186520cb233515fc7ad314221f378815c0b73409f6908f966f5f35e949e2f707",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Break on through..."
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "0cbd4f0bb321123bddbeacdc5c826cde50575de0b01f8cc4e6aa549a225680b3",
+    "levelFingerprint" : "14529da805292ae1cfd9cf1a8973992cdd6b4d51b5681ff89b7f0532c5a9495e",
+    "number" : 8,
+    "provenSaved" : 80,
+    "provenTicks" : 1699,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1699,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "a00f69e4504a9e77280f9949a51307dfbe530bae1bd36362019961152cb820fb",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Presents of Mind II"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "14b2036d3197725cc0995acb83120d44baa3d24239c6facf0efa529571dcf6e2",
+    "levelFingerprint" : "2eb77db6821a2308be43441112944d5c66763d1ed67fec74fa0c12ade1f62e7d",
+    "number" : 9,
+    "provenSaved" : 80,
+    "provenTicks" : 5393,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 5393,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "88be5e97451a1244a3ed0e706802e2061a0758a034b6485cad7916efff627ac9",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemmings...The Motion Picture"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "e2105db76202330efa6829c5e449bee269d3ab692287e012995d2cdf3197f09c",
+    "levelFingerprint" : "8889d60a3191b198598bbc9c3487fd3cde0eb829163da3c436ac01ae0efa3981",
+    "number" : 10,
+    "provenSaved" : 80,
+    "provenTicks" : 3848,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3848,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "c376b4bdcbd78aecc23ad7d342135d75e1afc7824e547a53536a0a9faeefc483",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Wrath of Lem"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "03afaa79010f8c384a8fdded2607aa2397a8e4313a120d6d55b35eddf312331b",
+    "levelFingerprint" : "74a9bc0095f0e0e092ce3a2561dbcb6d982d0fa68449e3c149a8d0e283c265e1",
+    "number" : 11,
+    "provenSaved" : 80,
+    "provenTicks" : 2649,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2649,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "c1c36d9fa70911902d18ca3d47d86f3795d47a6dcd9f317aaa2ca42aea47b493",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Search for Lem"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "863ad760c9a786150958a177d4a3550bfcb11366feb25f92746f81fb52ef87f7",
+    "levelFingerprint" : "8fc331a525f62fb0965bcd3aab7fb8e966670faebea8873b8630fe93f7804c3b",
+    "number" : 12,
+    "provenSaved" : 78,
+    "provenTicks" : 5225,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 5225,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "33ca1ae9b94a0e0eef5b84ee981c0398b4ed41c0ad7df5ca4d5fc65649261cfe",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Voyage Home..."
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "b9f122739ff621ce273e143579c7dedecb214ad0ea365cf903953acbbc6b2d75",
+    "levelFingerprint" : "62c6cef61fe8e395c6d2b4a8bd6c182ab38cb0f086d9dfde3d184d5c299aa806",
+    "number" : 14,
+    "provenSaved" : 80,
+    "provenTicks" : 4076,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4076,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "57f15bd6aaa77a7ace8383650c0043406428f76ed9637679dc92698d726adddb",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Undiscovered Country"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "b2da4c644ab42229d7203e96c360a35f0719a41c8069c9e9d774aa404602cf64",
+    "levelFingerprint" : "2358c8da6af176d4d10e0dabb44d3415eff0330817b710f4b19e7744b41a8758",
+    "number" : 15,
+    "provenSaved" : 8,
+    "provenTicks" : 8160,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 8160,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "5b6719c134abf14ba11968465f69bdeb1da72e4c252163e69fb57fb5a714f2cb",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Needs of the Many..."
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1993",
+    "family" : "speed",
+    "finalStateHash" : "867c57ae99d749613f97f3b5b473ae5d55b2fa6490e2dca0420868588bd8d162",
+    "levelFingerprint" : "a09ebc9ae2d955b7719dc405fef89ad5786f74784b369683efa3e2c050f35810",
+    "number" : 16,
+    "provenSaved" : 48,
+    "provenTicks" : 1759,
+    "rank" : "Blizzard",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1759,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "bbac61f85b84429fc3bdab65531542dfc4aad8e151028347f684f45983239075",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Next Lemeration"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "d442125a4bd2df303a6c13511b1b8b9161754f40118855b0e280c6abdaa93e60",
+    "levelFingerprint" : "3cb0f761a9d09cae140092c489ae71534da8d54b926c507413ba08e0560107b9",
+    "number" : 1,
+    "provenSaved" : 50,
+    "provenTicks" : 3147,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3147,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9e6f5fb8f9ab1164cc37231c541d8fb25fcd5abdc6ea26deade97458e9ffd586",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Chains of Command"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "57aa281de1a607862eb8a0855c25b59e5cdbc167603b45c489da0da56c874e72",
+    "levelFingerprint" : "e7dae9b4b8042a4374f3082b6cd7f970d5a1f3c5223dfb34a445d644b9d34045",
+    "number" : 2,
+    "provenSaved" : 50,
+    "provenTicks" : 1726,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1726,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "85e5de77492d92c8fca442daa8f833166f73498ff4652baa1fc0b4dcef1bdac9",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Ski Jump!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "e43cec502d4cd412aaf0813f098c06c30d599d853a3153b8f916abf711b27009",
+    "levelFingerprint" : "4d2e00deb207016c07a682f7d0473c5c20ae1b439d0e8e9486895949597c657f",
+    "number" : 3,
+    "provenSaved" : 80,
+    "provenTicks" : 2134,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2134,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "c06d70475beea9da6d47da782b2695061d4a0bca19d58e116a0f3ba6a15aea3d",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "CindyLand"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "d23d046cf3fa8d467e92916e6e57c0afafa49199e5d749a69391a073c25d3124",
+    "levelFingerprint" : "3ca3d91499412cf9651b1ba7026030a23fadb4b0f83559bd61c6a5f59bb50a7f",
+    "number" : 4,
+    "provenSaved" : 50,
+    "provenTicks" : 2166,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2166,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "739a72770b0d2755a910631bff8e4bf7f156387b3c640d5d0a38526d7956a016",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Separate Ways"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "1758448dda310ba505d3ba1a19fd687c7dfad85298edb109936707bcab82886e",
+    "levelFingerprint" : "9f7e4a97ea4943e8816719e63bab8ba048cb1ba55eb92c91edffd97f829efe08",
+    "number" : 5,
+    "provenSaved" : 70,
+    "provenTicks" : 1812,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1812,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "69c8c1fda6352fd62c7be7ecb94dde10d2e3d0787fe5ba72df00dfe98426d5a6",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemming Reunification"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "60a6e1fe818703a0e3aaeb1ccb5443861c7c6b8bf0c48ac9ab06ea92be54aaca",
+    "levelFingerprint" : "8667b0f975e3be9c397f82080a08c43054904146bcfb212421509fbded15bc13",
+    "number" : 6,
+    "provenSaved" : 69,
+    "provenTicks" : 2979,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2979,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "8ae772f789449f589b878248aa2bf00b4c7c5caefa02f8542cac858b5f5da0ec",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "The Land of the Bizarre"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "393f3f1f3f592d943abf5d6b5d4efd12b85aa15f1265b56f08ce421162e313ec",
+    "levelFingerprint" : "af268806b28bc5d69535cccc88cbc1fcc2156278153dd17e67f95bf8538aa4e8",
+    "number" : 7,
+    "provenSaved" : 32,
+    "provenTicks" : 6120,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 6120,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "7b2c876130febe86e4f0221fb1f8d0c6cb04fd63800bd6329d2d5c86986e8c03",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Happy New Year!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "074da89b7516b4b7efee3dc7c51b53c595cb8e18d54168536e2ac44615c5561b",
+    "levelFingerprint" : "dcea4516fc47a63a6faed87a14b7c654a6244e1dfceb0838fe0eb6f1a6caf57a",
+    "number" : 8,
+    "provenSaved" : 80,
+    "provenTicks" : 913,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 913,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "42cb114ee1f76f1d580c6498f6f52a60315009add93cc0cbfc7a3f94447595a4",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Division Bell"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "2bf2461d31db3458a4b5e189efc448eba63b320d45ae9d3d6a09aacfadc5915f",
+    "levelFingerprint" : "cc14f2a6b8e11ddbb29474c9c51ef22cf84c7d2b76f3e7e74cce221727a417a1",
+    "number" : 9,
+    "provenSaved" : 40,
+    "provenTicks" : 1301,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1301,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "8ea566035e209789b7200b00c3edd3ccf6f4e495c2881f210826465bb5dc4c9f",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Quest for Kieran"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "8cc21afc9ca5aa1ef1fd06b0f6bffd09ab468ce02cc5b91a6ae64c48001fe2a3",
+    "levelFingerprint" : "4bf6ae680100c07d0c654bdc28e2231b582059500c9017d745c17cda380caef1",
+    "number" : 10,
+    "provenSaved" : 4,
+    "provenTicks" : 2016,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2016,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "8bfd3e77b504ffc998171eeae97d0c23903e2fc32e937891bde6327353ebc0fa",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Four Play"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "d909f2dc910b6d1d09718c1b22e583691c7bcbbd96871ca947650511be6c9a13",
+    "levelFingerprint" : "6c3797cafa2b6cb2ce1a02e1d97f39929de8cf89131eda999696dabacc81aee3",
+    "number" : 11,
+    "provenSaved" : 80,
+    "provenTicks" : 2428,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2428,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "e276e589a6528f2fd33b628938a19a44eb27443780cc071da0cbad0f2b06826f",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Maybe not such a doddle"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "d2c70f2a0c8d739f93c795043f5ff16a3b76591262518098f1f1505db028e189",
+    "levelFingerprint" : "a26b007d061ce07753c61d101b18af5080644a78b52b0af662ac15af989bce59",
+    "number" : 12,
+    "provenSaved" : 80,
+    "provenTicks" : 2114,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2114,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "a9fd8748289ce3ff93ee09bcc1395c7ea1b0799fb250857b0ce8b62b2f4171c4",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "It's Boxing Day!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "133df911cc1145814f3f27573cef46259dbeca743ccf92df014140e6b5058d75",
+    "levelFingerprint" : "d28886d0ee4bc31e0ba1376edb98bb2b566efdb3d7c870265fcb0742cd3476b4",
+    "number" : 13,
+    "provenSaved" : 80,
+    "provenTicks" : 1460,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1460,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "d97e920e0ab840109eec09fd4a287c889610303e1cfcae5d2e97892496871c00",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "2 Minutes before midnight"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "7a091c7d870605f499c6b37b010a3d4359bb879f574182f64941dcc4cdbaf326",
+    "levelFingerprint" : "b4000abdc12e748369ae1e03dc21ae89c442cd350b7befc0c3875d3292d05e4a",
+    "number" : 15,
+    "provenSaved" : 49,
+    "provenTicks" : 2337,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2337,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "9320d533e976ad5521a15a75ff1cede5a6d6bd9c195150b520d8b0461a098522",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Plethora of Presents"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "1b05d07f1351b95763963278d9d7717df76f682d7c7b5fb1ecbc0e7a8f8c7548",
+    "levelFingerprint" : "7fbabcb31d39f948e92f6a765e8f5a4589a4f2945a844012e2992bb19b43c689",
+    "number" : 16,
+    "provenSaved" : 79,
+    "provenTicks" : 1010,
+    "rank" : "Frost",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1010,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "3ada87f4eeb9b2db41fa3daa0b13808cd04472d308e35476f38d65bf1a2b1bed",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Up on the Rooftops"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "9a6382c974d644dbcf1684859ad8f7498776245b5e8c09f1bcc20105237eb0f9",
+    "levelFingerprint" : "d4ce5f7f265171fa3546f44ede5433e343ecf78c414ccc6d33fc2f59437565dd",
+    "number" : 1,
+    "provenSaved" : 75,
+    "provenTicks" : 2147,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2147,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "5f7b356c726602af39f8ef00f8922cbcef1a1e17ad282b423e7782fe57ab30c8",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Go Thataway!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "665b96908d58960277edfc06c09a04e27a4c8f08c1dfd94073d39ef91dae19d0",
+    "levelFingerprint" : "aff1804d09e465738b499e93ed749bd1fd0e69dd289cf72c188627fdb9d510ca",
+    "number" : 2,
+    "provenSaved" : 75,
+    "provenTicks" : 2040,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2040,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "bacb3428538ddc1a8f5e822b90dec78c1ddfb5b92e9305b27258d673e9e398a4",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Break On Through"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "463127092a3def559f8f1e793f34a1f3ba7bb642c50b561b2ff0cd61a187eccb",
+    "levelFingerprint" : "0194b4f0ba731f008be393ca5c6eea06afce8635a17d8839aa93cd531c3da5db",
+    "number" : 3,
+    "provenSaved" : 35,
+    "provenTicks" : 8610,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 8610,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "40cd253a618bceb54d9ae533337973d7e86d2a92defae0d2ea2d0aec0a691385",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "And a Happy New Year!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "554cd38718fbd5d3598013e561718f9e25ae96e23fedd5213691137748c83890",
+    "levelFingerprint" : "25f710ac9114ff82187665c204598cc44191e3753fc27e62fdcfd23fee5d9aa8",
+    "number" : 4,
+    "provenSaved" : 79,
+    "provenTicks" : 1684,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1684,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "93deaa5988a1642a5eb490ce09a2a4c6ff31ac7daa38c4880150aee0b5518e3d",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemmintaschen?"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "1a71d3b27e2a6755d235f8d1479208776fcd1cfe40331ee53d79f96b7a25fa33",
+    "levelFingerprint" : "156a1c16575403e684e8a0a2e136de28d09f5af1e03c894cd1be8a64eeeaf3aa",
+    "number" : 5,
+    "provenSaved" : 70,
+    "provenTicks" : 3060,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3060,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "11801eabd84d831d8d835248d8de9235225b3bd56dc46936bdd85c625820fc69",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Get the Point?"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "0ceb720d37f9d4afba804e31b30c6bd02eeaf682f18031907b054c0d925cc341",
+    "levelFingerprint" : "eab320a3d7f8213202bf1fcd08cc1aa39bb702fe0ad151f12cc0ba94dbb9a5e9",
+    "number" : 7,
+    "provenSaved" : 80,
+    "provenTicks" : 5066,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 5066,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "7484ccb08618ef0e0ee5a036eeebac3c3922c783ce2bb49c3f8178d73cbf216b",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Steel Ice Span"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "78b1d515f5ea998cca4c670cda29dcbd3789cdd2c5ed448ab6c7886bd562111b",
+    "levelFingerprint" : "3c32bfe1fa0311a7bc6b5079a9a7a292ed3d2e1184a1f936f1f1f3c3abefd3f7",
+    "number" : 8,
+    "provenSaved" : 80,
+    "provenTicks" : 5639,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 5639,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "d08c3ffc5f6a741459a673f3fbd8e2b6aad47a4339a54aaaa38d305cc80826b1",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Sir Edmund Hilemming"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "0037d724882e3ee5df0b1321d91b629b1ef9d31b58c6504efc3ffacb46b66027",
+    "levelFingerprint" : "b8ead0342ea993711d7c9c61d5ba4b2feaf4f79414fbdc92399467c1c02f5b54",
+    "number" : 9,
+    "provenSaved" : 50,
+    "provenTicks" : 4681,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 4681,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "000a1d048fb5a68bc1118e22cf5999072c2ad002a35e3cdc039d0ad55d512a64",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Up, up, and away!"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "a55e67da031bc2233550eb2bc0d40599e58239cbb2e635e06c8b30123b37aaf8",
+    "levelFingerprint" : "0791c756a9e4ea891670d6a051c15f13869c3313aea5a918e3a69b7f7042f7c0",
+    "number" : 10,
+    "provenSaved" : 80,
+    "provenTicks" : 3700,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3700,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "52cab61c97d46ff2279c26b76858fd880c0d05312947b2ba87777efd3a9b0c6a",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Lemmy in the cold, cold ground"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "698f065f6cd5c061c30bfa725f569a7e78112c5ec32e5d8e196a5bfff106f925",
+    "levelFingerprint" : "1c996d55d2e585998d1f0108640f00f74ffc79a7e9848c5db17cc95e7160445c",
+    "number" : 11,
+    "provenSaved" : 70,
+    "provenTicks" : 3316,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3316,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "8d15f1f4344aac79c03b54ba7a2f222883650ee6aea49423a4f925ef3d7924a3",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Emmings!  (No L)"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "3abcc29e2344b4d4a1e1cdf41de2f20c0390c02238673ffeaa3a5231aa0d785e",
+    "levelFingerprint" : "6fd8e6846cefcfe347c135fa9b1a6233df068c5cf763cd03b075a58a8d5da6c7",
+    "number" : 12,
+    "provenSaved" : 25,
+    "provenTicks" : 2393,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2393,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "c11f5431a7ef44cd8114f6b3fe6677276c372b9914f653fb075311ac490a8ec0",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Merry Christmaze"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "171db6c0abf0492380db7b7e4d1348a95ee1b322507a1d634a98f3566101e4ba",
+    "levelFingerprint" : "0d3e7798a789b764a1fdae2de98d77ef3a097b22ae336505704393be1927844c",
+    "number" : 13,
+    "provenSaved" : 50,
+    "provenTicks" : 2760,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 2760,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "140d7381957c0b943c76529eb256871aa130a9ab9c09e1f711d1e7437e65566a",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Polar Expedition"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "7e5b2a34aa475a6111fbcef6fcf220ee0e012f752905f682beeddbe92e4f268c",
+    "levelFingerprint" : "38ef2102d871501204ebc99f3af1bcfa0a8cd6ed4bfb57707965be1543259266",
+    "number" : 14,
+    "provenSaved" : 65,
+    "provenTicks" : 3334,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 3334,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "ae4ed9b4630469348d45217f37cb139308bb59043417467d736572d39e1ab4f2",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Rendezvous II"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "d3413729253d4ba0e2cf660d1bf8a7a79158836d58a7f040bb6bc142c3ac8b43",
+    "levelFingerprint" : "5ee3f22fe842df8d0142fa1e600fccc84ef88057f09ffacadeb1cc84fffc6820",
+    "number" : 15,
+    "provenSaved" : 60,
+    "provenTicks" : 803,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 803,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "4ab08749b205738bcde6dfda36db7c52473ff8dc0a698ec7ad5dac0e0dec74d9",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Steel Block Party"
+  },
+  {
+    "engine" : "classic-native-mac-holiday-1994",
+    "family" : "speed",
+    "finalStateHash" : "8f5699e8a58d008f256ffe5a132792579d1618ea37a89f04c0195f50a60af27f",
+    "levelFingerprint" : "c3084d8e0146388e4f25dbda42fdf9b592fe79264051df10db461b9ceb50d226",
+    "number" : 16,
+    "provenSaved" : 10,
+    "provenTicks" : 1299,
+    "rank" : "Hail",
+    "rules" : {
+      "caps" : [
+
+      ],
+      "maxTicks" : 1299,
+      "noRewind" : false
+    },
+    "rulesFingerprint" : "7f182b7ef8be337659d3887214a5ef3eac98e97759d6dcebe10c18a2ed84ee25",
+    "source" : "https:\/\/www.lemmingsforums.net\/index.php?topic=1033.0",
+    "title" : "Peak of Performance"
+  }
+]

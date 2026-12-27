@@ -1,0 +1,527 @@
+[
+  {
+    "entry": {
+      "engine": "classic-dos-original",
+      "family": "anthology-908-capped",
+      "finalStateHash": "5e4c9c1095733b279033852132e75468d01d955072fdd79189d09da2567fa5f1",
+      "levelFingerprint": "dd540ff77d600e19d41d8b811efeab0a046b2adc370b97053cb942c9e5eae49c",
+      "number": 8,
+      "provenSaved": 80,
+      "provenTicks": 2018,
+      "rank": "Taxing",
+      "rules": {
+        "caps": [
+          "builder",
+          3
+        ],
+        "minimumSaved": 80,
+        "noRewind": false
+      },
+      "rulesFingerprint": "73ac8f6421ce9d7e2564b20404d63a61f8085b694a228d5081dd0af831cf1836",
+      "source": "https://www.lemmingsforums.net/index.php?topic=908.0",
+      "title": "The Art Gallery"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {
+        "builder": 3
+      },
+      "engine": "classic-dos-original",
+      "goal": "all",
+      "number": 8,
+      "offset": 0,
+      "post": 24866,
+      "rank": "Taxing",
+      "strict": false,
+      "topic": 908
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-original",
+      "family": "anthology-908-capped",
+      "finalStateHash": "ea3d7fb950e5919d3c036562cbba19bb74876285747b7812cfcc4a8546738f4d",
+      "levelFingerprint": "1e7393b6232d40631b9923112b3850d02a85c4d7311345439ec3766e823a0c47",
+      "number": 3,
+      "provenSaved": 80,
+      "provenTicks": 2028,
+      "rank": "Taxing",
+      "rules": {
+        "allowedSkills": [
+          "builder"
+        ],
+        "caps": [],
+        "minimumSaved": 80,
+        "noRewind": false
+      },
+      "rulesFingerprint": "07b22e8cce83a09a1a6fee3afb952e6b2a851efbe617127bee3967c07af0af78",
+      "source": "https://www.lemmingsforums.net/index.php?topic=908.0",
+      "title": "Heaven can wait (we hope!!!!)"
+    },
+    "proposal": {
+      "adaptation": false,
+      "allowed": [
+        "builder"
+      ],
+      "caps": {},
+      "engine": "classic-dos-original",
+      "goal": "all",
+      "number": 3,
+      "offset": 0,
+      "post": 24866,
+      "rank": "Taxing",
+      "strict": false,
+      "topic": 908
+    },
+    "remainingPairQualification": "Independent same-route Fun 16 + Taxing 3 pair not qualified; Taxing 3 component only"
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-original",
+      "family": "anthology-908-capped",
+      "finalStateHash": "b6658e65fecb183232c76aab6bc758087f138f81aff31f991be2cd0351a542c4",
+      "levelFingerprint": "ae0647b5c02e247ccca7d0ca3fd8d860042c27ff5f621d9fbab74ebc5c70e217",
+      "number": 15,
+      "provenSaved": 80,
+      "provenTicks": 4672,
+      "rank": "Taxing",
+      "rules": {
+        "allowedSkills": [
+          "builder"
+        ],
+        "caps": [],
+        "minimumSaved": 80,
+        "noRewind": false
+      },
+      "rulesFingerprint": "07b22e8cce83a09a1a6fee3afb952e6b2a851efbe617127bee3967c07af0af78",
+      "source": "https://www.lemmingsforums.net/index.php?topic=908.0",
+      "title": "What an AWESOME level"
+    },
+    "proposal": {
+      "adaptation": false,
+      "allowed": [
+        "builder"
+      ],
+      "caps": {},
+      "engine": "classic-dos-original",
+      "goal": "all",
+      "number": 15,
+      "offset": 0,
+      "post": 24866,
+      "rank": "Taxing",
+      "strict": false,
+      "topic": 908
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-original",
+      "family": "anthology-263-capped",
+      "finalStateHash": "df4531ff815d623c1d1e1d570d17cd6acdb1e04493904c32d9880f5829ecbdf7",
+      "levelFingerprint": "06f8b1b33c49d330311cec178bbe752e414647c9e6c768b002d47da20ca13a84",
+      "number": 2,
+      "provenSaved": 80,
+      "provenTicks": 2248,
+      "rank": "Mayhem",
+      "rules": {
+        "caps": [
+          "bomber",
+          0
+        ],
+        "minimumSaved": 79,
+        "noRewind": false
+      },
+      "rulesFingerprint": "fcbea613819082ba28c107fa95c7c7ff26d87bdf0de22648d053cf1ed34f6ada",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "The Boiler Room"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {
+        "bomber": 0
+      },
+      "engine": "classic-dos-original",
+      "goal": "losses",
+      "number": 2,
+      "offset": 135,
+      "post": 10797,
+      "rank": "Mayhem",
+      "strict": false,
+      "target": 1,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-263-capped",
+      "finalStateHash": "e1bd09bf0fd22b8cafa95b5e3a527349264a9fe7ef10a9781e2e70ecf6f3a93c",
+      "levelFingerprint": "3b6d9d5de4dea6a7ac6dbe33ebf550b7bdb9fa284fef2ca8ac7a24e3264b0784",
+      "number": 3,
+      "provenSaved": 50,
+      "provenTicks": 1377,
+      "rank": "Wicked",
+      "rules": {
+        "allowedSkills": [
+          "digger",
+          "builder"
+        ],
+        "caps": [
+          "builder",
+          3,
+          "digger",
+          2
+        ],
+        "minimumSaved": 50,
+        "noRewind": false
+      },
+      "rulesFingerprint": "d11815ff2a003d0abfacc13395e81fa7351c664bb33e9727f79e8b690b4b12f8",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "This Corrosion"
+    },
+    "proposal": {
+      "adaptation": false,
+      "allowed": [
+        "builder",
+        "digger"
+      ],
+      "caps": {
+        "builder": 3,
+        "digger": 2
+      },
+      "engine": "classic-dos-onml",
+      "goal": "all",
+      "number": 3,
+      "offset": 285,
+      "post": 12179,
+      "rank": "Wicked",
+      "strict": false,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-263-rescue",
+      "finalStateHash": "1a036eb24da36a38e05add68fb056e53dffd316bf6f36a4195155e1985da42c2",
+      "levelFingerprint": "8a0b1182904978f4841731db21703e1fca8558cad6f020fe479f295ea6c2be57",
+      "number": 3,
+      "provenSaved": 48,
+      "provenTicks": 1105,
+      "rank": "Crazy",
+      "rules": {
+        "caps": [],
+        "minimumSaved": 48,
+        "noRewind": false
+      },
+      "rulesFingerprint": "7dd1610a903054533de1354502f92bdcd32e8adb17b6b8cc481f507589ecc239",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "Many Lemmings make level work"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {},
+      "engine": "classic-dos-onml",
+      "goal": "target",
+      "number": 3,
+      "offset": 45,
+      "population": 50,
+      "post": 8564,
+      "rank": "Crazy",
+      "strict": false,
+      "target": 48,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-263-rescue",
+      "finalStateHash": "4da66062c2ac5c6db94eae42a83b88c778097eaf59eb899edea7fdd7ebfe38fa",
+      "levelFingerprint": "ce52776e06c5c171343b7d0e70b147dee7f1b34f4377eb88fe34ace0034285de",
+      "number": 10,
+      "provenSaved": 79,
+      "provenTicks": 3006,
+      "rank": "Crazy",
+      "rules": {
+        "caps": [],
+        "minimumSaved": 79,
+        "noRewind": false
+      },
+      "rulesFingerprint": "5899e63d454ea6997f6c674302c5619193368b73b46ebe4e3ff4c778138272bd",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "ROCKY VI"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {},
+      "engine": "classic-dos-onml",
+      "goal": "target",
+      "number": 10,
+      "offset": 45,
+      "population": 80,
+      "post": 8564,
+      "rank": "Crazy",
+      "strict": false,
+      "target": 79,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-263-rescue",
+      "finalStateHash": "03193f6ff0716d1cc195db378a0274df31ba8acc967599f865b0e35870553c81",
+      "levelFingerprint": "2d1e2e572dfd7a6173077838f45ed15966b8180bbfa7319398362a2cb7c5cfc9",
+      "number": 5,
+      "provenSaved": 75,
+      "provenTicks": 4080,
+      "rank": "Wild",
+      "rules": {
+        "caps": [],
+        "minimumSaved": 75,
+        "noRewind": false
+      },
+      "rulesFingerprint": "caf05d7584929e444919acc7d402173cf15a55935342ba27ad932ba0487663e8",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "Lemming Head"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {},
+      "engine": "classic-dos-onml",
+      "goal": "target",
+      "number": 5,
+      "offset": 45,
+      "population": 80,
+      "post": 8564,
+      "rank": "Wild",
+      "strict": false,
+      "target": 75,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-263-rescue",
+      "finalStateHash": "157e0eae03cf2702ea395cf6f303362e684bce455d92b767ff5c732307fff83f",
+      "levelFingerprint": "152aea088577c09709d145bc4b48c46e72c187ce517e531d54c4ec708b81753b",
+      "number": 8,
+      "provenSaved": 46,
+      "provenTicks": 1614,
+      "rank": "Wicked",
+      "rules": {
+        "caps": [],
+        "minimumSaved": 46,
+        "noRewind": false
+      },
+      "rulesFingerprint": "89acc15e34225292080d61725fd95695272ded534b4f719f2157987af6197f27",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "A TOWERING PROBLEM"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {},
+      "engine": "classic-dos-onml",
+      "goal": "target",
+      "number": 8,
+      "offset": 45,
+      "population": 50,
+      "post": 8564,
+      "rank": "Wicked",
+      "strict": false,
+      "target": 46,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-263-rescue",
+      "finalStateHash": "ba9748a225b158c77ab029165da67460ab96293a03d57a2db9a702ea2a93117a",
+      "levelFingerprint": "356b3cce5ff68b1bd456a6d984e2635c0872f1bd3e58fe6d2975327d5fcfa3ab",
+      "number": 10,
+      "provenSaved": 49,
+      "provenTicks": 4080,
+      "rank": "Wicked",
+      "rules": {
+        "caps": [],
+        "minimumSaved": 48,
+        "noRewind": false
+      },
+      "rulesFingerprint": "7dd1610a903054533de1354502f92bdcd32e8adb17b6b8cc481f507589ecc239",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "Temple of Love"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {},
+      "engine": "classic-dos-onml",
+      "goal": "target",
+      "number": 10,
+      "offset": 45,
+      "population": 50,
+      "post": 8564,
+      "rank": "Wicked",
+      "strict": false,
+      "target": 48,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-263-rescue",
+      "finalStateHash": "5e65344589eb44362744887a15a443c8960a9466f2e449c1378cebed274b5196",
+      "levelFingerprint": "fa159e60a2b3dec9623030e112f4f40d214f847e42c745005b468b13ac00e2f8",
+      "number": 12,
+      "provenSaved": 78,
+      "provenTicks": 4080,
+      "rank": "Wicked",
+      "rules": {
+        "caps": [],
+        "minimumSaved": 78,
+        "noRewind": false
+      },
+      "rulesFingerprint": "b708f3cb0983c84b4b335c39c47fd05dbd3ecbb66407fe32c19a9ddb1c02cf8f",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "Suicidal Tendencies"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {},
+      "engine": "classic-dos-onml",
+      "goal": "target",
+      "number": 12,
+      "offset": 45,
+      "population": 80,
+      "post": 8564,
+      "rank": "Wicked",
+      "strict": false,
+      "target": 78,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-263-rescue",
+      "finalStateHash": "9099c3b040140149e85c4bee6d86f037005c7fe65e5f1ab8beee34fd9338a41b",
+      "levelFingerprint": "fcb2737f8db578e97e3f7fbd7a6cd23a701fe820d2b7f01d2ee04560cafda8c5",
+      "number": 16,
+      "provenSaved": 5,
+      "provenTicks": 614,
+      "rank": "Wicked",
+      "rules": {
+        "caps": [],
+        "minimumSaved": 5,
+        "noRewind": false
+      },
+      "rulesFingerprint": "4d2def66bf4e9400032ae4de4a5a689da5ed46125e52700ca5b3210bbb5d51c8",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "Five Alive"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {},
+      "engine": "classic-dos-onml",
+      "goal": "target",
+      "number": 16,
+      "offset": 45,
+      "population": 6,
+      "post": 8564,
+      "rank": "Wicked",
+      "strict": false,
+      "target": 5,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-263-rescue",
+      "finalStateHash": "a433d432f1250788b4bef5ccf542b6f41a5d8dabe1b9ae79843bccd8d5c536d2",
+      "levelFingerprint": "0f077689cb9ba83027570d34fd920bba1a1972357f1a6446e693edd49028db44",
+      "number": 15,
+      "provenSaved": 10,
+      "provenTicks": 3541,
+      "rank": "Havoc",
+      "rules": {
+        "caps": [],
+        "minimumSaved": 9,
+        "noRewind": false
+      },
+      "rulesFingerprint": "643054a7e3e9cfe93fae353705080c03695c3b10cb5773d7f9164aeecf0b738b",
+      "source": "https://www.lemmingsforums.net/index.php?topic=263.0",
+      "title": "Have an ice day"
+    },
+    "proposal": {
+      "adaptation": false,
+      "caps": {},
+      "engine": "classic-dos-onml",
+      "goal": "target",
+      "number": 15,
+      "offset": 45,
+      "population": 10,
+      "post": 8564,
+      "rank": "Havoc",
+      "strict": false,
+      "target": 9,
+      "topic": 263
+    }
+  },
+  {
+    "entry": {
+      "engine": "classic-dos-onml",
+      "family": "anthology-946-capped",
+      "finalStateHash": "7551b30991d6d9cee8fb389b58d9c85669a9b88732ed7c6a1ea0b63ccf318b7c",
+      "levelFingerprint": "2db19cb33b2f275b06dcb80c93d3b4f35f6c9885c3c0c13f7603c0ecc32486fe",
+      "number": 4,
+      "provenSaved": 20,
+      "provenTicks": 3025,
+      "rank": "Havoc",
+      "rules": {
+        "allowedSkills": [
+          "digger",
+          "builder",
+          "basher"
+        ],
+        "caps": [
+          "digger",
+          1,
+          "basher",
+          2,
+          "builder",
+          2
+        ],
+        "minimumSaved": 20,
+        "noRewind": false
+      },
+      "rulesFingerprint": "3b7c2252ddd1b3b1679084f461bf7f8b3d54cd16f644e0c4774d55fd710b8441",
+      "source": "https://www.lemmingsforums.net/index.php?topic=946.0",
+      "title": "The race against cliches"
+    },
+    "proposal": {
+      "adaptation": false,
+      "allowed": [
+        "builder",
+        "basher",
+        "digger"
+      ],
+      "caps": {
+        "basher": 2,
+        "builder": 2,
+        "digger": 1
+      },
+      "engine": "classic-dos-onml",
+      "goal": "all",
+      "number": 4,
+      "offset": 45,
+      "post": 26334,
+      "rank": "Havoc",
+      "strict": false,
+      "topic": 946
+    }
+  }
+]

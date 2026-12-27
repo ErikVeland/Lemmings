@@ -374,7 +374,7 @@ extension GameLoadingIntroHost where Self: NSView {
     }
     private func updateCursor(suppressed: Bool) {
         GameCursor.gameplaySuppressed = suppressed
-        if suppressed { NSCursor.arrow.set() }
+        if suppressed, gameWindow?.isVisible == true { NSCursor.arrow.set() }
         func refresh(_ view: NSView) {
             view.needsDisplay = true
             gameWindow?.invalidateCursorRects(for: view)
@@ -712,6 +712,8 @@ extension GameLoadingIntroHost where Self: NSView {
     weak var sidebarTabs: GameTabs?
     private let listScroll = NSScrollView()
     private let listDocument = GameMenuListDocument()
+    private var wrappedStatisticsScroll:NSScrollView?
+    private var wrappedStatisticsDocument:GameWrappedStatisticsView?
     private let canvas: GameMenuCanvas
     private let back = GameActionButton(title: L10n.text("Back"), primary: false)
     var controllerBackButton: NSButton { back }
@@ -789,6 +791,7 @@ extension GameLoadingIntroHost where Self: NSView {
         }
         if sidebarTabs == nil { layoutFooterActions() }
         layoutListActions()
+        layoutWrappedStatistics()
         canvas.layoutSubtreeIfNeeded()
         if let sidebarTabs {
             layoutFooterActions(at: sidebarTabs.convert(sidebarTabs.sidebarFooterFrame, to: canvas))
@@ -828,11 +831,45 @@ extension GameLoadingIntroHost where Self: NSView {
         canvas.preservesDetailLines = preservesLines
         canvas.setAccessibilityLabel(GamePresentationText.display(canvas.title + ". " + detail))
     }
-    func setStatistics(_ rows: [String]) {
-        canvas.statisticsRows = rows
-        canvas.setAccessibilityLabel(GamePresentationText.display(([canvas.title, canvas.subtitle] + rows).joined(separator: ". ")))
-        canvas.needsDisplay = true
-        needsLayout = true
+    func setStatistics(_ rows: [String],wrapRows:Bool=false) {
+        let label=GamePresentationText.display(([canvas.title,canvas.subtitle]+rows).joined(separator:". "))
+        // Async ranking refresh must update the actual dialog, not only its
+        // inner bitmap canvas; wrapper labels otherwise retain Loading forever.
+        setAccessibilityLabel(label);canvas.setAccessibilityLabel(label)
+        var ancestor=superview
+        while let view=ancestor {
+            if view is GamePageScrollView || view is GamePageContainer {view.setAccessibilityLabel(label)}
+            ancestor=view.superview
+        }
+        if wrapRows {
+            canvas.statisticsRows=[]
+            scrollableBodyHeight=1 // keep full body; wrapped content scrolls here
+            let scroll:NSScrollView,document:GameWrappedStatisticsView
+            if let existing=wrappedStatisticsScroll,let existingDocument=wrappedStatisticsDocument {
+                scroll=existing;document=existingDocument
+            } else {
+                scroll=NSScrollView();scroll.drawsBackground=false;scroll.scrollerStyle = .overlay
+                scroll.autohidesScrollers=true;scroll.hasVerticalScroller=true
+                scroll.verticalScrollElasticity = .none;scroll.horizontalScrollElasticity = .none
+                document=GameWrappedStatisticsView();scroll.documentView=document;body.addSubview(scroll)
+                wrappedStatisticsScroll=scroll;wrappedStatisticsDocument=document
+            }
+            document.rows=rows;document.needsDisplay=true
+            scroll.contentView.scroll(to:.zero);scroll.reflectScrolledClipView(scroll.contentView)
+        } else {
+            if let scroll=wrappedStatisticsScroll {
+                scroll.removeFromSuperview();wrappedStatisticsScroll=nil;wrappedStatisticsDocument=nil;scrollableBodyHeight=nil
+            }
+            canvas.statisticsRows=rows
+        }
+        canvas.needsDisplay=true;needsLayout=true
+    }
+    private func layoutWrappedStatistics() {
+        guard let scroll=wrappedStatisticsScroll,let document=wrappedStatisticsDocument else{return}
+        scroll.frame=body.bounds
+        let size=scroll.contentSize
+        document.frame=CGRect(x:0,y:0,width:size.width,height:max(size.height,document.height(at:size.width)))
+        scroll.reflectScrolledClipView(scroll.contentView)
     }
     var backTitle: String {
         get { back.title }
@@ -990,6 +1027,35 @@ extension GameLoadingIntroHost where Self: NSView {
     override func keyDown(with event: NSEvent) {
         if activatePrimary(with: event) { return }
         if event.keyCode == 53 { onBack?() } else { super.keyDown(with: event) }
+    }
+}
+
+/// Vertically scrollable, wrapped bitmap paragraphs for complete privacy
+/// disclosures and rankings. Never replace a required sentence with ellipsis.
+@MainActor private final class GameWrappedStatisticsView:NSView {
+    var rows:[String]=[]
+    override var isFlipped:Bool {true}
+    private var bitmapFont:ClassicMacUserInterface.Font? {GameMenuArtwork.renderer()?.font(.small)}
+    private func lines(_ row:String,width:CGFloat)->[String] {
+        GameTextLayout.lines(row,width:max(1,width-24),font:bitmapFont)
+    }
+    func height(at width:CGFloat)->CGFloat {
+        20+rows.reduce(0){$0+CGFloat(lines($1,width:width).count)*GameTextLayout.linePitch($1,font:bitmapFont)+8}
+    }
+    override func draw(_ dirtyRect:NSRect) {
+        var y:CGFloat=10
+        for row in rows {
+            let pitch=GameTextLayout.linePitch(row,font:bitmapFont)
+            for line in lines(row,width:bounds.width) {
+                let rect=CGRect(x:12,y:y,width:max(1,bounds.width-24),height:pitch)
+                if rect.intersects(dirtyRect) {
+                    if let renderer=GameMenuArtwork.renderer() {renderer.menuLine(line,in:rect,alignment:.left)}
+                    else {GamePixelText.draw(line,in:rect,alignment:.left)}
+                }
+                y+=pitch
+            }
+            y+=8
+        }
     }
 }
 
