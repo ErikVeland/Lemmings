@@ -63,6 +63,7 @@
 "A checkpoint is saved every five seconds during Classic, fan-level, NeoLemmix, sequel campaign or L2 practice play." = "Viene salvato un checkpoint ogni cinque secondi durante le partite Classic, i livelli dei fan, NeoLemmix, le campagne dei sequel o l’allenamento L2.";
 "A classic level must contain at least {0} bytes; found {1}." = "Un livello classico deve contenere almeno {0} byte; ne sono stati trovati {1}.";
 "A coherent solution with documented unconventional choices." = "Una soluzione coerente con scelte non convenzionali documentate.";
+"A daily rotation of 336 verified level-and-rule combinations with enforced rules, individual rankings and separate local results. Some challenges require imported original level data." = "Rotazione giornaliera di 336 combinazioni verificate di livelli e regole, con regole applicate, classifiche individuali e risultati locali separati. Alcune sfide richiedono l’importazione dei dati originali del livello.";
 "A documented trade-off" = "Un compromesso documentato";
 "A duty-shaped result: individual preservation without destructive assignments." = "Un risultato basato sul dovere: salvare ogni individuo senza assegnazioni distruttive.";
 "A fan level pack changed or could not be read." = "Un pacchetto di livelli fan è cambiato o non è stato possibile leggerlo.";
@@ -254,6 +255,7 @@
 "Arcade RGB Video Board 320x240" = "Scheda video RGB arcade 320×240";
 "Arcade Stage 2 - Co-Op Challenge" = "Arcade, fase 2 - Sfida cooperativa";
 "Archer" = "Arciere";
+"Archive" = "Archivio";
 "Aristotle linked a good life to character, practical judgement and habits that avoid excess and deficiency." = "Aristotele collegava una vita buona al carattere, al giudizio pratico e ad abitudini che evitano sia l’eccesso sia la mancanza.";
 "Ark" = "Arca";
 "Arrow keys" = "Tasti freccia";
@@ -459,6 +461,8 @@
 "Centre on entrance" = "Centra sull'ingresso";
 "Centre on exit" = "Centra sull'uscita";
 "Challenge a Friend" = "Sfida un amico";
+"Challenge catalogue unavailable." = "Catalogo delle sfide non disponibile.";
+"Challenge unavailable." = "Sfida non disponibile.";
 "Challenging" = "Impegnativo";
 "Change Hot Seat players?" = "Cambiare i giocatori di Hot Seat?";
 "Change artwork every level" = "Cambia grafica a ogni livello";
@@ -483,9 +487,12 @@
 "Checking solution..." = "Verifica della soluzione…";
 "Choose" = "Scegli";
 "Choose 1× in Game controls to reset speed." = "Scegli 1× nei comandi di gioco per ripristinare la velocità.";
+"Choose 1–3 uppercase letters. Country is optional. Your verified result waits locally." = "Scegli 1–3 lettere maiuscole. Il Paese è facoltativo. Il tuo risultato verificato resta in attesa sul dispositivo.";
+"Choose Country" = "Scegli Paese";
 "Choose Flat Panel, Monitor or Television. Classic uses the tube simulation." = "Scegli Schermo piatto, Monitor o Televisore. Classic usa la simulazione a tubo.";
 "Choose Lemmings 3 tool direction" = "Scegli la direzione dell'abilità di Lemmings 3";
 "Choose Music Folder…" = "Scegli cartella musica…";
+"Choose Public Initials" = "Scegli le iniziali pubbliche";
 "Choose Sound Effects…" = "Scegli effetti sonori…";
 "Choose Ultimate Lemmings.app or a prepared asset folder." = "Scegli Ultimate Lemmings.app o una cartella di risorse preparata.";
 "Choose a Classic level from 1 to 10." = "Scegli un livello Classic da 1 a 10.";
@@ -507,6 +514,7 @@
 "Choose an action, then click a lemming. Walker turns or releases a blocker." = "Scegli un’azione e fai clic su un lemming. Walker lo fa girare o libera un bloccatore.";
 "Choose an action. Bricks and spades ask for a direction. Arrow keys move the camera." = "Scegli un’azione. Mattoni e pale richiedono una direzione. I tasti freccia spostano la visuale.";
 "Choose an optional country team in Privacy. Future shared rescues count toward its worldwide total; past rescues stay unassigned." = "Scegli una squadra nazionale facoltativa in Privacy. I futuri salvataggi condivisi conteranno per il totale mondiale; quelli precedenti resteranno senza attribuzione.";
+"Choose an optional country team. Public daily rankings ask separately." = "Scegli una squadra nazionale, se vuoi. La classifica giornaliera pubblica richiede una scelta separata.";
 "Choose and order levels" = "Scegli e ordina i livelli";
 "Choose another game or resume your journey." = "Scegli un altro gioco o riprendi il viaggio.";
 "Choose another level or open Playlists to change the order." = "Scegli un altro livello o apri Playlist per cambiare l'ordine.";
@@ -528,6 +536,7 @@
 "Choose practice level" = "Scegli livello di pratica";
 "Choose practice skill" = "Scegli abilità da esercitare";
 "Choose presentation" = "Scegli presentazione";
+"Choose public initials once to queue your verified daily scores." = "Scegli una sola volta le iniziali pubbliche per mettere in coda i tuoi risultati giornalieri verificati.";
 "Choose rank" = "Scegli grado";
 "Choose speed" = "Scegli velocità";
 "Choose the Classic artwork source." = "Scegli la fonte delle grafiche Classic.";
@@ -720,7 +729,9 @@
 "Counting levels..." = "Conteggio dei livelli in corso…";
 "Country leaderboard unavailable. Try again." = "Classifica per paese non disponibile. Riprova.";
 "Country not specified" = "Paese non specificato";
+"Country standings unavailable." = "Classifica per Paese non disponibile.";
 "Country teams rank after 100 rescues, not 100 people. Join or leave a team in Privacy settings." = "Le squadre nazionali entrano in classifica dopo 100 salvataggi, non 100 persone. Entra o esci da una squadra nelle impostazioni sulla privacy.";
+"Country unavailable." = "Paese non disponibile.";
 "Counts" = "Conteggi";
 "Create" = "Crea";
 "Create / View" = "Crea / Visualizza";
@@ -768,6 +779,20 @@
 "DOS AdLib OPL2 FM" = "DOS AdLib OPL2 FM";
 "DOUGLAS SMITH" = "DOUGLAS SMITH";
 "DROWNING" = "ANNEGAMENTO";
+"Daily Challenge" = "Sfida giornaliera";
+"Daily Challenge Archive" = "Archivio delle sfide giornaliere";
+"Daily Challenge Complete" = "Sfida giornaliera completata";
+"Daily Rankings" = "Classifiche giornaliere";
+"Daily challenge action limit" = "Limite di azioni della sfida giornaliera";
+"Daily challenge action limit or unavailable action" = "Limite di azioni della sfida giornaliera o azione non disponibile";
+"Daily challenge action limit or unavailable direction" = "Limite di azioni della sfida giornaliera o direzione non disponibile";
+"Daily challenge save failed: {0}" = "Impossibile salvare la sfida giornaliera: {0}";
+"Daily challenge skill limit" = "Limite di abilità della sfida giornaliera";
+"Daily challenge skill limit or unavailable action" = "Limite di abilità della sfida giornaliera o azione non disponibile";
+"Daily forum challenges" = "Sfide giornaliere del forum";
+"Daily rankings preference could not be saved." = "Impossibile salvare la preferenza per le classifiche giornaliere.";
+"Daily rankings settings unavailable." = "Impostazioni delle classifiche giornaliere non disponibili.";
+"Daily result could not be verified or saved." = "Impossibile verificare o salvare il risultato giornaliero.";
 "Dashboard access token" = "Token di accesso alla dashboard";
 "Data East / Sega" = "Data East / Sega";
 "Dave Jones programmed the original Amiga game. Gary Timmons animated it, Scott Johnston drew the graphics, and Brian Johnston and Tim Wright wrote the music." = "Dave Jones ha programmato il gioco originale per Amiga. Gary Timmons ne ha curato l’animazione, Scott Johnston ha disegnato la grafica e Brian Johnston e Tim Wright hanno composto la musica.";
@@ -781,6 +806,7 @@
 "Deduction is a conservative proxy. Observed techniques are not proof of necessity." = "La deduzione è un indicatore prudenziale. Le tecniche osservate non dimostrano che fossero necessarie.";
 "Defaults" = "Predefiniti";
 "Delete" = "Elimina";
+"Delete Letter" = "Elimina lettera";
 "Delete player?" = "Eliminare il giocatore?";
 "Delete playlist" = "Elimina playlist";
 "Delete {0}" = "Elimina {0}";
@@ -873,6 +899,7 @@
 "Egyptian tribe movie" = "Filmato della tribù egizia";
 "Eligible fan levels" = "Livelli fan idonei";
 "Eligible lemming {0} of {1}. Skill: {2}." = "Lemming idoneo {0} di {1}. Abilità: {2}.";
+"Enable Automatic Ranking" = "Attiva classifica automatica";
 "Enable HD effects" = "Attiva effetti HD";
 "Enable added explosions, flashes, speed streaks and ghost trails. Motion and flash reductions still apply." = "Attiva esplosioni aggiuntive, lampi, scie di velocità e scie fantasma. Le riduzioni di movimento e lampi restano attive.";
 "Enable controller" = "Attiva controller";
@@ -1028,6 +1055,7 @@
 "For the plan is" = "Perché il piano è";
 "Forget familiar names?" = "Eliminare i nomi familiari?";
 "Forget names" = "Elimina nomi";
+"Forum Challenge Source" = "Fonte della sfida del forum";
 "Found in its favour." = "La decisione è stata a suo favore.";
 "Frame {0} at byte {1} declares a size of zero." = "Il fotogramma {0} al byte {1} dichiara dimensione zero.";
 "Frame {0} at byte {1} declares {2} bytes, but only {3} remain." = "Il fotogramma {0} al byte {1} dichiara {2} byte, ma ne restano solo {3}.";
@@ -1224,6 +1252,7 @@
 "Import files" = "Importa file";
 "Import one game's levels at a time." = "Importa i livelli di un solo gioco alla volta.";
 "Import owned games" = "Importa i tuoi giochi";
+"Import the matching original game data to play this challenge." = "Importa i dati originali corrispondenti del gioco per giocare a questa sfida.";
 "Import the resource folder again." = "Importa di nuovo la cartella delle risorse.";
 "Import this fan pack to resume." = "Importa questo pacchetto dei fan per riprendere.";
 "Import your own Classic files to use original artwork." = "Importa i tuoi file di Classic per usare la grafica originale.";
@@ -1244,6 +1273,7 @@
 "Increase release rate, currently {0}" = "Aumenta la frequenza di uscita, attualmente {0}";
 "Increase spawn interval" = "Aumenta l'intervallo di uscita";
 "Increase speed" = "Aumenta la velocità";
+"Initials could not be saved." = "Impossibile salvare le iniziali.";
 "Initials: {0}_" = "Iniziali: {0}_";
 "Insights" = "Approfondimenti";
 "Inspect" = "Ispeziona";
@@ -1608,6 +1638,7 @@
 "Loading" = "Caricamento";
 "Loading replay..." = "Caricamento del replay…";
 "Loading shared counts…" = "Caricamento dei conteggi condivisi…";
+"Loading verified standings…" = "Caricamento delle classifiche verificate…";
 "Loading..." = "Caricamento in corso…";
 "Loading…" = "Caricamento in corso…";
 "Local best" = "Record locale";
@@ -1690,6 +1721,8 @@
 "Match your best" = "Eguaglia il tuo record";
 "Match {0} rescued with fewer than {1} skills." = "Salva {0} lemming usando meno di {1} abilità.";
 "Matching game data unavailable" = "Dati di gioco corrispondenti non disponibili";
+"Matching original DOS game data or solo mode is unavailable." = "I dati originali DOS corrispondenti o la modalità in solitaria non sono disponibili.";
+"Matching original game data or solo mode is unavailable." = "I dati originali corrispondenti del gioco o la modalità in solitaria non sono disponibili.";
 "Maximum" = "Massimo";
 "Maximum concurrent worker regions: {0}." = "Numero massimo di aree di lavoro simultanee: {0}.";
 "Maximum evidence is missing, incompatible, or below an observed rescue." = "Le prove del massimo sono mancanti, incompatibili o inferiori a un salvataggio osservato.";
@@ -1813,6 +1846,7 @@
 "New player" = "Nuovo giocatore";
 "New playlist" = "Nuova playlist";
 "New rescue record" = "Nuovo record di salvataggi";
+"New shared rescues can resume after a connection loss without counting twice. Your optional country applies only to future shared rescues." = "L’invio dei nuovi salvataggi condivisi può riprendere dopo una perdita di connessione senza contarli due volte. La scelta facoltativa del Paese vale solo per i futuri salvataggi condivisi.";
 "New skill record" = "Nuovo record di abilità";
 "New solo" = "Nuova partita in solitaria";
 "New time record" = "Nuovo record di tempo";
@@ -1854,6 +1888,7 @@
 "No Superzoom uses. Earn one for every 3 no-Rewind three-star levels." = "Nessun Superzoom disponibile. Ottienine uno ogni 3 livelli a tre stelle senza riavvolgere.";
 "No announcement was necessary." = "Non è stato necessario fare annunci.";
 "No appointment is required." = "Non serve un appuntamento.";
+"No challenge scheduled for this date." = "Nessuna sfida prevista per questa data.";
 "No complaints were received." = "Non sono pervenute lamentele.";
 "No country" = "Nessun paese";
 "No country has reached 100 shared rescues yet." = "Nessun paese ha ancora raggiunto 100 salvataggi condivisi.";
@@ -1878,6 +1913,7 @@
 "No new easy puzzles" = "Nessun nuovo rompicapo facile";
 "No packs" = "Nessun pacchetto";
 "No playlists" = "Nessuna playlist";
+"No public scores have been loaded." = "Nessun punteggio pubblico caricato.";
 "No recorded assignments" = "Nessuna assegnazione registrata";
 "No records" = "Nessun record";
 "No records yet." = "Ancora nessun record.";
@@ -1894,6 +1930,9 @@
 "No unassigned lemmings" = "Nessun lemming non assegnato";
 "No uses of {0} remain." = "Non restano usi di {0}.";
 "No validated local solution demonstrates this technique." = "Nessuna soluzione locale convalidata dimostra questa tecnica.";
+"No verified finish yet" = "Nessuna sfida completata e verificata finora";
+"No verified finish." = "Nessuna sfida completata e verificata.";
+"No verified public scores yet." = "Nessun punteggio pubblico verificato finora.";
 "No worldwide score yet." = "Ancora nessun punteggio mondiale.";
 "No {0} level packs are available in this build." = "Nessun pacchetto di livelli {0} disponibile in questa build.";
 "Nobody asked it to stand." = "Nessuno gli ha chiesto di alzarsi.";
@@ -1979,6 +2018,8 @@
 "One trick" = "Un solo trucco";
 "One use · Expires after 10 minutes" = "Monouso · Scade dopo 10 minuti";
 "One working route opens with:\n{0}\n\n{1}" = "Un percorso funzionante inizia con:\n{0}\n\n{1}";
+"Online daily rankings are optional." = "Le classifiche giornaliere online sono facoltative.";
+"Online standings are not connected in this build." = "Le classifiche online non sono connesse in questa versione.";
 "Open" = "Apri";
 "Open About and choose Watch showcase to see tabletop play in action." = "Apri «Informazioni» e scegli «Guarda il video» per vedere la modalità da tavolo in azione.";
 "Open Desk Clock" = "Apri orologio da tavolo";
@@ -1996,8 +2037,11 @@
 "Opening" = "Inizio";
 "Opening moves" = "Mosse iniziali";
 "Opens it for reassurance." = "Lo apre per rassicurarsi.";
+"Opt in once, choose initials and an optional country, and verified eligible completions enter that day's leaderboard automatically. Play privately or withdraw at any time." = "Attiva l’opzione una sola volta, scegli le iniziali e, se vuoi, un Paese. I completamenti verificati e idonei entreranno automaticamente nella classifica del giorno. Puoi giocare in privato o ritirare la partecipazione in qualsiasi momento.";
 "Opted-in installs (all-time): {0}" = "Installazioni con consenso (totale): {0}";
-"Optional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "I totali per paese sono facoltativi e usano la squadra scelta, non la tua posizione. Per i salvataggi attribuiti vengono inviati solo il codice del paese scelto e il numero di salvataggi. Non si inviano nome, ID del dispositivo o coordinate GPS; non si usa la geolocalizzazione IP. I fornitori di rete trattano il tuo indirizzo durante la trasmissione. I paesi vengono classificati dopo 100 salvataggi, non 100 persone. I salvataggi precedenti non vengono attribuiti. Scegli Nessun paese in qualsiasi momento per interrompere le future attribuzioni; i singoli contributi passati non possono essere rimossi dai totali.";
+"Optional Daily Rankings" = "Classifiche giornaliere facoltative";
+"Optional country totals use your chosen team, not your location. New rescue events send only the rescue amount, optional country code and a fresh random receipt nonce, so an interrupted delivery can be retried without double counting. No name, device ID, game, level, GPS coordinates or IP geolocation is submitted with these rescue events. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country or stop sharing at any time; previous anonymous aggregate contributions cannot be removed individually." = "I totali facoltativi per Paese usano la squadra che scegli, non la tua posizione. Ogni nuovo evento di salvataggio invia solo il numero di lemming salvati, l’eventuale codice del Paese e un nuovo identificatore casuale monouso per la ricevuta. Se l’invio si interrompe, può essere ripetuto senza contare due volte lo stesso evento. Questi eventi non inviano nome, ID del dispositivo, gioco, livello, coordinate GPS o dati di geolocalizzazione IP. I fornitori di rete elaborano il tuo indirizzo durante la trasmissione. Le classifiche per Paese iniziano da 100 salvataggi, non 100 persone. Ai salvataggi precedenti non viene assegnato un Paese. Scegli «Nessun Paese» o interrompi la condivisione in qualsiasi momento; i contributi anonimi già aggregati non possono essere rimossi singolarmente.";
+"Optional daily rankings" = "Classifiche giornaliere facoltative";
 "Optional. Choose a team for future rescues; never your inferred location." = "Facoltativo. Scegli una squadra per i salvataggi futuri; la tua posizione non viene dedotta.";
 "Options" = "Opzioni";
 "Options / Menu" = "Opzioni / Menu";
@@ -2120,6 +2164,7 @@
 "Play Insights…" = "Approfondimenti di gioco…";
 "Play Introduction" = "Gioca l’introduzione";
 "Play Lemmings 2…" = "Gioca a Lemmings 2…";
+"Play Privately" = "Gioca in privato";
 "Play a death sound when a lemming falls out of the bottom of the level in any of the three games." = "Riproduci un suono di morte quando un lemming cade fuori dal fondo del livello in uno dei tre giochi.";
 "Play a level to set a record." = "Completa un livello per stabilire un record.";
 "Play again" = "Gioca di nuovo";
@@ -2129,6 +2174,7 @@
 "Play insights" = "Approfondimenti di gioco";
 "Play lesson {0}" = "Gioca la lezione {0}";
 "Play main theme" = "Riproduci il tema principale";
+"Play or Resume" = "Gioca o riprendi";
 "Play or pause. Space or P." = "Avvia o metti in pausa. Spazio o P.";
 "Play replay >" = "Riproduci replay >";
 "Play style" = "Stile di gioco";
@@ -2155,6 +2201,7 @@
 "Players. {0}. Type initials. Arrow keys choose a portrait. Changes save automatically. Enter: {1}. Escape goes back." = "Giocatori. {0}. Digita le iniziali. Usa i tasti freccia per scegliere un ritratto. Le modifiche vengono salvate automaticamente. Invio: {1}. Esc torna indietro.";
 "Players: {0} / 2 minimum" = "Giocatori: {0} / minimo 2";
 "Playing" = "In riproduzione";
+"Playing privately." = "Stai giocando in privato.";
 "Playlist" = "Playlist";
 "Playlist link or code" = "Link o codice della playlist";
 "Playlist name" = "Nome playlist";
@@ -2194,6 +2241,7 @@
 "Precision, required techniques and human deduction are unknown." = "La precisione, le tecniche necessarie e le deduzioni umane sono sconosciute.";
 "Prefer eligible blockers for bomb skills. L2 Exploder supports blockers, but Bomber does not. L3 uses carried bombs." = "Per le abilità con bombe, preferisci i bloccanti idonei. In L2, Esplosivo è compatibile con i bloccanti, Bombarolo no. L3 usa bombe trasportate.";
 "Prefer lemmings using a skill, and retain their priority until they fall." = "Preferisce i lemming che usano un’abilità finché non cadono.";
+"Preference could not be saved." = "Impossibile salvare la preferenza.";
 "Preferences" = "Preferenze";
 "Prefers the first." = "Preferisce il primo.";
 "Prefers the one from Tuesday." = "Preferisce quello di martedì.";
@@ -2237,6 +2285,7 @@
 "Project supervisor" = "Supervisore del progetto";
 "Proximity bonus {0}" = "Bonus vicinanza {0}";
 "Psygnosis  presents" = "Psygnosis  presenta";
+"Public Initials" = "Iniziali pubbliche";
 "Publish" = "Pubblica";
 "Publish the level list and your initials ({0})." = "Pubblica l’elenco dei livelli e le tue iniziali ({0}).";
 "Publish update" = "Pubblica modifiche";
@@ -2299,6 +2348,8 @@
 "Rank >" = "Grado >";
 "Rank {0}, {1}, {2}." = "Grado {0}, {1}, {2}.";
 "Rank {0}. {1}. {2}." = "Grado {0}. {1}. {2}.";
+"Ranking Privacy" = "Privacy della classifica";
+"Rankings" = "Classifiche";
 "Rate" = "Frequenza";
 "Rate +" = "Frequenza +";
 "Rate -" = "Frequenza -";
@@ -2345,6 +2396,7 @@
 "Release notes" = "Note di rilascio";
 "Release rate" = "Frequenza di uscita";
 "Release rate {0}" = "Frequenza di uscita {0}";
+"Reliable worldwide rescue counts" = "Conteggi mondiali affidabili dei salvataggi";
 "Remains prepared without complaint." = "Resta pronto senza lamentarsi.";
 "Remap buttons" = "Riassegna pulsanti";
 "Remap buttons…" = "Riassegna pulsanti…";
@@ -2453,10 +2505,12 @@
 "Retry sync" = "Riprova sincronizzazione";
 "Retry: {0}" = "Riprova: {0}";
 "Return / Space" = "Invio / Spazio";
+"Return to Daily Challenge" = "Torna alla sfida giornaliera";
 "Return to library" = "Torna alla raccolta";
 "Return to normal speed" = "Torna alla velocità normale";
 "Return to solo" = "Torna alla partita singola";
 "Return to solo to play." = "Torna alla modalità in solitaria per giocare.";
+"Return to the Daily Challenge menu before choosing another game or session." = "Torna al menu della sfida giornaliera prima di scegliere un altro gioco o un’altra sessione.";
 "Return to the game library before choosing another game, level, saved run or Hot Seat session." = "Torna alla libreria dei giochi prima di scegliere un altro gioco, livello, partita salvata o sessione Hot Seat.";
 "Return to the library before choosing another level or saved game." = "Torna alla libreria prima di scegliere un altro livello o una partita salvata.";
 "Return to the library before choosing another level." = "Torna alla libreria prima di scegliere un altro livello.";
@@ -2576,6 +2630,7 @@
 "Save 100 extra Lemmings across recorded attempts." = "Salva altri 100 Lemmings nel totale dei tentativi registrati.";
 "Save Current Position" = "Salva posizione attuale";
 "Save Game" = "Salva partita";
+"Save Initials" = "Salva iniziali";
 "Save Lemmings run" = "Salva partita di Lemmings";
 "Save a copy" = "Salva una copia";
 "Save and return to library" = "Salva e torna alla raccolta";
@@ -2665,13 +2720,13 @@
 "Share counts and records" = "Condividi conteggi e record";
 "Share link" = "Condividi link";
 "Share my records" = "Condividi i miei record";
+"Share new verified daily challenge scores automatically, once you choose public initials." = "Condividi automaticamente i nuovi punteggi verificati delle sfide giornaliere dopo aver scelto le iniziali pubbliche.";
 "Share playlist" = "Condividi playlist";
 "Shared campaign revisions conflict." = "Le revisioni della campagna condivisa sono in conflitto.";
 "Shared play counts" = "Conteggi di gioco condivisi";
 "Shared records removed" = "Record condivisi rimossi";
 "Shared tester library" = "Libreria di test condivisa";
 "Shared: {0} days" = "Condivisi: {0} giorni";
-"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "Condivide i conteggi delle partite e i record mondiali. I record pubblici includono iniziali, punteggi e replay delle azioni. Non vengono inviati l’account Apple né l’indirizzo email.\n\nI totali per paese sono facoltativi e usano la squadra scelta, non la tua posizione. Per i salvataggi attribuiti vengono inviati solo il codice del paese scelto e il numero di salvataggi. Non si inviano nome, ID del dispositivo o coordinate GPS; non si usa la geolocalizzazione IP. I fornitori di rete trattano il tuo indirizzo durante la trasmissione. I paesi vengono classificati dopo 100 salvataggi, non 100 persone. I salvataggi precedenti non vengono attribuiti. Scegli Nessun paese in qualsiasi momento per interrompere le future attribuzioni; i singoli contributi passati non possono essere rimossi dai totali.";
 "Sharing" = "Condivisione";
 "Sharing..." = "Condivisione in corso…";
 "Shift+R: Retry" = "Maiusc+R: riprova";
@@ -2738,6 +2793,7 @@
 "Solo starts" = "Partite in solitaria";
 "Solution" = "Soluzione";
 "Solution replay: {0}" = "Replay della soluzione: {0}";
+"Some scores could not be verified by the service." = "Il servizio non ha potuto verificare alcuni punteggi.";
 "Someone chose it with great care." = "Qualcuno lo ha scelto con grande cura.";
 "Someone has offered to visit." = "Qualcuno si è offerto di fargli visita.";
 "Someone putting water on." = "Qualcuno che mette l'acqua a scaldare.";
@@ -2781,6 +2837,7 @@
 "Standard" = "Standard";
 "Standard (100%)" = "Standard (100%)";
 "Standing remains under consideration." = "La possibilità di stare in piedi è ancora in esame.";
+"Standings could not be loaded. Try again." = "Impossibile caricare le classifiche. Riprova.";
 "Start" = "Avvia";
 "Start a level, then choose Help > Level hints or press i." = "Avvia un livello, poi scegli Aiuto > Suggerimenti livello o premi i.";
 "Start a new Hot Seat?" = "Avviare un nuovo Hot Seat?";
@@ -3031,6 +3088,7 @@
 "The download timed out. Check your connection and try again." = "Il tempo limite per il download è scaduto. Controlla la connessione e riprova.";
 "The entrance limits cannot release all non-preplaced lemmings." = "I limiti dell'ingresso non possono far uscire tutti i lemming non preposizionati.";
 "The entrance timing cannot be negative." = "L'intervallo di uscita non può essere negativo.";
+"The exact original level or daily save could not be loaded." = "Impossibile caricare il livello originale esatto o il salvataggio della sfida giornaliera.";
 "The exit is below the platform carrying the crowd. Look for a place to open the floor above the lower path." = "L'uscita è sotto la piattaforma su cui camminano i lemming. Cerca un punto in cui aprire il pavimento sopra il sentiero inferiore.";
 "The fan level archive could not be listed." = "Impossibile elencare l'archivio dei livelli fan.";
 "The fan level archive could not be verified." = "Impossibile verificare l'archivio dei livelli fan.";
@@ -3251,11 +3309,13 @@
 "This Mac" = "Questo Mac";
 "This Mac only. Shared counts need the owner access token." = "Solo su questo Mac. I conteggi condivisi richiedono il token di accesso del proprietario.";
 "This app has no embedded game resources. Rebuild the app with its game data." = "Questa app non contiene risorse di gioco incorporate. Ricompila l'app includendo i dati di gioco.";
+"This assignment is not allowed by the challenge rules." = "Questa assegnazione non è consentita dalle regole della sfida.";
 "This blocker would overlap another blocker." = "Questo bloccatore si sovrapporrebbe a un altro.";
 "This build has no integration guide." = "Questa versione non include una guida all’integrazione.";
 "This build has no shared counts service. Play insights show this Mac only." = "Questa build non dispone di un servizio per i conteggi condivisi. Gli approfondimenti di gioco mostrano solo questo Mac.";
 "This caller has restricted native play to the Classic tribe." = "Questo chiamante ha limitato il gioco nativo alla tribù Classic.";
 "This checked route does not need a skill assignment. Watch where the lemmings walk before intervening." = "Questo percorso verificato non richiede abilità. Osserva dove camminano i lemming prima di intervenire.";
+"This choice shares anonymous aggregate play and rescue counts, not a personal leaderboard entry. Daily challenge public rankings have their own optional consent and chosen initials. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. New rescue events send only the rescue amount, optional country code and a fresh random receipt nonce, so an interrupted delivery can be retried without double counting. No name, device ID, game, level, GPS coordinates or IP geolocation is submitted with these rescue events. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country or stop sharing at any time; previous anonymous aggregate contributions cannot be removed individually." = "Questa scelta condivide conteggi anonimi aggregati di partite e salvataggi, non una voce personale in classifica. Le classifiche pubbliche delle sfide giornaliere richiedono un consenso facoltativo separato e usano le iniziali scelte. Non vengono inviati account Apple o indirizzi e-mail.\n\nI totali facoltativi per Paese usano la squadra che scegli, non la tua posizione. Ogni nuovo evento di salvataggio invia solo il numero di lemming salvati, l’eventuale codice del Paese e un nuovo identificatore casuale monouso per la ricevuta. Se l’invio si interrompe, può essere ripetuto senza contare due volte lo stesso evento. Questi eventi non inviano nome, ID del dispositivo, gioco, livello, coordinate GPS o dati di geolocalizzazione IP. I fornitori di rete elaborano il tuo indirizzo durante la trasmissione. Le classifiche per Paese iniziano da 100 salvataggi, non 100 persone. Ai salvataggi precedenti non viene assegnato un Paese. Scegli «Nessun Paese» o interrompi la condivisione in qualsiasi momento; i contributi anonimi già aggregati non possono essere rimossi singolarmente.";
 "This cloud save belongs to another player or a newer app version." = "Questo salvataggio cloud appartiene a un altro giocatore o a una versione più recente dell'app.";
 "This code belongs to the shared tester library." = "Questo codice appartiene alla libreria di test condivisa.";
 "This code expired or was used. Create a new code on your other device." = "Il codice è scaduto o è già stato usato. Creane uno nuovo sull’altro dispositivo.";
@@ -3370,6 +3430,7 @@
 "Try another server" = "Prova un altro server";
 "Try later" = "Riprova più tardi";
 "Try one skill at normal speed, then pause and inspect the result. Watch where the worker lands and turns." = "Prova un’abilità a velocità normale. Metti in pausa e osserva dove atterra e gira il lemming.";
+"Try saving again" = "Riprova a salvare";
 "Try these skills!" = "Prova queste abilità!";
 "Trying another download server" = "Tentativo con un altro server di download";
 "Tube strength" = "Intensità del tubo";
@@ -3486,6 +3547,7 @@
 "VIDC1 8-Channel 8-Bit Stereo Direct Sound" = "Audio Direct Sound stereo a 8 canali e 8 bit VIDC1";
 "Variable speed" = "Velocità variabile";
 "Variable speed: 2×, 3×, 5×, 10×" = "Velocità variabile: 2×, 3×, 5×, 10×";
+"Verified daily finish" = "Sfida giornaliera completata e verificata";
 "Verified maximum" = "Massimo verificato";
 "Verified perfect rescues, then most saved, fewest skills and fastest time." = "Prima salvataggi perfetti verificati, poi più lemming salvati, meno abilità e tempo più rapido.";
 "Verified potential, then most saved, fewest skills and fastest time." = "Prima potenziale verificato, poi più lemming salvati, meno abilità e tempo più rapido.";
@@ -3563,7 +3625,9 @@
 "Wore it buying bread." = "Lo indossava mentre comprava il pane.";
 "World" = "Mondo";
 "Worldwide" = "Mondiale";
+"Worldwide & Country Rankings" = "Classifiche mondiali e per Paese";
 "Worldwide Game Center leaderboard. {0} {1}{2}" = "Classifica mondiale Game Center. {0} {1}{2}";
+"Worldwide Rankings" = "Classifiche mondiali";
 "Worldwide rankings are not enabled in this build. Local records are saved." = "Le classifiche mondiali non sono abilitate in questa versione. I record locali vengono salvati.";
 "Worldwide rescues" = "Salvataggi nel mondo";
 "Worldwide rescues by country" = "Salvataggi mondiali per paese";
@@ -3575,6 +3639,7 @@
 "Yamaha YM2149 3-Voice SSG" = "SSG Yamaha YM2149 a 3 voci";
 "Yamaha YM2151 FM + OKI ADPCM Voice" = "FM Yamaha YM2151 + voce OKI ADPCM";
 "Yamaha YM2612 6-Channel FM" = "FM Yamaha YM2612 a 6 canali";
+"You can play privately, change your choice or request removal separately from anonymous rescue counts." = "Puoi giocare in privato, cambiare la tua scelta o chiedere la rimozione indipendentemente dai conteggi anonimi dei salvataggi.";
 "You cannot change this publication" = "Non puoi modificare questa pubblicazione";
 "You got a grade \"A\" for merit." = "Hai ottenuto il voto \"A\" per merito.";
 "You have indeed proved to be the one predicted in the prophecy.  But if you were to do it all over again, could you do any better?" = "Hai davvero dimostrato di essere la persona predetta dalla profezia.  Ma se dovessi rifare tutto da capo, sapresti fare ancora meglio?";
@@ -3590,10 +3655,10 @@
 "Your fewest skills used to complete this level." = "Il minor numero di abilità che hai usato per completare questo livello.";
 "Your first rescue starts the story." = "Il tuo primo salvataggio dà inizio alla storia.";
 "Your game" = "La tua partita";
-"Your initials, scores and replays can appear on public leaderboards." = "Iniziali, punteggi e replay possono apparire nelle classifiche pubbliche.";
 "Your level progress" = "I tuoi progressi nei livelli";
 "Your playlists" = "Le tue liste di gioco";
 "Your profile" = "Il tuo profilo";
+"Your public entry uses 1–3 uppercase initials and an optional country. No country is the default." = "La tua voce pubblica usa 1–3 iniziali maiuscole e un Paese facoltativo. «Nessun Paese» è l’opzione predefinita.";
 "Your rank: #{0} of {1} - {2}" = "La tua posizione: n. {0} di {1} - {2}";
 "Your rescue story" = "La tua storia di salvataggi";
 "Your rescues add to the worldwide total." = "I tuoi salvataggi si aggiungono al totale mondiale.";
