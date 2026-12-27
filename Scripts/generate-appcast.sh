@@ -32,7 +32,7 @@ trap 'rm -f "$previous_feed"' EXIT
 [[ -f "$appcast_path" ]] && cp "$appcast_path" "$previous_feed"
 if [[ -n "$full_receipt" ]]; then
   [[ -z "${PREVIOUS_UPDATE_ZIP:-}" ]] || { print -u2 "FAILED: full-only mode forbids a previous ZIP override."; exit 1; }
-  cmp -s "$previous_feed" <(git -C "$project_dir" show "$source_revision:appcast.xml") || { print -u2 "FAILED: previous feed differs from frozen source."; exit 1; }
+  cmp -s "$previous_feed" <(git -C "$project_dir" show "${source_revision}:appcast.xml") || { print -u2 "FAILED: previous feed differs from frozen source."; exit 1; }
   python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" verify-missing "$full_receipt" "$previous_feed" "$build_number" "$source_revision"
   full_args=(--full-only-receipt "$full_receipt" --previous-feed "$previous_feed" --commit "$source_revision")
   [[ "$(find "$updates_dir" -maxdepth 1 -name '*.zip' -type f | wc -l | tr -d ' ')" == 1 ]] || { print -u2 "FAILED: full-only mode needs exactly one full ZIP."; exit 1; }

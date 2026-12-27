@@ -25,7 +25,7 @@ if [[ -n "$full_receipt" ]]; then
   [[ -n "${FULL_UPDATE_VERIFICATION_SCRATCH:-}" ]] || { print -u2 "FAILED: full-only mode requires explicit verification scratch."; exit 1; }
   previous_feed="$(mktemp "${FULL_UPDATE_VERIFICATION_SCRATCH:A}/.published-appcast.XXXXXX")"
   trap 'rm -f "$previous_feed"' EXIT
-  git -C "$project_dir" show "$source_revision:appcast.xml" > "$previous_feed"
+  git -C "$project_dir" show "${source_revision}:appcast.xml" > "$previous_feed"
   full_args=(--full-only-receipt "$full_receipt" --previous-feed "$previous_feed" --commit "$source_revision")
   evidence_args=(--full-only-receipt "$full_receipt" --verification-scratch "$FULL_UPDATE_VERIFICATION_SCRATCH")
 elif [[ -n "${FULL_UPDATE_VERIFICATION_SCRATCH:-}" ]]; then

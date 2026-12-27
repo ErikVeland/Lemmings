@@ -27,7 +27,7 @@ if [[ -n "${FULL_UPDATE_ONLY_RECEIPT:-}" ]]; then
   source_revision="$(git -C "$project_dir" rev-parse HEAD)"
   previous_feed="$(mktemp "${FULL_UPDATE_VERIFICATION_SCRATCH:A}/.published-appcast.XXXXXX")"
   trap 'rm -f "$previous_feed"' EXIT
-  git -C "$project_dir" show "$source_revision:appcast.xml" > "$previous_feed"
+  git -C "$project_dir" show "${source_revision}:appcast.xml" > "$previous_feed"
   # Before generating the feed, the committed historical appcast still uses its ordinary checks.
   # After generating exactly one new item, require the explicit missing-base evidence.
   if ! cmp -s "$previous_feed" "$project_dir/appcast.xml"; then
