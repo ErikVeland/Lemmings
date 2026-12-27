@@ -85,7 +85,7 @@ def build(args):
     for directory in (module_dir, records, build_dir / "ModuleCache"):
         directory.mkdir(parents=True, exist_ok=True)
     compatibility = ["-runtime-compatibility-version", "none"] if architecture == "x86_64" else []
-    flags = [args.optimization, "-sdk", str(sdk), "-module-cache-path", str(build_dir / "ModuleCache")]
+    flags = [args.optimization, "-j2", "-sdk", str(sdk), "-module-cache-path", str(build_dir / "ModuleCache")]
     edition_flags = ["-DULTIMATE_LEMMIX_STORE"] if args.edition == "ultimate-lemmix" else []
     environment = dict(os.environ, SWIFTC=compiler)
     for key in ("LEMMINGS_GAME_ART_ONLY", "LEMMINGS_APP_CORE_ONLY", "LEMMINGS_SKIP_GAME_ART_BUILD"):
