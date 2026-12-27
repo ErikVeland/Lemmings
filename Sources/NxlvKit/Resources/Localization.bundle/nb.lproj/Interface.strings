@@ -63,6 +63,7 @@
 "A checkpoint is saved every five seconds during Classic, fan-level, NeoLemmix, sequel campaign or L2 practice play." = "Et kontrollpunkt lagres hvert femte sekund under Classic-spill, fanbrett, NeoLemmix, oppfølgerkampanjer og L2-øving.";
 "A classic level must contain at least {0} bytes; found {1}." = "Et Classic-brett må inneholde minst {0} byte; fant {1}.";
 "A coherent solution with documented unconventional choices." = "En sammenhengende løsning med dokumenterte, uvanlige valg.";
+"A daily rotation of 336 verified level-and-rule combinations with enforced rules, individual rankings and separate local results. Some challenges require imported original level data." = "En daglig rotasjon med 336 verifiserte nivå- og regelkombinasjoner, håndhevede regler, egne rangeringer og separate lokale resultater. Noen utfordringer krever importerte originalnivådata.";
 "A documented trade-off" = "Et dokumentert kompromiss";
 "A duty-shaped result: individual preservation without destructive assignments." = "Et pliktpreget resultat: hver enkelt bevares uten destruktive ferdighetstildelinger.";
 "A fan level pack changed or could not be read." = "En nivåpakke fra en fan har blitt endret eller kunne ikke leses.";
@@ -254,6 +255,7 @@
 "Arcade RGB Video Board 320x240" = "Arkade-RGB-videokort, 320 × 240";
 "Arcade Stage 2 - Co-Op Challenge" = "Arkadebrett 2 – samarbeidsutfordring";
 "Archer" = "Bueskytter";
+"Archive" = "Arkiv";
 "Aristotle linked a good life to character, practical judgement and habits that avoid excess and deficiency." = "Aristoteles knyttet det gode liv til karakter, praktisk dømmekraft og vaner som unngår både overmål og mangel.";
 "Ark" = "Ark";
 "Arrow keys" = "Piltaster";
@@ -459,6 +461,8 @@
 "Centre on entrance" = "Sentrer på inngangen";
 "Centre on exit" = "Sentrer på utgangen";
 "Challenge a Friend" = "Utfordre en venn";
+"Challenge catalogue unavailable." = "Utfordringskatalogen er utilgjengelig.";
+"Challenge unavailable." = "Utfordringen er utilgjengelig.";
 "Challenging" = "Krevende";
 "Change Hot Seat players?" = "Bytte Hot Seat-spillere?";
 "Change artwork every level" = "Bytt grafikk for hvert brett";
@@ -483,9 +487,12 @@
 "Checking solution..." = "Kontrollerer løsningen…";
 "Choose" = "Velg";
 "Choose 1× in Game controls to reset speed." = "Velg 1× i spillkontrollene for å tilbakestille hastigheten.";
+"Choose 1–3 uppercase letters. Country is optional. Your verified result waits locally." = "Velg 1–3 store bokstaver. Land er valgfritt. Det verifiserte resultatet ditt venter lokalt.";
+"Choose Country" = "Velg land";
 "Choose Flat Panel, Monitor or Television. Classic uses the tube simulation." = "Velg Flatt panel, Skjerm eller TV. Classic bruker rørskjermsimulering.";
 "Choose Lemmings 3 tool direction" = "Velg retning for Lemmings 3-verktøy";
 "Choose Music Folder…" = "Velg musikkmappe…";
+"Choose Public Initials" = "Velg offentlige initialer";
 "Choose Sound Effects…" = "Velg lydeffekter…";
 "Choose Ultimate Lemmings.app or a prepared asset folder." = "Velg Ultimate Lemmings.app eller en klargjort ressursmappe.";
 "Choose a Classic level from 1 to 10." = "Velg et Classic-brett fra 1 til 10.";
@@ -507,6 +514,7 @@
 "Choose an action, then click a lemming. Walker turns or releases a blocker." = "Velg en handling og klikk på en lemming. Walker snur den eller frigjør en blokkerer.";
 "Choose an action. Bricks and spades ask for a direction. Arrow keys move the camera." = "Velg en handling. Murstein og spader krever en retning. Piltastene flytter kameraet.";
 "Choose an optional country team in Privacy. Future shared rescues count toward its worldwide total; past rescues stay unassigned." = "Velg et valgfritt landslag i Personvern. Fremtidige delte redninger teller med i landets globale total; tidligere redninger forblir uten land.";
+"Choose an optional country team. Public daily rankings ask separately." = "Velg eventuelt et land å representere. Offentlige dagsrangeringer spør separat.";
 "Choose and order levels" = "Velg og sorter brett";
 "Choose another game or resume your journey." = "Velg et annet spill eller fortsett reisen.";
 "Choose another level or open Playlists to change the order." = "Velg et annet brett eller åpne Spillelister for å endre rekkefølgen.";
@@ -528,6 +536,7 @@
 "Choose practice level" = "Velg øvingsbrett";
 "Choose practice skill" = "Velg ferdighet å øve på";
 "Choose presentation" = "Velg presentasjon";
+"Choose public initials once to queue your verified daily scores." = "Velg offentlige initialer én gang for å legge verifiserte dagsresultater i kø.";
 "Choose rank" = "Velg rang";
 "Choose speed" = "Velg hastighet";
 "Choose the Classic artwork source." = "Velg grafikkilde for Classic.";
@@ -720,7 +729,9 @@
 "Counting levels..." = "Teller brett …";
 "Country leaderboard unavailable. Try again." = "Landrangeringen er utilgjengelig. Prøv igjen.";
 "Country not specified" = "Land ikke oppgitt";
+"Country standings unavailable." = "Landsrangeringen er utilgjengelig.";
 "Country teams rank after 100 rescues, not 100 people. Join or leave a team in Privacy settings." = "Landslag rangeres etter 100 redninger, ikke 100 personer. Bli med eller meld deg ut i personverninnstillingene.";
+"Country unavailable." = "Landet er utilgjengelig.";
 "Counts" = "Tellinger";
 "Create" = "Opprett";
 "Create / View" = "Opprett / vis";
@@ -768,6 +779,20 @@
 "DOS AdLib OPL2 FM" = "DOS AdLib OPL2 FM";
 "DOUGLAS SMITH" = "DOUGLAS SMITH";
 "DROWNING" = "DRUKNER";
+"Daily Challenge" = "Dagens utfordring";
+"Daily Challenge Archive" = "Arkiv for dagens utfordringer";
+"Daily Challenge Complete" = "Dagens utfordring fullført";
+"Daily Rankings" = "Dagsrangeringer";
+"Daily challenge action limit" = "Handlingsgrense for dagens utfordring";
+"Daily challenge action limit or unavailable action" = "Handlingsgrense for dagens utfordring eller utilgjengelig handling";
+"Daily challenge action limit or unavailable direction" = "Handlingsgrense for dagens utfordring eller utilgjengelig retning";
+"Daily challenge save failed: {0}" = "Kunne ikke lagre dagens utfordring: {0}";
+"Daily challenge skill limit" = "Ferdighetsgrense for dagens utfordring";
+"Daily challenge skill limit or unavailable action" = "Ferdighetsgrense for dagens utfordring eller utilgjengelig handling";
+"Daily forum challenges" = "Daglige forumutfordringer";
+"Daily rankings preference could not be saved." = "Kunne ikke lagre innstillingen for dagsrangeringer.";
+"Daily rankings settings unavailable." = "Innstillinger for dagsrangeringer er utilgjengelige.";
+"Daily result could not be verified or saved." = "Dagsresultatet kunne ikke verifiseres eller lagres.";
 "Dashboard access token" = "Tilgangstoken for oversikten";
 "Data East / Sega" = "Data East / Sega";
 "Dave Jones programmed the original Amiga game. Gary Timmons animated it, Scott Johnston drew the graphics, and Brian Johnston and Tim Wright wrote the music." = "Dave Jones programmerte det opprinnelige Amiga-spillet. Gary Timmons laget animasjonene, Scott Johnston tegnet grafikken, og Brian Johnston og Tim Wright skrev musikken.";
@@ -781,6 +806,7 @@
 "Deduction is a conservative proxy. Observed techniques are not proof of necessity." = "Fradraget er en forsiktig tilnærming. Observerte teknikker beviser ikke at de var nødvendige.";
 "Defaults" = "Standardverdier";
 "Delete" = "Slett";
+"Delete Letter" = "Slett bokstav";
 "Delete player?" = "Slette spilleren?";
 "Delete playlist" = "Slett spilleliste";
 "Delete {0}" = "Slett {0}";
@@ -873,6 +899,7 @@
 "Egyptian tribe movie" = "Film av den egyptiske stammen";
 "Eligible fan levels" = "Tilgjengelige fanbrett";
 "Eligible lemming {0} of {1}. Skill: {2}." = "Tilgjengelig lemming {0} av {1}. Ferdighet: {2}.";
+"Enable Automatic Ranking" = "Slå på automatisk rangering";
 "Enable HD effects" = "Slå på HD-effekter";
 "Enable added explosions, flashes, speed streaks and ghost trails. Motion and flash reductions still apply." = "Slå på ekstra eksplosjoner, blink, fartsstriper og spøkelsesspor. Reduksjon av bevegelse og blink gjelder fortsatt.";
 "Enable controller" = "Slå på kontroller";
@@ -1028,6 +1055,7 @@
 "For the plan is" = "For planen er";
 "Forget familiar names?" = "Slette kjente navn?";
 "Forget names" = "Slett navn";
+"Forum Challenge Source" = "Utfordringens kilde i forumet";
 "Found in its favour." = "Avgjørelsen gikk i deres favør.";
 "Frame {0} at byte {1} declares a size of zero." = "Frame {0} ved byte {1} oppgir størrelse null.";
 "Frame {0} at byte {1} declares {2} bytes, but only {3} remain." = "Frame {0} ved byte {1} oppgir {2} byte, men bare {3} gjenstår.";
@@ -1224,6 +1252,7 @@
 "Import files" = "Importer filer";
 "Import one game's levels at a time." = "Importer nivåer fra ett spill om gangen.";
 "Import owned games" = "Importer spill du eier";
+"Import the matching original game data to play this challenge." = "Importer de samsvarende originale spilldataene for å spille denne utfordringen.";
 "Import the resource folder again." = "Importer ressursmappen på nytt.";
 "Import this fan pack to resume." = "Importer denne fanpakken for å fortsette.";
 "Import your own Classic files to use original artwork." = "Importer dine egne Classic-filer for å bruke originalgrafikken.";
@@ -1244,6 +1273,7 @@
 "Increase release rate, currently {0}" = "Øk utslippsfarten, nå {0}";
 "Increase spawn interval" = "Øk utslippsintervallet";
 "Increase speed" = "Øk farten";
+"Initials could not be saved." = "Kunne ikke lagre initialene.";
 "Initials: {0}_" = "Initialer: {0}_";
 "Insights" = "Innsikt";
 "Inspect" = "Undersøk";
@@ -1608,6 +1638,7 @@
 "Loading" = "Laster inn";
 "Loading replay..." = "Laster opptak…";
 "Loading shared counts…" = "Laster inn delte tellinger …";
+"Loading verified standings…" = "Laster verifiserte rangeringer …";
 "Loading..." = "Laster inn …";
 "Loading…" = "Laster inn …";
 "Local best" = "Lokal rekord";
@@ -1690,6 +1721,8 @@
 "Match your best" = "Tanger rekorden din";
 "Match {0} rescued with fewer than {1} skills." = "Redd {0} med færre enn {1} ferdigheter.";
 "Matching game data unavailable" = "Passende spilldata er ikke tilgjengelige";
+"Matching original DOS game data or solo mode is unavailable." = "Samsvarende originale DOS-spilldata eller solomodus er utilgjengelig.";
+"Matching original game data or solo mode is unavailable." = "Samsvarende originale spilldata eller solomodus er utilgjengelig.";
 "Maximum" = "Maksimum";
 "Maximum concurrent worker regions: {0}." = "Maksimalt antall samtidige arbeiderområder: {0}.";
 "Maximum evidence is missing, incompatible, or below an observed rescue." = "Dokumentasjon på maksimum mangler, er ikke kompatibel eller ligger under en observert redning.";
@@ -1813,6 +1846,7 @@
 "New player" = "Ny spiller";
 "New playlist" = "Ny spilleliste";
 "New rescue record" = "Ny redningsrekord";
+"New shared rescues can resume after a connection loss without counting twice. Your optional country applies only to future shared rescues." = "Nye delte redninger kan fortsette etter et tilkoblingsbrudd uten dobbelttelling. Landet du eventuelt velger, gjelder bare fremtidige delte redninger.";
 "New skill record" = "Ny ferdighetsrekord";
 "New solo" = "Ny solospiller";
 "New time record" = "Ny tidsrekord";
@@ -1854,6 +1888,7 @@
 "No Superzoom uses. Earn one for every 3 no-Rewind three-star levels." = "Ingen superzoom-bruk igjen. Tjen én for hvert tredje brett med tre stjerner uten tilbakespoling.";
 "No announcement was necessary." = "Det trengtes ingen kunngjøring.";
 "No appointment is required." = "Du trenger ikke avtale.";
+"No challenge scheduled for this date." = "Ingen utfordring er planlagt for denne datoen.";
 "No complaints were received." = "Ingen klaget.";
 "No country" = "Ingen land";
 "No country has reached 100 shared rescues yet." = "Ingen land har nådd 100 delte redninger ennå.";
@@ -1878,6 +1913,7 @@
 "No new easy puzzles" = "Ingen nye lette nøtter";
 "No packs" = "Ingen pakker";
 "No playlists" = "Ingen spillelister";
+"No public scores have been loaded." = "Ingen offentlige resultater er lastet inn.";
 "No recorded assignments" = "Ingen tildelinger registrert";
 "No records" = "Ingen rekorder";
 "No records yet." = "Ingen rekorder ennå.";
@@ -1894,6 +1930,9 @@
 "No unassigned lemmings" = "Ingen lemminger uten ferdighet";
 "No uses of {0} remain." = "Ingen bruk av {0} igjen.";
 "No validated local solution demonstrates this technique." = "Ingen lokalt validert løsning viser denne teknikken.";
+"No verified finish yet" = "Ingen verifisert fullføring ennå";
+"No verified finish." = "Ingen verifisert fullføring.";
+"No verified public scores yet." = "Ingen verifiserte offentlige resultater ennå.";
 "No worldwide score yet." = "Ingen verdensrekord ennå.";
 "No {0} level packs are available in this build." = "Ingen {0}-brettpakker er tilgjengelige i denne versjonen.";
 "Nobody asked it to stand." = "Ingen ba det om å reise seg.";
@@ -1979,6 +2018,8 @@
 "One trick" = "Ett triks";
 "One use · Expires after 10 minutes" = "Engangsbruk · Utløper etter 10 minutter";
 "One working route opens with:\n{0}\n\n{1}" = "En fungerende rute starter med:\n{0}\n\n{1}";
+"Online daily rankings are optional." = "Dagsrangeringer på nett er valgfrie.";
+"Online standings are not connected in this build." = "Nettrangeringene er ikke tilkoblet i denne versjonen.";
 "Open" = "Åpne";
 "Open About and choose Watch showcase to see tabletop play in action." = "Åpne «Om spillet» og velg «Se presentasjonen» for å se bordmodus i bruk.";
 "Open Desk Clock" = "Åpne bordklokken";
@@ -1996,8 +2037,11 @@
 "Opening" = "Åpning";
 "Opening moves" = "Første trekk";
 "Opens it for reassurance." = "Åpner det for å bli beroliget.";
+"Opt in once, choose initials and an optional country, and verified eligible completions enter that day's leaderboard automatically. Play privately or withdraw at any time." = "Aktiver én gang, velg initialer og eventuelt land. Deretter føres verifiserte, kvalifiserte fullføringer automatisk opp på dagens rangering. Spill privat eller trekk resultatene tilbake når som helst.";
 "Opted-in installs (all-time): {0}" = "Installasjoner med samtykke (totalt): {0}";
-"Optional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "Landstotalene er valgfrie og bruker laget du velger, ikke posisjonen din. Bare landskode og antall redninger sendes for redninger som tilordnes et land. Ingen navn, enhets-ID eller GPS-koordinater sendes, og IP-geolokalisering brukes ikke. Nettleverandører behandler adressen din under overføring. Land rangeres etter 100 redninger, ikke 100 personer. Tidligere redninger tilordnes ikke land. Velg Ingen land når som helst for å stanse fremtidig tilordning; tidligere enkeltbidrag kan ikke fjernes fra samlet statistikk.";
+"Optional Daily Rankings" = "Valgfrie dagsrangeringer";
+"Optional country totals use your chosen team, not your location. New rescue events send only the rescue amount, optional country code and a fresh random receipt nonce, so an interrupted delivery can be retried without double counting. No name, device ID, game, level, GPS coordinates or IP geolocation is submitted with these rescue events. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country or stop sharing at any time; previous anonymous aggregate contributions cannot be removed individually." = "Valgfrie landstall bruker laget du har valgt, ikke posisjonen din. Nye redningshendelser sender bare antall redninger, eventuell landskode og en ny tilfeldig kvitteringsnonce, slik at en avbrutt overføring kan prøves igjen uten dobbelttelling. Navn, enhets-ID, spill, nivå, GPS-koordinater eller IP-geolokalisering sendes ikke med disse redningshendelsene. Nettverksleverandører behandler adressen din under overføringen. Land rangeres etter 100 redninger, ikke 100 personer. Tidligere redninger blir ikke tilordnet et land. Velg Ingen land eller stopp deling når som helst. Tidligere anonyme bidrag til samlet statistikk kan ikke fjernes enkeltvis.";
+"Optional daily rankings" = "Valgfrie dagsrangeringer";
 "Optional. Choose a team for future rescues; never your inferred location." = "Valgfritt. Velg et lag for fremtidige redninger; posisjonen din utledes aldri.";
 "Options" = "Alternativer";
 "Options / Menu" = "Options / Menu";
@@ -2120,6 +2164,7 @@
 "Play Insights…" = "Spillinnsikt …";
 "Play Introduction" = "Spill introduksjonen";
 "Play Lemmings 2…" = "Spill Lemmings 2…";
+"Play Privately" = "Spill privat";
 "Play a death sound when a lemming falls out of the bottom of the level in any of the three games." = "Spill av en dødslyd når en lemming faller ut av bunnen av brettet i et av de tre spillene.";
 "Play a level to set a record." = "Spill et brett for å sette en rekord.";
 "Play again" = "Spill igjen";
@@ -2129,6 +2174,7 @@
 "Play insights" = "Spillinnsikt";
 "Play lesson {0}" = "Spill leksjon {0}";
 "Play main theme" = "Spill hovedtemaet";
+"Play or Resume" = "Spill eller fortsett";
 "Play or pause. Space or P." = "Spill eller sett på pause. Mellomrom eller P.";
 "Play replay >" = "Spill av reprise >";
 "Play style" = "Spillestil";
@@ -2155,6 +2201,7 @@
 "Players. {0}. Type initials. Arrow keys choose a portrait. Changes save automatically. Enter: {1}. Escape goes back." = "Spillere. {0}. Skriv inn initialer. Bruk piltastene for å velge portrett. Endringene lagres automatisk. Enter: {1}. Escape går tilbake.";
 "Players: {0} / 2 minimum" = "Spillere: {0} / minst 2";
 "Playing" = "Spiller";
+"Playing privately." = "Spiller privat.";
 "Playlist" = "Spilleliste";
 "Playlist link or code" = "Lenke eller kode for spillelisten";
 "Playlist name" = "Spillelistenavn";
@@ -2194,6 +2241,7 @@
 "Precision, required techniques and human deduction are unknown." = "Presisjon, nødvendige teknikker og menneskelige slutninger er ukjente.";
 "Prefer eligible blockers for bomb skills. L2 Exploder supports blockers, but Bomber does not. L3 uses carried bombs." = "Foretrekk tilgjengelige blokkere som mål for bombeferdigheter. L2-Eksploderer støtter blokkere, men Sprenger gjør ikke det. L3 bruker bomber som bæres.";
 "Prefer lemmings using a skill, and retain their priority until they fall." = "Foretrekk lemminger som bruker en ferdighet, og behold prioriteten til de faller.";
+"Preference could not be saved." = "Kunne ikke lagre innstillingen.";
 "Preferences" = "Innstillinger";
 "Prefers the first." = "Foretrekker den første.";
 "Prefers the one from Tuesday." = "Foretrekker den fra tirsdag.";
@@ -2237,6 +2285,7 @@
 "Project supervisor" = "Prosjektleder";
 "Proximity bonus {0}" = "Nærhetsbonus {0}";
 "Psygnosis  presents" = "Psygnosis presenterer";
+"Public Initials" = "Offentlige initialer";
 "Publish" = "Publiser";
 "Publish the level list and your initials ({0})." = "Publiser listen over nivåer og initialene dine ({0}).";
 "Publish update" = "Publiser endringer";
@@ -2299,6 +2348,8 @@
 "Rank >" = "Rangering >";
 "Rank {0}, {1}, {2}." = "Rangering {0}, {1}, {2}.";
 "Rank {0}. {1}. {2}." = "Rangering {0}. {1}. {2}.";
+"Ranking Privacy" = "Personvern for rangeringer";
+"Rankings" = "Rangeringer";
 "Rate" = "Fart";
 "Rate +" = "Øk farten";
 "Rate -" = "Senk farten";
@@ -2345,6 +2396,7 @@
 "Release notes" = "Versjonsnotater";
 "Release rate" = "Utslippsfart";
 "Release rate {0}" = "Utslippsfart {0}";
+"Reliable worldwide rescue counts" = "Pålitelige verdensomspennende redningstall";
 "Remains prepared without complaint." = "Holder seg klar uten å klage.";
 "Remap buttons" = "Tilordne knapper på nytt";
 "Remap buttons…" = "Tilordne knapper på nytt…";
@@ -2453,10 +2505,12 @@
 "Retry sync" = "Prøv synkronisering på nytt";
 "Retry: {0}" = "Prøv igjen: {0}";
 "Return / Space" = "Enter / Mellomrom";
+"Return to Daily Challenge" = "Tilbake til dagens utfordring";
 "Return to library" = "Tilbake til biblioteket";
 "Return to normal speed" = "Gå tilbake til normal hastighet";
 "Return to solo" = "Gå tilbake til solospill";
 "Return to solo to play." = "Gå tilbake til enkeltspiller for å spille.";
+"Return to the Daily Challenge menu before choosing another game or session." = "Gå tilbake til menyen for dagens utfordring før du velger et annet spill eller en annen økt.";
 "Return to the game library before choosing another game, level, saved run or Hot Seat session." = "Gå tilbake til spillbiblioteket før du velger et annet spill, brett, lagret forsøk eller Hot Seat-økt.";
 "Return to the library before choosing another level or saved game." = "Gå tilbake til biblioteket før du velger et annet brett eller lagret spill.";
 "Return to the library before choosing another level." = "Gå tilbake til biblioteket før du velger et annet brett.";
@@ -2576,6 +2630,7 @@
 "Save 100 extra Lemmings across recorded attempts." = "Redd 100 ekstra lemminger i registrerte forsøk.";
 "Save Current Position" = "Lagre gjeldende posisjon";
 "Save Game" = "Lagre spill";
+"Save Initials" = "Lagre initialer";
 "Save Lemmings run" = "Lagre Lemmings-forsøk";
 "Save a copy" = "Lagre en kopi";
 "Save and return to library" = "Lagre og gå tilbake til biblioteket";
@@ -2665,13 +2720,13 @@
 "Share counts and records" = "Del tall og rekorder";
 "Share link" = "Del lenke";
 "Share my records" = "Del rekordene mine";
+"Share new verified daily challenge scores automatically, once you choose public initials." = "Del nye verifiserte resultater fra dagens utfordring automatisk etter at du har valgt offentlige initialer.";
 "Share playlist" = "Del spillelisten";
 "Shared campaign revisions conflict." = "Versjonene av den delte kampanjen er i konflikt.";
 "Shared play counts" = "Delte antall spill";
 "Shared records removed" = "Delte rekorder fjernet";
 "Shared tester library" = "Delt testbibliotek";
 "Shared: {0} days" = "Delt: {0} dager";
-"Shares play counts and worldwide records. Public records include player initials, scores and action replays. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. Only the chosen country code and rescue count are submitted for attributed rescues. No name, device ID or GPS coordinates are submitted; no IP geolocation is used. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country at any time to stop future attribution; historical aggregate contributions cannot be removed individually." = "Deler spilltall og verdensrekorder. Offentlige rekorder inneholder initialer, poeng og opptak av handlingene. Apple-konto og e-postadresse sendes ikke.\n\nLandstotalene er valgfrie og bruker laget du velger, ikke posisjonen din. Bare landskode og antall redninger sendes for redninger som tilordnes et land. Ingen navn, enhets-ID eller GPS-koordinater sendes, og IP-geolokalisering brukes ikke. Nettleverandører behandler adressen din under overføring. Land rangeres etter 100 redninger, ikke 100 personer. Tidligere redninger tilordnes ikke land. Velg Ingen land når som helst for å stanse fremtidig tilordning; tidligere enkeltbidrag kan ikke fjernes fra samlet statistikk.";
 "Sharing" = "Deling";
 "Sharing..." = "Deler …";
 "Shift+R: Retry" = "Shift+R: Prøv igjen";
@@ -2738,6 +2793,7 @@
 "Solo starts" = "Solostart";
 "Solution" = "Løsning";
 "Solution replay: {0}" = "Løsningsreprise: {0}";
+"Some scores could not be verified by the service." = "Tjenesten kunne ikke verifisere enkelte resultater.";
 "Someone chose it with great care." = "Noen valgte det med stor omhu.";
 "Someone has offered to visit." = "Noen har tilbudt seg å komme på besøk.";
 "Someone putting water on." = "Noen som setter over vann.";
@@ -2781,6 +2837,7 @@
 "Standard" = "Standard";
 "Standard (100%)" = "Standard (100%)";
 "Standing remains under consideration." = "Vurderer fortsatt å reise seg.";
+"Standings could not be loaded. Try again." = "Kunne ikke laste rangeringene. Prøv igjen.";
 "Start" = "Start";
 "Start a level, then choose Help > Level hints or press i." = "Start et brett, velg Hjelp > Bretthint eller trykk på i.";
 "Start a new Hot Seat?" = "Starte en ny Hot Seat?";
@@ -3031,6 +3088,7 @@
 "The download timed out. Check your connection and try again." = "Tidsavbrudd ved nedlasting. Kontroller tilkoblingen og prøv igjen.";
 "The entrance limits cannot release all non-preplaced lemmings." = "Inngangsgrensene kan ikke slippe ut alle lemmingene som ikke er forhåndsplassert.";
 "The entrance timing cannot be negative." = "Inngangstiden kan ikke være negativ.";
+"The exact original level or daily save could not be loaded." = "Kunne ikke laste det nøyaktige originalnivået eller den lagrede dagsutfordringen.";
 "The exit is below the platform carrying the crowd. Look for a place to open the floor above the lower path." = "Utgangen er under plattformen der flokken går. Se etter et sted å lage en åpning i gulvet over stien under.";
 "The fan level archive could not be listed." = "Kunne ikke vise innholdet i fanbrettarkivet.";
 "The fan level archive could not be verified." = "Kunne ikke bekrefte fanbrettarkivet.";
@@ -3251,11 +3309,13 @@
 "This Mac" = "Denne Macen";
 "This Mac only. Shared counts need the owner access token." = "Bare denne Macen. Delte tellinger krever eierens tilgangstoken.";
 "This app has no embedded game resources. Rebuild the app with its game data." = "Denne appen har ingen innebygde spillressurser. Bygg appen på nytt med spilldataene.";
+"This assignment is not allowed by the challenge rules." = "Denne tildelingen er ikke tillatt ifølge utfordringens regler.";
 "This blocker would overlap another blocker." = "Denne blokkereren ville overlappe en annen blokkerer.";
 "This build has no integration guide." = "Denne versjonen har ingen integrasjonsveiledning.";
 "This build has no shared counts service. Play insights show this Mac only." = "Denne versjonen har ingen tjeneste for delte tellinger. Spillinnsikt viser bare denne Macen.";
 "This caller has restricted native play to the Classic tribe." = "Dette kallet har begrenset innebygd spilling til Classic-stammen.";
 "This checked route does not need a skill assignment. Watch where the lemmings walk before intervening." = "Denne kontrollerte ruten krever ingen ferdigheter. Se hvor lemmingene går før du griper inn.";
+"This choice shares anonymous aggregate play and rescue counts, not a personal leaderboard entry. Daily challenge public rankings have their own optional consent and chosen initials. No Apple account or email address is sent.\n\nOptional country totals use your chosen team, not your location. New rescue events send only the rescue amount, optional country code and a fresh random receipt nonce, so an interrupted delivery can be retried without double counting. No name, device ID, game, level, GPS coordinates or IP geolocation is submitted with these rescue events. Network providers process your address during delivery. Country totals are ranked after 100 rescues, not 100 people. Previous rescues are not assigned a country. Choose No country or stop sharing at any time; previous anonymous aggregate contributions cannot be removed individually." = "Dette valget deler anonyme, samlede spill- og redningstall, ikke en personlig rangering. Offentlige rangeringer for dagens utfordringer har et eget valgfritt samtykke og valgte initialer. Ingen Apple-konto eller e-postadresse sendes.\n\nValgfrie landstall bruker laget du har valgt, ikke posisjonen din. Nye redningshendelser sender bare antall redninger, eventuell landskode og en ny tilfeldig kvitteringsnonce, slik at en avbrutt overføring kan prøves igjen uten dobbelttelling. Navn, enhets-ID, spill, nivå, GPS-koordinater eller IP-geolokalisering sendes ikke med disse redningshendelsene. Nettverksleverandører behandler adressen din under overføringen. Land rangeres etter 100 redninger, ikke 100 personer. Tidligere redninger blir ikke tilordnet et land. Velg Ingen land eller stopp deling når som helst. Tidligere anonyme bidrag til samlet statistikk kan ikke fjernes enkeltvis.";
 "This cloud save belongs to another player or a newer app version." = "Denne skylagringen tilhører en annen spiller eller en nyere appversjon.";
 "This code belongs to the shared tester library." = "Denne koden tilhører det delte testbiblioteket.";
 "This code expired or was used. Create a new code on your other device." = "Koden er utløpt eller brukt. Opprett en ny kode på den andre enheten.";
@@ -3370,6 +3430,7 @@
 "Try another server" = "Prøv en annen server";
 "Try later" = "Prøv senere";
 "Try one skill at normal speed, then pause and inspect the result. Watch where the worker lands and turns." = "Prøv én ferdighet i normal hastighet. Sett på pause og se hvor arbeideren lander og snur.";
+"Try saving again" = "Prøv å lagre på nytt";
 "Try these skills!" = "Prøv disse ferdighetene!";
 "Trying another download server" = "Prøver en annen nedlastingsserver";
 "Tube strength" = "Rørstyrke";
@@ -3486,6 +3547,7 @@
 "VIDC1 8-Channel 8-Bit Stereo Direct Sound" = "VIDC1 direkte stereolyd, 8 kanaler og 8 bit";
 "Variable speed" = "Variabel hastighet";
 "Variable speed: 2×, 3×, 5×, 10×" = "Variabel hastighet: 2×, 3×, 5×, 10×";
+"Verified daily finish" = "Verifisert dagsfullføring";
 "Verified maximum" = "Bekreftet maksimum";
 "Verified perfect rescues, then most saved, fewest skills and fastest time." = "Bekreftede feilfrie redninger, deretter flest reddet, færrest ferdigheter og kortest tid.";
 "Verified potential, then most saved, fewest skills and fastest time." = "Bekreftet potensial, deretter flest reddet, færrest ferdigheter og kortest tid.";
@@ -3563,7 +3625,9 @@
 "Wore it buying bread." = "Hadde det på seg da de kjøpte brød.";
 "World" = "Verden";
 "Worldwide" = "Hele verden";
+"Worldwide & Country Rankings" = "Verdens- og landsrangeringer";
 "Worldwide Game Center leaderboard. {0} {1}{2}" = "Verdensomspennende Game Center-poengtavle. {0} {1}{2}";
+"Worldwide Rankings" = "Verdensrangeringer";
 "Worldwide rankings are not enabled in this build. Local records are saved." = "Verdensrangering er ikke slått på i denne versjonen. Lokale rekorder lagres.";
 "Worldwide rescues" = "Redninger i hele verden";
 "Worldwide rescues by country" = "Redninger etter land i hele verden";
@@ -3575,6 +3639,7 @@
 "Yamaha YM2149 3-Voice SSG" = "Yamaha YM2149 SSG med 3 stemmer";
 "Yamaha YM2151 FM + OKI ADPCM Voice" = "Yamaha YM2151 FM + OKI ADPCM-stemme";
 "Yamaha YM2612 6-Channel FM" = "Yamaha YM2612 FM med 6 kanaler";
+"You can play privately, change your choice or request removal separately from anonymous rescue counts." = "Du kan spille privat, endre valget ditt eller be om fjerning, uavhengig av anonyme redningstall.";
 "You cannot change this publication" = "Du kan ikke endre denne publiseringen";
 "You got a grade \"A\" for merit." = "Du fikk karakteren «A» for innsatsen.";
 "You have indeed proved to be the one predicted in the prophecy.  But if you were to do it all over again, could you do any better?" = "Du har virkelig vist at du er den som profetien forutsa. Men hvis du skulle gjøre det hele om igjen, kunne du gjort det bedre?";
@@ -3590,10 +3655,10 @@
 "Your fewest skills used to complete this level." = "Det laveste antallet ferdigheter du har brukt for å fullføre dette brettet.";
 "Your first rescue starts the story." = "Din første redning starter historien.";
 "Your game" = "Spillet ditt";
-"Your initials, scores and replays can appear on public leaderboards." = "Initialene, poengsummene og opptakene dine kan vises på offentlige resultatlister.";
 "Your level progress" = "Din nivåfremgang";
 "Your playlists" = "Dine spillelister";
 "Your profile" = "Profilen din";
+"Your public entry uses 1–3 uppercase initials and an optional country. No country is the default." = "Det offentlige resultatet bruker 1–3 store initialer og eventuelt land. Ingen land er standard.";
 "Your rank: #{0} of {1} - {2}" = "Rangeringen din: #{0} av {1} – {2}";
 "Your rescue story" = "Redningshistorien din";
 "Your rescues add to the worldwide total." = "De du redder, legges til i verdenstotalen.";
