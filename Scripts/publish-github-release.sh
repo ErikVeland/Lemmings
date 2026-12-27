@@ -18,6 +18,20 @@ source_revision="${RELEASE_COMMIT:-$(git -C "$project_dir" rev-parse HEAD)}"
 approval="${RELEASE_APPROVED:-0}"
 # Required slim fresh-install archive. The appcast keeps the full update.
 download_zip="${DOWNLOAD_ZIP:-}"
+full_receipt="${FULL_UPDATE_ONLY_RECEIPT:-}"
+full_args=()
+evidence_args=()
+if [[ -n "$full_receipt" ]]; then
+  [[ -n "${FULL_UPDATE_VERIFICATION_SCRATCH:-}" ]] || { print -u2 "FAILED: full-only mode requires explicit verification scratch."; exit 1; }
+  previous_feed="$(mktemp "${FULL_UPDATE_VERIFICATION_SCRATCH:A}/.published-appcast.XXXXXX")"
+  trap 'rm -f "$previous_feed"' EXIT
+  git -C "$project_dir" show "$source_revision:appcast.xml" > "$previous_feed"
+  full_args=(--full-only-receipt "$full_receipt" --previous-feed "$previous_feed" --commit "$source_revision")
+  evidence_args=(--full-only-receipt "$full_receipt" --verification-scratch "$FULL_UPDATE_VERIFICATION_SCRATCH")
+elif [[ -n "${FULL_UPDATE_VERIFICATION_SCRATCH:-}" ]]; then
+  print -u2 "FAILED: verification scratch requires the explicit full-only receipt."
+  exit 1
+fi
 
 fail() {
   print -u2 "FAILED: $*"
@@ -30,7 +44,7 @@ fail() {
 [[ "$repository" == */* ]] || fail "GITHUB_REPOSITORY must be OWNER/REPOSITORY."
 if (( ! check_only )); then
   [[ "$approval" == 1 ]] || fail "Set RELEASE_APPROVED=1 only after the release checks are recorded."
-  python3 "$project_dir/Tools/Publication/release_evidence.py" verify "$source_revision" "$update_zip" "$download_zip" --feed "$appcast_path"
+  python3 "$project_dir/Tools/Publication/release_evidence.py" verify "$source_revision" "$update_zip" "$download_zip" --feed "$appcast_path" "${evidence_args[@]}"
   python3 "$project_dir/Tools/Localisation/catalogue.py" --release
 fi
 git -C "$project_dir" rev-parse --verify "$source_revision^{commit}" >/dev/null 2>&1 ||
@@ -94,11 +108,14 @@ if f"Release commit: {commit}" not in (item.findtext("description") or ""):
 CHECK_APPCAST
   fail "The signed appcast does not match the release archive."
 delta_output="$(python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" assets \
-  "$appcast_path" "$build_number" "${update_zip:A:h}")" ||
+  "$appcast_path" "$build_number" "${update_zip:A:h}" "${full_args[@]}")" ||
   fail "The signed delta assets are not ready for publication."
 delta_files=()
 [[ -n "$delta_output" ]] && delta_files=("${(@f)delta_output}")
 if (( check_only )); then
+  if [[ -n "$full_receipt" ]]; then
+    python3 "$project_dir/Tools/Publication/release_evidence.py" verify "$source_revision" "$update_zip" "$download_zip" --feed "$appcast_path" "${evidence_args[@]}"
+  fi
   print "PASS publication inputs for $version build $build_number at $source_revision"
   exit 0
 fi
@@ -114,6 +131,7 @@ content="$(base64 < "$appcast_path" | tr -d '\n')"
 
 if gh release view "$release_tag" --repo "$repository" >/dev/null 2>&1; then
   "${destination[@]}" --require-tag >/dev/null
+  [[ -z "$full_receipt" ]] || fail "Full-only publication requires a new release; existing release needs manual audit, not clobber."
   print "==> Updating GitHub release $release_tag"
   gh release upload "$release_tag" "$update_zip" "$download_zip" "${delta_files[@]}" --repo "$repository" --clobber
 else

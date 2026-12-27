@@ -64,7 +64,15 @@ def prepare_base(root, updates, feed, explicit=None):
         print(f"Delta base: shipped build {base} ({target.name})")
 
 
-def delta_assets(feed, build, directory):
+def delta_assets(feed, build, directory, *, full_only_receipt=None, previous_feed=None, commit=None):
+    if full_only_receipt is not None:
+        if previous_feed is None:
+            raise ValueError("Full-only requires the exact previous feed.")
+        from full_update_only import verify_feed
+        verify_feed(full_only_receipt, previous_feed, feed, build, commit=commit, directory=directory)
+        return []
+    if previous_feed is not None or commit is not None:
+        raise ValueError("Full-only arguments require an explicit receipt.")
     validate_appcast(feed)
     items = ET.parse(feed).getroot().findall("./channel/item")
     matches = [item for item in items if build_of(item) == build]
@@ -144,6 +152,14 @@ def main():
     assets.add_argument("feed", type=Path)
     assets.add_argument("build", type=int)
     assets.add_argument("directory", type=Path)
+    assets.add_argument("--full-only-receipt", type=Path)
+    assets.add_argument("--previous-feed", type=Path)
+    assets.add_argument("--commit")
+    missing = sub.add_parser("verify-missing")
+    missing.add_argument("receipt", type=Path)
+    missing.add_argument("previous_feed", type=Path)
+    missing.add_argument("build", type=int)
+    missing.add_argument("commit")
     preserve = sub.add_parser("preserve")
     preserve.add_argument("previous", type=Path)
     preserve.add_argument("generated", type=Path)
@@ -155,6 +171,9 @@ def main():
     args = parser.parse_args()
     if args.command == "base-count":
         print(DELTA_BASE_COUNT)
+    elif args.command == "verify-missing":
+        from full_update_only import validate_receipt
+        validate_receipt(args.receipt, args.previous_feed, args.build, commit=args.commit)
     elif args.command == "prepare":
         prepare_base(args.root, args.updates, args.feed, args.previous)
     elif args.command == "preserve":
@@ -162,7 +181,8 @@ def main():
     elif args.command == "normalize":
         normalize_delta_names(args.feed, args.build, args.directory)
     else:
-        for path in delta_assets(args.feed, args.build, args.directory):
+        for path in delta_assets(args.feed, args.build, args.directory, full_only_receipt=args.full_only_receipt,
+                                 previous_feed=args.previous_feed, commit=args.commit):
             print(path)
 
 

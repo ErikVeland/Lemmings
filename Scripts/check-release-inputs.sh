@@ -22,6 +22,21 @@ done
 
 args=(--root "$project_dir")
 (( allow_empty )) && args+=(--allow-empty-appcast --allow-stale-appcast)
+if [[ -n "${FULL_UPDATE_ONLY_RECEIPT:-}" ]]; then
+  [[ -n "${FULL_UPDATE_VERIFICATION_SCRATCH:-}" ]] || { print -u2 "FAILED: explicit full-only verification scratch required."; exit 1; }
+  source_revision="$(git -C "$project_dir" rev-parse HEAD)"
+  previous_feed="$(mktemp "${FULL_UPDATE_VERIFICATION_SCRATCH:A}/.published-appcast.XXXXXX")"
+  trap 'rm -f "$previous_feed"' EXIT
+  git -C "$project_dir" show "$source_revision:appcast.xml" > "$previous_feed"
+  # Before generating the feed, the committed historical appcast still uses its ordinary checks.
+  # After generating exactly one new item, require the explicit missing-base evidence.
+  if ! cmp -s "$previous_feed" "$project_dir/appcast.xml"; then
+    args+=(--full-only-receipt "$FULL_UPDATE_ONLY_RECEIPT" --previous-feed "$previous_feed" --commit "$source_revision")
+  fi
+elif [[ -n "${FULL_UPDATE_VERIFICATION_SCRATCH:-}" ]]; then
+  print -u2 "FAILED: verification scratch requires explicit full-only receipt."
+  exit 1
+fi
 python3 "$project_dir/Tools/ReleaseReadiness/automatic_updates.py" "${args[@]}"
 zsh "$project_dir/Scripts/check-release-history.sh"
 git -C "$project_dir" diff --check

@@ -23,15 +23,27 @@ appcast_path="${APPCAST_PATH:-$project_dir/appcast.xml}"
   exit 1
 }
 
-base_args=("$project_dir" "$updates_dir" "$appcast_path")
-[[ -n "${PREVIOUS_UPDATE_ZIP:-}" ]] && base_args+=(--previous "$PREVIOUS_UPDATE_ZIP")
-python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" prepare "${base_args[@]}"
+full_receipt="${FULL_UPDATE_ONLY_RECEIPT:-}"
+full_args=()
+build_number="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$project_dir/Resources/Info.plist")"
+source_revision="$(git -C "$project_dir" rev-parse HEAD)"
 previous_feed="$(mktemp "$updates_dir/.previous-appcast.XXXXXX")"
 trap 'rm -f "$previous_feed"' EXIT
 [[ -f "$appcast_path" ]] && cp "$appcast_path" "$previous_feed"
-
-if [[ "$appcast_path" != "$updates_dir/appcast.xml" && -f "$appcast_path" ]]; then
-  cp "$appcast_path" "$updates_dir/appcast.xml"
+if [[ -n "$full_receipt" ]]; then
+  [[ -z "${PREVIOUS_UPDATE_ZIP:-}" ]] || { print -u2 "FAILED: full-only mode forbids a previous ZIP override."; exit 1; }
+  cmp -s "$previous_feed" <(git -C "$project_dir" show "$source_revision:appcast.xml") || { print -u2 "FAILED: previous feed differs from frozen source."; exit 1; }
+  python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" verify-missing "$full_receipt" "$previous_feed" "$build_number" "$source_revision"
+  full_args=(--full-only-receipt "$full_receipt" --previous-feed "$previous_feed" --commit "$source_revision")
+  [[ "$(find "$updates_dir" -maxdepth 1 -name '*.zip' -type f | wc -l | tr -d ' ')" == 1 ]] || { print -u2 "FAILED: full-only mode needs exactly one full ZIP."; exit 1; }
+  [[ ! -e "$updates_dir/appcast.xml" || "$updates_dir/appcast.xml" == "$appcast_path" ]] || { print -u2 "FAILED: full-only staging must be fresh."; exit 1; }
+else
+  base_args=("$project_dir" "$updates_dir" "$appcast_path")
+  [[ -n "${PREVIOUS_UPDATE_ZIP:-}" ]] && base_args+=(--previous "$PREVIOUS_UPDATE_ZIP")
+  python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" prepare "${base_args[@]}"
+  if [[ "$appcast_path" != "$updates_dir/appcast.xml" && -f "$appcast_path" ]]; then
+    cp "$appcast_path" "$updates_dir/appcast.xml"
+  fi
 fi
 
 if [[ ! -x "$distribution_root/bin/generate_appcast" ]]; then
@@ -44,6 +56,7 @@ generator="$distribution_root/bin/generate_appcast"
   exit 1
 }
 delta_base_count="$(python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" base-count)"
+[[ -z "$full_receipt" ]] || delta_base_count=0
 
 args=(
   --maximum-versions 0
@@ -63,13 +76,14 @@ if [[ -n "${SPARKLE_PRIVATE_KEY_FILE:-}" ]]; then
 fi
 
 "$generator" "${args[@]}" "$updates_dir"
-build_number="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$project_dir/Resources/Info.plist")"
 python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" preserve \
   "$previous_feed" "$appcast_path" "$build_number"
-python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" normalize \
-  "$appcast_path" "$build_number" "$updates_dir"
+if [[ -z "$full_receipt" ]]; then
+  python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" normalize \
+    "$appcast_path" "$build_number" "$updates_dir"
+fi
 python3 "$project_dir/Tools/ReleaseReadiness/delta_updates.py" assets \
-  "$appcast_path" "$build_number" "$updates_dir"
+  "$appcast_path" "$build_number" "$updates_dir" "${full_args[@]}"
 python3 - "$appcast_path" <<'PYAPPCAST'
 import sys
 from xml.etree import ElementTree

@@ -5,6 +5,9 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
+import tempfile
+import plistlib
 
 
 def pushed_source(root, manifest, product, platform, *, generated_feed=False):
@@ -83,16 +86,36 @@ if __name__ == "__main__":
     parser.add_argument("commit")
     parser.add_argument("archives", type=Path, nargs="*")
     parser.add_argument("--feed", type=Path)
+    parser.add_argument("--full-only-receipt", type=Path)
+    parser.add_argument("--verification-scratch", type=Path)
     args = parser.parse_args()
     try:
         source = pushed_source(ROOT, load_manifest(ROOT), "ultimate-lemmings", "macos",
                                generated_feed=args.action != "check")
         if source["sourceCommit"] != args.commit:
             raise ValueError("The source commit changed. Check the release inputs.")
+        if (args.full_only_receipt is None) != (args.verification_scratch is None):
+            parser.error("Explicit full-only receipt and verification scratch are both required.")
+        if args.action == "check" and args.full_only_receipt is not None:
+            parser.error("Full-only package qualification requires record or verify.")
         if args.action != "check":
             if not args.feed or len(args.archives) != 2:
                 parser.error("Supply the full and slim packages and the signed feed.")
             source["appcastSHA256"] = digest(args.feed)
+            if args.full_only_receipt is not None:
+                sys.path.insert(0, str(ROOT / "Tools/ReleaseReadiness"))
+                from full_update_only import verify_feed, verify_full_archive
+                scratch = args.verification_scratch
+                with tempfile.TemporaryDirectory(prefix="full-feed-", dir=scratch) as folder:
+                    previous = Path(folder) / "previous.xml"
+                    previous.write_bytes(subprocess.check_output(["git", "show", args.commit + ":appcast.xml"], cwd=ROOT))
+                    item = verify_feed(args.full_only_receipt, previous, args.feed, int(source["build"]),
+                                       commit=args.commit, directory=args.archives[0].parent)
+                    info = plistlib.loads(subprocess.check_output(["git", "show", args.commit + ":Resources/Info.plist"], cwd=ROOT))
+                    verify_full_archive(item, args.archives[0], source["version"], int(source["build"]),
+                                        info["SUPublicEDKey"], source["bundleID"], scratch)
+                source["updateMode"] = "full-update-only"
+                source["missingBaseReceiptSHA256"] = digest(args.full_only_receipt)
         for package in args.archives:
             (record if args.action == "record" else verify)(package, source)
     except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as error:

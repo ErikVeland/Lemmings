@@ -488,7 +488,12 @@ fi
 check_release_snapshot
 zsh "$project_dir/Scripts/check-release-inputs.sh" ||
   fail "The signed update feed changed during packaging. Discard these archives."
-python3 "$project_dir/Tools/Publication/release_evidence.py" record "$current_head" "$update_zip" "$slim_zip" --feed "$project_dir/appcast.xml"
+evidence_args=()
+if [[ -n "${FULL_UPDATE_ONLY_RECEIPT:-}" ]]; then
+  [[ -n "${FULL_UPDATE_VERIFICATION_SCRATCH:-}" ]] || fail "Explicit full-only verification scratch required."
+  evidence_args=(--full-only-receipt "$FULL_UPDATE_ONLY_RECEIPT" --verification-scratch "$FULL_UPDATE_VERIFICATION_SCRATCH")
+fi
+python3 "$project_dir/Tools/Publication/release_evidence.py" record "$current_head" "$update_zip" "$slim_zip" --feed "$project_dir/appcast.xml" "${evidence_args[@]}"
 
 print
 print "Target archives created in $downloads_dir:"

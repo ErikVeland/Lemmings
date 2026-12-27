@@ -173,7 +173,8 @@ def published_release_for_checkout(root, candidate):
     return published["CFBundleShortVersionString"], published["CFBundleVersion"]
 
 
-def validate_repository(root, allow_empty=False, allow_stale_release=False, verify_published_source=False):
+def validate_repository(root, allow_empty=False, allow_stale_release=False, verify_published_source=False,
+                        *, full_only_receipt=None, previous_feed=None, commit=None):
     root = Path(root)
     version, build = validate_info_plist(root / "Resources/Info.plist")
     package = (root / "Package.swift").read_text()
@@ -188,10 +189,17 @@ def validate_repository(root, allow_empty=False, allow_stale_release=False, veri
             raise ValueError(f"Required release script is not executable: {relative}")
     candidate = (version, build)
     expected = published_release_for_checkout(root, candidate) if verify_published_source else candidate
+    if full_only_receipt is not None:
+        if previous_feed is None or commit is None:
+            raise ValueError("Full-only validation needs audited receipt, exact previous feed and frozen source.")
+        from full_update_only import verify_feed
+        verify_feed(full_only_receipt, previous_feed, root / "appcast.xml", int(expected[1]), commit=commit)
+    elif previous_feed is not None or commit is not None:
+        raise ValueError("Full-only arguments require an audited receipt.")
     items = validate_appcast(root / "appcast.xml", allow_empty=allow_empty,
                              expected_release=expected,
                              allow_stale_release=allow_stale_release and expected == candidate,
-                             require_delta_coverage=True)
+                             require_delta_coverage=full_only_receipt is None)
     return version, build, items
 
 
@@ -200,9 +208,13 @@ def main():
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--allow-empty-appcast", action="store_true")
     parser.add_argument("--allow-stale-appcast", action="store_true")
+    parser.add_argument("--full-only-receipt", type=Path)
+    parser.add_argument("--previous-feed", type=Path)
+    parser.add_argument("--commit")
     args = parser.parse_args()
     version, build, items = validate_repository(
-        args.root, args.allow_empty_appcast, args.allow_stale_appcast)
+        args.root, args.allow_empty_appcast, args.allow_stale_appcast,
+        full_only_receipt=args.full_only_receipt, previous_feed=args.previous_feed, commit=args.commit)
     print(f"PASS {version} update inputs: version {version}, build {build}, appcast items {items}")
 
 
